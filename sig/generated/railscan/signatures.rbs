@@ -41,6 +41,14 @@ module Railscan
 
     UNDECLARED_FIX: String
 
+    # The interfaces that hold the app's route helpers, by what a class or
+    # module includes: a mailer's url helpers have no _path methods. Rails
+    # generates the helpers in a module with no name, so RBS needs a name of
+    # its own; an interface is not a constant, so no Ruby can reach for it.
+    ROUTE_HELPERS: Hash[String, Array[String]]
+
+    ROUTE_HELPERS_PATH: String
+
     # @rbs facts: Facts
     # @rbs declared: Declarations
     # : (Facts, Declarations) -> Hash[String, String]
@@ -95,6 +103,12 @@ module Railscan
       # : (String) -> bool
       def included_by_module?: (String) -> bool
 
+      # Which route helpers the app's class or module named includes, nil
+      # when it includes none or is not the app's.
+      # @rbs name: String?
+      # : (String?) -> String?
+      def url_helpers_of: (String?) -> String?
+
       # @rbs owner: String
       # @rbs subject: String
       # @rbs reason: String
@@ -108,6 +122,13 @@ module Railscan
       # the autoloaded files; it still gets its model signature.
       # : () -> Hash[String, String]
       def write: () -> Hash[String, String]
+
+      # Each route helper returns a String. Its arguments fill the route's
+      # parts by position or by name, or come as a record or options, so
+      # they stay untyped. A helper that one of the app's own signature files
+      # declares is the app's.
+      # : () -> String
+      def route_helpers: () -> String
     end
 
     # One class or module of the app's, exact in what Ruby shows of its shape
@@ -135,6 +156,11 @@ module Railscan
 
       # : () -> Array[String]
       def mixins: () -> Array[String]
+
+      # A class whose superclass is the app's and includes the same helpers
+      # inherits them.
+      # : () -> Array[String]
+      def route_helpers: () -> Array[String]
 
       # : () -> Array[String]
       def members: () -> Array[String]

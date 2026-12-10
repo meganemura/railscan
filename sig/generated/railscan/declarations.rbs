@@ -35,9 +35,17 @@ module Railscan
     # its members.
     def initialize: () -> void
 
+    # app says the declarations come from the app's own signature files.
     # @rbs decls: Array[RBS::AST::Declarations::t]
-    # : (Array[RBS::AST::Declarations::t]) -> self
-    def add: (Array[RBS::AST::Declarations::t]) -> self
+    # @rbs app: bool
+    # : (Array[RBS::AST::Declarations::t], ?app: bool) -> self
+    def add: (Array[RBS::AST::Declarations::t], ?app: bool) -> self
+
+    # Whether one of the app's own signature files declares an instance
+    # method of the name anywhere: in a class, a module, or an interface.
+    # @rbs name: String
+    # : (String) -> bool
+    def app_method?: (String) -> bool
 
     # @rbs name: String
     # : (String) -> bool
@@ -66,6 +74,10 @@ module Railscan
     def member?: (String, Symbol, String) -> bool
 
     private
+
+    # @rbs decl: untyped
+    # : (untyped) -> void
+    def collect_methods: (untyped) -> void
 
     # @rbs name: RBS::TypeName
     # : (RBS::TypeName) -> Hash[Symbol, untyped]

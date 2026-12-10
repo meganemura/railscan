@@ -82,6 +82,13 @@ module Railscan
 
     UNDECLARED_FIX = "add a signature for it: a gem's from gem_rbs_collection, or the app's own under sig/" #: String
 
+    # The interfaces that hold the app's route helpers, by what a class or
+    # module includes: a mailer's url helpers have no _path methods. Rails
+    # generates the helpers in a module with no name, so RBS needs a name of
+    # its own; an interface is not a constant, so no Ruby can reach for it.
+    ROUTE_HELPERS = { "paths" => %w[_RoutePathHelpers _RouteUrlHelpers], "urls" => %w[_RouteUrlHelpers] }.freeze #: Hash[String, Array[String]]
+    ROUTE_HELPERS_PATH = "_route_helpers.rbs" #: String
+
     # @rbs facts: Facts
     # @rbs declared: Declarations
     #: (Facts, Declarations) -> Hash[String, String]
@@ -170,6 +177,12 @@ module Railscan
       #: (String) -> bool
       def included_by_module?(name) = @facts.namespaces.any? { _1.kind == "module" && _1.includes.include?(name) }
 
+      # Which route helpers the app's class or module named includes, nil
+      # when it includes none or is not the app's.
+      # @rbs name: String?
+      #: (String?) -> String?
+      def url_helpers_of(name) = name && @facts.namespace(name)&.url_helpers
+
       # @rbs owner: String
       # @rbs subject: String
       # @rbs reason: String
@@ -195,13 +208,30 @@ module Railscan
           model = @facts.model(name)
           namespace = @facts.namespace(name) || Facts::Namespace.new(
             name: name, kind: "class", superclass: model&.superclass, includes: [], extends: [], self_type: nil,
-            constants: [], defined_methods: [], record: nil
+            constants: [], defined_methods: [], record: nil, url_helpers: nil
           )
           skeleton = Skeleton.new(namespace, self)
           text = model ? Model.new(model, @facts, skeleton).to_rbs : skeleton.to_rbs
           (texts[Signatures.path_of(name)] ||= []) << text if text
         end
+        texts[ROUTE_HELPERS_PATH] = [route_helpers] if @facts.namespaces.any?(&:url_helpers)
         texts.sort.to_h { |path, list| [path, "#{HEADER}#{list.join("\n")}"] }
+      end
+
+      # Each route helper returns a String. Its arguments fill the route's
+      # parts by position or by name, or come as a record or options, so
+      # they stay untyped. A helper that one of the app's own signature files
+      # declares is the app's.
+      #: () -> String
+      def route_helpers
+        { "_RouteUrlHelpers" => "_url", "_RoutePathHelpers" => "_path" }.map do |interface, suffix|
+          methods = @facts.route_helpers.filter_map do |name|
+            next unless name.end_with?(suffix) && !@declared.app_method?(name)
+
+            "def #{Signatures.method_name(name)}: (*untyped, **untyped) -> ::String"
+          end
+          "interface ::#{interface}\n#{methods.map { "  #{_1}\n" }.join}end\n"
+        end.join("\n")
       end
     end
 
@@ -249,7 +279,17 @@ module Railscan
       #: () -> Array[String]
       def mixins
         includes = @namespace.includes.filter_map { |name| known(name, "include")&.then { "include #{_1}" } }
-        includes + @namespace.extends.filter_map { |name| known(name, "extend")&.then { "extend #{_1}" } }
+        includes + route_helpers + @namespace.extends.filter_map { |name| known(name, "extend")&.then { "extend #{_1}" } }
+      end
+
+      # A class whose superclass is the app's and includes the same helpers
+      # inherits them.
+      #: () -> Array[String]
+      def route_helpers
+        helpers = @namespace.url_helpers or return []
+        return [] if @namespace.kind == "class" && @writer.url_helpers_of(@namespace.superclass) == helpers
+
+        ROUTE_HELPERS.fetch(helpers).map { "include ::#{_1}" }
       end
 
       #: () -> Array[String]

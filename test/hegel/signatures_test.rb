@@ -108,7 +108,8 @@ class SignaturesPropertyTest < Minitest::Test
       includes: tc.draw(arrays(mixins, max_size: 2, unique: true)), extends: tc.draw(arrays(mixins, max_size: 2, unique: true)),
       self_type: kind == "module" ? tc.draw(optional(sampled_from(["ApplicationRecord", "Quote", "Unknown::Base"]))) : nil,
       constants: tc.draw(arrays(sampled_from(%w[LIMIT RATES Ok odd-name]), max_size: 2, unique: true)),
-      defined_methods: methods.sort_by { [_1.singleton ? 1 : 0, _1.name] }, record: record
+      defined_methods: methods.sort_by { [_1.singleton ? 1 : 0, _1.name] }, record: record,
+      url_helpers: tc.draw(sampled_from([nil, "paths", "urls"]))
     )
   end
 
@@ -120,6 +121,7 @@ class SignaturesPropertyTest < Minitest::Test
     Railscan::Facts.new(
       rails: "8.1.4.1",
       inputs: Railscan::Inputs.new(digest: "0" * 64, patterns: ["db/schema.rb"], files: { "db/schema.rb" => "1" * 64 }),
+      route_helpers: tc.draw(arrays(sampled_from(%w[root_path root_url order_path order_url]), max_size: 4, unique: true)).sort,
       namespaces: namespaces.sort_by(&:name), models: models
     )
   end

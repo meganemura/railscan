@@ -15,6 +15,13 @@ module ActiveSupport
   end
 end
 
+module ActionDispatch
+  module Routing
+    module UrlFor
+    end
+  end
+end
+
 module Arel
   module Nodes
     class Node

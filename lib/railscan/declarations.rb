@@ -33,7 +33,7 @@ module Railscan
       declarations = new
       app_files(root).each do |path|
         buffer = RBS::Buffer.new(name: Pathname(path), content: File.read(File.join(root, path), encoding: "UTF-8"))
-        declarations.add(parse(buffer))
+        declarations.add(parse(buffer), app: true)
       end
       libraries.each do |loader|
         loader.each_signature { |_source, _path, _buffer, decls, _dirs| declarations.add(decls) }
@@ -56,14 +56,24 @@ module Railscan
     # its members.
     def initialize #: void
       @entries = {} #: Hash[String, Hash[Symbol, untyped]]
+      @app_methods = Set.new #: Set[String]
     end
 
+    # app says the declarations come from the app's own signature files.
     # @rbs decls: Array[RBS::AST::Declarations::t]
-    #: (Array[RBS::AST::Declarations::t]) -> self
-    def add(decls)
+    # @rbs app: bool
+    #: (Array[RBS::AST::Declarations::t], ?app: bool) -> self
+    def add(decls, app: false)
       decls.each { walk(_1, RBS::Namespace.root) }
+      decls.each { collect_methods(_1) } if app
       self
     end
+
+    # Whether one of the app's own signature files declares an instance
+    # method of the name anywhere: in a class, a module, or an interface.
+    # @rbs name: String
+    #: (String) -> bool
+    def app_method?(name) = @app_methods.include?(name)
 
     # @rbs name: String
     #: (String) -> bool
@@ -92,6 +102,23 @@ module Railscan
     def member?(name, kind, member) = @entries.dig(name, :members)&.include?([kind, member]) || false
 
     private
+
+    # @rbs decl: untyped
+    #: (untyped) -> void
+    def collect_methods(decl)
+      case decl
+      when RBS::AST::Members::MethodDefinition
+        @app_methods << decl.name.to_s unless decl.kind == :singleton
+      when RBS::AST::Members::AttrReader, RBS::AST::Members::AttrWriter, RBS::AST::Members::AttrAccessor
+        name = decl.name.to_s
+        @app_methods << name unless decl.kind == :singleton || decl.is_a?(RBS::AST::Members::AttrWriter)
+        @app_methods << "#{name}=" unless decl.kind == :singleton || decl.is_a?(RBS::AST::Members::AttrReader)
+      when RBS::AST::Members::Alias
+        @app_methods << decl.new_name.to_s unless decl.kind == :singleton
+      when RBS::AST::Declarations::Class, RBS::AST::Declarations::Module, RBS::AST::Declarations::Interface
+        decl.members.each { collect_methods(_1) }
+      end
+    end
 
     # @rbs name: RBS::TypeName
     #: (RBS::TypeName) -> Hash[Symbol, untyped]

@@ -67,6 +67,12 @@ module Railscan
     # : (String) -> void
     def self.write: (String) -> void
 
+    # The _path and _url helpers of the app's routes: one of each for every
+    # named route, and the ones `direct` defines. Rails loads the routes on
+    # first use, so they are loaded here first.
+    # : () -> Array[String]
+    def self.route_helpers: () -> Array[String]
+
     # The directories, relative to the root, that the app's autoloaders load
     # the app's own code from: those inside the root, except vendor/ and the
     # directories gems are installed in, so a vendored or bundled gem's app/

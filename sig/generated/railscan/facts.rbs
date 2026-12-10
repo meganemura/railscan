@@ -9,16 +9,18 @@ module Railscan
 
     attr_reader inputs(): Inputs
 
+    attr_reader route_helpers(): Array[String]
+
     attr_reader namespaces(): Array[Facts::Namespace]
 
     attr_reader models(): Array[Facts::Model]
 
-    def self.new: (String rails, Inputs inputs, Array[Facts::Namespace] namespaces, Array[Facts::Model] models) -> instance
-                | (rails: String, inputs: Inputs, namespaces: Array[Facts::Namespace], models: Array[Facts::Model]) -> instance
+    def self.new: (String rails, Inputs inputs, Array[String] route_helpers, Array[Facts::Namespace] namespaces, Array[Facts::Model] models) -> instance
+                | (rails: String, inputs: Inputs, route_helpers: Array[String], namespaces: Array[Facts::Namespace], models: Array[Facts::Model]) -> instance
 
-    def self.members: () -> [ :rails, :inputs, :namespaces, :models ]
+    def self.members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models ]
 
-    def members: () -> [ :rails, :inputs, :namespaces, :models ]
+    def members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models ]
   end
 
   class Facts
@@ -90,6 +92,8 @@ module Railscan
     # modules it mixes in directly, in the order Ruby mixed them in; a
     # module's self_type is the nearest class that every class including it
     # descends from, nil when that is Object or when something extends it.
+    # url_helpers is "paths" when it includes the app's _path and _url
+    # helpers, "urls" when it includes only the _url ones, as a mailer does.
     class Namespace < Data
       attr_reader name(): String
 
@@ -109,12 +113,14 @@ module Railscan
 
       attr_reader record(): Record?
 
-      def self.new: (String name, String kind, String? superclass, Array[String] includes, Array[String] extends, String? self_type, Array[String] constants, Array[Method] defined_methods, Record? record) -> instance
-                  | (name: String, kind: String, superclass: String?, includes: Array[String], extends: Array[String], self_type: String?, constants: Array[String], defined_methods: Array[Method], record: Record?) -> instance
+      attr_reader url_helpers(): String?
 
-      def self.members: () -> [ :name, :kind, :superclass, :includes, :extends, :self_type, :constants, :defined_methods, :record ]
+      def self.new: (String name, String kind, String? superclass, Array[String] includes, Array[String] extends, String? self_type, Array[String] constants, Array[Method] defined_methods, Record? record, String? url_helpers) -> instance
+                  | (name: String, kind: String, superclass: String?, includes: Array[String], extends: Array[String], self_type: String?, constants: Array[String], defined_methods: Array[Method], record: Record?, url_helpers: String?) -> instance
 
-      def members: () -> [ :name, :kind, :superclass, :includes, :extends, :self_type, :constants, :defined_methods, :record ]
+      def self.members: () -> [ :name, :kind, :superclass, :includes, :extends, :self_type, :constants, :defined_methods, :record, :url_helpers ]
+
+      def members: () -> [ :name, :kind, :superclass, :includes, :extends, :self_type, :constants, :defined_methods, :record, :url_helpers ]
     end
 
     # One column. reads is what a read returns and writes what an assignment

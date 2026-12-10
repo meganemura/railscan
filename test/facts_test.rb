@@ -38,7 +38,7 @@ class FactsTest < Minitest::Test
   def test_the_shop_names_each_class_and_module_its_own_files_define
     assert_equal %w[Address ApplicationRecord Checkout Comment Coupon Customer Customer::Id Dimensions GiftCoupon Labelled
                     Labelled::ClassMethods LineItem Money Money::Type Order Order::Id Parcel Payments Payments::CardCharge
-                    Payments::Declined Report Restock ShippingQuote TypedId TypedId::Type UpcaseString],
+                    Payments::Declined ReceiptLink Report Restock ShippingQuote TypedId TypedId::Type UpcaseString],
                  Shop.facts.namespaces.map(&:name)
     payments = Shop.facts.namespace("Payments") or flunk
     assert_equal ["module", [], []], [payments.kind, payments.defined_methods, payments.constants]
@@ -84,9 +84,9 @@ class FactsTest < Minitest::Test
   end
 
   def test_a_fact_railscan_cannot_use_is_refused_with_its_place
-    assert_equal "facts.railscan: format 1, but this railscan reads format 2", refusal { _1["railscan"] = 1 }
-    assert_equal %(facts.namespaces[21].defined_methods[1].parameters[0][0]: "block!" is not a parameter kind),
-                 refusal { _1["namespaces"][21]["defined_methods"][1]["parameters"][0] = ["block!", "x"] }
+    assert_equal "facts.railscan: format 1, but this railscan reads format 3", refusal { _1["railscan"] = 1 }
+    assert_equal %(facts.namespaces[22].defined_methods[1].parameters[0][0]: "block!" is not a parameter kind),
+                 refusal { _1["namespaces"][22]["defined_methods"][1]["parameters"][0] = ["block!", "x"] }
     assert_equal %(facts.namespaces[0].kind: expected one of class, module, got "struct"),
                  refusal { _1["namespaces"][0]["kind"] = "struct" }
     assert_equal "facts.models[0].associations[0].macro: missing", refusal { _1["models"][0]["associations"][0].delete("macro") }

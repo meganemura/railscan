@@ -1,8 +1,8 @@
 {
-  "railscan": 2,
+  "railscan": 3,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "18bb32beb1947a88305dacd8ede61c305afd1e93a3b2dcdf2db0d766bfafab39",
+    "digest": "c628b674bb5c344d223a92618872cf2fa661b42cc3a93119b8a5a4685b638bcf",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -11,6 +11,8 @@
       "db/*_structure.sql",
       "config/railscan.rb",
       "config/application.rb",
+      "config/routes.rb",
+      "config/routes/**/*.rb",
       "app/models/**/*.rb",
       "app/models/concerns/**/*.rb",
       "app/services/**/*.rb",
@@ -39,10 +41,12 @@
       "app/services/checkout.rb": "648fd639054a7f2716fc5484d618a8424720e42ba3a62badb46d78304f7cff2e",
       "app/services/payments/card_charge.rb": "5502852ab1cbf3173a2c84eb5727af8576488982de61551c0927f4db46d8de64",
       "app/services/payments/declined.rb": "bcc525ff9fdb4b40c13dfd84b1aca927c20e15efb35e9050b7c155add8cb12ea",
+      "app/services/receipt_link.rb": "9908ee1739cf565f650a21ab9ba882d21d841f5c7e615fd7ecc731f64f806143",
       "app/services/restock.rb": "2b34d0603b5c12255925f6bc8559f85574a270d6dda25d4c616082a92fa90253",
       "app/services/shipping_quote.rb": "4ebe866d3da02b3666a1c1bc8a170148fcd6f66273907c6cb4e4f83b348980e3",
       "config/application.rb": "32dc2620d7701c4a3cd866283baa4cebae2e8054fdcae2dd79e768fc2b17f080",
       "config/railscan.rb": "0903d45c2499a41f25ce287f2b080ba25429b883a7e5d3e7ec222b3f1e9f99a3",
+      "config/routes.rb": "e683c705530196e7522de90c1e9a04ec8802be050562172a9e14a41aa2887d1e",
       "db/schema.rb": "5d58fb37738c2056e565af45063eadfe73d0e4251ece0ba7d4aaffbbd8c59b7a",
       "rbs_collection.lock.yaml": "9fc6fa3d13e763ad3079b68a4adcab417c423179a4da48788fffed04ff8cf130",
       "sig/checkout.rbs": "ca8526cff14916e4bd4ab214ec982d99c09cb8cb5506701b9484b108db25afa0",
@@ -51,6 +55,18 @@
       "sig/values.rbs": "939b7f8a9bc64a1bc1a656a163019ed20a4c4f8b0f7e25d9908c8e9a309bf980"
     }
   },
+  "route_helpers": [
+    "order_path",
+    "order_url",
+    "rails_info_notes_path",
+    "rails_info_notes_url",
+    "rails_info_path",
+    "rails_info_properties_path",
+    "rails_info_properties_url",
+    "rails_info_routes_path",
+    "rails_info_routes_url",
+    "rails_info_url"
+  ],
   "namespaces": [
     {
       "name": "Address",
@@ -68,7 +84,8 @@
           "city"
         ],
         "keyword_init": null
-      }
+      },
+      "url_helpers": null
     },
     {
       "name": "ApplicationRecord",
@@ -79,7 +96,8 @@
       "self_type": null,
       "constants": [],
       "defined_methods": [],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "Checkout",
@@ -139,7 +157,8 @@
           "parameters": []
         }
       ],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "Comment",
@@ -150,7 +169,8 @@
       "self_type": null,
       "constants": [],
       "defined_methods": [],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "Coupon",
@@ -165,7 +185,8 @@
       "self_type": null,
       "constants": [],
       "defined_methods": [],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "Customer",
@@ -180,7 +201,8 @@
       "self_type": null,
       "constants": [],
       "defined_methods": [],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "Customer::Id",
@@ -191,7 +213,8 @@
       "self_type": null,
       "constants": [],
       "defined_methods": [],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "Dimensions",
@@ -209,7 +232,8 @@
           "height"
         ],
         "keyword_init": null
-      }
+      },
+      "url_helpers": null
     },
     {
       "name": "GiftCoupon",
@@ -220,7 +244,8 @@
       "self_type": null,
       "constants": [],
       "defined_methods": [],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "Labelled",
@@ -240,7 +265,8 @@
           "parameters": []
         }
       ],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "Labelled::ClassMethods",
@@ -258,7 +284,8 @@
           "parameters": []
         }
       ],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "LineItem",
@@ -269,7 +296,8 @@
       "self_type": null,
       "constants": [],
       "defined_methods": [],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "Money",
@@ -320,7 +348,8 @@
           ]
         }
       ],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "Money::Type",
@@ -371,7 +400,8 @@
           "parameters": []
         }
       ],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "Order",
@@ -408,7 +438,8 @@
           "parameters": []
         }
       ],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "Order::Id",
@@ -419,7 +450,8 @@
       "self_type": null,
       "constants": [],
       "defined_methods": [],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "Parcel",
@@ -459,7 +491,8 @@
           "zone"
         ],
         "keyword_init": null
-      }
+      },
+      "url_helpers": null
     },
     {
       "name": "Payments",
@@ -470,7 +503,8 @@
       "self_type": null,
       "constants": [],
       "defined_methods": [],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "Payments::CardCharge",
@@ -499,7 +533,8 @@
           ]
         }
       ],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "Payments::Declined",
@@ -510,7 +545,40 @@
       "self_type": null,
       "constants": [],
       "defined_methods": [],
-      "record": null
+      "record": null,
+      "url_helpers": null
+    },
+    {
+      "name": "ReceiptLink",
+      "kind": "class",
+      "superclass": null,
+      "includes": [
+        "ActionDispatch::Routing::UrlFor"
+      ],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "initialize",
+          "singleton": false,
+          "visibility": "private",
+          "parameters": [
+            [
+              "req",
+              "order"
+            ]
+          ]
+        },
+        {
+          "name": "path",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
+      "record": null,
+      "url_helpers": "paths"
     },
     {
       "name": "Report",
@@ -521,7 +589,8 @@
       "self_type": null,
       "constants": [],
       "defined_methods": [],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "Restock",
@@ -567,7 +636,8 @@
           "parameters": []
         }
       ],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "ShippingQuote",
@@ -659,7 +729,8 @@
           ]
         }
       ],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "TypedId",
@@ -739,7 +810,8 @@
           "parameters": []
         }
       ],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "TypedId::Type",
@@ -807,7 +879,8 @@
           "parameters": []
         }
       ],
-      "record": null
+      "record": null,
+      "url_helpers": null
     },
     {
       "name": "UpcaseString",
@@ -830,7 +903,8 @@
           ]
         }
       ],
-      "record": null
+      "record": null,
+      "url_helpers": null
     }
   ],
   "models": [

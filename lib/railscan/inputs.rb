@@ -15,13 +15,14 @@ module Railscan
   )
 
   class Inputs
-    # The schema, the type declarations, the gems, and the file that sets the
-    # autoload paths. Reflect adds a pattern for each directory the app
+    # The schema, the type declarations, the gems, the file that sets the
+    # autoload paths, and the routes. Reflect adds a pattern for each directory the app
     # autoloads from, so every file a class or a method can come from is one.
     FACTS = [
       "Gemfile.lock",
       "db/schema.rb", "db/*_schema.rb", "db/structure.sql", "db/*_structure.sql",
-      "config/railscan.rb", "config/application.rb"
+      "config/railscan.rb", "config/application.rb",
+      "config/routes.rb", "config/routes/**/*.rb"
     ].freeze #: Array[String]
 
     # What the signatures read besides the facts: the app's own signature

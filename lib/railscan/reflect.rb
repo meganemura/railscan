@@ -112,13 +112,24 @@ module Railscan
       own = ActiveRecord::Base.descendants.select { own?(_1, root) }.sort_by(&:name)
       models = own.reject(&:abstract_class?).select(&:table_exists?)
       facts = {
-        railscan: 2,
+        railscan: 3,
         rails: Rails.version,
         inputs: inputs.to_h,
+        route_helpers: route_helpers,
         namespaces: Namespaces.new(root, roots).read,
         models: models.map { model(_1, root, own, models) }
       }
       File.write(path, JSON.generate(facts))
+    end
+
+    # The _path and _url helpers of the app's routes: one of each for every
+    # named route, and the ones `direct` defines. Rails loads the routes on
+    # first use, so they are loaded here first.
+    #: () -> Array[String]
+    def self.route_helpers
+      app = Rails.application
+      app.respond_to?(:reload_routes_unless_loaded) ? app.reload_routes_unless_loaded : app.reload_routes!
+      app.routes.named_routes.helper_names.map(&:to_s).uniq.sort
     end
 
     # The directories, relative to the root, that the app's autoloaders load
@@ -387,6 +398,10 @@ module Railscan
         @dirs = roots.map { File.join(root, _1) } #: Array[String]
         @real = {} #: Hash[String, String?]
         @classes = ObjectSpace.each_object(Class).to_a #: Array[untyped]
+        routes = Rails.application.routes
+        # The modules Rails includes for the named routes: a controller's
+        # answers _path and _url helpers, a mailer's only _url ones.
+        @url_helpers = { "paths" => routes.url_helpers(true), "urls" => routes.url_helpers(false) } #: Hash[String, untyped]
       end
 
       #: () -> Array[Hash[Symbol, untyped]]
@@ -471,7 +486,8 @@ module Railscan
           self_type: klass ? nil : self_type(mod),
           constants: mod.constants(false).reject { named(mod.const_get(_1, false), "#{mod.name}::#{_1}") }.map(&:to_s).sort,
           defined_methods: defined_methods(chain),
-          record: record(mod)
+          record: record(mod),
+          url_helpers: @url_helpers.find { |_, helpers| mod.include?(helpers) }&.first
         }
       end
 

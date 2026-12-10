@@ -12,13 +12,14 @@ module Railscan
   Facts = Data.define(
     :rails, #: String
     :inputs, #: Inputs
+    :route_helpers, #: Array[String]
     :namespaces, #: Array[Facts::Namespace]
     :models #: Array[Facts::Model]
   )
 
   class Facts
     # The facts format. A change that an older railscan cannot read raises it.
-    FORMAT = 2 #: Integer
+    FORMAT = 3 #: Integer
 
     # The JSON is not facts this railscan can read.
     class Invalid < StandardError; end
@@ -57,6 +58,8 @@ module Railscan
     # modules it mixes in directly, in the order Ruby mixed them in; a
     # module's self_type is the nearest class that every class including it
     # descends from, nil when that is Object or when something extends it.
+    # url_helpers is "paths" when it includes the app's _path and _url
+    # helpers, "urls" when it includes only the _url ones, as a mailer does.
     Namespace = Data.define(
       :name, #: String
       :kind, #: String
@@ -66,7 +69,8 @@ module Railscan
       :self_type, #: String?
       :constants, #: Array[String]
       :defined_methods, #: Array[Method]
-      :record #: Record?
+      :record, #: Record?
+      :url_helpers #: String?
     )
 
     # One column. reads is what a read returns and writes what an assignment
@@ -154,6 +158,7 @@ module Railscan
         railscan: FORMAT,
         rails: rails,
         inputs: inputs.to_h,
+        route_helpers: route_helpers,
         namespaces: namespaces.map do |namespace|
           namespace.to_h.merge(
             defined_methods: namespace.defined_methods.map { _1.to_h.merge(parameters: _1.parameters.map { |parameter| [parameter.kind, parameter.name].compact }) },
@@ -212,6 +217,7 @@ module Railscan
             patterns: inputs.each("patterns") { _1.as(String) },
             files: files.to_h { |path, sha| [path, Reader.new(sha, "#{inputs.at}.files[#{path.inspect}]").as(String)] }
           ),
+          route_helpers: each("route_helpers") { _1.as(String) },
           namespaces: each("namespaces") { _1.namespace },
           models: each("models") { _1.model }
         )
@@ -228,7 +234,8 @@ module Railscan
           self_type: optional("self_type", String),
           constants: each("constants") { _1.as(String) },
           defined_methods: each("defined_methods") { _1.defined_method },
-          record: self["record"].value.nil? ? nil : self["record"].record
+          record: self["record"].value.nil? ? nil : self["record"].record,
+          url_helpers: self["url_helpers"].value.nil? ? nil : one_of("url_helpers", %w[paths urls])
         )
       end
 
