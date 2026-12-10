@@ -9,16 +9,16 @@ module Railscan
 
     attr_reader inputs(): Inputs
 
-    attr_reader abstract_classes(): Array[Facts::AbstractClass]
+    attr_reader namespaces(): Array[Facts::Namespace]
 
     attr_reader models(): Array[Facts::Model]
 
-    def self.new: (String rails, Inputs inputs, Array[Facts::AbstractClass] abstract_classes, Array[Facts::Model] models) -> instance
-                | (rails: String, inputs: Inputs, abstract_classes: Array[Facts::AbstractClass], models: Array[Facts::Model]) -> instance
+    def self.new: (String rails, Inputs inputs, Array[Facts::Namespace] namespaces, Array[Facts::Model] models) -> instance
+                | (rails: String, inputs: Inputs, namespaces: Array[Facts::Namespace], models: Array[Facts::Model]) -> instance
 
-    def self.members: () -> [ :rails, :inputs, :abstract_classes, :models ]
+    def self.members: () -> [ :rails, :inputs, :namespaces, :models ]
 
-    def members: () -> [ :rails, :inputs, :abstract_classes, :models ]
+    def members: () -> [ :rails, :inputs, :namespaces, :models ]
   end
 
   class Facts
@@ -29,18 +29,92 @@ module Railscan
     class Invalid < StandardError
     end
 
-    # An abstract class of the app, which models inherit from.
-    class AbstractClass < Data
+    # The kinds Method#parameters gives a parameter.
+    PARAMETER_KINDS: Array[String]
+
+    VISIBILITIES: Array[String]
+
+    # One parameter as Method#parameters gives it; name is nil where Ruby
+    # gives none, as for an attribute writer's.
+    class Parameter < Data
+      attr_reader kind(): String
+
+      attr_reader name(): String?
+
+      def self.new: (String kind, String? name) -> instance
+                  | (kind: String, name: String?) -> instance
+
+      def self.members: () -> [ :kind, :name ]
+
+      def members: () -> [ :kind, :name ]
+    end
+
+    # A method the app's own files define, by its source location.
+    class Method < Data
       attr_reader name(): String
 
-      attr_reader superclass(): String
+      attr_reader singleton(): bool
 
-      def self.new: (String name, String superclass) -> instance
-                  | (name: String, superclass: String) -> instance
+      attr_reader visibility(): String
 
-      def self.members: () -> [ :name, :superclass ]
+      attr_reader parameters(): Array[Parameter]
 
-      def members: () -> [ :name, :superclass ]
+      def self.new: (String name, bool singleton, String visibility, Array[Parameter] parameters) -> instance
+                  | (name: String, singleton: bool, visibility: String, parameters: Array[Parameter]) -> instance
+
+      def self.members: () -> [ :name, :singleton, :visibility, :parameters ]
+
+      def members: () -> [ :name, :singleton, :visibility, :parameters ]
+    end
+
+    # A Data or a Struct class: its fields are its members, in order.
+    # keyword_init is Struct's keyword_init?: true takes keywords only,
+    # false positions only, and nil either; a Data class always takes either.
+    class Record < Data
+      attr_reader kind(): String
+
+      attr_reader fields(): Array[String]
+
+      attr_reader keyword_init(): bool?
+
+      def self.new: (String kind, Array[String] fields, bool? keyword_init) -> instance
+                  | (kind: String, fields: Array[String], keyword_init: bool?) -> instance
+
+      def self.members: () -> [ :kind, :fields, :keyword_init ]
+
+      def members: () -> [ :kind, :fields, :keyword_init ]
+    end
+
+    # A class or module the app's own code defines. superclass is the
+    # nearest named one, nil for Object; includes and extends are the
+    # modules it mixes in directly, in the order Ruby mixed them in; a
+    # module's self_type is the nearest class that every class including it
+    # descends from, nil when that is Object or when something extends it.
+    class Namespace < Data
+      attr_reader name(): String
+
+      attr_reader kind(): String
+
+      attr_reader superclass(): String?
+
+      attr_reader includes(): Array[String]
+
+      attr_reader extends(): Array[String]
+
+      attr_reader self_type(): String?
+
+      attr_reader constants(): Array[String]
+
+      attr_reader defined_methods(): Array[Method]
+
+      attr_reader record(): Record?
+
+      def self.new: (String name, String kind, String? superclass, Array[String] includes, Array[String] extends, String? self_type, Array[String] constants, Array[Method] defined_methods, Record? record) -> instance
+                  | (name: String, kind: String, superclass: String?, includes: Array[String], extends: Array[String], self_type: String?, constants: Array[String], defined_methods: Array[Method], record: Record?) -> instance
+
+      def self.members: () -> [ :name, :kind, :superclass, :includes, :extends, :self_type, :constants, :defined_methods, :record ]
+
+      def members: () -> [ :name, :kind, :superclass, :includes, :extends, :self_type, :constants, :defined_methods, :record ]
     end
 
     # One column. reads is what a read returns and writes what an assignment
@@ -190,6 +264,9 @@ module Railscan
     # : (String) -> Model?
     def model: (String) -> Model?
 
+    # : (String) -> Namespace?
+    def namespace: (String) -> Namespace?
+
     # Reads one JSON value against the shape, and names the place that does
     # not fit, such as facts.models[2].attributes[0].reads.
     class Reader
@@ -199,6 +276,26 @@ module Railscan
 
       # : () -> Facts
       def facts: () -> Facts
+
+      # : () -> Namespace
+      def namespace: () -> Namespace
+
+      # : () -> Method
+      def defined_method: () -> Method
+
+      # A parameter is written as Method#parameters gives it: [kind] or
+      # [kind, name].
+      # : () -> Parameter
+      def parameter: () -> Parameter
+
+      # : () -> Record
+      def record: () -> Record
+
+      # A string that must be one of the given values.
+      # @rbs key: String
+      # @rbs values: Array[String]
+      # : (String, Array[String]) -> String
+      def one_of: (String, Array[String]) -> String
 
       # : () -> Model
       def model: () -> Model

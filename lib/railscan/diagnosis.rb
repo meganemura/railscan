@@ -90,14 +90,13 @@ module Railscan
       return nil unless model && receiver
 
       entry = Registry.find(call.method, receiver) or return nil
-      signature = Signatures::Model.new(model, facts)
       case entry.kind
       when :conditions
-        missing_column(model, call.arguments.select(&:keyword), signature.conditions.keys) ||
-          wrong_type(model, call.arguments, signature.conditions.keys, query: true)
+        missing_column(model, call.arguments.select(&:keyword), Signatures.conditions(model, facts).keys) ||
+          wrong_type(model, call.arguments, Signatures.conditions(model, facts).keys, query: true)
       when :attributes
-        missing_column(model, call.arguments.select(&:keyword), signature.assignments.keys) ||
-          wrong_type(model, call.arguments, signature.assignments.keys, query: false)
+        missing_column(model, call.arguments.select(&:keyword), Signatures.assignments(model).keys) ||
+          wrong_type(model, call.arguments, Signatures.assignments(model).keys, query: false)
       when :columns
         missing_column(model, call.arguments.select { _1.symbol || _1.keyword }, model.attributes.map(&:name))
       when :associations

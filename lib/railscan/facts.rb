@@ -12,21 +12,61 @@ module Railscan
   Facts = Data.define(
     :rails, #: String
     :inputs, #: Inputs
-    :abstract_classes, #: Array[Facts::AbstractClass]
+    :namespaces, #: Array[Facts::Namespace]
     :models #: Array[Facts::Model]
   )
 
   class Facts
     # The facts format. A change that an older railscan cannot read raises it.
-    FORMAT = 1 #: Integer
+    FORMAT = 2 #: Integer
 
     # The JSON is not facts this railscan can read.
     class Invalid < StandardError; end
 
-    # An abstract class of the app, which models inherit from.
-    AbstractClass = Data.define(
+    # The kinds Method#parameters gives a parameter.
+    PARAMETER_KINDS = %w[req opt rest keyreq key keyrest block nokey].freeze #: Array[String]
+
+    VISIBILITIES = %w[public protected private].freeze #: Array[String]
+
+    # One parameter as Method#parameters gives it; name is nil where Ruby
+    # gives none, as for an attribute writer's.
+    Parameter = Data.define(
+      :kind, #: String
+      :name #: String?
+    )
+
+    # A method the app's own files define, by its source location.
+    Method = Data.define(
       :name, #: String
-      :superclass #: String
+      :singleton, #: bool
+      :visibility, #: String
+      :parameters #: Array[Parameter]
+    )
+
+    # A Data or a Struct class: its fields are its members, in order.
+    # keyword_init is Struct's keyword_init?: true takes keywords only,
+    # false positions only, and nil either; a Data class always takes either.
+    Record = Data.define(
+      :kind, #: String
+      :fields, #: Array[String]
+      :keyword_init #: bool?
+    )
+
+    # A class or module the app's own code defines. superclass is the
+    # nearest named one, nil for Object; includes and extends are the
+    # modules it mixes in directly, in the order Ruby mixed them in; a
+    # module's self_type is the nearest class that every class including it
+    # descends from, nil when that is Object or when something extends it.
+    Namespace = Data.define(
+      :name, #: String
+      :kind, #: String
+      :superclass, #: String?
+      :includes, #: Array[String]
+      :extends, #: Array[String]
+      :self_type, #: String?
+      :constants, #: Array[String]
+      :defined_methods, #: Array[Method]
+      :record #: Record?
     )
 
     # One column. reads is what a read returns and writes what an assignment
@@ -114,7 +154,12 @@ module Railscan
         railscan: FORMAT,
         rails: rails,
         inputs: inputs.to_h,
-        abstract_classes: abstract_classes.map(&:to_h),
+        namespaces: namespaces.map do |namespace|
+          namespace.to_h.merge(
+            defined_methods: namespace.defined_methods.map { _1.to_h.merge(parameters: _1.parameters.map { |parameter| [parameter.kind, parameter.name].compact }) },
+            record: namespace.record&.to_h
+          )
+        end,
         models: models.map do |model|
           model.to_h.merge(
             attributes: model.attributes.map { _1.to_h.compact.merge(reads: _1.reads, writes: _1.writes) },
@@ -131,6 +176,9 @@ module Railscan
 
     #: (String) -> Model?
     def model(name) = models.find { _1.name == name }
+
+    #: (String) -> Namespace?
+    def namespace(name) = namespaces.find { _1.name == name }
 
     # Reads one JSON value against the shape, and names the place that does
     # not fit, such as facts.models[2].attributes[0].reads.
@@ -153,11 +201,70 @@ module Railscan
           rails: fetch("rails", String),
           inputs: Inputs.new(
             digest: inputs.fetch("digest", String),
+            patterns: inputs.each("patterns") { _1.as(String) },
             files: files.to_h { |path, sha| [path, Reader.new(sha, "#{inputs.at}.files[#{path.inspect}]").as(String)] }
           ),
-          abstract_classes: each("abstract_classes") { AbstractClass.new(name: _1.fetch("name", String), superclass: _1.fetch("superclass", String)) },
+          namespaces: each("namespaces") { _1.namespace },
           models: each("models") { _1.model }
         )
+      end
+
+      #: () -> Namespace
+      def namespace
+        Namespace.new(
+          name: fetch("name", String),
+          kind: one_of("kind", %w[class module]),
+          superclass: optional("superclass", String),
+          includes: each("includes") { _1.as(String) },
+          extends: each("extends") { _1.as(String) },
+          self_type: optional("self_type", String),
+          constants: each("constants") { _1.as(String) },
+          defined_methods: each("defined_methods") { _1.defined_method },
+          record: self["record"].value.nil? ? nil : self["record"].record
+        )
+      end
+
+      #: () -> Method
+      def defined_method
+        Method.new(
+          name: fetch("name", String),
+          singleton: boolean("singleton"),
+          visibility: one_of("visibility", VISIBILITIES),
+          parameters: each("parameters") { _1.parameter }
+        )
+      end
+
+      # A parameter is written as Method#parameters gives it: [kind] or
+      # [kind, name].
+      #: () -> Parameter
+      def parameter
+        pair = as(Array) #: Array[untyped]
+        raise Invalid, "#{@at}: expected [kind] or [kind, name], got #{pair.inspect}" unless pair.size.between?(1, 2)
+
+        kind = Reader.new(pair[0], "#{@at}[0]").as(String)
+        raise Invalid, "#{@at}[0]: #{kind.inspect} is not a parameter kind" unless PARAMETER_KINDS.include?(kind)
+
+        Parameter.new(kind: kind, name: pair.size == 2 ? Reader.new(pair[1], "#{@at}[1]").as(String) : nil)
+      end
+
+      #: () -> Record
+      def record
+        Record.new(
+          kind: one_of("kind", %w[data struct]),
+          fields: each("fields") { _1.as(String) },
+          keyword_init: self["keyword_init"].value.nil? ? nil : boolean("keyword_init")
+        )
+      end
+
+      # A string that must be one of the given values.
+      # @rbs key: String
+      # @rbs values: Array[String]
+      #: (String, Array[String]) -> String
+      def one_of(key, values)
+        value = fetch(key, String) #: String
+        raise Invalid, "#{@at}.#{key}: expected one of #{values.join(", ")}, got #{value.inspect}" unless values.include?(value)
+
+        value
       end
 
       #: () -> Model

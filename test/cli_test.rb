@@ -25,6 +25,27 @@ class CLITest < Minitest::Test
     end
   end
 
+  def test_check_frozen_fails_when_one_of_the_apps_signature_files_changed
+    in_copy do |dir|
+      File.write(File.join(dir, "sig/order.rbs"), "\n", mode: "a")
+      assert_equal [2, "", "railscan: sig/order.rbs changed since .railscan/facts.json was written; run railscan rbs\n"],
+                   Shop.railscan(dir, "check", "--frozen")
+    end
+  end
+
+  # What a signature file that does not parse declares cannot be known, so
+  # railscan writes nothing rather than declare a member twice.
+  def test_rbs_stops_on_an_app_signature_file_that_does_not_parse
+    in_copy do |dir|
+      File.write(File.join(dir, "sig/order.rbs"), "class Order\n  def summary: () ->\nend\n")
+      FileUtils.rm(File.join(dir, "sig/railscan/order.rbs"))
+      status, out, err = Shop.railscan(dir, "rbs")
+      assert_equal [1, ""], [status, out]
+      assert_match(%r{\Arailscan: sig/order\.rbs does not parse: sig/order\.rbs:3:0\.\.\.3:3: Syntax error: }, err)
+      refute File.exist?(File.join(dir, "sig/railscan/order.rbs"))
+    end
+  end
+
   def test_check_frozen_fails_without_facts
     in_copy do |dir|
       FileUtils.rm(File.join(dir, ".railscan/facts.json"))
@@ -35,7 +56,7 @@ class CLITest < Minitest::Test
   def test_check_frozen_fails_on_facts_it_cannot_read
     in_copy do |dir|
       File.write(File.join(dir, ".railscan/facts.json"), %({"railscan": 0}))
-      assert_equal [2, "", "railscan: .railscan/facts.json cannot be read (facts.railscan: format 0, but this railscan reads format 1); run railscan rbs\n"],
+      assert_equal [2, "", "railscan: .railscan/facts.json cannot be read (facts.railscan: format 0, but this railscan reads format 2); run railscan rbs\n"],
                    Shop.railscan(dir, "check", "--frozen")
     end
   end
@@ -71,7 +92,7 @@ class CLITest < Minitest::Test
   def test_untyped_json_prints_one_object_per_entry
     in_copy do |dir|
       _, out, = Shop.railscan(dir, "untyped", "--json")
-      assert_equal({ "model" => "Comment", "subject" => "association commentable",
+      assert_equal({ "owner" => "Comment", "subject" => "association commentable",
                      "reason" => "a polymorphic association can hold a record of any model", "fix" => nil },
                    JSON.parse(out.lines.first))
       assert_equal 6, out.lines.size

@@ -22,6 +22,22 @@ module Shop
 
   def self.facts = @facts ||= Railscan::Facts.load(File.join(DIR, Railscan::Workspace::FACTS))
 
+  # What the shop's own signature files declare, over the core signatures
+  # and the stand-in for the Rails ones: what the committed signatures were
+  # written around, as far as a pure test can know it.
+  def self.declarations = @declarations ||= Railscan::Declarations.read(DIR, [library])
+
+  # The core signatures, the libraries the probes name, and the stand-in.
+  def self.library
+    loader = RBS::EnvironmentLoader.new
+    %w[date bigdecimal].each { loader.add(library: _1, version: nil) }
+    loader.add(path: Pathname(STUB))
+    loader
+  end
+
+  # The shop's own signature files, by path, as an app keeps them.
+  def self.app_signatures = Railscan::Declarations.app_files(DIR).to_h { [_1, File.read(File.join(DIR, _1))] }
+
   # Booting the app needs its bundle, and type checking it needs the Rails
   # signatures of its collection. Neither is there in a fresh checkout.
   def self.missing
@@ -88,15 +104,19 @@ module Probe
   RUBY
 
   # Each diagnostic Steep reports on the given Ruby, as railscan prints it.
-  def self.check(ruby, rbs: "", facts: Shop.facts)
+  # The shop's own signature files and the given RBS are the app's, so
+  # railscan leaves out what they declare, as it does in an app.
+  def self.check(ruby, rbs: "", facts: Shop.facts, app: Shop.app_signatures)
     Dir.mktmpdir do |dir|
-      Railscan::Signatures.of(facts).each { write(dir, File.join("sig/railscan", _1), _2) }
+      app.each { write(dir, _1, _2) }
       write(dir, "sig/rails.rbs", File.read(Shop::STUB))
-      write(dir, "sig/values.rbs", File.read(File.join(Shop::DIR, "sig/values.rbs")))
       write(dir, "sig/probe.rbs", rbs)
       write(dir, "app/probe.rb", ruby)
       write(dir, "Steepfile", STEEPFILE)
-      Railscan::Project.new(dir).diagnostics.map do |diagnostic, call|
+      project = Railscan::Project.new(dir)
+      declared = Railscan::Declarations.read(dir, project.libraries("sig/railscan/x.rbs"))
+      Railscan::Signatures.of(facts, declared).each { write(dir, File.join("sig/railscan", _1), _2) }
+      project.diagnostics.map do |diagnostic, call|
         (call ? Railscan::Diagnosis.rewrite(diagnostic, call, facts) : diagnostic)
       end
     end

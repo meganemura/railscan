@@ -69,6 +69,16 @@ module Railscan
     #: (String) -> bool
     def reads?(path) = @steep.targets.any? { _1.possible_signature_file?(Pathname(path)) }
 
+    # The library signatures (core, the Steepfile's libraries, and the RBS
+    # collection) of each target that reads the signature file, or of every
+    # target when none does: what a signature written there can name.
+    # @rbs path: String
+    #: (String) -> Array[RBS::EnvironmentLoader]
+    def libraries(path)
+      readers = @steep.targets.select { _1.possible_signature_file?(Pathname(path)) }
+      (readers.empty? ? @steep.targets : readers).map(&:new_env_loader)
+    end
+
     private
 
     #: () -> Hash[Pathname, Array[untyped]]

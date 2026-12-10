@@ -8,10 +8,10 @@ class WorkspaceTest < Minitest::Test
   def test_writing_twice_changes_nothing_the_second_time
     Dir.mktmpdir do |dir|
       workspace = Railscan::Workspace.new(dir)
-      written = workspace.write_signatures(Shop.facts)
-      assert_equal Railscan::Signatures.of(Shop.facts).keys.map { "sig/railscan/#{_1}" }, written
-      assert_equal [], workspace.write_signatures(Shop.facts)
-      assert_nil workspace.stale_signature(Shop.facts)
+      written = workspace.write_signatures(Shop.facts, Shop.declarations)
+      assert_equal Railscan::Signatures.of(Shop.facts, Shop.declarations).keys.map { "sig/railscan/#{_1}" }, written
+      assert_equal [], workspace.write_signatures(Shop.facts, Shop.declarations)
+      assert_nil workspace.stale_signature(Shop.facts, Shop.declarations)
     end
   end
 
@@ -23,19 +23,20 @@ class WorkspaceTest < Minitest::Test
       attributes = order.attributes.map { _1.name == "note" ? _1.with(reads: %("済み"), writes: %("済み")) : _1 }
       facts = Shop.facts.with(models: Shop.facts.models.map { _1 == order ? order.with(attributes: attributes) : _1 })
       workspace = Railscan::Workspace.new(dir)
-      assert_includes workspace.write_signatures(facts), "sig/railscan/order.rbs"
-      assert_equal [], workspace.write_signatures(facts)
-      assert_nil workspace.stale_signature(facts)
+      assert_includes workspace.write_signatures(facts, Shop.declarations), "sig/railscan/order.rbs"
+      assert_equal [], workspace.write_signatures(facts, Shop.declarations)
+      assert_nil workspace.stale_signature(facts, Shop.declarations)
     end
   end
 
-  def test_a_removed_model_takes_its_file_with_it
+  def test_a_removed_class_takes_its_file_with_it
     Dir.mktmpdir do |dir|
       workspace = Railscan::Workspace.new(dir)
-      workspace.write_signatures(Shop.facts)
-      without = Shop.facts.with(models: Shop.facts.models.reject { _1.name == "GiftCoupon" })
-      assert_equal "sig/railscan/gift_coupon.rbs", workspace.stale_signature(without)
-      assert_equal ["sig/railscan/gift_coupon.rbs"], workspace.write_signatures(without)
+      workspace.write_signatures(Shop.facts, Shop.declarations)
+      without = Shop.facts.with(models: Shop.facts.models.reject { _1.name == "GiftCoupon" },
+                                namespaces: Shop.facts.namespaces.reject { _1.name == "GiftCoupon" })
+      assert_equal "sig/railscan/gift_coupon.rbs", workspace.stale_signature(without, Shop.declarations)
+      assert_equal ["sig/railscan/gift_coupon.rbs"], workspace.write_signatures(without, Shop.declarations)
       refute File.exist?(File.join(dir, "sig/railscan/gift_coupon.rbs"))
     end
   end
@@ -43,12 +44,12 @@ class WorkspaceTest < Minitest::Test
   def test_a_hand_edit_is_stale_and_is_written_over
     Dir.mktmpdir do |dir|
       workspace = Railscan::Workspace.new(dir)
-      workspace.write_signatures(Shop.facts)
+      workspace.write_signatures(Shop.facts, Shop.declarations)
       File.write(File.join(dir, "sig/railscan/order.rbs"), "class ::Order\nend\n")
       File.write(File.join(dir, "sig/railscan/stray.rbs"), "")
-      assert_equal "sig/railscan/order.rbs", workspace.stale_signature(Shop.facts)
-      assert_equal %w[sig/railscan/order.rbs sig/railscan/stray.rbs], workspace.write_signatures(Shop.facts)
-      assert_nil workspace.stale_signature(Shop.facts)
+      assert_equal "sig/railscan/order.rbs", workspace.stale_signature(Shop.facts, Shop.declarations)
+      assert_equal %w[sig/railscan/order.rbs sig/railscan/stray.rbs], workspace.write_signatures(Shop.facts, Shop.declarations)
+      assert_nil workspace.stale_signature(Shop.facts, Shop.declarations)
     end
   end
 
@@ -65,6 +66,35 @@ class WorkspaceTest < Minitest::Test
       FileUtils.cp(File.join(Shop::DIR, "config/railscan.rb"), File.join(dir, "config"))
       File.write(File.join(dir, "db/schema.rb"), "\n", mode: "a")
       assert_equal "db/schema.rb", workspace.changed_input(Shop.facts)
+    end
+  end
+
+  # Every file the autoloaders load is an input, and so is each of the
+  # app's own signature files; railscan's own output is not.
+  def test_the_inputs_are_the_autoloaded_files_and_the_apps_signatures
+    files = Shop.facts.inputs.files.keys
+    assert_includes files, "app/services/payments/declined.rb"
+    assert_includes files, "app/models/concerns/labelled.rb"
+    assert_includes files, "sig/shipping_quote.rbs"
+    assert_equal [], files.grep(%r{\Asig/railscan/})
+    assert_equal [], files.grep(%r{\Aconfig/initializers/})
+  end
+
+  # A change to one of the app's signature files changes what railscan
+  # writes, not what the app holds, so the facts stand without a boot: the
+  # copy has no bin/rails to boot with.
+  def test_a_changed_signature_file_refreshes_the_facts_without_a_boot
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir)
+      FileUtils.rm(File.join(dir, "bin/rails"))
+      workspace = Railscan::Workspace.new(dir)
+      File.write(File.join(dir, "sig/order.rbs"), "class Order\nend\n")
+      assert_equal "sig/order.rbs", workspace.changed_input(Shop.facts)
+      facts = workspace.fresh_facts
+      assert_equal Shop.facts.namespaces, facts.namespaces
+      assert_nil workspace.changed_input(facts)
+      File.write(File.join(dir, "app/services/shipping_quote.rb"), "\n", mode: "a")
+      assert_raises(Railscan::Workspace::BootFailed) { workspace.fresh_facts }
     end
   end
 end

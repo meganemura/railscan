@@ -1,29 +1,789 @@
 {
-  "railscan": 1,
+  "railscan": 2,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "bc306fbdd497cc802b1379ca947e554016bb11726127b26761c16434b48229e1",
+    "digest": "852329fccce72360613e477b05145ae8acbb7657265f5656f98059f6489df216",
+    "patterns": [
+      "Gemfile.lock",
+      "db/schema.rb",
+      "db/*_schema.rb",
+      "db/structure.sql",
+      "db/*_structure.sql",
+      "config/railscan.rb",
+      "config/application.rb",
+      "app/models/**/*.rb",
+      "app/models/concerns/**/*.rb",
+      "app/services/**/*.rb",
+      "sig/**/*.rbs",
+      "Steepfile",
+      "rbs_collection.lock.yaml"
+    ],
     "files": {
       "Gemfile.lock": "2a7a037b0fb55f572c46e852fc6948490e8c57742229793b34f4eb927ff779d4",
+      "Steepfile": "dd78af763c40ba3348897cbfca0b94e79ed07a76355da42eeb180206bf8909d5",
+      "app/models/address.rb": "686b03f777826c4bd3cd08135ac58e4b1ab18fe6e3216c3120d85f23a935281b",
       "app/models/application_record.rb": "4f269f401f3a48c1c49a7afee84a2f8bf38db23fc634aca0c0734a23c7dab60c",
       "app/models/comment.rb": "f69304231c79e55d7f6675f643eb9ffab718f32c29cf82f67add0f84cc8f51fb",
-      "app/models/coupon.rb": "d3ca07157039f1531d8bc57c8183c2b4289093bebbe6e2b6c80fbbe5123f83f6",
-      "app/models/customer.rb": "4c97a0b8c39170c0bb86ac883098cb68c2a095dd27ea7fb5e207c722cccf083e",
+      "app/models/concerns/labelled.rb": "927f49c795284f7006657202e87a8828c62852dfe7658dded386728d70aaef5c",
+      "app/models/coupon.rb": "c18bd019a5e40afbe416e832db4b8c7ab688cd2b99e254786df9b3936c3d1517",
+      "app/models/customer.rb": "1d31a61ee4de2eb66ec66b387a33ed48ae2c002aeda2cd5086d1feece7611713",
+      "app/models/dimensions.rb": "655ef3a9fb398a344f7d66b0e4e11c6c3c213e0039028fdac158ae7def2adc6c",
       "app/models/gift_coupon.rb": "68182905bb04d294a500c56d1a5f56b5420e93778bf374172ef488ddd9b51941",
       "app/models/line_item.rb": "442337c88f6b51fa888f1958cc0f6de953137b5d154549fc3d4401e30e23e274",
       "app/models/money.rb": "3a4b439ce3bfeee20211dc22ccc8883eb9131eaf921a314e14a1d7319808de99",
-      "app/models/order.rb": "c1a63afc5b7bcdb46e67e2846dcb7342a381f394cd19ba6fc01fa8803a57949d",
+      "app/models/order.rb": "b7e8f56adfd198f9ee89f2e67eb0678db34a72ee983cb1cad805ed07e3cdcf92",
+      "app/models/parcel.rb": "68c6ec15df15a254e4bece5ff685cd8cfafdf7caf912faff110b91a0bd09e2fd",
       "app/models/report.rb": "aa28529bf7a701ac35de43c5316325f44b23a5964a605508caa13b83462ee616",
       "app/models/typed_id.rb": "0ea523f0874b33bcc75dcfb70d0fe7996e23454c46df7ed146285706a34b99e9",
       "app/models/upcase_string.rb": "95b68ad040f65713edd77dcaa30114ba8bec5f3ec7ce0a7297ab91811faff284",
+      "app/services/checkout.rb": "648fd639054a7f2716fc5484d618a8424720e42ba3a62badb46d78304f7cff2e",
+      "app/services/payments/card_charge.rb": "5502852ab1cbf3173a2c84eb5727af8576488982de61551c0927f4db46d8de64",
+      "app/services/payments/declined.rb": "bcc525ff9fdb4b40c13dfd84b1aca927c20e15efb35e9050b7c155add8cb12ea",
+      "app/services/shipping_quote.rb": "4ebe866d3da02b3666a1c1bc8a170148fcd6f66273907c6cb4e4f83b348980e3",
+      "config/application.rb": "32dc2620d7701c4a3cd866283baa4cebae2e8054fdcae2dd79e768fc2b17f080",
       "config/railscan.rb": "0903d45c2499a41f25ce287f2b080ba25429b883a7e5d3e7ec222b3f1e9f99a3",
-      "db/schema.rb": "5d58fb37738c2056e565af45063eadfe73d0e4251ece0ba7d4aaffbbd8c59b7a"
+      "db/schema.rb": "5d58fb37738c2056e565af45063eadfe73d0e4251ece0ba7d4aaffbbd8c59b7a",
+      "rbs_collection.lock.yaml": "9fc6fa3d13e763ad3079b68a4adcab417c423179a4da48788fffed04ff8cf130",
+      "sig/checkout.rbs": "ca8526cff14916e4bd4ab214ec982d99c09cb8cb5506701b9484b108db25afa0",
+      "sig/order.rbs": "617b65e39d87698766fb12cbe51757054b6cc826769734c7e18556834473f740",
+      "sig/shipping_quote.rbs": "4a35b32fbe671a87a421034e1c358bf199c33c94c37ede4e7d4da930753ef6f4",
+      "sig/values.rbs": "939b7f8a9bc64a1bc1a656a163019ed20a4c4f8b0f7e25d9908c8e9a309bf980"
     }
   },
-  "abstract_classes": [
+  "namespaces": [
+    {
+      "name": "Address",
+      "kind": "class",
+      "superclass": "Data",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [],
+      "record": {
+        "kind": "data",
+        "fields": [
+          "street",
+          "city"
+        ],
+        "keyword_init": null
+      }
+    },
     {
       "name": "ApplicationRecord",
-      "superclass": "ActiveRecord::Base"
+      "kind": "class",
+      "superclass": "ActiveRecord::Base",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [],
+      "record": null
+    },
+    {
+      "name": "Checkout",
+      "kind": "class",
+      "superclass": null,
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "initialize",
+          "singleton": false,
+          "visibility": "private",
+          "parameters": [
+            [
+              "req",
+              "customer"
+            ]
+          ]
+        },
+        {
+          "name": "largest",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "place",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "sku"
+            ],
+            [
+              "req",
+              "quantity"
+            ],
+            [
+              "req",
+              "price"
+            ]
+          ]
+        },
+        {
+          "name": "recent",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "skus",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
+      "record": null
+    },
+    {
+      "name": "Comment",
+      "kind": "class",
+      "superclass": "ApplicationRecord",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [],
+      "record": null
+    },
+    {
+      "name": "Coupon",
+      "kind": "class",
+      "superclass": "ApplicationRecord",
+      "includes": [
+        "Labelled"
+      ],
+      "extends": [
+        "Labelled::ClassMethods"
+      ],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [],
+      "record": null
+    },
+    {
+      "name": "Customer",
+      "kind": "class",
+      "superclass": "ApplicationRecord",
+      "includes": [
+        "Labelled"
+      ],
+      "extends": [
+        "Labelled::ClassMethods"
+      ],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [],
+      "record": null
+    },
+    {
+      "name": "Customer::Id",
+      "kind": "class",
+      "superclass": "TypedId",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [],
+      "record": null
+    },
+    {
+      "name": "Dimensions",
+      "kind": "class",
+      "superclass": "Struct",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [],
+      "record": {
+        "kind": "struct",
+        "fields": [
+          "width",
+          "height"
+        ],
+        "keyword_init": null
+      }
+    },
+    {
+      "name": "GiftCoupon",
+      "kind": "class",
+      "superclass": "Coupon",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [],
+      "record": null
+    },
+    {
+      "name": "Labelled",
+      "kind": "module",
+      "superclass": null,
+      "includes": [],
+      "extends": [
+        "ActiveSupport::Concern"
+      ],
+      "self_type": "ApplicationRecord",
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "label",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
+      "record": null
+    },
+    {
+      "name": "Labelled::ClassMethods",
+      "kind": "module",
+      "superclass": null,
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "label_prefix",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
+      "record": null
+    },
+    {
+      "name": "LineItem",
+      "kind": "class",
+      "superclass": "ApplicationRecord",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [],
+      "record": null
+    },
+    {
+      "name": "Money",
+      "kind": "class",
+      "superclass": null,
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "+",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "other"
+            ]
+          ]
+        },
+        {
+          "name": "==",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "other"
+            ]
+          ]
+        },
+        {
+          "name": "cents",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "initialize",
+          "singleton": false,
+          "visibility": "private",
+          "parameters": [
+            [
+              "req",
+              "cents"
+            ]
+          ]
+        }
+      ],
+      "record": null
+    },
+    {
+      "name": "Money::Type",
+      "kind": "class",
+      "superclass": "ActiveModel::Type::Value",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "cast",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "deserialize",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "serialize",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "type",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
+      "record": null
+    },
+    {
+      "name": "Order",
+      "kind": "class",
+      "superclass": "ApplicationRecord",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "annotate",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "text"
+            ],
+            [
+              "opt",
+              "author"
+            ],
+            [
+              "key",
+              "pinned"
+            ]
+          ]
+        },
+        {
+          "name": "summary",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
+      "record": null
+    },
+    {
+      "name": "Order::Id",
+      "kind": "class",
+      "superclass": "TypedId",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [],
+      "record": null
+    },
+    {
+      "name": "Parcel",
+      "kind": "class",
+      "superclass": "Data",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "heavy?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "initialize",
+          "singleton": false,
+          "visibility": "private",
+          "parameters": [
+            [
+              "keyreq",
+              "weight"
+            ],
+            [
+              "key",
+              "zone"
+            ]
+          ]
+        }
+      ],
+      "record": {
+        "kind": "data",
+        "fields": [
+          "weight",
+          "zone"
+        ],
+        "keyword_init": null
+      }
+    },
+    {
+      "name": "Payments",
+      "kind": "module",
+      "superclass": null,
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [],
+      "record": null
+    },
+    {
+      "name": "Payments::CardCharge",
+      "kind": "class",
+      "superclass": null,
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "amount",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "initialize",
+          "singleton": false,
+          "visibility": "private",
+          "parameters": [
+            [
+              "req",
+              "order"
+            ]
+          ]
+        }
+      ],
+      "record": null
+    },
+    {
+      "name": "Payments::Declined",
+      "kind": "class",
+      "superclass": "KeyError",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [],
+      "record": null
+    },
+    {
+      "name": "Report",
+      "kind": "class",
+      "superclass": "ApplicationRecord",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [],
+      "record": null
+    },
+    {
+      "name": "ShippingQuote",
+      "kind": "class",
+      "superclass": null,
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [
+        "RATES"
+      ],
+      "defined_methods": [
+        {
+          "name": "carrier",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "initialize",
+          "singleton": false,
+          "visibility": "private",
+          "parameters": [
+            [
+              "req",
+              "parcel"
+            ],
+            [
+              "opt",
+              "carrier"
+            ],
+            [
+              "key",
+              "express"
+            ]
+          ]
+        },
+        {
+          "name": "price",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "extras"
+            ],
+            [
+              "keyreq",
+              "zone"
+            ],
+            [
+              "key",
+              "insured"
+            ],
+            [
+              "keyrest",
+              "surcharges"
+            ],
+            [
+              "block",
+              "adjust"
+            ]
+          ]
+        },
+        {
+          "name": "rate",
+          "singleton": false,
+          "visibility": "private",
+          "parameters": [
+            [
+              "req",
+              "zone"
+            ]
+          ]
+        },
+        {
+          "name": "cheapest",
+          "singleton": true,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "parcel"
+            ],
+            [
+              "opt",
+              "carriers"
+            ]
+          ]
+        }
+      ],
+      "record": null
+    },
+    {
+      "name": "TypedId",
+      "kind": "class",
+      "superclass": null,
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "==",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "other"
+            ]
+          ]
+        },
+        {
+          "name": "eql?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "other"
+            ]
+          ]
+        },
+        {
+          "name": "hash",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "initialize",
+          "singleton": false,
+          "visibility": "private",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "to_s",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "value",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "[]",
+          "singleton": true,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "type",
+          "singleton": true,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
+      "record": null
+    },
+    {
+      "name": "TypedId::Type",
+      "kind": "class",
+      "superclass": "ActiveModel::Type::Value",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "cast",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "deserialize",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "id_class",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "initialize",
+          "singleton": false,
+          "visibility": "private",
+          "parameters": [
+            [
+              "req",
+              "id_class"
+            ]
+          ]
+        },
+        {
+          "name": "serialize",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "type",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
+      "record": null
+    },
+    {
+      "name": "UpcaseString",
+      "kind": "class",
+      "superclass": "ActiveModel::Type::String",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "cast",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        }
+      ],
+      "record": null
     }
   ],
   "models": [
@@ -152,7 +912,9 @@
         }
       ],
       "enums": [],
-      "scopes": [],
+      "scopes": [
+        "newest_first"
+      ],
       "accessors": [],
       "untyped": [
         {
@@ -265,7 +1027,9 @@
         }
       ],
       "enums": [],
-      "scopes": [],
+      "scopes": [
+        "newest_first"
+      ],
       "accessors": [
         "theme"
       ],
@@ -345,7 +1109,9 @@
         }
       ],
       "enums": [],
-      "scopes": [],
+      "scopes": [
+        "newest_first"
+      ],
       "accessors": [],
       "untyped": [
         {

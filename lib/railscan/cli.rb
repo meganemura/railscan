@@ -54,6 +54,9 @@ module Railscan
     rescue Facts::Invalid => e
       @err.puts "railscan: the facts the app gave cannot be read: #{e.message}"
       1
+    rescue Declarations::Invalid => e
+      @err.puts "railscan: #{e.message}"
+      1
     rescue Project::NoSteepfile => e
       @err.puts "railscan: #{e.message}"
       2
@@ -78,10 +81,19 @@ module Railscan
 
     #: () -> Integer
     def rbs
-      @workspace.write_signatures(@workspace.fresh_facts).each do |path|
+      declared = declarations(Project.new(@workspace.root))
+      @workspace.write_signatures(@workspace.fresh_facts, declared).each do |path|
         @out.puts "#{File.file?(File.join(@workspace.root, path)) ? "wrote" : "removed"} #{path}"
       end
       0
+    end
+
+    # What the signatures outside sig/railscan/ declare, read before
+    # anything is written, so a file that does not parse stops railscan.
+    # @rbs project: Project
+    #: (Project) -> Declarations
+    def declarations(project)
+      Declarations.read(@workspace.root, project.libraries(File.join(Workspace::SIGNATURES, "x.rbs")))
     end
 
     # @rbs paths: Array[String]
@@ -89,19 +101,20 @@ module Railscan
     # @rbs frozen: bool
     #: (Array[String], json: bool, frozen: bool) -> Integer
     def check(paths, json:, frozen:)
+      project = Project.new(@workspace.root)
+      declared = declarations(project)
       facts = frozen ? frozen_facts : @workspace.fresh_facts
       return 2 unless facts
 
       if frozen
-        if (stale = @workspace.stale_signature(facts))
+        if (stale = @workspace.stale_signature(facts, declared))
           @err.puts "railscan: #{stale} does not match #{Workspace::FACTS}; run railscan rbs"
           return 2
         end
       else
-        @workspace.write_signatures(facts)
+        @workspace.write_signatures(facts, declared)
       end
 
-      project = Project.new(@workspace.root)
       unless project.reads?(File.join(Workspace::SIGNATURES, "x.rbs"))
         @err.puts "railscan: the Steepfile reads no signature in #{Workspace::SIGNATURES}; add signature \"#{Workspace::SIGNATURES}\" to a target"
       end
@@ -135,17 +148,20 @@ module Railscan
       facts
     end
 
+    # What the facts leave untyped and what the signatures leave out, by
+    # the class or module each belongs to.
     # @rbs json: bool
     #: (json: bool) -> Integer
     def untyped(json:)
-      @workspace.fresh_facts.models.each do |model|
-        model.untyped.each do |entry|
-          if json
-            @out.puts JSON.generate({ model: model.name, subject: entry.subject, reason: entry.reason, fix: entry.fix })
-          else
-            @out.puts "#{model.name} #{entry.subject}: #{entry.reason}"
-            @out.puts "  fix: #{entry.fix}" if entry.fix
-          end
+      declared = declarations(Project.new(@workspace.root))
+      facts = @workspace.fresh_facts
+      entries = facts.models.flat_map { |model| model.untyped.map { [model.name, _1] } } + Signatures.untyped(facts, declared)
+      entries.each_with_index.sort_by { |(owner, _), index| [owner, index] }.each do |(owner, entry), _|
+        if json
+          @out.puts JSON.generate({ owner: owner, subject: entry.subject, reason: entry.reason, fix: entry.fix })
+        else
+          @out.puts "#{owner} #{entry.subject}: #{entry.reason}"
+          @out.puts "  fix: #{entry.fix}" if entry.fix
         end
       end
       0

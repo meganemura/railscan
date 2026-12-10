@@ -3,7 +3,8 @@
 module Railscan
   # The files railscan owns in an app: .railscan/facts.json, and the
   # signatures under sig/railscan/. It knows when each is stale and how to
-  # bring it up to date; it boots the app only in a child process.
+  # bring it up to date; it boots the app only in a child process, and only
+  # when a file the facts depend on changed.
   class Workspace
     FACTS: String
 
@@ -29,8 +30,8 @@ module Railscan
     # : () -> Facts?
     def facts: () -> Facts?
 
-    # The input file that changed since the facts were written, nil when
-    # none did.
+    # The first input file that changed since the facts were written, nil
+    # when none did.
     # @rbs facts: Facts
     # : (Facts) -> String?
     def changed_input: (Facts) -> String?
@@ -41,23 +42,28 @@ module Railscan
     # : () -> Facts
     def reflect: () -> Facts
 
-    # The facts, read again from the app when they are missing or stale.
+    # The facts, read again from the app when they are missing or when a
+    # file they depend on changed. When only a signature input changed, such
+    # as one of the app's own signature files, the facts stand without a
+    # boot, and only their record of the inputs is brought up to date.
     # : () -> Facts
     def fresh_facts: () -> Facts
 
-    # Writes the signatures of the facts. railscan owns sig/railscan/, so a
-    # file there that the facts no longer give is removed. Returns the
-    # paths it wrote or removed; a file whose text is already right is left
-    # untouched.
+    # Writes the signatures of the facts, leaving out what the declarations
+    # hold. railscan owns sig/railscan/, so a file there that the facts no
+    # longer give is removed. Returns the paths it wrote or removed; a file
+    # whose text is already right is left untouched.
     # @rbs facts: Facts
-    # : (Facts) -> Array[String]
-    def write_signatures: (Facts) -> Array[String]
+    # @rbs declared: Declarations
+    # : (Facts, Declarations) -> Array[String]
+    def write_signatures: (Facts, Declarations) -> Array[String]
 
     # The first signature file that differs from what the facts give, that
     # is missing, or that the facts no longer give.
     # @rbs facts: Facts
-    # : (Facts) -> String?
-    def stale_signature: (Facts) -> String?
+    # @rbs declared: Declarations
+    # : (Facts, Declarations) -> String?
+    def stale_signature: (Facts, Declarations) -> String?
 
     private
 

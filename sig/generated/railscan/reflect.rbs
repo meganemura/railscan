@@ -1,9 +1,10 @@
 # Generated from lib/railscan/reflect.rb with RBS::Inline
 
 # Reads the facts of a booted Rails app: its models, each attribute's Ruby
-# types, its associations, enums, and scopes. It runs inside the app process
-# (through `bin/rails runner`), so it loads nothing of railscan but Inputs, and
-# nothing outside the standard library. Everything after it reads the JSON.
+# types, its associations, enums, and scopes, and the shape of every class and
+# module the app's own code defines. It runs inside the app process (through
+# `bin/rails runner`), so it loads nothing of railscan but Inputs, and nothing
+# outside the standard library. Everything after it reads the JSON.
 module Railscan
   # Declares the Ruby types of an attribute type class the app defines.
   # config/railscan.rb calls it; the block receives the type object.
@@ -65,6 +66,19 @@ module Railscan
     # @rbs path: String
     # : (String) -> void
     def self.write: (String) -> void
+
+    # The directories, relative to the root, that the app's autoloaders load
+    # the app's own code from: those inside the root, except vendor/ and the
+    # directories gems are installed in, so a vendored or bundled gem's app/
+    # is not the app's. Tests, initializers, and files the app requires by
+    # hand are not autoloaded, so they are not the app's own code here.
+    # @rbs root: String
+    # : (String) -> Array[String]
+    def self.autoload_roots: (String) -> Array[String]
+
+    # @rbs path: String
+    # : (String) -> String?
+    def self.real: (String) -> String?
 
     # A class the app defines under app/models. A gem's models are the gem's.
     # @rbs klass: untyped
@@ -134,6 +148,88 @@ module Railscan
     # @rbs untyped: Array[Hash[Symbol, untyped]]
     # : (untyped, Array[Hash[Symbol, untyped]]) -> Array[Hash[Symbol, untyped]]
     def self.enums: (untyped, Array[Hash[Symbol, untyped]]) -> Array[Hash[Symbol, untyped]]
+
+    # Reads every class and module the app's own code defines, with what a
+    # skeleton signature needs: its shape, not its types. A constant is the
+    # app's when an autoloader loads it from one of the app's directories, or
+    # when it is a public constant of one of those that names a class or
+    # module by its own path, such as Order::Id or a concern's ClassMethods.
+    # A method is the app's when its source location is one of the files
+    # under those directories.
+    class Namespaces
+      VISIBILITIES: Array[Symbol]
+
+      # @rbs root: String
+      # @rbs roots: Array[String]
+      def initialize: (String root, Array[String] roots) -> void
+
+      # : () -> Array[Hash[Symbol, untyped]]
+      def read: () -> Array[Hash[Symbol, untyped]]
+
+      private
+
+      # What the autoloaders load from the app's directories. A directory
+      # with no file of its own is a namespace Zeitwerk makes, and is here too.
+      # : () -> Array[untyped]
+      def tops: () -> Array[untyped]
+
+      # @rbs mod: untyped
+      # : (untyped) -> Array[untyped]
+      def nested: (untyped) -> Array[untyped]
+
+      # The value when it is a class or module whose name is the path: not an
+      # alias of one named elsewhere.
+      # @rbs value: untyped
+      # @rbs path: String
+      # : (untyped, String) -> untyped
+      def named: (untyped, String) -> untyped
+
+      # @rbs path: String
+      # : (String) -> bool
+      def inside?: (String) -> bool
+
+      # @rbs path: String?
+      # : (String?) -> bool
+      def own_file?: (String?) -> bool
+
+      # @rbs path: String
+      # : (String) -> String?
+      def real: (String) -> String?
+
+      # @rbs mod: untyped
+      # : (untyped) -> Hash[Symbol, untyped]
+      def namespace: (untyped) -> Hash[Symbol, untyped]
+
+      # The modules among the ancestors that no other of them brings in, in
+      # the order they were mixed in. The ancestors come without the
+      # superclass's, which also holds what a gem prepends to Object or to
+      # Module. A module only Rails can name, such as a model's generated
+      # attribute methods, is a private constant and is left out.
+      # @rbs ancestors: Array[untyped]
+      # : (Array[untyped]) -> Array[String]
+      def direct: (Array[untyped]) -> Array[String]
+
+      # @rbs mod: untyped
+      # : (untyped) -> bool
+      def public?: (untyped) -> bool
+
+      # Every class that includes the module descends from this one, and
+      # this one does not include it: RBS counts a self type among the
+      # module's ancestors, so a class that includes the module cannot be
+      # its self type. A module that something extends has no one class for
+      # self.
+      # @rbs mod: untyped
+      # : (untyped) -> String?
+      def self_type: (untyped) -> String?
+
+      # @rbs chain: Array[untyped]
+      # : (Array[untyped]) -> Array[Hash[Symbol, untyped]]
+      def defined_methods: (Array[untyped]) -> Array[Hash[Symbol, untyped]]
+
+      # @rbs mod: untyped
+      # : (untyped) -> Hash[Symbol, untyped]?
+      def record: (untyped) -> Hash[Symbol, untyped]?
+    end
 
     # @rbs option: untyped
     # @rbs name: String

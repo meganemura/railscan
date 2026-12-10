@@ -106,6 +106,7 @@ class ::GiftCoupon < ::Coupon
   def orders=: (::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) -> (::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order])
   def order_ids: () -> ::Array[::Order::Id]
   def order_ids=: (::Array[(::Order::Id | ::Integer | ::String)]) -> ::Array[(::Order::Id | ::Integer | ::String)]
+  def self.newest_first: (*untyped, **untyped) -> ::GiftCoupon::ActiveRecord_Relation
   def self.where: () -> untyped
                 | (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) -> ::GiftCoupon::ActiveRecord_Relation
                 | (::String sql, *untyped binds) -> ::GiftCoupon::ActiveRecord_Relation
@@ -184,6 +185,7 @@ class ::GiftCoupon::ActiveRecord_Relation < ::ActiveRecord::Relation
   include ::Enumerable[::GiftCoupon]
   include ::ActiveRecord::Relation::Methods[::GiftCoupon, ::Integer]
 
+  def newest_first: (*untyped, **untyped) -> ::GiftCoupon::ActiveRecord_Relation
   def where: () -> untyped
            | (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) -> ::GiftCoupon::ActiveRecord_Relation
            | (::String sql, *untyped binds) -> ::GiftCoupon::ActiveRecord_Relation
@@ -258,6 +260,7 @@ class ::GiftCoupon::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::
   include ::Enumerable[::GiftCoupon]
   include ::ActiveRecord::Relation::Methods[::GiftCoupon, ::Integer]
 
+  def newest_first: (*untyped, **untyped) -> ::GiftCoupon::ActiveRecord_Relation
   def where: () -> untyped
            | (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) -> ::GiftCoupon::ActiveRecord_Relation
            | (::String sql, *untyped binds) -> ::GiftCoupon::ActiveRecord_Relation

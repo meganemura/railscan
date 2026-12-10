@@ -6,6 +6,11 @@ module ActiveSupport
   class TimeWithZone
   end
 
+  module Concern
+    def included: (?untyped base) ?{ () -> untyped } -> untyped
+    def class_methods: () { () -> untyped } -> untyped
+  end
+
   class HashWithIndifferentAccess[T, U] < ::Hash[T, U]
   end
 end
@@ -35,6 +40,7 @@ module ActiveRecord
     def self.has_one: (Symbol name, ?untyped scope, **untyped options) -> void
     def self.belongs_to: (Symbol name, ?untyped scope, **untyped options) -> void
     def self.has_and_belongs_to_many: (Symbol name, ?untyped scope, **untyped options) -> void
+    def self.scope: (Symbol name, untyped body) -> void
 
     module ClassMethods[Model, Relation, PrimaryKey]
       def all: () -> Relation

@@ -27,6 +27,12 @@ module Railscan
     # : () -> Integer
     def rbs: () -> Integer
 
+    # What the signatures outside sig/railscan/ declare, read before
+    # anything is written, so a file that does not parse stops railscan.
+    # @rbs project: Project
+    # : (Project) -> Declarations
+    def declarations: (Project) -> Declarations
+
     # @rbs paths: Array[String]
     # @rbs json: bool
     # @rbs frozen: bool
@@ -38,6 +44,8 @@ module Railscan
     # : () -> Facts?
     def frozen_facts: () -> Facts?
 
+    # What the facts leave untyped and what the signatures leave out, by
+    # the class or module each belongs to.
     # @rbs json: bool
     # : (json: bool) -> Integer
     def untyped: (json: bool) -> Integer

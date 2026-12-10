@@ -2,6 +2,8 @@
 class ::Order < ::ApplicationRecord
   extend ::ActiveRecord::Base::ClassMethods[::Order, ::Order::ActiveRecord_Relation, ::Order::Id]
 
+  def annotate: (untyped text, ?untyped author, ?pinned: untyped) ?{ (?) -> untyped } -> untyped
+
   def id: () -> ::Order::Id
   def id=: ((::Order::Id | ::Integer | ::String)) -> (::Order::Id | ::Integer | ::String)
   def id?: () -> bool

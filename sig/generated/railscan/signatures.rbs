@@ -1,9 +1,12 @@
 # Generated from lib/railscan/signatures.rb with RBS::Inline
 
 module Railscan
-  # Writes the facts as RBS: one file per model and per abstract class, keyed
-  # by its path under sig/railscan/. It is a pure function of the facts, so the
-  # same facts always give the same text.
+  # Writes the facts as RBS: one file per class or module the app defines,
+  # keyed by its path under sig/railscan/. A model's file holds what its
+  # columns and associations give, and every other file a skeleton: the
+  # shape of the class, untyped. Whatever the app's other signatures declare
+  # is left out. It is a pure function of the facts and the declarations, so
+  # the same two always give the same text.
   module Signatures
     HEADER: String
 
@@ -26,9 +29,198 @@ module Railscan
 
     EXPRESSION: String
 
+    # A name RBS can write as a class or a module.
+    CONSTANT_PATH: Regexp
+
+    # A positional parameter's name as RBS writes it; any other is left
+    # unnamed, which changes nothing a call can do.
+    PARAMETER: Regexp
+
+    # Any method takes a block: Ruby lets every method yield.
+    BLOCK: String
+
+    UNDECLARED_FIX: String
+
     # @rbs facts: Facts
-    # : (Facts) -> Hash[String, String]
-    def self.of: (Facts) -> Hash[String, String]
+    # @rbs declared: Declarations
+    # : (Facts, Declarations) -> Hash[String, String]
+    def self.of: (Facts, Declarations) -> Hash[String, String]
+
+    # What the signatures leave untyped that the facts cannot know, because
+    # it depends on the declarations: each entry with the class or module it
+    # belongs to.
+    # @rbs facts: Facts
+    # @rbs declared: Declarations
+    # : (Facts, Declarations) -> Array[[String, Facts::Untyped]]
+    def self.untyped: (Facts, Declarations) -> Array[[ String, Facts::Untyped ]]
+
+    # The parameters of a method as RBS writes them. RBS has no place for a
+    # required positional after an optional or a rest one, and Steep reads
+    # RBS's trailing positionals wrongly, so such a method takes any
+    # positionals. A keyword RBS cannot spell, or one named twice, makes it
+    # take any keywords.
+    # @rbs parameters: Array[Facts::Parameter]
+    # : (Array[Facts::Parameter]) -> String
+    def self.parameters: (Array[Facts::Parameter]) -> String
+
+    # Writes every file and gathers what it leaves untyped, in one pass, so
+    # the two never disagree.
+    class Writer
+      attr_reader files: Hash[String, String]
+
+      attr_reader untyped: Array[[ String, Facts::Untyped ]]
+
+      attr_reader declared: Declarations
+
+      # @rbs facts: Facts
+      # @rbs declared: Declarations
+      def initialize: (Facts facts, Declarations declared) -> void
+
+      # Whether the signatures the app reads, railscan's own among them,
+      # know the class or module.
+      # @rbs name: String
+      # : (String) -> bool
+      def known?: (String) -> bool
+
+      # The class or module as a type, its type parameters filled with
+      # untyped: a superclass or a mixin RBS knows only as generic, such as
+      # KeyError[K, R], needs them.
+      # @rbs name: String
+      # : (String) -> String
+      def instance: (String) -> String
+
+      # Whether one of the app's modules includes the module named, so that
+      # the module's included hook can run with that module as self.
+      # @rbs name: String
+      # : (String) -> bool
+      def included_by_module?: (String) -> bool
+
+      # @rbs owner: String
+      # @rbs subject: String
+      # @rbs reason: String
+      # @rbs fix: String?
+      # : (String, String, String, ?String?) -> nil
+      def leave: (String, String, String, ?String?) -> nil
+
+      private
+
+      # A model's name may have no namespace fact when it is defined outside
+      # the autoloaded files; it still gets its model signature.
+      # : () -> Hash[String, String]
+      def write: () -> Hash[String, String]
+    end
+
+    # One class or module of the app's, exact in what Ruby shows of its shape
+    # and untyped in everything else: the methods its own files define, with
+    # their visibility and parameters, the modules it mixes in, its
+    # constants, and the members of a Data or Struct class.
+    class Skeleton
+      attr_reader namespace: Facts::Namespace
+
+      # @rbs namespace: Facts::Namespace
+      # @rbs writer: Writer
+      def initialize: (Facts::Namespace namespace, Writer writer) -> void
+
+      # The skeleton's text, or nil when it would add nothing to what the
+      # other signatures already declare of the class or module.
+      # : () -> String?
+      def to_rbs: () -> String?
+
+      # The declaration line. A superclass or a self type that another
+      # signature already gives is left to that one; one that no signature
+      # knows is left out, with the reason.
+      # @rbs superclass: String?
+      # : (?superclass: String?) -> String
+      def header: (?superclass: String?) -> String
+
+      # : () -> Array[String]
+      def mixins: () -> Array[String]
+
+      # : () -> Array[String]
+      def members: () -> Array[String]
+
+      # Whether a signature outside railscan declares the member of the
+      # class or module named.
+      # @rbs owner: String
+      # @rbs kind: Symbol
+      # @rbs name: String
+      # : (String, Symbol, String) -> bool
+      def declares?: (String, Symbol, String) -> bool
+
+      # @rbs subject: String
+      # @rbs reason: String
+      # @rbs fix: String?
+      # : (String, String, ?String?) -> nil
+      def leave: (String, String, ?String?) -> nil
+
+      # Whether the app's own files define the method, so that no other
+      # writer may declare it.
+      # @rbs singleton: bool
+      # @rbs name: String
+      # : (bool, String) -> bool
+      def defines?: (bool, String) -> bool
+
+      private
+
+      # The declaration line with nothing after the name. Every declaration
+      # of a class must give the same type parameters, so it copies the
+      # other signatures'.
+      # : () -> String
+      def head: () -> String
+
+      # @rbs name: String
+      # @rbs role: String
+      # : (String, String) -> String?
+      def known: (String, String) -> String?
+
+      # @rbs kind: Symbol
+      # @rbs name: String
+      # : (Symbol, String) -> bool
+      def declared?: (Symbol, String) -> bool
+
+      # : () -> Array[String]
+      def constants: () -> Array[String]
+
+      # ActiveSupport::Concern runs an included block with the class that
+      # includes the concern as self, and every such class descends from the
+      # module's self type. The signatures of Concern cannot say so, which
+      # leaves the block's self the module and refuses every class method
+      # the block calls. A module that another of the app's modules includes
+      # can run the block with that module as self, so it keeps Concern's.
+      # : () -> Array[String]
+      def included_hook: () -> Array[String]
+
+      # : () -> Array[String]
+      def defined_methods: () -> Array[String]
+
+      # A Data class takes its members by position or by keyword, all of
+      # them unless its own initialize gives defaults. A Struct takes what
+      # its keyword_init allows, each member optional, or what its own
+      # initialize takes. RBS's Data and Struct declare new as something
+      # else, so the class declares its own.
+      # : () -> Array[String]
+      def record_methods: () -> Array[String]
+
+      # @rbs record: Facts::Record
+      # : (Facts::Record) -> Array[String]
+      def constructors: (Facts::Record) -> Array[String]
+
+      # Data's new hands its positions to initialize as keywords, in the
+      # order of the members, so an initialize of its own decides which
+      # positions are required and how many there can be.
+      # @rbs record: Facts::Record
+      # @rbs initialize: Facts::Method
+      # : (Facts::Record, Facts::Method) -> Array[String]
+      def data_constructors: (Facts::Record, Facts::Method) -> Array[String]
+
+      # @rbs name: String
+      # : (String) -> String?
+      def spell: (String) -> String?
+    end
+
+    # @rbs lines: Array[String]
+    # : (Array[String]) -> String
+    def self.indent: (Array[String]) -> String
 
     # Shop::LineItem is written to shop/line_item.rbs.
     # @rbs name: String
@@ -70,12 +262,29 @@ module Railscan
     # : (Facts::Enum, String) -> String
     def self.enum_method: (Facts::Enum, String) -> String
 
-    # One model's signature: the model class, its relation, and its
-    # association proxy.
+    # Each keyword a query condition takes, with its type: a column, a
+    # belongs_to by its record, and an association or a table for nested
+    # conditions.
+    # @rbs model: Facts::Model
+    # @rbs facts: Facts
+    # : (Facts::Model, Facts) -> Hash[String, String]
+    def self.conditions: (Facts::Model, Facts) -> Hash[String, String]
+
+    # Each keyword an assignment of attributes takes, with its type: a
+    # column, and an association by what its writer takes.
+    # @rbs model: Facts::Model
+    # : (Facts::Model) -> Hash[String, String]
+    def self.assignments: (Facts::Model) -> Hash[String, String]
+
+    # One model's signature: the model class, with its skeleton, its
+    # relation, and its association proxy. A method that another signature
+    # declares, or that the app's own files define, is left out: what the
+    # app wrote is what runs, and Rails' type for it no longer holds.
     class Model
       # @rbs model: Facts::Model
       # @rbs facts: Facts
-      def initialize: (Facts::Model model, Facts facts) -> void
+      # @rbs skeleton: Skeleton
+      def initialize: (Facts::Model model, Facts facts, Skeleton skeleton) -> void
 
       # : () -> String
       def to_rbs: () -> String
@@ -86,41 +295,50 @@ module Railscan
       # : (Array[String]) -> String
       def indent: (Array[String]) -> String
 
-      # A method with one or more overloads, with each `|` under the colon.
+      # A method with one or more overloads, with each `|` under the colon,
+      # or nil when the method is someone else's to declare. owner is the
+      # class the method is written in.
       # @rbs name: String
       # @rbs overloads: Array[String]
       # @rbs singleton: bool
-      # : (String, Array[String], ?singleton: bool) -> String
-      def define: (String, Array[String], ?singleton: bool) -> String
+      # @rbs owner: String
+      # : (String, Array[String], ?singleton: bool, ?owner: String) -> String?
+      def define: (String, Array[String], ?singleton: bool, ?owner: String) -> String?
 
-      # : () -> Array[String]
-      def attribute_methods: () -> Array[String]
+      # @rbs owner: String
+      # @rbs kind: Symbol
+      # @rbs name: String
+      # : (String, Symbol, String) -> bool
+      def taken?: (String, Symbol, String) -> bool
+
+      # : () -> Array[String?]
+      def attribute_methods: () -> Array[String?]
 
       # : () -> Array[String]
       def alias_methods: () -> Array[String]
 
-      # : () -> Array[String]
-      def accessor_methods: () -> Array[String]
+      # : () -> Array[String?]
+      def accessor_methods: () -> Array[String?]
 
-      # : () -> Array[String]
-      def association_methods: () -> Array[String]
-
-      # @rbs association: Facts::Association
-      # @rbs target: String?
-      # : (Facts::Association, String?) -> Array[String]
-      def singular_methods: (Facts::Association, String?) -> Array[String]
+      # : () -> Array[String?]
+      def association_methods: () -> Array[String?]
 
       # @rbs association: Facts::Association
       # @rbs target: String?
-      # : (Facts::Association, String?) -> Array[String]
-      def collection_methods: (Facts::Association, String?) -> Array[String]
+      # : (Facts::Association, String?) -> Array[String?]
+      def singular_methods: (Facts::Association, String?) -> Array[String?]
+
+      # @rbs association: Facts::Association
+      # @rbs target: String?
+      # : (Facts::Association, String?) -> Array[String?]
+      def collection_methods: (Facts::Association, String?) -> Array[String?]
 
       # @rbs pattern: String
       # : (String) -> String
       def untyped_method: (String) -> String
 
-      # : () -> Array[String]
-      def enum_methods: () -> Array[String]
+      # : () -> Array[String?]
+      def enum_methods: () -> Array[String?]
 
       # Scopes are class methods, and a relation and a proxy answer them too.
       # : () -> Array[String]
@@ -128,16 +346,21 @@ module Railscan
 
       # An association whose scope is a lambda runs it on the other model's
       # relation, so its columns are checked against that model.
-      # : () -> Array[String]
-      def macros: () -> Array[String]
+      # : () -> Array[String?]
+      def macros: () -> Array[String?]
 
-      # : () -> Array[String]
-      def proxy_methods: () -> Array[String]
+      # : () -> Array[String?]
+      def proxy_methods: () -> Array[String?]
+
+      # The class a receiver's methods are written in.
+      # @rbs receiver: Symbol
+      # : (Symbol) -> String
+      def owner_of: (Symbol) -> String
 
       # The scopes and the registry methods a receiver answers.
       # @rbs receiver: Symbol
-      # : (Symbol) -> Array[String]
-      def query: (Symbol) -> Array[String]
+      # : (Symbol) -> Array[String?]
+      def query: (Symbol) -> Array[String?]
 
       # @rbs entry: Registry::Entry
       # : (Registry::Entry) -> Array[String]
@@ -150,21 +373,6 @@ module Railscan
       # @rbs entry: Registry::Entry
       # : (Registry::Entry) -> String
       def block: (Registry::Entry) -> String
-
-      public
-
-      # Each keyword a query condition takes, with its type: a column, a
-      # belongs_to by its record, and an association or a table for nested
-      # conditions.
-      # : () -> Hash[String, String]
-      def conditions: () -> Hash[String, String]
-
-      # Each keyword an assignment of attributes takes, with its type: a
-      # column, and an association by what its writer takes.
-      # : () -> Hash[String, String]
-      def assignments: () -> Hash[String, String]
-
-      private
 
       # : () -> String
       def columns: () -> String

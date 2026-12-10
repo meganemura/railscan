@@ -31,7 +31,44 @@ class FactsTest < Minitest::Test
     assert_equal [%w[customer belongs_to Customer], %w[coupon belongs_to Coupon], %w[line_items has_many LineItem]],
                  order.associations.map { [_1.name, _1.macro, _1.model] }
     assert_equal "Coupon", Shop.facts.model("GiftCoupon")&.superclass
-    assert_equal [["ApplicationRecord", "ActiveRecord::Base"]], Shop.facts.abstract_classes.map { [_1.name, _1.superclass] }
+  end
+
+  # Every class and module the app's autoloaded files define, models among
+  # them, and the directory that defines no file of its own.
+  def test_the_shop_names_each_class_and_module_its_own_files_define
+    assert_equal %w[Address ApplicationRecord Checkout Comment Coupon Customer Customer::Id Dimensions GiftCoupon Labelled
+                    Labelled::ClassMethods LineItem Money Money::Type Order Order::Id Parcel Payments Payments::CardCharge
+                    Payments::Declined Report ShippingQuote TypedId TypedId::Type UpcaseString],
+                 Shop.facts.namespaces.map(&:name)
+    payments = Shop.facts.namespace("Payments") or flunk
+    assert_equal ["module", [], []], [payments.kind, payments.defined_methods, payments.constants]
+    assert_equal "KeyError", Shop.facts.namespace("Payments::Declined")&.superclass
+  end
+
+  def test_a_method_keeps_its_visibility_and_parameters_as_ruby_gives_them
+    quote = Shop.facts.namespace("ShippingQuote") or flunk
+    assert_equal ["RATES"], quote.constants
+    assert_equal [
+      ["carrier", false, "public", []],
+      ["initialize", false, "private", [%w[req parcel], %w[opt carrier], %w[key express]]],
+      ["price", false, "public", [%w[rest extras], %w[keyreq zone], %w[key insured], %w[keyrest surcharges], %w[block adjust]]],
+      ["rate", false, "private", [%w[req zone]]],
+      ["cheapest", true, "public", [%w[req parcel], %w[opt carriers]]]
+    ], quote.defined_methods.map { [_1.name, _1.singleton, _1.visibility, _1.parameters.map { |p| [p.kind, p.name] }] }
+  end
+
+  def test_a_concern_reaches_its_includers_and_their_classes
+    labelled = Shop.facts.namespace("Labelled") or flunk
+    assert_equal [["ActiveSupport::Concern"], "ApplicationRecord"], [labelled.extends, labelled.self_type]
+    customer = Shop.facts.namespace("Customer") or flunk
+    assert_equal [["Labelled"], ["Labelled::ClassMethods"]], [customer.includes, customer.extends]
+  end
+
+  def test_a_data_or_struct_class_keeps_its_members
+    assert_equal ["Data", "data", %w[weight zone], nil],
+                 Shop.facts.namespace("Parcel")&.then { [_1.superclass, _1.record&.kind, _1.record&.fields, _1.record&.keyword_init] }
+    assert_equal ["Struct", "struct", %w[width height], nil],
+                 Shop.facts.namespace("Dimensions")&.then { [_1.superclass, _1.record&.kind, _1.record&.fields, _1.record&.keyword_init] }
   end
 
   def test_what_stays_untyped_says_why
@@ -47,7 +84,11 @@ class FactsTest < Minitest::Test
   end
 
   def test_a_fact_railscan_cannot_use_is_refused_with_its_place
-    assert_equal "facts.railscan: format 2, but this railscan reads format 1", refusal { _1["railscan"] = 2 }
+    assert_equal "facts.railscan: format 1, but this railscan reads format 2", refusal { _1["railscan"] = 1 }
+    assert_equal %(facts.namespaces[21].defined_methods[1].parameters[0][0]: "block!" is not a parameter kind),
+                 refusal { _1["namespaces"][21]["defined_methods"][1]["parameters"][0] = ["block!", "x"] }
+    assert_equal %(facts.namespaces[0].kind: expected one of class, module, got "struct"),
+                 refusal { _1["namespaces"][0]["kind"] = "struct" }
     assert_equal "facts.models[0].associations[0].macro: missing", refusal { _1["models"][0]["associations"][0].delete("macro") }
     assert_equal "facts.models[0].name: expected string, got 3", refusal { _1["models"][0]["name"] = 3 }
     assert_match(/\Afacts\.models\[1\]\.attributes\[0\]\.reads: "::Money \|" is not an RBS type/,

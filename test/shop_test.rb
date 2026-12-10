@@ -29,6 +29,16 @@ class ShopTest < Minitest::Test
 
   ORDER_COLUMNS = "(columns: id, customer_id, coupon_id, status, total, placed_at, note, created_at, updated_at)"
 
+  # What Steep cannot follow in the shop's concern: the lambda a scope
+  # runs on the including model's relation, a method defined in a block
+  # that Ruby runs in another module, and self.class of a module's
+  # instance, which RBS types as the self type's class alone.
+  CONCERN = <<~TEXT
+    app/models/concerns/labelled.rb:8:30: [error] Type `singleton(::ApplicationRecord)` does not have method `order`
+    app/models/concerns/labelled.rb:12:8: [warning] Method `::Labelled#label_prefix` is not declared in RBS
+    app/models/concerns/labelled.rb:15:28: [error] Type `singleton(::ApplicationRecord)` does not have method `label_prefix`
+  TEXT
+
   def setup = Shop.require!(self)
 
   def test_the_booted_shop_gives_the_committed_facts
@@ -50,14 +60,17 @@ class ShopTest < Minitest::Test
     end
   end
 
-  def test_check_passes_the_shop_and_names_each_planted_mistake
+  # A new file under app/ is a new input, so the second check boots the
+  # copy to read the app again.
+  def test_check_reports_what_steep_cannot_follow_and_names_each_planted_mistake
     Dir.mktmpdir do |dir|
-      Shop.copy(dir)
-      assert_equal [0, "", "0 diagnostics\n"], Shop.railscan(dir, "check", "--frozen")
+      Shop.copy(dir, database: true)
+      assert_equal [1, CONCERN, "3 diagnostics\n"], Shop.railscan(dir, "check", "--frozen")
 
       File.write(File.join(dir, "app/services/planted.rb"), PLANTED)
       File.write(File.join(dir, "sig/planted.rbs"), PLANTED_RBS)
-      assert_equal [1, <<~TEXT, "5 diagnostics\n"], Shop.railscan(dir, "check")
+      assert_equal [1, <<~TEXT, "8 diagnostics\n"], Shop.railscan(dir, "check")
+        #{CONCERN.chomp}
         app/services/planted.rb:5:16: [error] Order has no column nte. Did you mean note? #{ORDER_COLUMNS}
         app/services/planted.rb:6:39: [error] Order.customer_id takes Customer::Id, Integer, or String, not Order::Id.
         app/services/planted.rb:7:22: [error] LineItem has no association ordr. Did you mean order? (associations: order)

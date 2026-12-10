@@ -1,0 +1,85 @@
+# Generated from lib/railscan/declarations.rb with RBS::Inline
+
+module Railscan
+  # What the signatures outside sig/railscan/ already declare, by class or
+  # module name: that it is declared, its type parameters, whether a
+  # declaration names its superclass or a self type, and each member. What is
+  # declared here wins: railscan writes none of it. It reads RBS and never
+  # Ruby. The app's own signature files are the .rbs files under sig/ outside
+  # sig/railscan/, and it parses them itself; the library signatures come as
+  # the loaders Project builds from the Steepfile.
+  class Declarations
+    # A signature file that does not parse. Writing past it would declare
+    # what it may already declare a second time.
+    class Invalid < StandardError
+    end
+
+    # The app's own signature files under the app root, in path order.
+    # @rbs root: String
+    # : (String) -> Array[String]
+    def self.app_files: (String) -> Array[String]
+
+    # Parses the app's own signature files first, so that one that does not
+    # parse stops railscan before it reads the libraries.
+    # @rbs root: String
+    # @rbs libraries: Array[RBS::EnvironmentLoader]
+    # : (String, Array[RBS::EnvironmentLoader]) -> Declarations
+    def self.read: (String, Array[RBS::EnvironmentLoader]) -> Declarations
+
+    # @rbs buffer: RBS::Buffer
+    # : (RBS::Buffer) -> Array[RBS::AST::Declarations::t]
+    def self.parse: (RBS::Buffer) -> Array[RBS::AST::Declarations::t]
+
+    # Each class or module as all of its declarations together say: its
+    # type parameters, whether one names a superclass or a self type, and
+    # its members.
+    def initialize: () -> void
+
+    # @rbs decls: Array[RBS::AST::Declarations::t]
+    # : (Array[RBS::AST::Declarations::t]) -> self
+    def add: (Array[RBS::AST::Declarations::t]) -> self
+
+    # @rbs name: String
+    # : (String) -> bool
+    def declared?: (String) -> bool
+
+    # The type parameters as RBS spells them, such as "out T < Integer".
+    # @rbs name: String
+    # : (String) -> Array[String]
+    def type_params: (String) -> Array[String]
+
+    # @rbs name: String
+    # : (String) -> bool
+    def superclass?: (String) -> bool
+
+    # @rbs name: String
+    # : (String) -> bool
+    def self_type?: (String) -> bool
+
+    # Whether the class or module declares the member: an :instance or a
+    # :singleton method (an attribute or an alias declares its methods), or
+    # a :constant.
+    # @rbs name: String
+    # @rbs kind: Symbol
+    # @rbs member: String
+    # : (String, Symbol, String) -> bool
+    def member?: (String, Symbol, String) -> bool
+
+    private
+
+    # @rbs name: RBS::TypeName
+    # : (RBS::TypeName) -> Hash[Symbol, untyped]
+    def entry: (RBS::TypeName) -> Hash[Symbol, untyped]
+
+    # @rbs decl: untyped
+    # @rbs namespace: RBS::Namespace
+    # : (untyped, RBS::Namespace) -> void
+    def walk: (untyped, RBS::Namespace) -> void
+
+    # @rbs entry: Hash[Symbol, untyped]
+    # @rbs member: untyped
+    # @rbs namespace: RBS::Namespace
+    # : (Hash[Symbol, untyped], untyped, RBS::Namespace) -> void
+    def member: (Hash[Symbol, untyped], untyped, RBS::Namespace) -> void
+  end
+end

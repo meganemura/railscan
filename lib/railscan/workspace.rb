@@ -4,6 +4,7 @@
 require "fileutils"
 require "open3"
 require "rbconfig"
+require_relative "declarations"
 require_relative "facts"
 require_relative "inputs"
 require_relative "signatures"
@@ -11,7 +12,8 @@ require_relative "signatures"
 module Railscan
   # The files railscan owns in an app: .railscan/facts.json, and the
   # signatures under sig/railscan/. It knows when each is stale and how to
-  # bring it up to date; it boots the app only in a child process.
+  # bring it up to date; it boots the app only in a child process, and only
+  # when a file the facts depend on changed.
   class Workspace
     FACTS = ".railscan/facts.json" #: String
     SIGNATURES = "sig/railscan" #: String
@@ -45,11 +47,11 @@ module Railscan
       nil
     end
 
-    # The input file that changed since the facts were written, nil when
-    # none did.
+    # The first input file that changed since the facts were written, nil
+    # when none did.
     # @rbs facts: Facts
     #: (Facts) -> String?
-    def changed_input(facts) = Inputs.read(@root).changed_since(facts.inputs)
+    def changed_input(facts) = facts.inputs.reread(@root).changes_since(facts.inputs).first
 
     # Boots the app in a child process, reads its models, and writes the
     # facts. The child writes to a scratch file, and the facts file is
@@ -75,21 +77,32 @@ module Railscan
       end
     end
 
-    # The facts, read again from the app when they are missing or stale.
+    # The facts, read again from the app when they are missing or when a
+    # file they depend on changed. When only a signature input changed, such
+    # as one of the app's own signature files, the facts stand without a
+    # boot, and only their record of the inputs is brought up to date.
     #: () -> Facts
     def fresh_facts
-      current = facts
-      current && changed_input(current).nil? ? current : reflect
+      current = facts or return reflect
+      inputs = current.inputs.reread(@root)
+      changes = inputs.changes_since(current.inputs)
+      return current if changes.empty?
+      return reflect unless changes.all? { Inputs.signature_only?(_1) }
+
+      refreshed = current.with(inputs: inputs)
+      File.write(File.join(@root, FACTS), refreshed.to_json)
+      refreshed
     end
 
-    # Writes the signatures of the facts. railscan owns sig/railscan/, so a
-    # file there that the facts no longer give is removed. Returns the
-    # paths it wrote or removed; a file whose text is already right is left
-    # untouched.
+    # Writes the signatures of the facts, leaving out what the declarations
+    # hold. railscan owns sig/railscan/, so a file there that the facts no
+    # longer give is removed. Returns the paths it wrote or removed; a file
+    # whose text is already right is left untouched.
     # @rbs facts: Facts
-    #: (Facts) -> Array[String]
-    def write_signatures(facts)
-      wanted = Signatures.of(facts).transform_keys { File.join(SIGNATURES, _1) }
+    # @rbs declared: Declarations
+    #: (Facts, Declarations) -> Array[String]
+    def write_signatures(facts, declared)
+      wanted = Signatures.of(facts, declared).transform_keys { File.join(SIGNATURES, _1) }
       touched = [] #: Array[String]
       wanted.each do |path, text|
         full = File.join(@root, path)
@@ -110,9 +123,10 @@ module Railscan
     # The first signature file that differs from what the facts give, that
     # is missing, or that the facts no longer give.
     # @rbs facts: Facts
-    #: (Facts) -> String?
-    def stale_signature(facts)
-      wanted = Signatures.of(facts).transform_keys { File.join(SIGNATURES, _1) }
+    # @rbs declared: Declarations
+    #: (Facts, Declarations) -> String?
+    def stale_signature(facts, declared)
+      wanted = Signatures.of(facts, declared).transform_keys { File.join(SIGNATURES, _1) }
       (wanted.keys | written_signatures).sort.find do |path|
         full = File.join(@root, path)
         !File.file?(full) || File.read(full, encoding: "UTF-8") != wanted[path]

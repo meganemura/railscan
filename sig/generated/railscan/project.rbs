@@ -35,6 +35,13 @@ module Railscan
     # : (String) -> bool
     def reads?: (String) -> bool
 
+    # The library signatures (core, the Steepfile's libraries, and the RBS
+    # collection) of each target that reads the signature file, or of every
+    # target when none does: what a signature written there can name.
+    # @rbs path: String
+    # : (String) -> Array[RBS::EnvironmentLoader]
+    def libraries: (String) -> Array[RBS::EnvironmentLoader]
+
     private
 
     # : () -> Hash[Pathname, Array[untyped]]

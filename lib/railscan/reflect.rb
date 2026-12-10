@@ -5,9 +5,10 @@ require "json"
 require_relative "inputs"
 
 # Reads the facts of a booted Rails app: its models, each attribute's Ruby
-# types, its associations, enums, and scopes. It runs inside the app process
-# (through `bin/rails runner`), so it loads nothing of railscan but Inputs, and
-# nothing outside the standard library. Everything after it reads the JSON.
+# types, its associations, enums, and scopes, and the shape of every class and
+# module the app's own code defines. It runs inside the app process (through
+# `bin/rails runner`), so it loads nothing of railscan but Inputs, and nothing
+# outside the standard library. Everything after it reads the JSON.
 module Railscan
   # Declares the Ruby types of an attribute type class the app defines.
   # config/railscan.rb calls it; the block receives the type object.
@@ -101,23 +102,50 @@ module Railscan
     #: (String) -> void
     def self.write(path)
       root = File.realpath(Rails.root.to_s)
-      inputs = Inputs.read(root)
+      roots = autoload_roots(root)
+      inputs = Inputs.read(root, Inputs::FACTS + roots.map { "#{_1}/**/*.rb" } + Inputs::SIGNATURES)
       ActiveRecord::Base.singleton_class.prepend(EnumRecorder)
       config = File.join(root, "config/railscan.rb")
       load config if File.file?(config)
       Rails.application.eager_load!
 
       own = ActiveRecord::Base.descendants.select { own?(_1, root) }.sort_by(&:name)
-      abstract, models = own.partition(&:abstract_class?)
-      models = models.select(&:table_exists?)
+      models = own.reject(&:abstract_class?).select(&:table_exists?)
       facts = {
-        railscan: 1,
+        railscan: 2,
         rails: Rails.version,
         inputs: inputs.to_h,
-        abstract_classes: abstract.map { { name: _1.name, superclass: superclass_of(_1, own) } },
+        namespaces: Namespaces.new(root, roots).read,
         models: models.map { model(_1, root, own, models) }
       }
       File.write(path, JSON.generate(facts))
+    end
+
+    # The directories, relative to the root, that the app's autoloaders load
+    # the app's own code from: those inside the root, except vendor/ and the
+    # directories gems are installed in, so a vendored or bundled gem's app/
+    # is not the app's. Tests, initializers, and files the app requires by
+    # hand are not autoloaded, so they are not the app's own code here.
+    # @rbs root: String
+    #: (String) -> Array[String]
+    def self.autoload_roots(root)
+      gems = [*Gem.path, (Bundler.bundle_path.to_s if defined?(Bundler))].compact.filter_map { real(_1) }
+      dirs = Rails.autoloaders.flat_map(&:dirs).filter_map { real(_1) } #: Array[String]
+      dirs.filter_map do |dir|
+        next unless dir.start_with?("#{root}/")
+        next if gems.any? { dir == _1 || dir.start_with?("#{_1}/") }
+
+        relative = dir.delete_prefix("#{root}/")
+        relative unless relative == "vendor" || relative.start_with?("vendor/")
+      end.uniq.sort
+    end
+
+    # @rbs path: String
+    #: (String) -> String?
+    def self.real(path)
+      File.realpath(path)
+    rescue SystemCallError
+      nil
     end
 
     # A class the app defines under app/models. A gem's models are the gem's.
@@ -339,6 +367,189 @@ module Railscan
           scopes: options.fetch(:scopes, true) ? true : false,
           instance_methods: options.fetch(:instance_methods, true) ? true : false
         }
+      end
+    end
+
+    # Reads every class and module the app's own code defines, with what a
+    # skeleton signature needs: its shape, not its types. A constant is the
+    # app's when an autoloader loads it from one of the app's directories, or
+    # when it is a public constant of one of those that names a class or
+    # module by its own path, such as Order::Id or a concern's ClassMethods.
+    # A method is the app's when its source location is one of the files
+    # under those directories.
+    class Namespaces
+      VISIBILITIES = %i[public protected private].freeze #: Array[Symbol]
+
+      # @rbs root: String
+      # @rbs roots: Array[String]
+      def initialize(root, roots) #: void
+        @files = roots.flat_map { |dir| Dir.glob("#{dir}/**/*.rb", base: root).filter_map { Reflect.real(File.join(root, _1)) } }.to_set #: Set[String]
+        @dirs = roots.map { File.join(root, _1) } #: Array[String]
+        @real = {} #: Hash[String, String?]
+        @classes = ObjectSpace.each_object(Class).to_a #: Array[untyped]
+      end
+
+      #: () -> Array[Hash[Symbol, untyped]]
+      def read
+        found = {} #: Hash[String, untyped]
+        queue = tops
+        while (mod = queue.shift)
+          next if found.key?(mod.name)
+
+          found[mod.name] = mod
+          queue.concat(nested(mod))
+        end
+        found.sort.map { |_, mod| namespace(mod) }
+      end
+
+      private
+
+      # What the autoloaders load from the app's directories. A directory
+      # with no file of its own is a namespace Zeitwerk makes, and is here too.
+      #: () -> Array[untyped]
+      def tops
+        cpaths = Rails.autoloaders.flat_map do |loader|
+          raise "railscan reads the app's classes through Zeitwerk's Loader#all_expected_cpaths, which this Zeitwerk lacks; update zeitwerk" unless loader.respond_to?(:all_expected_cpaths)
+
+          loader.all_expected_cpaths.filter_map { |path, cpath| cpath if cpath != "Object" && inside?(path) }
+        end
+        cpaths.uniq.sort.filter_map { named(Object.const_get(_1), _1) }
+      end
+
+      # @rbs mod: untyped
+      #: (untyped) -> Array[untyped]
+      def nested(mod)
+        mod.constants(false).sort.filter_map { named(mod.const_get(_1, false), "#{mod.name}::#{_1}") }
+      end
+
+      # The value when it is a class or module whose name is the path: not an
+      # alias of one named elsewhere.
+      # @rbs value: untyped
+      # @rbs path: String
+      #: (untyped, String) -> untyped
+      def named(value, path) = value.is_a?(Module) && value.name == path ? value : nil
+
+      # @rbs path: String
+      #: (String) -> bool
+      def inside?(path)
+        real = real(path) or return false
+        @dirs.any? { real == _1 || real.start_with?("#{_1}/") }
+      end
+
+      # @rbs path: String?
+      #: (String?) -> bool
+      def own_file?(path)
+        return false unless path
+
+        real = real(path)
+        !real.nil? && @files.include?(real)
+      end
+
+      # @rbs path: String
+      #: (String) -> String?
+      def real(path) = @real.fetch(path) { @real[path] = Reflect.real(path) }
+
+      # @rbs mod: untyped
+      #: (untyped) -> Hash[Symbol, untyped]
+      def namespace(mod)
+        klass = mod.is_a?(Class)
+        # An anonymous superclass, such as the one Data.define returns, has
+        # no name RBS can write, so the class stands on the nearest named one
+        # and takes the anonymous ones' members as its own.
+        chain = [mod] #: Array[untyped]
+        stop = klass ? mod.superclass : nil #: untyped
+        while stop && stop.name.nil?
+          chain << stop
+          stop = stop.superclass
+        end
+        {
+          name: mod.name,
+          kind: klass ? "class" : "module",
+          superclass: stop.nil? || stop.equal?(Object) ? nil : stop.name,
+          includes: direct(mod.ancestors.drop_while { !_1.equal?(mod) }.drop(1) - (stop&.ancestors || [])),
+          extends: direct(mod.singleton_class.ancestors.drop(1) - (klass ? stop.singleton_class : Module).ancestors),
+          self_type: klass ? nil : self_type(mod),
+          constants: mod.constants(false).reject { named(mod.const_get(_1, false), "#{mod.name}::#{_1}") }.map(&:to_s).sort,
+          defined_methods: defined_methods(chain),
+          record: record(mod)
+        }
+      end
+
+      # The modules among the ancestors that no other of them brings in, in
+      # the order they were mixed in. The ancestors come without the
+      # superclass's, which also holds what a gem prepends to Object or to
+      # Module. A module only Rails can name, such as a model's generated
+      # attribute methods, is a private constant and is left out.
+      # @rbs ancestors: Array[untyped]
+      #: (Array[untyped]) -> Array[String]
+      def direct(ancestors)
+        modules = ancestors.reject { _1.is_a?(Class) }
+        modules = modules.reject { |mod| modules.any? { !_1.equal?(mod) && _1.include?(mod) } }
+        modules.select { |mod| mod.name && public?(mod) }.reverse.map(&:name)
+      end
+
+      # @rbs mod: untyped
+      #: (untyped) -> bool
+      def public?(mod)
+        *path, last = mod.name.split("::")
+        parent = path.empty? ? Object : Object.const_get(path.join("::"))
+        parent.constants(false).include?(last.to_sym) && parent.const_get(last, false).equal?(mod)
+      rescue NameError
+        false
+      end
+
+      # Every class that includes the module descends from this one, and
+      # this one does not include it: RBS counts a self type among the
+      # module's ancestors, so a class that includes the module cannot be
+      # its self type. A module that something extends has no one class for
+      # self.
+      # @rbs mod: untyped
+      #: (untyped) -> String?
+      def self_type(mod)
+        holders = @classes.select { _1 < mod }
+        return nil if holders.empty? || holders.any?(&:singleton_class?)
+
+        common = holders.first
+        common = common.superclass until common.nil? || holders.all? { _1 <= common }
+        common = common.superclass while common && (common.name.nil? || common < mod)
+        common.nil? || common.equal?(Object) || common.equal?(BasicObject) ? nil : common.name
+      end
+
+      # @rbs chain: Array[untyped]
+      #: (Array[untyped]) -> Array[Hash[Symbol, untyped]]
+      def defined_methods(chain)
+        found = {} #: Hash[[bool, Symbol], Hash[Symbol, untyped]]
+        chain.each do |owner|
+          [[owner, false], [owner.singleton_class, true]].each do |holder, singleton|
+            VISIBILITIES.each do |visibility|
+              holder.public_send(:"#{visibility}_instance_methods", false).each do |name|
+                method = holder.instance_method(name)
+                next unless own_file?(method.source_location&.first)
+
+                found[[singleton, name]] ||= {
+                  name: name.to_s, singleton: singleton, visibility: visibility.to_s,
+                  parameters: method.parameters.map { |kind, parameter| parameter ? [kind.to_s, parameter.to_s] : [kind.to_s] }
+                }
+              end
+            end
+          end
+        end
+        found.values.sort_by { [_1[:singleton] ? 1 : 0, _1[:name]] }
+      end
+
+      # @rbs mod: untyped
+      #: (untyped) -> Hash[Symbol, untyped]?
+      def record(mod)
+        return nil unless mod.is_a?(Class)
+
+        # The RBS of a Data class's singleton has no members, though Ruby's
+        # does.
+        record = mod #: untyped
+        if mod < Data
+          { kind: "data", fields: record.members.map(&:to_s), keyword_init: nil }
+        elsif mod < Struct
+          { kind: "struct", fields: record.members.map(&:to_s), keyword_init: record.keyword_init? }
+        end
       end
     end
 

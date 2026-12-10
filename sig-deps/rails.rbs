@@ -5,6 +5,7 @@ module Rails
   def self.root: () -> untyped
   def self.version: () -> String
   def self.application: () -> untyped
+  def self.autoloaders: () -> untyped
 end
 
 module ActiveRecord

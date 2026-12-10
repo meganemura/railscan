@@ -59,13 +59,109 @@ class SignaturesPropertyTest < Minitest::Test
     )
   end
 
+  # Classes and modules of the app's own that are not models.
+  NAMESPACES = %w[Quote Pricing Pricing::Rule Shop Box::Lid].freeze
+  # Superclasses a class can stand on: known to the libraries, generic in
+  # them, the app's own, or unknown to every signature.
+  SUPERCLASSES = [nil, "Data", "Struct", "KeyError", "Unknown::Base", "Order", "Quote"].freeze
+  # Method names Ruby can define and RBS must spell, quote, or leave out.
+  METHOD_NAMES = ["call", "end", "class", "type", "self", "untyped", "==", "[]", "[]=", "+", "!", "to_s", "x?", "y!", "z=",
+                  "Name", "first name", "a`b", "initialize", "members", "new", "included", "zone"].freeze
+
+  # The libraries' signatures, as far as the drawn facts name them.
+  LIBRARY = <<~RBS
+    class Data
+    end
+    class Struct[unchecked out Elem]
+    end
+    class KeyError[K, R] < IndexError
+    end
+    class ActiveRecord::Base
+    end
+    module ActiveSupport::Concern
+    end
+    class ApplicationRecord < ActiveRecord::Base
+    end
+  RBS
+
+  def defined_method(tc, name, singleton)
+    parameters = tc.draw(arrays(sampled_from(Railscan::Facts::PARAMETER_KINDS), max_size: 5)).map do |kind|
+      Railscan::Facts::Parameter.new(kind: kind, name: tc.draw(optional(one_of(odd_name, sampled_from(%w[* ** &])))))
+    end
+    Railscan::Facts::Method.new(name: name, singleton: singleton, visibility: tc.draw(sampled_from(Railscan::Facts::VISIBILITIES)),
+                                parameters: parameters)
+  end
+
+  def namespace(tc, name, models, superclass: tc.draw(sampled_from(SUPERCLASSES)))
+    kind = superclass || models.include?(name) || !tc.draw(booleans) ? "class" : "module"
+    mixins = sampled_from([*NAMESPACES, *models, "ActiveSupport::Concern", "Unknown::Mixin"].reject { _1 == name })
+    record = case superclass
+             when "Data" then Railscan::Facts::Record.new(kind: "data", fields: tc.draw(arrays(odd_name, max_size: 3, unique: true)), keyword_init: nil)
+             when "Struct" then Railscan::Facts::Record.new(kind: "struct", fields: tc.draw(arrays(odd_name, max_size: 3, unique: true)),
+                                                            keyword_init: tc.draw(sampled_from([nil, true, false])))
+             end
+    methods = [false, true].flat_map do |singleton|
+      tc.draw(arrays(sampled_from(METHOD_NAMES), max_size: 4, unique: true)).map { defined_method(tc, _1, singleton) }
+    end
+    Railscan::Facts::Namespace.new(
+      name: name, kind: kind, superclass: kind == "class" ? superclass : nil,
+      includes: tc.draw(arrays(mixins, max_size: 2, unique: true)), extends: tc.draw(arrays(mixins, max_size: 2, unique: true)),
+      self_type: kind == "module" ? tc.draw(optional(sampled_from(["ApplicationRecord", "Quote", "Unknown::Base"]))) : nil,
+      constants: tc.draw(arrays(sampled_from(%w[LIMIT RATES Ok odd-name]), max_size: 2, unique: true)),
+      defined_methods: methods.sort_by { [_1.singleton ? 1 : 0, _1.name] }, record: record
+    )
+  end
+
   def draw_facts(tc)
     names = tc.draw(arrays(sampled_from(MODELS), min_size: 1, max_size: 3, unique: true))
+    models = names.map { model(tc, _1, names) }
+    others = tc.draw(arrays(sampled_from(NAMESPACES), max_size: 3, unique: true))
+    namespaces = models.map { namespace(tc, _1.name, names, superclass: _1.superclass) } + others.map { namespace(tc, _1, names) }
     Railscan::Facts.new(
-      rails: "8.1.4.1", inputs: Railscan::Inputs.new(digest: "0" * 64, files: { "db/schema.rb" => "1" * 64 }),
-      abstract_classes: [Railscan::Facts::AbstractClass.new(name: "ApplicationRecord", superclass: "ActiveRecord::Base")],
-      models: names.map { model(tc, _1, names) }
+      rails: "8.1.4.1",
+      inputs: Railscan::Inputs.new(digest: "0" * 64, patterns: ["db/schema.rb"], files: { "db/schema.rb" => "1" * 64 }),
+      namespaces: namespaces.sort_by(&:name), models: models
     )
+  end
+
+  # Some of the facts' methods, declared by the app's own signature files.
+  def draw_declared(tc, facts)
+    facts.namespaces.flat_map do |namespace|
+      spellable = namespace.defined_methods.reject { _1.name.include?("`") }
+      tc.draw(subsequences(spellable)).map { [namespace, _1] }
+    end
+  end
+
+  # The declarations of the libraries and of an app file that declares
+  # each of the methods given.
+  def declarations(declared)
+    Railscan::Declarations.new.add(RBS::Parser.parse_signature(LIBRARY)[2]).add(RBS::Parser.parse_signature(app_text(declared))[2])
+  end
+
+  def app_text(declared)
+    declared.map do |namespace, method|
+      "#{namespace.kind} ::#{namespace.name}\n  def #{"self." if method.singleton}#{Railscan::Signatures.method_name(method.name)}: (?) -> untyped\nend\n"
+    end.join
+  end
+
+  # Each method a text declares, by its class or module, as often as it
+  # declares it.
+  def declared_methods(texts)
+    texts.flat_map do |text|
+      RBS::Parser.parse_signature(text)[2].flat_map do |decl|
+        next [] unless decl.is_a?(RBS::AST::Declarations::Class) || decl.is_a?(RBS::AST::Declarations::Module)
+
+        owner = decl.name.to_s.delete_prefix("::")
+        decl.members.flat_map do |member|
+          case member
+          when RBS::AST::Members::MethodDefinition
+            (member.kind == :singleton_instance ? %i[instance singleton] : [member.kind]).map { [owner, _1, member.name.to_s] }
+          when RBS::AST::Members::Alias then [[owner, member.kind, member.new_name.to_s]]
+          else []
+          end
+        end
+      end
+    end
   end
 
   # The keywords and the symbol literals of one class method's overloads.
@@ -81,7 +177,8 @@ class SignaturesPropertyTest < Minitest::Test
 
   def test_the_signatures_of_any_facts_parse
     Hegel.test(**SETTINGS) do |tc|
-      Railscan::Signatures.of(draw_facts(tc)).each do |path, text|
+      facts = draw_facts(tc)
+      Railscan::Signatures.of(facts, declarations(draw_declared(tc, facts))).each do |path, text|
         RBS::Parser.parse_signature(text)
       rescue RBS::ParsingError => e
         flunk "#{path}: #{e.message}\n#{text}"
@@ -92,7 +189,7 @@ class SignaturesPropertyTest < Minitest::Test
   def test_every_column_is_a_condition_keyword_and_an_order_literal
     Hegel.test(**SETTINGS) do |tc|
       facts = draw_facts(tc)
-      signatures = Railscan::Signatures.of(facts)
+      signatures = Railscan::Signatures.of(facts, Railscan::Declarations.new)
       facts.models.each do |model|
         text = signatures.fetch(Railscan::Signatures.path_of(model.name))
         where, = keywords_and_symbols(text, model.name, :where)
@@ -102,6 +199,41 @@ class SignaturesPropertyTest < Minitest::Test
           assert_includes order, attribute.name, model.name
         end
       end
+    end
+  end
+
+  # Every method the app's own files define is declared once, by railscan
+  # or by the app, whichever the app's signature files say.
+  def test_every_defined_method_is_declared_exactly_once
+    Hegel.test(**SETTINGS) do |tc|
+      facts = draw_facts(tc)
+      declared = draw_declared(tc, facts)
+      counts = declared_methods([*Railscan::Signatures.of(facts, declarations(declared)).values, app_text(declared)]).tally
+      facts.namespaces.each do |namespace|
+        namespace.defined_methods.reject { _1.name.include?("`") }.each do |method|
+          key = [namespace.name, method.singleton ? :singleton : :instance, method.name]
+          assert_equal 1, counts[key], key.inspect
+        end
+      end
+    end
+  end
+
+  # Taking one declaration out of the app's signature files puts that
+  # method into railscan's, and changes nothing else.
+  def test_removing_a_declaration_adds_exactly_that_method
+    Hegel.test(**SETTINGS) do |tc|
+      facts = draw_facts(tc)
+      declared = draw_declared(tc, facts)
+      next if declared.empty?
+
+      index = tc.draw(integers(min_value: 0, max_value: declared.size - 1))
+      removed = declared.fetch(index)
+      kept = declared.reject.with_index { _2 == index }
+      before = declared_methods(Railscan::Signatures.of(facts, declarations(declared)).values)
+      after = declared_methods(Railscan::Signatures.of(facts, declarations(kept)).values)
+      namespace, method = removed
+      assert_equal [[namespace.name, method.singleton ? :singleton : :instance, method.name]], after - before
+      assert_equal before.size + 1, after.size
     end
   end
 

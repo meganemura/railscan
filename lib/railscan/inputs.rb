@@ -4,30 +4,44 @@
 require "digest"
 
 module Railscan
-  # The files whose change can change the facts, each with its digest, read
-  # from the app root. Reflect requires this file inside the app process, so it
-  # loads nothing but Digest.
+  # The files whose change can change what railscan writes, each with its
+  # digest, read from the app root by the glob patterns they were read with.
+  # Reflect requires this file inside the app process, so it loads nothing but
+  # Digest.
   Inputs = Data.define(
     :digest, #: String
+    :patterns, #: Array[String]
     :files #: Hash[String, String]
   )
 
   class Inputs
-    # The schema, the model files, the type declarations, and the gems: a
-    # change outside these cannot change what Reflect reads.
-    PATTERNS = [
+    # The schema, the type declarations, the gems, and the file that sets the
+    # autoload paths. Reflect adds a pattern for each directory the app
+    # autoloads from, so every file a class or a method can come from is one.
+    FACTS = [
       "Gemfile.lock",
       "db/schema.rb", "db/*_schema.rb", "db/structure.sql", "db/*_structure.sql",
-      "app/models/**/*.rb",
-      "config/railscan.rb"
+      "config/railscan.rb", "config/application.rb"
     ].freeze #: Array[String]
 
+    # What the signatures read besides the facts: the app's own signature
+    # files, and what decides which library signatures Steep loads. A change
+    # to one of these changes what railscan writes, but not what Reflect
+    # reads, so it never needs a boot.
+    APP_SIGNATURES = "sig/**/*.rbs" #: String
+    SIGNATURES = [APP_SIGNATURES, "Steepfile", "rbs_collection.lock.yaml"].freeze #: Array[String]
+
+    # railscan's own output is never an input.
+    OUTPUT = "sig/railscan/" #: String
+
     # @rbs root: String
-    #: (String) -> Inputs
-    def self.read(root)
-      paths = PATTERNS.flat_map { Dir.glob(_1, base: root) }.uniq.sort
+    # @rbs patterns: Array[String]
+    #: (String, Array[String]) -> Inputs
+    def self.read(root, patterns)
+      paths = patterns.flat_map { Dir.glob(_1, base: root) }.uniq.reject { _1.start_with?(OUTPUT) }.sort
+      paths = paths.select { File.file?(File.join(root, _1)) }
       files = paths.to_h { [_1, Digest::SHA256.file(File.join(root, _1)).hexdigest] }
-      new(digest: digest_of(files), files: files)
+      new(digest: digest_of(files), patterns: patterns, files: files)
     end
 
     # @rbs files: Hash[String, String]
@@ -36,15 +50,27 @@ module Railscan
       Digest::SHA256.hexdigest(files.sort.map { |path, sha| "#{path}\0#{sha}\n" }.join)
     end
 
-    # The first file, in path order, that the two disagree on: changed,
-    # added, or removed. nil when they agree.
+    # Whether a change to the file can change the signatures only.
+    # @rbs path: String
+    #: (String) -> bool
+    def self.signature_only?(path)
+      SIGNATURES.any? { File.fnmatch?(_1, path, File::FNM_PATHNAME | File::FNM_EXTGLOB) }
+    end
+
+    # The same patterns, read again from the app root.
+    # @rbs root: String
+    #: (String) -> Inputs
+    def reread(root) = Inputs.read(root, patterns)
+
+    # Every file, in path order, that the two disagree on: changed, added,
+    # or removed.
     # @rbs other: Inputs
-    #: (Inputs) -> String?
-    def changed_since(other)
-      (files.keys | other.files.keys).sort.find { files[_1] != other.files[_1] }
+    #: (Inputs) -> Array[String]
+    def changes_since(other)
+      (files.keys | other.files.keys).sort.select { files[_1] != other.files[_1] }
     end
 
     #: () -> Hash[Symbol, untyped]
-    def to_h = { digest: digest, files: files }
+    def to_h = { digest: digest, patterns: patterns, files: files }
   end
 end

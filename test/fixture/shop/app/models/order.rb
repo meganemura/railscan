@@ -13,4 +13,11 @@ class Order < ApplicationRecord
   enum :status, { pending: "pending", paid: "paid", shipped: "shipped" }, default: "pending"
 
   scope :placed, -> { where.not(placed_at: nil) }
+
+  def summary = "#{status}: #{total.cents}"
+
+  def annotate(text, author = nil, pinned: false)
+    update!(note: [author, text].compact.join(": "))
+    pinned
+  end
 end

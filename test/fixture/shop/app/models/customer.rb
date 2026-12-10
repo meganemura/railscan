@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Customer < ApplicationRecord
+  include Labelled
+
   Id = Class.new(TypedId)
   attribute :id, Id.type
 

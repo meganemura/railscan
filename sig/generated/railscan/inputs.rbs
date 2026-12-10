@@ -1,40 +1,66 @@
 # Generated from lib/railscan/inputs.rb with RBS::Inline
 
 module Railscan
-  # The files whose change can change the facts, each with its digest, read
-  # from the app root. Reflect requires this file inside the app process, so it
-  # loads nothing but Digest.
+  # The files whose change can change what railscan writes, each with its
+  # digest, read from the app root by the glob patterns they were read with.
+  # Reflect requires this file inside the app process, so it loads nothing but
+  # Digest.
   class Inputs < Data
     attr_reader digest(): String
 
+    attr_reader patterns(): Array[String]
+
     attr_reader files(): Hash[String, String]
 
-    def self.new: (String digest, Hash[String, String] files) -> instance
-                | (digest: String, files: Hash[String, String]) -> instance
+    def self.new: (String digest, Array[String] patterns, Hash[String, String] files) -> instance
+                | (digest: String, patterns: Array[String], files: Hash[String, String]) -> instance
 
-    def self.members: () -> [ :digest, :files ]
+    def self.members: () -> [ :digest, :patterns, :files ]
 
-    def members: () -> [ :digest, :files ]
+    def members: () -> [ :digest, :patterns, :files ]
   end
 
   class Inputs
-    # The schema, the model files, the type declarations, and the gems: a
-    # change outside these cannot change what Reflect reads.
-    PATTERNS: Array[String]
+    # The schema, the type declarations, the gems, and the file that sets the
+    # autoload paths. Reflect adds a pattern for each directory the app
+    # autoloads from, so every file a class or a method can come from is one.
+    FACTS: Array[String]
+
+    # What the signatures read besides the facts: the app's own signature
+    # files, and what decides which library signatures Steep loads. A change
+    # to one of these changes what railscan writes, but not what Reflect
+    # reads, so it never needs a boot.
+    APP_SIGNATURES: String
+
+    SIGNATURES: Array[String]
+
+    # railscan's own output is never an input.
+    OUTPUT: String
 
     # @rbs root: String
-    # : (String) -> Inputs
-    def self.read: (String) -> Inputs
+    # @rbs patterns: Array[String]
+    # : (String, Array[String]) -> Inputs
+    def self.read: (String, Array[String]) -> Inputs
 
     # @rbs files: Hash[String, String]
     # : (Hash[String, String]) -> String
     def self.digest_of: (Hash[String, String]) -> String
 
-    # The first file, in path order, that the two disagree on: changed,
-    # added, or removed. nil when they agree.
+    # Whether a change to the file can change the signatures only.
+    # @rbs path: String
+    # : (String) -> bool
+    def self.signature_only?: (String) -> bool
+
+    # The same patterns, read again from the app root.
+    # @rbs root: String
+    # : (String) -> Inputs
+    def reread: (String) -> Inputs
+
+    # Every file, in path order, that the two disagree on: changed, added,
+    # or removed.
     # @rbs other: Inputs
-    # : (Inputs) -> String?
-    def changed_since: (Inputs) -> String?
+    # : (Inputs) -> Array[String]
+    def changes_since: (Inputs) -> Array[String]
 
     # : () -> Hash[Symbol, untyped]
     def to_h: () -> Hash[Symbol, untyped]
