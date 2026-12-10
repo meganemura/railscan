@@ -40,7 +40,7 @@ module Railscan
       # Steep logs its own reasoning; railscan prints diagnostics only.
       Steep.logger.level = ::Logger::FATAL
       @steep = Steep::Project.new(steepfile_path: Pathname(steepfile))
-      Steep::Project::DSL.parse(@steep, File.read(steepfile), filename: steepfile)
+      Steep::Project::DSL.parse(@steep, File.read(steepfile, encoding: "UTF-8"), filename: steepfile)
       @service = Steep::Services::TypeCheckService.new(project: @steep)
     end
 
@@ -78,7 +78,7 @@ module Railscan
         path = Pathname(file)
         next unless @steep.targets.any? { _1.possible_source_file?(path) || _1.possible_signature_file?(path) }
 
-        changes[path] = [Steep::Services::ContentChange.string(File.read(File.join(@root, file)))]
+        changes[path] = [Steep::Services::ContentChange.string(File.read(File.join(@root, file), encoding: "UTF-8"))]
       end
       @service.update(changes: changes)
       changes

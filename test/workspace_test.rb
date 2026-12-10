@@ -15,6 +15,20 @@ class WorkspaceTest < Minitest::Test
     end
   end
 
+  # Ruby's default external encoding can be US-ASCII, as it is with LANG
+  # unset; a label outside ASCII must still compare equal on the second run.
+  def test_a_label_outside_ascii_is_written_once
+    Dir.mktmpdir do |dir|
+      order = Shop.facts.model("Order") or flunk
+      attributes = order.attributes.map { _1.name == "note" ? _1.with(reads: %("済み"), writes: %("済み")) : _1 }
+      facts = Shop.facts.with(models: Shop.facts.models.map { _1 == order ? order.with(attributes: attributes) : _1 })
+      workspace = Railscan::Workspace.new(dir)
+      assert_includes workspace.write_signatures(facts), "sig/railscan/order.rbs"
+      assert_equal [], workspace.write_signatures(facts)
+      assert_nil workspace.stale_signature(facts)
+    end
+  end
+
   def test_a_removed_model_takes_its_file_with_it
     Dir.mktmpdir do |dir|
       workspace = Railscan::Workspace.new(dir)

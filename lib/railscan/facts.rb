@@ -103,7 +103,7 @@ module Railscan
 
     # @rbs path: String
     #: (String) -> Facts
-    def self.load(path) = parse(File.read(path))
+    def self.load(path) = parse(File.read(path, encoding: "UTF-8"))
 
     #: () -> Hash[Symbol, untyped]
     def to_h

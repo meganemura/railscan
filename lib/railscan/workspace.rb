@@ -93,7 +93,7 @@ module Railscan
       touched = [] #: Array[String]
       wanted.each do |path, text|
         full = File.join(@root, path)
-        next if File.file?(full) && File.read(full) == text
+        next if File.file?(full) && File.read(full, encoding: "UTF-8") == text
 
         FileUtils.mkdir_p(File.dirname(full))
         File.write(full, text)
@@ -115,7 +115,7 @@ module Railscan
       wanted = Signatures.of(facts).transform_keys { File.join(SIGNATURES, _1) }
       (wanted.keys | written_signatures).sort.find do |path|
         full = File.join(@root, path)
-        !File.file?(full) || File.read(full) != wanted[path]
+        !File.file?(full) || File.read(full, encoding: "UTF-8") != wanted[path]
       end
     end
 
