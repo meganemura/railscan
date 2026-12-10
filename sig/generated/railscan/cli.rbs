@@ -59,6 +59,13 @@ module Railscan
     # : () -> Integer
     def baseline: () -> Integer
 
+    # The query calls railscan could not check and why, and how many of all
+    # of them it checks.
+    # @rbs paths: Array[String]
+    # @rbs json: bool
+    # : (Array[String], json: bool) -> Integer
+    def unchecked: (Array[String], json: bool) -> Integer
+
     # The project, and the facts its signatures were written from: the
     # committed ones when frozen, which must match what they were written
     # from, and otherwise the app's facts, with the signatures brought up

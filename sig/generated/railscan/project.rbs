@@ -15,6 +15,9 @@ module Railscan
 
     SEVERITIES: Hash[Integer, String]
 
+    # The nodes that name a parameter, of a method or of a block.
+    PARAMETERS: Array[Symbol]
+
     # The app has no Steepfile, so there is nothing to type check.
     class NoSteepfile < StandardError
     end
@@ -43,7 +46,101 @@ module Railscan
     # : (String) -> Array[RBS::EnvironmentLoader]
     def libraries: (String) -> Array[RBS::EnvironmentLoader]
 
+    # Every call, in the given files or in every file the Steepfile checks,
+    # to a query method that only Active Record answers, with at least one
+    # argument: a call with none names nothing railscan checks. Each comes
+    # with what Steep knows of its receiver.
+    # @rbs paths: Array[String]
+    # : (?Array[String]) -> Array[Query]
+    def queries: (?Array[String]) -> Array[Query]
+
     private
+
+    # @rbs path: Pathname
+    # : (Pathname) -> Array[Query]
+    def source_queries: (Pathname) -> Array[Query]
+
+    # @rbs node: untyped
+    # : (untyped) -> bool
+    def query?: (untyped) -> bool
+
+    # @rbs path: Pathname
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # @rbs context: ^(untyped) -> untyped
+    # : (Pathname, untyped, untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Query?
+    def query_of: (Pathname, untyped, untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Query?
+
+    # Where an untyped receiver's type is lost. A call on an untyped
+    # receiver is untyped too, so a chain of them is followed back to where
+    # it starts.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # @rbs context: ^(untyped) -> untyped
+    # : (untyped, untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
+    def origin_of: (untyped, untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
+
+    # An instance variable has no declared type when Steep's environment
+    # there holds none for it: what Steep itself reads it from.
+    # @rbs node: untyped
+    # @rbs context: ^(untyped) -> untyped
+    # : (untyped, ^(untyped) -> untyped) -> Origin
+    def instance_variable_origin: (untyped, ^(untyped) -> untyped) -> Origin
+
+    # A local variable is a parameter of its method when the method's
+    # parameters name it, no block between them names it, and nothing in
+    # the method assigns it: its value is then the one the method was
+    # called with, of the type the method's signature gives it.
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # @rbs context: ^(untyped) -> untyped
+    # : (untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
+    def local_origin: (untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
+
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, Hash[untyped, untyped]) -> bool
+    def parameter?: (untyped, Hash[untyped, untyped]) -> bool
+
+    # @rbs node: untyped
+    # : (untyped) -> Array[Symbol]
+    def parameter_names: (untyped) -> Array[Symbol]
+
+    # @rbs node: untyped
+    # @rbs name: Symbol
+    # : (untyped, Symbol) -> bool
+    def assigns?: (untyped, Symbol) -> bool
+
+    # The method Steep called, as it spells it, when it found one and the
+    # arguments fit; nil otherwise.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # : (untyped, untyped) -> String?
+    def called_method: (untyped, untyped) -> String?
+
+    # @rbs self_type: untyped
+    # @rbs name: Symbol
+    # : (untyped, Symbol) -> String?
+    def method_name: (untyped, Symbol) -> String?
+
+    # The receiver a call or a block's call is sent to, nil for anything
+    # else and for a call to self.
+    # @rbs node: untyped
+    # : (untyped) -> untyped
+    def receiver_node: (untyped) -> untyped
+
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # : (untyped, untyped) -> bool
+    def untyped?: (untyped, untyped) -> bool
+
+    # The source of a node on one line: a chain broken over lines joins up
+    # again at its dots.
+    # @rbs node: untyped
+    # : (untyped) -> String
+    def one_line: (untyped) -> String
 
     # : () -> Hash[Pathname, Array[untyped]]
     def load: () -> Hash[Pathname, Array[untyped]]
@@ -83,15 +180,16 @@ module Railscan
     # : (untyped, untyped, ^(untyped) -> String?) -> Call?
     def call: (untyped, untyped, ^(untyped) -> String?) -> Call?
 
-    # The type of self at a node. Steep keeps the context of one place
-    # only, the cursor it is given, so the file is checked again with the
-    # cursor on the node.
+    # What Steep knows at a node: the type of self, the types of the
+    # variables, and the method around it. Steep keeps the context of one
+    # place only, the cursor it is given, so the file is checked again with
+    # the cursor on the node.
     # @rbs path: Pathname
     # @rbs target: untyped
     # @rbs content: String
     # @rbs node: untyped
-    # : (Pathname, untyped, String, untyped) -> String?
-    def self_type_at: (Pathname, untyped, String, untyped) -> String?
+    # : (Pathname, untyped, String, untyped) -> untyped
+    def context_at: (Pathname, untyped, String, untyped) -> untyped
 
     # @rbs node: untyped
     # @rbs typing: untyped

@@ -44,6 +44,7 @@ wrote sig/railscan/parcel.rbs
 wrote sig/railscan/payments.rbs
 wrote sig/railscan/payments/card_charge.rbs
 wrote sig/railscan/payments/declined.rbs
+wrote sig/railscan/restock.rbs
 wrote sig/railscan/shipping_quote.rbs
 wrote sig/railscan/upcase_string.rbs
 ```
@@ -74,6 +75,7 @@ Run each command from the app's root.
   - `--json` prints one object per diagnostic it would print as text: `path`, `line`, `column`, `severity`, `id`, and `message`, and for a rewritten one also `model`, `kind` (`missing_column`, `missing_association`, or `wrong_type`), `name`, and `suggestion`.
   - `--frozen` is for CI. It never boots the app: it reads the committed `.railscan/facts.json` and `sig/railscan/`, and exits 2 with the name of the file when either is stale, including the name of an input that changed, such as one of the app's own signature files. It also exits 2 when the baseline holds a diagnostic that no longer occurs, so a baseline only shrinks. Commit all three.
 - `railscan baseline` runs the check and writes `.railscan/baseline.json`: each diagnostic railscan did not rewrite, as its path, its id, its message, and how many times it occurs, with no line number, so an edit above a diagnostic does not take it off the baseline. It prints the diagnostics it leaves out, which are the ones railscan rewrote, and the count, as the next check will. A second run with nothing changed writes nothing. When the Steepfile reads no signature in `sig/railscan`, it writes nothing and exits 2: the baseline would hold what railscan's signatures explain.
+- `railscan unchecked [--json] [PATH ...]` lists the query calls railscan could not check, and why, as far as that can be said for sure. It reads each call to a query method that only Active Record answers (`where`, `find_by`, `pluck`, `order`, `includes`, and the others `lib/railscan/registry.rb` does not mark as common Ruby names) with at least one argument, in the files the Steepfile checks. A call is checked when Steep types its receiver as a model, its relation, or its association proxy. When Steep types the receiver untyped, the call is listed as `path:line:column: METHOD is not checked: RECEIVER is untyped`, followed by what the receiver is when the syntax and Steep say so: an instance variable whose class declares no type for it, a parameter of a method with no signature or with only railscan's skeleton, a local variable, or what a method returns. A call on a receiver of any other type is not a query on a model and is not listed. A chain of calls on an untyped receiver is followed back to where it starts. On stderr it prints how many it checks, such as `checked 9 of 11 query calls`, and it exits 0. `--json` prints one object per call: `path`, `line`, `column`, `method`, `receiver`, `kind`, `name`, and `owner`.
 - `railscan untyped [--json]` lists what railscan leaves untyped, why, and what the app can do about it, by the class or module each belongs to. `--json` prints one object per entry: `owner`, `subject`, `reason`, and `fix`.
 
 ## The app's own classes
@@ -133,7 +135,7 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
 app/services/checkout.rb:22:38: [error] LineItem.order_id takes Order::Id, Integer, or String, not Customer::Id.
 ```
 
-The first names a column or an association the model does not have, with the closest name it does have. The second names a value of a type the column does not take. Every other diagnostic is printed as Steep wrote it. The receiver must be a model, its relation, or its association proxy as Steep types it: a call on an untyped value is not checked.
+The first names a column or an association the model does not have, with the closest name it does have. The second names a value of a type the column does not take. Every other diagnostic is printed as Steep wrote it. The receiver must be a model, its relation, or its association proxy as Steep types it: a call on an untyped value is not checked, and `railscan unchecked` lists each one.
 
 ## The rules
 

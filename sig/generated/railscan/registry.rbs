@@ -10,7 +10,10 @@ module Railscan
     # takes column: :asc | :desc keywords. block: the method takes a block
     # that receives a record. also: overloads written as they are, with
     # %{model}, %{relation}, %{key}, and %{returns} filled in; lead overloads
-    # come first, because Steep takes the first overload that fits.
+    # come first, because Steep takes the first overload that fits. common:
+    # other Ruby objects answer the name too, such as an Array's sum or a
+    # form object's assign_attributes, so a call on a receiver of unknown
+    # type may not be a query.
     class Entry < Data
       attr_reader name(): String
 
@@ -30,12 +33,14 @@ module Railscan
 
       attr_reader also(): Array[String]
 
-      def self.new: (String name, Symbol kind, Array[Symbol] receivers, Symbol returns, bool many, bool directions, bool block, Array[String] lead, Array[String] also) -> instance
-                  | (name: String, kind: Symbol, receivers: Array[Symbol], returns: Symbol, many: bool, directions: bool, block: bool, lead: Array[String], also: Array[String]) -> instance
+      attr_reader common(): bool
 
-      def self.members: () -> [ :name, :kind, :receivers, :returns, :many, :directions, :block, :lead, :also ]
+      def self.new: (String name, Symbol kind, Array[Symbol] receivers, Symbol returns, bool many, bool directions, bool block, Array[String] lead, Array[String] also, bool common) -> instance
+                  | (name: String, kind: Symbol, receivers: Array[Symbol], returns: Symbol, many: bool, directions: bool, block: bool, lead: Array[String], also: Array[String], common: bool) -> instance
 
-      def members: () -> [ :name, :kind, :receivers, :returns, :many, :directions, :block, :lead, :also ]
+      def self.members: () -> [ :name, :kind, :receivers, :returns, :many, :directions, :block, :lead, :also, :common ]
+
+      def members: () -> [ :name, :kind, :receivers, :returns, :many, :directions, :block, :lead, :also, :common ]
     end
 
     QUERY: Array[Symbol]
@@ -51,12 +56,17 @@ module Railscan
     # @rbs block: bool
     # @rbs lead: Array[String]
     # @rbs also: Array[String]
-    # : (String, Symbol, Symbol, ?receivers: Array[Symbol], ?many: bool, ?directions: bool, ?block: bool, ?lead: Array[String], ?also: Array[String]) -> Entry
-    def self.entry: (String, Symbol, Symbol, ?receivers: Array[Symbol], ?many: bool, ?directions: bool, ?block: bool, ?lead: Array[String], ?also: Array[String]) -> Entry
+    # @rbs common: bool
+    # : (String, Symbol, Symbol, ?receivers: Array[Symbol], ?many: bool, ?directions: bool, ?block: bool, ?lead: Array[String], ?also: Array[String], ?common: bool) -> Entry
+    def self.entry: (String, Symbol, Symbol, ?receivers: Array[Symbol], ?many: bool, ?directions: bool, ?block: bool, ?lead: Array[String], ?also: Array[String], ?common: bool) -> Entry
 
     METHODS: Array[Entry]
 
     BY_NAME: Hash[String, Array[Entry]]
+
+    # The names only Active Record answers, so a call to one is a query
+    # whatever its receiver turns out to be.
+    QUERIES: Array[String]
 
     # The entry for a call on a receiver, or nil when railscan does not write
     # that method there.

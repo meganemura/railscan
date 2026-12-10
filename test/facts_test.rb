@@ -38,7 +38,7 @@ class FactsTest < Minitest::Test
   def test_the_shop_names_each_class_and_module_its_own_files_define
     assert_equal %w[Address ApplicationRecord Checkout Comment Coupon Customer Customer::Id Dimensions GiftCoupon Labelled
                     Labelled::ClassMethods LineItem Money Money::Type Order Order::Id Parcel Payments Payments::CardCharge
-                    Payments::Declined Report ShippingQuote TypedId TypedId::Type UpcaseString],
+                    Payments::Declined Report Restock ShippingQuote TypedId TypedId::Type UpcaseString],
                  Shop.facts.namespaces.map(&:name)
     payments = Shop.facts.namespace("Payments") or flunk
     assert_equal ["module", [], []], [payments.kind, payments.defined_methods, payments.constants]

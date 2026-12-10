@@ -107,6 +107,19 @@ module Probe
   # The shop's own signature files and the given RBS are the app's, so
   # railscan leaves out what they declare, as it does in an app.
   def self.check(ruby, rbs: "", facts: Shop.facts, app: Shop.app_signatures)
+    project(ruby, rbs: rbs, facts: facts, app: app) do |project|
+      project.diagnostics.map do |diagnostic, call|
+        (call ? Railscan::Diagnosis.rewrite(diagnostic, call, facts) : diagnostic)
+      end
+    end
+  end
+
+  # What railscan unchecked reports on the given Ruby.
+  def self.unchecked(ruby, rbs: "", facts: Shop.facts, app: Shop.app_signatures)
+    project(ruby, rbs: rbs, facts: facts, app: app) { Railscan::Unchecked.of(_1.queries, facts) }
+  end
+
+  def self.project(ruby, rbs:, facts:, app:)
     Dir.mktmpdir do |dir|
       app.each { write(dir, _1, _2) }
       write(dir, "sig/rails.rbs", File.read(Shop::STUB))
@@ -116,9 +129,7 @@ module Probe
       project = Railscan::Project.new(dir)
       declared = Railscan::Declarations.read(dir, project.libraries("sig/railscan/x.rbs"))
       Railscan::Signatures.of(facts, declared).each { write(dir, File.join("sig/railscan", _1), _2) }
-      project.diagnostics.map do |diagnostic, call|
-        (call ? Railscan::Diagnosis.rewrite(diagnostic, call, facts) : diagnostic)
-      end
+      yield project
     end
   end
 

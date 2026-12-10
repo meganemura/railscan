@@ -15,6 +15,7 @@ module Railscan
              railscan rbs
              railscan check [--json] [--frozen] [--no-baseline] [PATH ...]
              railscan baseline
+             railscan unchecked [--json] [PATH ...]
              railscan untyped [--json]
     TEXT
 
@@ -46,13 +47,14 @@ module Railscan
         parser.on("--no-baseline") { options[:baseline] = false }
       end
       paths = parser.parse(args)
-      return usage unless paths.empty? || command == "check"
+      return usage unless paths.empty? || %w[check unchecked].include?(command)
 
       case command
       when "facts" then facts(json: options.fetch(:json))
       when "rbs" then rbs
       when "check" then check(paths, json: options.fetch(:json), frozen: options.fetch(:frozen), baseline: options.fetch(:baseline))
       when "baseline" then baseline
+      when "unchecked" then unchecked(paths, json: options.fetch(:json))
       when "untyped" then untyped(json: options.fetch(:json))
       else usage
       end
@@ -160,6 +162,20 @@ module Railscan
       result.printed.each { @out.puts _1.to_s }
       @err.puts "railscan: #{wrote ? "wrote #{Workspace::BASELINE}" : "#{Workspace::BASELINE} is up to date"}"
       @err.puts summary(result, shelf: true)
+      0
+    end
+
+    # The query calls railscan could not check and why, and how many of all
+    # of them it checks.
+    # @rbs paths: Array[String]
+    # @rbs json: bool
+    #: (Array[String], json: bool) -> Integer
+    def unchecked(paths, json:)
+      prepared = prepare(frozen: false) or return 2
+      project, facts = prepared
+      report = Unchecked.of(project.queries(paths.map { @workspace.relative(_1) }), facts)
+      report.entries.each { @out.puts(json ? JSON.generate(_1.to_h) : _1.to_s) }
+      @err.puts report.summary
       0
     end
 

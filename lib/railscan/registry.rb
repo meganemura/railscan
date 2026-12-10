@@ -11,7 +11,10 @@ module Railscan
     # takes column: :asc | :desc keywords. block: the method takes a block
     # that receives a record. also: overloads written as they are, with
     # %{model}, %{relation}, %{key}, and %{returns} filled in; lead overloads
-    # come first, because Steep takes the first overload that fits.
+    # come first, because Steep takes the first overload that fits. common:
+    # other Ruby objects answer the name too, such as an Array's sum or a
+    # form object's assign_attributes, so a call on a receiver of unknown
+    # type may not be a query.
     Entry = Data.define(
       :name, #: String
       :kind, #: Symbol
@@ -21,7 +24,8 @@ module Railscan
       :directions, #: bool
       :block, #: bool
       :lead, #: Array[String]
-      :also #: Array[String]
+      :also, #: Array[String]
+      :common #: bool
     )
 
     QUERY = %i[class relation proxy].freeze #: Array[Symbol]
@@ -36,9 +40,11 @@ module Railscan
     # @rbs block: bool
     # @rbs lead: Array[String]
     # @rbs also: Array[String]
-    #: (String, Symbol, Symbol, ?receivers: Array[Symbol], ?many: bool, ?directions: bool, ?block: bool, ?lead: Array[String], ?also: Array[String]) -> Entry
-    def self.entry(name, kind, returns, receivers: QUERY, many: false, directions: false, block: false, lead: [], also: [])
-      Entry.new(name: name, kind: kind, receivers: receivers, returns: returns, many: many, directions: directions, block: block, lead: lead, also: also)
+    # @rbs common: bool
+    #: (String, Symbol, Symbol, ?receivers: Array[Symbol], ?many: bool, ?directions: bool, ?block: bool, ?lead: Array[String], ?also: Array[String], ?common: bool) -> Entry
+    def self.entry(name, kind, returns, receivers: QUERY, many: false, directions: false, block: false, lead: [], also: [], common: false)
+      Entry.new(name: name, kind: kind, receivers: receivers, returns: returns, many: many, directions: directions, block: block, lead: lead, also: also,
+                common: common)
     end
 
     METHODS = [
@@ -57,25 +63,25 @@ module Railscan
 
       # Attributes name what an assignment accepts. A Hash with String keys,
       # such as permitted params, is taken as it is.
-      entry("new", :attributes, :record, block: true),
-      entry("build", :attributes, :record, receivers: %i[relation proxy], block: true),
-      entry("create", :attributes, :record, block: true),
-      entry("create!", :attributes, :record, block: true),
-      entry("update", :attributes, :bool, receivers: %i[record]),
-      entry("update!", :attributes, :true, receivers: %i[record]),
-      entry("assign_attributes", :attributes, :void, receivers: %i[record]),
+      entry("new", :attributes, :record, block: true, common: true),
+      entry("build", :attributes, :record, receivers: %i[relation proxy], block: true, common: true),
+      entry("create", :attributes, :record, block: true, common: true),
+      entry("create!", :attributes, :record, block: true, common: true),
+      entry("update", :attributes, :bool, receivers: %i[record], common: true),
+      entry("update!", :attributes, :true, receivers: %i[record], common: true),
+      entry("assign_attributes", :attributes, :void, receivers: %i[record], common: true),
 
       # Columns are literal symbols of the column names.
       entry("order", :columns, :relation, many: true, directions: true),
       entry("reorder", :columns, :relation, many: true, directions: true),
-      entry("select", :columns, :relation, many: true, also: ["() { (%{model}) -> boolish } -> ::Array[%{model}]"]),
-      entry("group", :columns, :untyped, many: true),
+      entry("select", :columns, :relation, many: true, also: ["() { (%{model}) -> boolish } -> ::Array[%{model}]"], common: true),
+      entry("group", :columns, :untyped, many: true, common: true),
       entry("pluck", :columns, :each_read, many: true),
       entry("pick", :columns, :one_read, many: true),
-      entry("minimum", :columns, :one_read),
-      entry("maximum", :columns, :one_read),
-      entry("sum", :columns, :untyped, also: ["[T] (?T initial_value) { (%{model}) -> T } -> T"]),
-      entry("average", :columns, :untyped),
+      entry("minimum", :columns, :one_read, common: true),
+      entry("maximum", :columns, :one_read, common: true),
+      entry("sum", :columns, :untyped, also: ["[T] (?T initial_value) { (%{model}) -> T } -> T"], common: true),
+      entry("average", :columns, :untyped, common: true),
 
       # Associations are literal symbols of the association names; a nested
       # hash is not checked.
@@ -87,10 +93,14 @@ module Railscan
       entry("left_outer_joins", :associations, :relation, also: ["(::String sql) -> %{returns}"]),
 
       # find takes what the primary key accepts.
-      entry("find", :key, :record, also: ["() { (%{model}) -> boolish } -> %{model}?"])
+      entry("find", :key, :record, also: ["() { (%{model}) -> boolish } -> %{model}?"], common: true)
     ].freeze #: Array[Entry]
 
     BY_NAME = METHODS.group_by(&:name).freeze #: Hash[String, Array[Entry]]
+
+    # The names only Active Record answers, so a call to one is a query
+    # whatever its receiver turns out to be.
+    QUERIES = METHODS.reject(&:common).map(&:name).uniq.freeze #: Array[String]
 
     # The entry for a call on a receiver, or nil when railscan does not write
     # that method there.

@@ -2,7 +2,7 @@
   "railscan": 2,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "852329fccce72360613e477b05145ae8acbb7657265f5656f98059f6489df216",
+    "digest": "18bb32beb1947a88305dacd8ede61c305afd1e93a3b2dcdf2db0d766bfafab39",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -39,6 +39,7 @@
       "app/services/checkout.rb": "648fd639054a7f2716fc5484d618a8424720e42ba3a62badb46d78304f7cff2e",
       "app/services/payments/card_charge.rb": "5502852ab1cbf3173a2c84eb5727af8576488982de61551c0927f4db46d8de64",
       "app/services/payments/declined.rb": "bcc525ff9fdb4b40c13dfd84b1aca927c20e15efb35e9050b7c155add8cb12ea",
+      "app/services/restock.rb": "2b34d0603b5c12255925f6bc8559f85574a270d6dda25d4c616082a92fa90253",
       "app/services/shipping_quote.rb": "4ebe866d3da02b3666a1c1bc8a170148fcd6f66273907c6cb4e4f83b348980e3",
       "config/application.rb": "32dc2620d7701c4a3cd866283baa4cebae2e8054fdcae2dd79e768fc2b17f080",
       "config/railscan.rb": "0903d45c2499a41f25ce287f2b080ba25429b883a7e5d3e7ec222b3f1e9f99a3",
@@ -520,6 +521,52 @@
       "self_type": null,
       "constants": [],
       "defined_methods": [],
+      "record": null
+    },
+    {
+      "name": "Restock",
+      "kind": "class",
+      "superclass": null,
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "initialize",
+          "singleton": false,
+          "visibility": "private",
+          "parameters": [
+            [
+              "req",
+              "customer"
+            ]
+          ]
+        },
+        {
+          "name": "shipped",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "skus",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "order"
+            ]
+          ]
+        },
+        {
+          "name": "sold_out",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
       "record": null
     },
     {

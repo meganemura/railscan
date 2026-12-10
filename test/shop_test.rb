@@ -145,6 +145,26 @@ class ShopTest < Minitest::Test
     end
   end
 
+  # The shop's Restock keeps a customer in an instance variable and takes
+  # an order as a parameter, and no signature of the shop types either.
+  def test_unchecked_names_each_query_railscan_could_not_check_and_why
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir)
+      assert_equal [0, <<~TEXT, "checked 9 of 11 query calls\n"], Shop.railscan(dir, "unchecked")
+        app/services/restock.rb:10:33: where is not checked: @customer.orders is untyped; Restock declares no type for @customer
+        app/services/restock.rb:12:37: pluck is not checked: order.line_items is untyped; order is a parameter of Restock#skus, and railscan's skeleton leaves it untyped
+      TEXT
+      status, out, err = Shop.railscan(dir, "unchecked", "--json", "app/services/restock.rb")
+      assert_equal [0, "checked 2 of 4 query calls\n"], [status, err]
+      assert_equal [
+        { "path" => "app/services/restock.rb", "line" => 10, "column" => 33, "method" => "where", "receiver" => "@customer.orders",
+          "kind" => "undeclared_instance_variable", "name" => "@customer", "owner" => "Restock" },
+        { "path" => "app/services/restock.rb", "line" => 12, "column" => 37, "method" => "pluck", "receiver" => "order.line_items",
+          "kind" => "skeleton_parameter", "name" => "order", "owner" => "Restock#skus" }
+      ], out.lines.map { JSON.parse(_1) }
+    end
+  end
+
   def test_a_removed_model_takes_its_facts_and_its_signature
     Dir.mktmpdir do |dir|
       Shop.copy(dir, database: true)

@@ -4,6 +4,7 @@
 require "steep"
 require_relative "diagnosis"
 require_relative "registry"
+require_relative "unchecked"
 
 module Railscan
   # Type checks a project from its Steepfile, in process, the way `steep
@@ -25,6 +26,9 @@ module Railscan
     ARGUMENT_PARTS = %i[pair kwargs hash].freeze #: Array[Symbol]
 
     SEVERITIES = { 1 => "error", 2 => "warning" }.freeze #: Hash[Integer, String]
+
+    # The nodes that name a parameter, of a method or of a block.
+    PARAMETERS = %i[arg optarg restarg kwarg kwoptarg kwrestarg blockarg shadowarg procarg0].freeze #: Array[Symbol]
 
     # The app has no Steepfile, so there is nothing to type check.
     class NoSteepfile < StandardError; end
@@ -79,7 +83,220 @@ module Railscan
       (readers.empty? ? @steep.targets : readers).map(&:new_env_loader)
     end
 
+    # Every call, in the given files or in every file the Steepfile checks,
+    # to a query method that only Active Record answers, with at least one
+    # argument: a call with none names nothing railscan checks. Each comes
+    # with what Steep knows of its receiver.
+    # @rbs paths: Array[String]
+    #: (?Array[String]) -> Array[Query]
+    def queries(paths = [])
+      load.keys.sort.flat_map do |path|
+        next [] unless path.extname == ".rb" && (paths.empty? || paths.include?(path.to_s))
+
+        source_queries(path)
+      end
+    end
+
     private
+
+    # @rbs path: Pathname
+    #: (Pathname) -> Array[Query]
+    def source_queries(path)
+      target = @steep.target_for_source_path(path) or return []
+      @service.typecheck_source(path: path, target: target)
+      file = @service.source_files.fetch(path)
+      typing = file.typing
+      root = file.node
+      return [] unless typing && root
+
+      parents = parents_of(root)
+      context = ->(node) { context_at(path, target, file.content, node) } #: ^(untyped) -> untyped
+      calls = [root, *parents.keys].select { query?(_1) }.sort_by { [_1.location.selector.line, _1.location.selector.column] }
+      calls.filter_map { query_of(path, _1, typing, parents, context) }
+    end
+
+    # @rbs node: untyped
+    #: (untyped) -> bool
+    def query?(node)
+      %i[send csend].include?(node.type) && Registry::QUERIES.include?(node.children[1].to_s) && node.children.size > 2
+    end
+
+    # @rbs path: Pathname
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # @rbs context: ^(untyped) -> untyped
+    #: (Pathname, untyped, untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Query?
+    def query_of(path, node, typing, parents, context)
+      receiver = typing.call_of(node: node).receiver_type.to_s
+      receiver = context.call(node)&.self_type&.to_s || receiver if receiver == "self"
+      subject = node.children[0]
+      selector = node.location.selector
+      Query.new(
+        path: path.to_s, line: selector.line, column: selector.column, method: node.children[1].to_s,
+        receiver: receiver, text: subject ? one_line(subject) : "self",
+        origin: receiver == "untyped" ? origin_of(subject, typing, parents, context) : nil
+      )
+    rescue Steep::Typing::UnknownNodeError
+      nil
+    end
+
+    # Where an untyped receiver's type is lost. A call on an untyped
+    # receiver is untyped too, so a chain of them is followed back to where
+    # it starts.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # @rbs context: ^(untyped) -> untyped
+    #: (untyped, untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
+    def origin_of(node, typing, parents, context)
+      return Origin.new(kind: "self", name: "self", owner: nil, declared: nil) unless node
+
+      while (inner = receiver_node(node)) && untyped?(inner, typing)
+        node = inner
+      end
+      case node.type
+      when :ivar then instance_variable_origin(node, context)
+      when :lvar then local_origin(node, parents, context)
+      when :send, :csend, :block, :numblock
+        call = %i[block numblock].include?(node.type) ? node.children[0] : node
+        Origin.new(kind: "call", name: call.children[1].to_s, owner: called_method(call, typing), declared: nil)
+      when :const then Origin.new(kind: "constant", name: one_line(node), owner: nil, declared: nil)
+      when :self then Origin.new(kind: "self", name: "self", owner: nil, declared: nil)
+      else Origin.new(kind: "expression", name: one_line(node), owner: nil, declared: nil)
+      end
+    end
+
+    # An instance variable has no declared type when Steep's environment
+    # there holds none for it: what Steep itself reads it from.
+    # @rbs node: untyped
+    # @rbs context: ^(untyped) -> untyped
+    #: (untyped, ^(untyped) -> untyped) -> Origin
+    def instance_variable_origin(node, context)
+      name = node.children[0]
+      found = context.call(node)
+      declared = found && !found.type_env[name] ? [] : nil #: Array[String]?
+      Origin.new(kind: "instance_variable", name: name.to_s, owner: found&.self_type&.to_s, declared: declared)
+    end
+
+    # A local variable is a parameter of its method when the method's
+    # parameters name it, no block between them names it, and nothing in
+    # the method assigns it: its value is then the one the method was
+    # called with, of the type the method's signature gives it.
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # @rbs context: ^(untyped) -> untyped
+    #: (untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
+    def local_origin(node, parents, context)
+      name = node.children[0]
+      return Origin.new(kind: "local_variable", name: name.to_s, owner: nil, declared: nil) unless parameter?(node, parents)
+
+      found = context.call(node)
+      method = found&.method_context
+      owner = method && method_name(found.self_type, method.name)
+      declared =
+        if method.nil? then nil
+        elsif method.method then method.method.defs.filter_map { _1.member.location&.buffer&.name&.to_s }
+        elsif method.method_type.nil? then []
+        end #: Array[String]?
+      Origin.new(kind: "parameter", name: name.to_s, owner: owner, declared: declared)
+    end
+
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    #: (untyped, Hash[untyped, untyped]) -> bool
+    def parameter?(node, parents)
+      name = node.children[0]
+      child = node
+      scope = parents[node]
+      until scope.nil?
+        case scope.type
+        when :block
+          # A block's parameters cover its body, not the call it is passed to.
+          return false if !scope.children[0].equal?(child) && parameter_names(scope.children[1]).include?(name)
+        when :numblock
+          return false if !scope.children[0].equal?(child) && name.to_s.match?(/\A_[1-9]\z/)
+        when :def, :defs
+          arguments = scope.type == :def ? scope.children[1] : scope.children[2]
+          return parameter_names(arguments).include?(name) && !assigns?(scope, name)
+        when :class, :module, :sclass
+          return false
+        end
+        child = scope
+        scope = parents[scope]
+      end
+      false
+    end
+
+    # @rbs node: untyped
+    #: (untyped) -> Array[Symbol]
+    def parameter_names(node)
+      return [] unless node.is_a?(::Parser::AST::Node)
+
+      own = PARAMETERS.include?(node.type) && node.children[0].is_a?(Symbol) ? [node.children[0]] : [] #: Array[Symbol]
+      own + node.children.flat_map { parameter_names(_1) }
+    end
+
+    # @rbs node: untyped
+    # @rbs name: Symbol
+    #: (untyped, Symbol) -> bool
+    def assigns?(node, name)
+      return false unless node.is_a?(::Parser::AST::Node)
+      return true if node.type == :lvasgn && node.children[0] == name
+
+      node.children.any? { assigns?(_1, name) }
+    end
+
+    # The method Steep called, as it spells it, when it found one and the
+    # arguments fit; nil otherwise.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    #: (untyped, untyped) -> String?
+    def called_method(node, typing)
+      call = typing.call_of(node: node)
+      return nil unless call.is_a?(Steep::TypeInference::MethodCall::Typed)
+
+      names = call.method_decls.map { _1.method_name.to_s }.uniq
+      names.size == 1 ? names.first : nil
+    rescue Steep::Typing::UnknownNodeError
+      nil
+    end
+
+    # @rbs self_type: untyped
+    # @rbs name: Symbol
+    #: (untyped, Symbol) -> String?
+    def method_name(self_type, name)
+      case self_type
+      when Steep::AST::Types::Name::Singleton then "#{self_type.name}.#{name}"
+      when Steep::AST::Types::Name::Instance then "#{self_type.name}##{name}"
+      end
+    end
+
+    # The receiver a call or a block's call is sent to, nil for anything
+    # else and for a call to self.
+    # @rbs node: untyped
+    #: (untyped) -> untyped
+    def receiver_node(node)
+      case node.type
+      when :send, :csend then node.children[0]
+      when :block, :numblock then receiver_node(node.children[0])
+      end
+    end
+
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    #: (untyped, untyped) -> bool
+    def untyped?(node, typing)
+      typing.type_of(node: node).to_s == "untyped"
+    rescue Steep::Typing::UnknownNodeError
+      false
+    end
+
+    # The source of a node on one line: a chain broken over lines joins up
+    # again at its dots.
+    # @rbs node: untyped
+    #: (untyped) -> String
+    def one_line(node) = node.location.expression.source.gsub(/\s*\n\s*(?=[.&])/, "").gsub(/\s*\n\s*/, " ")
 
     #: () -> Hash[Pathname, Array[untyped]]
     def load
@@ -125,7 +342,7 @@ module Railscan
         location = diagnostic.location
         line = location.is_a?(RBS::Location) ? location.start_line : location.first_line
         column = location.is_a?(RBS::Location) ? location.start_column : location.column
-        self_type = ->(node) { self_type_at(path, target, file.content, node) } #: ^(untyped) -> String?
+        self_type = ->(node) { context_at(path, target, file.content, node)&.self_type&.to_s } #: ^(untyped) -> String?
         call = typing && call_of(diagnostic, typing, parents, self_type)
         [build(path, line, column, severity, diagnostic), call]
       end
@@ -188,15 +405,16 @@ module Railscan
       nil
     end
 
-    # The type of self at a node. Steep keeps the context of one place
-    # only, the cursor it is given, so the file is checked again with the
-    # cursor on the node.
+    # What Steep knows at a node: the type of self, the types of the
+    # variables, and the method around it. Steep keeps the context of one
+    # place only, the cursor it is given, so the file is checked again with
+    # the cursor on the node.
     # @rbs path: Pathname
     # @rbs target: untyped
     # @rbs content: String
     # @rbs node: untyped
-    #: (Pathname, untyped, String, untyped) -> String?
-    def self_type_at(path, target, content, node)
+    #: (Pathname, untyped, String, untyped) -> untyped
+    def context_at(path, target, content, node)
       signatures = @service.signature_services.fetch(target.name)
       subtyping = signatures.current_subtyping or return nil
       source = Steep::Source.parse(content, path: path, factory: subtyping.factory)
@@ -204,7 +422,7 @@ module Railscan
         source: source, subtyping: subtyping, constant_resolver: signatures.latest_constant_resolver,
         cursor: node.location.expression.begin_pos
       )
-      typing.cursor_context.context&.self_type&.to_s
+      typing.cursor_context.context
     end
 
     # @rbs node: untyped

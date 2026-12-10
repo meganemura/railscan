@@ -49,6 +49,7 @@ wrote sig/railscan/parcel.rbs
 wrote sig/railscan/payments.rbs
 wrote sig/railscan/payments/card_charge.rbs
 wrote sig/railscan/payments/declined.rbs
+wrote sig/railscan/restock.rbs
 wrote sig/railscan/shipping_quote.rbs
 wrote sig/railscan/upcase_string.rbs
 ```
@@ -110,6 +111,16 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
   何も変わっていなければ、二回目は何も書きません。
   Steepfile が `sig/railscan` の RBS を一つも読まないときは、何も書かずに 2 で終わります。
   railscan の RBS で説明できるものまでベースラインに入ってしまうからです。
+- `railscan unchecked [--json] [PATH ...]` は、railscan が検査できなかったクエリの呼び出しと、その理由を、確かに言える範囲で並べます。
+  Steepfile が検査するファイルの中から、Active Record だけが答える名前のクエリのメソッド(`where`、`find_by`、`pluck`、`order`、`includes` など、`lib/railscan/registry.rb` が Ruby によくある名前としていないもの)を、引数を一つ以上付けて呼んでいるものを読みます。
+  受け手の型が、Steep の型でモデル、そのリレーション、その関連のプロキシなら、その呼び出しは検査されています。
+  受け手の型が untyped なら、`path:line:column: METHOD is not checked: RECEIVER is untyped` の形で出します。
+  構文と Steep から確かに言えるときは、受け手が何かを続けて書きます。
+  クラスが型を宣言していないインスタンス変数、型の無いメソッドか railscan の骨組みしか無いメソッドの引数、ローカル変数、メソッドが返したもの、のどれかです。
+  ほかの型の受け手への呼び出しはモデルへのクエリではないので、出しません。
+  untyped の受け手に続く呼び出しの連なりは、連なりの始まりまでたどります。
+  stderr には、検査した数を `checked 9 of 11 query calls` のように出し、0 で終わります。
+  `--json` は一つの呼び出しを一つのオブジェクトで出し、`path`、`line`、`column`、`method`、`receiver`、`kind`、`name`、`owner` を持ちます。
 - `railscan untyped [--json]` は、railscan が untyped のまま残したもの、その理由、アプリでできることを、それが属するクラスやモジュールごとに並べます。
   `--json` は一つの項目を一つのオブジェクトで出し、`owner`、`subject`、`reason`、`fix` を持ちます。
 
@@ -205,6 +216,7 @@ app/services/checkout.rb:22:38: [error] LineItem.order_id takes Order::Id, Integ
 ほかの診断は Steep が書いたとおりに出します。
 受け手は、Steep の型でモデル、そのリレーション、その関連のプロキシでなければなりません。
 型の付いていない値への呼び出しは検査されません。
+`railscan unchecked` がそれを一つずつ並べます。
 
 ## 決まりごと
 

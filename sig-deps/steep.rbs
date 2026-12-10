@@ -45,4 +45,27 @@ module Steep
     class UnknownNodeError < StandardError
     end
   end
+
+  module TypeInference
+    module MethodCall
+      # A call Steep found a method for, and whose arguments fit it.
+      class Typed
+        def method_decls: () -> Enumerable[untyped]
+      end
+    end
+  end
+
+  module AST
+    module Types
+      module Name
+        class Instance
+          def name: () -> untyped
+        end
+
+        class Singleton
+          def name: () -> untyped
+        end
+      end
+    end
+  end
 end
