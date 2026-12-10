@@ -111,7 +111,7 @@ class ::Comment < ::ApplicationRecord
   def reset_commentable: () -> void
   def commentable_changed?: () -> bool
   def commentable_previously_changed?: () -> bool
-  def self.where: () -> untyped
+  def self.where: () -> (::Object & ::Comment::_WhereChain)
                 | (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?commentable_type: ::String? | ::Array[::String?] | ::Range[::String?], ?commentable_id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?body: ::String? | ::Array[::String?] | ::Range[::String?], ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?commentable: untyped, ?comments: untyped) -> ::Comment::ActiveRecord_Relation
                 | (::String sql, *untyped binds) -> ::Comment::ActiveRecord_Relation
                 | (::Hash[::String, untyped] conditions) -> ::Comment::ActiveRecord_Relation
@@ -201,7 +201,7 @@ class ::Comment::ActiveRecord_Relation < ::ActiveRecord::Relation
   include ::Enumerable[::Comment]
   include ::ActiveRecord::Relation::Methods[::Comment, ::Integer]
 
-  def where: () -> untyped
+  def where: () -> (::Object & ::Comment::_WhereChain)
            | (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?commentable_type: ::String? | ::Array[::String?] | ::Range[::String?], ?commentable_id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?body: ::String? | ::Array[::String?] | ::Range[::String?], ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?commentable: untyped, ?comments: untyped) -> ::Comment::ActiveRecord_Relation
            | (::String sql, *untyped binds) -> ::Comment::ActiveRecord_Relation
            | (::Hash[::String, untyped] conditions) -> ::Comment::ActiveRecord_Relation
@@ -278,7 +278,7 @@ class ::Comment::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Ass
   include ::Enumerable[::Comment]
   include ::ActiveRecord::Relation::Methods[::Comment, ::Integer]
 
-  def where: () -> untyped
+  def where: () -> (::Object & ::Comment::_WhereChain)
            | (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?commentable_type: ::String? | ::Array[::String?] | ::Range[::String?], ?commentable_id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?body: ::String? | ::Array[::String?] | ::Range[::String?], ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?commentable: untyped, ?comments: untyped) -> ::Comment::ActiveRecord_Relation
            | (::String sql, *untyped binds) -> ::Comment::ActiveRecord_Relation
            | (::Hash[::String, untyped] conditions) -> ::Comment::ActiveRecord_Relation
@@ -356,4 +356,12 @@ class ::Comment::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Ass
   def `<<`: (*(::Comment | ::Array[::Comment])) -> self
   def push: (*(::Comment | ::Array[::Comment])) -> self
   def concat: (*(::Comment | ::Array[::Comment])) -> self
+end
+
+interface ::Comment::_WhereChain
+  def not: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?commentable_type: ::String? | ::Array[::String?] | ::Range[::String?], ?commentable_id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?body: ::String? | ::Array[::String?] | ::Range[::String?], ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?commentable: untyped, ?comments: untyped) -> ::Comment::ActiveRecord_Relation
+         | (::String sql, *untyped binds) -> ::Comment::ActiveRecord_Relation
+         | (::Hash[::String, untyped] conditions) -> ::Comment::ActiveRecord_Relation
+  def missing: (*(:commentable)) -> ::Comment::ActiveRecord_Relation
+  def associated: (*(:commentable)) -> ::Comment::ActiveRecord_Relation
 end

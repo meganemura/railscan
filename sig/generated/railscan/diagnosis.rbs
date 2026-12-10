@@ -121,7 +121,8 @@ module Railscan
 
     # The model and the role of a receiver type: singleton(::Order) is the
     # class, ::Order::ActiveRecord_Relation a relation, ::Order a record.
-    # An association's proxy comes first, before the modules it extends.
+    # Of a type that is several at once, such as a proxy with the modules
+    # it extends or a where chain, the first that names a model.
     # @rbs type: String
     # @rbs facts: Facts
     # : (String, Facts) -> [Facts::Model, Symbol]?

@@ -51,8 +51,12 @@ module Railscan
     METHODS = [
       # A condition names a column, a belongs_to association by its record, or
       # an association or table for nested conditions.
-      # where() starts a where.not chain, which this version leaves untyped.
-      entry("where", :conditions, :relation, lead: ["() -> untyped"], also: [SQL, "(::Hash[::String, untyped] conditions) -> %{returns}"]),
+      # where() starts a chain, an Object that answers not, missing, and
+      # associated, as the model's interface _WhereChain declares them.
+      entry("where", :conditions, :relation, lead: ["() -> (::Object & %{model}::_WhereChain)"], also: [SQL, "(::Hash[::String, untyped] conditions) -> %{returns}"]),
+      entry("not", :conditions, :relation, receivers: %i[where_chain], also: [SQL, "(::Hash[::String, untyped] conditions) -> %{returns}"], common: true),
+      entry("missing", :association_names, :relation, receivers: %i[where_chain], common: true),
+      entry("associated", :association_names, :relation, receivers: %i[where_chain], common: true),
       entry("rewhere", :conditions, :relation),
       entry("find_by", :conditions, :record_or_nil, also: [SQL]),
       entry("find_by!", :conditions, :record, also: [SQL]),

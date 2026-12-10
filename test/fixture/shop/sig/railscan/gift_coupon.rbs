@@ -107,7 +107,7 @@ class ::GiftCoupon < ::Coupon
   def order_ids: () -> ::Array[::Order::Id]
   def order_ids=: (::Array[(::Order::Id | ::Integer | ::String)]) -> ::Array[(::Order::Id | ::Integer | ::String)]
   def self.newest_first: (*untyped, **untyped) -> ::GiftCoupon::ActiveRecord_Relation
-  def self.where: () -> untyped
+  def self.where: () -> (::Object & ::GiftCoupon::_WhereChain)
                 | (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) -> ::GiftCoupon::ActiveRecord_Relation
                 | (::String sql, *untyped binds) -> ::GiftCoupon::ActiveRecord_Relation
                 | (::Hash[::String, untyped] conditions) -> ::GiftCoupon::ActiveRecord_Relation
@@ -202,7 +202,7 @@ class ::GiftCoupon::ActiveRecord_Relation < ::ActiveRecord::Relation
   include ::ActiveRecord::Relation::Methods[::GiftCoupon, ::Integer]
 
   def newest_first: (*untyped, **untyped) -> ::GiftCoupon::ActiveRecord_Relation
-  def where: () -> untyped
+  def where: () -> (::Object & ::GiftCoupon::_WhereChain)
            | (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) -> ::GiftCoupon::ActiveRecord_Relation
            | (::String sql, *untyped binds) -> ::GiftCoupon::ActiveRecord_Relation
            | (::Hash[::String, untyped] conditions) -> ::GiftCoupon::ActiveRecord_Relation
@@ -285,7 +285,7 @@ class ::GiftCoupon::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::
   include ::ActiveRecord::Relation::Methods[::GiftCoupon, ::Integer]
 
   def newest_first: (*untyped, **untyped) -> ::GiftCoupon::ActiveRecord_Relation
-  def where: () -> untyped
+  def where: () -> (::Object & ::GiftCoupon::_WhereChain)
            | (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) -> ::GiftCoupon::ActiveRecord_Relation
            | (::String sql, *untyped binds) -> ::GiftCoupon::ActiveRecord_Relation
            | (::Hash[::String, untyped] conditions) -> ::GiftCoupon::ActiveRecord_Relation
@@ -368,4 +368,12 @@ class ::GiftCoupon::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::
   def `<<`: (*(::GiftCoupon | ::Array[::GiftCoupon])) -> self
   def push: (*(::GiftCoupon | ::Array[::GiftCoupon])) -> self
   def concat: (*(::GiftCoupon | ::Array[::GiftCoupon])) -> self
+end
+
+interface ::GiftCoupon::_WhereChain
+  def not: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) -> ::GiftCoupon::ActiveRecord_Relation
+         | (::String sql, *untyped binds) -> ::GiftCoupon::ActiveRecord_Relation
+         | (::Hash[::String, untyped] conditions) -> ::GiftCoupon::ActiveRecord_Relation
+  def missing: (*(:orders)) -> ::GiftCoupon::ActiveRecord_Relation
+  def associated: (*(:orders)) -> ::GiftCoupon::ActiveRecord_Relation
 end

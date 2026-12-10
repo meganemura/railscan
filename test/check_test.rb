@@ -140,6 +140,28 @@ class CheckTest < Minitest::Test
     ], found
   end
 
+  # where with no argument starts a chain: its not takes what where takes,
+  # and its missing and associated take associations.
+  def test_a_where_chain_takes_what_where_takes
+    found = Probe.check(<<~RUBY, rbs: PROBE_RBS).map(&:to_s)
+      class Probe
+        def run(customer, order)
+          Order.where.not(status: "paid").where.missing(:coupon).first&.note
+          customer.orders.where.associated(:line_items).where.not("total > ?", 3)
+          Order.where.inspect
+          Order.where.not(stauts: "paid")
+          Order.where.missing(:cupon)
+          Order.where.not(customer: order)
+        end
+      end
+    RUBY
+    assert_equal [
+      "app/probe.rb:6:20: [error] Order has no column stauts. Did you mean status? (columns: id, customer_id, coupon_id, status, total, placed_at, note, created_at, updated_at)",
+      "app/probe.rb:7:24: [error] Order has no association cupon. Did you mean coupon? (associations: customer, coupon, line_items)",
+      "app/probe.rb:8:30: [error] Order.customer takes Customer, not Order."
+    ], found
+  end
+
   # What a macro such as has_secure_token or accepts_nested_attributes_for
   # generates is answered, untyped, and an assignment takes every public
   # writer the model has, such as a store key's.

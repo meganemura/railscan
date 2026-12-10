@@ -741,6 +741,10 @@ module Railscan
 
           #{indent([*query(:proxy), *proxy_methods].compact)}
           end
+
+          interface #{@name}::_WhereChain
+          #{indent(query(:where_chain).compact)}
+          end
         RBS
       end
 
@@ -964,6 +968,7 @@ module Railscan
         case receiver
         when :relation then @relation.delete_prefix("::")
         when :proxy then @proxy.delete_prefix("::")
+        when :where_chain then "#{@model.name}::_WhereChain"
         else @model.name
         end
       end
@@ -975,7 +980,7 @@ module Railscan
         singleton = receiver == :class
         owner = owner_of(receiver)
         methods = [] #: Array[String?]
-        unless receiver == :record
+        unless %i[record where_chain].include?(receiver)
           methods += scope_names.map { define(_1, ["(*untyped, **untyped) -> #{@relation}"], singleton: singleton, owner: owner) }
         end
         entries = Registry::METHODS.select { _1.receivers.include?(receiver) }
@@ -1011,6 +1016,9 @@ module Railscan
         # The entry's own overloads say what else the method takes.
         when :column, :attribute then [] #: Array[String]
         when :associations then association_overloads(returns)
+        when :association_names
+          associations = @model.associations.map { Signatures.symbol(_1.name) }
+          ["(*(#{associations.empty? ? "bot" : associations.join(" | ")})) -> #{returns}"]
         when :key
           key = Signatures.group(@key_writes)
           ["(#{key} id) -> #{returns}", "(::Array[#{key}] ids) -> ::Array[#{@name}]", "(#{key}, #{key}, *#{key}) -> ::Array[#{@name}]"]

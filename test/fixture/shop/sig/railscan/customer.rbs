@@ -190,7 +190,7 @@ class ::Customer < ::ApplicationRecord
   def self.has_one: (:last_order, ^() [self: ::Order::ActiveRecord_Relation] -> untyped, **untyped) -> void
                   | ...
   def self.newest_first: (*untyped, **untyped) -> ::Customer::ActiveRecord_Relation
-  def self.where: () -> untyped
+  def self.where: () -> (::Object & ::Customer::_WhereChain)
                 | (?id: (::Customer::Id | ::Integer | ::String)? | ::Array[(::Customer::Id | ::Integer | ::String)?] | ::Range[(::Customer::Id | ::Integer | ::String)?], ?name: ::String? | ::Array[::String?] | ::Range[::String?], ?email: ::String? | ::Array[::String?] | ::Range[::String?], ?preferences: untyped, ?settings: untyped, ?invite_token: ::String? | ::Array[::String?] | ::Range[::String?], ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?updated_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?orders: untyped, ?last_order: untyped, ?line_items: untyped, ?comments: untyped, ?customers: untyped) -> ::Customer::ActiveRecord_Relation
                 | (::String sql, *untyped binds) -> ::Customer::ActiveRecord_Relation
                 | (::Hash[::String, untyped] conditions) -> ::Customer::ActiveRecord_Relation
@@ -293,7 +293,7 @@ class ::Customer::ActiveRecord_Relation < ::ActiveRecord::Relation
   include ::ActiveRecord::Relation::Methods[::Customer, ::Customer::Id]
 
   def newest_first: (*untyped, **untyped) -> ::Customer::ActiveRecord_Relation
-  def where: () -> untyped
+  def where: () -> (::Object & ::Customer::_WhereChain)
            | (?id: (::Customer::Id | ::Integer | ::String)? | ::Array[(::Customer::Id | ::Integer | ::String)?] | ::Range[(::Customer::Id | ::Integer | ::String)?], ?name: ::String? | ::Array[::String?] | ::Range[::String?], ?email: ::String? | ::Array[::String?] | ::Range[::String?], ?preferences: untyped, ?settings: untyped, ?invite_token: ::String? | ::Array[::String?] | ::Range[::String?], ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?updated_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?orders: untyped, ?last_order: untyped, ?line_items: untyped, ?comments: untyped, ?customers: untyped) -> ::Customer::ActiveRecord_Relation
            | (::String sql, *untyped binds) -> ::Customer::ActiveRecord_Relation
            | (::Hash[::String, untyped] conditions) -> ::Customer::ActiveRecord_Relation
@@ -377,7 +377,7 @@ class ::Customer::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::As
   include ::ActiveRecord::Relation::Methods[::Customer, ::Customer::Id]
 
   def newest_first: (*untyped, **untyped) -> ::Customer::ActiveRecord_Relation
-  def where: () -> untyped
+  def where: () -> (::Object & ::Customer::_WhereChain)
            | (?id: (::Customer::Id | ::Integer | ::String)? | ::Array[(::Customer::Id | ::Integer | ::String)?] | ::Range[(::Customer::Id | ::Integer | ::String)?], ?name: ::String? | ::Array[::String?] | ::Range[::String?], ?email: ::String? | ::Array[::String?] | ::Range[::String?], ?preferences: untyped, ?settings: untyped, ?invite_token: ::String? | ::Array[::String?] | ::Range[::String?], ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?updated_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?orders: untyped, ?last_order: untyped, ?line_items: untyped, ?comments: untyped, ?customers: untyped) -> ::Customer::ActiveRecord_Relation
            | (::String sql, *untyped binds) -> ::Customer::ActiveRecord_Relation
            | (::Hash[::String, untyped] conditions) -> ::Customer::ActiveRecord_Relation
@@ -461,4 +461,12 @@ class ::Customer::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::As
   def `<<`: (*(::Customer | ::Array[::Customer])) -> self
   def push: (*(::Customer | ::Array[::Customer])) -> self
   def concat: (*(::Customer | ::Array[::Customer])) -> self
+end
+
+interface ::Customer::_WhereChain
+  def not: (?id: (::Customer::Id | ::Integer | ::String)? | ::Array[(::Customer::Id | ::Integer | ::String)?] | ::Range[(::Customer::Id | ::Integer | ::String)?], ?name: ::String? | ::Array[::String?] | ::Range[::String?], ?email: ::String? | ::Array[::String?] | ::Range[::String?], ?preferences: untyped, ?settings: untyped, ?invite_token: ::String? | ::Array[::String?] | ::Range[::String?], ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?updated_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?orders: untyped, ?last_order: untyped, ?line_items: untyped, ?comments: untyped, ?customers: untyped) -> ::Customer::ActiveRecord_Relation
+         | (::String sql, *untyped binds) -> ::Customer::ActiveRecord_Relation
+         | (::Hash[::String, untyped] conditions) -> ::Customer::ActiveRecord_Relation
+  def missing: (*(:orders | :last_order | :line_items | :comments)) -> ::Customer::ActiveRecord_Relation
+  def associated: (*(:orders | :last_order | :line_items | :comments)) -> ::Customer::ActiveRecord_Relation
 end

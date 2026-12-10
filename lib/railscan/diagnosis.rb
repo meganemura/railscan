@@ -66,7 +66,8 @@ module Railscan
 
     RECEIVERS = {
       "ActiveRecord_Relation" => :relation,
-      "ActiveRecord_Associations_CollectionProxy" => :proxy
+      "ActiveRecord_Associations_CollectionProxy" => :proxy,
+      "_WhereChain" => :where_chain
     }.freeze #: Hash[String, Symbol]
 
     # @rbs diagnostic: Diagnostic
@@ -106,21 +107,24 @@ module Railscan
         missing_column(model, call.arguments.first(1).select(&:symbol), Signatures.names(model, entry.kind))
       when :calculation
         missing_column(model, call.arguments.drop(1).select(&:symbol), Signatures.queried(model).map(&:name))
-      when :associations
+      when :associations, :association_names
         missing_association(model, call.arguments.select(&:symbol))
       end
     end
 
     # The model and the role of a receiver type: singleton(::Order) is the
     # class, ::Order::ActiveRecord_Relation a relation, ::Order a record.
-    # An association's proxy comes first, before the modules it extends.
+    # Of a type that is several at once, such as a proxy with the modules
+    # it extends or a where chain, the first that names a model.
     # @rbs type: String
     # @rbs facts: Facts
     #: (String, Facts) -> [Facts::Model, Symbol]?
     def self.receiver_of(type, facts)
       name = type.delete_suffix("?")
       name = name[1...-1].to_s if name.start_with?("(") && name.end_with?(")")
-      name = name.split(" & ").first.to_s
+      parts = name.split(" & ")
+      return parts.lazy.filter_map { receiver_of(_1, facts) }.first if parts.size > 1
+
       role = :record
       if (inner = name[/\Asingleton\((.+)\)\z/, 1])
         name = inner
