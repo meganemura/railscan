@@ -117,14 +117,15 @@ module Railscan
       Rails.application.eager_load!
 
       own = ActiveRecord::Base.descendants.select { own?(_1, root) }.sort_by(&:name)
-      models = own.reject(&:abstract_class?).select(&:table_exists?)
+      models, tableless = own.reject(&:abstract_class?).partition(&:table_exists?)
       facts = {
         railscan: 3,
         rails: Rails.version,
         inputs: inputs.to_h,
         route_helpers: route_helpers,
         namespaces: Namespaces.new(root, roots).read,
-        models: models.map { model(_1, root, own, models, roots.map { |dir| File.join(root, dir) }) }
+        models: models.map { model(_1, root, own, models, roots.map { |dir| File.join(root, dir) }) },
+        tableless: tableless.map { { name: _1.name, table: _1.table_name } }
       }
       File.write(path, JSON.generate(facts))
     end

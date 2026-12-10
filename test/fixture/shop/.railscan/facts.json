@@ -2,7 +2,7 @@
   "railscan": 3,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "b96f30cef1fad0c455a63b51e498428ea417a82729423e70090f2e54ae55dd7c",
+    "digest": "db9dc89995035fc5445a288028a93a532cdd1a1dd0aaf8318ee0de8b8cc9adbd",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -38,7 +38,7 @@
       "app/models/money.rb": "3a4b439ce3bfeee20211dc22ccc8883eb9131eaf921a314e14a1d7319808de99",
       "app/models/order.rb": "4b9f30ac3dbb31d7ebb590f9e96cb3a9377dcec38e739f0ee4bec6655b410ccd",
       "app/models/parcel.rb": "68c6ec15df15a254e4bece5ff685cd8cfafdf7caf912faff110b91a0bd09e2fd",
-      "app/models/report.rb": "aa28529bf7a701ac35de43c5316325f44b23a5964a605508caa13b83462ee616",
+      "app/models/report.rb": "c5ec4859faf16751a687a10016080507d950bb5a019f1c047bac5e2a10c4b1c0",
       "app/models/typed_id.rb": "0ea523f0874b33bcc75dcfb70d0fe7996e23454c46df7ed146285706a34b99e9",
       "app/models/upcase_string.rb": "95b68ad040f65713edd77dcaa30114ba8bec5f3ec7ce0a7297ab91811faff284",
       "app/services/checkout.rb": "648fd639054a7f2716fc5484d618a8424720e42ba3a62badb46d78304f7cff2e",
@@ -1850,6 +1850,12 @@
       ],
       "accessors": [],
       "untyped": []
+    }
+  ],
+  "tableless": [
+    {
+      "name": "Report",
+      "table": "reports"
     }
   ]
 }

@@ -82,6 +82,10 @@ module Railscan
 
     UNDECLARED_FIX = "add a signature for it: a gem's from gem_rbs_collection, or the app's own under sig/" #: String
 
+    # The query methods of a model's class, as the Rails signatures declare
+    # them for any model.
+    CLASS_METHODS = "ActiveRecord::Base::ClassMethods" #: String
+
     # What a mailer's action returns when the class is called. The delivery
     # is a Delegator: it hands each method it does not define to the mail
     # message the action makes, so it answers the message's methods too.
@@ -187,6 +191,10 @@ module Railscan
       #: (String) -> bool
       def model?(name) = !@facts.model(name).nil?
 
+      # @rbs name: String
+      #: (String) -> Facts::Tableless?
+      def tableless(name) = @facts.tableless.find { _1.name == name }
+
       # Which route helpers the app's class or module named includes, nil
       # when it includes none or is not the app's.
       # @rbs name: String?
@@ -289,7 +297,18 @@ module Railscan
       #: () -> Array[String]
       def mixins
         includes = @namespace.includes.filter_map { |name| known(name, "include")&.then { "include #{_1}" } }
-        includes + route_helpers + @namespace.extends.filter_map { |name| known(name, "extend")&.then { "extend #{_1}" } }
+        includes + route_helpers + @namespace.extends.filter_map { |name| known(name, "extend")&.then { "extend #{_1}" } } + queries
+      end
+
+      # A model whose table does not exist still answers the query methods,
+      # and nothing says what its columns are.
+      #: () -> Array[String]
+      def queries
+        tableless = @writer.tableless(@name) or return []
+        leave("table #{tableless.table}",
+              "it does not exist in the database railscan read, so the class answers the query methods untyped and a record answers no column",
+              "create the table with a migration; railscan reads the app again when db/schema.rb changes")
+        ["extend ::#{CLASS_METHODS}[untyped, untyped, untyped]"]
       end
 
       # A class whose superclass is the app's and includes the same helpers
@@ -671,7 +690,7 @@ module Railscan
         model = [*attribute_methods, *alias_methods, *accessor_methods, *association_methods, *enum_methods, *macros, *query(:class), *query(:record),
                  *generated_methods]
         sections = [
-          ["extend ::ActiveRecord::Base::ClassMethods[#{@name}, #{@relation}, #{@key_reads}]", *@skeleton.mixins],
+          ["extend ::#{CLASS_METHODS}[#{@name}, #{@relation}, #{@key_reads}]", *@skeleton.mixins],
           @skeleton.members,
           model.compact
         ].reject(&:empty?)

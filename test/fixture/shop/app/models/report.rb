@@ -1,5 +1,5 @@
 # frozen_string_literal: true
 
-# A model with no table: railscan leaves it out.
+# A model with no table: railscan types none of its columns or queries.
 class Report < ApplicationRecord
 end

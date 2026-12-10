@@ -85,6 +85,8 @@ class CLITest < Minitest::Test
         Customer store accessor theme: the store settings declares no type for its keys
         GiftCoupon attribute code: UpcaseString is a type railscan does not know
           fix: add to config/railscan.rb: Railscan.attribute_type "UpcaseString", reads: <class a read returns>, writes: [<classes an assignment accepts>]
+        Report table reports: it does not exist in the database railscan read, so the class answers the query methods untyped and a record answers no column
+          fix: create the table with a migration; railscan reads the app again when db/schema.rb changes
       TEXT
     end
   end
@@ -95,7 +97,7 @@ class CLITest < Minitest::Test
       assert_equal({ "owner" => "Comment", "subject" => "association commentable",
                      "reason" => "a polymorphic association can hold a record of any model", "fix" => nil },
                    JSON.parse(out.lines.first))
-      assert_equal 6, out.lines.size
+      assert_equal 7, out.lines.size
     end
   end
 

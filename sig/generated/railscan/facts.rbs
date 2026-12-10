@@ -15,12 +15,14 @@ module Railscan
 
     attr_reader models(): Array[Facts::Model]
 
-    def self.new: (String rails, Inputs inputs, Array[String] route_helpers, Array[Facts::Namespace] namespaces, Array[Facts::Model] models) -> instance
-                | (rails: String, inputs: Inputs, route_helpers: Array[String], namespaces: Array[Facts::Namespace], models: Array[Facts::Model]) -> instance
+    attr_reader tableless(): Array[Facts::Tableless]
 
-    def self.members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models ]
+    def self.new: (String rails, Inputs inputs, Array[String] route_helpers, Array[Facts::Namespace] namespaces, Array[Facts::Model] models, Array[Facts::Tableless] tableless) -> instance
+                | (rails: String, inputs: Inputs, route_helpers: Array[String], namespaces: Array[Facts::Namespace], models: Array[Facts::Model], tableless: Array[Facts::Tableless]) -> instance
 
-    def members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models ]
+    def self.members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless ]
+
+    def members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless ]
   end
 
   class Facts
@@ -209,6 +211,21 @@ module Railscan
       def self.members: () -> [ :attribute, :plural, :values, :prefix, :suffix, :scopes, :instance_methods ]
 
       def members: () -> [ :attribute, :plural, :values, :prefix, :suffix, :scopes, :instance_methods ]
+    end
+
+    # A model class of the app's whose table does not exist in the database
+    # Reflect read, so it has no columns to read.
+    class Tableless < Data
+      attr_reader name(): String
+
+      attr_reader table(): String
+
+      def self.new: (String name, String table) -> instance
+                  | (name: String, table: String) -> instance
+
+      def self.members: () -> [ :name, :table ]
+
+      def members: () -> [ :name, :table ]
     end
 
     # Something railscan leaves untyped, why, and what the app can do about it.

@@ -41,6 +41,10 @@ module Railscan
 
     UNDECLARED_FIX: String
 
+    # The query methods of a model's class, as the Rails signatures declare
+    # them for any model.
+    CLASS_METHODS: String
+
     # What a mailer's action returns when the class is called. The delivery
     # is a Delegator: it hands each method it does not define to the mail
     # message the action makes, so it answers the message's methods too.
@@ -114,6 +118,10 @@ module Railscan
       # : (String) -> bool
       def model?: (String) -> bool
 
+      # @rbs name: String
+      # : (String) -> Facts::Tableless?
+      def tableless: (String) -> Facts::Tableless?
+
       # Which route helpers the app's class or module named includes, nil
       # when it includes none or is not the app's.
       # @rbs name: String?
@@ -167,6 +175,11 @@ module Railscan
 
       # : () -> Array[String]
       def mixins: () -> Array[String]
+
+      # A model whose table does not exist still answers the query methods,
+      # and nothing says what its columns are.
+      # : () -> Array[String]
+      def queries: () -> Array[String]
 
       # A class whose superclass is the app's and includes the same helpers
       # inherits them.

@@ -14,7 +14,8 @@ module Railscan
     :inputs, #: Inputs
     :route_helpers, #: Array[String]
     :namespaces, #: Array[Facts::Namespace]
-    :models #: Array[Facts::Model]
+    :models, #: Array[Facts::Model]
+    :tableless #: Array[Facts::Tableless]
   )
 
   class Facts
@@ -120,6 +121,13 @@ module Railscan
       :instance_methods #: bool
     )
 
+    # A model class of the app's whose table does not exist in the database
+    # Reflect read, so it has no columns to read.
+    Tableless = Data.define(
+      :name, #: String
+      :table #: String
+    )
+
     # Something railscan leaves untyped, why, and what the app can do about it.
     Untyped = Data.define(
       :subject, #: String
@@ -200,7 +208,8 @@ module Railscan
             generated_methods: model.generated_methods.map(&:to_json_value),
             untyped: model.untyped.map(&:to_h)
           )
-        end
+        end,
+        tableless: tableless.map(&:to_h)
       }
     end
 
@@ -247,7 +256,8 @@ module Railscan
           ),
           route_helpers: each("route_helpers") { _1.as(String) },
           namespaces: each("namespaces") { _1.namespace },
-          models: each("models") { _1.model }
+          models: each("models") { _1.model },
+          tableless: each("tableless") { Tableless.new(name: _1.fetch("name", String), table: _1.fetch("table", String)) }
         )
       end
 

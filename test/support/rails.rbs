@@ -70,6 +70,7 @@ module ActiveRecord
     module ClassMethods[Model, Relation, PrimaryKey]
       def all: () -> Relation
       def first: () -> Model?
+      def where: (*untyped) -> Relation
     end
   end
 

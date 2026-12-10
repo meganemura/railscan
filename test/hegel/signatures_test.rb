@@ -131,7 +131,8 @@ class SignaturesPropertyTest < Minitest::Test
       rails: "8.1.4.1",
       inputs: Railscan::Inputs.new(digest: "0" * 64, patterns: ["db/schema.rb"], files: { "db/schema.rb" => "1" * 64 }),
       route_helpers: tc.draw(arrays(sampled_from(%w[root_path root_url order_path order_url]), max_size: 4, unique: true)).sort,
-      namespaces: namespaces.sort_by(&:name), models: models
+      namespaces: namespaces.sort_by(&:name), models: models,
+      tableless: tc.draw(subsequences(others)).map { Railscan::Facts::Tableless.new(name: _1, table: _1.downcase) }
     )
   end
 

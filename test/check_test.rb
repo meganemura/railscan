@@ -54,6 +54,20 @@ class CheckTest < Minitest::Test
     ], found
   end
 
+  # A model whose table does not exist has no columns to type, so its
+  # class answers the query methods untyped.
+  def test_a_model_without_a_table_answers_queries_untyped
+    found = Probe.check(<<~RUBY, rbs: PROBE_RBS).map(&:to_s)
+      class Probe
+        def run(customer, order)
+          Report.where(owner: customer).order(:made_at).first
+          Report.wher(owner: customer)
+        end
+      end
+    RUBY
+    assert_equal ["app/probe.rb:4:11: [error] Type `singleton(::Report)` does not have method `wher`"], found
+  end
+
   # What a macro such as has_secure_token or accepts_nested_attributes_for
   # generates is answered, untyped, and an assignment takes every public
   # writer the model has, such as a store key's.
