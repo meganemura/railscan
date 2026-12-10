@@ -4,9 +4,9 @@ require "test_helper"
 require "hegel"
 
 # Facts drawn from parts, with the names a database allows and Ruby does
-# not, are written as RBS. Whatever the parts, the RBS parses, every column
-# a keyword can name is a condition, every column is an order, and the
-# facts survive JSON.
+# not, are written as RBS. Whatever the parts, the RBS parses and declares
+# each method once, every column or alias of one that a keyword can name
+# is a condition, each of them is an order, and the facts survive JSON.
 class SignaturesPropertyTest < Minitest::Test
   include Hegel::Syntax::Methods
 
@@ -205,9 +205,12 @@ class SignaturesPropertyTest < Minitest::Test
         text = signatures.fetch(Railscan::Signatures.path_of(model.name))
         where, = keywords_and_symbols(text, model.name, :where)
         _, order = keywords_and_symbols(text, model.name, :order)
-        model.attributes.each do |attribute|
-          assert_includes where, attribute.name, model.name if attribute.name.match?(Railscan::Signatures::KEYWORD)
-          assert_includes order, attribute.name, model.name
+        columns = model.attributes.map(&:name)
+        taken = columns + model.virtual_attributes.map(&:name)
+        aliases = model.aliases.filter_map { |name, target| name if columns.include?(target) && !taken.include?(name) }
+        (columns + aliases).each do |name|
+          assert_includes where, name, model.name if name.match?(Railscan::Signatures::KEYWORD)
+          assert_includes order, name, model.name
         end
       end
     end

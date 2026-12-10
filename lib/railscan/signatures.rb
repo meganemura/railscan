@@ -568,16 +568,34 @@ module Railscan
       "#{prefix}#{value.gsub(/[\W&&[:ascii:]]+/, "_")}#{suffix}"
     end
 
-    # Each keyword a query condition takes, with its type: a column, a
-    # belongs_to by its record, and an association or a table for nested
-    # conditions.
+    # The columns a query can name: each column, and each alias of one,
+    # which Rails reads as its column wherever a query names it.
+    # @rbs model: Facts::Model
+    #: (Facts::Model) -> Array[Facts::Attribute]
+    def self.queried(model) = model.attributes + aliased(model, model.attributes)
+
+    # Each alias of one of the attributes given, as that attribute under
+    # the alias's name. An alias that shares a column's name is the column.
+    # @rbs model: Facts::Model
+    # @rbs attributes: Array[Facts::Attribute]
+    #: (Facts::Model, Array[Facts::Attribute]) -> Array[Facts::Attribute]
+    def self.aliased(model, attributes)
+      names = (model.attributes + model.virtual_attributes).map(&:name)
+      model.aliases.filter_map do |name, target|
+        attributes.find { _1.name == target }&.with(name: name) unless names.include?(name)
+      end
+    end
+
+    # Each keyword a query condition takes, with its type: a column or an
+    # alias of one, a belongs_to by its record, and an association or a
+    # table for nested conditions.
     # @rbs model: Facts::Model
     # @rbs facts: Facts
     #: (Facts::Model, Facts) -> Hash[String, String]
     def self.conditions(model, facts)
       # A range may leave either end open, and Steep types `x..` as a
       # range of `x`'s type or nil.
-      keywords = model.attributes.to_h do |attribute|
+      keywords = queried(model).to_h do |attribute|
         next [attribute.name, "untyped"] unless (writes = attribute.writes)
 
         value = Signatures.optional(writes)
@@ -600,14 +618,16 @@ module Railscan
     end
 
     # Each keyword an assignment of attributes takes, with its type: a
-    # column or an attribute with no column, and an association by what its
-    # writer takes. Rails hands every other key to the public writer of its
-    # name, so each of writers, such as password, takes untyped.
+    # column, an attribute with no column, or an alias of either, and an
+    # association by what its writer takes. Rails hands every other key to
+    # the public writer of its name, so each of writers, such as password,
+    # takes untyped.
     # @rbs model: Facts::Model
     # @rbs writers: Array[String]
     #: (Facts::Model, ?Array[String]) -> Hash[String, String]
     def self.assignments(model, writers = [])
-      keywords = (model.attributes + model.virtual_attributes).to_h do |attribute|
+      attributes = model.attributes + model.virtual_attributes
+      keywords = (attributes + aliased(model, attributes)).to_h do |attribute|
         writes = attribute.writes || "untyped"
         [attribute.name, attribute.null ? Signatures.optional(writes) : Signatures.group(writes)]
       end
@@ -958,7 +978,7 @@ module Railscan
       def block(entry) = entry.block ? " ?{ (#{@name}) -> void }" : ""
 
       #: () -> String
-      def columns = @model.attributes.map { Signatures.symbol(_1.name) }.join(" | ")
+      def columns = Signatures.queried(@model).map { Signatures.symbol(_1.name) }.join(" | ")
 
       # @rbs entry: Registry::Entry
       # @rbs returns: String
@@ -968,7 +988,7 @@ module Railscan
         case entry.returns
         when :each_read, :one_read
           each = entry.returns == :each_read
-          by_type = @model.attributes.group_by do |attribute|
+          by_type = Signatures.queried(@model).group_by do |attribute|
             reads = attribute.reads || "untyped"
             each && attribute.null ? Signatures.optional(reads) : reads
           end
@@ -983,7 +1003,7 @@ module Railscan
             typed + ["(#{EXPRESSION} column) -> untyped"]
           end
         else
-          directions = entry.directions ? @model.attributes.to_h { [_1.name, DIRECTION] } : {} #: Hash[String, String]
+          directions = entry.directions ? Signatures.queried(@model).to_h { [_1.name, DIRECTION] } : {} #: Hash[String, String]
           directions = Signatures.keywords(directions).then { _1.empty? ? "" : ", #{_1}" }
           entry.many ? ["(*(#{any})#{directions}) -> #{returns}"] : ["(#{any} column) -> #{returns}"]
         end

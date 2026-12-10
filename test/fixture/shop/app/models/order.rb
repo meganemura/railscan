@@ -7,6 +7,7 @@ class Order < ApplicationRecord
   attribute :total, Money::Type.new
 
   attribute :gift_wrap, :boolean
+  alias_attribute :remark, :note
 
   belongs_to :customer
   belongs_to :coupon, optional: true

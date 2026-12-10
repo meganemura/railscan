@@ -322,18 +322,32 @@ module Railscan
     # : (Facts::Enum, String) -> String
     def self.enum_method: (Facts::Enum, String) -> String
 
-    # Each keyword a query condition takes, with its type: a column, a
-    # belongs_to by its record, and an association or a table for nested
-    # conditions.
+    # The columns a query can name: each column, and each alias of one,
+    # which Rails reads as its column wherever a query names it.
+    # @rbs model: Facts::Model
+    # : (Facts::Model) -> Array[Facts::Attribute]
+    def self.queried: (Facts::Model) -> Array[Facts::Attribute]
+
+    # Each alias of one of the attributes given, as that attribute under
+    # the alias's name. An alias that shares a column's name is the column.
+    # @rbs model: Facts::Model
+    # @rbs attributes: Array[Facts::Attribute]
+    # : (Facts::Model, Array[Facts::Attribute]) -> Array[Facts::Attribute]
+    def self.aliased: (Facts::Model, Array[Facts::Attribute]) -> Array[Facts::Attribute]
+
+    # Each keyword a query condition takes, with its type: a column or an
+    # alias of one, a belongs_to by its record, and an association or a
+    # table for nested conditions.
     # @rbs model: Facts::Model
     # @rbs facts: Facts
     # : (Facts::Model, Facts) -> Hash[String, String]
     def self.conditions: (Facts::Model, Facts) -> Hash[String, String]
 
     # Each keyword an assignment of attributes takes, with its type: a
-    # column or an attribute with no column, and an association by what its
-    # writer takes. Rails hands every other key to the public writer of its
-    # name, so each of writers, such as password, takes untyped.
+    # column, an attribute with no column, or an alias of either, and an
+    # association by what its writer takes. Rails hands every other key to
+    # the public writer of its name, so each of writers, such as password,
+    # takes untyped.
     # @rbs model: Facts::Model
     # @rbs writers: Array[String]
     # : (Facts::Model, ?Array[String]) -> Hash[String, String]

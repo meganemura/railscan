@@ -31,6 +31,29 @@ class CheckTest < Minitest::Test
     ], found
   end
 
+  # Rails reads an alias of a column as the column wherever a query names
+  # it, so the alias takes and returns what the column does.
+  def test_an_alias_of_a_column_is_queried_as_the_column
+    found = Probe.check(<<~RUBY, rbs: PROBE_RBS).map(&:to_s)
+      class Probe
+        def run(customer, order)
+          order.remark&.upcase
+          Order.where(remark: "gift").order(:remark).order(remark: :desc).pluck(:remark)
+          Order.pick(:remark).upcase
+          Order.where(remark: 3)
+          Order.order(:remrk)
+          Order.new(remark: "gift", customer: customer).update(remark: 4)
+        end
+      end
+    RUBY
+    assert_equal [
+      "app/probe.rb:5:24: [error] Type `(::String | nil)` does not have method `upcase`",
+      "app/probe.rb:6:24: [error] Order.remark takes String, not Integer.",
+      "app/probe.rb:7:16: [error] Order has no column remrk. Did you mean remark? (columns: id, customer_id, coupon_id, status, total, placed_at, note, created_at, updated_at)",
+      "app/probe.rb:8:65: [error] Order.remark takes String, not Integer."
+    ], found
+  end
+
   # What a macro such as has_secure_token or accepts_nested_attributes_for
   # generates is answered, untyped, and an assignment takes every public
   # writer the model has, such as a store key's.

@@ -98,7 +98,7 @@ module Railscan
         missing_column(model, call.arguments.select(&:keyword), Signatures.assignments(model).keys) ||
           wrong_type(model, call.arguments, Signatures.assignments(model).keys, query: false)
       when :columns
-        missing_column(model, call.arguments.select { _1.symbol || _1.keyword }, model.attributes.map(&:name))
+        missing_column(model, call.arguments.select { _1.symbol || _1.keyword }, Signatures.queried(model).map(&:name))
       when :associations
         missing_association(model, call.arguments.select(&:symbol))
       end
@@ -197,7 +197,8 @@ module Railscan
     # @rbs name: String
     #: (Facts::Model, String) -> Array[String]?
     def self.accepted(model, name)
-      if (attribute = model.attributes.find { _1.name == name })
+      attributes = model.attributes + model.virtual_attributes
+      if (attribute = (attributes + Signatures.aliased(model, attributes)).find { _1.name == name })
         attribute.writes&.then { members(_1) }
       elsif (association = model.associations.find { _1.name == name && _1.macro == "belongs_to" })
         association.model&.then { ["::#{_1}"] }
