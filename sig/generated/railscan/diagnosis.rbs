@@ -137,6 +137,13 @@ module Railscan
     # : (Facts::Model, Array[Argument]) -> Explained?
     def self.missing_association: (Facts::Model, Array[Argument]) -> Explained?
 
+    # @rbs model: Facts::Model
+    # @rbs argument: Argument
+    # @rbs name: String
+    # @rbs suggestion: String?
+    # : (Facts::Model, Argument, String, String?) -> Explained
+    def self.no_association: (Facts::Model, Argument, String, String?) -> Explained
+
     # The one keyword whose value is of a type its column or association does
     # not take. With none, or more than one, the refusal is not named here.
     # @rbs model: Facts::Model

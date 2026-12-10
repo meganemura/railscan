@@ -135,8 +135,14 @@ module Railscan
       argument = arguments.find { !names.include?(_1.keyword || _1.symbol) } or return nil
       name = (argument.keyword || argument.symbol).to_s
       suggestion = suggest(name, names)
-      columns = model.attributes.map(&:name).join(", ")
-      message = "#{model.name} has no column #{name}.#{suggestion && " Did you mean #{suggestion}?"} (columns: #{columns})"
+      # A condition or an assignment also takes an association, and a name
+      # closest to one was meant as one.
+      columns = model.attributes.map(&:name)
+      if suggestion && !columns.include?(suggestion) && model.associations.any? { _1.name == suggestion }
+        return no_association(model, argument, name, suggestion)
+      end
+
+      message = "#{model.name} has no column #{name}.#{suggestion && " Did you mean #{suggestion}?"} (columns: #{columns.join(", ")})"
       Explained.new(at: argument.at, message: message, model: model.name, kind: "missing_column", name: name, suggestion: suggestion)
     end
 
@@ -147,7 +153,16 @@ module Railscan
       names = model.associations.map(&:name)
       argument = arguments.find { !names.include?(_1.symbol) } or return nil
       name = argument.symbol.to_s
-      suggestion = suggest(name, names)
+      no_association(model, argument, name, suggest(name, names))
+    end
+
+    # @rbs model: Facts::Model
+    # @rbs argument: Argument
+    # @rbs name: String
+    # @rbs suggestion: String?
+    #: (Facts::Model, Argument, String, String?) -> Explained
+    def self.no_association(model, argument, name, suggestion)
+      names = model.associations.map(&:name)
       listed = names.empty? ? "none" : names.join(", ")
       message = "#{model.name} has no association #{name}.#{suggestion && " Did you mean #{suggestion}?"} (associations: #{listed})"
       Explained.new(at: argument.at, message: message, model: model.name, kind: "missing_association", name: name, suggestion: suggestion)

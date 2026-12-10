@@ -32,7 +32,13 @@ class DiagnosisTest < Minitest::Test
     assert_equal [3, 10], [diagnostic.line, diagnostic.column]
   end
 
-  def test_a_model_with_no_association_says_so
+  def test_a_condition_closest_to_an_association_names_the_association
+    diagnostic = rewrite("where", "singleton(::LineItem)", keyword("ordr", "::Order"))
+    assert_equal ["LineItem has no association ordr. Did you mean order? (associations: order)", "missing_association"],
+                 [diagnostic.message, diagnostic.kind]
+  end
+
+  def test_a_singular_name_suggests_the_plural_association
     assert_equal "Coupon has no association order. Did you mean orders? (associations: orders)",
                  rewrite("joins", "singleton(::Coupon)", symbol("order")).message
   end
