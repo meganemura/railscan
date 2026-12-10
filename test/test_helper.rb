@@ -32,7 +32,8 @@ module Shop
     end
     @missing =
       if !bundled then "the fixture's bundle is not installed (cd test/fixture/shop && bundle install)"
-      elsif !File.directory?(File.join(DIR, ".gem_rbs_collection")) then "the fixture's RBS collection is not installed (cd test/fixture/shop && rbs collection install --frozen)"
+      elsif !File.directory?(File.join(DIR, ".gem_rbs_collection"))
+        "the fixture's RBS collection is not installed (cd test/fixture/shop && BUNDLE_GEMFILE=../../../Gemfile bundle exec rbs collection install --frozen)"
       end
   end
 

@@ -45,9 +45,7 @@ class ShopTest < Minitest::Test
   def test_the_signatures_validate_against_the_collection
     Dir.mktmpdir do |dir|
       Shop.copy(dir)
-      out, status = Bundler.with_unbundled_env do
-        Open3.capture2e(RbConfig.ruby, "-S", "rbs", "-I", "sig", "validate", chdir: dir)
-      end
+      out, status = Open3.capture2e(RbConfig.ruby, Gem.bin_path("rbs", "rbs"), "-I", "sig", "validate", chdir: dir)
       assert status.success?, out
     end
   end
