@@ -14,6 +14,7 @@ The shape is fixed: Reflect (inside the app) writes `.railscan/facts.json`; Fact
 - `lib/railscan/facts.rb` is the typed model of facts.json. It refuses what it cannot use with the place it sits.
 - `lib/railscan/registry.rb` lists the query methods and the kind of each. `lib/railscan/signatures.rb` writes RBS from facts and the registry, and is pure.
 - `lib/railscan/project.rb` is the one file that touches Steep. `lib/railscan/diagnosis.rb` is pure: a diagnostic, the call, and the facts in, a sentence out.
+- The rest of railscan knows the type checker only by what `Project` answers: `diagnostics(paths)`, each `Diagnostic` with the `Call` it sits on and every type as the text Steep prints, and `reads?(path)`. Another checker that answers the same replaces `project.rb` and the gemspec's dependency, and nothing else.
 - `lib/railscan/workspace.rb` owns `.railscan/` and `sig/railscan/` in an app. `lib/railscan/cli.rb` is the `railscan` command.
 - `test/fixture/shop/` is an invented Rails app with its own Gemfile and lock. Its `.railscan/facts.json` and `sig/railscan/` are committed, and the pure tests read them. `test/support/rails.rbs` stands in for the Rails signatures so those tests need no network.
 
