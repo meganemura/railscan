@@ -309,6 +309,7 @@ class ::Order < ::ApplicationRecord
   def self.sum: (:id | :customer_id | :coupon_id | :status | :total | :placed_at | :note | :created_at | :updated_at | :remark | ::String | ::Arel::Nodes::t column) -> untyped
               | [T] (?T initial_value) { (::Order) -> T } -> T
   def self.average: (:id | :customer_id | :coupon_id | :status | :total | :placed_at | :note | :created_at | :updated_at | :remark | ::String | ::Arel::Nodes::t column) -> untyped
+  def self.calculate: (::Symbol | ::String operation, :id | :customer_id | :coupon_id | :status | :total | :placed_at | :note | :created_at | :updated_at | :remark | ::String | ::Arel::Nodes::t | nil column) -> untyped
   def self.includes: (*(:customer | :coupon | :line_items), **untyped nested) -> ::Order::ActiveRecord_Relation
   def self.preload: (*(:customer | :coupon | :line_items), **untyped nested) -> ::Order::ActiveRecord_Relation
   def self.eager_load: (*(:customer | :coupon | :line_items), **untyped nested) -> ::Order::ActiveRecord_Relation
@@ -410,6 +411,7 @@ class ::Order::ActiveRecord_Relation < ::ActiveRecord::Relation
   def sum: (:id | :customer_id | :coupon_id | :status | :total | :placed_at | :note | :created_at | :updated_at | :remark | ::String | ::Arel::Nodes::t column) -> untyped
          | [T] (?T initial_value) { (::Order) -> T } -> T
   def average: (:id | :customer_id | :coupon_id | :status | :total | :placed_at | :note | :created_at | :updated_at | :remark | ::String | ::Arel::Nodes::t column) -> untyped
+  def calculate: (::Symbol | ::String operation, :id | :customer_id | :coupon_id | :status | :total | :placed_at | :note | :created_at | :updated_at | :remark | ::String | ::Arel::Nodes::t | nil column) -> untyped
   def includes: (*(:customer | :coupon | :line_items), **untyped nested) -> ::Order::ActiveRecord_Relation
   def preload: (*(:customer | :coupon | :line_items), **untyped nested) -> ::Order::ActiveRecord_Relation
   def eager_load: (*(:customer | :coupon | :line_items), **untyped nested) -> ::Order::ActiveRecord_Relation
@@ -504,6 +506,7 @@ class ::Order::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Assoc
   def sum: (:id | :customer_id | :coupon_id | :status | :total | :placed_at | :note | :created_at | :updated_at | :remark | ::String | ::Arel::Nodes::t column) -> untyped
          | [T] (?T initial_value) { (::Order) -> T } -> T
   def average: (:id | :customer_id | :coupon_id | :status | :total | :placed_at | :note | :created_at | :updated_at | :remark | ::String | ::Arel::Nodes::t column) -> untyped
+  def calculate: (::Symbol | ::String operation, :id | :customer_id | :coupon_id | :status | :total | :placed_at | :note | :created_at | :updated_at | :remark | ::String | ::Arel::Nodes::t | nil column) -> untyped
   def includes: (*(:customer | :coupon | :line_items), **untyped nested) -> ::Order::ActiveRecord_Relation
   def preload: (*(:customer | :coupon | :line_items), **untyped nested) -> ::Order::ActiveRecord_Relation
   def eager_load: (*(:customer | :coupon | :line_items), **untyped nested) -> ::Order::ActiveRecord_Relation

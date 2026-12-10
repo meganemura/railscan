@@ -982,6 +982,7 @@ module Railscan
         when :attributes
           ["(#{Signatures.keywords(Signatures.assignments(@model, writers))})#{block(entry)} -> #{returns}", "(::Hash[::String, untyped] attributes)#{block(entry)} -> #{returns}"]
         when :columns then column_overloads(entry, returns)
+        when :calculation then ["(::Symbol | ::String operation, #{columns} | #{EXPRESSION} | nil column) -> #{returns}"]
         when :associations then association_overloads(returns)
         when :key
           key = Signatures.group(@key_writes)

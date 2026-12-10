@@ -162,6 +162,7 @@ class ::Coupon < ::ApplicationRecord
   def self.sum: (:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::t column) -> untyped
               | [T] (?T initial_value) { (::Coupon) -> T } -> T
   def self.average: (:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::t column) -> untyped
+  def self.calculate: (::Symbol | ::String operation, :id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::t | nil column) -> untyped
   def self.includes: (*(:orders), **untyped nested) -> ::Coupon::ActiveRecord_Relation
   def self.preload: (*(:orders), **untyped nested) -> ::Coupon::ActiveRecord_Relation
   def self.eager_load: (*(:orders), **untyped nested) -> ::Coupon::ActiveRecord_Relation
@@ -243,6 +244,7 @@ class ::Coupon::ActiveRecord_Relation < ::ActiveRecord::Relation
   def sum: (:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::t column) -> untyped
          | [T] (?T initial_value) { (::Coupon) -> T } -> T
   def average: (:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::t column) -> untyped
+  def calculate: (::Symbol | ::String operation, :id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::t | nil column) -> untyped
   def includes: (*(:orders), **untyped nested) -> ::Coupon::ActiveRecord_Relation
   def preload: (*(:orders), **untyped nested) -> ::Coupon::ActiveRecord_Relation
   def eager_load: (*(:orders), **untyped nested) -> ::Coupon::ActiveRecord_Relation
@@ -319,6 +321,7 @@ class ::Coupon::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Asso
   def sum: (:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::t column) -> untyped
          | [T] (?T initial_value) { (::Coupon) -> T } -> T
   def average: (:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::t column) -> untyped
+  def calculate: (::Symbol | ::String operation, :id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::t | nil column) -> untyped
   def includes: (*(:orders), **untyped nested) -> ::Coupon::ActiveRecord_Relation
   def preload: (*(:orders), **untyped nested) -> ::Coupon::ActiveRecord_Relation
   def eager_load: (*(:orders), **untyped nested) -> ::Coupon::ActiveRecord_Relation

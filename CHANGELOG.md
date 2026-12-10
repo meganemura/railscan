@@ -26,3 +26,4 @@ First version. railscan reads a booted Rails app's models and writes RBS that na
 - An alias of a column (`alias_attribute`) is a keyword of every query condition and assignment, and a literal of every column method such as `order` and `pluck`, with the column's types, as Rails reads it as the column there.
 - A model whose table does not exist in the database railscan reads answers the query methods with untyped arguments and returns, and `railscan untyped` says so. The facts list such models under `tableless`.
 - The reader of an association that extends modules, by `extend:` or by a block, returns its proxy together with those modules, so the proxy answers their methods. A relation chained from that proxy, such as by `where`, does not. The facts give each association its `extensions`.
+- `calculate` takes an operation and a column literal, an alias, an expression, or `nil`, and a misspelled column is named in the model's words.

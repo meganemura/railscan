@@ -160,6 +160,7 @@ class ::Comment < ::ApplicationRecord
   def self.sum: (:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::t column) -> untyped
               | [T] (?T initial_value) { (::Comment) -> T } -> T
   def self.average: (:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::t column) -> untyped
+  def self.calculate: (::Symbol | ::String operation, :id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::t | nil column) -> untyped
   def self.includes: (*(:commentable), **untyped nested) -> ::Comment::ActiveRecord_Relation
   def self.preload: (*(:commentable), **untyped nested) -> ::Comment::ActiveRecord_Relation
   def self.eager_load: (*(:commentable), **untyped nested) -> ::Comment::ActiveRecord_Relation
@@ -236,6 +237,7 @@ class ::Comment::ActiveRecord_Relation < ::ActiveRecord::Relation
   def sum: (:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::t column) -> untyped
          | [T] (?T initial_value) { (::Comment) -> T } -> T
   def average: (:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::t column) -> untyped
+  def calculate: (::Symbol | ::String operation, :id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::t | nil column) -> untyped
   def includes: (*(:commentable), **untyped nested) -> ::Comment::ActiveRecord_Relation
   def preload: (*(:commentable), **untyped nested) -> ::Comment::ActiveRecord_Relation
   def eager_load: (*(:commentable), **untyped nested) -> ::Comment::ActiveRecord_Relation
@@ -306,6 +308,7 @@ class ::Comment::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Ass
   def sum: (:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::t column) -> untyped
          | [T] (?T initial_value) { (::Comment) -> T } -> T
   def average: (:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::t column) -> untyped
+  def calculate: (::Symbol | ::String operation, :id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::t | nil column) -> untyped
   def includes: (*(:commentable), **untyped nested) -> ::Comment::ActiveRecord_Relation
   def preload: (*(:commentable), **untyped nested) -> ::Comment::ActiveRecord_Relation
   def eager_load: (*(:commentable), **untyped nested) -> ::Comment::ActiveRecord_Relation

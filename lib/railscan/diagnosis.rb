@@ -99,6 +99,8 @@ module Railscan
           wrong_type(model, call.arguments, Signatures.assignments(model).keys, query: false)
       when :columns
         missing_column(model, call.arguments.select { _1.symbol || _1.keyword }, Signatures.queried(model).map(&:name))
+      when :calculation
+        missing_column(model, call.arguments.drop(1).select(&:symbol), Signatures.queried(model).map(&:name))
       when :associations
         missing_association(model, call.arguments.select(&:symbol))
       end

@@ -83,6 +83,9 @@ module Railscan
       entry("sum", :columns, :untyped, also: ["[T] (?T initial_value) { (%{model}) -> T } -> T"], common: true),
       entry("average", :columns, :untyped, common: true),
 
+      # A calculation names its operation, then a column, or nil for a count.
+      entry("calculate", :calculation, :untyped),
+
       # Associations are literal symbols of the association names; a nested
       # hash is not checked.
       entry("includes", :associations, :relation),

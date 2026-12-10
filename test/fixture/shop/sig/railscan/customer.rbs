@@ -244,6 +244,7 @@ class ::Customer < ::ApplicationRecord
   def self.sum: (:id | :name | :email | :preferences | :settings | :invite_token | :created_at | :updated_at | ::String | ::Arel::Nodes::t column) -> untyped
               | [T] (?T initial_value) { (::Customer) -> T } -> T
   def self.average: (:id | :name | :email | :preferences | :settings | :invite_token | :created_at | :updated_at | ::String | ::Arel::Nodes::t column) -> untyped
+  def self.calculate: (::Symbol | ::String operation, :id | :name | :email | :preferences | :settings | :invite_token | :created_at | :updated_at | ::String | ::Arel::Nodes::t | nil column) -> untyped
   def self.includes: (*(:orders | :last_order | :line_items | :comments), **untyped nested) -> ::Customer::ActiveRecord_Relation
   def self.preload: (*(:orders | :last_order | :line_items | :comments), **untyped nested) -> ::Customer::ActiveRecord_Relation
   def self.eager_load: (*(:orders | :last_order | :line_items | :comments), **untyped nested) -> ::Customer::ActiveRecord_Relation
@@ -333,6 +334,7 @@ class ::Customer::ActiveRecord_Relation < ::ActiveRecord::Relation
   def sum: (:id | :name | :email | :preferences | :settings | :invite_token | :created_at | :updated_at | ::String | ::Arel::Nodes::t column) -> untyped
          | [T] (?T initial_value) { (::Customer) -> T } -> T
   def average: (:id | :name | :email | :preferences | :settings | :invite_token | :created_at | :updated_at | ::String | ::Arel::Nodes::t column) -> untyped
+  def calculate: (::Symbol | ::String operation, :id | :name | :email | :preferences | :settings | :invite_token | :created_at | :updated_at | ::String | ::Arel::Nodes::t | nil column) -> untyped
   def includes: (*(:orders | :last_order | :line_items | :comments), **untyped nested) -> ::Customer::ActiveRecord_Relation
   def preload: (*(:orders | :last_order | :line_items | :comments), **untyped nested) -> ::Customer::ActiveRecord_Relation
   def eager_load: (*(:orders | :last_order | :line_items | :comments), **untyped nested) -> ::Customer::ActiveRecord_Relation
@@ -410,6 +412,7 @@ class ::Customer::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::As
   def sum: (:id | :name | :email | :preferences | :settings | :invite_token | :created_at | :updated_at | ::String | ::Arel::Nodes::t column) -> untyped
          | [T] (?T initial_value) { (::Customer) -> T } -> T
   def average: (:id | :name | :email | :preferences | :settings | :invite_token | :created_at | :updated_at | ::String | ::Arel::Nodes::t column) -> untyped
+  def calculate: (::Symbol | ::String operation, :id | :name | :email | :preferences | :settings | :invite_token | :created_at | :updated_at | ::String | ::Arel::Nodes::t | nil column) -> untyped
   def includes: (*(:orders | :last_order | :line_items | :comments), **untyped nested) -> ::Customer::ActiveRecord_Relation
   def preload: (*(:orders | :last_order | :line_items | :comments), **untyped nested) -> ::Customer::ActiveRecord_Relation
   def eager_load: (*(:orders | :last_order | :line_items | :comments), **untyped nested) -> ::Customer::ActiveRecord_Relation

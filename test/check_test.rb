@@ -87,6 +87,25 @@ class CheckTest < Minitest::Test
     ], found
   end
 
+  # calculate takes an operation and a column, an alias, an expression,
+  # or nothing for a count, as count does.
+  def test_calculate_takes_an_operation_and_a_column
+    found = Probe.check(<<~RUBY, rbs: PROBE_RBS).map(&:to_s)
+      class Probe
+        def run(customer, order)
+          Order.calculate(:sum, :total)
+          customer.orders.calculate("maximum", :remark)
+          Order.where(status: "paid").calculate(:count, nil)
+          Order.calculate(:sum, "total * 2")
+          Order.calculate(:sum, :totl)
+        end
+      end
+    RUBY
+    assert_equal [
+      "app/probe.rb:7:26: [error] Order has no column totl. Did you mean total? (columns: id, customer_id, coupon_id, status, total, placed_at, note, created_at, updated_at)"
+    ], found
+  end
+
   # What a macro such as has_secure_token or accepts_nested_attributes_for
   # generates is answered, untyped, and an assignment takes every public
   # writer the model has, such as a store key's.
