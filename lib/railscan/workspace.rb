@@ -1,0 +1,144 @@
+# frozen_string_literal: true
+# rbs_inline: enabled
+
+require "fileutils"
+require "open3"
+require "rbconfig"
+require_relative "facts"
+require_relative "inputs"
+require_relative "signatures"
+
+module Railscan
+  # The files railscan owns in an app: .railscan/facts.json, and the
+  # signatures under sig/railscan/. It knows when each is stale and how to
+  # bring it up to date; it boots the app only in a child process.
+  class Workspace
+    FACTS = ".railscan/facts.json" #: String
+    SIGNATURES = "sig/railscan" #: String
+    RUNNER = File.expand_path("runner.rb", File.dirname(__FILE__)) #: String
+
+    # The app did not boot, or Reflect failed inside it.
+    class BootFailed < StandardError
+      attr_reader :output #: String
+
+      # @rbs message: String
+      # @rbs output: String
+      def initialize(message, output) #: void
+        super(message)
+        @output = output
+      end
+    end
+
+    attr_reader :root #: String
+
+    # @rbs root: String
+    def initialize(root) #: void
+      @root = File.expand_path(root)
+    end
+
+    # The facts as written, or nil when there are none this railscan can read.
+    #: () -> Facts?
+    def facts
+      path = File.join(@root, FACTS)
+      File.file?(path) ? Facts.load(path) : nil
+    rescue Facts::Invalid
+      nil
+    end
+
+    # The input file that changed since the facts were written, nil when
+    # none did.
+    # @rbs facts: Facts
+    #: (Facts) -> String?
+    def changed_input(facts) = Inputs.read(@root).changed_since(facts.inputs)
+
+    # Boots the app in a child process, reads its models, and writes the
+    # facts. The child writes to a scratch file, and the facts file is
+    # replaced only by facts that parse.
+    #: () -> Facts
+    def reflect
+      rails = File.join(@root, "bin/rails")
+      raise BootFailed.new("there is no bin/rails in #{@root}; run railscan from the app's root", "") unless File.file?(rails)
+
+      FileUtils.mkdir_p(File.join(@root, ".railscan"))
+      scratch = File.join(@root, ".railscan", "facts.#{Process.pid}.json")
+      begin
+        output, status = unbundled { Open3.capture2e(RbConfig.ruby, rails, "runner", RUNNER, scratch, chdir: @root) }
+        unless status.success? && File.file?(scratch)
+          raise BootFailed.new("bin/rails runner failed while railscan read the app's models (exit #{status.exitstatus})", output)
+        end
+
+        facts = Facts.load(scratch)
+        File.write(File.join(@root, FACTS), facts.to_json)
+        facts
+      ensure
+        FileUtils.rm_f(scratch)
+      end
+    end
+
+    # The facts, read again from the app when they are missing or stale.
+    #: () -> Facts
+    def fresh_facts
+      current = facts
+      current && changed_input(current).nil? ? current : reflect
+    end
+
+    # Writes the signatures of the facts. railscan owns sig/railscan/, so a
+    # file there that the facts no longer give is removed. Returns the
+    # paths it wrote or removed; a file whose text is already right is left
+    # untouched.
+    # @rbs facts: Facts
+    #: (Facts) -> Array[String]
+    def write_signatures(facts)
+      wanted = Signatures.of(facts).transform_keys { File.join(SIGNATURES, _1) }
+      touched = [] #: Array[String]
+      wanted.each do |path, text|
+        full = File.join(@root, path)
+        next if File.file?(full) && File.read(full) == text
+
+        FileUtils.mkdir_p(File.dirname(full))
+        File.write(full, text)
+        touched << path
+      end
+      (written_signatures - wanted.keys).each do |path|
+        File.delete(File.join(@root, path))
+        touched << path
+      end
+      remove_empty_directories
+      touched.sort
+    end
+
+    # The first signature file that differs from what the facts give, that
+    # is missing, or that the facts no longer give.
+    # @rbs facts: Facts
+    #: (Facts) -> String?
+    def stale_signature(facts)
+      wanted = Signatures.of(facts).transform_keys { File.join(SIGNATURES, _1) }
+      (wanted.keys | written_signatures).sort.find do |path|
+        full = File.join(@root, path)
+        !File.file?(full) || File.read(full) != wanted[path]
+      end
+    end
+
+    private
+
+    #: () -> Array[String]
+    def written_signatures
+      Dir.glob("**/*", base: File.join(@root, SIGNATURES)).map { File.join(SIGNATURES, _1) }.select { File.file?(File.join(@root, _1)) }
+    end
+
+    #: () -> void
+    def remove_empty_directories
+      Dir.glob("**/", base: File.join(@root, SIGNATURES)).sort_by { -_1.size }.each do |directory|
+        full = File.join(@root, SIGNATURES, directory)
+        Dir.rmdir(full) if Dir.empty?(full)
+      end
+    end
+
+    # The app boots with its own bundle, not with the one railscan runs in.
+    # @rbs [T] &block: () -> T
+    #: [T] () { () -> T } -> T
+    def unbundled(&block)
+      defined?(Bundler) ? Bundler.with_unbundled_env(&block) : block.call
+    end
+  end
+end
