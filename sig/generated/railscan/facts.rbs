@@ -267,6 +267,12 @@ module Railscan
     # : (String) -> Namespace?
     def namespace: (String) -> Namespace?
 
+    # The attribute type classes Reflect did not know, which
+    # config/railscan.rb can declare. Reflect says so, in these words, in
+    # the reason an attribute is untyped.
+    # : () -> Array[String]
+    def unknown_attribute_types: () -> Array[String]
+
     # Reads one JSON value against the shape, and names the place that does
     # not fit, such as facts.models[2].attributes[0].reads.
     class Reader

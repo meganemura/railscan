@@ -1,0 +1,208 @@
+# frozen_string_literal: true
+
+require "test_helper"
+require "digest"
+require "stringio"
+
+# The files railscan init writes when an app has none of them, and what it
+# prints. The runs on a copy of the booted shop skip until the fixture's
+# bundle and collection are installed; RAILSCAN_FIXTURE=required turns the
+# skip into a failure.
+class InitTest < Minitest::Test
+  # What railscan writes for itself or reads from the app, which a copy
+  # that has not met railscan yet does not have.
+  SET_UP = ["Steepfile", "config/railscan.rb", ".railscan", "sig/railscan"].freeze
+
+  COLLECTION = ["rbs_collection.yaml", "rbs_collection.lock.yaml", ".gem_rbs_collection"].freeze
+
+  NEXT = <<~TEXT
+    Add .gem_rbs_collection/ to .gitignore: rbs collection install puts the gems' signatures there.
+    From here, railscan check prints what is new since the baseline, and railscan unchecked lists the query calls railscan could not check.
+  TEXT
+
+  def test_the_steepfile_checks_the_directories_the_app_has
+    assert_equal <<~RUBY, Railscan::Init.steepfile(%w[app lib])
+      # frozen_string_literal: true
+
+      # sig/ holds the app's own signatures and sig/railscan/ the ones
+      # railscan writes. rbs_collection.yaml brings the gems' signatures.
+      target :app do
+        signature "sig"
+        check "app", "lib"
+      end
+    RUBY
+    assert_equal <<~RUBY, Railscan::Init.steepfile([])
+      # frozen_string_literal: true
+
+      # sig/ holds the app's own signatures and sig/railscan/ the ones
+      # railscan writes. rbs_collection.yaml brings the gems' signatures.
+      target :app do
+        signature "sig"
+      end
+    RUBY
+  end
+
+  def test_the_config_shows_an_example_when_every_type_is_known
+    assert_equal <<~RUBY, Railscan::Init.config([])
+      # frozen_string_literal: true
+
+      # railscan loads this file when it boots the app to read its models.
+      # An attribute type of the app's own reads and takes Ruby types that
+      # railscan cannot know, so this file declares them.
+      # For example:
+      # Railscan.attribute_type "Money::Type", reads: Money, writes: [Money, Integer]
+    RUBY
+  end
+
+  def test_a_bare_app_gets_its_first_check_and_a_second_run_writes_nothing
+    Shop.require!(self)
+    Dir.mktmpdir do |dir|
+      bare(dir)
+      status, out, err = Shop.railscan(dir, "init")
+      assert_equal [0, <<~TEXT + NEXT, "0 diagnostics (3 in the baseline)\n"], [status, out, err]
+        wrote Steepfile
+        rbs_collection.yaml is already there
+        wrote config/railscan.rb
+        wrote .railscan/facts.json (6 models)
+        wrote 18 files in sig/railscan
+        wrote .railscan/baseline.json
+
+        Commit Steepfile, rbs_collection.yaml, rbs_collection.lock.yaml, config/railscan.rb, .railscan/, and sig/railscan/.
+      TEXT
+      assert_equal Railscan::Init.steepfile(%w[app]), File.read(File.join(dir, "Steepfile"))
+      assert_equal <<~RUBY, File.read(File.join(dir, "config/railscan.rb"))
+        # frozen_string_literal: true
+
+        # railscan loads this file when it boots the app to read its models.
+        # An attribute type of the app's own reads and takes Ruby types that
+        # railscan cannot know, so this file declares them.
+        # railscan does not know these: fill in the classes and uncomment each line.
+        # Railscan.attribute_type "Money::Type", reads: <class a read returns>, writes: [<classes an assignment accepts>]
+        # Railscan.attribute_type "TypedId::Type", reads: <class a read returns>, writes: [<classes an assignment accepts>]
+        # Railscan.attribute_type "UpcaseString", reads: <class a read returns>, writes: [<classes an assignment accepts>]
+      RUBY
+      assert_equal 3, Railscan::Workspace.new(dir).baseline&.size
+      assert_equal [0, "", "0 diagnostics (3 in the baseline)\n"], Shop.railscan(dir, "check", "--frozen")
+
+      before = tree(dir)
+      status, out, err = Shop.railscan(dir, "init")
+      assert_equal [0, <<~TEXT + NEXT, "0 diagnostics (3 in the baseline)\n"], [status, out, err]
+        Steepfile is already there
+        rbs_collection.yaml is already there
+        config/railscan.rb is already there
+        .railscan/facts.json is up to date
+        sig/railscan is up to date
+        .railscan/baseline.json is already there
+
+        Commit Steepfile, rbs_collection.yaml, rbs_collection.lock.yaml, config/railscan.rb, .railscan/, and sig/railscan/.
+      TEXT
+      assert_equal before, tree(dir)
+    end
+  end
+
+  # railscan does not own the Steepfile, so it says what to add rather than
+  # edit it, and keeps no baseline of what it would explain.
+  def test_a_steepfile_that_reads_no_railscan_signature_is_left_as_it_is
+    Shop.require!(self)
+    Dir.mktmpdir do |dir|
+      bare(dir)
+      steepfile = %(target :app do\n  signature "sig/app"\n  check "app"\nend\n)
+      File.write(File.join(dir, "Steepfile"), steepfile)
+      status, out, err = Shop.railscan(dir, "init")
+      assert_equal [1, <<~TEXT + NEXT, ""], [status, out, err]
+        Steepfile reads no signature in sig/railscan; add this line to a target: signature "sig/railscan"
+        rbs_collection.yaml is already there
+        wrote config/railscan.rb
+        wrote .railscan/facts.json (6 models)
+        wrote 18 files in sig/railscan
+        skipped .railscan/baseline.json: the Steepfile reads no signature in sig/railscan; once that is fixed, run railscan baseline
+
+        Commit Steepfile, rbs_collection.yaml, rbs_collection.lock.yaml, config/railscan.rb, .railscan/, and sig/railscan/.
+      TEXT
+      assert_equal steepfile, File.read(File.join(dir, "Steepfile"))
+      refute File.exist?(File.join(dir, Railscan::Workspace::BASELINE))
+    end
+  end
+
+  # The install reaches the network, so a stand-in takes its place: first
+  # one that fails as an offline install would, then one that puts the
+  # fixture's lock and collection where `rbs collection install` puts them.
+  def test_a_missing_collection_is_installed_and_a_failed_install_leaves_the_rest_done
+    Shop.require!(self)
+    Dir.mktmpdir do |dir|
+      bare(dir)
+      COLLECTION.each { FileUtils.rm_f(File.join(dir, _1)) }
+
+      failing = [RbConfig.ruby, "-e", "warn 'could not reach the source'; exit 3"]
+      status, out, err = init(dir, failing)
+      assert_equal [1, <<~TEXT + NEXT], [status, out]
+        wrote Steepfile
+        wrote rbs_collection.yaml
+        wrote config/railscan.rb
+        wrote .railscan/facts.json (6 models)
+        wrote 18 files in sig/railscan
+        skipped .railscan/baseline.json: rbs_collection.lock.yaml is missing; once that is fixed, run railscan baseline
+
+        Commit Steepfile, rbs_collection.yaml, config/railscan.rb, .railscan/, and sig/railscan/.
+      TEXT
+      assert_equal <<~TEXT, err
+        could not reach the source
+        railscan: rbs collection install failed (exit 3); run bundle exec rbs collection install, then railscan baseline
+      TEXT
+      assert_equal Railscan::Init::COLLECTION_TEXT, File.read(File.join(dir, "rbs_collection.yaml"))
+      refute File.exist?(File.join(dir, Railscan::Workspace::BASELINE))
+
+      installing = [
+        RbConfig.ruby, "-rfileutils", "-e",
+        "FileUtils.cp(ARGV[0], 'rbs_collection.lock.yaml'); File.symlink(ARGV[1], '.gem_rbs_collection')",
+        File.join(Shop::DIR, "rbs_collection.lock.yaml"), File.join(Shop::DIR, ".gem_rbs_collection")
+      ]
+      status, out, err = init(dir, installing)
+      assert_equal [0, <<~TEXT + NEXT, "0 diagnostics (3 in the baseline)\n"], [status, out, err]
+        Steepfile is already there
+        rbs_collection.yaml is already there
+        installed the RBS collection
+        config/railscan.rb is already there
+        wrote .railscan/facts.json (6 models)
+        wrote 2 files in sig/railscan
+        wrote .railscan/baseline.json
+
+        Commit Steepfile, rbs_collection.yaml, rbs_collection.lock.yaml, config/railscan.rb, .railscan/, and sig/railscan/.
+      TEXT
+    end
+  end
+
+  def test_init_outside_an_app_writes_nothing
+    Dir.mktmpdir do |dir|
+      assert_equal [1, "", "railscan: there is no bin/rails in #{File.realpath(dir)}; run railscan from the app's root\n"],
+                   Shop.railscan(File.realpath(dir), "init")
+      assert_empty Dir.children(dir)
+    end
+  end
+
+  private
+
+  # A copy of the shop as it was before railscan: its bundle, database,
+  # and RBS collection, and none of what railscan writes.
+  def bare(dir)
+    Shop.copy(dir, database: true)
+    SET_UP.each { FileUtils.rm_rf(File.join(dir, _1)) }
+  end
+
+  # init in this process, with the stand-in for `rbs collection install`.
+  def init(dir, install)
+    out = StringIO.new
+    err = StringIO.new
+    status = Railscan::CLI.new(stdout: out, stderr: err, root: dir, install: install).run(["init"])
+    [status, out.string, err.string]
+  end
+
+  # Every file's text and modification time, so a rewrite of the same text
+  # shows too.
+  def tree(dir)
+    Dir.glob("**/*", File::FNM_DOTMATCH, base: dir).sort.filter_map do |path|
+      full = File.join(dir, path)
+      [path, Digest::SHA256.file(full).hexdigest, File.mtime(full)] if File.file?(full) && !File.symlink?(full)
+    end
+  end
+end

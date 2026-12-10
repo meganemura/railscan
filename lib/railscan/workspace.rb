@@ -95,9 +95,10 @@ module Railscan
     # replaced only by facts that parse.
     #: () -> Facts
     def reflect
-      rails = File.join(@root, "bin/rails")
-      raise BootFailed.new("there is no bin/rails in #{@root}; run railscan from the app's root", "") unless File.file?(rails)
+      reason = unbootable
+      raise BootFailed.new(reason, "") if reason
 
+      rails = File.join(@root, "bin/rails")
       FileUtils.mkdir_p(File.join(@root, ".railscan"))
       scratch = File.join(@root, ".railscan", "facts.#{Process.pid}.json")
       begin
@@ -112,6 +113,12 @@ module Railscan
       ensure
         FileUtils.rm_f(scratch)
       end
+    end
+
+    # Why railscan cannot boot an app here, nil when it can try.
+    #: () -> String?
+    def unbootable
+      "there is no bin/rails in #{@root}; run railscan from the app's root" unless File.file?(File.join(@root, "bin/rails"))
     end
 
     # The facts, read again from the app when they are missing or when a

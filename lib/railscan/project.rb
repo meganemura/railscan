@@ -83,6 +83,23 @@ module Railscan
       (readers.empty? ? @steep.targets : readers).map(&:new_env_loader)
     end
 
+    # What keeps Steep from reading the RBS collection a target uses, nil
+    # when nothing does or no target uses one. Without the collection there
+    # are no Rails signatures, and every model call is an error.
+    #: () -> String?
+    def missing_collection
+      @steep.targets.each do |target|
+        found = target.options.load_collection_lock(force: true)
+        case found
+        when nil, RBS::Collection::Config::Lockfile then next
+        when Pathname then return "#{found.relative_path_from(@root)} is missing"
+        when RBS::Collection::Config::CollectionNotAvailable then return "the RBS collection is not installed"
+        else return "#{target.options.collection_lock_path.relative_path_from(@root)} does not parse"
+        end
+      end
+      nil
+    end
+
     # Every call, in the given files or in every file the Steepfile checks,
     # to a query method that only Active Record answers, with at least one
     # argument: a call with none names nothing railscan checks. Each comes

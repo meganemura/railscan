@@ -6,6 +6,8 @@ module Railscan
   class CLI
     USAGE: String
 
+    @install: Array[String]?
+
     @workspace: Workspace
 
     @err: IO
@@ -15,10 +17,14 @@ module Railscan
     # A signature file railscan writes: what reads? and libraries ask about.
     SIGNATURE: String
 
+    # install is the command that installs the RBS collection, run in the
+    # app's root; `rbs collection install` in the bundle railscan runs in
+    # when nil.
     # @rbs stdout: IO
     # @rbs stderr: IO
     # @rbs root: String
-    def initialize: (?stdout: IO, ?stderr: IO, ?root: String) -> void
+    # @rbs install: Array[String]?
+    def initialize: (?stdout: IO, ?stderr: IO, ?root: String, ?install: Array[String]?) -> void
 
     # @rbs argv: Array[String]
     # : (Array[String]) -> Integer
@@ -58,6 +64,48 @@ module Railscan
     # what those signatures explain, so railscan refuses to write it.
     # : () -> Integer
     def baseline: () -> Integer
+
+    # Writes the shelf of a whole check, and says whether it wrote.
+    # @rbs project: Project
+    # @rbs facts: Facts
+    # : (Project, Facts) -> [bool, Baseline::Result]
+    def shelve: (Project, Facts) -> [ bool, Baseline::Result ]
+
+    # Prints a check's diagnostics, then on stderr a stale shelf and the
+    # count.
+    # @rbs result: Baseline::Result
+    # @rbs json: bool
+    # @rbs shelf: bool
+    # : (Baseline::Result, json: bool, shelf: bool) -> void
+    def report: (Baseline::Result, json: bool, shelf: bool) -> void
+
+    # Takes an app from nothing to its first check. Each step looks at what
+    # is there and does only what is missing, so a second run writes
+    # nothing and says so. A file railscan does not own is never changed.
+    # : () -> Integer
+    def init: () -> Integer
+
+    # Writes a file of the app's when there is none, and says whether it
+    # wrote.
+    # @rbs path: String
+    # @rbs &text: () -> String
+    # : (String) { () -> String } -> bool
+    def write_once: (String) { () -> String } -> bool
+
+    # The text of a file of the app's, nil when there is none.
+    # @rbs path: String
+    # : (String) -> String?
+    def text_of: (String) -> String?
+
+    # Runs `rbs collection install` and says whether it succeeded. When it
+    # fails, its output and the command to run by hand go to stderr, and
+    # init goes on: the facts and the signatures need no collection.
+    # : () -> bool
+    def install_collection: () -> bool
+
+    # @rbs items: Array[String]
+    # : (Array[String]) -> String
+    def listed: (Array[String]) -> String
 
     # The query calls railscan could not check and why, and how many of all
     # of them it checks.

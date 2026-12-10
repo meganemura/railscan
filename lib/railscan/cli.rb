@@ -2,7 +2,10 @@
 # rbs_inline: enabled
 
 require "json"
+require "open3"
 require "optparse"
+require "rbconfig"
+require_relative "init"
 require_relative "workspace"
 require_relative "project"
 
@@ -11,7 +14,8 @@ module Railscan
   # and returns the exit status.
   class CLI
     USAGE = <<~TEXT #: String
-      usage: railscan facts [--json]
+      usage: railscan init
+             railscan facts [--json]
              railscan rbs
              railscan check [--json] [--frozen] [--no-baseline] [PATH ...]
              railscan baseline
@@ -22,17 +26,23 @@ module Railscan
     # @rbs @out: IO
     # @rbs @err: IO
     # @rbs @workspace: Workspace
+    # @rbs @install: Array[String]?
 
     # A signature file railscan writes: what reads? and libraries ask about.
     SIGNATURE = File.join(Workspace::SIGNATURES, "x.rbs") #: String
 
+    # install is the command that installs the RBS collection, run in the
+    # app's root; `rbs collection install` in the bundle railscan runs in
+    # when nil.
     # @rbs stdout: IO
     # @rbs stderr: IO
     # @rbs root: String
-    def initialize(stdout: $stdout, stderr: $stderr, root: Dir.pwd) #: void
+    # @rbs install: Array[String]?
+    def initialize(stdout: $stdout, stderr: $stderr, root: Dir.pwd, install: nil) #: void
       @out = stdout
       @err = stderr
       @workspace = Workspace.new(root)
+      @install = install
     end
 
     # @rbs argv: Array[String]
@@ -41,7 +51,7 @@ module Railscan
       command, *args = argv
       options = { json: false, frozen: false, baseline: true } #: Hash[Symbol, bool]
       parser = OptionParser.new
-      parser.on("--json") { options[:json] = true } unless command == "baseline"
+      parser.on("--json") { options[:json] = true } if %w[facts check unchecked untyped].include?(command)
       if command == "check"
         parser.on("--frozen") { options[:frozen] = true }
         parser.on("--no-baseline") { options[:baseline] = false }
@@ -50,6 +60,7 @@ module Railscan
       return usage unless paths.empty? || %w[check unchecked].include?(command)
 
       case command
+      when "init" then init
       when "facts" then facts(json: options.fetch(:json))
       when "rbs" then rbs
       when "check" then check(paths, json: options.fetch(:json), frozen: options.fetch(:frozen), baseline: options.fetch(:baseline))
@@ -133,11 +144,7 @@ module Railscan
       wanted = paths.map { @workspace.relative(_1) }
       found = diagnose(project, facts, wanted)
       result = shelf&.apply(found, paths: wanted.empty? ? nil : wanted) || Baseline::Result.new(printed: found, hidden: 0, stale: 0)
-      result.printed.each { @out.puts(json ? JSON.generate(_1.to_h) : _1.to_s) }
-      if result.stale.positive?
-        @err.puts "railscan: #{Workspace::BASELINE} holds #{count(result.stale, "diagnostic")} that no longer #{result.stale == 1 ? "occurs" : "occur"}; run railscan baseline"
-      end
-      @err.puts summary(result, shelf: !shelf.nil?) unless json
+      report(result, json: json, shelf: !shelf.nil?)
       return 2 if frozen && result.stale.positive?
 
       result.printed.empty? ? 0 : 1
@@ -155,14 +162,154 @@ module Railscan
         @err.puts "railscan: the Steepfile reads no signature in #{Workspace::SIGNATURES}, so the baseline would hold what railscan explains; add signature \"#{Workspace::SIGNATURES}\" to a target"
         return 2
       end
+      wrote, result = shelve(project, facts)
+      @err.puts "railscan: #{wrote ? "wrote #{Workspace::BASELINE}" : "#{Workspace::BASELINE} is up to date"}"
+      report(result, json: false, shelf: true)
+      0
+    end
+
+    # Writes the shelf of a whole check, and says whether it wrote.
+    # @rbs project: Project
+    # @rbs facts: Facts
+    #: (Project, Facts) -> [bool, Baseline::Result]
+    def shelve(project, facts)
       found = diagnose(project, facts, [])
       shelf = Baseline.of(found)
-      wrote = @workspace.write_baseline(shelf)
-      result = shelf.apply(found)
-      result.printed.each { @out.puts _1.to_s }
-      @err.puts "railscan: #{wrote ? "wrote #{Workspace::BASELINE}" : "#{Workspace::BASELINE} is up to date"}"
-      @err.puts summary(result, shelf: true)
-      0
+      [@workspace.write_baseline(shelf), shelf.apply(found)]
+    end
+
+    # Prints a check's diagnostics, then on stderr a stale shelf and the
+    # count.
+    # @rbs result: Baseline::Result
+    # @rbs json: bool
+    # @rbs shelf: bool
+    #: (Baseline::Result, json: bool, shelf: bool) -> void
+    def report(result, json:, shelf:)
+      result.printed.each { @out.puts(json ? JSON.generate(_1.to_h) : _1.to_s) }
+      # Written out first, so where both go to one place the count follows
+      # the diagnostics it counts.
+      @out.flush
+      if result.stale.positive?
+        @err.puts "railscan: #{Workspace::BASELINE} holds #{count(result.stale, "diagnostic")} that no longer #{result.stale == 1 ? "occurs" : "occur"}; run railscan baseline"
+      end
+      @err.puts summary(result, shelf: shelf) unless json
+    end
+
+    # Takes an app from nothing to its first check. Each step looks at what
+    # is there and does only what is missing, so a second run writes
+    # nothing and says so. A file railscan does not own is never changed.
+    #: () -> Integer
+    def init
+      # Asked first, so a run in the wrong directory writes nothing there.
+      if (reason = @workspace.unbootable)
+        @err.puts "railscan: #{reason}"
+        return 1
+      end
+
+      root = @workspace.root
+      wrote_steepfile = write_once(Init::STEEPFILE) { Init.steepfile(Init::CHECKED.select { File.directory?(File.join(root, _1)) }) }
+      wrote_collection = write_once(Init::COLLECTION) { Init::COLLECTION_TEXT }
+      # Steep reads which collection a target uses when it reads the
+      # Steepfile, so the project is read after both are there.
+      project = Project.new(root)
+      reads = project.reads?(SIGNATURE)
+      @out.puts(
+        if wrote_steepfile then "wrote #{Init::STEEPFILE}"
+        elsif reads then "#{Init::STEEPFILE} is already there"
+        else %(#{Init::STEEPFILE} reads no signature in #{Workspace::SIGNATURES}; add this line to a target: signature "#{Workspace::SIGNATURES}")
+        end
+      )
+      @out.puts(wrote_collection ? "wrote #{Init::COLLECTION}" : "#{Init::COLLECTION} is already there")
+      # The project loads the collection's signatures when it starts, so a
+      # collection installed now needs a project read again.
+      project = Project.new(root) if project.missing_collection && install_collection
+      missing = project.missing_collection
+
+      before = text_of(Workspace::FACTS)
+      facts = @workspace.fresh_facts
+      if write_once(Init::CONFIG) { Init.config(facts.unknown_attribute_types) }
+        @out.puts "wrote #{Init::CONFIG}"
+        # The config is an input of the facts. Read again, they record it,
+        # so check --frozen does not call them stale.
+        facts = @workspace.fresh_facts
+      else
+        @out.puts "#{Init::CONFIG} is already there"
+      end
+      @out.puts(facts.to_json == before ? "#{Workspace::FACTS} is up to date" : "wrote #{Workspace::FACTS} (#{count(facts.models.size, "model")})")
+      touched = @workspace.write_signatures(facts, declarations(project))
+      written = touched.count { File.file?(File.join(root, _1)) }
+      removed = touched.size - written
+      @out.puts(
+        if touched.empty? then "#{Workspace::SIGNATURES} is up to date"
+        else "wrote #{count(written, "file")} in #{Workspace::SIGNATURES}#{removed.positive? ? ", removed #{removed}" : ""}"
+        end
+      )
+
+      blocked = missing || (reads ? nil : "the Steepfile reads no signature in #{Workspace::SIGNATURES}")
+      if blocked
+        @out.puts "skipped #{Workspace::BASELINE}: #{blocked}; once that is fixed, run railscan baseline"
+      elsif (shelf = @workspace.baseline)
+        @out.puts "#{Workspace::BASELINE} is already there"
+        report(shelf.apply(diagnose(project, facts, [])), json: false, shelf: true)
+      else
+        _, result = shelve(project, facts)
+        @out.puts "wrote #{Workspace::BASELINE}"
+        report(result, json: false, shelf: true)
+      end
+
+      commit = [Init::STEEPFILE, Init::COLLECTION, "rbs_collection.lock.yaml", Init::CONFIG, ".railscan/", "#{Workspace::SIGNATURES}/"]
+      @out.puts
+      @out.puts "Commit #{listed(commit.select { File.exist?(File.join(root, _1)) })}."
+      @out.puts "Add .gem_rbs_collection/ to .gitignore: rbs collection install puts the gems' signatures there."
+      @out.puts "From here, railscan check prints what is new since the baseline, and railscan unchecked lists the query calls railscan could not check."
+      blocked ? 1 : 0
+    end
+
+    # Writes a file of the app's when there is none, and says whether it
+    # wrote.
+    # @rbs path: String
+    # @rbs &text: () -> String
+    #: (String) { () -> String } -> bool
+    def write_once(path, &text)
+      full = File.join(@workspace.root, path)
+      return false if File.exist?(full)
+
+      FileUtils.mkdir_p(File.dirname(full))
+      File.write(full, text.call)
+      true
+    end
+
+    # The text of a file of the app's, nil when there is none.
+    # @rbs path: String
+    #: (String) -> String?
+    def text_of(path)
+      full = File.join(@workspace.root, path)
+      File.file?(full) ? File.read(full, encoding: "UTF-8") : nil
+    end
+
+    # Runs `rbs collection install` and says whether it succeeded. When it
+    # fails, its output and the command to run by hand go to stderr, and
+    # init goes on: the facts and the signatures need no collection.
+    #: () -> bool
+    def install_collection
+      command = @install || [RbConfig.ruby, Gem.bin_path("rbs", "rbs"), "collection", "install"]
+      output, status = Open3.capture2e(*command, chdir: @workspace.root)
+      if status.success?
+        @out.puts "installed the RBS collection"
+        return true
+      end
+
+      @err.puts output unless output.empty?
+      @err.puts "railscan: rbs collection install failed (exit #{status.exitstatus}); run bundle exec rbs collection install, then railscan baseline"
+      false
+    end
+
+    # @rbs items: Array[String]
+    #: (Array[String]) -> String
+    def listed(items)
+      return items.join(" and ") if items.size < 3
+
+      "#{items[0...-1].to_a.join(", ")}, and #{items.last}"
     end
 
     # The query calls railscan could not check and why, and how many of all

@@ -113,7 +113,7 @@ class CLITest < Minitest::Test
       status, out, err = Shop.railscan(dir, "facts", "--frozen")
       assert_equal [2, ""], [status, out]
       assert_equal "railscan: invalid option: --frozen\n#{Railscan::CLI::USAGE}", err
-      assert_equal [2, "", Railscan::CLI::USAGE], Shop.railscan(dir, "init")
+      assert_equal [2, "", Railscan::CLI::USAGE], Shop.railscan(dir, "lint")
       assert_equal [2, "", Railscan::CLI::USAGE], Shop.railscan(dir)
     end
   end

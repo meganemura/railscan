@@ -63,6 +63,10 @@ module Railscan
     # : () -> Facts
     def reflect: () -> Facts
 
+    # Why railscan cannot boot an app here, nil when it can try.
+    # : () -> String?
+    def unbootable: () -> String?
+
     # The facts, read again from the app when they are missing or when a
     # file they depend on changed. When only a signature input changed, such
     # as one of the app's own signature files, the facts stand without a

@@ -73,6 +73,26 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
 
 どのコマンドもアプリのルートで動かします。
 
+- `railscan init` は、何も無いアプリを最初の検査まで連れていきます。
+  どの段階も足りないものだけを作るので、二回目は何も書きません。
+  書いたもの、すでにあったものを、一つにつき一行で出します。
+  `bin/rails` の無いディレクトリでは何も書きません。
+  1. `Steepfile` が無ければ、`sig` を読み、`app` と `lib` のうちアプリにあるものを検査するターゲットを一つ持つ Steepfile を書きます。
+     すでにある Steepfile は変えません。
+     それが `sig/railscan` の RBS を一つも読まないときは、足す一行を出します。
+  2. `rbs_collection.yaml` が無ければ、`rbs collection init` が書くものと同じものを書きます。
+     コレクションが入っていなければ、railscan が動いているバンドルで `rbs collection install` を動かします。
+     アプリの Gemfile が railscan を挙げていれば、それはアプリ自身のバンドルです。
+     入れるのに失敗したら、その出力と、手で動かすコマンドを出して、先へ進みます。
+  3. `config/railscan.rb` が無ければ、railscan が知らない属性の型ごとに、コメントにした `Railscan.attribute_type` の行を持つファイルを書きます。
+     アプリはクラスを二つ埋めて、コメントを外します。
+  4. `railscan rbs` と同じように facts と RBS を書きます。
+  5. `.railscan/baseline.json` が無ければ、`railscan baseline` と同じように書き、railscan が言い直した診断と数を出します。
+     すでにあれば、`railscan check` が出すものを出します。
+     コレクションが入っていないか、Steepfile が `sig/railscan` の RBS を一つも読まないときは、ベースラインを書かずに、その理由を出します。
+
+  最後に、コミットするファイル、`.gitignore` に足す `.gem_rbs_collection/`、ここから使う二つのコマンドを出します。
+  ベースラインを書けなかったときは 1、そうでなければ 0 で終わります。
 - `railscan facts [--json]` はアプリを起動してモデルを読み、`.railscan/facts.json` に書きます。
   `--json` を付けると画面にも出します。
   アプリが起動しないときは、アプリ自身のエラーと、そのことを言う一行を出し、1 で終わります。
