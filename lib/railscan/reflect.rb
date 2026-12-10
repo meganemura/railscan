@@ -429,8 +429,24 @@ module Railscan
         optional: optional?(klass, reflection),
         scoped: !reflection.scope.nil?,
         collection: collection,
-        ids: collection ? "#{name.singularize}_ids" : nil
+        ids: collection ? "#{name.singularize}_ids" : nil,
+        extensions: extensions(reflection, untyped)
       }
+    end
+
+    # The modules an association's proxy extends: the extend option's and
+    # the one Rails names for the association's block. One with no name
+    # RBS can write is left out, with the reason.
+    # @rbs reflection: untyped
+    # @rbs untyped: Array[Hash[Symbol, untyped]]
+    #: (untyped, Array[Hash[Symbol, untyped]]) -> Array[String]
+    def self.extensions(reflection, untyped)
+      reflection.extensions.filter_map do |mod|
+        next mod.name if public_constant?(mod)
+
+        untyped << { subject: "association #{reflection.name}", reason: "it extends a module with no name, so its proxy answers none of that module's methods", fix: "name the module with a constant" }
+        nil
+      end
     end
 
     # The model an association holds, or nil when it holds one railscan

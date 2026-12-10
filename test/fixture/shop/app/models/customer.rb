@@ -6,7 +6,7 @@ class Customer < ApplicationRecord
   Id = Class.new(TypedId)
   attribute :id, Id.type
 
-  has_many :orders, -> { order(:placed_at) }, dependent: :destroy
+  has_many :orders, -> { order(:placed_at) }, dependent: :destroy, extend: OrderListing
   has_one :last_order, -> { order(placed_at: :desc) }, class_name: "Order"
   has_many :line_items, through: :orders
   has_many :comments, as: :commentable

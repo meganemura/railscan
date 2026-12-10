@@ -2,7 +2,7 @@
   "railscan": 3,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "db9dc89995035fc5445a288028a93a532cdd1a1dd0aaf8318ee0de8b8cc9adbd",
+    "digest": "d1559b44995f529e5a4ff90781ac693c66116085b834b6491a8bc2319e1fff62",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -31,12 +31,13 @@
       "app/models/concerns/labelled.rb": "927f49c795284f7006657202e87a8828c62852dfe7658dded386728d70aaef5c",
       "app/models/coupon.rb": "c18bd019a5e40afbe416e832db4b8c7ab688cd2b99e254786df9b3936c3d1517",
       "app/models/current.rb": "34c4ceb929eadbbf7872adbcc18015e81ae19e2715cfad62f8bdf394f18cbe7b",
-      "app/models/customer.rb": "c0f3c65dd95ab6c82af09dc790127f67e3c780ef3c9999ae19f4cf2f42a4ce96",
+      "app/models/customer.rb": "0e14a3dcbe1632e8010d111e908435ed0535b6b8062efd7baf33713cc4019b98",
       "app/models/dimensions.rb": "655ef3a9fb398a344f7d66b0e4e11c6c3c213e0039028fdac158ae7def2adc6c",
       "app/models/gift_coupon.rb": "68182905bb04d294a500c56d1a5f56b5420e93778bf374172ef488ddd9b51941",
       "app/models/line_item.rb": "442337c88f6b51fa888f1958cc0f6de953137b5d154549fc3d4401e30e23e274",
       "app/models/money.rb": "3a4b439ce3bfeee20211dc22ccc8883eb9131eaf921a314e14a1d7319808de99",
       "app/models/order.rb": "4b9f30ac3dbb31d7ebb590f9e96cb3a9377dcec38e739f0ee4bec6655b410ccd",
+      "app/models/order_listing.rb": "8064e186ee58843f1be5667b1522c77b4c44a60bed22effdf59ceb9e40275a22",
       "app/models/parcel.rb": "68c6ec15df15a254e4bece5ff685cd8cfafdf7caf912faff110b91a0bd09e2fd",
       "app/models/report.rb": "c5ec4859faf16751a687a10016080507d950bb5a019f1c047bac5e2a10c4b1c0",
       "app/models/typed_id.rb": "0ea523f0874b33bcc75dcfb70d0fe7996e23454c46df7ed146285706a34b99e9",
@@ -552,6 +553,27 @@
       "self_type": null,
       "constants": [],
       "defined_methods": [],
+      "record": null,
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
+    },
+    {
+      "name": "OrderListing",
+      "kind": "module",
+      "superclass": null,
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "heading",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
       "record": null,
       "url_helpers": null,
       "generated_methods": [],
@@ -1180,7 +1202,8 @@
           "optional": false,
           "scoped": false,
           "collection": false,
-          "ids": null
+          "ids": null,
+          "extensions": []
         }
       ],
       "enums": [],
@@ -1252,7 +1275,8 @@
           "optional": false,
           "scoped": false,
           "collection": true,
-          "ids": "order_ids"
+          "ids": "order_ids",
+          "extensions": []
         }
       ],
       "enums": [],
@@ -1362,7 +1386,10 @@
           "optional": false,
           "scoped": true,
           "collection": true,
-          "ids": "order_ids"
+          "ids": "order_ids",
+          "extensions": [
+            "OrderListing"
+          ]
         },
         {
           "name": "last_order",
@@ -1372,7 +1399,8 @@
           "optional": true,
           "scoped": true,
           "collection": false,
-          "ids": null
+          "ids": null,
+          "extensions": []
         },
         {
           "name": "line_items",
@@ -1382,7 +1410,8 @@
           "optional": false,
           "scoped": false,
           "collection": true,
-          "ids": "line_item_ids"
+          "ids": "line_item_ids",
+          "extensions": []
         },
         {
           "name": "comments",
@@ -1392,7 +1421,8 @@
           "optional": false,
           "scoped": false,
           "collection": true,
-          "ids": "comment_ids"
+          "ids": "comment_ids",
+          "extensions": []
         }
       ],
       "enums": [],
@@ -1552,7 +1582,8 @@
           "optional": false,
           "scoped": false,
           "collection": true,
-          "ids": "order_ids"
+          "ids": "order_ids",
+          "extensions": []
         }
       ],
       "enums": [],
@@ -1653,7 +1684,8 @@
           "optional": false,
           "scoped": false,
           "collection": false,
-          "ids": null
+          "ids": null,
+          "extensions": []
         }
       ],
       "enums": [],
@@ -1756,7 +1788,8 @@
           "optional": false,
           "scoped": false,
           "collection": false,
-          "ids": null
+          "ids": null,
+          "extensions": []
         },
         {
           "name": "coupon",
@@ -1766,7 +1799,8 @@
           "optional": true,
           "scoped": false,
           "collection": false,
-          "ids": null
+          "ids": null,
+          "extensions": []
         },
         {
           "name": "line_items",
@@ -1776,7 +1810,8 @@
           "optional": false,
           "scoped": false,
           "collection": true,
-          "ids": "line_item_ids"
+          "ids": "line_item_ids",
+          "extensions": []
         }
       ],
       "enums": [

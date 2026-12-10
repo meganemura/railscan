@@ -164,6 +164,7 @@ module Railscan
 
     # model is nil when railscan cannot name the model it holds; the model's
     # untyped list says why. ids is the ids reader of a collection.
+    # extensions are the modules its proxy extends, by name.
     class Association < Data
       attr_reader name(): String
 
@@ -181,12 +182,14 @@ module Railscan
 
       attr_reader ids(): String?
 
-      def self.new: (String name, String macro, String? model, String | Array[String] foreign_key, bool optional, bool scoped, bool collection, String? ids) -> instance
-                  | (name: String, macro: String, model: String?, foreign_key: String | Array[String], optional: bool, scoped: bool, collection: bool, ids: String?) -> instance
+      attr_reader extensions(): Array[String]
 
-      def self.members: () -> [ :name, :macro, :model, :foreign_key, :optional, :scoped, :collection, :ids ]
+      def self.new: (String name, String macro, String? model, String | Array[String] foreign_key, bool optional, bool scoped, bool collection, String? ids, Array[String] extensions) -> instance
+                  | (name: String, macro: String, model: String?, foreign_key: String | Array[String], optional: bool, scoped: bool, collection: bool, ids: String?, extensions: Array[String]) -> instance
 
-      def members: () -> [ :name, :macro, :model, :foreign_key, :optional, :scoped, :collection, :ids ]
+      def self.members: () -> [ :name, :macro, :model, :foreign_key, :optional, :scoped, :collection, :ids, :extensions ]
+
+      def members: () -> [ :name, :macro, :model, :foreign_key, :optional, :scoped, :collection, :ids, :extensions ]
     end
 
     # plural is the class method that returns the mapping.

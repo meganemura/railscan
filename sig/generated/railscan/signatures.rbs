@@ -23,6 +23,7 @@ module Railscan
     BELONGS_TO_METHODS: Array[[ String, String ]]
 
     # The methods Rails defines for an association that holds many records.
+    # The reader's proxy also extends the association's extension modules.
     COLLECTION_METHODS: Array[[ String, String ]]
 
     DIRECTION: String
@@ -209,6 +210,11 @@ module Railscan
       # @rbs name: String
       # : (bool, String) -> bool
       def defines?: (bool, String) -> bool
+
+      # Whether the signatures the app reads know the class or module.
+      # @rbs name: String
+      # : (String) -> bool
+      def known?: (String) -> bool
 
       private
 

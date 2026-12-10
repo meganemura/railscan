@@ -106,12 +106,14 @@ module Railscan
 
     # The model and the role of a receiver type: singleton(::Order) is the
     # class, ::Order::ActiveRecord_Relation a relation, ::Order a record.
+    # An association's proxy comes first, before the modules it extends.
     # @rbs type: String
     # @rbs facts: Facts
     #: (String, Facts) -> [Facts::Model, Symbol]?
     def self.receiver_of(type, facts)
       name = type.delete_suffix("?")
       name = name[1...-1].to_s if name.start_with?("(") && name.end_with?(")")
+      name = name.split(" & ").first.to_s
       role = :record
       if (inner = name[/\Asingleton\((.+)\)\z/, 1])
         name = inner

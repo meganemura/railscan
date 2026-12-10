@@ -62,8 +62,9 @@ module Railscan
     ].freeze #: Array[[String, String]]
 
     # The methods Rails defines for an association that holds many records.
+    # The reader's proxy also extends the association's extension modules.
     COLLECTION_METHODS = [
-      ["%s", "() -> %{proxy}"],
+      ["%s", "() -> %{reader}"],
       ["%s=", "(%{proxy} | ::Array[%{target}]) -> (%{proxy} | ::Array[%{target}])"]
     ].freeze #: Array[[String, String]]
 
@@ -344,6 +345,11 @@ module Railscan
       # @rbs name: String
       #: (bool, String) -> bool
       def defines?(singleton, name) = @namespace.defined_methods.any? { _1.singleton == singleton && _1.name == name }
+
+      # Whether the signatures the app reads know the class or module.
+      # @rbs name: String
+      #: (String) -> bool
+      def known?(name) = @writer.known?(name)
 
       private
 
@@ -851,7 +857,15 @@ module Railscan
         end
 
         proxy = "#{target}::ActiveRecord_Associations_CollectionProxy"
-        methods = COLLECTION_METHODS.map { |pattern, type| define(format(pattern, association.name), [format(type, proxy: proxy, target: target)]) }
+        extensions = association.extensions.filter_map do |name|
+          next "::#{name}" if @skeleton.known?(name)
+
+          @skeleton.leave("extension #{name} of association #{association.name}", "the signatures the app reads do not declare #{name}, so the proxy answers none of its methods", UNDECLARED_FIX)
+        end
+        reader = extensions.empty? ? proxy : "(#{[proxy, *extensions].join(" & ")})"
+        methods = COLLECTION_METHODS.map do |pattern, type|
+          define(format(pattern, association.name), [format(type, proxy: proxy, target: target, reader: reader)])
+        end
         return methods unless ids
 
         key_reads = key&.reads || "untyped"

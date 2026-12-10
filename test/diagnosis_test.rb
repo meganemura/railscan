@@ -18,7 +18,8 @@ class DiagnosisTest < Minitest::Test
   end
 
   def test_the_class_a_relation_a_proxy_and_a_record_all_name_the_model
-    %w[singleton(::LineItem) ::LineItem::ActiveRecord_Relation ::LineItem::ActiveRecord_Associations_CollectionProxy].each do |receiver|
+    receivers = %w[singleton(::LineItem) ::LineItem::ActiveRecord_Relation ::LineItem::ActiveRecord_Associations_CollectionProxy]
+    (receivers + ["(::LineItem::ActiveRecord_Associations_CollectionProxy & ::OrderListing)"]).each do |receiver|
       assert_equal "LineItem has no column skus. Did you mean sku? (columns: id, order_id, sku, quantity, unit_price, created_at, updated_at)",
                    rewrite("where", receiver, keyword("skus")).message, receiver
     end

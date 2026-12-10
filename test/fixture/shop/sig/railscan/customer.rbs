@@ -166,7 +166,7 @@ class ::Customer < ::ApplicationRecord
   def updated_at_for_database: () -> untyped
   def theme: () -> untyped
   def theme=: (untyped) -> untyped
-  def orders: () -> ::Order::ActiveRecord_Associations_CollectionProxy
+  def orders: () -> (::Order::ActiveRecord_Associations_CollectionProxy & ::OrderListing)
   def orders=: (::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) -> (::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order])
   def order_ids: () -> ::Array[::Order::Id]
   def order_ids=: (::Array[(::Order::Id | ::Integer | ::String)]) -> ::Array[(::Order::Id | ::Integer | ::String)]

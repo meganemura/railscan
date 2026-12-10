@@ -68,6 +68,25 @@ class CheckTest < Minitest::Test
     assert_equal ["app/probe.rb:4:11: [error] Type `singleton(::Report)` does not have method `wher`"], found
   end
 
+  # An association's proxy extends the association's modules, so its
+  # reader answers their methods too.
+  def test_an_association_answers_its_extension_methods
+    found = Probe.check(<<~RUBY, rbs: PROBE_RBS).map(&:to_s)
+      class Probe
+        def run(customer, order)
+          customer.orders.heading.upcase
+          customer.orders.first&.note
+          customer.orders.headng
+          order.line_items.heading
+        end
+      end
+    RUBY
+    assert_equal [
+      "app/probe.rb:5:20: [error] Type `(::Order::ActiveRecord_Associations_CollectionProxy & ::OrderListing)` does not have method `headng`",
+      "app/probe.rb:6:21: [error] Type `::LineItem::ActiveRecord_Associations_CollectionProxy` does not have method `heading`"
+    ], found
+  end
+
   # What a macro such as has_secure_token or accepts_nested_attributes_for
   # generates is answered, untyped, and an assignment takes every public
   # writer the model has, such as a store key's.

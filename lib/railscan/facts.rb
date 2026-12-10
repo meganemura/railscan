@@ -99,6 +99,7 @@ module Railscan
 
     # model is nil when railscan cannot name the model it holds; the model's
     # untyped list says why. ids is the ids reader of a collection.
+    # extensions are the modules its proxy extends, by name.
     Association = Data.define(
       :name, #: String
       :macro, #: String
@@ -107,7 +108,8 @@ module Railscan
       :optional, #: bool
       :scoped, #: bool
       :collection, #: bool
-      :ids #: String?
+      :ids, #: String?
+      :extensions #: Array[String]
     )
 
     # plural is the class method that returns the mapping.
@@ -366,7 +368,8 @@ module Railscan
           optional: boolean("optional"),
           scoped: boolean("scoped"),
           collection: boolean("collection"),
-          ids: optional("ids", String)
+          ids: optional("ids", String),
+          extensions: each("extensions") { _1.as(String) }
         )
       end
 

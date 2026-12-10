@@ -205,6 +205,14 @@ module Railscan
     # : (untyped, untyped, Array[untyped], Array[Hash[Symbol, untyped]]) -> Hash[Symbol, untyped]
     def self.association: (untyped, untyped, Array[untyped], Array[Hash[Symbol, untyped]]) -> Hash[Symbol, untyped]
 
+    # The modules an association's proxy extends: the extend option's and
+    # the one Rails names for the association's block. One with no name
+    # RBS can write is left out, with the reason.
+    # @rbs reflection: untyped
+    # @rbs untyped: Array[Hash[Symbol, untyped]]
+    # : (untyped, Array[Hash[Symbol, untyped]]) -> Array[String]
+    def self.extensions: (untyped, Array[Hash[Symbol, untyped]]) -> Array[String]
+
     # The model an association holds, or nil when it holds one railscan
     # cannot name, with the reason recorded.
     # @rbs reflection: untyped
