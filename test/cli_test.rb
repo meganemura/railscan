@@ -90,6 +90,8 @@ class CLITest < Minitest::Test
       assert_equal [0, ""], [status, err]
       assert_equal <<~TEXT, out
         Comment association commentable: a polymorphic association can hold a record of any model
+        Comment delegate_missing_to commentable: the target is not an association to one model, so railscan cannot know the methods the model hands it, and a call to one is an error
+          fix: declare the methods Comment hands to commentable in a signature file under sig/
         Coupon attribute code: UpcaseString is a type railscan does not know
           fix: add to config/railscan.rb: Railscan.attribute_type "UpcaseString", reads: <class a read returns>, writes: [<classes an assignment accepts>]
         Customer attribute preferences: a JSON column has no declared shape
@@ -110,7 +112,7 @@ class CLITest < Minitest::Test
       assert_equal({ "owner" => "Comment", "subject" => "association commentable",
                      "reason" => "a polymorphic association can hold a record of any model", "fix" => nil },
                    JSON.parse(out.lines.first))
-      assert_equal 7, out.lines.size
+      assert_equal 8, out.lines.size
     end
   end
 

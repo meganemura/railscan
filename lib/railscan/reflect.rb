@@ -91,6 +91,22 @@ module Railscan
     # A class hashes by identity, so two classes of one name stay apart.
     ENUM_OPTIONS = {} #: Hash[untyped, Hash[String, Hash[Symbol, untyped]]]
 
+    # The target of each delegate_missing_to call, by class. Rails keeps it
+    # only inside the method_missing it writes.
+    MISSING_TARGETS = {} #: Hash[untyped, String]
+
+    # Records the target of every delegate_missing_to call made after it is
+    # installed.
+    module MissingRecorder
+      # @rbs target: untyped
+      # @rbs options: untyped
+      #: (untyped, **untyped) -> untyped
+      def delegate_missing_to(target, **options)
+        MISSING_TARGETS[self] = target.to_s
+        super
+      end
+    end
+
     # Records the options of every enum call made after it is installed.
     module EnumRecorder
       # @rbs name: untyped
@@ -112,19 +128,26 @@ module Railscan
       roots = autoload_roots(root)
       inputs = Inputs.read(root, Inputs::FACTS + roots.map { "#{_1}/**/*.rb" } + Inputs::SIGNATURES)
       ActiveRecord::Base.singleton_class.prepend(EnumRecorder)
+      Module.prepend(MissingRecorder)
       config = File.join(root, "config/railscan.rb")
       load config if File.file?(config)
       Rails.application.eager_load!
 
       own = ActiveRecord::Base.descendants.select { own?(_1, root) }.sort_by(&:name)
       models, tableless = own.reject(&:abstract_class?).partition(&:table_exists?)
+      namespaces = Namespaces.new(root, roots).read
+      read = models.map { [_1, model(_1, root, own, models, roots.map { |dir| File.join(root, dir) })] }
+      # Last, because naming what a model hands on defines the attribute
+      # methods of both sides, which gives each an id_value alias that a
+      # model in a fresh process does not have yet.
+      read.each { |klass, fact| fact[:generated_methods] += missing_delegated(klass, fact[:untyped]) }
       facts = {
         railscan: 3,
         rails: Rails.version,
         inputs: inputs.to_h,
         route_helpers: route_helpers,
-        namespaces: Namespaces.new(root, roots).read,
-        models: models.map { model(_1, root, own, models, roots.map { |dir| File.join(root, dir) }) },
+        namespaces: namespaces,
+        models: read.map(&:last),
         tableless: tableless.map { { name: _1.name, table: _1.table_name } }
       }
       File.write(path, JSON.generate(facts))
@@ -304,6 +327,34 @@ module Railscan
 
           method_fact(name, false, visibility, method)
         end
+      end
+    end
+
+    # The methods a model hands to the target of delegate_missing_to: each
+    # public method of the target's class that the model does not answer
+    # itself, as Ruby calls method_missing for those only. Only an
+    # association to one model names that class; for any other target,
+    # untyped says why the model declares none of them.
+    # @rbs klass: untyped
+    # @rbs untyped: Array[Hash[Symbol, untyped]]
+    #: (untyped, Array[Hash[Symbol, untyped]]) -> Array[Hash[Symbol, untyped]]
+    def self.missing_delegated(klass, untyped)
+      owner = klass.ancestors.find { MISSING_TARGETS.key?(_1) } or return []
+      target = MISSING_TARGETS.fetch(owner)
+      reflection = klass.reflect_on_association(target.to_sym)
+      if reflection.nil? || reflection.polymorphic? || reflection.collection?
+        untyped << { subject: "delegate_missing_to #{target}",
+                     reason: "the target is not an association to one model, so railscan cannot know the methods the model hands it, and a call to one is an error",
+                     fix: "declare the methods #{klass.name} hands to #{target} in a signature file under sig/" }
+        return []
+      end
+
+      other = reflection.klass
+      # Rails defines the attribute methods on first use; both sides need
+      # theirs to say which methods reach method_missing.
+      [klass, other].each(&:define_attribute_methods)
+      (other.public_instance_methods - klass.public_instance_methods).sort.map do |name|
+        method_fact(name, false, :public, other.instance_method(name))
       end
     end
 

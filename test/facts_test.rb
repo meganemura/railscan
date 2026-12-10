@@ -71,10 +71,20 @@ class FactsTest < Minitest::Test
                  Shop.facts.namespace("Dimensions")&.then { [_1.superclass, _1.record&.kind, _1.record&.fields, _1.record&.keyword_init] }
   end
 
+  # Only the methods the record does not answer itself reach method_missing.
+  def test_a_model_names_what_it_hands_to_its_missing_target
+    names = Shop.facts.model("LineItem")&.generated_methods&.map(&:name) || []
+    assert_includes names, "summary"
+    assert_includes names, "paid?"
+    refute_includes names, "sku"
+    refute_includes names, "save"
+  end
+
   def test_what_stays_untyped_says_why
     entries = Shop.facts.models.flat_map { |model| model.untyped.map { "#{model.name} #{_1.subject}: #{_1.reason}" } }
     assert_equal [
       "Comment association commentable: a polymorphic association can hold a record of any model",
+      "Comment delegate_missing_to commentable: the target is not an association to one model, so railscan cannot know the methods the model hands it, and a call to one is an error",
       "Coupon attribute code: UpcaseString is a type railscan does not know",
       "Customer attribute preferences: a JSON column has no declared shape",
       "Customer attribute settings: a serialized column holds whatever its coder loads",

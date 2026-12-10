@@ -99,6 +99,25 @@ class CheckTest < Minitest::Test
     ], found
   end
 
+  # delegate_missing_to hands a record every method its target answers
+  # and the record does not. An association to one class names the target
+  # class, so the record answers exactly that class's methods.
+  def test_a_record_answers_what_it_delegates_missing_methods_to
+    found = Probe.check(<<~RUBY, rbs: PROBE_RBS).map(&:to_s)
+      class Probe
+        def run(customer, order)
+          item = order.line_items.first or return
+          item.summary
+          item.paid?
+          item.annotate("wrapped", pinned: true)
+          item.sku.upcase
+          item.sumary
+        end
+      end
+    RUBY
+    assert_equal ["app/probe.rb:8:9: [error] Type `::LineItem` does not have method `sumary`"], found
+  end
+
   # calculate takes an operation and a column, an alias, an expression,
   # or nothing for a count, as count does.
   def test_calculate_takes_an_operation_and_a_column

@@ -174,11 +174,11 @@ class ::LineItem < ::ApplicationRecord
   def self.find_or_initialize_by: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?order_id: (::Order::Id | ::Integer | ::String)? | ::Array[(::Order::Id | ::Integer | ::String)?] | ::Range[(::Order::Id | ::Integer | ::String)?], ?sku: ::String? | ::Array[::String?] | ::Range[::String?], ?quantity: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?unit_price: (::Money | ::Integer)? | ::Array[(::Money | ::Integer)?] | ::Range[(::Money | ::Integer)?], ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?updated_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?order: ::Order? | ::Array[::Order] | ::Order::ActiveRecord_Relation | ::Order::ActiveRecord_Associations_CollectionProxy, ?line_items: untyped, ?orders: untyped) ?{ (::LineItem) -> void } -> ::LineItem
   def self.create_with: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?order_id: (::Order::Id | ::Integer | ::String)? | ::Array[(::Order::Id | ::Integer | ::String)?] | ::Range[(::Order::Id | ::Integer | ::String)?], ?sku: ::String? | ::Array[::String?] | ::Range[::String?], ?quantity: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?unit_price: (::Money | ::Integer)? | ::Array[(::Money | ::Integer)?] | ::Range[(::Money | ::Integer)?], ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?updated_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?order: ::Order? | ::Array[::Order] | ::Order::ActiveRecord_Relation | ::Order::ActiveRecord_Associations_CollectionProxy, ?line_items: untyped, ?orders: untyped) -> ::LineItem::ActiveRecord_Relation
                       | (nil) -> ::LineItem::ActiveRecord_Relation
-  def self.new: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?) ?{ (::LineItem) -> void } -> ::LineItem
+  def self.new: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?, ?coupon: untyped, ?coupon_id: untyped, ?customer: untyped, ?customer_id: untyped, ?gift_wrap: untyped, ?line_item_ids: untyped, ?line_items: untyped, ?line_items_attributes: untyped, ?note: untyped, ?placed_at: untyped, ?remark: untyped, ?status: untyped, ?total: untyped) ?{ (::LineItem) -> void } -> ::LineItem
               | (::Hash[::String, untyped] attributes) ?{ (::LineItem) -> void } -> ::LineItem
-  def self.create: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?) ?{ (::LineItem) -> void } -> ::LineItem
+  def self.create: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?, ?coupon: untyped, ?coupon_id: untyped, ?customer: untyped, ?customer_id: untyped, ?gift_wrap: untyped, ?line_item_ids: untyped, ?line_items: untyped, ?line_items_attributes: untyped, ?note: untyped, ?placed_at: untyped, ?remark: untyped, ?status: untyped, ?total: untyped) ?{ (::LineItem) -> void } -> ::LineItem
                  | (::Hash[::String, untyped] attributes) ?{ (::LineItem) -> void } -> ::LineItem
-  def self.create!: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?) ?{ (::LineItem) -> void } -> ::LineItem
+  def self.create!: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?, ?coupon: untyped, ?coupon_id: untyped, ?customer: untyped, ?customer_id: untyped, ?gift_wrap: untyped, ?line_item_ids: untyped, ?line_items: untyped, ?line_items_attributes: untyped, ?note: untyped, ?placed_at: untyped, ?remark: untyped, ?status: untyped, ?total: untyped) ?{ (::LineItem) -> void } -> ::LineItem
                   | (::Hash[::String, untyped] attributes) ?{ (::LineItem) -> void } -> ::LineItem
   def self.order: (*(:id | :order_id | :sku | :quantity | :unit_price | :created_at | :updated_at | ::String | ::Arel::Nodes::t), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?order_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?sku: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?quantity: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?unit_price: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?created_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?updated_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC") -> ::LineItem::ActiveRecord_Relation
   def self.reorder: (*(:id | :order_id | :sku | :quantity | :unit_price | :created_at | :updated_at | ::String | ::Arel::Nodes::t), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?order_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?sku: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?quantity: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?unit_price: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?created_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?updated_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC") -> ::LineItem::ActiveRecord_Relation
@@ -228,11 +228,11 @@ class ::LineItem < ::ApplicationRecord
                | (::Array[::Integer] ids) -> ::Array[::LineItem]
                | (::Integer, ::Integer, *::Integer) -> ::Array[::LineItem]
                | () { (::LineItem) -> boolish } -> ::LineItem?
-  def update: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?) -> bool
+  def update: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?, ?coupon: untyped, ?coupon_id: untyped, ?customer: untyped, ?customer_id: untyped, ?gift_wrap: untyped, ?line_item_ids: untyped, ?line_items: untyped, ?line_items_attributes: untyped, ?note: untyped, ?placed_at: untyped, ?remark: untyped, ?status: untyped, ?total: untyped) -> bool
             | (::Hash[::String, untyped] attributes) -> bool
-  def update!: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?) -> true
+  def update!: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?, ?coupon: untyped, ?coupon_id: untyped, ?customer: untyped, ?customer_id: untyped, ?gift_wrap: untyped, ?line_item_ids: untyped, ?line_items: untyped, ?line_items_attributes: untyped, ?note: untyped, ?placed_at: untyped, ?remark: untyped, ?status: untyped, ?total: untyped) -> true
              | (::Hash[::String, untyped] attributes) -> true
-  def assign_attributes: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?) -> void
+  def assign_attributes: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?, ?coupon: untyped, ?coupon_id: untyped, ?customer: untyped, ?customer_id: untyped, ?gift_wrap: untyped, ?line_item_ids: untyped, ?line_items: untyped, ?line_items_attributes: untyped, ?note: untyped, ?placed_at: untyped, ?remark: untyped, ?status: untyped, ?total: untyped) -> void
                        | (::Hash[::String, untyped] attributes) -> void
   def update_columns: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time)) -> bool
                     | (::Hash[::String, untyped] attributes) -> bool
@@ -243,6 +243,211 @@ class ::LineItem < ::ApplicationRecord
   def decrement: (:id | :order_id | :sku | :quantity | :unit_price | :created_at | :updated_at | ::String attribute, ?untyped by) -> ::LineItem
   def toggle: (:id | :order_id | :sku | :quantity | :unit_price | :created_at | :updated_at | ::String attribute) -> ::LineItem
   def toggle!: (:id | :order_id | :sku | :quantity | :unit_price | :created_at | :updated_at | ::String attribute) -> bool
+  def method_missing: (untyped method, *untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  private def respond_to_missing?: (untyped name, ?untyped include_private) ?{ (?) -> untyped } -> untyped
+  def annotate: (untyped text, ?untyped author, ?pinned: untyped) ?{ (?) -> untyped } -> untyped
+  def autosave_associated_records_for_coupon: (*untyped args) ?{ (?) -> untyped } -> untyped
+  def autosave_associated_records_for_customer: (*untyped args) ?{ (?) -> untyped } -> untyped
+  def autosave_associated_records_for_line_items: (*untyped args) ?{ (?) -> untyped } -> untyped
+  def build_coupon: (*untyped args) ?{ (?) -> untyped } -> untyped
+  def build_customer: (*untyped args) ?{ (?) -> untyped } -> untyped
+  def clear_coupon_id_change: () ?{ (?) -> untyped } -> untyped
+  def clear_customer_id_change: () ?{ (?) -> untyped } -> untyped
+  def clear_gift_wrap_change: () ?{ (?) -> untyped } -> untyped
+  def clear_note_change: () ?{ (?) -> untyped } -> untyped
+  def clear_placed_at_change: () ?{ (?) -> untyped } -> untyped
+  def clear_remark_change: () ?{ (?) -> untyped } -> untyped
+  def clear_status_change: () ?{ (?) -> untyped } -> untyped
+  def clear_total_change: () ?{ (?) -> untyped } -> untyped
+  def coupon: () ?{ (?) -> untyped } -> untyped
+  def coupon=: (untyped value) ?{ (?) -> untyped } -> untyped
+  def coupon_changed?: () ?{ (?) -> untyped } -> untyped
+  def coupon_id: () ?{ (?) -> untyped } -> untyped
+  def coupon_id=: (untyped value) ?{ (?) -> untyped } -> untyped
+  def coupon_id?: () ?{ (?) -> untyped } -> untyped
+  def coupon_id_before_last_save: () ?{ (?) -> untyped } -> untyped
+  def coupon_id_before_type_cast: () ?{ (?) -> untyped } -> untyped
+  def coupon_id_came_from_user?: () ?{ (?) -> untyped } -> untyped
+  def coupon_id_change: () ?{ (?) -> untyped } -> untyped
+  def coupon_id_change_to_be_saved: () ?{ (?) -> untyped } -> untyped
+  def coupon_id_changed?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def coupon_id_for_database: () ?{ (?) -> untyped } -> untyped
+  def coupon_id_in_database: () ?{ (?) -> untyped } -> untyped
+  def coupon_id_previous_change: () ?{ (?) -> untyped } -> untyped
+  def coupon_id_previously_changed?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def coupon_id_previously_was: () ?{ (?) -> untyped } -> untyped
+  def coupon_id_was: () ?{ (?) -> untyped } -> untyped
+  def coupon_id_will_change!: () ?{ (?) -> untyped } -> untyped
+  def coupon_previously_changed?: () ?{ (?) -> untyped } -> untyped
+  def create_coupon: (*untyped args) ?{ (?) -> untyped } -> untyped
+  def create_coupon!: (*untyped args) ?{ (?) -> untyped } -> untyped
+  def create_customer: (*untyped args) ?{ (?) -> untyped } -> untyped
+  def create_customer!: (*untyped args) ?{ (?) -> untyped } -> untyped
+  def customer: () ?{ (?) -> untyped } -> untyped
+  def customer=: (untyped value) ?{ (?) -> untyped } -> untyped
+  def customer_changed?: () ?{ (?) -> untyped } -> untyped
+  def customer_id: () ?{ (?) -> untyped } -> untyped
+  def customer_id=: (untyped value) ?{ (?) -> untyped } -> untyped
+  def customer_id?: () ?{ (?) -> untyped } -> untyped
+  def customer_id_before_last_save: () ?{ (?) -> untyped } -> untyped
+  def customer_id_before_type_cast: () ?{ (?) -> untyped } -> untyped
+  def customer_id_came_from_user?: () ?{ (?) -> untyped } -> untyped
+  def customer_id_change: () ?{ (?) -> untyped } -> untyped
+  def customer_id_change_to_be_saved: () ?{ (?) -> untyped } -> untyped
+  def customer_id_changed?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def customer_id_for_database: () ?{ (?) -> untyped } -> untyped
+  def customer_id_in_database: () ?{ (?) -> untyped } -> untyped
+  def customer_id_previous_change: () ?{ (?) -> untyped } -> untyped
+  def customer_id_previously_changed?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def customer_id_previously_was: () ?{ (?) -> untyped } -> untyped
+  def customer_id_was: () ?{ (?) -> untyped } -> untyped
+  def customer_id_will_change!: () ?{ (?) -> untyped } -> untyped
+  def customer_previously_changed?: () ?{ (?) -> untyped } -> untyped
+  def gift_wrap: () ?{ (?) -> untyped } -> untyped
+  def gift_wrap=: (untyped value) ?{ (?) -> untyped } -> untyped
+  def gift_wrap?: () ?{ (?) -> untyped } -> untyped
+  def gift_wrap_before_last_save: () ?{ (?) -> untyped } -> untyped
+  def gift_wrap_before_type_cast: () ?{ (?) -> untyped } -> untyped
+  def gift_wrap_came_from_user?: () ?{ (?) -> untyped } -> untyped
+  def gift_wrap_change: () ?{ (?) -> untyped } -> untyped
+  def gift_wrap_change_to_be_saved: () ?{ (?) -> untyped } -> untyped
+  def gift_wrap_changed?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def gift_wrap_for_database: () ?{ (?) -> untyped } -> untyped
+  def gift_wrap_in_database: () ?{ (?) -> untyped } -> untyped
+  def gift_wrap_previous_change: () ?{ (?) -> untyped } -> untyped
+  def gift_wrap_previously_changed?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def gift_wrap_previously_was: () ?{ (?) -> untyped } -> untyped
+  def gift_wrap_was: () ?{ (?) -> untyped } -> untyped
+  def gift_wrap_will_change!: () ?{ (?) -> untyped } -> untyped
+  def line_item_ids: () ?{ (?) -> untyped } -> untyped
+  def line_item_ids=: (untyped ids) ?{ (?) -> untyped } -> untyped
+  def line_items: () ?{ (?) -> untyped } -> untyped
+  def line_items=: (untyped value) ?{ (?) -> untyped } -> untyped
+  def line_items_attributes=: (untyped attributes) ?{ (?) -> untyped } -> untyped
+  def note: () ?{ (?) -> untyped } -> untyped
+  def note=: (untyped value) ?{ (?) -> untyped } -> untyped
+  def note?: () ?{ (?) -> untyped } -> untyped
+  def note_before_last_save: () ?{ (?) -> untyped } -> untyped
+  def note_before_type_cast: () ?{ (?) -> untyped } -> untyped
+  def note_came_from_user?: () ?{ (?) -> untyped } -> untyped
+  def note_change: () ?{ (?) -> untyped } -> untyped
+  def note_change_to_be_saved: () ?{ (?) -> untyped } -> untyped
+  def note_changed?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def note_for_database: () ?{ (?) -> untyped } -> untyped
+  def note_in_database: () ?{ (?) -> untyped } -> untyped
+  def note_previous_change: () ?{ (?) -> untyped } -> untyped
+  def note_previously_changed?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def note_previously_was: () ?{ (?) -> untyped } -> untyped
+  def note_was: () ?{ (?) -> untyped } -> untyped
+  def note_will_change!: () ?{ (?) -> untyped } -> untyped
+  def paid!: () ?{ (?) -> untyped } -> untyped
+  def paid?: () ?{ (?) -> untyped } -> untyped
+  def pending!: () ?{ (?) -> untyped } -> untyped
+  def pending?: () ?{ (?) -> untyped } -> untyped
+  def placed_at: () ?{ (?) -> untyped } -> untyped
+  def placed_at=: (untyped value) ?{ (?) -> untyped } -> untyped
+  def placed_at?: () ?{ (?) -> untyped } -> untyped
+  def placed_at_before_last_save: () ?{ (?) -> untyped } -> untyped
+  def placed_at_before_type_cast: () ?{ (?) -> untyped } -> untyped
+  def placed_at_came_from_user?: () ?{ (?) -> untyped } -> untyped
+  def placed_at_change: () ?{ (?) -> untyped } -> untyped
+  def placed_at_change_to_be_saved: () ?{ (?) -> untyped } -> untyped
+  def placed_at_changed?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def placed_at_for_database: () ?{ (?) -> untyped } -> untyped
+  def placed_at_in_database: () ?{ (?) -> untyped } -> untyped
+  def placed_at_previous_change: () ?{ (?) -> untyped } -> untyped
+  def placed_at_previously_changed?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def placed_at_previously_was: () ?{ (?) -> untyped } -> untyped
+  def placed_at_was: () ?{ (?) -> untyped } -> untyped
+  def placed_at_will_change!: () ?{ (?) -> untyped } -> untyped
+  def reload_coupon: () ?{ (?) -> untyped } -> untyped
+  def reload_customer: () ?{ (?) -> untyped } -> untyped
+  def remark: () ?{ (?) -> untyped } -> untyped
+  def remark=: (untyped value) ?{ (?) -> untyped } -> untyped
+  def remark?: () ?{ (?) -> untyped } -> untyped
+  def remark_before_last_save: () ?{ (?) -> untyped } -> untyped
+  def remark_before_type_cast: () ?{ (?) -> untyped } -> untyped
+  def remark_came_from_user?: () ?{ (?) -> untyped } -> untyped
+  def remark_change: () ?{ (?) -> untyped } -> untyped
+  def remark_change_to_be_saved: () ?{ (?) -> untyped } -> untyped
+  def remark_changed?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def remark_for_database: () ?{ (?) -> untyped } -> untyped
+  def remark_in_database: () ?{ (?) -> untyped } -> untyped
+  def remark_previous_change: () ?{ (?) -> untyped } -> untyped
+  def remark_previously_changed?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def remark_previously_was: () ?{ (?) -> untyped } -> untyped
+  def remark_was: () ?{ (?) -> untyped } -> untyped
+  def remark_will_change!: () ?{ (?) -> untyped } -> untyped
+  def reset_coupon: () ?{ (?) -> untyped } -> untyped
+  def reset_customer: () ?{ (?) -> untyped } -> untyped
+  def restore_coupon_id!: () ?{ (?) -> untyped } -> untyped
+  def restore_customer_id!: () ?{ (?) -> untyped } -> untyped
+  def restore_gift_wrap!: () ?{ (?) -> untyped } -> untyped
+  def restore_note!: () ?{ (?) -> untyped } -> untyped
+  def restore_placed_at!: () ?{ (?) -> untyped } -> untyped
+  def restore_remark!: () ?{ (?) -> untyped } -> untyped
+  def restore_status!: () ?{ (?) -> untyped } -> untyped
+  def restore_total!: () ?{ (?) -> untyped } -> untyped
+  def saved_change_to_coupon_id: () ?{ (?) -> untyped } -> untyped
+  def saved_change_to_coupon_id?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def saved_change_to_customer_id: () ?{ (?) -> untyped } -> untyped
+  def saved_change_to_customer_id?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def saved_change_to_gift_wrap: () ?{ (?) -> untyped } -> untyped
+  def saved_change_to_gift_wrap?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def saved_change_to_note: () ?{ (?) -> untyped } -> untyped
+  def saved_change_to_note?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def saved_change_to_placed_at: () ?{ (?) -> untyped } -> untyped
+  def saved_change_to_placed_at?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def saved_change_to_remark: () ?{ (?) -> untyped } -> untyped
+  def saved_change_to_remark?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def saved_change_to_status: () ?{ (?) -> untyped } -> untyped
+  def saved_change_to_status?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def saved_change_to_total: () ?{ (?) -> untyped } -> untyped
+  def saved_change_to_total?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def shipped!: () ?{ (?) -> untyped } -> untyped
+  def shipped?: () ?{ (?) -> untyped } -> untyped
+  def status: () ?{ (?) -> untyped } -> untyped
+  def status=: (untyped value) ?{ (?) -> untyped } -> untyped
+  def status?: () ?{ (?) -> untyped } -> untyped
+  def status_before_last_save: () ?{ (?) -> untyped } -> untyped
+  def status_before_type_cast: () ?{ (?) -> untyped } -> untyped
+  def status_came_from_user?: () ?{ (?) -> untyped } -> untyped
+  def status_change: () ?{ (?) -> untyped } -> untyped
+  def status_change_to_be_saved: () ?{ (?) -> untyped } -> untyped
+  def status_changed?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def status_for_database: () ?{ (?) -> untyped } -> untyped
+  def status_in_database: () ?{ (?) -> untyped } -> untyped
+  def status_previous_change: () ?{ (?) -> untyped } -> untyped
+  def status_previously_changed?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def status_previously_was: () ?{ (?) -> untyped } -> untyped
+  def status_was: () ?{ (?) -> untyped } -> untyped
+  def status_will_change!: () ?{ (?) -> untyped } -> untyped
+  def summary: () ?{ (?) -> untyped } -> untyped
+  def total: () ?{ (?) -> untyped } -> untyped
+  def total=: (untyped value) ?{ (?) -> untyped } -> untyped
+  def total?: () ?{ (?) -> untyped } -> untyped
+  def total_before_last_save: () ?{ (?) -> untyped } -> untyped
+  def total_before_type_cast: () ?{ (?) -> untyped } -> untyped
+  def total_came_from_user?: () ?{ (?) -> untyped } -> untyped
+  def total_change: () ?{ (?) -> untyped } -> untyped
+  def total_change_to_be_saved: () ?{ (?) -> untyped } -> untyped
+  def total_changed?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def total_for_database: () ?{ (?) -> untyped } -> untyped
+  def total_in_database: () ?{ (?) -> untyped } -> untyped
+  def total_previous_change: () ?{ (?) -> untyped } -> untyped
+  def total_previously_changed?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def total_previously_was: () ?{ (?) -> untyped } -> untyped
+  def total_was: () ?{ (?) -> untyped } -> untyped
+  def total_will_change!: () ?{ (?) -> untyped } -> untyped
+  def validate_associated_records_for_line_items: (*untyped args) ?{ (?) -> untyped } -> untyped
+  def will_save_change_to_coupon_id?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def will_save_change_to_customer_id?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def will_save_change_to_gift_wrap?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def will_save_change_to_note?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def will_save_change_to_placed_at?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def will_save_change_to_remark?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def will_save_change_to_status?: (**untyped options) ?{ (?) -> untyped } -> untyped
+  def will_save_change_to_total?: (**untyped options) ?{ (?) -> untyped } -> untyped
 end
 
 class ::LineItem::ActiveRecord_Relation < ::ActiveRecord::Relation
@@ -272,13 +477,13 @@ class ::LineItem::ActiveRecord_Relation < ::ActiveRecord::Relation
   def find_or_initialize_by: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?order_id: (::Order::Id | ::Integer | ::String)? | ::Array[(::Order::Id | ::Integer | ::String)?] | ::Range[(::Order::Id | ::Integer | ::String)?], ?sku: ::String? | ::Array[::String?] | ::Range[::String?], ?quantity: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?unit_price: (::Money | ::Integer)? | ::Array[(::Money | ::Integer)?] | ::Range[(::Money | ::Integer)?], ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?updated_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?order: ::Order? | ::Array[::Order] | ::Order::ActiveRecord_Relation | ::Order::ActiveRecord_Associations_CollectionProxy, ?line_items: untyped, ?orders: untyped) ?{ (::LineItem) -> void } -> ::LineItem
   def create_with: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?order_id: (::Order::Id | ::Integer | ::String)? | ::Array[(::Order::Id | ::Integer | ::String)?] | ::Range[(::Order::Id | ::Integer | ::String)?], ?sku: ::String? | ::Array[::String?] | ::Range[::String?], ?quantity: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?unit_price: (::Money | ::Integer)? | ::Array[(::Money | ::Integer)?] | ::Range[(::Money | ::Integer)?], ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?updated_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?order: ::Order? | ::Array[::Order] | ::Order::ActiveRecord_Relation | ::Order::ActiveRecord_Associations_CollectionProxy, ?line_items: untyped, ?orders: untyped) -> ::LineItem::ActiveRecord_Relation
                  | (nil) -> ::LineItem::ActiveRecord_Relation
-  def new: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?) ?{ (::LineItem) -> void } -> ::LineItem
+  def new: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?, ?coupon: untyped, ?coupon_id: untyped, ?customer: untyped, ?customer_id: untyped, ?gift_wrap: untyped, ?line_item_ids: untyped, ?line_items: untyped, ?line_items_attributes: untyped, ?note: untyped, ?placed_at: untyped, ?remark: untyped, ?status: untyped, ?total: untyped) ?{ (::LineItem) -> void } -> ::LineItem
          | (::Hash[::String, untyped] attributes) ?{ (::LineItem) -> void } -> ::LineItem
-  def build: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?) ?{ (::LineItem) -> void } -> ::LineItem
+  def build: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?, ?coupon: untyped, ?coupon_id: untyped, ?customer: untyped, ?customer_id: untyped, ?gift_wrap: untyped, ?line_item_ids: untyped, ?line_items: untyped, ?line_items_attributes: untyped, ?note: untyped, ?placed_at: untyped, ?remark: untyped, ?status: untyped, ?total: untyped) ?{ (::LineItem) -> void } -> ::LineItem
            | (::Hash[::String, untyped] attributes) ?{ (::LineItem) -> void } -> ::LineItem
-  def create: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?) ?{ (::LineItem) -> void } -> ::LineItem
+  def create: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?, ?coupon: untyped, ?coupon_id: untyped, ?customer: untyped, ?customer_id: untyped, ?gift_wrap: untyped, ?line_item_ids: untyped, ?line_items: untyped, ?line_items_attributes: untyped, ?note: untyped, ?placed_at: untyped, ?remark: untyped, ?status: untyped, ?total: untyped) ?{ (::LineItem) -> void } -> ::LineItem
             | (::Hash[::String, untyped] attributes) ?{ (::LineItem) -> void } -> ::LineItem
-  def create!: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?) ?{ (::LineItem) -> void } -> ::LineItem
+  def create!: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?, ?coupon: untyped, ?coupon_id: untyped, ?customer: untyped, ?customer_id: untyped, ?gift_wrap: untyped, ?line_item_ids: untyped, ?line_items: untyped, ?line_items_attributes: untyped, ?note: untyped, ?placed_at: untyped, ?remark: untyped, ?status: untyped, ?total: untyped) ?{ (::LineItem) -> void } -> ::LineItem
              | (::Hash[::String, untyped] attributes) ?{ (::LineItem) -> void } -> ::LineItem
   def order: (*(:id | :order_id | :sku | :quantity | :unit_price | :created_at | :updated_at | ::String | ::Arel::Nodes::t), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?order_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?sku: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?quantity: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?unit_price: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?created_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?updated_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC") -> ::LineItem::ActiveRecord_Relation
   def reorder: (*(:id | :order_id | :sku | :quantity | :unit_price | :created_at | :updated_at | ::String | ::Arel::Nodes::t), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?order_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?sku: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?quantity: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?unit_price: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?created_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?updated_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC") -> ::LineItem::ActiveRecord_Relation
@@ -357,13 +562,13 @@ class ::LineItem::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::As
   def find_or_initialize_by: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?order_id: (::Order::Id | ::Integer | ::String)? | ::Array[(::Order::Id | ::Integer | ::String)?] | ::Range[(::Order::Id | ::Integer | ::String)?], ?sku: ::String? | ::Array[::String?] | ::Range[::String?], ?quantity: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?unit_price: (::Money | ::Integer)? | ::Array[(::Money | ::Integer)?] | ::Range[(::Money | ::Integer)?], ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?updated_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?order: ::Order? | ::Array[::Order] | ::Order::ActiveRecord_Relation | ::Order::ActiveRecord_Associations_CollectionProxy, ?line_items: untyped, ?orders: untyped) ?{ (::LineItem) -> void } -> ::LineItem
   def create_with: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?order_id: (::Order::Id | ::Integer | ::String)? | ::Array[(::Order::Id | ::Integer | ::String)?] | ::Range[(::Order::Id | ::Integer | ::String)?], ?sku: ::String? | ::Array[::String?] | ::Range[::String?], ?quantity: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?unit_price: (::Money | ::Integer)? | ::Array[(::Money | ::Integer)?] | ::Range[(::Money | ::Integer)?], ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?updated_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)?] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?], ?order: ::Order? | ::Array[::Order] | ::Order::ActiveRecord_Relation | ::Order::ActiveRecord_Associations_CollectionProxy, ?line_items: untyped, ?orders: untyped) -> ::LineItem::ActiveRecord_Relation
                  | (nil) -> ::LineItem::ActiveRecord_Relation
-  def new: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?) ?{ (::LineItem) -> void } -> ::LineItem
+  def new: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?, ?coupon: untyped, ?coupon_id: untyped, ?customer: untyped, ?customer_id: untyped, ?gift_wrap: untyped, ?line_item_ids: untyped, ?line_items: untyped, ?line_items_attributes: untyped, ?note: untyped, ?placed_at: untyped, ?remark: untyped, ?status: untyped, ?total: untyped) ?{ (::LineItem) -> void } -> ::LineItem
          | (::Hash[::String, untyped] attributes) ?{ (::LineItem) -> void } -> ::LineItem
-  def build: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?) ?{ (::LineItem) -> void } -> ::LineItem
+  def build: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?, ?coupon: untyped, ?coupon_id: untyped, ?customer: untyped, ?customer_id: untyped, ?gift_wrap: untyped, ?line_item_ids: untyped, ?line_items: untyped, ?line_items_attributes: untyped, ?note: untyped, ?placed_at: untyped, ?remark: untyped, ?status: untyped, ?total: untyped) ?{ (::LineItem) -> void } -> ::LineItem
            | (::Hash[::String, untyped] attributes) ?{ (::LineItem) -> void } -> ::LineItem
-  def create: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?) ?{ (::LineItem) -> void } -> ::LineItem
+  def create: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?, ?coupon: untyped, ?coupon_id: untyped, ?customer: untyped, ?customer_id: untyped, ?gift_wrap: untyped, ?line_item_ids: untyped, ?line_items: untyped, ?line_items_attributes: untyped, ?note: untyped, ?placed_at: untyped, ?remark: untyped, ?status: untyped, ?total: untyped) ?{ (::LineItem) -> void } -> ::LineItem
             | (::Hash[::String, untyped] attributes) ?{ (::LineItem) -> void } -> ::LineItem
-  def create!: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?) ?{ (::LineItem) -> void } -> ::LineItem
+  def create!: (?id: ::Integer, ?order_id: (::Order::Id | ::Integer | ::String), ?sku: ::String, ?quantity: ::Integer, ?unit_price: (::Money | ::Integer), ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?updated_at: (::ActiveSupport::TimeWithZone | ::Time), ?order: ::Order?, ?coupon: untyped, ?coupon_id: untyped, ?customer: untyped, ?customer_id: untyped, ?gift_wrap: untyped, ?line_item_ids: untyped, ?line_items: untyped, ?line_items_attributes: untyped, ?note: untyped, ?placed_at: untyped, ?remark: untyped, ?status: untyped, ?total: untyped) ?{ (::LineItem) -> void } -> ::LineItem
              | (::Hash[::String, untyped] attributes) ?{ (::LineItem) -> void } -> ::LineItem
   def order: (*(:id | :order_id | :sku | :quantity | :unit_price | :created_at | :updated_at | ::String | ::Arel::Nodes::t), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?order_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?sku: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?quantity: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?unit_price: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?created_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?updated_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC") -> ::LineItem::ActiveRecord_Relation
   def reorder: (*(:id | :order_id | :sku | :quantity | :unit_price | :created_at | :updated_at | ::String | ::Arel::Nodes::t), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?order_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?sku: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?quantity: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?unit_price: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?created_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?updated_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC") -> ::LineItem::ActiveRecord_Relation

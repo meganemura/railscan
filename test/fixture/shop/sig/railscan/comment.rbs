@@ -195,6 +195,8 @@ class ::Comment < ::ApplicationRecord
   def decrement: (:id | :commentable_type | :commentable_id | :body | :created_at | ::String attribute, ?untyped by) -> ::Comment
   def toggle: (:id | :commentable_type | :commentable_id | :body | :created_at | ::String attribute) -> ::Comment
   def toggle!: (:id | :commentable_type | :commentable_id | :body | :created_at | ::String attribute) -> bool
+  def method_missing: (untyped method, *untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  private def respond_to_missing?: (untyped name, ?untyped include_private) ?{ (?) -> untyped } -> untyped
 end
 
 class ::Comment::ActiveRecord_Relation < ::ActiveRecord::Relation

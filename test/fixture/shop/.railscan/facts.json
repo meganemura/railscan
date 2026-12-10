@@ -2,7 +2,7 @@
   "railscan": 3,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "d1559b44995f529e5a4ff90781ac693c66116085b834b6491a8bc2319e1fff62",
+    "digest": "1749cf71a29b316783b27964ad2bef1c4343ec251372abee263ce2ef1cc30b65",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -27,14 +27,14 @@
       "app/mailers/receipt_mailer.rb": "04247a74f3a7e816c00394539c87332155a72eb7d48c292428ec2ae88d4a5b3b",
       "app/models/address.rb": "686b03f777826c4bd3cd08135ac58e4b1ab18fe6e3216c3120d85f23a935281b",
       "app/models/application_record.rb": "4f269f401f3a48c1c49a7afee84a2f8bf38db23fc634aca0c0734a23c7dab60c",
-      "app/models/comment.rb": "f69304231c79e55d7f6675f643eb9ffab718f32c29cf82f67add0f84cc8f51fb",
+      "app/models/comment.rb": "5c27333c15d47e8ad8eddc296f05956708fb0316e4d044963a02cb3729597a34",
       "app/models/concerns/labelled.rb": "927f49c795284f7006657202e87a8828c62852dfe7658dded386728d70aaef5c",
       "app/models/coupon.rb": "c18bd019a5e40afbe416e832db4b8c7ab688cd2b99e254786df9b3936c3d1517",
       "app/models/current.rb": "34c4ceb929eadbbf7872adbcc18015e81ae19e2715cfad62f8bdf394f18cbe7b",
       "app/models/customer.rb": "0e14a3dcbe1632e8010d111e908435ed0535b6b8062efd7baf33713cc4019b98",
       "app/models/dimensions.rb": "655ef3a9fb398a344f7d66b0e4e11c6c3c213e0039028fdac158ae7def2adc6c",
       "app/models/gift_coupon.rb": "68182905bb04d294a500c56d1a5f56b5420e93778bf374172ef488ddd9b51941",
-      "app/models/line_item.rb": "442337c88f6b51fa888f1958cc0f6de953137b5d154549fc3d4401e30e23e274",
+      "app/models/line_item.rb": "e6af4ad2075304e09074fcd9982f9e9f469b18803a358358620f492ce53b42b7",
       "app/models/money.rb": "3a4b439ce3bfeee20211dc22ccc8883eb9131eaf921a314e14a1d7319808de99",
       "app/models/order.rb": "4b9f30ac3dbb31d7ebb590f9e96cb3a9377dcec38e739f0ee4bec6655b410ccd",
       "app/models/order_listing.rb": "8064e186ee58843f1be5667b1522c77b4c44a60bed22effdf59ceb9e40275a22",
@@ -1210,13 +1210,57 @@
       "scopes": [],
       "relation_methods": [],
       "proxy_methods": [],
-      "generated_methods": [],
+      "generated_methods": [
+        {
+          "name": "method_missing",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "method"
+            ],
+            [
+              "rest",
+              "*"
+            ],
+            [
+              "keyrest",
+              "**"
+            ],
+            [
+              "block",
+              "&"
+            ]
+          ]
+        },
+        {
+          "name": "respond_to_missing?",
+          "singleton": false,
+          "visibility": "private",
+          "parameters": [
+            [
+              "req",
+              "name"
+            ],
+            [
+              "opt",
+              "include_private"
+            ]
+          ]
+        }
+      ],
       "accessors": [],
       "untyped": [
         {
           "subject": "association commentable",
           "reason": "a polymorphic association can hold a record of any model",
           "fix": null
+        },
+        {
+          "subject": "delegate_missing_to commentable",
+          "reason": "the target is not an association to one model, so railscan cannot know the methods the model hands it, and a call to one is an error",
+          "fix": "declare the methods Comment hands to commentable in a signature file under sig/"
         }
       ]
     },
@@ -1692,7 +1736,1576 @@
       "scopes": [],
       "relation_methods": [],
       "proxy_methods": [],
-      "generated_methods": [],
+      "generated_methods": [
+        {
+          "name": "method_missing",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "method"
+            ],
+            [
+              "rest",
+              "*"
+            ],
+            [
+              "keyrest",
+              "**"
+            ],
+            [
+              "block",
+              "&"
+            ]
+          ]
+        },
+        {
+          "name": "respond_to_missing?",
+          "singleton": false,
+          "visibility": "private",
+          "parameters": [
+            [
+              "req",
+              "name"
+            ],
+            [
+              "opt",
+              "include_private"
+            ]
+          ]
+        },
+        {
+          "name": "annotate",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "text"
+            ],
+            [
+              "opt",
+              "author"
+            ],
+            [
+              "key",
+              "pinned"
+            ]
+          ]
+        },
+        {
+          "name": "autosave_associated_records_for_coupon",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ]
+          ]
+        },
+        {
+          "name": "autosave_associated_records_for_customer",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ]
+          ]
+        },
+        {
+          "name": "autosave_associated_records_for_line_items",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ]
+          ]
+        },
+        {
+          "name": "build_coupon",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "block",
+              "block"
+            ]
+          ]
+        },
+        {
+          "name": "build_customer",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "block",
+              "block"
+            ]
+          ]
+        },
+        {
+          "name": "clear_coupon_id_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "clear_customer_id_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "clear_gift_wrap_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "clear_note_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "clear_placed_at_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "clear_remark_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "clear_status_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "clear_total_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "coupon",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "coupon=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "coupon_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "coupon_id",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "coupon_id=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "coupon_id?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "coupon_id_before_last_save",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "coupon_id_before_type_cast",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "coupon_id_came_from_user?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "coupon_id_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "coupon_id_change_to_be_saved",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "coupon_id_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "coupon_id_for_database",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "coupon_id_in_database",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "coupon_id_previous_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "coupon_id_previously_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "coupon_id_previously_was",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "coupon_id_was",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "coupon_id_will_change!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "coupon_previously_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "create_coupon",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "block",
+              "block"
+            ]
+          ]
+        },
+        {
+          "name": "create_coupon!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "block",
+              "block"
+            ]
+          ]
+        },
+        {
+          "name": "create_customer",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "block",
+              "block"
+            ]
+          ]
+        },
+        {
+          "name": "create_customer!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "block",
+              "block"
+            ]
+          ]
+        },
+        {
+          "name": "customer",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "customer=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "customer_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "customer_id",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "customer_id=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "customer_id?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "customer_id_before_last_save",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "customer_id_before_type_cast",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "customer_id_came_from_user?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "customer_id_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "customer_id_change_to_be_saved",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "customer_id_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "customer_id_for_database",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "customer_id_in_database",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "customer_id_previous_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "customer_id_previously_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "customer_id_previously_was",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "customer_id_was",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "customer_id_will_change!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "customer_previously_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "gift_wrap",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "gift_wrap=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "gift_wrap?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "gift_wrap_before_last_save",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "gift_wrap_before_type_cast",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "gift_wrap_came_from_user?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "gift_wrap_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "gift_wrap_change_to_be_saved",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "gift_wrap_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "gift_wrap_for_database",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "gift_wrap_in_database",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "gift_wrap_previous_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "gift_wrap_previously_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "gift_wrap_previously_was",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "gift_wrap_was",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "gift_wrap_will_change!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "line_item_ids",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "line_item_ids=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "ids"
+            ]
+          ]
+        },
+        {
+          "name": "line_items",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "line_items=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "line_items_attributes=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "attributes"
+            ]
+          ]
+        },
+        {
+          "name": "note",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "note=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "note?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "note_before_last_save",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "note_before_type_cast",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "note_came_from_user?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "note_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "note_change_to_be_saved",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "note_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "note_for_database",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "note_in_database",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "note_previous_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "note_previously_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "note_previously_was",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "note_was",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "note_will_change!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "paid!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "paid?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "pending!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "pending?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "placed_at",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "placed_at=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "placed_at?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "placed_at_before_last_save",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "placed_at_before_type_cast",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "placed_at_came_from_user?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "placed_at_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "placed_at_change_to_be_saved",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "placed_at_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "placed_at_for_database",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "placed_at_in_database",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "placed_at_previous_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "placed_at_previously_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "placed_at_previously_was",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "placed_at_was",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "placed_at_will_change!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "reload_coupon",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "reload_customer",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "remark",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "remark=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "remark?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "remark_before_last_save",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "remark_before_type_cast",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "remark_came_from_user?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "remark_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "remark_change_to_be_saved",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "remark_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "remark_for_database",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "remark_in_database",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "remark_previous_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "remark_previously_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "remark_previously_was",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "remark_was",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "remark_will_change!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "reset_coupon",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "reset_customer",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "restore_coupon_id!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "restore_customer_id!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "restore_gift_wrap!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "restore_note!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "restore_placed_at!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "restore_remark!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "restore_status!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "restore_total!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "saved_change_to_coupon_id",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "saved_change_to_coupon_id?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "saved_change_to_customer_id",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "saved_change_to_customer_id?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "saved_change_to_gift_wrap",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "saved_change_to_gift_wrap?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "saved_change_to_note",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "saved_change_to_note?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "saved_change_to_placed_at",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "saved_change_to_placed_at?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "saved_change_to_remark",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "saved_change_to_remark?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "saved_change_to_status",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "saved_change_to_status?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "saved_change_to_total",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "saved_change_to_total?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "shipped!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "shipped?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "status",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "status=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "status?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "status_before_last_save",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "status_before_type_cast",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "status_came_from_user?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "status_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "status_change_to_be_saved",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "status_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "status_for_database",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "status_in_database",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "status_previous_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "status_previously_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "status_previously_was",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "status_was",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "status_will_change!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "summary",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "total",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "total=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "total?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "total_before_last_save",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "total_before_type_cast",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "total_came_from_user?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "total_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "total_change_to_be_saved",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "total_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "total_for_database",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "total_in_database",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "total_previous_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "total_previously_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "total_previously_was",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "total_was",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "total_will_change!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "validate_associated_records_for_line_items",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ]
+          ]
+        },
+        {
+          "name": "will_save_change_to_coupon_id?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "will_save_change_to_customer_id?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "will_save_change_to_gift_wrap?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "will_save_change_to_note?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "will_save_change_to_placed_at?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "will_save_change_to_remark?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "will_save_change_to_status?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        },
+        {
+          "name": "will_save_change_to_total?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "keyrest",
+              "options"
+            ]
+          ]
+        }
+      ],
       "accessors": [],
       "untyped": []
     },
