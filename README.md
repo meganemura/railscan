@@ -76,14 +76,14 @@ Run each command from the app's root.
 
   It ends with the files to commit, `.gem_rbs_collection/` for `.gitignore`, and the two commands that matter from there. It exits 1 when it could not write the baseline, and 0 otherwise.
 - `railscan facts [--json]` boots the app, reads its models, and writes `.railscan/facts.json`. With `--json` it also prints them. When the app does not boot, it prints the app's own error and one line that says so, and exits 1.
-- `railscan rbs` writes `sig/railscan/` from the facts and the app's own signature files. It reads the app again only when a file the facts depend on changed since they were written: `db/schema.rb` or `db/structure.sql`, a Ruby file the app's autoloaders load, `config/railscan.rb`, `config/application.rb`, or `Gemfile.lock`. A change to one of the app's own signature files, the Steepfile, or `rbs_collection.lock.yaml` changes what railscan writes but not what the app holds, so railscan writes again without booting the app. railscan owns `sig/railscan/`: it removes a file that no class gives any more, and a second run writes nothing. It reads the library signatures the Steepfile names, so it needs the Steepfile. When one of the app's signature files does not parse, it prints the file and the parser's message, exits 1, and writes nothing.
+- `railscan rbs` writes `sig/railscan/` from the facts and the app's own signature files. It reads the app again only when a file the facts depend on changed since they were written: `db/schema.rb` or `db/structure.sql`, a Ruby file the app's autoloaders load, `config/railscan.rb`, `config/application.rb`, or `Gemfile.lock`. A change to one of the app's own signature files, the Steepfile, or `rbs_collection.lock.yaml` changes what railscan writes but not what the app holds, so railscan writes again without booting the app. railscan owns `sig/railscan/`: it removes a file that no class gives any more, and a second run writes nothing. It reads the library signatures the Steepfile names, so it needs the Steepfile. It keeps what they declare in `.railscan/cache/`, keyed by the path and the content of each library signature file it reads, so it parses them again only when one of them changed, such as after a change to `rbs_collection.lock.yaml`. That folder has its own `.gitignore`, because the key names files by their place on one machine. When one of the app's signature files does not parse, it prints the file and the parser's message, exits 1, and writes nothing.
 - `railscan check [--json] [--frozen] [--no-baseline] [PATH ...]` brings the facts and the signatures up to date, then type checks the app with its Steepfile, in process. It prints each error and warning as `path:line:column: [severity] message`, then the count on stderr. It exits 0 when it printed none and 1 otherwise. A path limits the check to those files.
   - When `.railscan/baseline.json` is there, it hides the diagnostics the baseline holds, and the count says how many it hid: `3 diagnostics (84 in the baseline)`. A diagnostic railscan rewrote is always printed. When a file has more of one diagnostic than the baseline holds, the last ones in the file are printed. When the baseline holds a diagnostic that no longer occurs, or occurs fewer times, it says how many and `run railscan baseline` on stderr, and does not fail. With a path, it judges the baseline for those files only: a run that did not check a file cannot know whether its entries still occur.
   - `--no-baseline` prints every diagnostic.
   - `--json` prints one object per diagnostic it would print as text: `path`, `line`, `column`, `severity`, `id`, and `message`, and for a rewritten one also `model`, `kind` (`missing_column`, `missing_association`, or `wrong_type`), `name`, and `suggestion`.
   - `--frozen` is for CI. It never boots the app: it reads the committed `.railscan/facts.json` and `sig/railscan/`, and exits 2 with the name of the file when either is stale, including the name of an input that changed, such as one of the app's own signature files. It also exits 2 when the baseline holds a diagnostic that no longer occurs, so a baseline only shrinks. Commit all three.
 - `railscan baseline` runs the check and writes `.railscan/baseline.json`: each diagnostic railscan did not rewrite, as its path, its id, its message, and how many times it occurs, with no line number, so an edit above a diagnostic does not take it off the baseline. It prints the diagnostics it leaves out, which are the ones railscan rewrote, and the count, as the next check will. A second run with nothing changed writes nothing. When the Steepfile reads no signature in `sig/railscan`, it writes nothing and exits 2: the baseline would hold what railscan's signatures explain.
-- `railscan unchecked [--json] [PATH ...]` lists the query calls railscan could not check, and why, as far as that can be said for sure. It reads each call to a query method that only Active Record answers (`where`, `find_by`, `pluck`, `order`, `includes`, and the others `lib/railscan/registry.rb` does not mark as common Ruby names) with at least one argument, in the files the Steepfile checks. A call is checked when Steep types its receiver as a model, its relation, or its association proxy. When Steep types the receiver untyped, the call is listed as `path:line:column: METHOD is not checked: RECEIVER is untyped`, followed by what the receiver is when the syntax and Steep say so: an instance variable whose class declares no type for it, a parameter of a method with no signature or with only railscan's skeleton, a local variable, or what a method returns. A call on a receiver of any other type is not a query on a model and is not listed. A chain of calls on an untyped receiver is followed back to where it starts. On stderr it prints how many it checks, such as `checked 9 of 11 query calls`, and it exits 0. `--json` prints one object per call: `path`, `line`, `column`, `method`, `receiver`, `kind`, `name`, and `owner`.
+- `railscan unchecked [--json] [PATH ...]` lists the query calls railscan could not check, and why, as far as that can be said for sure. It reads each call to a query method that only Active Record answers (`where`, `find_by`, `pluck`, `order`, `includes`, and the others `lib/railscan/registry.rb` does not mark as common Ruby names) with at least one argument, in the files the Steepfile checks. A call is checked when Steep types its receiver as a model, its relation, or its association proxy. When Steep types the receiver untyped, the call is listed as `path:line:column: METHOD is not checked: RECEIVER is untyped`, followed by what the receiver is when the syntax and Steep say so: an instance variable whose class declares no type for it, a parameter of a method with no signature or with only railscan's skeleton, a local variable, or what a method returns. A call on a receiver of any other type is not a query on a model and is not listed. A chain of calls on an untyped receiver is followed back to where it starts. On stderr it prints how many it checks, such as `checked 10 of 12 query calls`, and it exits 0. `--json` prints one object per call: `path`, `line`, `column`, `method`, `receiver`, `kind`, `name`, and `owner`.
 - `railscan untyped [--json]` lists what railscan leaves untyped, why, and what the app can do about it, by the class or module each belongs to. `--json` prints one object per entry: `owner`, `subject`, `reason`, and `fix`.
 
 ## The app's own classes
@@ -126,13 +126,42 @@ rbs-inline declares every method of a file it is enabled in, untyped where the f
 
 railscan writes one file per class or module, at the path of its name: `Payments::CardCharge` is `sig/railscan/payments/card_charge.rbs`, and a model's skeleton is part of the model's file. A change to one class is then a change to one file, and the file of a class that is gone is removed with it.
 
-**What Steep cannot follow.** Some Ruby that the skeletons describe exactly still draws a diagnostic, because Steep reads it another way. Steep counts a method defined in a block, such as `Data.define do ... end` or a concern's `class_methods do ... end`, as a method of the class around the block. It types a lambda in a class body, such as a scope's body or `rescue_from ..., with: -> { ... }`, with the class as self. It refuses a splat, such as `new(*values)` or `new(**hash)`, into required parameters. And `self.class` in a module's method is the class of its self type, which does not extend the concern's `ClassMethods`. The example app shows three of these:
+**What Steep cannot follow.** Some Ruby that the skeletons describe exactly still draws a diagnostic, because Steep reads it another way. Steep counts a method defined in a block, such as `Data.define do ... end`, a concern's `class_methods do ... end`, or the block of a scope or an association, as a method of the class around the block. It types a lambda in a class body, such as a scope's body or `rescue_from ..., with: -> { ... }`, with the class as self. It refuses a splat, such as `new(*values)` or `new(**hash)`, into required parameters. And `self.class` in a module's method is the class of its self type, which does not extend the concern's `ClassMethods`. The example app shows three of these. The last two lines come from the block of a scope in `Order`:
 
 ```
 app/models/concerns/labelled.rb:8:30: [error] Type `singleton(::ApplicationRecord)` does not have method `order`
 app/models/concerns/labelled.rb:12:8: [warning] Method `::Labelled#label_prefix` is not declared in RBS
 app/models/concerns/labelled.rb:15:28: [error] Type `singleton(::ApplicationRecord)` does not have method `label_prefix`
+app/models/order.rb:21:8: [warning] Method `::Order#newest_first` is not declared in RBS
+app/models/order.rb:21:23: [error] Type `::Order` does not have method `order`
 ```
+
+## What railscan does with each feature
+
+Each row is one family of Rails features: what railscan writes for it, and what stays untyped. Exact means that Steep refuses a wrong call and accepts a correct one.
+
+| Feature | What railscan writes | Exact or untyped |
+|---|---|---|
+| Columns | a reader, a writer, `x?`, and the dirty-tracking methods of each column | exact. A JSON or serialized column, or a type railscan does not know, is untyped until `config/railscan.rb` declares it |
+| Attributes with no column (`attribute`) | the same methods, and a keyword of `new`, `update`, and `assign_attributes` | exact. No query condition takes one |
+| `alias_attribute` | the column's methods under the alias, and the alias in every condition, assignment, and column literal | exact |
+| Query conditions (`where`, `find_by`, `exists?`, `rewhere`, `destroy_by`, `where.not`) | a keyword for each column and alias, with the types it takes | exact. Raw SQL, a nested condition, and a string key are untyped |
+| Column names (`order`, `pluck`, `pick`, `select`, `group`, `calculate`, `maximum`) | a symbol for each column and alias | exact. A string is not checked |
+| Writes past the writers (`update_columns`, `update_column`, `increment!`, `toggle!`) | a keyword or a symbol for each column. `increment` and `toggle` take any attribute | exact |
+| Associations | the reader, the writer, `build_x`, `create_x`, `x_ids`, and a symbol in `includes`, `joins`, `where.missing`, and `where.associated` | exact. A polymorphic association is untyped |
+| Association extensions (`extend:` or a block) | the reader returns the proxy together with the modules | exact on the reader. A relation chained from it, such as by `where`, does not answer them, so Steep refuses that call |
+| Enums | the predicates, the bang methods, the scopes, and the labels as the column's values | exact |
+| Scopes | a class method of the model, its relation, and its proxy, and the methods of a scope's block through the interface `_Scope_<name>` | the arguments are untyped. A relation chained from the scope does not answer the block's methods, so Steep refuses that call |
+| Methods Rails generates (`has_secure_password`, `has_secure_token`, `accepts_nested_attributes_for`, `delegated_type`, store accessors, attachments) | each method with the parameters Ruby reports | the returns are untyped |
+| `delegate_missing_to` | for an association to one model, each public method of that model that the record does not answer itself | the returns are untyped. Any other target declares nothing, and `railscan untyped` lists it |
+| A model's class methods on a relation or a proxy | each public class method that the app's files give the model | untyped |
+| A model with no table | the query methods | untyped, and `railscan untyped` lists it |
+| Route helpers | each `_path` and `_url` helper, where Rails includes them | the returns are `String`, the arguments untyped |
+| Mailers | each action as a class method, and after `with` | the returns are the delivery together with `Mail::Message`, the arguments untyped |
+| `CurrentAttributes` | each public instance method as a class method | untyped |
+| The app's other classes and modules | a skeleton: the superclass, the mixins, the constants, and each method with its parameters | the shape is exact, every type untyped |
+| `record[:name]` and `read_attribute` | nothing beyond the Rails signatures | untyped: a record loaded with a custom `select` answers names the schema does not have |
+| Tests, initializers, and files the app requires by hand | nothing | not read |
 
 ## What railscan rewrites
 
@@ -167,7 +196,9 @@ The app still needs RBS for those classes themselves (here `TypedId` and `Money`
 
 - a JSON or serialized column, which has no declared shape;
 - an attribute type railscan does not know, such as a type of the app's own or of an adapter, until `config/railscan.rb` declares it;
-- an attribute with no column, such as a virtual `attribute`;
+- a model whose table does not exist: its class answers the query methods untyped, and a record answers no column;
+- the target of `delegate_missing_to` that is not an association to one model: the model declares none of the methods it hands to it, so a call to one is an error until a signature file declares it;
+- a scope whose name cannot end an RBS interface name: the relation it returns answers none of the methods of its block;
 - the keys of a store and an Active Storage attachment, whose methods are written to take and return `untyped`;
 - a polymorphic association, and an association whose model railscan does not read: an abstract class, a model with no table, or a model outside `app/models`, such as an Active Storage attachment;
 - a composite primary key, or none;
@@ -183,7 +214,7 @@ A method whose parameters come in an order RBS cannot write, such as a required 
 
 The signatures also leave these untyped by design: the attributes of `build_x` and `create_x`, the arguments of a scope, a nested condition on an association or a table, raw SQL, the result of `group`, `sum`, and `average`, `pluck` of more than one column, and the values of an enum's mapping.
 
-railscan reads models under `app/models`. It skips abstract classes and models whose table does not exist.
+railscan reads models under `app/models`. It skips abstract classes, and a model whose table does not exist gets the query methods untyped.
 
 ## How it works
 

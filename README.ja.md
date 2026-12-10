@@ -104,6 +104,10 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
   `sig/railscan/` は railscan のものです。
   もうどのクラスからも出てこないファイルは消し、二回目は何も書きません。
   Steepfile が名前を挙げるライブラリの RBS を読むので、Steepfile が要ります。
+  そのライブラリの RBS が宣言するものは、`.railscan/cache/` にキャッシュします。
+  キャッシュのキーは、読んだライブラリの RBS ファイルそれぞれのパスと中身です。
+  そのため、`rbs_collection.lock.yaml` を変えたときなど、どれかが変わったときだけ読み直します。
+  キーはファイルをそのマシンの上の場所で指すので、このフォルダには専用の `.gitignore` を置きます。
   アプリの RBS ファイルが構文として読めないときは、そのファイルとパーサーのメッセージを出し、何も書かずに 1 で終わります。
 - `railscan check [--json] [--frozen] [--no-baseline] [PATH ...]` は facts と RBS を最新にしてから、アプリの Steepfile で同じプロセスの中で型検査をします。
   エラーと警告を一つずつ `path:line:column: [severity] message` の形で出し、最後に数を stderr に出します。
@@ -139,7 +143,7 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
   クラスが型を宣言していないインスタンス変数、型の無いメソッドか railscan の骨組みしか無いメソッドの引数、ローカル変数、メソッドが返したもの、のどれかです。
   ほかの型の受け手への呼び出しはモデルへのクエリではないので、出しません。
   untyped の受け手に続く呼び出しの連なりは、連なりの始まりまでたどります。
-  stderr には、検査した数を `checked 9 of 11 query calls` のように出し、0 で終わります。
+  stderr には、検査した数を `checked 10 of 12 query calls` のように出し、0 で終わります。
   `--json` は一つの呼び出しを一つのオブジェクトで出し、`path`、`line`、`column`、`method`、`receiver`、`kind`、`name`、`owner` を持ちます。
 - `railscan untyped [--json]` は、railscan が untyped のまま残したもの、その理由、アプリでできることを、それが属するクラスやモジュールごとに並べます。
   `--json` は一つの項目を一つのオブジェクトで出し、`owner`、`subject`、`reason`、`fix` を持ちます。
@@ -210,17 +214,48 @@ railscan はクラスやモジュールごとに、名前に対応するパス�
 
 **Steep が追えないもの。**
 骨組みが正確に書いた Ruby でも、Steep が別の読み方をするために診断が出るものがあります。
-Steep は、`Data.define do ... end` や Concern の `class_methods do ... end` のようなブロックの中で定義したメソッドを、ブロックを囲むクラスのメソッドとして数えます。
+Steep は、`Data.define do ... end`、Concern の `class_methods do ... end`、スコープや関連のブロックのようなブロックの中で定義したメソッドを、ブロックを囲むクラスのメソッドとして数えます。
 スコープの本体や `rescue_from ..., with: -> { ... }` のように、クラスの本体に書いたラムダは、クラスを self として型を付けます。
 `new(*values)` や `new(**hash)` のような展開を、必須の引数に渡すことを拒みます。
 また、モジュールのメソッドの中の `self.class` は self 型のクラスで、Concern の `ClassMethods` を extend していません。
 例のアプリでは、このうち三つが出ます。
+最後の二行は、`Order` のスコープのブロックから出ます。
 
 ```
 app/models/concerns/labelled.rb:8:30: [error] Type `singleton(::ApplicationRecord)` does not have method `order`
 app/models/concerns/labelled.rb:12:8: [warning] Method `::Labelled#label_prefix` is not declared in RBS
 app/models/concerns/labelled.rb:15:28: [error] Type `singleton(::ApplicationRecord)` does not have method `label_prefix`
+app/models/order.rb:21:8: [warning] Method `::Order#newest_first` is not declared in RBS
+app/models/order.rb:21:23: [error] Type `::Order` does not have method `order`
 ```
+
+## railscan が機能ごとにすること
+
+表の一行が Rails の機能の一つの系統で、railscan がそれに書くものと、untyped のまま残るものを示します。
+正確とは、Steep がまちがった呼び出しを拒み、正しい呼び出しを受け入れることです。
+
+| 機能 | railscan が書くもの | 正確か untyped か |
+|---|---|---|
+| カラム | カラムごとの読み出し、書き込み、`x?`、変更追跡のメソッド | 正確。JSON やシリアライズしたカラムと、railscan の知らない型は、`config/railscan.rb` が宣言するまで untyped |
+| カラムの無い属性(`attribute`) | 同じメソッドと、`new`、`update`、`assign_attributes` のキーワード | 正確。クエリの条件には取りません |
+| `alias_attribute` | 別名でのカラムのメソッドと、すべての条件、代入、カラムのリテラルでの別名 | 正確 |
+| クエリの条件(`where`、`find_by`、`exists?`、`rewhere`、`destroy_by`、`where.not`) | カラムと別名ごとの、受け取る型付きのキーワード | 正確。生の SQL、入れ子の条件、文字列のキーは untyped |
+| カラム名(`order`、`pluck`、`pick`、`select`、`group`、`calculate`、`maximum`) | カラムと別名ごとのシンボル | 正確。文字列は検査しません |
+| 書き込みのメソッドを通らない書き込み(`update_columns`、`update_column`、`increment!`、`toggle!`) | カラムごとのキーワードかシンボル。`increment` と `toggle` はどの属性も取ります | 正確 |
+| 関連 | 読み出し、書き込み、`build_x`、`create_x`、`x_ids` と、`includes`、`joins`、`where.missing`、`where.associated` のシンボル | 正確。ポリモーフィックな関連は untyped |
+| 関連の拡張(`extend:` かブロック) | 読み出しが、プロキシとそのモジュールをあわせた型を返します | 読み出しでは正確。`where` などでつないだリレーションはそのメソッドに答えないので、Steep はその呼び出しを拒みます |
+| enum | 述語、`!` の付いたメソッド、スコープと、カラムの値としてのラベル | 正確 |
+| スコープ | モデル、リレーション、プロキシのメソッドと、インターフェース `_Scope_<name>` を通したスコープのブロックのメソッド | 引数は untyped。スコープからつないだリレーションはブロックのメソッドに答えないので、Steep はその呼び出しを拒みます |
+| Rails が生成するメソッド(`has_secure_password`、`has_secure_token`、`accepts_nested_attributes_for`、`delegated_type`、ストアのアクセサ、添付) | Ruby が示す引数を持つ、それぞれのメソッド | 戻り値は untyped |
+| `delegate_missing_to` | 一つのモデルへの関連なら、そのモデルの public なメソッドのうち、レコード自身が答えないもの | 戻り値は untyped。ほかの行き先には何も宣言せず、`railscan untyped` が並べます |
+| リレーションやプロキシでの、モデルのクラスメソッド | アプリのファイルがモデルに与える public なクラスメソッド | untyped |
+| テーブルの無いモデル | クエリのメソッド | untyped。`railscan untyped` が並べます |
+| ルートのヘルパー | Rails が取り込むところでの `_path` と `_url` のヘルパー | 戻り値は `String`、引数は untyped |
+| メーラー | クラスメソッドとしての各アクションと、`with` のあとの各アクション | 戻り値は配送と `Mail::Message` をあわせた型、引数は untyped |
+| `CurrentAttributes` | public なインスタンスメソッドを、クラスメソッドとして | untyped |
+| アプリのほかのクラスとモジュール | 骨組み(スーパークラス、混ぜ込むモジュール、定数、引数付きの各メソッド) | 形は正確で、型はすべて untyped |
+| `record[:name]` と `read_attribute` | Rails の RBS にあるもののほかは何も書きません | untyped。独自の `select` で読んだレコードは、スキーマに無い名前にも答えるからです |
+| テスト、イニシャライザ、アプリが自分で require するファイル | 何も書きません | 読みません |
 
 ## railscan が言い直すもの
 
@@ -275,8 +310,12 @@ Railscan.attribute_type "Money::Type", reads: Money, writes: [Money, Integer]
   形が宣言されていないからです。
 - railscan の知らない属性の型。
   アプリ自身の型やアダプタの型がそうで、`config/railscan.rb` で宣言するまで untyped です。
-- カラムの無い属性。
-  仮想の `attribute` がそうです。
+- テーブルの無いモデル。
+  クラスはクエリのメソッドに untyped で答え、レコードはどのカラムにも答えません。
+- `delegate_missing_to` の行き先のうち、一つのモデルへの関連でないもの。
+  モデルはそこへ渡すメソッドを一つも宣言しないので、RBS ファイルが宣言するまで、その呼び出しはエラーになります。
+- RBS のインターフェース名の終わりにできない名前のスコープ。
+  そのスコープが返すリレーションは、ブロックのメソッドに一つも答えません。
 - ストアのキーと、Active Storage の添付。
   そのメソッドは `untyped` を受け取って返す形で書きます。
 - ポリモーフィックな関連と、railscan が読まないモデルへの関連。
@@ -304,7 +343,7 @@ RBS が書けない名前のキーワードを持つメソッドは、どんな�
 `build_x` と `create_x` の属性、スコープの引数、関連やテーブルにかける入れ子の条件、生の SQL、`group`、`sum`、`average` の結果、二つ以上のカラムの `pluck`、enum の対応表の値です。
 
 railscan は `app/models` の下のモデルを読みます。
-抽象クラスと、テーブルの無いモデルは飛ばします。
+抽象クラスは飛ばし、テーブルの無いモデルにはクエリのメソッドを untyped で書きます。
 
 ## しくみ
 
