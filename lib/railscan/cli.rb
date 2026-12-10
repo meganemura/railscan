@@ -17,6 +17,10 @@ module Railscan
              railscan untyped [--json]
     TEXT
 
+    # @rbs @out: IO
+    # @rbs @err: IO
+    # @rbs @workspace: Workspace
+
     # @rbs stdout: IO
     # @rbs stderr: IO
     # @rbs root: String
@@ -155,7 +159,8 @@ module Railscan
     def untyped(json:)
       declared = declarations(Project.new(@workspace.root))
       facts = @workspace.fresh_facts
-      entries = facts.models.flat_map { |model| model.untyped.map { [model.name, _1] } } + Signatures.untyped(facts, declared)
+      owned = facts.models.flat_map { |model| model.untyped.map { [model.name, _1] } } #: Array[[String, Facts::Untyped]]
+      entries = owned + Signatures.untyped(facts, declared)
       entries.each_with_index.sort_by { |(owner, _), index| [owner, index] }.each do |(owner, entry), _|
         if json
           @out.puts JSON.generate({ owner: owner, subject: entry.subject, reason: entry.reason, fix: entry.fix })

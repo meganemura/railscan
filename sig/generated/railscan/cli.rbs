@@ -6,6 +6,12 @@ module Railscan
   class CLI
     USAGE: String
 
+    @out: IO
+
+    @err: IO
+
+    @workspace: Workspace
+
     # @rbs stdout: IO
     # @rbs stderr: IO
     # @rbs root: String
