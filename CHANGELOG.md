@@ -1,0 +1,12 @@
+# Changelog
+
+## [Unreleased]
+
+First version. railscan reads a booted Rails app's models and writes RBS that names every column and association.
+
+- `railscan facts` boots the app in a child process with the app's own bundle and writes `.railscan/facts.json`: each model's columns with the type a read returns and the types an assignment or a condition accepts, its associations, enums, and scopes, and what stays untyped with the reason.
+- `railscan rbs` writes one file per model under `sig/railscan/`: attribute, dirty-tracking, association, enum, and scope methods, and the query methods with a keyword per column, a literal per column name, and a symbol per association. It reads the app again only when the schema, a model, `config/railscan.rb`, or `Gemfile.lock` changed, and removes the file of a model that is gone.
+- `railscan check` type checks the app with its Steepfile and says a misspelled column or association, and a value of a type the column does not take, in the model's words. `--json` prints one object per diagnostic, and `--frozen` fails on stale facts or signatures without booting the app.
+- `railscan untyped` lists what stays untyped, why, and the fix where there is one.
+- `config/railscan.rb` declares the Ruby types of the app's own attribute types with `Railscan.attribute_type`.
+- Ruby 3.3 or later and Steep 2.1.

@@ -1,0 +1,43 @@
+# AGENTS.md
+
+Context for agents that work in this repository.
+
+## What this is
+
+railscan reads the models of a booted Rails app and writes RBS that names every column and association, so plain Steep refuses a misspelled column, a misspelled association, a value of the wrong type, and the id of another table.
+`railscan check` runs Steep in process and rewrites each refused query call in the model's own words.
+The shape is fixed: Reflect (inside the app) writes `.railscan/facts.json`; Facts parses it at the boundary; Signatures turns facts into RBS; Project reads Steep; Diagnosis turns a Steep diagnostic, its call, and the facts into a sentence.
+
+## Layout
+
+- `lib/railscan/reflect.rb` runs inside the app through `bin/rails runner lib/railscan/runner.rb`. It loads nothing of railscan but `inputs.rb`, and nothing outside the standard library, because the app's bundle may not hold rbs or steep.
+- `lib/railscan/facts.rb` is the typed model of facts.json. It refuses what it cannot use with the place it sits.
+- `lib/railscan/registry.rb` lists the query methods and the kind of each. `lib/railscan/signatures.rb` writes RBS from facts and the registry, and is pure.
+- `lib/railscan/project.rb` is the one file that touches Steep. `lib/railscan/diagnosis.rb` is pure: a diagnostic, the call, and the facts in, a sentence out.
+- `lib/railscan/workspace.rb` owns `.railscan/` and `sig/railscan/` in an app. `lib/railscan/cli.rb` is the `railscan` command.
+- `test/fixture/shop/` is an invented Rails app with its own Gemfile and lock. Its `.railscan/facts.json` and `sig/railscan/` are committed, and the pure tests read them. `test/support/rails.rbs` stands in for the Rails signatures so those tests need no network.
+
+## Visibility
+
+This repository is intended for public release.
+Write all committed text in English: code, comments, docs, commit messages.
+`README.ja.md` is the one Japanese file. It follows `README.md` in the same commit, in natural Japanese, one sentence per line, with no em dash.
+Do not reference private tools, private repositories, or internal working documents in committed content. Fixtures use the invented shop, never a real app's names, code, or schema.
+
+## Rules
+
+- The one runtime dependency is `steep`, allowed at one minor version. The Gemfile pins the development versions exactly. Add a dependency only with the owner's approval, pinned exactly, at least 7 days past its release.
+- A type is exact or `untyped`, never close. Whatever stays untyped is recorded in the facts with its reason, and `railscan untyped` lists it.
+- A change to `lib/` keeps `bundle exec steep check` green and regenerates `sig/generated/` in the same commit. Write `#:` and `# @rbs` types on methods and constants. A Steep, Parser, Rails, or Bundler method that `lib/` starts to call goes into `sig-deps/`. `lib/railscan/version.rb` carries none; its type is in `sig/version.rbs`.
+- A change to Reflect or Signatures regenerates the fixture's committed facts and signatures: run `railscan rbs` in a copy of `test/fixture/shop` with its database loaded, and copy `.railscan/facts.json` and `sig/railscan/` back. Read the diff.
+- Write property tests with hegeltest wherever a property exists. They need Ruby 3.4.
+- Comments say why: the constraint, or the alternative that was refused. Each file starts with its responsibility and its boundary.
+- A release or a change of the repository's visibility is the owner's to run. Every change that a gem user can notice adds a line under `## [Unreleased]` in `CHANGELOG.md`.
+
+## Commands
+
+- `bundle exec bin/test` runs every test. `bundle exec bin/test test/check_test.rb` runs one file. On Ruby 3.3, `BUNDLE_WITHOUT=hegel bundle exec bin/test test/*_test.rb` runs all but the properties.
+- The fixture tests boot the shop and type check it against its RBS collection. They skip until both are installed: `bundle install` in `test/fixture/shop`, then `BUNDLE_GEMFILE=../../../Gemfile bundle exec rbs collection install --frozen` there. `RAILSCAN_FIXTURE=required` turns the skip into a failure.
+- `bundle exec rbs-inline --output=sig/generated lib` writes `sig/generated/` from the comments in `lib/`.
+- `bundle exec steep check` checks `lib/` against `sig/` and `sig-deps/`.
+- `bundle exec ruby -I<checkout>/lib <checkout>/exe/railscan <command>`, from an app's root and in its bundle, runs the command from the checkout.
