@@ -71,6 +71,19 @@ class CLITest < Minitest::Test
     end
   end
 
+  # The cache names library files by their place on this machine, so it
+  # stays out of the app's history even though .railscan/ is committed.
+  def test_rbs_keeps_its_library_cache_out_of_the_apps_history
+    in_copy do |dir|
+      system("git", "init", "--quiet", dir, exception: true)
+      assert_equal [0, "", ""], Shop.railscan(dir, "rbs")
+      assert File.file?(File.join(dir, ".railscan/cache/declarations.json"))
+      listed, = Open3.capture2("git", "status", "--porcelain", "--untracked-files=all", chdir: dir)
+      assert_includes listed, ".railscan/facts.json"
+      refute_includes listed, ".railscan/cache/"
+    end
+  end
+
   def test_untyped_lists_each_entry_with_its_fix
     in_copy do |dir|
       status, out, err = Shop.railscan(dir, "untyped")

@@ -121,7 +121,7 @@ module Railscan
     # @rbs project: Project
     #: (Project) -> Declarations
     def declarations(project)
-      Declarations.read(@workspace.root, project.libraries(SIGNATURE))
+      Declarations.read(@workspace.root, project.libraries(SIGNATURE), cache: File.join(@workspace.root, Workspace::CACHE))
     end
 
     # Type checks the app and prints what the shelf does not hold. With

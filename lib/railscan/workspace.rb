@@ -12,13 +12,15 @@ require_relative "signatures"
 
 module Railscan
   # The files railscan owns in an app: .railscan/facts.json,
-  # .railscan/baseline.json, and the signatures under sig/railscan/. It
-  # knows when each is stale and how to bring it up to date; it boots the
-  # app only in a child process, and only when a file the facts depend on
-  # changed.
+  # .railscan/baseline.json, the signatures under sig/railscan/, and the
+  # cache of the library signatures under .railscan/cache/, which only
+  # Declarations reads and writes. It knows when each is stale and how to
+  # bring it up to date; it boots the app only in a child process, and only
+  # when a file the facts depend on changed.
   class Workspace
     FACTS = ".railscan/facts.json" #: String
     BASELINE = ".railscan/baseline.json" #: String
+    CACHE = ".railscan/cache/declarations.json" #: String
     SIGNATURES = "sig/railscan" #: String
     RUNNER = File.expand_path("runner.rb", File.dirname(__FILE__)) #: String
 
