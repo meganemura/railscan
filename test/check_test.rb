@@ -12,6 +12,25 @@ class CheckTest < Minitest::Test
     end
   RBS
 
+  # An attribute with no column reads and assigns as its type says, but a
+  # query that names it fails in the database, so no condition takes it.
+  def test_an_attribute_with_no_column_is_read_and_assigned_but_never_queried
+    found = Probe.check(<<~RUBY, rbs: PROBE_RBS).map(&:to_s)
+      class Probe
+        def run(customer, order)
+          order.gift_wrap = true
+          Order.new(gift_wrap: false, total: 1).gift_wrap_changed?
+          order.gift_wrap = "yes"
+          Order.where(gift_wrap: true)
+        end
+      end
+    RUBY
+    assert_equal [
+      "app/probe.rb:5:22: [error] Cannot pass a value of type `::String` as an argument of type `(bool | nil)`",
+      "app/probe.rb:6:16: [error] Order has no column gift_wrap. (columns: id, customer_id, coupon_id, status, total, placed_at, note, created_at, updated_at)"
+    ], found
+  end
+
   def test_right_calls_report_nothing
     found = Probe.check(<<~RUBY, rbs: PROBE_RBS)
       class Customer

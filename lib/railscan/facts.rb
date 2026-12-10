@@ -116,7 +116,9 @@ module Railscan
     )
 
     # One model. accessors are methods it answers with no declared type, such
-    # as the keys of a store; untyped says why each is so. relation_methods
+    # as the keys of a store; untyped says why each is so. attributes are
+    # the columns; virtual_attributes are the attributes with no column,
+    # which a record reads and assigns but a query cannot name. relation_methods
     # and proxy_methods are the class methods the app's own files define
     # that its relation and its association proxy answer by calling them.
     Model = Data.define(
@@ -126,6 +128,7 @@ module Railscan
       :primary_key, #: String | Array[String] | nil
       :path, #: String
       :attributes, #: Array[Attribute]
+      :virtual_attributes, #: Array[Attribute]
       :aliases, #: Hash[String, String]
       :associations, #: Array[Association]
       :enums, #: Array[Enum]
@@ -172,6 +175,7 @@ module Railscan
         models: models.map do |model|
           model.to_h.merge(
             attributes: model.attributes.map { _1.to_h.compact.merge(reads: _1.reads, writes: _1.writes) },
+            virtual_attributes: model.virtual_attributes.map { _1.to_h.compact.merge(reads: _1.reads, writes: _1.writes) },
             associations: model.associations.map(&:to_h),
             enums: model.enums.map(&:to_h),
             relation_methods: model.relation_methods.map { _1.to_h.merge(parameters: _1.parameters.map { |parameter| [parameter.kind, parameter.name].compact }) },
@@ -297,6 +301,7 @@ module Railscan
           primary_key: key,
           path: fetch("path", String),
           attributes: each("attributes") { _1.attribute },
+          virtual_attributes: each("virtual_attributes") { _1.attribute },
           aliases: fetch("aliases", Hash).to_h { |name, target| [name, Reader.new(target, "#{@at}.aliases.#{name}").as(String)] },
           associations: each("associations") { _1.association },
           enums: each("enums") { _1.enum },

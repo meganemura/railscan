@@ -538,11 +538,12 @@ module Railscan
     end
 
     # Each keyword an assignment of attributes takes, with its type: a
-    # column, and an association by what its writer takes.
+    # column or an attribute with no column, and an association by what its
+    # writer takes.
     # @rbs model: Facts::Model
     #: (Facts::Model) -> Hash[String, String]
     def self.assignments(model)
-      keywords = model.attributes.to_h do |attribute|
+      keywords = (model.attributes + model.virtual_attributes).to_h do |attribute|
         writes = attribute.writes || "untyped"
         [attribute.name, attribute.null ? Signatures.optional(writes) : Signatures.group(writes)]
       end
@@ -644,7 +645,7 @@ module Railscan
 
       #: () -> Array[String?]
       def attribute_methods
-        @model.attributes.flat_map do |attribute|
+        (@model.attributes + @model.virtual_attributes).flat_map do |attribute|
           reads = attribute.reads || "untyped"
           writes = attribute.writes || "untyped"
           types = {

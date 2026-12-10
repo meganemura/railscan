@@ -6,6 +6,8 @@ class Order < ApplicationRecord
   attribute :customer_id, Customer::Id.type
   attribute :total, Money::Type.new
 
+  attribute :gift_wrap, :boolean
+
   belongs_to :customer
   belongs_to :coupon, optional: true
   has_many :line_items, dependent: :destroy

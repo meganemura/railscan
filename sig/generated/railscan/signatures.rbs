@@ -297,7 +297,8 @@ module Railscan
     def self.conditions: (Facts::Model, Facts) -> Hash[String, String]
 
     # Each keyword an assignment of attributes takes, with its type: a
-    # column, and an association by what its writer takes.
+    # column or an attribute with no column, and an association by what its
+    # writer takes.
     # @rbs model: Facts::Model
     # : (Facts::Model) -> Hash[String, String]
     def self.assignments: (Facts::Model) -> Hash[String, String]

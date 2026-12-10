@@ -73,6 +73,13 @@ module Railscan
 
     ENUM_TYPE = "ActiveRecord::Enum::EnumType" #: String
 
+    # An attribute the model declares with no column under it, as the
+    # column it stands in for.
+    Virtual = Data.define(
+      :name, #: String
+      :null #: bool
+    )
+
     # The names RBS can spell as a keyword argument, as Signatures::KEYWORD
     # says; Reflect cannot load Signatures, which needs the rbs gem.
     KEYWORD = /\A[A-Za-z_][A-Za-z0-9_]*[?!]?\z/ #: Regexp
@@ -197,9 +204,8 @@ module Railscan
         untyped << { subject: "primary key", reason: reason, fix: nil }
       end
       columns = klass.columns.map(&:name)
-      (klass.attribute_types.keys - columns).each do |name|
-        untyped << { subject: "attribute #{name}", reason: "it has no column, and railscan types columns only", fix: nil }
-      end
+      # An attribute with no column holds nil until something sets it.
+      virtual = (klass.attribute_types.keys - columns).map { Virtual.new(name: _1, null: true) }
       file, = Object.const_source_location(klass.name)
       raise ArgumentError, "#{klass.name} has no source file" unless file
 
@@ -211,6 +217,7 @@ module Railscan
         primary_key: keys.size == 1 ? keys.first : klass.primary_key,
         path: File.realpath(file).delete_prefix("#{root}/"),
         attributes: klass.columns.map { attribute(klass, _1, keys, untyped) },
+        virtual_attributes: virtual.map { attribute(klass, _1, keys, untyped) },
         aliases: klass.attribute_aliases.sort.to_h,
         associations: klass.reflect_on_all_associations.map { association(klass, _1, models, untyped) },
         enums: enums,

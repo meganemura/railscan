@@ -2,7 +2,7 @@
   "railscan": 3,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "c628b674bb5c344d223a92618872cf2fa661b42cc3a93119b8a5a4685b638bcf",
+    "digest": "f808e34c26da305dc7e36025e07785cdcf8847b2353904531f1d7617cad5ad16",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -33,7 +33,7 @@
       "app/models/gift_coupon.rb": "68182905bb04d294a500c56d1a5f56b5420e93778bf374172ef488ddd9b51941",
       "app/models/line_item.rb": "442337c88f6b51fa888f1958cc0f6de953137b5d154549fc3d4401e30e23e274",
       "app/models/money.rb": "3a4b439ce3bfeee20211dc22ccc8883eb9131eaf921a314e14a1d7319808de99",
-      "app/models/order.rb": "b7e8f56adfd198f9ee89f2e67eb0678db34a72ee983cb1cad805ed07e3cdcf92",
+      "app/models/order.rb": "c5385f20d7c3924bfda530939dda9e79257b6353622623563197d9f10706923d",
       "app/models/parcel.rb": "68c6ec15df15a254e4bece5ff685cd8cfafdf7caf912faff110b91a0bd09e2fd",
       "app/models/report.rb": "aa28529bf7a701ac35de43c5316325f44b23a5964a605508caa13b83462ee616",
       "app/models/typed_id.rb": "0ea523f0874b33bcc75dcfb70d0fe7996e23454c46df7ed146285706a34b99e9",
@@ -951,6 +951,7 @@
           "type": "ActiveRecord::AttributeMethods::TimeZoneConversion::TimeZoneConverter"
         }
       ],
+      "virtual_attributes": [],
       "aliases": {},
       "associations": [
         {
@@ -1021,6 +1022,7 @@
           "type": "ActiveModel::Type::String"
         }
       ],
+      "virtual_attributes": [],
       "aliases": {},
       "associations": [
         {
@@ -1122,6 +1124,7 @@
           "type": "ActiveRecord::AttributeMethods::TimeZoneConversion::TimeZoneConverter"
         }
       ],
+      "virtual_attributes": [],
       "aliases": {},
       "associations": [
         {
@@ -1250,6 +1253,7 @@
           "type": "ActiveModel::Type::String"
         }
       ],
+      "virtual_attributes": [],
       "aliases": {},
       "associations": [
         {
@@ -1349,6 +1353,7 @@
           "type": "ActiveRecord::AttributeMethods::TimeZoneConversion::TimeZoneConverter"
         }
       ],
+      "virtual_attributes": [],
       "aliases": {},
       "associations": [
         {
@@ -1438,6 +1443,15 @@
           "reads": "::ActiveSupport::TimeWithZone",
           "writes": "::ActiveSupport::TimeWithZone | ::Time",
           "type": "ActiveRecord::AttributeMethods::TimeZoneConversion::TimeZoneConverter"
+        }
+      ],
+      "virtual_attributes": [
+        {
+          "name": "gift_wrap",
+          "null": true,
+          "reads": "bool",
+          "writes": "bool",
+          "type": "ActiveModel::Type::Boolean"
         }
       ],
       "aliases": {},

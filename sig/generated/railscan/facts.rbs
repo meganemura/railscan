@@ -214,7 +214,9 @@ module Railscan
     end
 
     # One model. accessors are methods it answers with no declared type, such
-    # as the keys of a store; untyped says why each is so. relation_methods
+    # as the keys of a store; untyped says why each is so. attributes are
+    # the columns; virtual_attributes are the attributes with no column,
+    # which a record reads and assigns but a query cannot name. relation_methods
     # and proxy_methods are the class methods the app's own files define
     # that its relation and its association proxy answer by calling them.
     class Model < Data
@@ -229,6 +231,8 @@ module Railscan
       attr_reader path(): String
 
       attr_reader attributes(): Array[Attribute]
+
+      attr_reader virtual_attributes(): Array[Attribute]
 
       attr_reader aliases(): Hash[String, String]
 
@@ -246,12 +250,12 @@ module Railscan
 
       attr_reader untyped(): Array[Untyped]
 
-      def self.new: (String name, String superclass, String table, String | Array[String] | nil primary_key, String path, Array[Attribute] attributes, Hash[String, String] aliases, Array[Association] associations, Array[Enum] enums, Array[String] scopes, Array[Method] relation_methods, Array[Method] proxy_methods, Array[String] accessors, Array[Untyped] untyped) -> instance
-                  | (name: String, superclass: String, table: String, primary_key: String | Array[String] | nil, path: String, attributes: Array[Attribute], aliases: Hash[String, String], associations: Array[Association], enums: Array[Enum], scopes: Array[String], relation_methods: Array[Method], proxy_methods: Array[Method], accessors: Array[String], untyped: Array[Untyped]) -> instance
+      def self.new: (String name, String superclass, String table, String | Array[String] | nil primary_key, String path, Array[Attribute] attributes, Array[Attribute] virtual_attributes, Hash[String, String] aliases, Array[Association] associations, Array[Enum] enums, Array[String] scopes, Array[Method] relation_methods, Array[Method] proxy_methods, Array[String] accessors, Array[Untyped] untyped) -> instance
+                  | (name: String, superclass: String, table: String, primary_key: String | Array[String] | nil, path: String, attributes: Array[Attribute], virtual_attributes: Array[Attribute], aliases: Hash[String, String], associations: Array[Association], enums: Array[Enum], scopes: Array[String], relation_methods: Array[Method], proxy_methods: Array[Method], accessors: Array[String], untyped: Array[Untyped]) -> instance
 
-      def self.members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :aliases, :associations, :enums, :scopes, :relation_methods, :proxy_methods, :accessors, :untyped ]
+      def self.members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :virtual_attributes, :aliases, :associations, :enums, :scopes, :relation_methods, :proxy_methods, :accessors, :untyped ]
 
-      def members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :aliases, :associations, :enums, :scopes, :relation_methods, :proxy_methods, :accessors, :untyped ]
+      def members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :virtual_attributes, :aliases, :associations, :enums, :scopes, :relation_methods, :proxy_methods, :accessors, :untyped ]
     end
 
     class Model
