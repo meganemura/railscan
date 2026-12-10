@@ -1,0 +1,7 @@
+# Open3.capture2e passes spawn options through to Process.spawn, and the
+# standard library's signature leaves them out. Workspace runs the app's
+# bin/rails in the app's own directory.
+module Open3
+  def self?.capture2e: (*String, chdir: String) -> [String, Process::Status]
+                     | ...
+end

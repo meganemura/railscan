@@ -1,0 +1,110 @@
+# Generated from lib/railscan/project.rb with RBS::Inline
+
+module Railscan
+  # Type checks a project from its Steepfile, in process, the way `steep
+  # check` does, and hands back each diagnostic with the registry call it
+  # sits on. Steep's type check service is not a public API, so this file is
+  # the one place that touches it.
+  class Project
+    # The diagnostics about a call's arguments. Any other diagnostic is about
+    # something else, even when it sits inside the arguments.
+    ARGUMENT_DIAGNOSTICS: Array[String]
+
+    # A key or a value reaches its call through these nodes only.
+    ARGUMENT_PARTS: Array[Symbol]
+
+    SEVERITIES: Hash[Integer, String]
+
+    # The app has no Steepfile, so there is nothing to type check.
+    class NoSteepfile < StandardError
+    end
+
+    attr_reader root: String
+
+    # @rbs root: String
+    def initialize: (String root) -> void
+
+    # Every error and warning of the given files, or of every file the
+    # Steepfile names, with the call each argument diagnostic sits on.
+    # @rbs paths: Array[String]
+    # : (?Array[String]) -> Array[[Diagnostic, Call?]]
+    def diagnostics: (?Array[String]) -> Array[[ Diagnostic, Call? ]]
+
+    # Whether some target of the Steepfile reads the signature file.
+    # @rbs path: String
+    # : (String) -> bool
+    def reads?: (String) -> bool
+
+    private
+
+    # : () -> Hash[Pathname, Array[untyped]]
+    def load: () -> Hash[Pathname, Array[untyped]]
+
+    # @rbs path: Pathname
+    # : (Pathname) -> Array[[Diagnostic, Call?]]
+    def signature_diagnostics: (Pathname) -> Array[[ Diagnostic, Call? ]]
+
+    # @rbs path: Pathname
+    # : (Pathname) -> Array[[Diagnostic, Call?]]
+    def source_diagnostics: (Pathname) -> Array[[ Diagnostic, Call? ]]
+
+    # @rbs path: Pathname
+    # @rbs line: Integer
+    # @rbs column: Integer
+    # @rbs severity: String
+    # @rbs diagnostic: untyped
+    # : (Pathname, Integer, Integer, String, untyped) -> Diagnostic
+    def build: (Pathname, Integer, Integer, String, untyped) -> Diagnostic
+
+    # The registry call an argument diagnostic is about: the call itself,
+    # or the call whose argument, keyword, or value the diagnostic names.
+    # @rbs diagnostic: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # @rbs self_type: ^(untyped) -> String?
+    # : (untyped, untyped, Hash[untyped, untyped], ^(untyped) -> String?) -> Call?
+    def call_of: (untyped, untyped, Hash[untyped, untyped], ^(untyped) -> String?) -> Call?
+
+    # @rbs node: untyped
+    # : (untyped) -> bool
+    def call?: (untyped) -> bool
+
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs self_type: ^(untyped) -> String?
+    # : (untyped, untyped, ^(untyped) -> String?) -> Call?
+    def call: (untyped, untyped, ^(untyped) -> String?) -> Call?
+
+    # The type of self at a node. Steep keeps the context of one place
+    # only, the cursor it is given, so the file is checked again with the
+    # cursor on the node.
+    # @rbs path: Pathname
+    # @rbs target: untyped
+    # @rbs content: String
+    # @rbs node: untyped
+    # : (Pathname, untyped, String, untyped) -> String?
+    def self_type_at: (Pathname, untyped, String, untyped) -> String?
+
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # : (untyped, untyped) -> Array[Argument]
+    def arguments_of: (untyped, untyped) -> Array[Argument]
+
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # : (untyped, untyped) -> String
+    def type_of: (untyped, untyped) -> String
+
+    # @rbs node: untyped
+    # : (untyped) -> [Integer, Integer]
+    def place: (untyped) -> [ Integer, Integer ]
+
+    # @rbs root: untyped
+    # : (untyped) -> Hash[untyped, untyped]
+    def parents_of: (untyped) -> Hash[untyped, untyped]
+
+    # @rbs path: String
+    # : (String) -> String
+    def relative: (String) -> String
+  end
+end

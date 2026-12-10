@@ -1,0 +1,5 @@
+# The part of Bundler that Workspace calls to boot an app with the app's
+# own bundle. Bundler ships no signatures.
+module Bundler
+  def self.with_unbundled_env: [T] () { () -> T } -> T
+end

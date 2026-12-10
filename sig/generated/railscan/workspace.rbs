@@ -1,0 +1,75 @@
+# Generated from lib/railscan/workspace.rb with RBS::Inline
+
+module Railscan
+  # The files railscan owns in an app: .railscan/facts.json, and the
+  # signatures under sig/railscan/. It knows when each is stale and how to
+  # bring it up to date; it boots the app only in a child process.
+  class Workspace
+    FACTS: String
+
+    SIGNATURES: String
+
+    RUNNER: String
+
+    # The app did not boot, or Reflect failed inside it.
+    class BootFailed < StandardError
+      attr_reader output: String
+
+      # @rbs message: String
+      # @rbs output: String
+      def initialize: (String message, String output) -> void
+    end
+
+    attr_reader root: String
+
+    # @rbs root: String
+    def initialize: (String root) -> void
+
+    # The facts as written, or nil when there are none this railscan can read.
+    # : () -> Facts?
+    def facts: () -> Facts?
+
+    # The input file that changed since the facts were written, nil when
+    # none did.
+    # @rbs facts: Facts
+    # : (Facts) -> String?
+    def changed_input: (Facts) -> String?
+
+    # Boots the app in a child process, reads its models, and writes the
+    # facts. The child writes to a scratch file, and the facts file is
+    # replaced only by facts that parse.
+    # : () -> Facts
+    def reflect: () -> Facts
+
+    # The facts, read again from the app when they are missing or stale.
+    # : () -> Facts
+    def fresh_facts: () -> Facts
+
+    # Writes the signatures of the facts. railscan owns sig/railscan/, so a
+    # file there that the facts no longer give is removed. Returns the
+    # paths it wrote or removed; a file whose text is already right is left
+    # untouched.
+    # @rbs facts: Facts
+    # : (Facts) -> Array[String]
+    def write_signatures: (Facts) -> Array[String]
+
+    # The first signature file that differs from what the facts give, that
+    # is missing, or that the facts no longer give.
+    # @rbs facts: Facts
+    # : (Facts) -> String?
+    def stale_signature: (Facts) -> String?
+
+    private
+
+    # : () -> Array[String]
+    def written_signatures: () -> Array[String]
+
+    # : () -> void
+    def remove_empty_directories: () -> void
+
+    # The app boots with its own bundle, not with the one railscan runs in.
+    # @rbs [T] &block: () -> T
+    # : [T] () { () -> T } -> T
+    def unbundled: [T] () { () -> T } -> T
+  end
+end

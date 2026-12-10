@@ -1,0 +1,256 @@
+# Generated from lib/railscan/facts.rb with RBS::Inline
+
+module Railscan
+  # What Reflect read from a booted app, as typed values. JSON from
+  # .railscan/facts.json is parsed and checked here, once; everything after
+  # trusts these types and never loads Rails.
+  class Facts < Data
+    attr_reader rails(): String
+
+    attr_reader inputs(): Inputs
+
+    attr_reader abstract_classes(): Array[Facts::AbstractClass]
+
+    attr_reader models(): Array[Facts::Model]
+
+    def self.new: (String rails, Inputs inputs, Array[Facts::AbstractClass] abstract_classes, Array[Facts::Model] models) -> instance
+                | (rails: String, inputs: Inputs, abstract_classes: Array[Facts::AbstractClass], models: Array[Facts::Model]) -> instance
+
+    def self.members: () -> [ :rails, :inputs, :abstract_classes, :models ]
+
+    def members: () -> [ :rails, :inputs, :abstract_classes, :models ]
+  end
+
+  class Facts
+    # The facts format. A change that an older railscan cannot read raises it.
+    FORMAT: Integer
+
+    # The JSON is not facts this railscan can read.
+    class Invalid < StandardError
+    end
+
+    # An abstract class of the app, which models inherit from.
+    class AbstractClass < Data
+      attr_reader name(): String
+
+      attr_reader superclass(): String
+
+      def self.new: (String name, String superclass) -> instance
+                  | (name: String, superclass: String) -> instance
+
+      def self.members: () -> [ :name, :superclass ]
+
+      def members: () -> [ :name, :superclass ]
+    end
+
+    # One column. reads is what a read returns and writes what an assignment
+    # or a query condition accepts, both as RBS; nil when untyped says why.
+    class Attribute < Data
+      attr_reader name(): String
+
+      attr_reader null(): bool
+
+      attr_reader reads(): String?
+
+      attr_reader writes(): String?
+
+      attr_reader type(): String
+
+      attr_reader untyped(): String?
+
+      def self.new: (String name, bool null, String? reads, String? writes, String type, String? untyped) -> instance
+                  | (name: String, null: bool, reads: String?, writes: String?, type: String, untyped: String?) -> instance
+
+      def self.members: () -> [ :name, :null, :reads, :writes, :type, :untyped ]
+
+      def members: () -> [ :name, :null, :reads, :writes, :type, :untyped ]
+    end
+
+    # model is nil when railscan cannot name the model it holds; the model's
+    # untyped list says why. ids is the ids reader of a collection.
+    class Association < Data
+      attr_reader name(): String
+
+      attr_reader macro(): String
+
+      attr_reader model(): String?
+
+      attr_reader foreign_key(): String | Array[String]
+
+      attr_reader optional(): bool
+
+      attr_reader scoped(): bool
+
+      attr_reader collection(): bool
+
+      attr_reader ids(): String?
+
+      def self.new: (String name, String macro, String? model, String | Array[String] foreign_key, bool optional, bool scoped, bool collection, String? ids) -> instance
+                  | (name: String, macro: String, model: String?, foreign_key: String | Array[String], optional: bool, scoped: bool, collection: bool, ids: String?) -> instance
+
+      def self.members: () -> [ :name, :macro, :model, :foreign_key, :optional, :scoped, :collection, :ids ]
+
+      def members: () -> [ :name, :macro, :model, :foreign_key, :optional, :scoped, :collection, :ids ]
+    end
+
+    # plural is the class method that returns the mapping.
+    class Enum < Data
+      attr_reader attribute(): String
+
+      attr_reader plural(): String
+
+      attr_reader values(): Array[String]
+
+      attr_reader prefix(): String?
+
+      attr_reader suffix(): String?
+
+      attr_reader scopes(): bool
+
+      attr_reader instance_methods(): bool
+
+      def self.new: (String attribute, String plural, Array[String] values, String? prefix, String? suffix, bool scopes, bool instance_methods) -> instance
+                  | (attribute: String, plural: String, values: Array[String], prefix: String?, suffix: String?, scopes: bool, instance_methods: bool) -> instance
+
+      def self.members: () -> [ :attribute, :plural, :values, :prefix, :suffix, :scopes, :instance_methods ]
+
+      def members: () -> [ :attribute, :plural, :values, :prefix, :suffix, :scopes, :instance_methods ]
+    end
+
+    # Something railscan leaves untyped, why, and what the app can do about it.
+    class Untyped < Data
+      attr_reader subject(): String
+
+      attr_reader reason(): String
+
+      attr_reader fix(): String?
+
+      def self.new: (String subject, String reason, String? fix) -> instance
+                  | (subject: String, reason: String, fix: String?) -> instance
+
+      def self.members: () -> [ :subject, :reason, :fix ]
+
+      def members: () -> [ :subject, :reason, :fix ]
+    end
+
+    class Model < Data
+      attr_reader name(): String
+
+      attr_reader superclass(): String
+
+      attr_reader table(): String
+
+      attr_reader primary_key(): String | Array[String] | nil
+
+      attr_reader path(): String
+
+      attr_reader attributes(): Array[Attribute]
+
+      attr_reader aliases(): Hash[String, String]
+
+      attr_reader associations(): Array[Association]
+
+      attr_reader enums(): Array[Enum]
+
+      attr_reader scopes(): Array[String]
+
+      attr_reader untyped(): Array[Untyped]
+
+      def self.new: (String name, String superclass, String table, String | Array[String] | nil primary_key, String path, Array[Attribute] attributes, Hash[String, String] aliases, Array[Association] associations, Array[Enum] enums, Array[String] scopes, Array[Untyped] untyped) -> instance
+                  | (name: String, superclass: String, table: String, primary_key: String | Array[String] | nil, path: String, attributes: Array[Attribute], aliases: Hash[String, String], associations: Array[Association], enums: Array[Enum], scopes: Array[String], untyped: Array[Untyped]) -> instance
+
+      def self.members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :aliases, :associations, :enums, :scopes, :untyped ]
+
+      def members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :aliases, :associations, :enums, :scopes, :untyped ]
+    end
+
+    class Model
+      # : () -> Attribute?
+      def key_attribute: () -> Attribute?
+    end
+
+    # @rbs text: String
+    # : (String) -> Facts
+    def self.parse: (String) -> Facts
+
+    # @rbs path: String
+    # : (String) -> Facts
+    def self.load: (String) -> Facts
+
+    # : () -> Hash[Symbol, untyped]
+    def to_h: () -> Hash[Symbol, untyped]
+
+    # : () -> String
+    def to_json: () -> String
+
+    # : (String) -> Model?
+    def model: (String) -> Model?
+
+    # Reads one JSON value against the shape, and names the place that does
+    # not fit, such as facts.models[2].attributes[0].reads.
+    class Reader
+      # @rbs value: untyped
+      # @rbs at: String
+      def initialize: (untyped value, String at) -> void
+
+      # : () -> Facts
+      def facts: () -> Facts
+
+      # : () -> Model
+      def model: () -> Model
+
+      # : () -> Attribute
+      def attribute: () -> Attribute
+
+      # : () -> Association
+      def association: () -> Association
+
+      # : () -> Enum
+      def enum: () -> Enum
+
+      attr_reader at: String
+
+      # @rbs key: String
+      # : (String) -> Reader
+      def []: (String) -> Reader
+
+      # @rbs [T] key: String
+      # @rbs klass: Class
+      # : [T] (String, Class) -> T
+      def fetch: [T] (String, Class) -> T
+
+      # A key that may be absent or null.
+      # @rbs [T] key: String
+      # @rbs klass: Class
+      # : [T] (String, Class) -> T?
+      def optional: [T] (String, Class) -> T?
+
+      # @rbs key: String
+      # : (String) -> bool
+      def boolean: (String) -> bool
+
+      # An RBS type, checked by RBS's own parser so a bad declaration in
+      # config/railscan.rb is named here and not as a broken signature later.
+      # @rbs key: String
+      # : (String) -> String?
+      def rbs: (String) -> String?
+
+      # @rbs [T] key: String
+      # @rbs &block: (Reader) -> T
+      # : [T] (String) { (Reader) -> T } -> Array[T]
+      def each: [T] (String) { (Reader) -> T } -> Array[T]
+
+      # : () -> (String | Array[String] | nil)
+      def key: () -> (String | Array[String] | nil)
+
+      # : () -> (String | Array[String])
+      def string_or_strings: () -> (String | Array[String])
+
+      attr_reader value: untyped
+
+      # @rbs klass: Class
+      # : (Class) -> untyped
+      def as: (Class) -> untyped
+    end
+  end
+end

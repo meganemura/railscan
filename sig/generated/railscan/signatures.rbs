@@ -1,0 +1,179 @@
+# Generated from lib/railscan/signatures.rb with RBS::Inline
+
+module Railscan
+  # Writes the facts as RBS: one file per model and per abstract class, keyed
+  # by its path under sig/railscan/. It is a pure function of the facts, so the
+  # same facts always give the same text.
+  module Signatures
+    HEADER: String
+
+    # Each dirty-tracking and query method Rails defines per attribute, as a
+    # name pattern and a method type. %{reads} and %{writes} are the
+    # attribute's types as a read and an assignment see them; %{was} is a
+    # read that can be nil; %{change} is a [before, after] pair or nil.
+    ATTRIBUTE_METHODS: Array[[ String, String ]]
+
+    # The methods Rails defines for an association that holds one record.
+    SINGULAR_METHODS: Array[[ String, String ]]
+
+    # A belongs_to also says whether the record it holds changed.
+    BELONGS_TO_METHODS: Array[[ String, String ]]
+
+    # The methods Rails defines for an association that holds many records.
+    COLLECTION_METHODS: Array[[ String, String ]]
+
+    DIRECTION: String
+
+    EXPRESSION: String
+
+    # @rbs facts: Facts
+    # : (Facts) -> Hash[String, String]
+    def self.of: (Facts) -> Hash[String, String]
+
+    # Shop::LineItem is written to shop/line_item.rbs.
+    # @rbs name: String
+    # : (String) -> String
+    def self.path_of: (String) -> String
+
+    # A type that can also be nil. untyped already can.
+    # @rbs type: String
+    # : (String) -> String
+    def self.optional: (String) -> String
+
+    # @rbs type: String
+    # : (String) -> String
+    def self.group: (String) -> String
+
+    # A method name as RBS spells it: one Ruby cannot call bare is quoted.
+    # @rbs name: String
+    # : (String) -> String
+    def self.method_name: (String) -> String
+
+    # @rbs name: String
+    # : (String) -> String
+    def self.symbol: (String) -> String
+
+    # A name RBS can spell as a keyword argument. Ruby passes a column such
+    # as "first name" as a quoted symbol, which RBS has no spelling for, so
+    # keyword lists leave it out. Reflect::KEYWORD is the same rule, so the
+    # facts record what is left out.
+    KEYWORD: Regexp
+
+    # @rbs types: Hash[String, String]
+    # : (Hash[String, String]) -> String
+    def self.keywords: (Hash[String, String]) -> String
+
+    # The name Rails gives an enum value's methods: the value, with what Ruby
+    # cannot call bare made an underscore, between the prefix and the suffix.
+    # @rbs enum: Facts::Enum
+    # @rbs value: String
+    # : (Facts::Enum, String) -> String
+    def self.enum_method: (Facts::Enum, String) -> String
+
+    # One model's signature: the model class, its relation, and its
+    # association proxy.
+    class Model
+      # @rbs model: Facts::Model
+      # @rbs facts: Facts
+      def initialize: (Facts::Model model, Facts facts) -> void
+
+      # : () -> String
+      def to_rbs: () -> String
+
+      private
+
+      # @rbs lines: Array[String]
+      # : (Array[String]) -> String
+      def indent: (Array[String]) -> String
+
+      # A method with one or more overloads, with each `|` under the colon.
+      # @rbs name: String
+      # @rbs overloads: Array[String]
+      # @rbs singleton: bool
+      # : (String, Array[String], ?singleton: bool) -> String
+      def define: (String, Array[String], ?singleton: bool) -> String
+
+      # : () -> Array[String]
+      def attribute_methods: () -> Array[String]
+
+      # : () -> Array[String]
+      def alias_methods: () -> Array[String]
+
+      # : () -> Array[String]
+      def association_methods: () -> Array[String]
+
+      # @rbs association: Facts::Association
+      # @rbs target: String?
+      # : (Facts::Association, String?) -> Array[String]
+      def singular_methods: (Facts::Association, String?) -> Array[String]
+
+      # @rbs association: Facts::Association
+      # @rbs target: String?
+      # : (Facts::Association, String?) -> Array[String]
+      def collection_methods: (Facts::Association, String?) -> Array[String]
+
+      # @rbs pattern: String
+      # : (String) -> String
+      def untyped_method: (String) -> String
+
+      # : () -> Array[String]
+      def enum_methods: () -> Array[String]
+
+      # Scopes are class methods, and a relation and a proxy answer them too.
+      # : () -> Array[String]
+      def scope_names: () -> Array[String]
+
+      # An association whose scope is a lambda runs it on the other model's
+      # relation, so its columns are checked against that model.
+      # : () -> Array[String]
+      def macros: () -> Array[String]
+
+      # : () -> Array[String]
+      def proxy_methods: () -> Array[String]
+
+      # The scopes and the registry methods a receiver answers.
+      # @rbs receiver: Symbol
+      # : (Symbol) -> Array[String]
+      def query: (Symbol) -> Array[String]
+
+      # @rbs entry: Registry::Entry
+      # : (Registry::Entry) -> Array[String]
+      def overloads: (Registry::Entry) -> Array[String]
+
+      # @rbs returns: Symbol
+      # : (Symbol) -> String
+      def returns: (Symbol) -> String
+
+      # @rbs entry: Registry::Entry
+      # : (Registry::Entry) -> String
+      def block: (Registry::Entry) -> String
+
+      public
+
+      # Each keyword a query condition takes, with its type: a column, a
+      # belongs_to by its record, and an association or a table for nested
+      # conditions.
+      # : () -> Hash[String, String]
+      def conditions: () -> Hash[String, String]
+
+      # Each keyword an assignment of attributes takes, with its type: a
+      # column, and an association by what its writer takes.
+      # : () -> Hash[String, String]
+      def assignments: () -> Hash[String, String]
+
+      private
+
+      # : () -> String
+      def columns: () -> String
+
+      # @rbs entry: Registry::Entry
+      # @rbs returns: String
+      # : (Registry::Entry, String) -> Array[String]
+      def column_overloads: (Registry::Entry, String) -> Array[String]
+
+      # @rbs returns: String
+      # : (String) -> Array[String]
+      def association_overloads: (String) -> Array[String]
+    end
+  end
+end

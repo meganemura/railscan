@@ -1,0 +1,45 @@
+# Generated from lib/railscan/cli.rb with RBS::Inline
+
+module Railscan
+  # The railscan command, run from the app root. It prints to the given IOs
+  # and returns the exit status.
+  class CLI
+    USAGE: String
+
+    # @rbs stdout: IO
+    # @rbs stderr: IO
+    # @rbs root: String
+    def initialize: (?stdout: IO, ?stderr: IO, ?root: String) -> void
+
+    # @rbs argv: Array[String]
+    # : (Array[String]) -> Integer
+    def run: (Array[String]) -> Integer
+
+    private
+
+    # : () -> Integer
+    def usage: () -> Integer
+
+    # @rbs json: bool
+    # : (json: bool) -> Integer
+    def facts: (json: bool) -> Integer
+
+    # : () -> Integer
+    def rbs: () -> Integer
+
+    # @rbs paths: Array[String]
+    # @rbs json: bool
+    # @rbs frozen: bool
+    # : (Array[String], json: bool, frozen: bool) -> Integer
+    def check: (Array[String], json: bool, frozen: bool) -> Integer
+
+    # The facts as committed, for CI: a missing or stale file is a failure,
+    # never a reason to boot the app.
+    # : () -> Facts?
+    def frozen_facts: () -> Facts?
+
+    # @rbs json: bool
+    # : (json: bool) -> Integer
+    def untyped: (json: bool) -> Integer
+  end
+end

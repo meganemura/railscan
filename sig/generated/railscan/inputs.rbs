@@ -1,0 +1,42 @@
+# Generated from lib/railscan/inputs.rb with RBS::Inline
+
+module Railscan
+  # The files whose change can change the facts, each with its digest, read
+  # from the app root. Reflect requires this file inside the app process, so it
+  # loads nothing but Digest.
+  class Inputs < Data
+    attr_reader digest(): String
+
+    attr_reader files(): Hash[String, String]
+
+    def self.new: (String digest, Hash[String, String] files) -> instance
+                | (digest: String, files: Hash[String, String]) -> instance
+
+    def self.members: () -> [ :digest, :files ]
+
+    def members: () -> [ :digest, :files ]
+  end
+
+  class Inputs
+    # The schema, the model files, the type declarations, and the gems: a
+    # change outside these cannot change what Reflect reads.
+    PATTERNS: Array[String]
+
+    # @rbs root: String
+    # : (String) -> Inputs
+    def self.read: (String) -> Inputs
+
+    # @rbs files: Hash[String, String]
+    # : (Hash[String, String]) -> String
+    def self.digest_of: (Hash[String, String]) -> String
+
+    # The first file, in path order, that the two disagree on: changed,
+    # added, or removed. nil when they agree.
+    # @rbs other: Inputs
+    # : (Inputs) -> String?
+    def changed_since: (Inputs) -> String?
+
+    # : () -> Hash[Symbol, untyped]
+    def to_h: () -> Hash[Symbol, untyped]
+  end
+end

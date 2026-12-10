@@ -1,0 +1,14 @@
+# The parts of Rails that Reflect names. Reflect runs inside the app, where
+# Rails is loaded; railscan itself never loads Rails, so these declare names
+# only and every model class stays untyped.
+module Rails
+  def self.root: () -> untyped
+  def self.version: () -> String
+  def self.application: () -> untyped
+end
+
+module ActiveRecord
+  class Base
+    def self.descendants: () -> Array[untyped]
+  end
+end

@@ -1,0 +1,142 @@
+# Generated from lib/railscan/reflect.rb with RBS::Inline
+
+# Reads the facts of a booted Rails app: its models, each attribute's Ruby
+# types, its associations, enums, and scopes. It runs inside the app process
+# (through `bin/rails runner`), so it loads nothing of railscan but Inputs, and
+# nothing outside the standard library. Everything after it reads the JSON.
+module Railscan
+  # Declares the Ruby types of an attribute type class the app defines.
+  # config/railscan.rb calls it; the block receives the type object.
+  #
+  #   Railscan.attribute_type "Money::Type", reads: Money, writes: [Money, Integer]
+  #
+  # @rbs name: String
+  # @rbs reads: untyped
+  # @rbs writes: untyped
+  # @rbs &block: ? (untyped) -> Hash[Symbol, untyped]
+  # : (String, ?reads: untyped, ?writes: untyped) ?{ (untyped) -> Hash[Symbol, untyped] } -> void
+  def self.attribute_type: (String, ?reads: untyped, ?writes: untyped) ?{ (untyped) -> Hash[Symbol, untyped] } -> void
+
+  module Reflect
+    # Each type class Rails ships, by exact class name, to what a read returns
+    # and what an assignment or a query condition accepts. A subclass is not
+    # looked up through its parent: an app's subclass can cast to anything.
+    BUILT_IN: Hash[String, [ String, String ]]
+
+    # A time zone aware attribute wraps the database type and reads in the
+    # app's zone. Only these wrapped types are known to read as a time: an
+    # adapter's own date type can read as something else, such as infinity.
+    TIME_ZONE_CONVERTER: String
+
+    ZONED: Array[String]
+
+    IN_ZONE: [ String, String ]
+
+    # Built-in types whose values have no shape railscan can name.
+    SHAPELESS: Hash[String, String]
+
+    # Wrappers that change how a value is stored, not what it is: the Ruby
+    # types are the wrapped type's.
+    WRAPPERS: Array[String]
+
+    ENUM_TYPE: String
+
+    # The names RBS can spell as a keyword argument, as Signatures::KEYWORD
+    # says; Reflect cannot load Signatures, which needs the rbs gem.
+    KEYWORD: Regexp
+
+    DECLARED: Hash[String, ^(untyped) -> Hash[Symbol, untyped]]
+
+    # The options of each enum call, by class and enum name. Rails keeps only
+    # the mapping, and the method names depend on the options.
+    # A class hashes by identity, so two classes of one name stay apart.
+    ENUM_OPTIONS: Hash[untyped, Hash[String, Hash[Symbol, untyped]]]
+
+    # Records the options of every enum call made after it is installed.
+    module EnumRecorder
+      # @rbs name: untyped
+      # @rbs values: untyped
+      # @rbs options: untyped
+      # : (untyped, ?untyped, **untyped) -> untyped
+      def enum: (untyped, ?untyped, **untyped) -> untyped
+    end
+
+    # Reflects the app and writes the facts as JSON to the given path.
+    # @rbs path: String
+    # : (String) -> void
+    def self.write: (String) -> void
+
+    # A class the app defines under app/models. A gem's models are the gem's.
+    # @rbs klass: untyped
+    # @rbs root: String
+    # : (untyped, String) -> bool
+    def self.own?: (untyped, String) -> bool
+
+    # The nearest ancestor the signatures can name: ActiveRecord::Base or a
+    # class of the app's own.
+    # @rbs klass: untyped
+    # @rbs own: Array[untyped]
+    # : (untyped, Array[untyped]) -> String
+    def self.superclass_of: (untyped, Array[untyped]) -> String
+
+    # @rbs klass: untyped
+    # @rbs root: String
+    # @rbs own: Array[untyped]
+    # @rbs models: Array[untyped]
+    # : (untyped, String, Array[untyped], Array[untyped]) -> Hash[Symbol, untyped]
+    def self.model: (untyped, String, Array[untyped], Array[untyped]) -> Hash[Symbol, untyped]
+
+    # @rbs klass: untyped
+    # @rbs column: untyped
+    # @rbs keys: Array[String]
+    # @rbs untyped: Array[Hash[Symbol, untyped]]
+    # : (untyped, untyped, Array[String], Array[Hash[Symbol, untyped]]) -> Hash[Symbol, untyped]
+    def self.attribute: (untyped, untyped, Array[String], Array[Hash[Symbol, untyped]]) -> Hash[Symbol, untyped]
+
+    # @rbs type: untyped
+    # : (untyped) -> untyped
+    def self.unwrap: (untyped) -> untyped
+
+    # A class, an RBS type string, or an array of either, as one RBS type.
+    # @rbs value: untyped
+    # : (untyped) -> String
+    def self.spell: (untyped) -> String
+
+    # @rbs klass: untyped
+    # @rbs reflection: untyped
+    # @rbs models: Array[untyped]
+    # @rbs untyped: Array[Hash[Symbol, untyped]]
+    # : (untyped, untyped, Array[untyped], Array[Hash[Symbol, untyped]]) -> Hash[Symbol, untyped]
+    def self.association: (untyped, untyped, Array[untyped], Array[Hash[Symbol, untyped]]) -> Hash[Symbol, untyped]
+
+    # The model an association holds, or nil when it holds one railscan
+    # cannot name, with the reason recorded.
+    # @rbs reflection: untyped
+    # @rbs models: Array[untyped]
+    # @rbs untyped: Array[Hash[Symbol, untyped]]
+    # : (untyped, Array[untyped], Array[Hash[Symbol, untyped]]) -> String?
+    def self.target_of: (untyped, Array[untyped], Array[Hash[Symbol, untyped]]) -> String?
+
+    # @rbs klass: untyped
+    # @rbs reflection: untyped
+    # : (untyped, untyped) -> bool
+    def self.optional?: (untyped, untyped) -> bool
+
+    # @rbs klass: untyped
+    # @rbs untyped: Array[Hash[Symbol, untyped]]
+    # : (untyped, Array[Hash[Symbol, untyped]]) -> Array[Hash[Symbol, untyped]]
+    def self.enums: (untyped, Array[Hash[Symbol, untyped]]) -> Array[Hash[Symbol, untyped]]
+
+    # @rbs option: untyped
+    # @rbs name: String
+    # : (untyped, String) -> String?
+    def self.affix: (untyped, String) -> String?
+
+    # Scopes are the class methods `scope` defined. An enum's own scopes are
+    # the enum's, so they are left out.
+    # @rbs klass: untyped
+    # @rbs enums: Array[Hash[Symbol, untyped]]
+    # : (untyped, Array[Hash[Symbol, untyped]]) -> Array[String]
+    def self.scopes: (untyped, Array[Hash[Symbol, untyped]]) -> Array[String]
+  end
+end
