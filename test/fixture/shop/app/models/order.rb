@@ -1,0 +1,16 @@
+# frozen_string_literal: true
+
+class Order < ApplicationRecord
+  Id = Class.new(TypedId)
+  attribute :id, Id.type
+  attribute :customer_id, Customer::Id.type
+  attribute :total, Money::Type.new
+
+  belongs_to :customer
+  belongs_to :coupon, optional: true
+  has_many :line_items, dependent: :destroy
+
+  enum :status, { pending: "pending", paid: "paid", shipped: "shipped" }, default: "pending"
+
+  scope :placed, -> { where.not(placed_at: nil) }
+end

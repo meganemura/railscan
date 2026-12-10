@@ -1,0 +1,59 @@
+# A stand-in for the Rails signatures of ruby/gem_rbs_collection, with the
+# names the generated RBS builds on and the few methods the probes call.
+# The pure tests use it so they need no network; the fixture tests use the
+# real collection.
+module ActiveSupport
+  class TimeWithZone
+  end
+
+  class HashWithIndifferentAccess[T, U] < ::Hash[T, U]
+  end
+end
+
+module Arel
+  module Nodes
+    class Node
+    end
+
+    type t = Node
+  end
+end
+
+module ActiveModel
+  module Type
+    class Value
+    end
+
+    class String < Value
+    end
+  end
+end
+
+module ActiveRecord
+  class Base
+    def self.has_many: (Symbol name, ?untyped scope, **untyped options) -> void
+    def self.has_one: (Symbol name, ?untyped scope, **untyped options) -> void
+    def self.belongs_to: (Symbol name, ?untyped scope, **untyped options) -> void
+    def self.has_and_belongs_to_many: (Symbol name, ?untyped scope, **untyped options) -> void
+
+    module ClassMethods[Model, Relation, PrimaryKey]
+      def all: () -> Relation
+      def first: () -> Model?
+    end
+  end
+
+  class Relation
+    module Methods[Model, PrimaryKey]
+      def each: () { (Model) -> void } -> self
+      def all: () -> self
+      def first: () -> Model?
+      def to_a: () -> Array[Model]
+      def ids: () -> Array[PrimaryKey]
+    end
+  end
+
+  module Associations
+    class CollectionProxy < Relation
+    end
+  end
+end

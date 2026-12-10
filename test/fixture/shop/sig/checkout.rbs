@@ -1,0 +1,9 @@
+class Checkout
+  @customer: Customer
+
+  def initialize: (Customer customer) -> void
+  def place: (String sku, Integer quantity, Money price) -> Order
+  def recent: () -> Order::ActiveRecord_Relation
+  def largest: () -> Money?
+  def skus: () -> Array[String]
+end

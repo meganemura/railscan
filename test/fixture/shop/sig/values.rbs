@@ -1,0 +1,47 @@
+# The app's own types. railscan's signatures name the value types; the rest
+# lets plain Steep check app/.
+class TypedId
+  attr_reader value: Integer
+  def self.[]: (Integer value) -> instance
+  def self.type: () -> TypedId::Type
+  def initialize: (Integer value) -> void
+  def ==: (untyped other) -> bool
+  alias eql? ==
+  def hash: () -> Integer
+  def to_s: () -> String
+
+  class Type < ActiveModel::Type::Value
+    attr_reader id_class: singleton(TypedId)
+    def initialize: (singleton(TypedId) id_class) -> void
+    def type: () -> :integer
+    def cast: (untyped value) -> TypedId?
+    def serialize: (untyped value) -> Integer?
+    def deserialize: (untyped value) -> TypedId?
+  end
+end
+
+class Customer::Id < TypedId
+end
+
+class Order::Id < TypedId
+end
+
+class Money
+  attr_reader cents: Integer
+  def initialize: (Integer cents) -> void
+  def +: (Money other) -> Money
+  def ==: (untyped other) -> bool
+
+  class Type < ActiveModel::Type::Value
+    def type: () -> :integer
+    def cast: (untyped value) -> Money?
+    def serialize: (untyped value) -> Integer?
+    def deserialize: (untyped value) -> Money?
+  end
+end
+
+class UpcaseString < ActiveModel::Type::String
+end
+
+class Report < ApplicationRecord
+end

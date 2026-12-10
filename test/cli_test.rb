@@ -1,0 +1,89 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+# exe/railscan in a copy of the shop whose committed facts are fresh, so no
+# command here boots the app.
+class CLITest < Minitest::Test
+  def in_copy
+    Dir.mktmpdir { yield Shop.copy(_1) }
+  end
+
+  def test_check_frozen_fails_when_a_model_changed_since_the_facts
+    in_copy do |dir|
+      File.write(File.join(dir, "app/models/order.rb"), "# a change\n", mode: "a")
+      assert_equal [2, "", "railscan: app/models/order.rb changed since .railscan/facts.json was written; run railscan rbs\n"],
+                   Shop.railscan(dir, "check", "--frozen")
+    end
+  end
+
+  def test_check_frozen_fails_when_a_signature_was_edited_by_hand
+    in_copy do |dir|
+      File.write(File.join(dir, "sig/railscan/order.rbs"), "\n", mode: "a")
+      assert_equal [2, "", "railscan: sig/railscan/order.rbs does not match .railscan/facts.json; run railscan rbs\n"],
+                   Shop.railscan(dir, "check", "--frozen")
+    end
+  end
+
+  def test_check_frozen_fails_without_facts
+    in_copy do |dir|
+      FileUtils.rm(File.join(dir, ".railscan/facts.json"))
+      assert_equal [2, "", "railscan: .railscan/facts.json is missing; run railscan rbs\n"], Shop.railscan(dir, "check", "--frozen")
+    end
+  end
+
+  def test_rbs_writes_only_what_is_missing
+    in_copy do |dir|
+      assert_equal [0, "", ""], Shop.railscan(dir, "rbs")
+      FileUtils.rm(File.join(dir, "sig/railscan/gift_coupon.rbs"))
+      File.write(File.join(dir, "sig/railscan/refund.rbs"), "")
+      assert_equal [0, "wrote sig/railscan/gift_coupon.rbs\nremoved sig/railscan/refund.rbs\n", ""], Shop.railscan(dir, "rbs")
+      assert_equal [0, "", ""], Shop.railscan(dir, "rbs")
+    end
+  end
+
+  def test_untyped_lists_each_entry_with_its_fix
+    in_copy do |dir|
+      status, out, err = Shop.railscan(dir, "untyped")
+      assert_equal [0, ""], [status, err]
+      assert_equal <<~TEXT, out
+        Comment association commentable: a polymorphic association can hold a record of any model
+        Coupon attribute code: UpcaseString is a type railscan does not know
+          fix: add to config/railscan.rb: Railscan.attribute_type "UpcaseString", reads: <class a read returns>, writes: [<classes an assignment accepts>]
+        Customer attribute preferences: a JSON column has no declared shape
+          fix: give the attribute a type class of its own (attribute :preferences, YourType.new), then declare it in config/railscan.rb
+        GiftCoupon attribute code: UpcaseString is a type railscan does not know
+          fix: add to config/railscan.rb: Railscan.attribute_type "UpcaseString", reads: <class a read returns>, writes: [<classes an assignment accepts>]
+      TEXT
+    end
+  end
+
+  def test_untyped_json_prints_one_object_per_entry
+    in_copy do |dir|
+      _, out, = Shop.railscan(dir, "untyped", "--json")
+      assert_equal({ "model" => "Comment", "subject" => "association commentable",
+                     "reason" => "a polymorphic association can hold a record of any model", "fix" => nil },
+                   JSON.parse(out.lines.first))
+      assert_equal 4, out.lines.size
+    end
+  end
+
+  def test_check_needs_a_steepfile
+    in_copy do |dir|
+      FileUtils.rm(File.join(dir, "Steepfile"))
+      status, out, err = Shop.railscan(dir, "check")
+      assert_equal [2, ""], [status, out]
+      assert_equal "railscan: there is no Steepfile in #{File.realpath(dir)}\n", err.sub(dir, File.realpath(dir))
+    end
+  end
+
+  def test_an_unknown_command_or_option_prints_the_usage
+    in_copy do |dir|
+      status, out, err = Shop.railscan(dir, "facts", "--frozen")
+      assert_equal [2, ""], [status, out]
+      assert_equal "railscan: invalid option: --frozen\n#{Railscan::CLI::USAGE}", err
+      assert_equal [2, "", Railscan::CLI::USAGE], Shop.railscan(dir, "init")
+      assert_equal [2, "", Railscan::CLI::USAGE], Shop.railscan(dir)
+    end
+  end
+end

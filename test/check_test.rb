@@ -1,0 +1,114 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+# Plain Steep on the signatures of the shop's committed facts: calls that
+# are right pass, and each planted mistake comes back once, in the model's
+# words. The Rails signatures are the stand-in, so this needs no app.
+class CheckTest < Minitest::Test
+  PROBE_RBS = <<~RBS
+    class Probe
+      def run: (Customer customer, Order order) -> untyped
+    end
+  RBS
+
+  def test_right_calls_report_nothing
+    found = Probe.check(<<~RUBY, rbs: PROBE_RBS)
+      class Customer
+        has_many :orders, -> { order(:placed_at).where(status: :paid) }
+        has_one :last_order, -> { order(placed_at: :desc) }
+      end
+
+      class Probe
+        def run(customer, order)
+          Order.where(status: :paid).where.not(note: nil).order(:placed_at).pluck(:total)
+          Order.where("total > ?", 3).rewhere(status: "shipped")
+          Order.where(customer: customer, placed_at: Time.now..)
+          Order.find_by(id: 1)&.status
+          Order.find(1).customer.name
+          Order.exists?
+          Order.order(placed_at: :desc, id: :asc).pick(:note)
+          Order.includes(:customer, line_items: :order).joins(:coupon).left_joins(:line_items)
+          Order.placed.paid.where(total: [Money.new(1), 2])
+          order.paid?
+          order.paid!
+          Order.statuses
+          order.line_items.build(sku: "a", quantity: 1, unit_price: Money.new(1))
+          order.update(note: nil)
+          order.assign_attributes(total: 5)
+          order.customer_id = customer.id
+          order.coupon = nil
+          order.build_customer(name: "x")
+          customer.create_last_order!(total: 1)
+          LineItem.where(order_id: customer.order_ids).sum(:quantity)
+          LineItem.minimum(:unit_price)&.cents
+          Customer.new(preferences: { "a" => 1 })
+          GiftCoupon.where(code: "X").first&.orders
+          Comment.where(commentable: order)
+          Customer.find_or_create_by!(email: "a@b.example")
+          Order.create_with(note: "x").find_or_initialize_by(customer_id: 1)
+          customer.orders.where(status: %w[paid shipped], placed_at: ..Time.now).maximum(:placed_at)
+          order.placed_at_changed? || order.saved_change_to_status?
+        end
+      end
+    RUBY
+    assert_equal [], found.map(&:to_s)
+  end
+
+  def test_each_planted_mistake_is_reported_in_the_models_words
+    found = Probe.check(<<~RUBY, rbs: PROBE_RBS)
+      class Customer
+        has_many :orders, -> { order(:placd_at) }
+      end
+
+      class Probe
+        def run(customer, order)
+          Order.where(nte: "x")
+          Order.where(customer_id: Order::Id[1])
+          Order.includes(:line_itemz)
+          customer.orders.maximum(:totl)
+          Order.order(placd_at: :desc)
+          LineItem.where(order: customer)
+          Order.new(totl: 3)
+          order.update!(status: 3)
+          Order.pluck(:sku)
+          Order.joins(:custmer)
+          Order.find_by(placed_at: "yesterday")
+          order.staus
+          1 + "a"
+        end
+      end
+    RUBY
+    columns = "(columns: id, customer_id, coupon_id, status, total, placed_at, note, created_at, updated_at)"
+    associations = "(associations: customer, coupon, line_items)"
+    assert_equal [
+      "app/probe.rb:2:31: [error] Order has no column placd_at. Did you mean placed_at? #{columns}",
+      "app/probe.rb:7:16: [error] Order has no column nte. Did you mean note? #{columns}",
+      "app/probe.rb:8:29: [error] Order.customer_id takes Customer::Id, Integer, or String, not Order::Id.",
+      "app/probe.rb:9:19: [error] Order has no association line_itemz. Did you mean line_items? #{associations}",
+      "app/probe.rb:10:28: [error] Order has no column totl. Did you mean total? #{columns}",
+      "app/probe.rb:11:16: [error] Order has no column placd_at. Did you mean placed_at? #{columns}",
+      "app/probe.rb:12:26: [error] LineItem.order takes Order, not Customer.",
+      "app/probe.rb:13:14: [error] Order has no column totl. Did you mean total? #{columns}",
+      %(app/probe.rb:14:26: [error] Order.status takes "pending", "paid", "shipped", :pending, :paid, or :shipped, not Integer.),
+      "app/probe.rb:15:16: [error] Order has no column sku. #{columns}",
+      "app/probe.rb:16:16: [error] Order has no association custmer. Did you mean customer? #{associations}",
+      "app/probe.rb:17:29: [error] Order.placed_at takes ActiveSupport::TimeWithZone or Time, not String.",
+      "app/probe.rb:18:10: [error] Type `::Order` does not have method `staus`",
+      "app/probe.rb:19:4: [error] Cannot find compatible overloading of method `+` of type `::Integer`"
+    ], found.map(&:to_s)
+  end
+
+  def test_a_rewritten_diagnostic_names_the_model_the_kind_and_the_suggestion
+    found = Probe.check(<<~RUBY, rbs: "class Probe\n  def run: () -> untyped\nend\n")
+      class Probe
+        def run = Order.where(nte: "x")
+      end
+    RUBY
+    assert_equal [{
+      path: "app/probe.rb", line: 2, column: 24, severity: "error", id: "Ruby::UnresolvedOverloading",
+      message: "Order has no column nte. Did you mean note? (columns: id, customer_id, coupon_id, status, total, placed_at, note, created_at, updated_at)",
+      model: "Order", kind: "missing_column", name: "nte", suggestion: "note"
+    }], found.map(&:to_h)
+  end
+end

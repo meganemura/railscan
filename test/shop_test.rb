@@ -1,0 +1,100 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+# The booted shop through exe/railscan, type checked against the real Rails
+# signatures of its collection. These skip until the fixture's bundle and
+# collection are installed; RAILSCAN_FIXTURE=required turns the skip into a
+# failure.
+class ShopTest < Minitest::Test
+  PLANTED = <<~RUBY
+    # frozen_string_literal: true
+
+    class Planted
+      def run(customer)
+        Order.where(nte: "gift")
+        customer.orders.where(customer_id: Order::Id[1])
+        LineItem.includes(:ordr).pluck(:quantity)
+        Customer.order(:nmae)
+        customer.orders.create!(totl: 3)
+      end
+    end
+  RUBY
+
+  PLANTED_RBS = <<~RBS
+    class Planted
+      def run: (Customer customer) -> untyped
+    end
+  RBS
+
+  ORDER_COLUMNS = "(columns: id, customer_id, coupon_id, status, total, placed_at, note, created_at, updated_at)"
+
+  def setup = Shop.require!(self)
+
+  def test_the_booted_shop_gives_the_committed_facts
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir, database: true)
+      FileUtils.rm(File.join(dir, ".railscan/facts.json"))
+      status, out, err = Shop.railscan(dir, "facts", "--json")
+      assert_equal [0, ""], [status, err]
+      assert_equal File.read(File.join(Shop::DIR, ".railscan/facts.json")), out
+      assert_equal out, File.read(File.join(dir, ".railscan/facts.json"))
+    end
+  end
+
+  def test_the_signatures_validate_against_the_collection
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir)
+      out, status = Bundler.with_unbundled_env do
+        Open3.capture2e(RbConfig.ruby, "-S", "rbs", "-I", "sig", "validate", chdir: dir)
+      end
+      assert status.success?, out
+    end
+  end
+
+  def test_check_passes_the_shop_and_names_each_planted_mistake
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir)
+      assert_equal [0, "", "0 diagnostics\n"], Shop.railscan(dir, "check", "--frozen")
+
+      File.write(File.join(dir, "app/services/planted.rb"), PLANTED)
+      File.write(File.join(dir, "sig/planted.rbs"), PLANTED_RBS)
+      assert_equal [1, <<~TEXT, "5 diagnostics\n"], Shop.railscan(dir, "check")
+        app/services/planted.rb:5:16: [error] Order has no column nte. Did you mean note? #{ORDER_COLUMNS}
+        app/services/planted.rb:6:39: [error] Order.customer_id takes Customer::Id, Integer, or String, not Order::Id.
+        app/services/planted.rb:7:22: [error] LineItem has no association ordr. Did you mean order? (associations: order)
+        app/services/planted.rb:8:19: [error] Customer has no column nmae. Did you mean name? (columns: id, name, email, preferences, created_at, updated_at)
+        app/services/planted.rb:9:28: [error] Order has no column totl. Did you mean total? #{ORDER_COLUMNS}
+      TEXT
+
+      status, out, err = Shop.railscan(dir, "check", "--json", "app/services/planted.rb")
+      assert_equal [1, ""], [status, err]
+      assert_equal({ "path" => "app/services/planted.rb", "line" => 7, "column" => 22, "severity" => "error",
+                     "id" => "Ruby::ArgumentTypeMismatch", "message" => "LineItem has no association ordr. Did you mean order? (associations: order)",
+                     "model" => "LineItem", "kind" => "missing_association", "name" => "ordr", "suggestion" => "order" },
+                   JSON.parse(out.lines[2]))
+      assert_equal 5, out.lines.size
+    end
+  end
+
+  def test_a_removed_model_takes_its_facts_and_its_signature
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir, database: true)
+      FileUtils.rm(File.join(dir, "app/models/gift_coupon.rb"))
+      assert_equal [0, "removed sig/railscan/gift_coupon.rbs\n", ""], Shop.railscan(dir, "rbs")
+      refute_includes Railscan::Facts.load(File.join(dir, ".railscan/facts.json")).models.map(&:name), "GiftCoupon"
+      assert_equal [0, "", ""], Shop.railscan(dir, "rbs")
+    end
+  end
+
+  def test_a_failed_boot_prints_the_apps_own_error
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir, database: true)
+      File.write(File.join(dir, "config/railscan.rb"), %(raise "the shop is closed"\n))
+      status, out, err = Shop.railscan(dir, "facts")
+      assert_equal [1, ""], [status, out]
+      assert_includes err, "the shop is closed (RuntimeError)"
+      assert err.end_with?("railscan: bin/rails runner failed while railscan read the app's models (exit 1)\n"), err
+    end
+  end
+end
