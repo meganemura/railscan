@@ -469,7 +469,9 @@ module Railscan
       def scope_names: () -> Array[String]
 
       # An association whose scope is a lambda runs it on the other model's
-      # relation, so its columns are checked against that model.
+      # relation, so its columns are checked against that model. One with
+      # extensions may have had a block, which defines one of them; the
+      # Rails signatures' macros take no block.
       # : () -> Array[String?]
       def macros: () -> Array[String?]
 

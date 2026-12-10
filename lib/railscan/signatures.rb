@@ -934,13 +934,17 @@ module Railscan
       end
 
       # An association whose scope is a lambda runs it on the other model's
-      # relation, so its columns are checked against that model.
+      # relation, so its columns are checked against that model. One with
+      # extensions may have had a block, which defines one of them; the
+      # Rails signatures' macros take no block.
       #: () -> Array[String?]
       def macros
-        scoped = @model.associations.select { _1.scoped && _1.model }
-        scoped.group_by(&:macro).map do |macro, associations|
+        written = @model.associations.select { (_1.scoped && _1.model) || !_1.extensions.empty? }
+        written.group_by(&:macro).map do |macro, associations|
           overloads = associations.map do |association|
-            "(#{Signatures.symbol(association.name)}, ^() [self: ::#{association.model}::ActiveRecord_Relation] -> untyped, **untyped) -> void"
+            scope = association.scoped && association.model ? "^() [self: ::#{association.model}::ActiveRecord_Relation] -> untyped" : "?untyped"
+            block = association.extensions.empty? ? "" : " ?{ () -> untyped }"
+            "(#{Signatures.symbol(association.name)}, #{scope}, **untyped)#{block} -> void"
           end
           define(macro, [*overloads, "..."], singleton: true)
         end

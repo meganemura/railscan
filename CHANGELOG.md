@@ -29,3 +29,4 @@ First version. railscan reads a booted Rails app's models and writes RBS that na
 - `calculate` takes an operation and a column literal, an alias, an expression, or `nil`, and a misspelled column is named in the model's words.
 - `update_columns` takes a keyword per column and alias with its type, and `update_column`, `increment!`, and `decrement!` a column literal: they write to the database, so an attribute with no column is refused. `increment`, `decrement`, `toggle`, and `toggle!` take any attribute's literal. `destroy_by` and `delete_by` take the conditions `where` takes.
 - `where` with no argument returns the model's `_WhereChain` interface: `not` takes what `where` takes, and `missing` and `associated` take the model's association names, each returning the model's relation.
+- The association macro of an association with extensions, such as `has_many :ratings do ... end`, takes its block; the Rails signatures' macros take none.

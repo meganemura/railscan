@@ -111,8 +111,10 @@ class SignaturesTest < Minitest::Test
 
   def test_a_scoped_association_runs_its_lambda_on_the_target_relation
     customer = written.fetch("customer.rbs")
-    assert_includes customer, "  def self.has_many: (:orders, ^() [self: ::Order::ActiveRecord_Relation] -> untyped, **untyped) -> void\n" \
+    # The orders extend a module, so the macro takes a block too.
+    assert_includes customer, "  def self.has_many: (:orders, ^() [self: ::Order::ActiveRecord_Relation] -> untyped, **untyped) ?{ () -> untyped } -> void\n" \
                               "                   | ...\n"
+    assert_includes customer, "  def self.has_one: (:last_order, ^() [self: ::Order::ActiveRecord_Relation] -> untyped, **untyped) -> void\n"
   end
 
   def test_each_model_has_a_relation_and_a_collection_proxy

@@ -68,6 +68,18 @@ class CheckTest < Minitest::Test
     assert_equal ["app/probe.rb:4:11: [error] Type `singleton(::Report)` does not have method `wher`"], found
   end
 
+  # A block on an association with extensions defines one more of them,
+  # so the macro takes a block there.
+  def test_an_association_with_extensions_takes_a_block
+    found = Probe.check(<<~RUBY, rbs: PROBE_RBS).map(&:to_s)
+      class Customer
+        has_many :orders, -> { order(:placed_at) }, extend: OrderListing do
+        end
+      end
+    RUBY
+    assert_equal [], found
+  end
+
   # An association's proxy extends the association's modules, so its
   # reader answers their methods too.
   def test_an_association_answers_its_extension_methods
