@@ -175,8 +175,30 @@ module Railscan
         associations: klass.reflect_on_all_associations.map { association(klass, _1, models, untyped) },
         enums: enums,
         scopes: scopes(klass, enums),
+        accessors: accessors(klass, untyped),
         untyped: untyped
       }
+    end
+
+    # Methods a model answers that no column or association declares a type
+    # for: the keys of a store and Active Storage attachments. They are
+    # written untyped so a call to one is not reported as a missing method.
+    # @rbs klass: untyped
+    # @rbs untyped: Array[Hash[Symbol, untyped]]
+    #: (untyped, Array[Hash[Symbol, untyped]]) -> Array[String]
+    def self.accessors(klass, untyped)
+      stored = klass.stored_attributes.flat_map do |store, keys|
+        keys.map do |key|
+          untyped << { subject: "store accessor #{key}", reason: "the store #{store} declares no type for its keys", fix: nil }
+          key.to_s
+        end
+      end
+      # An app without Active Storage loaded has no attachment_reflections.
+      attached = klass.try(:attachment_reflections)&.keys&.map(&:to_s) || [] #: Array[String]
+      attached.each do |name|
+        untyped << { subject: "attachment #{name}", reason: "Active Storage's models are outside app/models, so railscan reads none of them", fix: nil }
+      end
+      (stored + attached).uniq.sort
     end
 
     # @rbs klass: untyped
@@ -208,7 +230,11 @@ module Railscan
       else
         reason = SHAPELESS[type_name]
         fix = if reason
-          "give the attribute a type class of its own (attribute :#{name}, YourType.new), then declare it in config/railscan.rb"
+          # A serialized column's coder, such as a store's, is what reads it;
+          # a type class of its own would replace the coder.
+          unless type_name == "ActiveRecord::Type::Serialized"
+            "give the attribute a type class of its own (attribute :#{name}, YourType.new), then declare it in config/railscan.rb"
+          end
         else
           reason = "#{type_name} is a type railscan does not know"
           "add to config/railscan.rb: Railscan.attribute_type #{type_name.inspect}, reads: <class a read returns>, writes: [<classes an assignment accepts>]"

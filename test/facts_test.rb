@@ -40,6 +40,8 @@ class FactsTest < Minitest::Test
       "Comment association commentable: a polymorphic association can hold a record of any model",
       "Coupon attribute code: UpcaseString is a type railscan does not know",
       "Customer attribute preferences: a JSON column has no declared shape",
+      "Customer attribute settings: a serialized column holds whatever its coder loads",
+      "Customer store accessor theme: the store settings declares no type for its keys",
       "GiftCoupon attribute code: UpcaseString is a type railscan does not know"
     ], entries
   end

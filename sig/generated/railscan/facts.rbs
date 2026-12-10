@@ -133,6 +133,8 @@ module Railscan
       def members: () -> [ :subject, :reason, :fix ]
     end
 
+    # One model. accessors are methods it answers with no declared type, such
+    # as the keys of a store; untyped says why each is so.
     class Model < Data
       attr_reader name(): String
 
@@ -154,14 +156,16 @@ module Railscan
 
       attr_reader scopes(): Array[String]
 
+      attr_reader accessors(): Array[String]
+
       attr_reader untyped(): Array[Untyped]
 
-      def self.new: (String name, String superclass, String table, String | Array[String] | nil primary_key, String path, Array[Attribute] attributes, Hash[String, String] aliases, Array[Association] associations, Array[Enum] enums, Array[String] scopes, Array[Untyped] untyped) -> instance
-                  | (name: String, superclass: String, table: String, primary_key: String | Array[String] | nil, path: String, attributes: Array[Attribute], aliases: Hash[String, String], associations: Array[Association], enums: Array[Enum], scopes: Array[String], untyped: Array[Untyped]) -> instance
+      def self.new: (String name, String superclass, String table, String | Array[String] | nil primary_key, String path, Array[Attribute] attributes, Hash[String, String] aliases, Array[Association] associations, Array[Enum] enums, Array[String] scopes, Array[String] accessors, Array[Untyped] untyped) -> instance
+                  | (name: String, superclass: String, table: String, primary_key: String | Array[String] | nil, path: String, attributes: Array[Attribute], aliases: Hash[String, String], associations: Array[Association], enums: Array[Enum], scopes: Array[String], accessors: Array[String], untyped: Array[Untyped]) -> instance
 
-      def self.members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :aliases, :associations, :enums, :scopes, :untyped ]
+      def self.members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :aliases, :associations, :enums, :scopes, :accessors, :untyped ]
 
-      def members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :aliases, :associations, :enums, :scopes, :untyped ]
+      def members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :aliases, :associations, :enums, :scopes, :accessors, :untyped ]
     end
 
     class Model

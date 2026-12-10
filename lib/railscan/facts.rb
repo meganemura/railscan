@@ -71,6 +71,8 @@ module Railscan
       :fix #: String?
     )
 
+    # One model. accessors are methods it answers with no declared type, such
+    # as the keys of a store; untyped says why each is so.
     Model = Data.define(
       :name, #: String
       :superclass, #: String
@@ -82,6 +84,7 @@ module Railscan
       :associations, #: Array[Association]
       :enums, #: Array[Enum]
       :scopes, #: Array[String]
+      :accessors, #: Array[String]
       :untyped #: Array[Untyped]
     )
 
@@ -170,6 +173,7 @@ module Railscan
           associations: each("associations") { _1.association },
           enums: each("enums") { _1.enum },
           scopes: each("scopes") { _1.as(String) },
+          accessors: each("accessors") { _1.as(String) },
           untyped: each("untyped") { Untyped.new(subject: _1.fetch("subject", String), reason: _1.fetch("reason", String), fix: _1.optional("fix", String)) }
         )
       end

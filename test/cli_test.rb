@@ -52,6 +52,8 @@ class CLITest < Minitest::Test
           fix: add to config/railscan.rb: Railscan.attribute_type "UpcaseString", reads: <class a read returns>, writes: [<classes an assignment accepts>]
         Customer attribute preferences: a JSON column has no declared shape
           fix: give the attribute a type class of its own (attribute :preferences, YourType.new), then declare it in config/railscan.rb
+        Customer attribute settings: a serialized column holds whatever its coder loads
+        Customer store accessor theme: the store settings declares no type for its keys
         GiftCoupon attribute code: UpcaseString is a type railscan does not know
           fix: add to config/railscan.rb: Railscan.attribute_type "UpcaseString", reads: <class a read returns>, writes: [<classes an assignment accepts>]
       TEXT
@@ -64,7 +66,7 @@ class CLITest < Minitest::Test
       assert_equal({ "model" => "Comment", "subject" => "association commentable",
                      "reason" => "a polymorphic association can hold a record of any model", "fix" => nil },
                    JSON.parse(out.lines.first))
-      assert_equal 4, out.lines.size
+      assert_equal 6, out.lines.size
     end
   end
 

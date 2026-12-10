@@ -86,6 +86,14 @@ module Railscan
     # : (untyped, String, Array[untyped], Array[untyped]) -> Hash[Symbol, untyped]
     def self.model: (untyped, String, Array[untyped], Array[untyped]) -> Hash[Symbol, untyped]
 
+    # Methods a model answers that no column or association declares a type
+    # for: the keys of a store and Active Storage attachments. They are
+    # written untyped so a call to one is not reported as a missing method.
+    # @rbs klass: untyped
+    # @rbs untyped: Array[Hash[Symbol, untyped]]
+    # : (untyped, Array[Hash[Symbol, untyped]]) -> Array[String]
+    def self.accessors: (untyped, Array[Hash[Symbol, untyped]]) -> Array[String]
+
     # @rbs klass: untyped
     # @rbs column: untyped
     # @rbs keys: Array[String]

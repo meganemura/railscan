@@ -49,6 +49,7 @@ class CheckTest < Minitest::Test
           Order.create_with(note: "x").find_or_initialize_by(customer_id: 1)
           customer.orders.where(status: %w[paid shipped], placed_at: ..Time.now).maximum(:placed_at)
           order.placed_at_changed? || order.saved_change_to_status?
+          customer.theme = customer.theme
         end
       end
     RUBY

@@ -100,6 +100,9 @@ module Railscan
       def alias_methods: () -> Array[String]
 
       # : () -> Array[String]
+      def accessor_methods: () -> Array[String]
+
+      # : () -> Array[String]
       def association_methods: () -> Array[String]
 
       # @rbs association: Facts::Association

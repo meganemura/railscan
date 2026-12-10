@@ -134,6 +134,8 @@ Railscan.attribute_type "Money::Type", reads: Money, writes: [Money, Integer]
   アプリ自身の型やアダプタの型がそうで、`config/railscan.rb` で宣言するまで untyped です。
 - カラムの無い属性。
   仮想の `attribute` がそうです。
+- ストアのキーと、Active Storage の添付。
+  そのメソッドは `untyped` を受け取って返す形で書きます。
 - ポリモーフィックな関連と、railscan が読まないモデルへの関連。
   抽象クラス、テーブルの無いモデル、Active Storage の添付のように `app/models` の外にあるモデルがそうです。
 - 複合主キーと、主キーの無いテーブル。
@@ -143,7 +145,7 @@ Railscan.attribute_type "Money::Type", reads: Money, writes: [Money, Integer]
   条件と代入のキーワードから外します。
 
 次のものも、作りとして untyped にしています。
-`build_x` と `create_x` の属性、スコープの引数、関連やテーブルにかける入れ子の条件、生の SQL、`group`、`sum`、`average` の結果、二つ以上のカラムの `pluck` です。
+`build_x` と `create_x` の属性、スコープの引数、関連やテーブルにかける入れ子の条件、生の SQL、`group`、`sum`、`average` の結果、二つ以上のカラムの `pluck`、enum の対応表の値です。
 
 railscan は `app/models` の下のモデルを読みます。
 抽象クラスと、テーブルの無いモデルは飛ばします。

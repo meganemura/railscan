@@ -96,12 +96,13 @@ The app still needs RBS for those classes themselves (here `TypedId` and `Money`
 - a JSON or serialized column, which has no declared shape;
 - an attribute type railscan does not know, such as a type of the app's own or of an adapter, until `config/railscan.rb` declares it;
 - an attribute with no column, such as a virtual `attribute`;
+- the keys of a store and an Active Storage attachment, whose methods are written to take and return `untyped`;
 - a polymorphic association, and an association whose model railscan does not read: an abstract class, a model with no table, or a model outside `app/models`, such as an Active Storage attachment;
 - a composite primary key, or none;
 - an enum whose model was loaded before railscan could read the enum's options, such as from an initializer;
 - a column whose name RBS cannot spell as a keyword, such as `first name`: conditions and assignments leave it out.
 
-The signatures also leave these untyped by design: the attributes of `build_x` and `create_x`, the arguments of a scope, a nested condition on an association or a table, raw SQL, the result of `group`, `sum`, and `average`, and `pluck` of more than one column.
+The signatures also leave these untyped by design: the attributes of `build_x` and `create_x`, the arguments of a scope, a nested condition on an association or a table, raw SQL, the result of `group`, `sum`, and `average`, `pluck` of more than one column, and the values of an enum's mapping.
 
 railscan reads models under `app/models`. It skips abstract classes and models whose table does not exist.
 

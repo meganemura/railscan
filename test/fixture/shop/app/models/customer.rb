@@ -10,4 +10,5 @@ class Customer < ApplicationRecord
   has_many :comments, as: :commentable
 
   normalizes :email, with: ->(email) { email.strip.downcase }
+  store :settings, accessors: [:theme], coder: JSON
 end

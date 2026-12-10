@@ -2,13 +2,13 @@
   "railscan": 1,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "4fd28bc3ef73ef4bbf34550bf202ff93c0929f93d813cad383e0785f5f2e8c2f",
+    "digest": "bc306fbdd497cc802b1379ca947e554016bb11726127b26761c16434b48229e1",
     "files": {
       "Gemfile.lock": "2a7a037b0fb55f572c46e852fc6948490e8c57742229793b34f4eb927ff779d4",
       "app/models/application_record.rb": "4f269f401f3a48c1c49a7afee84a2f8bf38db23fc634aca0c0734a23c7dab60c",
       "app/models/comment.rb": "f69304231c79e55d7f6675f643eb9ffab718f32c29cf82f67add0f84cc8f51fb",
       "app/models/coupon.rb": "d3ca07157039f1531d8bc57c8183c2b4289093bebbe6e2b6c80fbbe5123f83f6",
-      "app/models/customer.rb": "22e1ca39b1500966cad2f7c9750b96279a7a0ed2abe12e82d3d666fde591cf26",
+      "app/models/customer.rb": "4c97a0b8c39170c0bb86ac883098cb68c2a095dd27ea7fb5e207c722cccf083e",
       "app/models/gift_coupon.rb": "68182905bb04d294a500c56d1a5f56b5420e93778bf374172ef488ddd9b51941",
       "app/models/line_item.rb": "442337c88f6b51fa888f1958cc0f6de953137b5d154549fc3d4401e30e23e274",
       "app/models/money.rb": "3a4b439ce3bfeee20211dc22ccc8883eb9131eaf921a314e14a1d7319808de99",
@@ -17,7 +17,7 @@
       "app/models/typed_id.rb": "0ea523f0874b33bcc75dcfb70d0fe7996e23454c46df7ed146285706a34b99e9",
       "app/models/upcase_string.rb": "95b68ad040f65713edd77dcaa30114ba8bec5f3ec7ce0a7297ab91811faff284",
       "config/railscan.rb": "0903d45c2499a41f25ce287f2b080ba25429b883a7e5d3e7ec222b3f1e9f99a3",
-      "db/schema.rb": "7a4212da4a1f410cb743c8a3d1b2aa0cb6e6f6650a7afa3670b275d8deb17b14"
+      "db/schema.rb": "5d58fb37738c2056e565af45063eadfe73d0e4251ece0ba7d4aaffbbd8c59b7a"
     }
   },
   "abstract_classes": [
@@ -85,6 +85,7 @@
       ],
       "enums": [],
       "scopes": [],
+      "accessors": [],
       "untyped": [
         {
           "subject": "association commentable",
@@ -152,6 +153,7 @@
       ],
       "enums": [],
       "scopes": [],
+      "accessors": [],
       "untyped": [
         {
           "subject": "attribute code",
@@ -193,6 +195,14 @@
           "null": true,
           "type": "ActiveRecord::Type::Json",
           "untyped": "a JSON column has no declared shape",
+          "reads": null,
+          "writes": null
+        },
+        {
+          "name": "settings",
+          "null": true,
+          "type": "ActiveRecord::Type::Serialized",
+          "untyped": "a serialized column holds whatever its coder loads",
           "reads": null,
           "writes": null
         },
@@ -256,11 +266,24 @@
       ],
       "enums": [],
       "scopes": [],
+      "accessors": [
+        "theme"
+      ],
       "untyped": [
         {
           "subject": "attribute preferences",
           "reason": "a JSON column has no declared shape",
           "fix": "give the attribute a type class of its own (attribute :preferences, YourType.new), then declare it in config/railscan.rb"
+        },
+        {
+          "subject": "attribute settings",
+          "reason": "a serialized column holds whatever its coder loads",
+          "fix": null
+        },
+        {
+          "subject": "store accessor theme",
+          "reason": "the store settings declares no type for its keys",
+          "fix": null
         }
       ]
     },
@@ -323,6 +346,7 @@
       ],
       "enums": [],
       "scopes": [],
+      "accessors": [],
       "untyped": [
         {
           "subject": "attribute code",
@@ -403,6 +427,7 @@
       ],
       "enums": [],
       "scopes": [],
+      "accessors": [],
       "untyped": []
     },
     {
@@ -527,6 +552,7 @@
       "scopes": [
         "placed"
       ],
+      "accessors": [],
       "untyped": []
     }
   ]

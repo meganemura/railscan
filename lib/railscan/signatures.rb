@@ -145,7 +145,7 @@ module Railscan
           #{HEADER}class #{@name} < ::#{@model.superclass}
             extend ::ActiveRecord::Base::ClassMethods[#{@name}, #{@relation}, #{@key_reads}]
 
-          #{indent([*attribute_methods, *alias_methods, *association_methods, *enum_methods, *macros, *query(:class), *query(:record)])}
+          #{indent([*attribute_methods, *alias_methods, *accessor_methods, *association_methods, *enum_methods, *macros, *query(:class), *query(:record)])}
           end
 
           class #{@relation} < ::ActiveRecord::Relation
@@ -202,6 +202,11 @@ module Railscan
         @model.aliases.flat_map do |name, target|
           ["", "=", "?"].map { "alias #{Signatures.method_name("#{name}#{_1}")} #{Signatures.method_name("#{target}#{_1}")}" }
         end
+      end
+
+      #: () -> Array[String]
+      def accessor_methods
+        @model.accessors.flat_map { [define(_1, ["() -> untyped"]), define("#{_1}=", ["(untyped) -> untyped"])] }
       end
 
       #: () -> Array[String]
