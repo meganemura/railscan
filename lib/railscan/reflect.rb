@@ -1,0 +1,348 @@
+# frozen_string_literal: true
+# rbs_inline: enabled
+
+require "json"
+require_relative "inputs"
+
+# Reads the facts of a booted Rails app: its models, each attribute's Ruby
+# types, its associations, enums, and scopes. It runs inside the app process
+# (through `bin/rails runner`), so it loads nothing of railscan but Inputs, and
+# nothing outside the standard library. Everything after it reads the JSON.
+module Railscan
+  # Declares the Ruby types of an attribute type class the app defines.
+  # config/railscan.rb calls it; the block receives the type object.
+  #
+  #   Railscan.attribute_type "Money::Type", reads: Money, writes: [Money, Integer]
+  #
+  # @rbs name: String
+  # @rbs reads: untyped
+  # @rbs writes: untyped
+  # @rbs &block: ? (untyped) -> Hash[Symbol, untyped]
+  #: (String, ?reads: untyped, ?writes: untyped) ?{ (untyped) -> Hash[Symbol, untyped] } -> void
+  def self.attribute_type(name, reads: nil, writes: nil, &block)
+    Reflect::DECLARED[name] = block || ->(_type) { { reads: reads, writes: writes } }
+  end
+
+  module Reflect
+    # Each type class Rails ships, by exact class name, to what a read returns
+    # and what an assignment or a query condition accepts. A subclass is not
+    # looked up through its parent: an app's subclass can cast to anything.
+    BUILT_IN = {
+      "ActiveModel::Type::BigInteger" => ["::Integer", "::Integer"],
+      "ActiveModel::Type::Binary" => ["::String", "::String"],
+      "ActiveModel::Type::Boolean" => ["bool", "bool"],
+      "ActiveModel::Type::Date" => ["::Date", "::Date"],
+      "ActiveModel::Type::DateTime" => ["::Time", "::Time | ::ActiveSupport::TimeWithZone"],
+      "ActiveModel::Type::Decimal" => ["::BigDecimal", "::BigDecimal | ::Integer"],
+      "ActiveModel::Type::Float" => ["::Float", "::Float | ::Integer"],
+      "ActiveModel::Type::ImmutableString" => ["::String", "::String"],
+      "ActiveModel::Type::Integer" => ["::Integer", "::Integer"],
+      "ActiveModel::Type::String" => ["::String", "::String"],
+      "ActiveModel::Type::Time" => ["::Time", "::Time | ::ActiveSupport::TimeWithZone"],
+      "ActiveRecord::Type::Date" => ["::Date", "::Date"],
+      "ActiveRecord::Type::DateTime" => ["::Time", "::Time | ::ActiveSupport::TimeWithZone"],
+      "ActiveRecord::Type::DecimalWithoutScale" => ["::Integer", "::Integer"],
+      "ActiveRecord::Type::Text" => ["::String", "::String"],
+      "ActiveRecord::Type::Time" => ["::Time", "::Time | ::ActiveSupport::TimeWithZone"],
+      "ActiveRecord::Type::UnsignedInteger" => ["::Integer", "::Integer"],
+      "ActiveRecord::ConnectionAdapters::SQLite3Adapter::SQLite3Integer" => ["::Integer", "::Integer"]
+    }.freeze #: Hash[String, [String, String]]
+
+    # A time zone aware attribute wraps the database type and reads in the
+    # app's zone. Only these wrapped types are known to read as a time: an
+    # adapter's own date type can read as something else, such as infinity.
+    TIME_ZONE_CONVERTER = "ActiveRecord::AttributeMethods::TimeZoneConversion::TimeZoneConverter" #: String
+    ZONED = ["ActiveModel::Type::DateTime", "ActiveRecord::Type::DateTime", "ActiveModel::Type::Time", "ActiveRecord::Type::Time"].freeze #: Array[String]
+    IN_ZONE = ["::ActiveSupport::TimeWithZone", "::ActiveSupport::TimeWithZone | ::Time"].freeze #: [String, String]
+
+    # Built-in types whose values have no shape railscan can name.
+    SHAPELESS = {
+      "ActiveRecord::Type::Json" => "a JSON column has no declared shape",
+      "ActiveRecord::Type::Serialized" => "a serialized column holds whatever its coder loads",
+      "ActiveModel::Type::Value" => "an attribute declared without a type holds any value"
+    }.freeze #: Hash[String, String]
+
+    # Wrappers that change how a value is stored, not what it is: the Ruby
+    # types are the wrapped type's.
+    WRAPPERS = [
+      "ActiveModel::Attributes::Normalization::NormalizedValueType",
+      "ActiveRecord::Normalization::NormalizedValueType",
+      "ActiveRecord::Encryption::EncryptedAttributeType"
+    ].freeze #: Array[String]
+
+    ENUM_TYPE = "ActiveRecord::Enum::EnumType" #: String
+
+    # The names RBS can spell as a keyword argument, as Signatures::KEYWORD
+    # says; Reflect cannot load Signatures, which needs the rbs gem.
+    KEYWORD = /\A[A-Za-z_][A-Za-z0-9_]*[?!]?\z/ #: Regexp
+
+    DECLARED = {} #: Hash[String, ^(untyped) -> Hash[Symbol, untyped]]
+
+    # The options of each enum call, by class and enum name. Rails keeps only
+    # the mapping, and the method names depend on the options.
+    # A class hashes by identity, so two classes of one name stay apart.
+    ENUM_OPTIONS = {} #: Hash[untyped, Hash[String, Hash[Symbol, untyped]]]
+
+    # Records the options of every enum call made after it is installed.
+    module EnumRecorder
+      # @rbs name: untyped
+      # @rbs values: untyped
+      # @rbs options: untyped
+      #: (untyped, ?untyped, **untyped) -> untyped
+      def enum(name, values = nil, **options)
+        recorded = values ? options : {} #: Hash[Symbol, untyped]
+        (ENUM_OPTIONS[self] ||= {})[name.to_s] = recorded
+        super
+      end
+    end
+
+    # Reflects the app and writes the facts as JSON to the given path.
+    # @rbs path: String
+    #: (String) -> void
+    def self.write(path)
+      root = File.realpath(Rails.root.to_s)
+      inputs = Inputs.read(root)
+      ActiveRecord::Base.singleton_class.prepend(EnumRecorder)
+      config = File.join(root, "config/railscan.rb")
+      load config if File.file?(config)
+      Rails.application.eager_load!
+
+      own = ActiveRecord::Base.descendants.select { own?(_1, root) }.sort_by(&:name)
+      abstract, models = own.partition(&:abstract_class?)
+      models = models.select(&:table_exists?)
+      facts = {
+        railscan: 1,
+        rails: Rails.version,
+        inputs: inputs.to_h,
+        abstract_classes: abstract.map { { name: _1.name, superclass: superclass_of(_1, own) } },
+        models: models.map { model(_1, root, own, models) }
+      }
+      File.write(path, JSON.generate(facts))
+    end
+
+    # A class the app defines under app/models. A gem's models are the gem's.
+    # @rbs klass: untyped
+    # @rbs root: String
+    #: (untyped, String) -> bool
+    def self.own?(klass, root)
+      return false unless klass.name
+
+      file, = Object.const_source_location(klass.name)
+      !file.nil? && File.realpath(file).start_with?(File.join(root, "app/models/"))
+    rescue NameError, Errno::ENOENT
+      false
+    end
+
+    # The nearest ancestor the signatures can name: ActiveRecord::Base or a
+    # class of the app's own.
+    # @rbs klass: untyped
+    # @rbs own: Array[untyped]
+    #: (untyped, Array[untyped]) -> String
+    def self.superclass_of(klass, own)
+      parent = klass.superclass
+      parent = parent.superclass until parent == ActiveRecord::Base || own.include?(parent)
+      parent.name
+    end
+
+    # @rbs klass: untyped
+    # @rbs root: String
+    # @rbs own: Array[untyped]
+    # @rbs models: Array[untyped]
+    #: (untyped, String, Array[untyped], Array[untyped]) -> Hash[Symbol, untyped]
+    def self.model(klass, root, own, models)
+      untyped = [] #: Array[Hash[Symbol, untyped]]
+      keys = Array(klass.primary_key)
+      if klass.primary_key.nil? || keys.size > 1
+        reason = klass.primary_key.nil? ? "the table has no primary key" : "a composite primary key"
+        untyped << { subject: "primary key", reason: reason, fix: nil }
+      end
+      columns = klass.columns.map(&:name)
+      (klass.attribute_types.keys - columns).each do |name|
+        untyped << { subject: "attribute #{name}", reason: "it has no column, and railscan types columns only", fix: nil }
+      end
+      file, = Object.const_source_location(klass.name)
+      raise ArgumentError, "#{klass.name} has no source file" unless file
+
+      enums = enums(klass, untyped)
+      {
+        name: klass.name,
+        superclass: superclass_of(klass, own),
+        table: klass.table_name,
+        primary_key: keys.size == 1 ? keys.first : klass.primary_key,
+        path: File.realpath(file).delete_prefix("#{root}/"),
+        attributes: klass.columns.map { attribute(klass, _1, keys, untyped) },
+        aliases: klass.attribute_aliases.sort.to_h,
+        associations: klass.reflect_on_all_associations.map { association(klass, _1, models, untyped) },
+        enums: enums,
+        scopes: scopes(klass, enums),
+        untyped: untyped
+      }
+    end
+
+    # @rbs klass: untyped
+    # @rbs column: untyped
+    # @rbs keys: Array[String]
+    # @rbs untyped: Array[Hash[Symbol, untyped]]
+    #: (untyped, untyped, Array[String], Array[Hash[Symbol, untyped]]) -> Hash[Symbol, untyped]
+    def self.attribute(klass, column, keys, untyped)
+      name = column.name
+      type = unwrap(klass.attribute_types.fetch(name))
+      type_name = type.class.name.to_s
+      # A record read from the database has its key, so a key column reads as present.
+      row = { name: name, null: column.null && !keys.include?(name), reads: nil, writes: nil, type: type_name } #: Hash[Symbol, untyped]
+      unless name.match?(KEYWORD)
+        untyped << { subject: "keyword #{name}", reason: "RBS cannot spell the name as a keyword, so conditions and assignments leave it out", fix: nil }
+      end
+      if type_name == ENUM_TYPE
+        labels = klass.defined_enums.fetch(name).keys
+        row[:reads] = labels.map(&:inspect).join(" | ")
+        row[:writes] = (labels.map(&:inspect) + labels.map { _1.to_sym.inspect }).join(" | ")
+      elsif (declared = DECLARED[type_name])
+        spelled = declared.call(type)
+        row[:reads] = spell(spelled.fetch(:reads))
+        row[:writes] = spell(spelled.fetch(:writes))
+      elsif type_name == TIME_ZONE_CONVERTER && ZONED.include?(type.__getobj__.class.name)
+        row[:reads], row[:writes] = IN_ZONE
+      elsif (built_in = BUILT_IN[type_name])
+        row[:reads], row[:writes] = built_in
+      else
+        reason = SHAPELESS[type_name]
+        fix = if reason
+          "give the attribute a type class of its own (attribute :#{name}, YourType.new), then declare it in config/railscan.rb"
+        else
+          reason = "#{type_name} is a type railscan does not know"
+          "add to config/railscan.rb: Railscan.attribute_type #{type_name.inspect}, reads: <class a read returns>, writes: [<classes an assignment accepts>]"
+        end
+        row[:untyped] = reason
+        untyped << { subject: "attribute #{name}", reason: reason, fix: fix }
+      end
+      row
+    end
+
+    # @rbs type: untyped
+    #: (untyped) -> untyped
+    def self.unwrap(type)
+      type = type.cast_type while WRAPPERS.include?(type.class.name)
+      type
+    end
+
+    # A class, an RBS type string, or an array of either, as one RBS type.
+    # @rbs value: untyped
+    #: (untyped) -> String
+    def self.spell(value)
+      case value
+      when Module then "::#{value.name}"
+      when String then value
+      when Array then value.map { spell(_1) }.join(" | ")
+      else raise ArgumentError, "config/railscan.rb: #{value.inspect} is neither a class nor an RBS type"
+      end
+    end
+
+    # @rbs klass: untyped
+    # @rbs reflection: untyped
+    # @rbs models: Array[untyped]
+    # @rbs untyped: Array[Hash[Symbol, untyped]]
+    #: (untyped, untyped, Array[untyped], Array[Hash[Symbol, untyped]]) -> Hash[Symbol, untyped]
+    def self.association(klass, reflection, models, untyped)
+      name = reflection.name.to_s
+      target = target_of(reflection, models, untyped)
+      collection = reflection.collection?
+      {
+        name: name,
+        macro: reflection.macro.to_s,
+        model: target,
+        foreign_key: reflection.foreign_key.is_a?(Array) ? reflection.foreign_key.map(&:to_s) : reflection.foreign_key.to_s,
+        optional: optional?(klass, reflection),
+        scoped: !reflection.scope.nil?,
+        collection: collection,
+        ids: collection ? "#{name.singularize}_ids" : nil
+      }
+    end
+
+    # The model an association holds, or nil when it holds one railscan
+    # cannot name, with the reason recorded.
+    # @rbs reflection: untyped
+    # @rbs models: Array[untyped]
+    # @rbs untyped: Array[Hash[Symbol, untyped]]
+    #: (untyped, Array[untyped], Array[Hash[Symbol, untyped]]) -> String?
+    def self.target_of(reflection, models, untyped)
+      subject = "association #{reflection.name}"
+      if reflection.polymorphic?
+        untyped << { subject: subject, reason: "a polymorphic association can hold a record of any model", fix: nil }
+        return nil
+      end
+      target = reflection.klass
+      return target.name if models.include?(target)
+
+      untyped << { subject: subject, reason: "#{target.name} is not a model railscan reads (it is abstract, has no table, or is defined outside app/models)", fix: nil }
+      nil
+    rescue NameError => e
+      untyped << { subject: subject, reason: "its class cannot be loaded: #{e.message}", fix: nil }
+      nil
+    end
+
+    # @rbs klass: untyped
+    # @rbs reflection: untyped
+    #: (untyped, untyped) -> bool
+    def self.optional?(klass, reflection)
+      return reflection.macro == :has_one unless reflection.macro == :belongs_to
+
+      options = reflection.options
+      return options[:optional] ? true : false if options.key?(:optional)
+      return !options[:required] if options.key?(:required)
+
+      !klass.belongs_to_required_by_default
+    end
+
+    # @rbs klass: untyped
+    # @rbs untyped: Array[Hash[Symbol, untyped]]
+    #: (untyped, Array[Hash[Symbol, untyped]]) -> Array[Hash[Symbol, untyped]]
+    def self.enums(klass, untyped)
+      klass.defined_enums.filter_map do |name, mapping|
+        options = klass.ancestors.lazy.filter_map { ENUM_OPTIONS.dig(_1, name) }.first
+        unless options
+          untyped << { subject: "enum #{name}", reason: "the model was loaded before railscan could read the options of its enum", fix: "do not load models from an initializer" }
+          next
+        end
+        {
+          attribute: name,
+          plural: name.pluralize,
+          values: mapping.keys,
+          prefix: affix(options[:prefix], name),
+          suffix: affix(options[:suffix], name),
+          scopes: options.fetch(:scopes, true) ? true : false,
+          instance_methods: options.fetch(:instance_methods, true) ? true : false
+        }
+      end
+    end
+
+    # @rbs option: untyped
+    # @rbs name: String
+    #: (untyped, String) -> String?
+    def self.affix(option, name)
+      return nil unless option
+
+      option == true ? name : option.to_s
+    end
+
+    # Scopes are the class methods `scope` defined. An enum's own scopes are
+    # the enum's, so they are left out.
+    # @rbs klass: untyped
+    # @rbs enums: Array[Hash[Symbol, untyped]]
+    #: (untyped, Array[Hash[Symbol, untyped]]) -> Array[String]
+    def self.scopes(klass, enums)
+      named = klass.methods.select do |name|
+        method = klass.method(name)
+        file, = method.source_location
+        file&.end_with?("active_record/scoping/named.rb") && method.owner.singleton_class?
+      end
+      enum_scopes = enums.select { _1[:scopes] }.flat_map do |enum|
+        enum[:values].flat_map do |label|
+          base = "#{enum[:prefix]&.then { "#{_1}_" }}#{label.gsub(/[\W&&[:ascii:]]+/, "_")}#{enum[:suffix]&.then { "_#{_1}" }}"
+          [base, "not_#{base}"]
+        end
+      end
+      (named.map(&:to_s) - enum_scopes).sort
+    end
+  end
+end
