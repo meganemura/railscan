@@ -5,18 +5,21 @@ Context for agents that work in this repository.
 ## What this is
 
 railscan reads the models of a booted Rails app and writes RBS that names every column and association, so plain Steep refuses a misspelled column, a misspelled association, a value of the wrong type, and the id of another table.
+It also writes an untyped skeleton, exact in shape, of every other class and module the app's own code defines, and leaves out whatever the app's own signature files declare.
 `railscan check` runs Steep in process and rewrites each refused query call in the model's own words.
-The shape is fixed: Reflect (inside the app) writes `.railscan/facts.json`; Facts parses it at the boundary; Signatures turns facts into RBS; Project reads Steep; Diagnosis turns a Steep diagnostic, its call, and the facts into a sentence.
+The shape is fixed: Reflect (inside the app) writes `.railscan/facts.json`; Facts parses it at the boundary; Declarations reads what the app's own signature files and the library signatures declare; Signatures turns facts and declarations into RBS; Project reads Steep; Diagnosis turns a Steep diagnostic, its call, and the facts into a sentence.
 
 ## Layout
 
 - `lib/railscan/reflect.rb` runs inside the app through `bin/rails runner lib/railscan/runner.rb`. It loads nothing of railscan but `inputs.rb`, and nothing outside the standard library, because the app's bundle may not hold rbs or steep.
-- `lib/railscan/facts.rb` is the typed model of facts.json. It refuses what it cannot use with the place it sits.
-- `lib/railscan/registry.rb` lists the query methods and the kind of each. `lib/railscan/signatures.rb` writes RBS from facts and the registry, and is pure.
+- `lib/railscan/inputs.rb` names the files the facts and the signatures depend on, with a digest of each. Reflect adds a pattern per directory the app autoloads from; the app's own signature files, the Steepfile, and `rbs_collection.lock.yaml` change what railscan writes without a boot.
+- `lib/railscan/facts.rb` is the typed model of facts.json: the models, and the namespaces (every class and module the app's autoloaded files define, with its methods as `Method#parameters` gives them). It refuses what it cannot use with the place it sits.
+- `lib/railscan/declarations.rb` parses the app's own signature files (`sig/**/*.rbs` outside `sig/railscan/`) with `rbs`, and reads the library signatures through the loaders Project builds. It reads RBS, never Ruby.
+- `lib/railscan/registry.rb` lists the query methods and the kind of each. `lib/railscan/signatures.rb` writes RBS from facts, declarations, and the registry, and is pure: a skeleton per class or module, and a model's signature around its skeleton.
 - `lib/railscan/project.rb` is the one file that touches Steep. `lib/railscan/diagnosis.rb` is pure: a diagnostic, the call, and the facts in, a sentence out.
 - The rest of railscan knows the type checker only by what `Project` answers: `diagnostics(paths)`, each `Diagnostic` with the `Call` it sits on and every type as the text Steep prints, and `reads?(path)`. Another checker that answers the same replaces `project.rb` and the gemspec's dependency, and nothing else.
 - `lib/railscan/workspace.rb` owns `.railscan/` and `sig/railscan/` in an app. `lib/railscan/cli.rb` is the `railscan` command.
-- `test/fixture/shop/` is an invented Rails app with its own Gemfile and lock. Its `.railscan/facts.json` and `sig/railscan/` are committed, and the pure tests read them. `test/support/rails.rbs` stands in for the Rails signatures so those tests need no network.
+- `test/fixture/shop/` is an invented Rails app with its own Gemfile and lock. Its `.railscan/facts.json` and `sig/railscan/` are committed, and the pure tests read them. Its own signature files are the other files under `sig/`. `test/support/rails.rbs` stands in for the Rails signatures so those tests need no network.
 
 ## Visibility
 

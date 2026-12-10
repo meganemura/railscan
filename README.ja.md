@@ -3,6 +3,8 @@
 railscan は、起動した Rails アプリのモデルを読み、すべてのカラムとすべての関連に名前のついた RBS を書き出します。
 その RBS があれば、ふつうの Steep が、カラム名の打ち間違い、関連名の打ち間違い、型の違う値、別のテーブルの id をエラーにします。
 `railscan check` は Steep を動かし、そのエラーをモデルの言葉で言い直します。
+railscan は、アプリが定義するほかのクラスとモジュールにも、形だけ正確で中身は untyped の骨組みを書きます。
+そのため、自前の RBS を持たないアプリを初めて検査しても、出てくるのは宣言の無いクラスではなく、動くはずのない呼び出しです。
 
 ## はじめかた
 
@@ -28,17 +30,27 @@ end
 ```
 
 RBS を書き出します。
-railscan は子プロセスでアプリを起動し、モデルを読み、モデルごとにファイルを一つ書きます。
+railscan は子プロセスでアプリを起動し、モデルとほかのクラスとモジュールを読み、それぞれにファイルを一つ書きます。
 
 ```
 $ bundle exec railscan rbs
+wrote sig/railscan/address.rbs
 wrote sig/railscan/application_record.rbs
 wrote sig/railscan/comment.rbs
 wrote sig/railscan/coupon.rbs
 wrote sig/railscan/customer.rbs
+wrote sig/railscan/dimensions.rbs
 wrote sig/railscan/gift_coupon.rbs
+wrote sig/railscan/labelled.rbs
+wrote sig/railscan/labelled/class_methods.rbs
 wrote sig/railscan/line_item.rbs
 wrote sig/railscan/order.rbs
+wrote sig/railscan/parcel.rbs
+wrote sig/railscan/payments.rbs
+wrote sig/railscan/payments/card_charge.rbs
+wrote sig/railscan/payments/declined.rbs
+wrote sig/railscan/shipping_quote.rbs
+wrote sig/railscan/upcase_string.rbs
 ```
 
 アプリを検査します。
@@ -63,11 +75,15 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
 - `railscan facts [--json]` はアプリを起動してモデルを読み、`.railscan/facts.json` に書きます。
   `--json` を付けると画面にも出します。
   アプリが起動しないときは、アプリ自身のエラーと、そのことを言う一行を出し、1 で終わります。
-- `railscan rbs` は facts から `sig/railscan/` を書きます。
-  アプリを読み直すのは、facts を書いたあとに入力が変わったときだけです。
-  入力は `db/schema.rb` か `db/structure.sql`、`app/models/**/*.rb`、`config/railscan.rb`、`Gemfile.lock` です。
+- `railscan rbs` は facts とアプリ自身の RBS ファイルから `sig/railscan/` を書きます。
+  アプリを読み直すのは、facts を書いたあとに、facts の元になるファイルが変わったときだけです。
+  そのファイルは `db/schema.rb` か `db/structure.sql`、アプリのオートローダーが読む Ruby ファイル、`config/railscan.rb`、`config/application.rb`、`Gemfile.lock` です。
+  アプリ自身の RBS ファイル、Steepfile、`rbs_collection.lock.yaml` が変わると、railscan の書くものは変わりますが、アプリの中身は変わりません。
+  そのときはアプリを起動せずに書き直します。
   `sig/railscan/` は railscan のものです。
-  もうどのモデルからも出てこないファイルは消し、二回目は何も書きません。
+  もうどのクラスからも出てこないファイルは消し、二回目は何も書きません。
+  Steepfile が名前を挙げるライブラリの RBS を読むので、Steepfile が要ります。
+  アプリの RBS ファイルが構文として読めないときは、そのファイルとパーサーのメッセージを出し、何も書かずに 1 で終わります。
 - `railscan check [--json] [--frozen] [PATH ...]` は facts と RBS を最新にしてから、アプリの Steepfile で同じプロセスの中で型検査をします。
   エラーと警告を一つずつ `path:line:column: [severity] message` の形で出し、最後に数を stderr に出します。
   一つも無ければ 0、あれば 1 で終わります。
@@ -77,8 +93,88 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
   - `--frozen` は CI のためのものです。
     アプリを起動しません。
     コミットされた `.railscan/facts.json` と `sig/railscan/` を読み、どちらかが古ければ、そのファイル名を出して 2 で終わります。
+    アプリ自身の RBS ファイルのように、変わった入力があれば、その名前を出します。
     両方をコミットしておきます。
-- `railscan untyped [--json]` は、railscan が untyped のまま残したもの、その理由、アプリでできることを並べます。
+- `railscan untyped [--json]` は、railscan が untyped のまま残したもの、その理由、アプリでできることを、それが属するクラスやモジュールごとに並べます。
+  `--json` は一つの項目を一つのオブジェクトで出し、`owner`、`subject`、`reason`、`fix` を持ちます。
+
+## アプリ自身のクラス
+
+アプリのオートローダーがアプリのルートの中から読むクラスとモジュールには、すべて骨組みが付きます。
+骨組みは、スーパークラス、include と extend するモジュール、定数、そして自分のファイルが定義するメソッドを、Ruby が教える可視性と引数のまま持ちます。
+引数と戻り値はすべて `untyped` で、`initialize` は `void` を返し、どのメソッドも省略できるブロックを受け取ります。
+引数の数の違う呼び出し、メソッドが受け取らないキーワード、クラスが持たないメソッドはエラーになります。
+それ以外はエラーになりません。
+
+```rbs
+# sig/railscan/shipping_quote.rbs
+class ::ShippingQuote
+  RATES: untyped
+  def carrier: () ?{ (?) -> untyped } -> untyped
+  def initialize: (untyped parcel, ?untyped carrier, ?express: untyped) ?{ (?) -> untyped } -> void
+  private def rate: (untyped zone) ?{ (?) -> untyped } -> untyped
+  def self.cheapest: (untyped parcel, ?untyped carriers) ?{ (?) -> untyped } -> untyped
+end
+```
+
+`Data` のクラスには、メンバーごとの読み取りメソッドと、自分の `initialize` が許す形の `new` と `[]` を、位置引数とキーワード引数の両方で書きます。
+`Struct` のクラスには、さらにメンバーごとの書き込みメソッドと、`keyword_init` が許す形の `new` を書きます。
+`KeyError` のように RBS ではジェネリックなスーパークラスは、型引数をすべて `untyped` にします。
+クラスが include するモジュールは、それらのクラスがみな継承するいちばん近いクラスを self 型に持ちます。
+`ActiveSupport::Concern` を extend するモジュールは、`included` のブロックをそのクラスを self として動かします。
+ディレクトリだけの名前空間はモジュールです。
+
+アプリ自身のコードとは、オートローダーがアプリのルートの中のディレクトリから読むものです。
+`vendor/` と、gem が入るディレクトリは除きます。
+テスト、イニシャライザ、アプリが自分で require するファイルはオートロードされないので、railscan は読みません。
+オートロードされるファイルは、どれも facts の入力です。
+
+**アプリが宣言したものが勝ちます。**
+アプリ自身の RBS ファイルは、`sig/` の下で `sig/railscan/` の外にある `.rbs` ファイルです。
+rbs-inline が `sig/generated/` に書くファイルもここに入ります。
+railscan は、それらが宣言するもの、つまりメソッド、属性、エイリアス、定数、スーパークラスを書きません。
+モデルのメソッドも同じです。
+rbs-inline の三行で、一つのメソッドに本当の型が付きます。
+
+```ruby
+# app/services/payments/card_charge.rb
+# rbs_inline: enabled
+
+  #: () -> Money
+  def amount = @order.total
+```
+
+`bundle exec rbs-inline --output=sig/generated app` のあとで:
+
+```
+$ bundle exec railscan rbs
+removed sig/railscan/payments/card_charge.rbs
+```
+
+rbs-inline は、有効にしたファイルのメソッドをすべて宣言し、型の書いていないものは untyped にします。
+そのため、railscan のそのクラスの骨組みには書くことが残らなくなりました。
+手で書いた RBS ファイルなら、一つのメソッドだけを宣言できます。
+`test/fixture/shop/sig/shipping_quote.rbs` は `ShippingQuote#price` を宣言していて、上の骨組みはそのメソッドを書かずに残りを書いています。
+アプリのファイルがすべてを宣言したクラスには、railscan はファイルを書きません。
+Steep は Steepfile が挙げるものしか読まないので、`signature "sig"` と書きます。
+
+railscan はクラスやモジュールごとに、名前に対応するパスにファイルを一つ書きます。
+`Payments::CardCharge` は `sig/railscan/payments/card_charge.rbs` になり、モデルの骨組みはモデルのファイルに入ります。
+こうすると、一つのクラスの変更は一つのファイルの変更になり、無くなったクラスのファイルはいっしょに消えます。
+
+**Steep が追えないもの。**
+骨組みが正確に書いた Ruby でも、Steep が別の読み方をするために診断が出るものがあります。
+Steep は、`Data.define do ... end` や Concern の `class_methods do ... end` のようなブロックの中で定義したメソッドを、ブロックを囲むクラスのメソッドとして数えます。
+スコープの本体や `rescue_from ..., with: -> { ... }` のように、クラスの本体に書いたラムダは、クラスを self として型を付けます。
+`new(*values)` や `new(**hash)` のような展開を、必須の引数に渡すことを拒みます。
+また、モジュールのメソッドの中の `self.class` は self 型のクラスで、Concern の `ClassMethods` を extend していません。
+例のアプリでは、このうち三つが出ます。
+
+```
+app/models/concerns/labelled.rb:8:30: [error] Type `singleton(::ApplicationRecord)` does not have method `order`
+app/models/concerns/labelled.rb:12:8: [warning] Method `::Labelled#label_prefix` is not declared in RBS
+app/models/concerns/labelled.rb:15:28: [error] Type `singleton(::ApplicationRecord)` does not have method `label_prefix`
+```
 
 ## railscan が言い直すもの
 
@@ -143,6 +239,19 @@ Railscan.attribute_type "Money::Type", reads: Money, writes: [Money, Integer]
   イニシャライザから読み込んだときがそうです。
 - `first name` のように、RBS がキーワードとして書けない名前のカラム。
   条件と代入のキーワードから外します。
+- アプリ自身のクラスのメソッドの、引数と戻り値。
+  アプリの RBS ファイルが宣言するまで untyped です。
+- アプリが読むどの RBS も宣言していないスーパークラス、混ぜ込むモジュール、self 型。
+  骨組みはそれを書かずに書きます。
+- protected のメソッド。
+  RBS では書けないので、public として書きます。
+- RBS が名前を書けないクラス、メソッド、定数。
+  書かずに外します。
+- Rails がモデルに生成するメソッドを、アプリのファイルが定義し直したもの。
+  動くのはアプリが書いたほうなので、Rails の型ではなく、骨組みの untyped の型で書きます。
+
+RBS が書けない順番で引数を並べたメソッド、たとえば省略できる引数のあとに必須の引数があるメソッドは、そこでどんな位置引数も受け取ります。
+RBS が書けない名前のキーワードを持つメソッドは、どんなキーワードも受け取ります。
 
 次のものも、作りとして untyped にしています。
 `build_x` と `create_x` の属性、スコープの引数、関連やテーブルにかける入れ子の条件、生の SQL、`group`、`sum`、`average` の結果、二つ以上のカラムの `pluck`、enum の対応表の値です。
@@ -154,7 +263,8 @@ railscan は `app/models` の下のモデルを読みます。
 
 `railscan facts` は、アプリ自身のバンドルで、`bin/rails runner` を通してアプリの中で `lib/railscan/reflect.rb` を動かします。
 ほかはすべて、それが書いた JSON を読むだけで、アプリを起動しません。
-`lib/railscan/signatures.rb` が facts を RBS にし、Steep に触れるのは `lib/railscan/project.rb` だけです。
+`lib/railscan/declarations.rb` がアプリ自身の RBS ファイルとライブラリの RBS が宣言するものを読みます。
+`lib/railscan/signatures.rb` が facts とその宣言から RBS を書き、Steep に触れるのは `lib/railscan/project.rb` だけです。
 
 ## 動く環境
 

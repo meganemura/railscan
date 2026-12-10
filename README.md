@@ -3,6 +3,7 @@
 railscan reads the models of a booted Rails app and writes RBS that names every column and every association.
 With those signatures, plain Steep refuses a misspelled column, a misspelled association, a value of the wrong type, and the id of another table.
 `railscan check` runs Steep and says each of those refusals in the model's own words.
+railscan also writes a skeleton of every other class and module the app defines, exact in its shape and untyped in everything else, so the first check of an app with no signatures of its own reports calls that cannot work, not classes that are not declared.
 
 ## Quick start
 
@@ -24,17 +25,27 @@ target :app do
 end
 ```
 
-Write the signatures. railscan boots the app in a child process, reads its models, and writes one file per model:
+Write the signatures. railscan boots the app in a child process, reads its models and its other classes and modules, and writes one file for each:
 
 ```
 $ bundle exec railscan rbs
+wrote sig/railscan/address.rbs
 wrote sig/railscan/application_record.rbs
 wrote sig/railscan/comment.rbs
 wrote sig/railscan/coupon.rbs
 wrote sig/railscan/customer.rbs
+wrote sig/railscan/dimensions.rbs
 wrote sig/railscan/gift_coupon.rbs
+wrote sig/railscan/labelled.rbs
+wrote sig/railscan/labelled/class_methods.rbs
 wrote sig/railscan/line_item.rbs
 wrote sig/railscan/order.rbs
+wrote sig/railscan/parcel.rbs
+wrote sig/railscan/payments.rbs
+wrote sig/railscan/payments/card_charge.rbs
+wrote sig/railscan/payments/declined.rbs
+wrote sig/railscan/shipping_quote.rbs
+wrote sig/railscan/upcase_string.rbs
 ```
 
 Check the app. A misspelled column in a query is an error, with the name the model does have:
@@ -56,11 +67,59 @@ The example app is in `test/fixture/shop`.
 Run each command from the app's root.
 
 - `railscan facts [--json]` boots the app, reads its models, and writes `.railscan/facts.json`. With `--json` it also prints them. When the app does not boot, it prints the app's own error and one line that says so, and exits 1.
-- `railscan rbs` writes `sig/railscan/` from the facts. It reads the app again only when an input changed since the facts were written: `db/schema.rb` or `db/structure.sql`, `app/models/**/*.rb`, `config/railscan.rb`, or `Gemfile.lock`. railscan owns `sig/railscan/`: it removes a file that no model gives any more, and a second run writes nothing.
+- `railscan rbs` writes `sig/railscan/` from the facts and the app's own signature files. It reads the app again only when a file the facts depend on changed since they were written: `db/schema.rb` or `db/structure.sql`, a Ruby file the app's autoloaders load, `config/railscan.rb`, `config/application.rb`, or `Gemfile.lock`. A change to one of the app's own signature files, the Steepfile, or `rbs_collection.lock.yaml` changes what railscan writes but not what the app holds, so railscan writes again without booting the app. railscan owns `sig/railscan/`: it removes a file that no class gives any more, and a second run writes nothing. It reads the library signatures the Steepfile names, so it needs the Steepfile. When one of the app's signature files does not parse, it prints the file and the parser's message, exits 1, and writes nothing.
 - `railscan check [--json] [--frozen] [PATH ...]` brings the facts and the signatures up to date, then type checks the app with its Steepfile, in process. It prints each error and warning as `path:line:column: [severity] message`, then the count on stderr. It exits 0 when there is none and 1 otherwise. A path limits the check to those files.
   - `--json` prints one object per diagnostic: `path`, `line`, `column`, `severity`, `id`, and `message`, and for a rewritten one also `model`, `kind` (`missing_column`, `missing_association`, or `wrong_type`), `name`, and `suggestion`.
-  - `--frozen` is for CI. It never boots the app: it reads the committed `.railscan/facts.json` and `sig/railscan/`, and exits 2 with the name of the file when either is stale. Commit both.
-- `railscan untyped [--json]` lists what railscan leaves untyped, why, and what the app can do about it.
+  - `--frozen` is for CI. It never boots the app: it reads the committed `.railscan/facts.json` and `sig/railscan/`, and exits 2 with the name of the file when either is stale, including the name of an input that changed, such as one of the app's own signature files. Commit both.
+- `railscan untyped [--json]` lists what railscan leaves untyped, why, and what the app can do about it, by the class or module each belongs to. `--json` prints one object per entry: `owner`, `subject`, `reason`, and `fix`.
+
+## The app's own classes
+
+Every class and module that the app's autoloaders load from inside the app's root gets a skeleton: its superclass, the modules it includes and extends, its constants, and each method its own files define, with the visibility and the parameters Ruby reports. Every parameter and every return is `untyped`, `initialize` returns `void`, and every method takes an optional block. A call with the wrong number of arguments, a keyword the method does not take, or a method the class does not have is an error. Nothing else is.
+
+```rbs
+# sig/railscan/shipping_quote.rbs
+class ::ShippingQuote
+  RATES: untyped
+  def carrier: () ?{ (?) -> untyped } -> untyped
+  def initialize: (untyped parcel, ?untyped carrier, ?express: untyped) ?{ (?) -> untyped } -> void
+  private def rate: (untyped zone) ?{ (?) -> untyped } -> untyped
+  def self.cheapest: (untyped parcel, ?untyped carriers) ?{ (?) -> untyped } -> untyped
+end
+```
+
+A `Data` class gets a reader for each member and both forms of `new` and `[]`, as its own `initialize` allows. A `Struct` class also gets a writer for each member, and the forms of `new` its `keyword_init` allows. A superclass that RBS knows only as generic, such as `KeyError`, takes `untyped` for each type parameter. A module that classes include gets, as its self type, the nearest class they all descend from, and a module that extends `ActiveSupport::Concern` runs its `included` block with that class as self. A namespace that is only a directory is a module.
+
+The app's own code is what the autoloaders load from directories inside the app's root, except `vendor/` and the directories gems are installed in. Tests, initializers, and files the app requires by hand are not autoloaded, so railscan does not read them, and every autoloaded file is an input of the facts.
+
+**What the app declares wins.** The app's own signature files are the `.rbs` files under `sig/` outside `sig/railscan/`, so the files rbs-inline writes to `sig/generated/` are among them. railscan leaves out whatever they declare: a method, an attribute, an alias, a constant, and a superclass. That holds for a model's methods too. Three lines of rbs-inline give one method a real type:
+
+```ruby
+# app/services/payments/card_charge.rb
+# rbs_inline: enabled
+
+  #: () -> Money
+  def amount = @order.total
+```
+
+After `bundle exec rbs-inline --output=sig/generated app`:
+
+```
+$ bundle exec railscan rbs
+removed sig/railscan/payments/card_charge.rbs
+```
+
+rbs-inline declares every method of a file it is enabled in, untyped where the file says no type, so railscan's skeleton of that class had nothing left to say. A signature file written by hand can declare one method alone: `test/fixture/shop/sig/shipping_quote.rbs` declares `ShippingQuote#price`, and the skeleton above leaves out that method and keeps the rest. A class the app's files declare whole gets no file from railscan. Steep reads only what the Steepfile names, so give it `signature "sig"`.
+
+railscan writes one file per class or module, at the path of its name: `Payments::CardCharge` is `sig/railscan/payments/card_charge.rbs`, and a model's skeleton is part of the model's file. A change to one class is then a change to one file, and the file of a class that is gone is removed with it.
+
+**What Steep cannot follow.** Some Ruby that the skeletons describe exactly still draws a diagnostic, because Steep reads it another way. Steep counts a method defined in a block, such as `Data.define do ... end` or a concern's `class_methods do ... end`, as a method of the class around the block. It types a lambda in a class body, such as a scope's body or `rescue_from ..., with: -> { ... }`, with the class as self. It refuses a splat, such as `new(*values)` or `new(**hash)`, into required parameters. And `self.class` in a module's method is the class of its self type, which does not extend the concern's `ClassMethods`. The example app shows three of these:
+
+```
+app/models/concerns/labelled.rb:8:30: [error] Type `singleton(::ApplicationRecord)` does not have method `order`
+app/models/concerns/labelled.rb:12:8: [warning] Method `::Labelled#label_prefix` is not declared in RBS
+app/models/concerns/labelled.rb:15:28: [error] Type `singleton(::ApplicationRecord)` does not have method `label_prefix`
+```
 
 ## What railscan rewrites
 
@@ -100,7 +159,14 @@ The app still needs RBS for those classes themselves (here `TypedId` and `Money`
 - a polymorphic association, and an association whose model railscan does not read: an abstract class, a model with no table, or a model outside `app/models`, such as an Active Storage attachment;
 - a composite primary key, or none;
 - an enum whose model was loaded before railscan could read the enum's options, such as from an initializer;
-- a column whose name RBS cannot spell as a keyword, such as `first name`: conditions and assignments leave it out.
+- a column whose name RBS cannot spell as a keyword, such as `first name`: conditions and assignments leave it out;
+- each parameter and each return of a method of the app's own classes, until one of the app's signature files declares it;
+- a superclass, a module mixed in, or a self type that no signature the app reads declares: the skeleton is written without it;
+- a protected method, which RBS cannot say: it is written public;
+- a class, a method, or a constant whose name RBS cannot spell: it is left out;
+- a method that a model's own files define over the one Rails generates: what the app wrote is what runs, so the method is written untyped, as in a skeleton, and not with Rails' type.
+
+A method whose parameters come in an order RBS cannot write, such as a required one after an optional one, takes any positional arguments there, and one with a keyword RBS cannot spell takes any keywords.
 
 The signatures also leave these untyped by design: the attributes of `build_x` and `create_x`, the arguments of a scope, a nested condition on an association or a table, raw SQL, the result of `group`, `sum`, and `average`, `pluck` of more than one column, and the values of an enum's mapping.
 
@@ -108,7 +174,7 @@ railscan reads models under `app/models`. It skips abstract classes and models w
 
 ## How it works
 
-`railscan facts` runs `lib/railscan/reflect.rb` inside the app through `bin/rails runner`, with the app's own bundle. Everything else reads the JSON it writes and never boots the app. `lib/railscan/signatures.rb` turns facts into RBS, and `lib/railscan/project.rb` is the one file that touches Steep.
+`railscan facts` runs `lib/railscan/reflect.rb` inside the app through `bin/rails runner`, with the app's own bundle. Everything else reads the JSON it writes and never boots the app. `lib/railscan/declarations.rb` reads what the app's own signature files and the library signatures declare, `lib/railscan/signatures.rb` turns facts and those declarations into RBS, and `lib/railscan/project.rb` is the one file that touches Steep.
 
 ## Requirements
 
