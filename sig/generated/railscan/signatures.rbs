@@ -56,6 +56,12 @@ module Railscan
 
     MESSAGE: String
 
+    # What a mailer's with returns, and the delivery each action called on
+    # it returns.
+    PARAMETERIZED: String
+
+    PARAMETERIZED_DELIVERY: String
+
     # The interfaces that hold the app's route helpers, by what a class or
     # module includes: a mailer's url helpers have no _path methods. Rails
     # generates the helpers in a module with no name, so RBS needs a name of
@@ -261,6 +267,21 @@ module Railscan
       # and returns the delivery, which runs the action when it is used.
       # : () -> Array[String]
       def mailer_actions: () -> Array[String]
+
+      # with returns a mailer that runs each action through method_missing
+      # and answers nothing else of the mailer's, so an interface of the
+      # mailer's names the actions. Without the Rails signatures of that
+      # mailer, with stays as they declare it.
+      # : () -> Array[String]
+      def with_method: () -> Array[String]
+
+      # : () -> bool
+      def parameterized?: () -> bool
+
+      # The interface with names: each action with its parameters, returning
+      # the delivery that keeps the params.
+      # : () -> String
+      def parameterized_interface: () -> String
 
       # Whether the app's files or signatures, or another part of the
       # skeleton, already declare the method: RBS refuses a second one.

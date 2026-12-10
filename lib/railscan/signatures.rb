@@ -96,6 +96,11 @@ module Railscan
     DELIVERY = "ActionMailer::MessageDelivery" #: String
     MESSAGE = "Mail::Message" #: String
 
+    # What a mailer's with returns, and the delivery each action called on
+    # it returns.
+    PARAMETERIZED = "ActionMailer::Parameterized::Mailer" #: String
+    PARAMETERIZED_DELIVERY = "ActionMailer::Parameterized::MessageDelivery" #: String
+
     # The interfaces that hold the app's route helpers, by what a class or
     # module includes: a mailer's url helpers have no _path methods. Rails
     # generates the helpers in a module with no name, so RBS needs a name of
@@ -280,7 +285,7 @@ module Railscan
         body = [mixins, members].reject(&:empty?).map { Signatures.indent(_1) }
         return nil if body.empty? && line == head && @writer.declared.declared?(@name)
 
-        "#{line}\n#{body.map { "#{_1}\n" }.join("\n")}end\n"
+        "#{line}\n#{body.map { "#{_1}\n" }.join("\n")}end\n#{parameterized_interface}"
       end
 
       # The declaration line. A superclass or a self type that another
@@ -449,7 +454,40 @@ module Railscan
 
           name = spell(method.name) or next
           "def self.#{name}: #{Signatures.parameters(method.parameters)} #{BLOCK} -> #{delivery}"
+        end + with_method
+      end
+
+      # with returns a mailer that runs each action through method_missing
+      # and answers nothing else of the mailer's, so an interface of the
+      # mailer's names the actions. Without the Rails signatures of that
+      # mailer, with stays as they declare it.
+      #: () -> Array[String]
+      def with_method
+        return [] unless parameterized?
+
+        ["def self.with: (untyped params) -> (::#{PARAMETERIZED} & ::#{@name}::_Parameterized)"]
+      end
+
+      #: () -> bool
+      def parameterized?
+        !@namespace.mailer_actions.empty? && !@writer.model?(@name) && !written?(true, "with") &&
+          @writer.known?(PARAMETERIZED) && @writer.known?(PARAMETERIZED_DELIVERY)
+      end
+
+      # The interface with names: each action with its parameters, returning
+      # the delivery that keeps the params.
+      #: () -> String
+      def parameterized_interface
+        return "" unless parameterized?
+
+        delivery = @writer.known?(MESSAGE) ? "(::#{PARAMETERIZED_DELIVERY} & ::#{MESSAGE})" : "::#{PARAMETERIZED_DELIVERY}"
+        actions = @namespace.mailer_actions.filter_map do |method|
+          # A name RBS cannot spell is already left out of the class methods.
+          next if method.name.include?("`")
+
+          "def #{Signatures.method_name(method.name)}: #{Signatures.parameters(method.parameters)} #{BLOCK} -> #{delivery}"
         end
+        "\ninterface ::#{@name}::_Parameterized\n#{Signatures.indent(actions)}\nend\n"
       end
 
       # Whether the app's files or signatures, or another part of the

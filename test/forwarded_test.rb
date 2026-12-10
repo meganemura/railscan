@@ -32,6 +32,18 @@ class ForwardedTest < Minitest::Test
     RUBY
   end
 
+  # with returns a mailer that runs each action through method_missing,
+  # and the action returns a delivery that keeps the params.
+  def test_a_mailer_with_params_answers_each_action
+    assert_equal [
+      "app/probe.rb:5:33: [error] Type `(::ActionMailer::Parameterized::Mailer & ::ReceiptMailer::_Parameterized)` does not have method `reciept`"
+    ], check(<<~RUBY)
+      ReceiptMailer.with(note: "gift").receipt(order, copy: true).deliver_later
+      ReceiptMailer.with(note: "gift").receipt(order).subject
+      ReceiptMailer.with(note: "gift").reciept(order)
+    RUBY
+  end
+
   def test_a_current_attributes_class_answers_its_instance_methods
     assert_equal [
       "app/probe.rb:5:8: [error] Type `singleton(::Current)` does not have method `custmer`"

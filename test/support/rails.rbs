@@ -25,6 +25,14 @@ module ActionMailer
   class MessageDelivery
     def deliver_later: () -> untyped
   end
+
+  module Parameterized
+    class Mailer
+    end
+
+    class MessageDelivery < ::ActionMailer::MessageDelivery
+    end
+  end
 end
 
 module Mail
