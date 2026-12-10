@@ -6,6 +6,7 @@ ActiveRecord::Schema[8.1].define(version: 1) do
     t.string "email"
     t.json "preferences"
     t.text "settings"
+    t.string "invite_token"
     t.timestamps
   end
 

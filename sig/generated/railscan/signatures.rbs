@@ -298,10 +298,12 @@ module Railscan
 
     # Each keyword an assignment of attributes takes, with its type: a
     # column or an attribute with no column, and an association by what its
-    # writer takes.
+    # writer takes. Rails hands every other key to the public writer of its
+    # name, so each of writers, such as password, takes untyped.
     # @rbs model: Facts::Model
-    # : (Facts::Model) -> Hash[String, String]
-    def self.assignments: (Facts::Model) -> Hash[String, String]
+    # @rbs writers: Array[String]
+    # : (Facts::Model, ?Array[String]) -> Hash[String, String]
+    def self.assignments: (Facts::Model, ?Array[String]) -> Hash[String, String]
 
     # One model's signature: the model class, with its skeleton, its
     # relation, and its association proxy. A method that another signature
@@ -343,6 +345,17 @@ module Railscan
 
       # : () -> Array[String]
       def alias_methods: () -> Array[String]
+
+      # What Rails generates for the model that nothing above wrote, such as
+      # has_secure_password's methods: exact in shape, untyped.
+      # : () -> Array[String?]
+      def generated_methods: () -> Array[String?]
+
+      # Every public writer of the model that is not a column's, an
+      # attribute's, or an association's, by the keyword an assignment of
+      # attributes hands to it.
+      # : () -> Array[String]
+      def writers: () -> Array[String]
 
       # : () -> Array[String?]
       def accessor_methods: () -> Array[String?]

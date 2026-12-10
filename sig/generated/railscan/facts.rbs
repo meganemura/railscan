@@ -69,6 +69,13 @@ module Railscan
       def members: () -> [ :name, :singleton, :visibility, :parameters ]
     end
 
+    class Method
+      # The method as facts.json writes it, each parameter as
+      # Method#parameters gives it.
+      # : () -> Hash[Symbol, untyped]
+      def to_json_value: () -> Hash[Symbol, untyped]
+    end
+
     # A Data or a Struct class: its fields are its members, in order.
     # keyword_init is Struct's keyword_init?: true takes keywords only,
     # false positions only, and nil either; a Data class always takes either.
@@ -219,6 +226,8 @@ module Railscan
     # which a record reads and assigns but a query cannot name. relation_methods
     # and proxy_methods are the class methods the app's own files define
     # that its relation and its association proxy answer by calling them.
+    # generated_methods are the instance methods Rails generates for it, such
+    # as has_secure_password's, by their shape.
     class Model < Data
       attr_reader name(): String
 
@@ -246,16 +255,18 @@ module Railscan
 
       attr_reader proxy_methods(): Array[Method]
 
+      attr_reader generated_methods(): Array[Method]
+
       attr_reader accessors(): Array[String]
 
       attr_reader untyped(): Array[Untyped]
 
-      def self.new: (String name, String superclass, String table, String | Array[String] | nil primary_key, String path, Array[Attribute] attributes, Array[Attribute] virtual_attributes, Hash[String, String] aliases, Array[Association] associations, Array[Enum] enums, Array[String] scopes, Array[Method] relation_methods, Array[Method] proxy_methods, Array[String] accessors, Array[Untyped] untyped) -> instance
-                  | (name: String, superclass: String, table: String, primary_key: String | Array[String] | nil, path: String, attributes: Array[Attribute], virtual_attributes: Array[Attribute], aliases: Hash[String, String], associations: Array[Association], enums: Array[Enum], scopes: Array[String], relation_methods: Array[Method], proxy_methods: Array[Method], accessors: Array[String], untyped: Array[Untyped]) -> instance
+      def self.new: (String name, String superclass, String table, String | Array[String] | nil primary_key, String path, Array[Attribute] attributes, Array[Attribute] virtual_attributes, Hash[String, String] aliases, Array[Association] associations, Array[Enum] enums, Array[String] scopes, Array[Method] relation_methods, Array[Method] proxy_methods, Array[Method] generated_methods, Array[String] accessors, Array[Untyped] untyped) -> instance
+                  | (name: String, superclass: String, table: String, primary_key: String | Array[String] | nil, path: String, attributes: Array[Attribute], virtual_attributes: Array[Attribute], aliases: Hash[String, String], associations: Array[Association], enums: Array[Enum], scopes: Array[String], relation_methods: Array[Method], proxy_methods: Array[Method], generated_methods: Array[Method], accessors: Array[String], untyped: Array[Untyped]) -> instance
 
-      def self.members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :virtual_attributes, :aliases, :associations, :enums, :scopes, :relation_methods, :proxy_methods, :accessors, :untyped ]
+      def self.members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :virtual_attributes, :aliases, :associations, :enums, :scopes, :relation_methods, :proxy_methods, :generated_methods, :accessors, :untyped ]
 
-      def members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :virtual_attributes, :aliases, :associations, :enums, :scopes, :relation_methods, :proxy_methods, :accessors, :untyped ]
+      def members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :virtual_attributes, :aliases, :associations, :enums, :scopes, :relation_methods, :proxy_methods, :generated_methods, :accessors, :untyped ]
     end
 
     class Model

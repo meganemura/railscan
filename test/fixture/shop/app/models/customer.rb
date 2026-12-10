@@ -12,5 +12,6 @@ class Customer < ApplicationRecord
   has_many :comments, as: :commentable
 
   normalizes :email, with: ->(email) { email.strip.downcase }
+  has_secure_token :invite_token
   store :settings, accessors: [:theme], coder: JSON
 end

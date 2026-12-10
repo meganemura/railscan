@@ -2,7 +2,7 @@
   "railscan": 3,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "f808e34c26da305dc7e36025e07785cdcf8847b2353904531f1d7617cad5ad16",
+    "digest": "be44810ac9246f9131242d1b56f59e6fb4fd7535418e20bc889cc24fcfe80ce2",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -28,12 +28,12 @@
       "app/models/comment.rb": "f69304231c79e55d7f6675f643eb9ffab718f32c29cf82f67add0f84cc8f51fb",
       "app/models/concerns/labelled.rb": "927f49c795284f7006657202e87a8828c62852dfe7658dded386728d70aaef5c",
       "app/models/coupon.rb": "c18bd019a5e40afbe416e832db4b8c7ab688cd2b99e254786df9b3936c3d1517",
-      "app/models/customer.rb": "1d31a61ee4de2eb66ec66b387a33ed48ae2c002aeda2cd5086d1feece7611713",
+      "app/models/customer.rb": "c0f3c65dd95ab6c82af09dc790127f67e3c780ef3c9999ae19f4cf2f42a4ce96",
       "app/models/dimensions.rb": "655ef3a9fb398a344f7d66b0e4e11c6c3c213e0039028fdac158ae7def2adc6c",
       "app/models/gift_coupon.rb": "68182905bb04d294a500c56d1a5f56b5420e93778bf374172ef488ddd9b51941",
       "app/models/line_item.rb": "442337c88f6b51fa888f1958cc0f6de953137b5d154549fc3d4401e30e23e274",
       "app/models/money.rb": "3a4b439ce3bfeee20211dc22ccc8883eb9131eaf921a314e14a1d7319808de99",
-      "app/models/order.rb": "c5385f20d7c3924bfda530939dda9e79257b6353622623563197d9f10706923d",
+      "app/models/order.rb": "81c1b3a20ff07254fcad2501fb7f928bfbc16a4eb6244667bb09fe2689ddd16a",
       "app/models/parcel.rb": "68c6ec15df15a254e4bece5ff685cd8cfafdf7caf912faff110b91a0bd09e2fd",
       "app/models/report.rb": "aa28529bf7a701ac35de43c5316325f44b23a5964a605508caa13b83462ee616",
       "app/models/typed_id.rb": "0ea523f0874b33bcc75dcfb70d0fe7996e23454c46df7ed146285706a34b99e9",
@@ -47,7 +47,7 @@
       "config/application.rb": "32dc2620d7701c4a3cd866283baa4cebae2e8054fdcae2dd79e768fc2b17f080",
       "config/railscan.rb": "0903d45c2499a41f25ce287f2b080ba25429b883a7e5d3e7ec222b3f1e9f99a3",
       "config/routes.rb": "e683c705530196e7522de90c1e9a04ec8802be050562172a9e14a41aa2887d1e",
-      "db/schema.rb": "5d58fb37738c2056e565af45063eadfe73d0e4251ece0ba7d4aaffbbd8c59b7a",
+      "db/schema.rb": "e1ead65c85037ab2fb7f63f02f493f350832a5318f07b2edb38debed0a0b0914",
       "rbs_collection.lock.yaml": "9fc6fa3d13e763ad3079b68a4adcab417c423179a4da48788fffed04ff8cf130",
       "sig/checkout.rbs": "ca8526cff14916e4bd4ab214ec982d99c09cb8cb5506701b9484b108db25afa0",
       "sig/order.rbs": "617b65e39d87698766fb12cbe51757054b6cc826769734c7e18556834473f740",
@@ -969,6 +969,7 @@
       "scopes": [],
       "relation_methods": [],
       "proxy_methods": [],
+      "generated_methods": [],
       "accessors": [],
       "untyped": [
         {
@@ -1056,6 +1057,7 @@
           "parameters": []
         }
       ],
+      "generated_methods": [],
       "accessors": [],
       "untyped": [
         {
@@ -1108,6 +1110,13 @@
           "untyped": "a serialized column holds whatever its coder loads",
           "reads": null,
           "writes": null
+        },
+        {
+          "name": "invite_token",
+          "null": true,
+          "reads": "::String",
+          "writes": "::String",
+          "type": "ActiveModel::Type::String"
         },
         {
           "name": "created_at",
@@ -1183,6 +1192,67 @@
       "proxy_methods": [
         {
           "name": "label_prefix",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
+      "generated_methods": [
+        {
+          "name": "regenerate_invite_token",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "saved_change_to_theme",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "saved_change_to_theme?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "theme",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "theme=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "theme_before_last_save",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "theme_change",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "theme_changed?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "theme_was",
           "singleton": false,
           "visibility": "public",
           "parameters": []
@@ -1287,6 +1357,7 @@
           "parameters": []
         }
       ],
+      "generated_methods": [],
       "accessors": [],
       "untyped": [
         {
@@ -1371,6 +1442,7 @@
       "scopes": [],
       "relation_methods": [],
       "proxy_methods": [],
+      "generated_methods": [],
       "accessors": [],
       "untyped": []
     },
@@ -1507,6 +1579,55 @@
       ],
       "relation_methods": [],
       "proxy_methods": [],
+      "generated_methods": [
+        {
+          "name": "line_items_attributes=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "attributes"
+            ]
+          ]
+        },
+        {
+          "name": "paid!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "paid?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "pending!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "pending?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "shipped!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "shipped?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
       "accessors": [],
       "untyped": []
     }

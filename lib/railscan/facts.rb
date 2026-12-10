@@ -44,6 +44,13 @@ module Railscan
       :parameters #: Array[Parameter]
     )
 
+    class Method
+      # The method as facts.json writes it, each parameter as
+      # Method#parameters gives it.
+      #: () -> Hash[Symbol, untyped]
+      def to_json_value = to_h.merge(parameters: parameters.map { [_1.kind, _1.name].compact })
+    end
+
     # A Data or a Struct class: its fields are its members, in order.
     # keyword_init is Struct's keyword_init?: true takes keywords only,
     # false positions only, and nil either; a Data class always takes either.
@@ -121,6 +128,8 @@ module Railscan
     # which a record reads and assigns but a query cannot name. relation_methods
     # and proxy_methods are the class methods the app's own files define
     # that its relation and its association proxy answer by calling them.
+    # generated_methods are the instance methods Rails generates for it, such
+    # as has_secure_password's, by their shape.
     Model = Data.define(
       :name, #: String
       :superclass, #: String
@@ -135,6 +144,7 @@ module Railscan
       :scopes, #: Array[String]
       :relation_methods, #: Array[Method]
       :proxy_methods, #: Array[Method]
+      :generated_methods, #: Array[Method]
       :accessors, #: Array[String]
       :untyped #: Array[Untyped]
     )
@@ -168,7 +178,7 @@ module Railscan
         route_helpers: route_helpers,
         namespaces: namespaces.map do |namespace|
           namespace.to_h.merge(
-            defined_methods: namespace.defined_methods.map { _1.to_h.merge(parameters: _1.parameters.map { |parameter| [parameter.kind, parameter.name].compact }) },
+            defined_methods: namespace.defined_methods.map(&:to_json_value),
             record: namespace.record&.to_h
           )
         end,
@@ -178,8 +188,9 @@ module Railscan
             virtual_attributes: model.virtual_attributes.map { _1.to_h.compact.merge(reads: _1.reads, writes: _1.writes) },
             associations: model.associations.map(&:to_h),
             enums: model.enums.map(&:to_h),
-            relation_methods: model.relation_methods.map { _1.to_h.merge(parameters: _1.parameters.map { |parameter| [parameter.kind, parameter.name].compact }) },
-            proxy_methods: model.proxy_methods.map { _1.to_h.merge(parameters: _1.parameters.map { |parameter| [parameter.kind, parameter.name].compact }) },
+            relation_methods: model.relation_methods.map(&:to_json_value),
+            proxy_methods: model.proxy_methods.map(&:to_json_value),
+            generated_methods: model.generated_methods.map(&:to_json_value),
             untyped: model.untyped.map(&:to_h)
           )
         end
@@ -308,6 +319,7 @@ module Railscan
           scopes: each("scopes") { _1.as(String) },
           relation_methods: each("relation_methods") { _1.defined_method },
           proxy_methods: each("proxy_methods") { _1.defined_method },
+          generated_methods: each("generated_methods") { _1.defined_method },
           accessors: each("accessors") { _1.as(String) },
           untyped: each("untyped") { Untyped.new(subject: _1.fetch("subject", String), reason: _1.fetch("reason", String), fix: _1.optional("fix", String)) }
         )

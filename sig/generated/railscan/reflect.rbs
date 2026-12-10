@@ -132,6 +132,26 @@ module Railscan
     # : (untyped, Array[String], untyped) -> Array[Hash[Symbol, untyped]]
     def self.delegated: (untyped, Array[String], untyped) -> Array[Hash[Symbol, untyped]]
 
+    # Whether the module is a public constant under its own name: one only
+    # Rails can name, such as a model's generated attribute methods, is a
+    # private constant.
+    # @rbs mod: untyped
+    # : (untyped) -> bool
+    def self.public_constant?: (untyped) -> bool
+
+    # The instance methods Rails generates for the model, which no
+    # signature of a library can know: those defined on the model itself or
+    # in a module that is not a public constant, by a file outside the app's
+    # own. The modules Rails keeps a model's attribute and association
+    # methods in are left out, because the columns and the associations give
+    # those their types, except for the writers accepts_nested_attributes_for
+    # adds there. A name that starts with an underscore, and the autosave
+    # and validation callbacks of each association, are Rails' own hooks.
+    # @rbs klass: untyped
+    # @rbs dirs: Array[String]
+    # : (untyped, Array[String]) -> Array[Hash[Symbol, untyped]]
+    def self.generated: (untyped, Array[String]) -> Array[Hash[Symbol, untyped]]
+
     # Methods a model answers that no column or association declares a type
     # for: the keys of a store and Active Storage attachments. They are
     # written untyped so a call to one is not reported as a missing method.
@@ -240,10 +260,6 @@ module Railscan
       # @rbs ancestors: Array[untyped]
       # : (Array[untyped]) -> Array[String]
       def direct: (Array[untyped]) -> Array[String]
-
-      # @rbs mod: untyped
-      # : (untyped) -> bool
-      def public?: (untyped) -> bool
 
       # Every class that includes the module descends from this one, and
       # this one does not include it: RBS counts a self type among the

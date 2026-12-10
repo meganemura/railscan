@@ -224,6 +224,7 @@ module Railscan
         scopes: scopes(klass, enums),
         relation_methods: delegated(klass, dirs, ActiveRecord::Relation),
         proxy_methods: delegated(klass, dirs, ActiveRecord::Associations::CollectionProxy),
+        generated_methods: generated(klass, dirs),
         accessors: accessors(klass, untyped),
         untyped: untyped
       }
@@ -248,6 +249,53 @@ module Railscan
 
         parameters = method.parameters.map { |kind, parameter| parameter ? [kind.to_s, parameter.to_s] : [kind.to_s] }
         { name: name.to_s, singleton: false, visibility: "public", parameters: parameters }
+      end
+    end
+
+    # Whether the module is a public constant under its own name: one only
+    # Rails can name, such as a model's generated attribute methods, is a
+    # private constant.
+    # @rbs mod: untyped
+    #: (untyped) -> bool
+    def self.public_constant?(mod)
+      return false unless mod.name
+
+      *path, last = mod.name.split("::")
+      parent = path.empty? ? Object : Object.const_get(path.join("::"))
+      parent.constants(false).include?(last.to_sym) && parent.const_get(last, false).equal?(mod)
+    rescue NameError
+      false
+    end
+
+    # The instance methods Rails generates for the model, which no
+    # signature of a library can know: those defined on the model itself or
+    # in a module that is not a public constant, by a file outside the app's
+    # own. The modules Rails keeps a model's attribute and association
+    # methods in are left out, because the columns and the associations give
+    # those their types, except for the writers accepts_nested_attributes_for
+    # adds there. A name that starts with an underscore, and the autosave
+    # and validation callbacks of each association, are Rails' own hooks.
+    # @rbs klass: untyped
+    # @rbs dirs: Array[String]
+    #: (untyped, Array[String]) -> Array[Hash[Symbol, untyped]]
+    def self.generated(klass, dirs)
+      nested = klass.nested_attributes_options.keys.map { "#{_1}_attributes=" }
+      %i[public private].flat_map do |visibility|
+        klass.public_send(:"#{visibility}_instance_methods").sort.filter_map do |name|
+          next if name.start_with?("_", "autosave_associated_records_for_", "validate_associated_records_for_")
+
+          method = klass.instance_method(name)
+          owner = method.owner
+          next unless owner.equal?(klass) || !public_constant?(owner)
+          next if owner.name&.end_with?("::GeneratedAttributeMethods", "::GeneratedAssociationMethods") && !nested.include?(name.to_s)
+
+          file = method.source_location&.first
+          real = file && real(file)
+          next if real.nil? || dirs.any? { real.start_with?("#{_1}/") }
+
+          parameters = method.parameters.map { |kind, parameter| parameter ? [kind.to_s, parameter.to_s] : [kind.to_s] }
+          { name: name.to_s, singleton: false, visibility: visibility.to_s, parameters: parameters }
+        end
       end
     end
 
@@ -533,17 +581,7 @@ module Railscan
       def direct(ancestors)
         modules = ancestors.reject { _1.is_a?(Class) }
         modules = modules.reject { |mod| modules.any? { !_1.equal?(mod) && _1.include?(mod) } }
-        modules.select { |mod| mod.name && public?(mod) }.reverse.map(&:name)
-      end
-
-      # @rbs mod: untyped
-      #: (untyped) -> bool
-      def public?(mod)
-        *path, last = mod.name.split("::")
-        parent = path.empty? ? Object : Object.const_get(path.join("::"))
-        parent.constants(false).include?(last.to_sym) && parent.const_get(last, false).equal?(mod)
-      rescue NameError
-        false
+        modules.select { |mod| mod.name && Reflect.public_constant?(mod) }.reverse.map(&:name)
       end
 
       # Every class that includes the module descends from this one, and

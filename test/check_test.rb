@@ -31,6 +31,28 @@ class CheckTest < Minitest::Test
     ], found
   end
 
+  # What a macro such as has_secure_token or accepts_nested_attributes_for
+  # generates is answered, untyped, and an assignment takes every public
+  # writer the model has, such as a store key's.
+  def test_a_method_rails_generates_is_answered_by_its_shape
+    found = Probe.check(<<~RUBY, rbs: PROBE_RBS).map(&:to_s)
+      class Probe
+        def run(customer, order)
+          customer.regenerate_invite_token
+          order.line_items_attributes = [{ sku: "a" }]
+          Order.new(customer: customer, line_items_attributes: [{ sku: "a", quantity: 1 }])
+          Customer.create!(name: "aki", theme: "dark")
+          customer.regenerate_invite_tokn
+          customer.update(thme: "dark")
+        end
+      end
+    RUBY
+    assert_equal [
+      "app/probe.rb:7:13: [error] Type `::Customer` does not have method `regenerate_invite_tokn`",
+      "app/probe.rb:8:20: [error] Customer has no column thme. (columns: id, name, email, preferences, settings, invite_token, created_at, updated_at)"
+    ], found
+  end
+
   def test_right_calls_report_nothing
     found = Probe.check(<<~RUBY, rbs: PROBE_RBS)
       class Customer

@@ -539,10 +539,12 @@ module Railscan
 
     # Each keyword an assignment of attributes takes, with its type: a
     # column or an attribute with no column, and an association by what its
-    # writer takes.
+    # writer takes. Rails hands every other key to the public writer of its
+    # name, so each of writers, such as password, takes untyped.
     # @rbs model: Facts::Model
-    #: (Facts::Model) -> Hash[String, String]
-    def self.assignments(model)
+    # @rbs writers: Array[String]
+    #: (Facts::Model, ?Array[String]) -> Hash[String, String]
+    def self.assignments(model, writers = [])
       keywords = (model.attributes + model.virtual_attributes).to_h do |attribute|
         writes = attribute.writes || "untyped"
         [attribute.name, attribute.null ? Signatures.optional(writes) : Signatures.group(writes)]
@@ -557,6 +559,7 @@ module Railscan
           "#{target}?"
         end
       end
+      writers.each { keywords[_1] ||= "untyped" }
       keywords
     end
 
@@ -578,11 +581,13 @@ module Railscan
         key = model.key_attribute
         @key_reads = key&.reads || "untyped" #: String
         @key_writes = key&.writes || "untyped" #: String
+        @written = Set.new #: Set[[String, bool, String]]
       end
 
       #: () -> String
       def to_rbs
-        model = [*attribute_methods, *alias_methods, *accessor_methods, *association_methods, *enum_methods, *macros, *query(:class), *query(:record)]
+        model = [*attribute_methods, *alias_methods, *accessor_methods, *association_methods, *enum_methods, *macros, *query(:class), *query(:record),
+                 *generated_methods]
         sections = [
           ["extend ::ActiveRecord::Base::ClassMethods[#{@name}, #{@relation}, #{@key_reads}]", *@skeleton.mixins],
           @skeleton.members,
@@ -626,6 +631,7 @@ module Railscan
       def define(name, overloads, singleton: false, owner: @model.name)
         return nil if taken?(owner, singleton ? :singleton : :instance, name)
 
+        @written << [owner, singleton, name]
         head = "def #{"self." if singleton}#{Signatures.method_name(name)}:"
         pad = " " * (head.size - 1)
         "#{head} #{overloads.first}#{overloads.drop(1).map { "\n#{pad}| #{_1}" }.join}"
@@ -665,9 +671,32 @@ module Railscan
           ["", "=", "?"].filter_map do |suffix|
             next if taken?(@model.name, :instance, "#{name}#{suffix}")
 
+            @written << [@model.name, false, "#{name}#{suffix}"]
             "alias #{Signatures.method_name("#{name}#{suffix}")} #{Signatures.method_name("#{target}#{suffix}")}"
           end
         end
+      end
+
+      # What Rails generates for the model that nothing above wrote, such as
+      # has_secure_password's methods: exact in shape, untyped.
+      #: () -> Array[String?]
+      def generated_methods
+        @model.generated_methods.map do |method|
+          next if method.name.include?("`") || @written.include?([@model.name, false, method.name])
+
+          line = define(method.name, ["#{Signatures.parameters(method.parameters)} #{BLOCK} -> untyped"])
+          line && method.visibility == "private" ? "private #{line}" : line
+        end
+      end
+
+      # Every public writer of the model that is not a column's, an
+      # attribute's, or an association's, by the keyword an assignment of
+      # attributes hands to it.
+      #: () -> Array[String]
+      def writers
+        names = @model.generated_methods.select { _1.visibility == "public" }.map(&:name) + @model.accessors.map { "#{_1}=" }
+        names += @skeleton.namespace.defined_methods.select { !_1.singleton && _1.visibility == "public" }.map(&:name)
+        names.filter_map { _1.delete_suffix("=") if _1.match?(/\A[A-Za-z_][A-Za-z0-9_]*=\z/) }
       end
 
       #: () -> Array[String?]
@@ -829,7 +858,7 @@ module Railscan
         written = case entry.kind
         when :conditions then ["(#{Signatures.keywords(Signatures.conditions(@model, @facts))})#{block(entry)} -> #{returns}"]
         when :attributes
-          ["(#{Signatures.keywords(Signatures.assignments(@model))})#{block(entry)} -> #{returns}", "(::Hash[::String, untyped] attributes)#{block(entry)} -> #{returns}"]
+          ["(#{Signatures.keywords(Signatures.assignments(@model, writers))})#{block(entry)} -> #{returns}", "(::Hash[::String, untyped] attributes)#{block(entry)} -> #{returns}"]
         when :columns then column_overloads(entry, returns)
         when :associations then association_overloads(returns)
         when :key
