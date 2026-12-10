@@ -10,7 +10,8 @@ module Railscan
     # many: a columns method takes any number of columns. directions: order
     # takes column: :asc | :desc keywords. block: the method takes a block
     # that receives a record. also: overloads written as they are, with
-    # %{model}, %{relation}, %{key}, and %{returns} filled in; lead overloads
+    # %{model}, %{relation}, %{key}, %{returns}, and %{names}, the literal
+    # symbols of the names a column or attribute kind takes, filled in; lead overloads
     # come first, because Steep takes the first overload that fits. common:
     # other Ruby objects answer the name too, such as an Array's sum or a
     # form object's assign_attributes, so a call on a receiver of unknown
@@ -56,6 +57,8 @@ module Railscan
       entry("find_by", :conditions, :record_or_nil, also: [SQL]),
       entry("find_by!", :conditions, :record, also: [SQL]),
       entry("exists?", :conditions, :bool, also: ["() -> bool", "(%{key} | ::Array[untyped] | false conditions) -> bool"]),
+      entry("destroy_by", :conditions, :untyped, also: [SQL, "(::Hash[::String, untyped] conditions) -> %{returns}"]),
+      entry("delete_by", :conditions, :untyped, also: [SQL, "(::Hash[::String, untyped] conditions) -> %{returns}"]),
       entry("find_or_create_by", :conditions, :record, block: true),
       entry("find_or_create_by!", :conditions, :record, block: true),
       entry("find_or_initialize_by", :conditions, :record, block: true),
@@ -70,6 +73,21 @@ module Railscan
       entry("update", :attributes, :bool, receivers: %i[record], common: true),
       entry("update!", :attributes, :true, receivers: %i[record], common: true),
       entry("assign_attributes", :attributes, :void, receivers: %i[record], common: true),
+
+      # A write past the writers names columns, as keywords or as a literal
+      # symbol, and goes to the database, which has no column for an
+      # attribute with none. A change in memory takes any attribute. Each
+      # also takes a name as a String, which is not checked. Whether an
+      # attribute's value can be counted up depends on what its class
+      # answers, so a counter takes any of them.
+      entry("update_columns", :column_values, :bool, receivers: %i[record]),
+      entry("update_column", :column, :bool, receivers: %i[record], also: ["(%{names} | ::String name, untyped value) -> bool"]),
+      entry("increment!", :column, :record, receivers: %i[record], also: ["(%{names} | ::String attribute, ?untyped by, ?touch: untyped) -> %{model}"]),
+      entry("decrement!", :column, :record, receivers: %i[record], also: ["(%{names} | ::String attribute, ?untyped by, ?touch: untyped) -> %{model}"]),
+      entry("increment", :attribute, :record, receivers: %i[record], also: ["(%{names} | ::String attribute, ?untyped by) -> %{model}"], common: true),
+      entry("decrement", :attribute, :record, receivers: %i[record], also: ["(%{names} | ::String attribute, ?untyped by) -> %{model}"], common: true),
+      entry("toggle", :attribute, :record, receivers: %i[record], also: ["(%{names} | ::String attribute) -> %{model}"], common: true),
+      entry("toggle!", :attribute, :bool, receivers: %i[record], also: ["(%{names} | ::String attribute) -> bool"]),
 
       # Columns are literal symbols of the column names.
       entry("order", :columns, :relation, many: true, directions: true),

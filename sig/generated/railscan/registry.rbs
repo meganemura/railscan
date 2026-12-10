@@ -9,7 +9,8 @@ module Railscan
     # many: a columns method takes any number of columns. directions: order
     # takes column: :asc | :desc keywords. block: the method takes a block
     # that receives a record. also: overloads written as they are, with
-    # %{model}, %{relation}, %{key}, and %{returns} filled in; lead overloads
+    # %{model}, %{relation}, %{key}, %{returns}, and %{names}, the literal
+    # symbols of the names a column or attribute kind takes, filled in; lead overloads
     # come first, because Steep takes the first overload that fits. common:
     # other Ruby objects answer the name too, such as an Array's sum or a
     # form object's assign_attributes, so a call on a receiver of unknown

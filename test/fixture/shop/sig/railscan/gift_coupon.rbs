@@ -119,6 +119,12 @@ class ::GiftCoupon < ::Coupon
   def self.exists?: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) -> bool
                   | () -> bool
                   | (::Integer | ::Array[untyped] | false conditions) -> bool
+  def self.destroy_by: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) -> untyped
+                     | (::String sql, *untyped binds) -> untyped
+                     | (::Hash[::String, untyped] conditions) -> untyped
+  def self.delete_by: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) -> untyped
+                    | (::String sql, *untyped binds) -> untyped
+                    | (::Hash[::String, untyped] conditions) -> untyped
   def self.find_or_create_by: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) ?{ (::GiftCoupon) -> void } -> ::GiftCoupon
   def self.find_or_create_by!: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) ?{ (::GiftCoupon) -> void } -> ::GiftCoupon
   def self.find_or_initialize_by: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) ?{ (::GiftCoupon) -> void } -> ::GiftCoupon
@@ -180,6 +186,15 @@ class ::GiftCoupon < ::Coupon
              | (::Hash[::String, untyped] attributes) -> true
   def assign_attributes: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) -> void
                        | (::Hash[::String, untyped] attributes) -> void
+  def update_columns: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?) -> bool
+                    | (::Hash[::String, untyped] attributes) -> bool
+  def update_column: (:id | :code | :percent | :expires_on | :type | ::String name, untyped value) -> bool
+  def increment!: (:id | :code | :percent | :expires_on | :type | ::String attribute, ?untyped by, ?touch: untyped) -> ::GiftCoupon
+  def decrement!: (:id | :code | :percent | :expires_on | :type | ::String attribute, ?untyped by, ?touch: untyped) -> ::GiftCoupon
+  def increment: (:id | :code | :percent | :expires_on | :type | ::String attribute, ?untyped by) -> ::GiftCoupon
+  def decrement: (:id | :code | :percent | :expires_on | :type | ::String attribute, ?untyped by) -> ::GiftCoupon
+  def toggle: (:id | :code | :percent | :expires_on | :type | ::String attribute) -> ::GiftCoupon
+  def toggle!: (:id | :code | :percent | :expires_on | :type | ::String attribute) -> bool
 end
 
 class ::GiftCoupon::ActiveRecord_Relation < ::ActiveRecord::Relation
@@ -199,6 +214,12 @@ class ::GiftCoupon::ActiveRecord_Relation < ::ActiveRecord::Relation
   def exists?: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) -> bool
              | () -> bool
              | (::Integer | ::Array[untyped] | false conditions) -> bool
+  def destroy_by: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) -> untyped
+                | (::String sql, *untyped binds) -> untyped
+                | (::Hash[::String, untyped] conditions) -> untyped
+  def delete_by: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) -> untyped
+               | (::String sql, *untyped binds) -> untyped
+               | (::Hash[::String, untyped] conditions) -> untyped
   def find_or_create_by: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) ?{ (::GiftCoupon) -> void } -> ::GiftCoupon
   def find_or_create_by!: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) ?{ (::GiftCoupon) -> void } -> ::GiftCoupon
   def find_or_initialize_by: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) ?{ (::GiftCoupon) -> void } -> ::GiftCoupon
@@ -276,6 +297,12 @@ class ::GiftCoupon::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::
   def exists?: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) -> bool
              | () -> bool
              | (::Integer | ::Array[untyped] | false conditions) -> bool
+  def destroy_by: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) -> untyped
+                | (::String sql, *untyped binds) -> untyped
+                | (::Hash[::String, untyped] conditions) -> untyped
+  def delete_by: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) -> untyped
+               | (::String sql, *untyped binds) -> untyped
+               | (::Hash[::String, untyped] conditions) -> untyped
   def find_or_create_by: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) ?{ (::GiftCoupon) -> void } -> ::GiftCoupon
   def find_or_create_by!: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) ?{ (::GiftCoupon) -> void } -> ::GiftCoupon
   def find_or_initialize_by: (?id: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?code: untyped, ?percent: ::Integer? | ::Array[::Integer?] | ::Range[::Integer?], ?expires_on: ::Date? | ::Array[::Date?] | ::Range[::Date?], ?type: ::String? | ::Array[::String?] | ::Range[::String?], ?orders: untyped, ?coupons: untyped) ?{ (::GiftCoupon) -> void } -> ::GiftCoupon

@@ -611,6 +611,29 @@ module Railscan
       end
     end
 
+    # The names a method of a column or attribute kind takes as its first
+    # argument: a column or an alias of one when the method writes to the
+    # database, and any attribute or alias when it changes the record in
+    # memory.
+    # @rbs model: Facts::Model
+    # @rbs kind: Symbol
+    #: (Facts::Model, Symbol) -> Array[String]
+    def self.names(model, kind)
+      attributes = model.attributes + model.virtual_attributes
+      (kind == :column ? queried(model) : attributes + aliased(model, attributes)).map(&:name)
+    end
+
+    # Each keyword a write of columns past the writers takes: a column or
+    # an alias of one, with what an assignment of it accepts.
+    # @rbs model: Facts::Model
+    #: (Facts::Model) -> Hash[String, String]
+    def self.column_values(model)
+      queried(model).to_h do |attribute|
+        writes = attribute.writes || "untyped"
+        [attribute.name, attribute.null ? Signatures.optional(writes) : Signatures.group(writes)]
+      end
+    end
+
     # Each keyword a query condition takes, with its type: a column or an
     # alias of one, a belongs_to by its record, and an association or a
     # table for nested conditions.
@@ -983,13 +1006,20 @@ module Railscan
           ["(#{Signatures.keywords(Signatures.assignments(@model, writers))})#{block(entry)} -> #{returns}", "(::Hash[::String, untyped] attributes)#{block(entry)} -> #{returns}"]
         when :columns then column_overloads(entry, returns)
         when :calculation then ["(::Symbol | ::String operation, #{columns} | #{EXPRESSION} | nil column) -> #{returns}"]
+        when :column_values
+          ["(#{Signatures.keywords(Signatures.column_values(@model))}) -> #{returns}", "(::Hash[::String, untyped] attributes) -> #{returns}"]
+        # The entry's own overloads say what else the method takes.
+        when :column, :attribute then [] #: Array[String]
         when :associations then association_overloads(returns)
         when :key
           key = Signatures.group(@key_writes)
           ["(#{key} id) -> #{returns}", "(::Array[#{key}] ids) -> ::Array[#{@name}]", "(#{key}, #{key}, *#{key}) -> ::Array[#{@name}]"]
         else raise ArgumentError, "no writer for the #{entry.kind} kind"
         end
-        fill = ->(template) { format(template, model: @name, relation: @relation, key: Signatures.group(@key_writes), returns: returns) }
+        names = Signatures.names(@model, entry.kind).map { Signatures.symbol(_1) }.join(" | ")
+        fill = lambda do |template|
+          format(template, model: @name, relation: @relation, key: Signatures.group(@key_writes), returns: returns, names: names.empty? ? "bot" : names)
+        end
         entry.lead.map(&fill) + written + entry.also.map(&fill)
       end
 

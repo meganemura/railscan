@@ -354,6 +354,21 @@ module Railscan
     # : (Facts::Model, Array[Facts::Attribute]) -> Array[Facts::Attribute]
     def self.aliased: (Facts::Model, Array[Facts::Attribute]) -> Array[Facts::Attribute]
 
+    # The names a method of a column or attribute kind takes as its first
+    # argument: a column or an alias of one when the method writes to the
+    # database, and any attribute or alias when it changes the record in
+    # memory.
+    # @rbs model: Facts::Model
+    # @rbs kind: Symbol
+    # : (Facts::Model, Symbol) -> Array[String]
+    def self.names: (Facts::Model, Symbol) -> Array[String]
+
+    # Each keyword a write of columns past the writers takes: a column or
+    # an alias of one, with what an assignment of it accepts.
+    # @rbs model: Facts::Model
+    # : (Facts::Model) -> Hash[String, String]
+    def self.column_values: (Facts::Model) -> Hash[String, String]
+
     # Each keyword a query condition takes, with its type: a column or an
     # alias of one, a belongs_to by its record, and an association or a
     # table for nested conditions.

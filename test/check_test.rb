@@ -106,6 +106,40 @@ class CheckTest < Minitest::Test
     ], found
   end
 
+  # A method that writes a record's columns past its writers names each
+  # column as a literal or a keyword, and an attribute with no column is
+  # not one. A change in memory, such as toggle, takes any attribute.
+  def test_a_record_write_that_skips_the_writers_names_columns
+    found = Probe.check(<<~RUBY, rbs: PROBE_RBS).map(&:to_s)
+      class Probe
+        def run(customer, order)
+          order.update_columns(note: "x", remark: nil)
+          order.update_column(:placed_at, nil)
+          order.toggle(:gift_wrap).toggle!(:gift_wrap)
+          Order.destroy_by(status: "paid")
+          Order.where(note: nil).delete_by(remark: "x")
+          order.line_items.each { _1.increment!(:quantity).decrement(:unit_price, 2) }
+          order.update_columns(nte: "x")
+          order.update_columns(note: 1)
+          order.update_column(:placd_at, nil)
+          order.update_column(:gift_wrap, true)
+          order.toggle(:gift_wrp)
+          Order.destroy_by(stauts: "paid")
+          order.line_items.each { _1.increment!(:quantty) }
+        end
+      end
+    RUBY
+    assert_equal [
+      "app/probe.rb:9:25: [error] Order has no column nte. Did you mean note? (columns: id, customer_id, coupon_id, status, total, placed_at, note, created_at, updated_at)",
+      "app/probe.rb:10:31: [error] Order.note takes String, not Integer.",
+      "app/probe.rb:11:24: [error] Order has no column placd_at. Did you mean placed_at? (columns: id, customer_id, coupon_id, status, total, placed_at, note, created_at, updated_at)",
+      "app/probe.rb:12:24: [error] Order has no column gift_wrap. (columns: id, customer_id, coupon_id, status, total, placed_at, note, created_at, updated_at)",
+      "app/probe.rb:13:17: [error] Order has no column gift_wrp. Did you mean gift_wrap? (columns: id, customer_id, coupon_id, status, total, placed_at, note, created_at, updated_at)",
+      "app/probe.rb:14:21: [error] Order has no column stauts. Did you mean status? (columns: id, customer_id, coupon_id, status, total, placed_at, note, created_at, updated_at)",
+      "app/probe.rb:15:42: [error] LineItem has no column quantty. Did you mean quantity? (columns: id, order_id, sku, quantity, unit_price, created_at, updated_at)"
+    ], found
+  end
+
   # What a macro such as has_secure_token or accepts_nested_attributes_for
   # generates is answered, untyped, and an assignment takes every public
   # writer the model has, such as a store key's.
