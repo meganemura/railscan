@@ -117,9 +117,15 @@ module Railscan
     # never a reason to boot the app.
     #: () -> Facts?
     def frozen_facts
-      facts = @workspace.facts
-      unless facts
+      path = File.join(@workspace.root, Workspace::FACTS)
+      unless File.file?(path)
         @err.puts "railscan: #{Workspace::FACTS} is missing; run railscan rbs"
+        return nil
+      end
+      begin
+        facts = Facts.load(path)
+      rescue Facts::Invalid => e
+        @err.puts "railscan: #{Workspace::FACTS} cannot be read (#{e.message}); run railscan rbs"
         return nil
       end
       if (changed = @workspace.changed_input(facts))

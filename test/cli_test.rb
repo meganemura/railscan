@@ -32,6 +32,14 @@ class CLITest < Minitest::Test
     end
   end
 
+  def test_check_frozen_fails_on_facts_it_cannot_read
+    in_copy do |dir|
+      File.write(File.join(dir, ".railscan/facts.json"), %({"railscan": 0}))
+      assert_equal [2, "", "railscan: .railscan/facts.json cannot be read (facts.railscan: format 0, but this railscan reads format 1); run railscan rbs\n"],
+                   Shop.railscan(dir, "check", "--frozen")
+    end
+  end
+
   def test_rbs_writes_only_what_is_missing
     in_copy do |dir|
       assert_equal [0, "", ""], Shop.railscan(dir, "rbs")
