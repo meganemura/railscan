@@ -629,7 +629,9 @@ module Railscan
       # @rbs owner: String
       #: (String, Array[String], ?singleton: bool, ?owner: String) -> String?
       def define(name, overloads, singleton: false, owner: @model.name)
-        return nil if taken?(owner, singleton ? :singleton : :instance, name)
+        # RBS refuses a second declaration of one method, and the first
+        # source to name it, such as a column, keeps it.
+        return nil if @written.include?([owner, singleton, name]) || taken?(owner, singleton ? :singleton : :instance, name)
 
         @written << [owner, singleton, name]
         head = "def #{"self." if singleton}#{Signatures.method_name(name)}:"

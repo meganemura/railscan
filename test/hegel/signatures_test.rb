@@ -224,6 +224,16 @@ class SignaturesPropertyTest < Minitest::Test
     end
   end
 
+  # RBS refuses a class that declares one method twice, so whatever the
+  # facts hold, railscan's signatures declare each method at most once.
+  def test_no_method_is_declared_twice
+    Hegel.test(**SETTINGS) do |tc|
+      facts = draw_facts(tc)
+      counts = declared_methods(Railscan::Signatures.of(facts, declarations(draw_declared(tc, facts))).values).tally
+      assert_equal({}, counts.select { _2 > 1 })
+    end
+  end
+
   # Taking one declaration out of the app's signature files puts that
   # method into railscan's, and changes nothing else.
   def test_removing_a_declaration_adds_exactly_that_method
