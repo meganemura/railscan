@@ -101,6 +101,9 @@ module Railscan
     # descends from, nil when that is Object or when something extends it.
     # url_helpers is "paths" when it includes the app's _path and _url
     # helpers, "urls" when it includes only the _url ones, as a mailer does.
+    # generated_methods are what Rails gives a class that is not a model and
+    # no library signature can know, and mailer_actions are a mailer's
+    # actions, which the class answers too.
     class Namespace < Data
       attr_reader name(): String
 
@@ -122,12 +125,16 @@ module Railscan
 
       attr_reader url_helpers(): String?
 
-      def self.new: (String name, String kind, String? superclass, Array[String] includes, Array[String] extends, String? self_type, Array[String] constants, Array[Method] defined_methods, Record? record, String? url_helpers) -> instance
-                  | (name: String, kind: String, superclass: String?, includes: Array[String], extends: Array[String], self_type: String?, constants: Array[String], defined_methods: Array[Method], record: Record?, url_helpers: String?) -> instance
+      attr_reader generated_methods(): Array[Method]
 
-      def self.members: () -> [ :name, :kind, :superclass, :includes, :extends, :self_type, :constants, :defined_methods, :record, :url_helpers ]
+      attr_reader mailer_actions(): Array[Method]
 
-      def members: () -> [ :name, :kind, :superclass, :includes, :extends, :self_type, :constants, :defined_methods, :record, :url_helpers ]
+      def self.new: (String name, String kind, String? superclass, Array[String] includes, Array[String] extends, String? self_type, Array[String] constants, Array[Method] defined_methods, Record? record, String? url_helpers, Array[Method] generated_methods, Array[Method] mailer_actions) -> instance
+                  | (name: String, kind: String, superclass: String?, includes: Array[String], extends: Array[String], self_type: String?, constants: Array[String], defined_methods: Array[Method], record: Record?, url_helpers: String?, generated_methods: Array[Method], mailer_actions: Array[Method]) -> instance
+
+      def self.members: () -> [ :name, :kind, :superclass, :includes, :extends, :self_type, :constants, :defined_methods, :record, :url_helpers, :generated_methods, :mailer_actions ]
+
+      def members: () -> [ :name, :kind, :superclass, :includes, :extends, :self_type, :constants, :defined_methods, :record, :url_helpers, :generated_methods, :mailer_actions ]
     end
 
     # One column. reads is what a read returns and writes what an assignment

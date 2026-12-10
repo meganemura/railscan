@@ -2,7 +2,7 @@
   "railscan": 3,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "be44810ac9246f9131242d1b56f59e6fb4fd7535418e20bc889cc24fcfe80ce2",
+    "digest": "891749326fc70d8e41bd1a446e61f41ea8eed55fdc63298e2bb6d3743a4d7566",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -13,6 +13,7 @@
       "config/application.rb",
       "config/routes.rb",
       "config/routes/**/*.rb",
+      "app/mailers/**/*.rb",
       "app/models/**/*.rb",
       "app/models/concerns/**/*.rb",
       "app/services/**/*.rb",
@@ -23,11 +24,13 @@
     "files": {
       "Gemfile.lock": "2a7a037b0fb55f572c46e852fc6948490e8c57742229793b34f4eb927ff779d4",
       "Steepfile": "dd78af763c40ba3348897cbfca0b94e79ed07a76355da42eeb180206bf8909d5",
+      "app/mailers/receipt_mailer.rb": "04247a74f3a7e816c00394539c87332155a72eb7d48c292428ec2ae88d4a5b3b",
       "app/models/address.rb": "686b03f777826c4bd3cd08135ac58e4b1ab18fe6e3216c3120d85f23a935281b",
       "app/models/application_record.rb": "4f269f401f3a48c1c49a7afee84a2f8bf38db23fc634aca0c0734a23c7dab60c",
       "app/models/comment.rb": "f69304231c79e55d7f6675f643eb9ffab718f32c29cf82f67add0f84cc8f51fb",
       "app/models/concerns/labelled.rb": "927f49c795284f7006657202e87a8828c62852dfe7658dded386728d70aaef5c",
       "app/models/coupon.rb": "c18bd019a5e40afbe416e832db4b8c7ab688cd2b99e254786df9b3936c3d1517",
+      "app/models/current.rb": "34c4ceb929eadbbf7872adbcc18015e81ae19e2715cfad62f8bdf394f18cbe7b",
       "app/models/customer.rb": "c0f3c65dd95ab6c82af09dc790127f67e3c780ef3c9999ae19f4cf2f42a4ce96",
       "app/models/dimensions.rb": "655ef3a9fb398a344f7d66b0e4e11c6c3c213e0039028fdac158ae7def2adc6c",
       "app/models/gift_coupon.rb": "68182905bb04d294a500c56d1a5f56b5420e93778bf374172ef488ddd9b51941",
@@ -44,7 +47,7 @@
       "app/services/receipt_link.rb": "9908ee1739cf565f650a21ab9ba882d21d841f5c7e615fd7ecc731f64f806143",
       "app/services/restock.rb": "2b34d0603b5c12255925f6bc8559f85574a270d6dda25d4c616082a92fa90253",
       "app/services/shipping_quote.rb": "4ebe866d3da02b3666a1c1bc8a170148fcd6f66273907c6cb4e4f83b348980e3",
-      "config/application.rb": "32dc2620d7701c4a3cd866283baa4cebae2e8054fdcae2dd79e768fc2b17f080",
+      "config/application.rb": "ca6fda61b169704db6fe6034d6ac7811232b0f5b8a144c1776c0f946bd55928c",
       "config/railscan.rb": "0903d45c2499a41f25ce287f2b080ba25429b883a7e5d3e7ec222b3f1e9f99a3",
       "config/routes.rb": "e683c705530196e7522de90c1e9a04ec8802be050562172a9e14a41aa2887d1e",
       "db/schema.rb": "e1ead65c85037ab2fb7f63f02f493f350832a5318f07b2edb38debed0a0b0914",
@@ -65,7 +68,9 @@
     "rails_info_properties_url",
     "rails_info_routes_path",
     "rails_info_routes_url",
-    "rails_info_url"
+    "rails_info_url",
+    "rails_mailers_path",
+    "rails_mailers_url"
   ],
   "namespaces": [
     {
@@ -85,7 +90,9 @@
         ],
         "keyword_init": null
       },
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "ApplicationRecord",
@@ -97,7 +104,9 @@
       "constants": [],
       "defined_methods": [],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "Checkout",
@@ -158,7 +167,9 @@
         }
       ],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "Comment",
@@ -170,7 +181,9 @@
       "constants": [],
       "defined_methods": [],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "Coupon",
@@ -186,7 +199,76 @@
       "constants": [],
       "defined_methods": [],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
+    },
+    {
+      "name": "Current",
+      "kind": "class",
+      "superclass": "ActiveSupport::CurrentAttributes",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "customer_name",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
+      "record": null,
+      "url_helpers": null,
+      "generated_methods": [
+        {
+          "name": "customer",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "customer=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "customer",
+          "singleton": true,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "customer=",
+          "singleton": true,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "customer_name",
+          "singleton": true,
+          "visibility": "public",
+          "parameters": [
+            [
+              "block",
+              "&"
+            ]
+          ]
+        }
+      ],
+      "mailer_actions": []
     },
     {
       "name": "Customer",
@@ -202,7 +284,9 @@
       "constants": [],
       "defined_methods": [],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "Customer::Id",
@@ -214,7 +298,9 @@
       "constants": [],
       "defined_methods": [],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "Dimensions",
@@ -233,7 +319,9 @@
         ],
         "keyword_init": null
       },
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "GiftCoupon",
@@ -245,7 +333,9 @@
       "constants": [],
       "defined_methods": [],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "Labelled",
@@ -266,7 +356,9 @@
         }
       ],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "Labelled::ClassMethods",
@@ -285,7 +377,9 @@
         }
       ],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "LineItem",
@@ -297,7 +391,9 @@
       "constants": [],
       "defined_methods": [],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "Money",
@@ -349,7 +445,9 @@
         }
       ],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "Money::Type",
@@ -401,7 +499,9 @@
         }
       ],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "Order",
@@ -439,7 +539,9 @@
         }
       ],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "Order::Id",
@@ -451,7 +553,9 @@
       "constants": [],
       "defined_methods": [],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "Parcel",
@@ -492,7 +596,9 @@
         ],
         "keyword_init": null
       },
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "Payments",
@@ -504,7 +610,9 @@
       "constants": [],
       "defined_methods": [],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "Payments::CardCharge",
@@ -534,7 +642,9 @@
         }
       ],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "Payments::Declined",
@@ -546,7 +656,9 @@
       "constants": [],
       "defined_methods": [],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "ReceiptLink",
@@ -578,7 +690,101 @@
         }
       ],
       "record": null,
-      "url_helpers": "paths"
+      "url_helpers": "paths",
+      "generated_methods": [
+        {
+          "name": "default_url_options",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "default_url_options=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req"
+            ]
+          ]
+        },
+        {
+          "name": "default_url_options?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "default_url_options",
+          "singleton": true,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "default_url_options=",
+          "singleton": true,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        {
+          "name": "default_url_options?",
+          "singleton": true,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
+      "mailer_actions": []
+    },
+    {
+      "name": "ReceiptMailer",
+      "kind": "class",
+      "superclass": "ActionMailer::Base",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "receipt",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "order"
+            ],
+            [
+              "key",
+              "copy"
+            ]
+          ]
+        }
+      ],
+      "record": null,
+      "url_helpers": "urls",
+      "generated_methods": [],
+      "mailer_actions": [
+        {
+          "name": "receipt",
+          "singleton": true,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "order"
+            ],
+            [
+              "key",
+              "copy"
+            ]
+          ]
+        }
+      ]
     },
     {
       "name": "Report",
@@ -590,7 +796,9 @@
       "constants": [],
       "defined_methods": [],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "Restock",
@@ -637,7 +845,9 @@
         }
       ],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "ShippingQuote",
@@ -730,7 +940,9 @@
         }
       ],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "TypedId",
@@ -811,7 +1023,9 @@
         }
       ],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "TypedId::Type",
@@ -880,7 +1094,9 @@
         }
       ],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "UpcaseString",
@@ -904,7 +1120,9 @@
         }
       ],
       "record": null,
-      "url_helpers": null
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
     }
   ],
   "models": [

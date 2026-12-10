@@ -6,4 +6,10 @@ class ::ReceiptLink
 
   def initialize: (untyped order) ?{ (?) -> untyped } -> void
   def path: () ?{ (?) -> untyped } -> untyped
+  def default_url_options: () ?{ (?) -> untyped } -> untyped
+  def default_url_options=: (untyped) ?{ (?) -> untyped } -> untyped
+  def default_url_options?: () ?{ (?) -> untyped } -> untyped
+  def self.default_url_options: () ?{ (?) -> untyped } -> untyped
+  def self.default_url_options=: (untyped value) ?{ (?) -> untyped } -> untyped
+  def self.default_url_options?: () ?{ (?) -> untyped } -> untyped
 end

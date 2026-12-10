@@ -5,6 +5,7 @@ interface ::_RouteUrlHelpers
   def rails_info_properties_url: (*untyped, **untyped) -> ::String
   def rails_info_routes_url: (*untyped, **untyped) -> ::String
   def rails_info_url: (*untyped, **untyped) -> ::String
+  def rails_mailers_url: (*untyped, **untyped) -> ::String
 end
 
 interface ::_RoutePathHelpers
@@ -13,4 +14,5 @@ interface ::_RoutePathHelpers
   def rails_info_path: (*untyped, **untyped) -> ::String
   def rails_info_properties_path: (*untyped, **untyped) -> ::String
   def rails_info_routes_path: (*untyped, **untyped) -> ::String
+  def rails_mailers_path: (*untyped, **untyped) -> ::String
 end

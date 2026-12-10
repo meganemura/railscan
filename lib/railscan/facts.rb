@@ -67,6 +67,9 @@ module Railscan
     # descends from, nil when that is Object or when something extends it.
     # url_helpers is "paths" when it includes the app's _path and _url
     # helpers, "urls" when it includes only the _url ones, as a mailer does.
+    # generated_methods are what Rails gives a class that is not a model and
+    # no library signature can know, and mailer_actions are a mailer's
+    # actions, which the class answers too.
     Namespace = Data.define(
       :name, #: String
       :kind, #: String
@@ -77,7 +80,9 @@ module Railscan
       :constants, #: Array[String]
       :defined_methods, #: Array[Method]
       :record, #: Record?
-      :url_helpers #: String?
+      :url_helpers, #: String?
+      :generated_methods, #: Array[Method]
+      :mailer_actions #: Array[Method]
     )
 
     # One column. reads is what a read returns and writes what an assignment
@@ -179,7 +184,9 @@ module Railscan
         namespaces: namespaces.map do |namespace|
           namespace.to_h.merge(
             defined_methods: namespace.defined_methods.map(&:to_json_value),
-            record: namespace.record&.to_h
+            record: namespace.record&.to_h,
+            generated_methods: namespace.generated_methods.map(&:to_json_value),
+            mailer_actions: namespace.mailer_actions.map(&:to_json_value)
           )
         end,
         models: models.map do |model|
@@ -256,7 +263,9 @@ module Railscan
           constants: each("constants") { _1.as(String) },
           defined_methods: each("defined_methods") { _1.defined_method },
           record: self["record"].value.nil? ? nil : self["record"].record,
-          url_helpers: self["url_helpers"].value.nil? ? nil : one_of("url_helpers", %w[paths urls])
+          url_helpers: self["url_helpers"].value.nil? ? nil : one_of("url_helpers", %w[paths urls]),
+          generated_methods: each("generated_methods") { _1.defined_method },
+          mailer_actions: each("mailer_actions") { _1.defined_method }
         )
       end
 

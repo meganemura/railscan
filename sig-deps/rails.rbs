@@ -21,3 +21,13 @@ module ActiveRecord
     end
   end
 end
+
+module ActiveSupport
+  class CurrentAttributes
+  end
+end
+
+module ActionMailer
+  class Base
+  end
+end

@@ -41,6 +41,13 @@ module Railscan
 
     UNDECLARED_FIX: String
 
+    # What a mailer's action returns when the class is called. The delivery
+    # is a Delegator: it hands each method it does not define to the mail
+    # message the action makes, so it answers the message's methods too.
+    DELIVERY: String
+
+    MESSAGE: String
+
     # The interfaces that hold the app's route helpers, by what a class or
     # module includes: a mailer's url helpers have no _path methods. Rails
     # generates the helpers in a module with no name, so RBS needs a name of
@@ -102,6 +109,10 @@ module Railscan
       # @rbs name: String
       # : (String) -> bool
       def included_by_module?: (String) -> bool
+
+      # @rbs name: String
+      # : (String) -> bool
+      def model?: (String) -> bool
 
       # Which route helpers the app's class or module named includes, nil
       # when it includes none or is not the app's.
@@ -218,6 +229,23 @@ module Railscan
 
       # : () -> Array[String]
       def defined_methods: () -> Array[String]
+
+      # What Rails gives a class that is not a model, exact in shape and
+      # untyped. A model's are the model signature's.
+      # : () -> Array[String]
+      def generated_methods: () -> Array[String]
+
+      # A mailer's action called on the class takes the action's arguments
+      # and returns the delivery, which runs the action when it is used.
+      # : () -> Array[String]
+      def mailer_actions: () -> Array[String]
+
+      # Whether the app's files or signatures, or another part of the
+      # skeleton, already declare the method: RBS refuses a second one.
+      # @rbs singleton: bool
+      # @rbs name: String
+      # : (bool, String) -> bool
+      def written?: (bool, String) -> bool
 
       # A Data class takes its members by position or by keyword, all of
       # them unless its own initialize gives defaults. A Struct takes what

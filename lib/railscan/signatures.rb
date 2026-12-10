@@ -82,6 +82,12 @@ module Railscan
 
     UNDECLARED_FIX = "add a signature for it: a gem's from gem_rbs_collection, or the app's own under sig/" #: String
 
+    # What a mailer's action returns when the class is called. The delivery
+    # is a Delegator: it hands each method it does not define to the mail
+    # message the action makes, so it answers the message's methods too.
+    DELIVERY = "ActionMailer::MessageDelivery" #: String
+    MESSAGE = "Mail::Message" #: String
+
     # The interfaces that hold the app's route helpers, by what a class or
     # module includes: a mailer's url helpers have no _path methods. Rails
     # generates the helpers in a module with no name, so RBS needs a name of
@@ -177,6 +183,10 @@ module Railscan
       #: (String) -> bool
       def included_by_module?(name) = @facts.namespaces.any? { _1.kind == "module" && _1.includes.include?(name) }
 
+      # @rbs name: String
+      #: (String) -> bool
+      def model?(name) = !@facts.model(name).nil?
+
       # Which route helpers the app's class or module named includes, nil
       # when it includes none or is not the app's.
       # @rbs name: String?
@@ -208,7 +218,7 @@ module Railscan
           model = @facts.model(name)
           namespace = @facts.namespace(name) || Facts::Namespace.new(
             name: name, kind: "class", superclass: model&.superclass, includes: [], extends: [], self_type: nil,
-            constants: [], defined_methods: [], record: nil, url_helpers: nil
+            constants: [], defined_methods: [], record: nil, url_helpers: nil, generated_methods: [], mailer_actions: []
           )
           skeleton = Skeleton.new(namespace, self)
           text = model ? Model.new(model, @facts, skeleton).to_rbs : skeleton.to_rbs
@@ -293,7 +303,7 @@ module Railscan
       end
 
       #: () -> Array[String]
-      def members = [*constants, *included_hook, *record_methods, *defined_methods]
+      def members = [*constants, *included_hook, *record_methods, *defined_methods, *generated_methods, *mailer_actions]
 
       # Whether a signature outside railscan declares the member of the
       # class or module named.
@@ -381,6 +391,52 @@ module Railscan
           visibility = method.visibility == "private" && !initialize ? "private " : ""
           "#{visibility}def #{"self." if method.singleton}#{name}: #{Signatures.parameters(method.parameters)} #{BLOCK} -> #{initialize ? "void" : "untyped"}"
         end
+      end
+
+      # What Rails gives a class that is not a model, exact in shape and
+      # untyped. A model's are the model signature's.
+      #: () -> Array[String]
+      def generated_methods
+        return [] if @writer.model?(@name)
+
+        @namespace.generated_methods.filter_map do |method|
+          next if written?(method.singleton, method.name)
+
+          name = spell(method.name) or next
+          "#{"private " if method.visibility == "private"}def #{"self." if method.singleton}#{name}: #{Signatures.parameters(method.parameters)} #{BLOCK} -> untyped"
+        end
+      end
+
+      # A mailer's action called on the class takes the action's arguments
+      # and returns the delivery, which runs the action when it is used.
+      #: () -> Array[String]
+      def mailer_actions
+        return [] if @namespace.mailer_actions.empty? || @writer.model?(@name)
+
+        delivery = "::#{DELIVERY}" if @writer.known?(DELIVERY)
+        delivery = "(#{delivery} & ::#{MESSAGE})" if delivery && @writer.known?(MESSAGE)
+        delivery ||= leave("what its actions return", "the signatures the app reads do not declare #{DELIVERY}, so it is untyped", UNDECLARED_FIX) || "untyped"
+        @namespace.mailer_actions.filter_map do |method|
+          next if written?(true, method.name) || @namespace.generated_methods.any? { _1.singleton && _1.name == method.name }
+
+          name = spell(method.name) or next
+          "def self.#{name}: #{Signatures.parameters(method.parameters)} #{BLOCK} -> #{delivery}"
+        end
+      end
+
+      # Whether the app's files or signatures, or another part of the
+      # skeleton, already declare the method: RBS refuses a second one.
+      # @rbs singleton: bool
+      # @rbs name: String
+      #: (bool, String) -> bool
+      def written?(singleton, name)
+        return true if defines?(singleton, name) || declared?(singleton ? :singleton : :instance, name)
+        return true if singleton && name == "included" && !included_hook.empty?
+
+        record = @namespace.record or return false
+        return %w[new [] members].include?(name) if singleton
+
+        record.fields.include?(record.kind == "struct" ? name.delete_suffix("=") : name)
       end
 
       # A Data class takes its members by position or by keyword, all of

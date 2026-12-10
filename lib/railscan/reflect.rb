@@ -224,7 +224,7 @@ module Railscan
         scopes: scopes(klass, enums),
         relation_methods: delegated(klass, dirs, ActiveRecord::Relation),
         proxy_methods: delegated(klass, dirs, ActiveRecord::Associations::CollectionProxy),
-        generated_methods: generated(klass, dirs),
+        generated_methods: model_generated(klass, dirs),
         accessors: accessors(klass, untyped),
         untyped: untyped
       }
@@ -247,8 +247,7 @@ module Railscan
         real = file && real(file)
         next unless real && dirs.any? { real.start_with?("#{_1}/") }
 
-        parameters = method.parameters.map { |kind, parameter| parameter ? [kind.to_s, parameter.to_s] : [kind.to_s] }
-        { name: name.to_s, singleton: false, visibility: "public", parameters: parameters }
+        method_fact(name, false, "public", method)
       end
     end
 
@@ -267,36 +266,65 @@ module Railscan
       false
     end
 
-    # The instance methods Rails generates for the model, which no
-    # signature of a library can know: those defined on the model itself or
-    # in a module that is not a public constant, by a file outside the app's
-    # own. The modules Rails keeps a model's attribute and association
-    # methods in are left out, because the columns and the associations give
-    # those their types, except for the writers accepts_nested_attributes_for
-    # adds there. A name that starts with an underscore, and the autosave
-    # and validation callbacks of each association, are Rails' own hooks.
+    # The model's generated instance methods. The modules Rails keeps a
+    # model's attribute and association methods in are left out, because
+    # the columns and the associations give those their types, except for
+    # the writers accepts_nested_attributes_for adds there. The autosave and
+    # validation callbacks of each association are Rails' own hooks.
     # @rbs klass: untyped
     # @rbs dirs: Array[String]
     #: (untyped, Array[String]) -> Array[Hash[Symbol, untyped]]
-    def self.generated(klass, dirs)
+    def self.model_generated(klass, dirs)
       nested = klass.nested_attributes_options.keys.map { "#{_1}_attributes=" }
+      generated(klass, dirs) do |name, owner|
+        name.start_with?("autosave_associated_records_for_", "validate_associated_records_for_") ||
+          (owner.name&.end_with?("::GeneratedAttributeMethods", "::GeneratedAssociationMethods") && !nested.include?(name))
+      end
+    end
+
+    # The instance methods Rails generates for the class, which no
+    # signature of a library can know: those defined on the class itself or
+    # in a module that is not a public constant, by a file outside the app's
+    # own. A name that starts with an underscore is Rails' own hook. The
+    # block leaves out a method by its name and the module that defines it.
+    # @rbs klass: untyped
+    # @rbs dirs: Array[String]
+    # @rbs &skip: (String, untyped) -> boolish
+    #: (untyped, Array[String]) { (String, untyped) -> boolish } -> Array[Hash[Symbol, untyped]]
+    def self.generated(klass, dirs, &skip)
       %i[public private].flat_map do |visibility|
         klass.public_send(:"#{visibility}_instance_methods").sort.filter_map do |name|
-          next if name.start_with?("_", "autosave_associated_records_for_", "validate_associated_records_for_")
+          next if name.start_with?("_")
 
           method = klass.instance_method(name)
           owner = method.owner
           next unless owner.equal?(klass) || !public_constant?(owner)
-          next if owner.name&.end_with?("::GeneratedAttributeMethods", "::GeneratedAssociationMethods") && !nested.include?(name.to_s)
+          next if skip.call(name.to_s, owner) || !outside?(method, dirs)
 
-          file = method.source_location&.first
-          real = file && real(file)
-          next if real.nil? || dirs.any? { real.start_with?("#{_1}/") }
-
-          parameters = method.parameters.map { |kind, parameter| parameter ? [kind.to_s, parameter.to_s] : [kind.to_s] }
-          { name: name.to_s, singleton: false, visibility: visibility.to_s, parameters: parameters }
+          method_fact(name, false, visibility, method)
         end
       end
+    end
+
+    # Whether a file outside the app's own directories defines the method.
+    # @rbs method: untyped
+    # @rbs dirs: Array[String]
+    #: (untyped, Array[String]) -> bool
+    def self.outside?(method, dirs)
+      file = method.source_location&.first
+      real = file && real(file)
+      !real.nil? && dirs.none? { real.start_with?("#{_1}/") }
+    end
+
+    # A method as the facts hold it.
+    # @rbs name: Symbol | String
+    # @rbs singleton: bool
+    # @rbs visibility: Symbol | String
+    # @rbs method: untyped
+    #: (Symbol | String, bool, Symbol | String, untyped) -> Hash[Symbol, untyped]
+    def self.method_fact(name, singleton, visibility, method)
+      parameters = method.parameters.map { |kind, parameter| parameter ? [kind.to_s, parameter.to_s] : [kind.to_s] }
+      { name: name.to_s, singleton: singleton, visibility: visibility.to_s, parameters: parameters }
     end
 
     # Methods a model answers that no column or association declares a type
@@ -567,8 +595,54 @@ module Railscan
           constants: mod.constants(false).reject { named(mod.const_get(_1, false), "#{mod.name}::#{_1}") }.map(&:to_s).sort,
           defined_methods: defined_methods(chain),
           record: record(mod),
-          url_helpers: @url_helpers.find { |_, helpers| mod.include?(helpers) }&.first
+          url_helpers: @url_helpers.find { |_, helpers| mod.include?(helpers) }&.first,
+          generated_methods: generated(mod),
+          mailer_actions: mailer_actions(mod)
         }
+      end
+
+      # The methods Rails generates for a class that is not a model, which
+      # writes its models' own: instance methods by the rule of
+      # Reflect.generated, except the ones the route helpers bring, and class
+      # methods defined on the class itself that its superclass does not
+      # answer. A CurrentAttributes class answers each public method of its
+      # instance through method_missing, so those are class methods too.
+      # @rbs mod: untyped
+      #: (untyped) -> Array[Hash[Symbol, untyped]]
+      def generated(mod)
+        return [] unless mod.is_a?(Class) && !(defined?(ActiveRecord::Base) && mod < ActiveRecord::Base)
+
+        instance = Reflect.generated(mod, @dirs) { |_, owner| @url_helpers.values.any? { _1 <= owner } }
+        singleton = mod.singleton_class.public_instance_methods(false).sort.filter_map do |name|
+          method = mod.method(name)
+          next if name.start_with?("_") || mod.superclass.respond_to?(name) || !Reflect.outside?(method, @dirs)
+
+          Reflect.method_fact(name, true, "public", method)
+        end
+        instance + singleton + forwarded(mod)
+      end
+
+      # @rbs mod: untyped
+      #: (untyped) -> Array[Hash[Symbol, untyped]]
+      def forwarded(mod)
+        return [] unless defined?(ActiveSupport::CurrentAttributes) && mod < ActiveSupport::CurrentAttributes
+
+        (mod.public_instance_methods - ActiveSupport::CurrentAttributes.public_instance_methods).sort.filter_map do |name|
+          next if mod.singleton_class.method_defined?(name)
+
+          Reflect.method_fact(name, true, "public", mod.instance_method(name))
+        end
+      end
+
+      # A mailer answers each of its actions as a class method that returns
+      # the delivery, through method_missing. Rails decides which methods
+      # are actions.
+      # @rbs mod: untyped
+      #: (untyped) -> Array[Hash[Symbol, untyped]]
+      def mailer_actions(mod)
+        return [] unless defined?(ActionMailer::Base) && mod < ActionMailer::Base
+
+        mod.action_methods.sort.map { Reflect.method_fact(_1, true, "public", mod.instance_method(_1)) }
       end
 
       # The modules among the ancestors that no other of them brings in, in

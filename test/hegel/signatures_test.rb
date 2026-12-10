@@ -113,7 +113,11 @@ class SignaturesPropertyTest < Minitest::Test
       self_type: kind == "module" ? tc.draw(optional(sampled_from(["ApplicationRecord", "Quote", "Unknown::Base"]))) : nil,
       constants: tc.draw(arrays(sampled_from(%w[LIMIT RATES Ok odd-name]), max_size: 2, unique: true)),
       defined_methods: methods.sort_by { [_1.singleton ? 1 : 0, _1.name] }, record: record,
-      url_helpers: tc.draw(sampled_from([nil, "paths", "urls"]))
+      url_helpers: tc.draw(sampled_from([nil, "paths", "urls"])),
+      generated_methods: [false, true].flat_map do |singleton|
+        tc.draw(arrays(sampled_from(METHOD_NAMES), max_size: 3, unique: true)).map { defined_method(tc, _1, singleton) }
+      end,
+      mailer_actions: tc.draw(arrays(sampled_from(METHOD_NAMES), max_size: 3, unique: true)).map { defined_method(tc, _1, true).with(visibility: "public") }
     )
   end
 

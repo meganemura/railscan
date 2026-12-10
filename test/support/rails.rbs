@@ -13,6 +13,24 @@ module ActiveSupport
 
   class HashWithIndifferentAccess[T, U] < ::Hash[T, U]
   end
+
+  class CurrentAttributes
+  end
+end
+
+module ActionMailer
+  class Base
+  end
+
+  class MessageDelivery
+    def deliver_later: () -> untyped
+  end
+end
+
+module Mail
+  class Message
+    def subject: () -> untyped
+  end
 end
 
 module ActionDispatch
