@@ -50,13 +50,18 @@ class SignaturesPropertyTest < Minitest::Test
     attributes = names.map { attribute(tc, _1) }
     associations = tc.draw(arrays(odd_name, max_size: 3, unique: true)).map { association(tc, _1, models) }
     key = tc.draw(one_of(optional(sampled_from(names)), just(names.first(2))))
+    scopes = tc.draw(arrays(odd_name, max_size: 2, unique: true))
     Railscan::Facts::Model.new(
       name: model_name, superclass: tc.draw(sampled_from(%w[ActiveRecord::Base ApplicationRecord])),
       table: model_name.downcase.tr(":", "_"), primary_key: key, path: "app/models/#{model_name.downcase}.rb",
       attributes: attributes, associations: associations,
       aliases: tc.draw(arrays(odd_name, max_size: 2, unique: true)).to_h { [_1, tc.draw(sampled_from(names + ["gone"]))] }.sort.to_h,
       virtual_attributes: (tc.draw(arrays(odd_name, max_size: 2, unique: true)) - names).map { attribute(tc, _1) },
-      enums: tc.draw(booleans) ? [enum(tc, names.last)] : [], scopes: tc.draw(arrays(odd_name, max_size: 2, unique: true)),
+      enums: tc.draw(booleans) ? [enum(tc, names.last)] : [], scopes: scopes,
+      scope_extensions: tc.draw(arrays(sampled_from(scopes + ["gone"]), max_size: 2, unique: true)).map do |scope|
+        methods = tc.draw(arrays(sampled_from(METHOD_NAMES), max_size: 2, unique: true)).map { defined_method(tc, _1, false) }
+        Railscan::Facts::ScopeExtension.new(scope: scope, defined_methods: methods)
+      end,
       relation_methods: tc.draw(arrays(sampled_from(METHOD_NAMES), max_size: 2, unique: true)).map { defined_method(tc, _1, false) },
       generated_methods: tc.draw(arrays(sampled_from(METHOD_NAMES + names.map { "#{_1}=" }), max_size: 3, unique: true)).map { defined_method(tc, _1, false) },
       proxy_methods: tc.draw(arrays(sampled_from(METHOD_NAMES), max_size: 2, unique: true)).map { defined_method(tc, _1, false) },

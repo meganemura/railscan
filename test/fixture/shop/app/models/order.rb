@@ -16,7 +16,10 @@ class Order < ApplicationRecord
 
   enum :status, { pending: "pending", paid: "paid", shipped: "shipped" }, default: "pending"
 
-  scope :placed, -> { where.not(placed_at: nil) }
+  # The block extends the relation the scope returns.
+  scope :placed, -> { where.not(placed_at: nil) } do
+    def newest_first = order(placed_at: :desc)
+  end
 
   def summary = "#{status}: #{total.cents}"
 

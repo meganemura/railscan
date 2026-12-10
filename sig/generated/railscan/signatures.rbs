@@ -37,6 +37,9 @@ module Railscan
     # unnamed, which changes nothing a call can do.
     PARAMETER: Regexp
 
+    # A scope name an interface name can end in.
+    SCOPE_INTERFACE: Regexp
+
     # Any method takes a block: Ruby lets every method yield.
     BLOCK: String
 
@@ -401,6 +404,18 @@ module Railscan
       def to_rbs: () -> String
 
       private
+
+      # A scope's block extends the relation the scope returns. The module
+      # it makes has no name, so an interface of the model's, by scope,
+      # stands for it. A scope an interface name cannot end in returns the
+      # relation alone, and untyped says so.
+      # : () -> Hash[String, String]
+      def scope_interfaces: () -> Hash[String, String]
+
+      # Each scope's interface: the public methods of its block, by the
+      # shape Ruby reports, untyped.
+      # : () -> Array[String]
+      def scope_extensions: () -> Array[String]
 
       # @rbs lines: Array[String]
       # : (Array[String]) -> String

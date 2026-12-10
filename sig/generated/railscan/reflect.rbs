@@ -81,6 +81,21 @@ module Railscan
       def delegate_missing_to: (untyped, **untyped) -> untyped
     end
 
+    # The module each scope's block makes, by class and scope name, nil for
+    # a scope with no block. Rails keeps it only inside the method it
+    # defines for the scope.
+    SCOPE_EXTENSIONS: Hash[untyped, Hash[String, Module?]]
+
+    # Records the extension of every scope defined after it is installed,
+    # built from the block as Rails builds it. A scope with no block is
+    # recorded too, as it replaces a superclass's scope of the same name.
+    module ScopeRecorder
+      # @rbs name: untyped
+      # @rbs body: untyped
+      # : (untyped, untyped) ?{ (?) [self: Module] -> untyped } -> untyped
+      def scope: (untyped, untyped) ?{ (?) [self: Module] -> untyped } -> untyped
+    end
+
     # Records the options of every enum call made after it is installed.
     module EnumRecorder
       # @rbs name: untyped
@@ -172,6 +187,12 @@ module Railscan
     # @rbs &skip: (String, untyped) -> boolish
     # : (untyped, Array[String]) { (String, untyped) -> boolish } -> Array[Hash[Symbol, untyped]]
     def self.generated: (untyped, Array[String]) { (String, untyped) -> boolish } -> Array[Hash[Symbol, untyped]]
+
+    # The public methods of each scope's block, for the scopes the model
+    # answers: its own and those of its superclasses.
+    # @rbs klass: untyped
+    # : (untyped) -> Array[Hash[Symbol, untyped]]
+    def self.scope_extensions: (untyped) -> Array[Hash[Symbol, untyped]]
 
     # The methods a model hands to the target of delegate_missing_to: each
     # public method of the target's class that the model does not answer

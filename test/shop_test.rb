@@ -29,14 +29,17 @@ class ShopTest < Minitest::Test
 
   ORDER_COLUMNS = "(columns: id, customer_id, coupon_id, status, total, placed_at, note, created_at, updated_at)"
 
-  # What Steep cannot follow in the shop's concern: the lambda a scope
-  # runs on the including model's relation, a method defined in a block
-  # that Ruby runs in another module, and self.class of a module's
-  # instance, which RBS types as the self type's class alone.
-  CONCERN = <<~TEXT
+  # What Steep cannot follow in the shop. In the concern: the lambda a
+  # scope runs on the including model's relation, a method defined in a
+  # block that Ruby runs in another module, and self.class of a module's
+  # instance, which RBS types as the self type's class alone. In Order: a
+  # method defined in a scope's block, which Steep reads as the model's.
+  STEEP = <<~TEXT
     app/models/concerns/labelled.rb:8:30: [error] Type `singleton(::ApplicationRecord)` does not have method `order`
     app/models/concerns/labelled.rb:12:8: [warning] Method `::Labelled#label_prefix` is not declared in RBS
     app/models/concerns/labelled.rb:15:28: [error] Type `singleton(::ApplicationRecord)` does not have method `label_prefix`
+    app/models/order.rb:21:8: [warning] Method `::Order#newest_first` is not declared in RBS
+    app/models/order.rb:21:23: [error] Type `::Order` does not have method `order`
   TEXT
 
   def setup = Shop.require!(self)
@@ -65,12 +68,12 @@ class ShopTest < Minitest::Test
   def test_check_reports_what_steep_cannot_follow_and_names_each_planted_mistake
     Dir.mktmpdir do |dir|
       Shop.copy(dir, database: true)
-      assert_equal [1, CONCERN, "3 diagnostics\n"], Shop.railscan(dir, "check", "--frozen")
+      assert_equal [1, STEEP, "5 diagnostics\n"], Shop.railscan(dir, "check", "--frozen")
 
       File.write(File.join(dir, "app/services/planted.rb"), PLANTED)
       File.write(File.join(dir, "sig/planted.rbs"), PLANTED_RBS)
-      assert_equal [1, <<~TEXT, "8 diagnostics\n"], Shop.railscan(dir, "check")
-        #{CONCERN.chomp}
+      assert_equal [1, <<~TEXT, "10 diagnostics\n"], Shop.railscan(dir, "check")
+        #{STEEP.chomp}
         app/services/planted.rb:5:16: [error] Order has no column nte. Did you mean note? #{ORDER_COLUMNS}
         app/services/planted.rb:6:39: [error] Order.customer_id takes Customer::Id, Integer, or String, not Order::Id.
         app/services/planted.rb:7:22: [error] LineItem has no association ordr. Did you mean order? (associations: order)
@@ -88,14 +91,17 @@ class ShopTest < Minitest::Test
     end
   end
 
-  # What the shelf holds for the shop: the three diagnostics of the concern.
+  # What the shelf holds for the shop: the five diagnostics Steep cannot
+  # follow.
   SHELF = <<~JSON
     {
       "railscan": 1,
       "diagnostics": [
         {"path":"app/models/concerns/labelled.rb","id":"Ruby::NoMethod","message":"Type `singleton(::ApplicationRecord)` does not have method `label_prefix`","count":1},
         {"path":"app/models/concerns/labelled.rb","id":"Ruby::NoMethod","message":"Type `singleton(::ApplicationRecord)` does not have method `order`","count":1},
-        {"path":"app/models/concerns/labelled.rb","id":"Ruby::UndeclaredMethodDefinition","message":"Method `::Labelled#label_prefix` is not declared in RBS","count":1}
+        {"path":"app/models/concerns/labelled.rb","id":"Ruby::UndeclaredMethodDefinition","message":"Method `::Labelled#label_prefix` is not declared in RBS","count":1},
+        {"path":"app/models/order.rb","id":"Ruby::NoMethod","message":"Type `::Order` does not have method `order`","count":1},
+        {"path":"app/models/order.rb","id":"Ruby::UndeclaredMethodDefinition","message":"Method `::Order#newest_first` is not declared in RBS","count":1}
       ]
     }
   JSON
@@ -105,15 +111,15 @@ class ShopTest < Minitest::Test
   def test_the_baseline_hides_what_was_there_and_check_prints_what_is_new
     Dir.mktmpdir do |dir|
       Shop.copy(dir, database: true)
-      assert_equal [0, "", "railscan: wrote .railscan/baseline.json\n0 diagnostics (3 in the baseline)\n"], Shop.railscan(dir, "baseline")
+      assert_equal [0, "", "railscan: wrote .railscan/baseline.json\n0 diagnostics (5 in the baseline)\n"], Shop.railscan(dir, "baseline")
       assert_equal SHELF, File.read(File.join(dir, ".railscan/baseline.json"))
-      assert_equal [0, "", "railscan: .railscan/baseline.json is up to date\n0 diagnostics (3 in the baseline)\n"], Shop.railscan(dir, "baseline")
+      assert_equal [0, "", "railscan: .railscan/baseline.json is up to date\n0 diagnostics (5 in the baseline)\n"], Shop.railscan(dir, "baseline")
 
       labelled = File.join(dir, "app/models/concerns/labelled.rb")
       File.write(labelled, "\n#{File.read(labelled)}")
       File.write(File.join(dir, "app/services/planted.rb"), PLANTED.sub("  end\nend\n", "    1 + \"a\"\n  end\nend\n"))
       File.write(File.join(dir, "sig/planted.rbs"), PLANTED_RBS)
-      assert_equal [1, <<~TEXT, "6 diagnostics (3 in the baseline)\n"], Shop.railscan(dir, "check")
+      assert_equal [1, <<~TEXT, "6 diagnostics (5 in the baseline)\n"], Shop.railscan(dir, "check")
         app/services/planted.rb:5:16: [error] Order has no column nte. Did you mean note? #{ORDER_COLUMNS}
         app/services/planted.rb:6:39: [error] Order.customer_id takes Customer::Id, Integer, or String, not Order::Id.
         app/services/planted.rb:7:22: [error] LineItem has no association ordr. Did you mean order? (associations: order)
@@ -133,10 +139,10 @@ class ShopTest < Minitest::Test
       gone = %(    {"path":"app/models/order.rb","id":"Ruby::NoMethod","message":"Type `::Order` does not have method `staus`","count":2},\n)
       File.write(File.join(dir, ".railscan/baseline.json"), SHELF.sub(%(  "diagnostics": [\n), %(  "diagnostics": [\n#{gone})))
       stale = "railscan: .railscan/baseline.json holds 2 diagnostics that no longer occur; run railscan baseline\n"
-      assert_equal [0, "", "#{stale}0 diagnostics (3 in the baseline)\n"], Shop.railscan(dir, "check")
-      assert_equal [2, "", "#{stale}0 diagnostics (3 in the baseline)\n"], Shop.railscan(dir, "check", "--frozen")
-      assert_equal [0, "", "#{stale}0 diagnostics (0 in the baseline)\n"], Shop.railscan(dir, "check", "app/models/order.rb")
-      assert_equal [1, CONCERN, "3 diagnostics\n"], Shop.railscan(dir, "check", "--no-baseline")
+      assert_equal [0, "", "#{stale}0 diagnostics (5 in the baseline)\n"], Shop.railscan(dir, "check")
+      assert_equal [2, "", "#{stale}0 diagnostics (5 in the baseline)\n"], Shop.railscan(dir, "check", "--frozen")
+      assert_equal [0, "", "#{stale}0 diagnostics (2 in the baseline)\n"], Shop.railscan(dir, "check", "app/models/order.rb")
+      assert_equal [1, STEEP, "5 diagnostics\n"], Shop.railscan(dir, "check", "--no-baseline")
 
       File.write(File.join(dir, ".railscan/baseline.json"), "{")
       status, out, err = Shop.railscan(dir, "check")
@@ -150,7 +156,7 @@ class ShopTest < Minitest::Test
   def test_unchecked_names_each_query_railscan_could_not_check_and_why
     Dir.mktmpdir do |dir|
       Shop.copy(dir)
-      assert_equal [0, <<~TEXT, "checked 9 of 11 query calls\n"], Shop.railscan(dir, "unchecked")
+      assert_equal [0, <<~TEXT, "checked 10 of 12 query calls\n"], Shop.railscan(dir, "unchecked")
         app/services/restock.rb:10:33: where is not checked: @customer.orders is untyped; Restock declares no type for @customer
         app/services/restock.rb:12:37: pluck is not checked: order.line_items is untyped; order is a parameter of Restock#skus, and railscan's skeleton leaves it untyped
       TEXT

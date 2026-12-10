@@ -118,6 +118,26 @@ class CheckTest < Minitest::Test
     assert_equal ["app/probe.rb:8:9: [error] Type `::LineItem` does not have method `sumary`"], found
   end
 
+  # A scope's block extends the relation the scope returns, so that
+  # relation answers the block's methods, through a proxy too.
+  def test_a_scope_answers_its_extension_methods
+    found = Probe.check(<<~RUBY, rbs: PROBE_RBS).map(&:to_s)
+      class Probe
+        def run(customer, order)
+          Order.placed.newest_first.first&.note
+          customer.orders.placed.newest_first
+          Order.placed.where(status: "paid")
+          Order.placed.newest_frist
+          Order.where(status: "paid").newest_first
+        end
+      end
+    RUBY
+    assert_equal [
+      "app/probe.rb:6:17: [error] Type `(::Order::ActiveRecord_Relation & ::Order::_Scope_placed)` does not have method `newest_frist`",
+      "app/probe.rb:7:32: [error] Type `::Order::ActiveRecord_Relation` does not have method `newest_first`"
+    ], found
+  end
+
   # calculate takes an operation and a column, an alias, an expression,
   # or nothing for a count, as count does.
   def test_calculate_takes_an_operation_and_a_column

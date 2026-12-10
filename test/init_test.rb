@@ -59,7 +59,7 @@ class InitTest < Minitest::Test
     Dir.mktmpdir do |dir|
       bare(dir)
       status, out, err = Shop.railscan(dir, "init")
-      assert_equal [0, <<~TEXT + NEXT, "0 diagnostics (3 in the baseline)\n"], [status, out, err]
+      assert_equal [0, <<~TEXT + NEXT, "0 diagnostics (5 in the baseline)\n"], [status, out, err]
         wrote Steepfile
         rbs_collection.yaml is already there
         wrote config/railscan.rb
@@ -81,12 +81,12 @@ class InitTest < Minitest::Test
         # Railscan.attribute_type "TypedId::Type", reads: <class a read returns>, writes: [<classes an assignment accepts>]
         # Railscan.attribute_type "UpcaseString", reads: <class a read returns>, writes: [<classes an assignment accepts>]
       RUBY
-      assert_equal 3, Railscan::Workspace.new(dir).baseline&.size
-      assert_equal [0, "", "0 diagnostics (3 in the baseline)\n"], Shop.railscan(dir, "check", "--frozen")
+      assert_equal 5, Railscan::Workspace.new(dir).baseline&.size
+      assert_equal [0, "", "0 diagnostics (5 in the baseline)\n"], Shop.railscan(dir, "check", "--frozen")
 
       before = tree(dir)
       status, out, err = Shop.railscan(dir, "init")
-      assert_equal [0, <<~TEXT + NEXT, "0 diagnostics (3 in the baseline)\n"], [status, out, err]
+      assert_equal [0, <<~TEXT + NEXT, "0 diagnostics (5 in the baseline)\n"], [status, out, err]
         Steepfile is already there
         rbs_collection.yaml is already there
         config/railscan.rb is already there
@@ -158,7 +158,7 @@ class InitTest < Minitest::Test
         File.join(Shop::DIR, "rbs_collection.lock.yaml"), File.join(Shop::DIR, ".gem_rbs_collection")
       ]
       status, out, err = init(dir, installing)
-      assert_equal [0, <<~TEXT + NEXT, "0 diagnostics (3 in the baseline)\n"], [status, out, err]
+      assert_equal [0, <<~TEXT + NEXT, "0 diagnostics (5 in the baseline)\n"], [status, out, err]
         Steepfile is already there
         rbs_collection.yaml is already there
         installed the RBS collection

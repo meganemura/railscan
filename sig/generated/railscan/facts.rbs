@@ -231,6 +231,21 @@ module Railscan
       def members: () -> [ :name, :table ]
     end
 
+    # The public methods of the module a scope's block makes, which extends
+    # the relation the scope returns.
+    class ScopeExtension < Data
+      attr_reader scope(): String
+
+      attr_reader defined_methods(): Array[Method]
+
+      def self.new: (String scope, Array[Method] defined_methods) -> instance
+                  | (scope: String, defined_methods: Array[Method]) -> instance
+
+      def self.members: () -> [ :scope, :defined_methods ]
+
+      def members: () -> [ :scope, :defined_methods ]
+    end
+
     # Something railscan leaves untyped, why, and what the app can do about it.
     class Untyped < Data
       attr_reader subject(): String
@@ -278,6 +293,8 @@ module Railscan
 
       attr_reader scopes(): Array[String]
 
+      attr_reader scope_extensions(): Array[ScopeExtension]
+
       attr_reader relation_methods(): Array[Method]
 
       attr_reader proxy_methods(): Array[Method]
@@ -288,12 +305,12 @@ module Railscan
 
       attr_reader untyped(): Array[Untyped]
 
-      def self.new: (String name, String superclass, String table, String | Array[String] | nil primary_key, String path, Array[Attribute] attributes, Array[Attribute] virtual_attributes, Hash[String, String] aliases, Array[Association] associations, Array[Enum] enums, Array[String] scopes, Array[Method] relation_methods, Array[Method] proxy_methods, Array[Method] generated_methods, Array[String] accessors, Array[Untyped] untyped) -> instance
-                  | (name: String, superclass: String, table: String, primary_key: String | Array[String] | nil, path: String, attributes: Array[Attribute], virtual_attributes: Array[Attribute], aliases: Hash[String, String], associations: Array[Association], enums: Array[Enum], scopes: Array[String], relation_methods: Array[Method], proxy_methods: Array[Method], generated_methods: Array[Method], accessors: Array[String], untyped: Array[Untyped]) -> instance
+      def self.new: (String name, String superclass, String table, String | Array[String] | nil primary_key, String path, Array[Attribute] attributes, Array[Attribute] virtual_attributes, Hash[String, String] aliases, Array[Association] associations, Array[Enum] enums, Array[String] scopes, Array[ScopeExtension] scope_extensions, Array[Method] relation_methods, Array[Method] proxy_methods, Array[Method] generated_methods, Array[String] accessors, Array[Untyped] untyped) -> instance
+                  | (name: String, superclass: String, table: String, primary_key: String | Array[String] | nil, path: String, attributes: Array[Attribute], virtual_attributes: Array[Attribute], aliases: Hash[String, String], associations: Array[Association], enums: Array[Enum], scopes: Array[String], scope_extensions: Array[ScopeExtension], relation_methods: Array[Method], proxy_methods: Array[Method], generated_methods: Array[Method], accessors: Array[String], untyped: Array[Untyped]) -> instance
 
-      def self.members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :virtual_attributes, :aliases, :associations, :enums, :scopes, :relation_methods, :proxy_methods, :generated_methods, :accessors, :untyped ]
+      def self.members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :virtual_attributes, :aliases, :associations, :enums, :scopes, :scope_extensions, :relation_methods, :proxy_methods, :generated_methods, :accessors, :untyped ]
 
-      def members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :virtual_attributes, :aliases, :associations, :enums, :scopes, :relation_methods, :proxy_methods, :generated_methods, :accessors, :untyped ]
+      def members: () -> [ :name, :superclass, :table, :primary_key, :path, :attributes, :virtual_attributes, :aliases, :associations, :enums, :scopes, :scope_extensions, :relation_methods, :proxy_methods, :generated_methods, :accessors, :untyped ]
     end
 
     class Model

@@ -107,6 +107,24 @@ module Railscan
       end
     end
 
+    # The module each scope's block makes, by class and scope name, nil for
+    # a scope with no block. Rails keeps it only inside the method it
+    # defines for the scope.
+    SCOPE_EXTENSIONS = {} #: Hash[untyped, Hash[String, Module?]]
+
+    # Records the extension of every scope defined after it is installed,
+    # built from the block as Rails builds it. A scope with no block is
+    # recorded too, as it replaces a superclass's scope of the same name.
+    module ScopeRecorder
+      # @rbs name: untyped
+      # @rbs body: untyped
+      #: (untyped, untyped) ?{ (?) [self: Module] -> untyped } -> untyped
+      def scope(name, body, &block)
+        (SCOPE_EXTENSIONS[self] ||= {})[name.to_s] = block && Module.new(&block)
+        super
+      end
+    end
+
     # Records the options of every enum call made after it is installed.
     module EnumRecorder
       # @rbs name: untyped
@@ -128,6 +146,7 @@ module Railscan
       roots = autoload_roots(root)
       inputs = Inputs.read(root, Inputs::FACTS + roots.map { "#{_1}/**/*.rb" } + Inputs::SIGNATURES)
       ActiveRecord::Base.singleton_class.prepend(EnumRecorder)
+      ActiveRecord::Base.singleton_class.prepend(ScopeRecorder)
       Module.prepend(MissingRecorder)
       config = File.join(root, "config/railscan.rb")
       load config if File.file?(config)
@@ -246,6 +265,7 @@ module Railscan
         associations: klass.reflect_on_all_associations.map { association(klass, _1, models, untyped) },
         enums: enums,
         scopes: scopes(klass, enums),
+        scope_extensions: scope_extensions(klass),
         relation_methods: delegated(klass, dirs, ActiveRecord::Relation),
         proxy_methods: delegated(klass, dirs, ActiveRecord::Associations::CollectionProxy),
         generated_methods: model_generated(klass, dirs),
@@ -327,6 +347,21 @@ module Railscan
 
           method_fact(name, false, visibility, method)
         end
+      end
+    end
+
+    # The public methods of each scope's block, for the scopes the model
+    # answers: its own and those of its superclasses.
+    # @rbs klass: untyped
+    #: (untyped) -> Array[Hash[Symbol, untyped]]
+    def self.scope_extensions(klass)
+      found = {} #: Hash[String, Module?]
+      klass.ancestors.reverse_each { SCOPE_EXTENSIONS[_1]&.then { |scopes| found.merge!(scopes) } }
+      found.sort.filter_map do |scope, extension|
+        next unless extension
+
+        methods = extension.public_instance_methods(false).sort.map { method_fact(_1, false, :public, extension.instance_method(_1)) }
+        { scope: scope, defined_methods: methods }
       end
     end
 

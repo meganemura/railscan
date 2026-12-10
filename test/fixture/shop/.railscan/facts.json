@@ -2,7 +2,7 @@
   "railscan": 3,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "1749cf71a29b316783b27964ad2bef1c4343ec251372abee263ce2ef1cc30b65",
+    "digest": "4f1e2e0fcd0a3d545ee7fe16bfbe2f4949a0122b3913556269f794686e55ab62",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -36,7 +36,7 @@
       "app/models/gift_coupon.rb": "68182905bb04d294a500c56d1a5f56b5420e93778bf374172ef488ddd9b51941",
       "app/models/line_item.rb": "e6af4ad2075304e09074fcd9982f9e9f469b18803a358358620f492ce53b42b7",
       "app/models/money.rb": "3a4b439ce3bfeee20211dc22ccc8883eb9131eaf921a314e14a1d7319808de99",
-      "app/models/order.rb": "4b9f30ac3dbb31d7ebb590f9e96cb3a9377dcec38e739f0ee4bec6655b410ccd",
+      "app/models/order.rb": "502d0e4b05ebef4fb1d77d16c701c6fa91bde77ec280dda79285ec0aedd7150d",
       "app/models/order_listing.rb": "8064e186ee58843f1be5667b1522c77b4c44a60bed22effdf59ceb9e40275a22",
       "app/models/parcel.rb": "68c6ec15df15a254e4bece5ff685cd8cfafdf7caf912faff110b91a0bd09e2fd",
       "app/models/report.rb": "c5ec4859faf16751a687a10016080507d950bb5a019f1c047bac5e2a10c4b1c0",
@@ -1208,6 +1208,7 @@
       ],
       "enums": [],
       "scopes": [],
+      "scope_extensions": [],
       "relation_methods": [],
       "proxy_methods": [],
       "generated_methods": [
@@ -1327,6 +1328,7 @@
       "scopes": [
         "newest_first"
       ],
+      "scope_extensions": [],
       "relation_methods": [
         {
           "name": "label_prefix",
@@ -1473,6 +1475,7 @@
       "scopes": [
         "newest_first"
       ],
+      "scope_extensions": [],
       "relation_methods": [
         {
           "name": "label_prefix",
@@ -1634,6 +1637,7 @@
       "scopes": [
         "newest_first"
       ],
+      "scope_extensions": [],
       "relation_methods": [
         {
           "name": "label_prefix",
@@ -1734,6 +1738,7 @@
       ],
       "enums": [],
       "scopes": [],
+      "scope_extensions": [],
       "relation_methods": [],
       "proxy_methods": [],
       "generated_methods": [
@@ -3444,6 +3449,19 @@
       ],
       "scopes": [
         "placed"
+      ],
+      "scope_extensions": [
+        {
+          "scope": "placed",
+          "defined_methods": [
+            {
+              "name": "newest_first",
+              "singleton": false,
+              "visibility": "public",
+              "parameters": []
+            }
+          ]
+        }
       ],
       "relation_methods": [],
       "proxy_methods": [],

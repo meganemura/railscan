@@ -78,6 +78,9 @@ module Railscan
     # unnamed, which changes nothing a call can do.
     PARAMETER = /\A[a-z_][A-Za-z0-9_]*\z/ #: Regexp
 
+    # A scope name an interface name can end in.
+    SCOPE_INTERFACE = /\A[A-Za-z0-9_]+\z/ #: Regexp
+
     # Any method takes a block: Ruby lets every method yield.
     BLOCK = "?{ (?) -> untyped }" #: String
 
@@ -712,6 +715,7 @@ module Railscan
         @key_reads = key&.reads || "untyped" #: String
         @key_writes = key&.writes || "untyped" #: String
         @written = Set.new #: Set[[String, bool, String]]
+        @scope_interfaces = scope_interfaces #: Hash[String, String]
       end
 
       #: () -> String
@@ -744,11 +748,48 @@ module Railscan
 
           interface #{@name}::_WhereChain
           #{indent(query(:where_chain).compact)}
-          end
+          end#{scope_extensions.map { "\n\n#{_1}" }.join}
         RBS
       end
 
       private
+
+      # A scope's block extends the relation the scope returns. The module
+      # it makes has no name, so an interface of the model's, by scope,
+      # stands for it. A scope an interface name cannot end in returns the
+      # relation alone, and untyped says so.
+      #: () -> Hash[String, String]
+      def scope_interfaces
+        interfaces = {} #: Hash[String, String]
+        @model.scope_extensions.each do |extension|
+          scope = extension.scope
+          next unless scope_names.include?(scope)
+
+          if scope.match?(SCOPE_INTERFACE)
+            interfaces[scope] = "#{@name}::_Scope_#{scope}"
+          else
+            @skeleton.leave("scope #{scope}", "RBS cannot name an interface after it, so the relation it returns answers none of its block's methods")
+          end
+        end
+        interfaces
+      end
+
+      # Each scope's interface: the public methods of its block, by the
+      # shape Ruby reports, untyped.
+      #: () -> Array[String]
+      def scope_extensions
+        @model.scope_extensions.filter_map do |extension|
+          interface = @scope_interfaces[extension.scope] or next
+          methods = extension.defined_methods.filter_map do |method|
+            if method.name.include?("`")
+              next @skeleton.leave("method #{method.name} of scope #{extension.scope}", "RBS cannot spell its name, so railscan leaves it out")
+            end
+
+            "def #{Signatures.method_name(method.name)}: #{Signatures.parameters(method.parameters)} #{BLOCK} -> untyped"
+          end
+          "interface #{interface}\n#{indent(methods)}\nend"
+        end
+      end
 
       # @rbs lines: Array[String]
       #: (Array[String]) -> String
@@ -985,7 +1026,10 @@ module Railscan
         owner = owner_of(receiver)
         methods = [] #: Array[String?]
         unless %i[record where_chain].include?(receiver)
-          methods += scope_names.map { define(_1, ["(*untyped, **untyped) -> #{@relation}"], singleton: singleton, owner: owner) }
+          methods += scope_names.map do |scope|
+            interface = @scope_interfaces[scope]
+            define(scope, ["(*untyped, **untyped) -> #{interface ? "(#{@relation} & #{interface})" : @relation}"], singleton: singleton, owner: owner)
+          end
         end
         entries = Registry::METHODS.select { _1.receivers.include?(receiver) }
         methods += entries.map { define(_1.name, overloads(_1), singleton: singleton, owner: owner) }

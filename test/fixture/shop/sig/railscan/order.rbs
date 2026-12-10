@@ -236,7 +236,7 @@ class ::Order < ::ApplicationRecord
   def paid!: () -> true
   def shipped?: () -> bool
   def shipped!: () -> true
-  def self.placed: (*untyped, **untyped) -> ::Order::ActiveRecord_Relation
+  def self.placed: (*untyped, **untyped) -> (::Order::ActiveRecord_Relation & ::Order::_Scope_placed)
   def self.pending: (*untyped, **untyped) -> ::Order::ActiveRecord_Relation
   def self.not_pending: (*untyped, **untyped) -> ::Order::ActiveRecord_Relation
   def self.paid: (*untyped, **untyped) -> ::Order::ActiveRecord_Relation
@@ -351,7 +351,7 @@ class ::Order::ActiveRecord_Relation < ::ActiveRecord::Relation
   include ::Enumerable[::Order]
   include ::ActiveRecord::Relation::Methods[::Order, ::Order::Id]
 
-  def placed: (*untyped, **untyped) -> ::Order::ActiveRecord_Relation
+  def placed: (*untyped, **untyped) -> (::Order::ActiveRecord_Relation & ::Order::_Scope_placed)
   def pending: (*untyped, **untyped) -> ::Order::ActiveRecord_Relation
   def not_pending: (*untyped, **untyped) -> ::Order::ActiveRecord_Relation
   def paid: (*untyped, **untyped) -> ::Order::ActiveRecord_Relation
@@ -452,7 +452,7 @@ class ::Order::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Assoc
   include ::Enumerable[::Order]
   include ::ActiveRecord::Relation::Methods[::Order, ::Order::Id]
 
-  def placed: (*untyped, **untyped) -> ::Order::ActiveRecord_Relation
+  def placed: (*untyped, **untyped) -> (::Order::ActiveRecord_Relation & ::Order::_Scope_placed)
   def pending: (*untyped, **untyped) -> ::Order::ActiveRecord_Relation
   def not_pending: (*untyped, **untyped) -> ::Order::ActiveRecord_Relation
   def paid: (*untyped, **untyped) -> ::Order::ActiveRecord_Relation
@@ -562,4 +562,8 @@ interface ::Order::_WhereChain
          | (::Hash[::String, untyped] conditions) -> ::Order::ActiveRecord_Relation
   def missing: (*(:customer | :coupon | :line_items)) -> ::Order::ActiveRecord_Relation
   def associated: (*(:customer | :coupon | :line_items)) -> ::Order::ActiveRecord_Relation
+end
+
+interface ::Order::_Scope_placed
+  def newest_first: () ?{ (?) -> untyped } -> untyped
 end

@@ -130,6 +130,13 @@ module Railscan
       :table #: String
     )
 
+    # The public methods of the module a scope's block makes, which extends
+    # the relation the scope returns.
+    ScopeExtension = Data.define(
+      :scope, #: String
+      :defined_methods #: Array[Method]
+    )
+
     # Something railscan leaves untyped, why, and what the app can do about it.
     Untyped = Data.define(
       :subject, #: String
@@ -157,6 +164,7 @@ module Railscan
       :associations, #: Array[Association]
       :enums, #: Array[Enum]
       :scopes, #: Array[String]
+      :scope_extensions, #: Array[ScopeExtension]
       :relation_methods, #: Array[Method]
       :proxy_methods, #: Array[Method]
       :generated_methods, #: Array[Method]
@@ -205,6 +213,7 @@ module Railscan
             virtual_attributes: model.virtual_attributes.map { _1.to_h.compact.merge(reads: _1.reads, writes: _1.writes) },
             associations: model.associations.map(&:to_h),
             enums: model.enums.map(&:to_h),
+            scope_extensions: model.scope_extensions.map { { scope: _1.scope, defined_methods: _1.defined_methods.map(&:to_json_value) } },
             relation_methods: model.relation_methods.map(&:to_json_value),
             proxy_methods: model.proxy_methods.map(&:to_json_value),
             generated_methods: model.generated_methods.map(&:to_json_value),
@@ -338,6 +347,9 @@ module Railscan
           associations: each("associations") { _1.association },
           enums: each("enums") { _1.enum },
           scopes: each("scopes") { _1.as(String) },
+          scope_extensions: each("scope_extensions") do
+            ScopeExtension.new(scope: _1.fetch("scope", String), defined_methods: _1.each("defined_methods") { |method| method.defined_method })
+          end,
           relation_methods: each("relation_methods") { _1.defined_method },
           proxy_methods: each("proxy_methods") { _1.defined_method },
           generated_methods: each("generated_methods") { _1.defined_method },
