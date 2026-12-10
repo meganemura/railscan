@@ -88,6 +88,63 @@ class ShopTest < Minitest::Test
     end
   end
 
+  # What the shelf holds for the shop: the three diagnostics of the concern.
+  SHELF = <<~JSON
+    {
+      "railscan": 1,
+      "diagnostics": [
+        {"path":"app/models/concerns/labelled.rb","id":"Ruby::NoMethod","message":"Type `singleton(::ApplicationRecord)` does not have method `label_prefix`","count":1},
+        {"path":"app/models/concerns/labelled.rb","id":"Ruby::NoMethod","message":"Type `singleton(::ApplicationRecord)` does not have method `order`","count":1},
+        {"path":"app/models/concerns/labelled.rb","id":"Ruby::UndeclaredMethodDefinition","message":"Method `::Labelled#label_prefix` is not declared in RBS","count":1}
+      ]
+    }
+  JSON
+
+  # A shelved diagnostic stays hidden when its line moves, and a check
+  # prints every rewritten diagnostic and every other one that is new.
+  def test_the_baseline_hides_what_was_there_and_check_prints_what_is_new
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir, database: true)
+      assert_equal [0, "", "railscan: wrote .railscan/baseline.json\n0 diagnostics (3 in the baseline)\n"], Shop.railscan(dir, "baseline")
+      assert_equal SHELF, File.read(File.join(dir, ".railscan/baseline.json"))
+      assert_equal [0, "", "railscan: .railscan/baseline.json is up to date\n0 diagnostics (3 in the baseline)\n"], Shop.railscan(dir, "baseline")
+
+      labelled = File.join(dir, "app/models/concerns/labelled.rb")
+      File.write(labelled, "\n#{File.read(labelled)}")
+      File.write(File.join(dir, "app/services/planted.rb"), PLANTED.sub("  end\nend\n", "    1 + \"a\"\n  end\nend\n"))
+      File.write(File.join(dir, "sig/planted.rbs"), PLANTED_RBS)
+      assert_equal [1, <<~TEXT, "6 diagnostics (3 in the baseline)\n"], Shop.railscan(dir, "check")
+        app/services/planted.rb:5:16: [error] Order has no column nte. Did you mean note? #{ORDER_COLUMNS}
+        app/services/planted.rb:6:39: [error] Order.customer_id takes Customer::Id, Integer, or String, not Order::Id.
+        app/services/planted.rb:7:22: [error] LineItem has no association ordr. Did you mean order? (associations: order)
+        app/services/planted.rb:8:19: [error] Customer has no column nmae. Did you mean name? (columns: id, name, email, preferences, settings, created_at, updated_at)
+        app/services/planted.rb:9:28: [error] Order has no column totl. Did you mean total? #{ORDER_COLUMNS}
+        app/services/planted.rb:10:4: [error] Cannot find compatible overloading of method `+` of type `::Integer`
+      TEXT
+    end
+  end
+
+  # An entry that no longer occurs is stale: check says so and passes,
+  # and --frozen fails, so a shelf cannot outlive what it holds. A check
+  # of some files judges only their entries.
+  def test_a_stale_baseline_is_reported_and_fails_a_frozen_check
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir)
+      gone = %(    {"path":"app/models/order.rb","id":"Ruby::NoMethod","message":"Type `::Order` does not have method `staus`","count":2},\n)
+      File.write(File.join(dir, ".railscan/baseline.json"), SHELF.sub(%(  "diagnostics": [\n), %(  "diagnostics": [\n#{gone})))
+      stale = "railscan: .railscan/baseline.json holds 2 diagnostics that no longer occur; run railscan baseline\n"
+      assert_equal [0, "", "#{stale}0 diagnostics (3 in the baseline)\n"], Shop.railscan(dir, "check")
+      assert_equal [2, "", "#{stale}0 diagnostics (3 in the baseline)\n"], Shop.railscan(dir, "check", "--frozen")
+      assert_equal [0, "", "#{stale}0 diagnostics (0 in the baseline)\n"], Shop.railscan(dir, "check", "app/models/order.rb")
+      assert_equal [1, CONCERN, "3 diagnostics\n"], Shop.railscan(dir, "check", "--no-baseline")
+
+      File.write(File.join(dir, ".railscan/baseline.json"), "{")
+      status, out, err = Shop.railscan(dir, "check")
+      assert_equal [2, ""], [status, out]
+      assert_match(%r{\Arailscan: \.railscan/baseline\.json cannot be read \(not JSON .*\); run railscan baseline\n\z}, err)
+    end
+  end
+
   def test_a_removed_model_takes_its_facts_and_its_signature
     Dir.mktmpdir do |dir|
       Shop.copy(dir, database: true)

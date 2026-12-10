@@ -14,4 +14,5 @@ First version. railscan reads a booted Rails app's models and writes RBS that na
 - Every Ruby file the app's autoloaders load is an input of the facts, and so is `config/application.rb`. A change to one of the app's signature files, the Steepfile, or `rbs_collection.lock.yaml` rewrites the signatures without booting the app, and `--frozen` names it.
 - `railscan untyped` also lists what a skeleton leaves out, and `--json` names the class or module of each entry `owner` (it was `model`).
 - The facts format is 2: `namespaces` replaces `abstract_classes`.
+- `railscan baseline` writes `.railscan/baseline.json`: every diagnostic railscan did not rewrite, by path, id, and message, with a count and no line number. `railscan check` hides what it holds, prints the extra occurrences beyond a count, and says when it holds a diagnostic that no longer occurs; `--frozen` fails on that, and `--no-baseline` prints everything. With a path, `check` judges the baseline for those files only.
 - Ruby 3.3 or later and Steep 2.1.

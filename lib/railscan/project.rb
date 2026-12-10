@@ -44,16 +44,16 @@ module Railscan
       @service = Steep::Services::TypeCheckService.new(project: @steep)
     end
 
-    # Every error and warning of the given files, or of every file the
-    # Steepfile names, with the call each argument diagnostic sits on.
+    # Every error and warning of the given files, paths from the root, or of
+    # every file the Steepfile names, with the call each argument diagnostic
+    # sits on.
     # @rbs paths: Array[String]
     #: (?Array[String]) -> Array[[Diagnostic, Call?]]
     def diagnostics(paths = [])
       changes = load
-      wanted = paths.map { relative(_1) }
       found = [] #: Array[[Diagnostic, Call?]]
       changes.keys.sort.each do |path|
-        next unless wanted.empty? || wanted.include?(path.to_s)
+        next unless paths.empty? || paths.include?(path.to_s)
 
         if path.extname == ".rbs"
           found.concat(signature_diagnostics(path))
@@ -260,13 +260,6 @@ module Railscan
         end
       end
       parents
-    end
-
-    # @rbs path: String
-    #: (String) -> String
-    def relative(path)
-      full = File.expand_path(path, Dir.pwd)
-      full.start_with?("#{@root}/") ? full.delete_prefix("#{@root}/") : path
     end
   end
 end

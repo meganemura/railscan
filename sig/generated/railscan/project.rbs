@@ -24,8 +24,9 @@ module Railscan
     # @rbs root: String
     def initialize: (String root) -> void
 
-    # Every error and warning of the given files, or of every file the
-    # Steepfile names, with the call each argument diagnostic sits on.
+    # Every error and warning of the given files, paths from the root, or of
+    # every file the Steepfile names, with the call each argument diagnostic
+    # sits on.
     # @rbs paths: Array[String]
     # : (?Array[String]) -> Array[[Diagnostic, Call?]]
     def diagnostics: (?Array[String]) -> Array[[ Diagnostic, Call? ]]
@@ -109,9 +110,5 @@ module Railscan
     # @rbs root: untyped
     # : (untyped) -> Hash[untyped, untyped]
     def parents_of: (untyped) -> Hash[untyped, untyped]
-
-    # @rbs path: String
-    # : (String) -> String
-    def relative: (String) -> String
   end
 end

@@ -4,18 +4,21 @@
 require "fileutils"
 require "open3"
 require "rbconfig"
+require_relative "baseline"
 require_relative "declarations"
 require_relative "facts"
 require_relative "inputs"
 require_relative "signatures"
 
 module Railscan
-  # The files railscan owns in an app: .railscan/facts.json, and the
-  # signatures under sig/railscan/. It knows when each is stale and how to
-  # bring it up to date; it boots the app only in a child process, and only
-  # when a file the facts depend on changed.
+  # The files railscan owns in an app: .railscan/facts.json,
+  # .railscan/baseline.json, and the signatures under sig/railscan/. It
+  # knows when each is stale and how to bring it up to date; it boots the
+  # app only in a child process, and only when a file the facts depend on
+  # changed.
   class Workspace
     FACTS = ".railscan/facts.json" #: String
+    BASELINE = ".railscan/baseline.json" #: String
     SIGNATURES = "sig/railscan" #: String
     RUNNER = File.expand_path("runner.rb", File.dirname(__FILE__)) #: String
 
@@ -45,6 +48,40 @@ module Railscan
       File.file?(path) ? Facts.load(path) : nil
     rescue Facts::Invalid
       nil
+    end
+
+    # The shelf as committed, or nil when the app has none. A file this
+    # railscan cannot read raises Baseline::Invalid.
+    #: () -> Baseline?
+    def baseline
+      path = File.join(@root, BASELINE)
+      File.file?(path) ? Baseline.parse(File.read(path, encoding: "UTF-8")) : nil
+    end
+
+    # Writes the shelf unless the file already holds it, and says whether it
+    # wrote. The text goes to a scratch file first, so a run that stops
+    # halfway leaves the old shelf, not half of a new one.
+    # @rbs shelf: Baseline
+    #: (Baseline) -> bool
+    def write_baseline(shelf)
+      path = File.join(@root, BASELINE)
+      text = shelf.to_json
+      return false if File.file?(path) && File.read(path, encoding: "UTF-8") == text
+
+      FileUtils.mkdir_p(File.dirname(path))
+      scratch = "#{path}.#{Process.pid}"
+      File.write(scratch, text)
+      File.rename(scratch, path)
+      true
+    end
+
+    # A path as the app root sees it, for a path given from where the
+    # command runs.
+    # @rbs path: String
+    #: (String) -> String
+    def relative(path)
+      full = File.expand_path(path, Dir.pwd)
+      full.start_with?("#{@root}/") ? full.delete_prefix("#{@root}/") : path
     end
 
     # The first input file that changed since the facts were written, nil

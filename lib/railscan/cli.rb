@@ -13,13 +13,17 @@ module Railscan
     USAGE = <<~TEXT #: String
       usage: railscan facts [--json]
              railscan rbs
-             railscan check [--json] [--frozen] [PATH ...]
+             railscan check [--json] [--frozen] [--no-baseline] [PATH ...]
+             railscan baseline
              railscan untyped [--json]
     TEXT
 
     # @rbs @out: IO
     # @rbs @err: IO
     # @rbs @workspace: Workspace
+
+    # A signature file railscan writes: what reads? and libraries ask about.
+    SIGNATURE = File.join(Workspace::SIGNATURES, "x.rbs") #: String
 
     # @rbs stdout: IO
     # @rbs stderr: IO
@@ -34,17 +38,21 @@ module Railscan
     #: (Array[String]) -> Integer
     def run(argv)
       command, *args = argv
-      options = { json: false, frozen: false } #: Hash[Symbol, bool]
+      options = { json: false, frozen: false, baseline: true } #: Hash[Symbol, bool]
       parser = OptionParser.new
-      parser.on("--json") { options[:json] = true }
-      parser.on("--frozen") { options[:frozen] = true } if command == "check"
+      parser.on("--json") { options[:json] = true } unless command == "baseline"
+      if command == "check"
+        parser.on("--frozen") { options[:frozen] = true }
+        parser.on("--no-baseline") { options[:baseline] = false }
+      end
       paths = parser.parse(args)
       return usage unless paths.empty? || command == "check"
 
       case command
       when "facts" then facts(json: options.fetch(:json))
       when "rbs" then rbs
-      when "check" then check(paths, json: options.fetch(:json), frozen: options.fetch(:frozen))
+      when "check" then check(paths, json: options.fetch(:json), frozen: options.fetch(:frozen), baseline: options.fetch(:baseline))
+      when "baseline" then baseline
       when "untyped" then untyped(json: options.fetch(:json))
       else usage
       end
@@ -61,6 +69,9 @@ module Railscan
     rescue Declarations::Invalid => e
       @err.puts "railscan: #{e.message}"
       1
+    rescue Baseline::Invalid => e
+      @err.puts "railscan: #{Workspace::BASELINE} cannot be read (#{e.message}); run railscan baseline"
+      2
     rescue Project::NoSteepfile => e
       @err.puts "railscan: #{e.message}"
       2
@@ -97,38 +108,108 @@ module Railscan
     # @rbs project: Project
     #: (Project) -> Declarations
     def declarations(project)
-      Declarations.read(@workspace.root, project.libraries(File.join(Workspace::SIGNATURES, "x.rbs")))
+      Declarations.read(@workspace.root, project.libraries(SIGNATURE))
     end
 
+    # Type checks the app and prints what the shelf does not hold. With
+    # paths, the shelf is judged for those files only: the run cannot know
+    # whether an entry of another file still occurs.
     # @rbs paths: Array[String]
     # @rbs json: bool
     # @rbs frozen: bool
-    #: (Array[String], json: bool, frozen: bool) -> Integer
-    def check(paths, json:, frozen:)
+    # @rbs baseline: bool
+    #: (Array[String], json: bool, frozen: bool, baseline: bool) -> Integer
+    def check(paths, json:, frozen:, baseline:)
+      # Read first, so a shelf that cannot be read stops railscan before
+      # the type check.
+      shelf = (@workspace.baseline if baseline)
+      prepared = prepare(frozen: frozen) or return 2
+      project, facts = prepared
+      unless project.reads?(SIGNATURE)
+        @err.puts "railscan: the Steepfile reads no signature in #{Workspace::SIGNATURES}; add signature \"#{Workspace::SIGNATURES}\" to a target"
+      end
+      wanted = paths.map { @workspace.relative(_1) }
+      found = diagnose(project, facts, wanted)
+      result = shelf&.apply(found, paths: wanted.empty? ? nil : wanted) || Baseline::Result.new(printed: found, hidden: 0, stale: 0)
+      result.printed.each { @out.puts(json ? JSON.generate(_1.to_h) : _1.to_s) }
+      if result.stale.positive?
+        @err.puts "railscan: #{Workspace::BASELINE} holds #{count(result.stale, "diagnostic")} that no longer #{result.stale == 1 ? "occurs" : "occur"}; run railscan baseline"
+      end
+      @err.puts summary(result, shelf: !shelf.nil?) unless json
+      return 2 if frozen && result.stale.positive?
+
+      result.printed.empty? ? 0 : 1
+    end
+
+    # Puts every diagnostic railscan did not rewrite on the shelf, and prints
+    # what the shelf leaves out, as the next check will. A shelf written
+    # while the Steepfile reads none of railscan's signatures would hold
+    # what those signatures explain, so railscan refuses to write it.
+    #: () -> Integer
+    def baseline
+      prepared = prepare(frozen: false) or return 2
+      project, facts = prepared
+      unless project.reads?(SIGNATURE)
+        @err.puts "railscan: the Steepfile reads no signature in #{Workspace::SIGNATURES}, so the baseline would hold what railscan explains; add signature \"#{Workspace::SIGNATURES}\" to a target"
+        return 2
+      end
+      found = diagnose(project, facts, [])
+      shelf = Baseline.of(found)
+      wrote = @workspace.write_baseline(shelf)
+      result = shelf.apply(found)
+      result.printed.each { @out.puts _1.to_s }
+      @err.puts "railscan: #{wrote ? "wrote #{Workspace::BASELINE}" : "#{Workspace::BASELINE} is up to date"}"
+      @err.puts summary(result, shelf: true)
+      0
+    end
+
+    # The project, and the facts its signatures were written from: the
+    # committed ones when frozen, which must match what they were written
+    # from, and otherwise the app's facts, with the signatures brought up
+    # to date. nil when frozen and the committed files are stale.
+    # @rbs frozen: bool
+    #: (frozen: bool) -> [Project, Facts]?
+    def prepare(frozen:)
       project = Project.new(@workspace.root)
       declared = declarations(project)
       facts = frozen ? frozen_facts : @workspace.fresh_facts
-      return 2 unless facts
+      return nil unless facts
 
       if frozen
         if (stale = @workspace.stale_signature(facts, declared))
           @err.puts "railscan: #{stale} does not match #{Workspace::FACTS}; run railscan rbs"
-          return 2
+          return nil
         end
       else
         @workspace.write_signatures(facts, declared)
       end
+      [project, facts]
+    end
 
-      unless project.reads?(File.join(Workspace::SIGNATURES, "x.rbs"))
-        @err.puts "railscan: the Steepfile reads no signature in #{Workspace::SIGNATURES}; add signature \"#{Workspace::SIGNATURES}\" to a target"
-      end
-      found = project.diagnostics(paths).map do |diagnostic, call|
+    # Every diagnostic of the files, each rewritten in the model's words
+    # when the facts explain it.
+    # @rbs project: Project
+    # @rbs facts: Facts
+    # @rbs paths: Array[String]
+    #: (Project, Facts, Array[String]) -> Array[Diagnostic]
+    def diagnose(project, facts, paths)
+      project.diagnostics(paths).map do |diagnostic, call|
         call ? Diagnosis.rewrite(diagnostic, call, facts) : diagnostic
       end
-      found.each { @out.puts(json ? JSON.generate(_1.to_h) : _1.to_s) }
-      @err.puts "#{found.size} diagnostic#{found.size == 1 ? "" : "s"}" unless json
-      found.empty? ? 0 : 1
     end
+
+    # @rbs result: Baseline::Result
+    # @rbs shelf: bool
+    #: (Baseline::Result, shelf: bool) -> String
+    def summary(result, shelf:)
+      printed = count(result.printed.size, "diagnostic")
+      shelf ? "#{printed} (#{result.hidden} in the baseline)" : printed
+    end
+
+    # @rbs number: Integer
+    # @rbs noun: String
+    #: (Integer, String) -> String
+    def count(number, noun) = "#{number} #{noun}#{number == 1 ? "" : "s"}"
 
     # The facts as committed, for CI: a missing or stale file is a failure,
     # never a reason to boot the app.

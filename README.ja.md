@@ -84,17 +84,32 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
   もうどのクラスからも出てこないファイルは消し、二回目は何も書きません。
   Steepfile が名前を挙げるライブラリの RBS を読むので、Steepfile が要ります。
   アプリの RBS ファイルが構文として読めないときは、そのファイルとパーサーのメッセージを出し、何も書かずに 1 で終わります。
-- `railscan check [--json] [--frozen] [PATH ...]` は facts と RBS を最新にしてから、アプリの Steepfile で同じプロセスの中で型検査をします。
+- `railscan check [--json] [--frozen] [--no-baseline] [PATH ...]` は facts と RBS を最新にしてから、アプリの Steepfile で同じプロセスの中で型検査をします。
   エラーと警告を一つずつ `path:line:column: [severity] message` の形で出し、最後に数を stderr に出します。
-  一つも無ければ 0、あれば 1 で終わります。
+  一つも出さなければ 0、出せば 1 で終わります。
   パスを渡すと、そのファイルだけを検査します。
-  - `--json` は一つの診断を一つのオブジェクトで出します。
+  - `.railscan/baseline.json` があれば、そこにある診断を隠し、隠した数も出します(`3 diagnostics (84 in the baseline)`)。
+    railscan が言い直した診断は、いつも出します。
+    あるファイルに同じ診断がベースラインの数より多くあれば、ファイルの後ろの方にあるものを出します。
+    ベースラインにある診断がもう出ないか、出る数が減ったときは、その数と `run railscan baseline` を stderr に出し、失敗にはしません。
+    パスを渡したときは、そのファイルの分だけベースラインと比べます。
+    検査しなかったファイルの診断がまだ出るかどうかは、その実行には分からないからです。
+  - `--no-baseline` はすべての診断を出します。
+  - `--json` は、テキストで出すはずの診断を、一つずつ一つのオブジェクトで出します。
     `path`、`line`、`column`、`severity`、`id`、`message` を持ち、言い直した診断は `model`、`kind`(`missing_column`、`missing_association`、`wrong_type` のどれか)、`name`、`suggestion` も持ちます。
   - `--frozen` は CI のためのものです。
     アプリを起動しません。
     コミットされた `.railscan/facts.json` と `sig/railscan/` を読み、どちらかが古ければ、そのファイル名を出して 2 で終わります。
     アプリ自身の RBS ファイルのように、変わった入力があれば、その名前を出します。
-    両方をコミットしておきます。
+    ベースラインにある診断がもう出ないときも 2 で終わるので、ベースラインは減る一方になります。
+    三つともコミットしておきます。
+- `railscan baseline` は検査をして、`.railscan/baseline.json` を書きます。
+  railscan が言い直さなかった診断を、パス、ID、メッセージ、出る回数で一つずつ書き、行番号は書きません。
+  そのため、診断より上を編集しても、その診断はベースラインから外れません。
+  ベースラインに入れなかった診断(railscan が言い直したもの)と数を、次の検査と同じように出します。
+  何も変わっていなければ、二回目は何も書きません。
+  Steepfile が `sig/railscan` の RBS を一つも読まないときは、何も書かずに 2 で終わります。
+  railscan の RBS で説明できるものまでベースラインに入ってしまうからです。
 - `railscan untyped [--json]` は、railscan が untyped のまま残したもの、その理由、アプリでできることを、それが属するクラスやモジュールごとに並べます。
   `--json` は一つの項目を一つのオブジェクトで出し、`owner`、`subject`、`reason`、`fix` を持ちます。
 
