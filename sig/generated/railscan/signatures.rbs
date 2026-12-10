@@ -388,6 +388,13 @@ module Railscan
       # : (Symbol) -> Array[String?]
       def query: (Symbol) -> Array[String?]
 
+      # The model's own class methods, which a relation or a proxy answers
+      # by calling them, as untyped as the skeleton writes them.
+      # @rbs receiver: Symbol
+      # @rbs written: Array[String]
+      # : (Symbol, Array[String]) -> Array[String?]
+      def delegated: (Symbol, Array[String]) -> Array[String?]
+
       # @rbs entry: Registry::Entry
       # : (Registry::Entry) -> Array[String]
       def overloads: (Registry::Entry) -> Array[String]

@@ -116,7 +116,9 @@ module Railscan
     )
 
     # One model. accessors are methods it answers with no declared type, such
-    # as the keys of a store; untyped says why each is so.
+    # as the keys of a store; untyped says why each is so. relation_methods
+    # and proxy_methods are the class methods the app's own files define
+    # that its relation and its association proxy answer by calling them.
     Model = Data.define(
       :name, #: String
       :superclass, #: String
@@ -128,6 +130,8 @@ module Railscan
       :associations, #: Array[Association]
       :enums, #: Array[Enum]
       :scopes, #: Array[String]
+      :relation_methods, #: Array[Method]
+      :proxy_methods, #: Array[Method]
       :accessors, #: Array[String]
       :untyped #: Array[Untyped]
     )
@@ -170,6 +174,8 @@ module Railscan
             attributes: model.attributes.map { _1.to_h.compact.merge(reads: _1.reads, writes: _1.writes) },
             associations: model.associations.map(&:to_h),
             enums: model.enums.map(&:to_h),
+            relation_methods: model.relation_methods.map { _1.to_h.merge(parameters: _1.parameters.map { |parameter| [parameter.kind, parameter.name].compact }) },
+            proxy_methods: model.proxy_methods.map { _1.to_h.merge(parameters: _1.parameters.map { |parameter| [parameter.kind, parameter.name].compact }) },
             untyped: model.untyped.map(&:to_h)
           )
         end
@@ -295,6 +301,8 @@ module Railscan
           associations: each("associations") { _1.association },
           enums: each("enums") { _1.enum },
           scopes: each("scopes") { _1.as(String) },
+          relation_methods: each("relation_methods") { _1.defined_method },
+          proxy_methods: each("proxy_methods") { _1.defined_method },
           accessors: each("accessors") { _1.as(String) },
           untyped: each("untyped") { Untyped.new(subject: _1.fetch("subject", String), reason: _1.fetch("reason", String), fix: _1.optional("fix", String)) }
         )

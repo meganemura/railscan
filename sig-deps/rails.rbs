@@ -12,4 +12,12 @@ module ActiveRecord
   class Base
     def self.descendants: () -> Array[untyped]
   end
+
+  class Relation
+  end
+
+  module Associations
+    class CollectionProxy < Relation
+    end
+  end
 end

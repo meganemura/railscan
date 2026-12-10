@@ -256,6 +256,7 @@ class ::Coupon::ActiveRecord_Relation < ::ActiveRecord::Relation
           | (::Array[::Integer] ids) -> ::Array[::Coupon]
           | (::Integer, ::Integer, *::Integer) -> ::Array[::Coupon]
           | () { (::Coupon) -> boolish } -> ::Coupon?
+  def label_prefix: () ?{ (?) -> untyped } -> untyped
 end
 
 class ::Coupon::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Associations::CollectionProxy
@@ -331,6 +332,7 @@ class ::Coupon::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Asso
           | (::Array[::Integer] ids) -> ::Array[::Coupon]
           | (::Integer, ::Integer, *::Integer) -> ::Array[::Coupon]
           | () { (::Coupon) -> boolish } -> ::Coupon?
+  def label_prefix: () ?{ (?) -> untyped } -> untyped
   def reload: () -> self
   def replace: (::Array[::Coupon] | ::Coupon::ActiveRecord_Associations_CollectionProxy) -> self
   def delete: (*(::Coupon | ::Integer)) -> ::Array[::Coupon]

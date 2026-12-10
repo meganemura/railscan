@@ -55,6 +55,16 @@ class SkeletonTest < Minitest::Test
     RUBY
   end
 
+  # Active Record hands a relation and an association proxy any method the
+  # model answers and they do not define, such as a concern's class method.
+  def test_a_relation_answers_the_models_own_class_methods
+    assert_equal ["app/probe.rb:5:29: [error] Type `::Coupon::ActiveRecord_Relation` does not have method `label_prefixes`"], check(<<~RUBY)
+      Coupon.where(code: "SPRING").label_prefix
+      Customer.where(name: "aki").label_prefix
+      Coupon.where(code: "SPRING").label_prefixes
+    RUBY
+  end
+
   def test_a_method_the_app_declares_keeps_the_apps_type
     assert_equal [
       "app/probe.rb:3:14: [error] Type `::String` does not have method `cents`",

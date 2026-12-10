@@ -103,8 +103,19 @@ module Railscan
     # @rbs root: String
     # @rbs own: Array[untyped]
     # @rbs models: Array[untyped]
-    # : (untyped, String, Array[untyped], Array[untyped]) -> Hash[Symbol, untyped]
-    def self.model: (untyped, String, Array[untyped], Array[untyped]) -> Hash[Symbol, untyped]
+    # @rbs dirs: Array[String]
+    # : (untyped, String, Array[untyped], Array[untyped], Array[String]) -> Hash[Symbol, untyped]
+    def self.model: (untyped, String, Array[untyped], Array[untyped], Array[String]) -> Hash[Symbol, untyped]
+
+    # The public class methods the app's own files give the model, its
+    # superclasses, and the modules it extends, that a relation of the given
+    # class answers by calling the model's: Active Record hands a relation
+    # any method the model answers and the relation does not define.
+    # @rbs klass: untyped
+    # @rbs dirs: Array[String]
+    # @rbs relation: untyped
+    # : (untyped, Array[String], untyped) -> Array[Hash[Symbol, untyped]]
+    def self.delegated: (untyped, Array[String], untyped) -> Array[Hash[Symbol, untyped]]
 
     # Methods a model answers that no column or association declares a type
     # for: the keys of a store and Active Storage attachments. They are

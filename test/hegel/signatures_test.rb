@@ -54,6 +54,8 @@ class SignaturesPropertyTest < Minitest::Test
       table: model_name.downcase.tr(":", "_"), primary_key: key, path: "app/models/#{model_name.downcase}.rb",
       attributes: attributes, aliases: {}, associations: associations,
       enums: tc.draw(booleans) ? [enum(tc, names.last)] : [], scopes: tc.draw(arrays(odd_name, max_size: 2, unique: true)),
+      relation_methods: tc.draw(arrays(sampled_from(METHOD_NAMES), max_size: 2, unique: true)).map { defined_method(tc, _1, false) },
+      proxy_methods: tc.draw(arrays(sampled_from(METHOD_NAMES), max_size: 2, unique: true)).map { defined_method(tc, _1, false) },
       accessors: tc.draw(arrays(odd_name, max_size: 2, unique: true)),
       untyped: attributes.select(&:untyped).map { Railscan::Facts::Untyped.new(subject: "attribute #{_1.name}", reason: _1.untyped.to_s, fix: nil) }
     )

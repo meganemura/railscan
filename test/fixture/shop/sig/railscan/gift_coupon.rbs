@@ -254,6 +254,7 @@ class ::GiftCoupon::ActiveRecord_Relation < ::ActiveRecord::Relation
           | (::Array[::Integer] ids) -> ::Array[::GiftCoupon]
           | (::Integer, ::Integer, *::Integer) -> ::Array[::GiftCoupon]
           | () { (::GiftCoupon) -> boolish } -> ::GiftCoupon?
+  def label_prefix: () ?{ (?) -> untyped } -> untyped
 end
 
 class ::GiftCoupon::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Associations::CollectionProxy
@@ -329,6 +330,7 @@ class ::GiftCoupon::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::
           | (::Array[::Integer] ids) -> ::Array[::GiftCoupon]
           | (::Integer, ::Integer, *::Integer) -> ::Array[::GiftCoupon]
           | () { (::GiftCoupon) -> boolish } -> ::GiftCoupon?
+  def label_prefix: () ?{ (?) -> untyped } -> untyped
   def reload: () -> self
   def replace: (::Array[::GiftCoupon] | ::GiftCoupon::ActiveRecord_Associations_CollectionProxy) -> self
   def delete: (*(::GiftCoupon | ::Integer)) -> ::Array[::GiftCoupon]

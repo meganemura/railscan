@@ -117,7 +117,7 @@ module Railscan
         inputs: inputs.to_h,
         route_helpers: route_helpers,
         namespaces: Namespaces.new(root, roots).read,
-        models: models.map { model(_1, root, own, models) }
+        models: models.map { model(_1, root, own, models, roots.map { |dir| File.join(root, dir) }) }
       }
       File.write(path, JSON.generate(facts))
     end
@@ -187,8 +187,9 @@ module Railscan
     # @rbs root: String
     # @rbs own: Array[untyped]
     # @rbs models: Array[untyped]
-    #: (untyped, String, Array[untyped], Array[untyped]) -> Hash[Symbol, untyped]
-    def self.model(klass, root, own, models)
+    # @rbs dirs: Array[String]
+    #: (untyped, String, Array[untyped], Array[untyped], Array[String]) -> Hash[Symbol, untyped]
+    def self.model(klass, root, own, models, dirs)
       untyped = [] #: Array[Hash[Symbol, untyped]]
       keys = Array(klass.primary_key)
       if klass.primary_key.nil? || keys.size > 1
@@ -214,9 +215,33 @@ module Railscan
         associations: klass.reflect_on_all_associations.map { association(klass, _1, models, untyped) },
         enums: enums,
         scopes: scopes(klass, enums),
+        relation_methods: delegated(klass, dirs, ActiveRecord::Relation),
+        proxy_methods: delegated(klass, dirs, ActiveRecord::Associations::CollectionProxy),
         accessors: accessors(klass, untyped),
         untyped: untyped
       }
+    end
+
+    # The public class methods the app's own files give the model, its
+    # superclasses, and the modules it extends, that a relation of the given
+    # class answers by calling the model's: Active Record hands a relation
+    # any method the model answers and the relation does not define.
+    # @rbs klass: untyped
+    # @rbs dirs: Array[String]
+    # @rbs relation: untyped
+    #: (untyped, Array[String], untyped) -> Array[Hash[Symbol, untyped]]
+    def self.delegated(klass, dirs, relation)
+      klass.singleton_class.public_instance_methods.sort.filter_map do |name|
+        next if relation.method_defined?(name)
+
+        method = klass.method(name)
+        file = method.source_location&.first
+        real = file && real(file)
+        next unless real && dirs.any? { real.start_with?("#{_1}/") }
+
+        parameters = method.parameters.map { |kind, parameter| parameter ? [kind.to_s, parameter.to_s] : [kind.to_s] }
+        { name: name.to_s, singleton: false, visibility: "public", parameters: parameters }
+      end
     end
 
     # Methods a model answers that no column or association declares a type

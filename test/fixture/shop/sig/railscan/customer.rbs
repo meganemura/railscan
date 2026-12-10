@@ -319,6 +319,7 @@ class ::Customer::ActiveRecord_Relation < ::ActiveRecord::Relation
           | (::Array[(::Customer::Id | ::Integer | ::String)] ids) -> ::Array[::Customer]
           | ((::Customer::Id | ::Integer | ::String), (::Customer::Id | ::Integer | ::String), *(::Customer::Id | ::Integer | ::String)) -> ::Array[::Customer]
           | () { (::Customer) -> boolish } -> ::Customer?
+  def label_prefix: () ?{ (?) -> untyped } -> untyped
 end
 
 class ::Customer::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Associations::CollectionProxy
@@ -395,6 +396,7 @@ class ::Customer::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::As
           | (::Array[(::Customer::Id | ::Integer | ::String)] ids) -> ::Array[::Customer]
           | ((::Customer::Id | ::Integer | ::String), (::Customer::Id | ::Integer | ::String), *(::Customer::Id | ::Integer | ::String)) -> ::Array[::Customer]
           | () { (::Customer) -> boolish } -> ::Customer?
+  def label_prefix: () ?{ (?) -> untyped } -> untyped
   def reload: () -> self
   def replace: (::Array[::Customer] | ::Customer::ActiveRecord_Associations_CollectionProxy) -> self
   def delete: (*(::Customer | (::Customer::Id | ::Integer | ::String))) -> ::Array[::Customer]

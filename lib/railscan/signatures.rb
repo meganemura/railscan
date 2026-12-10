@@ -803,8 +803,21 @@ module Railscan
         unless receiver == :record
           methods += scope_names.map { define(_1, ["(*untyped, **untyped) -> #{@relation}"], singleton: singleton, owner: owner) }
         end
-        methods + Registry::METHODS.select { _1.receivers.include?(receiver) }.map do |entry|
-          define(entry.name, overloads(entry), singleton: singleton, owner: owner)
+        entries = Registry::METHODS.select { _1.receivers.include?(receiver) }
+        methods += entries.map { define(_1.name, overloads(_1), singleton: singleton, owner: owner) }
+        methods + delegated(receiver, scope_names + entries.map(&:name))
+      end
+
+      # The model's own class methods, which a relation or a proxy answers
+      # by calling them, as untyped as the skeleton writes them.
+      # @rbs receiver: Symbol
+      # @rbs written: Array[String]
+      #: (Symbol, Array[String]) -> Array[String?]
+      def delegated(receiver, written)
+        methods = { relation: @model.relation_methods, proxy: @model.proxy_methods }.fetch(receiver, [])
+        # A name RBS cannot spell is left out of the skeleton, which says so.
+        methods.reject { written.include?(_1.name) || _1.name.include?("`") }.map do |method|
+          define(method.name, ["#{Signatures.parameters(method.parameters)} #{BLOCK} -> untyped"], owner: owner_of(receiver))
         end
       end
 
