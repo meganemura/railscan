@@ -295,6 +295,12 @@ module Railscan
     # : (String) -> String
     def self.method_name: (String) -> String
 
+    # A method name as an alias spells it, where RBS reads a bare self as
+    # the start of a class method.
+    # @rbs name: String
+    # : (String) -> String
+    def self.alias_name: (String) -> String
+
     # @rbs name: String
     # : (String) -> String
     def self.symbol: (String) -> String
@@ -371,6 +377,8 @@ module Railscan
       # : () -> Array[String?]
       def attribute_methods: () -> Array[String?]
 
+      # Rails refuses an alias of anything but an attribute, and an alias
+      # that shares an attribute's name is that attribute.
       # : () -> Array[String]
       def alias_methods: () -> Array[String]
 

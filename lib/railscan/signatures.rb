@@ -537,6 +537,12 @@ module Railscan
     #: (String) -> String
     def self.method_name(name) = name.match?(/\A[a-z_][A-Za-z0-9_]*[?!=]?\z/) ? name : "`#{name}`"
 
+    # A method name as an alias spells it, where RBS reads a bare self as
+    # the start of a class method.
+    # @rbs name: String
+    #: (String) -> String
+    def self.alias_name(name) = name.match?(/\Aself\??\z/) ? "`#{name}`" : method_name(name)
+
     # @rbs name: String
     #: (String) -> String
     def self.symbol(name) = name.match?(/\A[a-z_][A-Za-z0-9_]*\z/) ? ":#{name}" : ":#{name.inspect}"
@@ -723,14 +729,19 @@ module Railscan
         end
       end
 
+      # Rails refuses an alias of anything but an attribute, and an alias
+      # that shares an attribute's name is that attribute.
       #: () -> Array[String]
       def alias_methods
+        attributes = (@model.attributes + @model.virtual_attributes).map(&:name)
         @model.aliases.flat_map do |name, target|
+          next [] unless attributes.include?(target)
+
           ["", "=", "?"].filter_map do |suffix|
-            next if taken?(@model.name, :instance, "#{name}#{suffix}")
+            next if @written.include?([@model.name, false, "#{name}#{suffix}"]) || taken?(@model.name, :instance, "#{name}#{suffix}")
 
             @written << [@model.name, false, "#{name}#{suffix}"]
-            "alias #{Signatures.method_name("#{name}#{suffix}")} #{Signatures.method_name("#{target}#{suffix}")}"
+            "alias #{Signatures.alias_name("#{name}#{suffix}")} #{Signatures.alias_name("#{target}#{suffix}")}"
           end
         end
       end
