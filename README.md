@@ -309,4 +309,8 @@ railscan reads models under `app/models`. It skips abstract classes, and a model
 
 Ruby 3.3 or later, and Steep 2.1. railscan is tested with Rails 8.1.4.1 and SQLite.
 
+## License
+
+MIT. See [LICENSE](LICENSE).
+
 [Japanese](README.ja.md)

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The gem is under the MIT license.
+
 First version. railscan reads a booted Rails app's models and writes RBS that names every column and association.
 
 - `railscan facts` boots the app in a child process with the app's own bundle and writes `.railscan/facts.json`: each model's columns with the type a read returns and the types an assignment or a condition accepts, its associations, enums, and scopes, and what stays untyped with the reason.

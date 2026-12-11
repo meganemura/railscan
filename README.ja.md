@@ -526,3 +526,8 @@ railscan はその名前を、ただの名前を並べたファイルにして�
 
 Ruby 3.3 以上と Steep 2.1 で動きます。
 Rails 8.1.4.1 と SQLite で試しています。
+
+## ライセンス
+
+MIT です。
+[LICENSE](LICENSE) を見てください。
