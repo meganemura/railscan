@@ -35,6 +35,11 @@ module Shop
     loader
   end
 
+  # What the shop's test folder defines, read from its source as railscan
+  # reads it: the Steepfile checks the folder and the autoloaders never
+  # load it.
+  def self.outlines = @outlines ||= Railscan::Workspace.new(DIR).outlines(facts, Railscan::Project.new(DIR).checked_files)
+
   # The shop's own signature files, by path, as an app keeps them.
   def self.app_signatures = Railscan::Declarations.app_files(DIR).to_h { [_1, File.read(File.join(DIR, _1))] }
 

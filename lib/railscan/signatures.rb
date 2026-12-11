@@ -3,6 +3,7 @@
 
 require_relative "declarations"
 require_relative "facts"
+require_relative "outline"
 require_relative "registry"
 
 module Railscan
@@ -108,18 +109,117 @@ module Railscan
     ROUTE_HELPERS = { "paths" => %w[_RoutePathHelpers _RouteUrlHelpers], "urls" => %w[_RouteUrlHelpers] }.freeze #: Hash[String, Array[String]]
     ROUTE_HELPERS_PATH = "_route_helpers.rbs" #: String
 
+    # The class whose test, setup, and teardown blocks Rails runs with the
+    # test as self, and the parameters of each.
+    TEST_CASE = "ActiveSupport::TestCase" #: String
+    TEST_BLOCKS = { "test" => "(untyped name)", "setup" => "(*untyped)", "teardown" => "(*untyped)" }.freeze #: Hash[String, String]
+
+    # A method that two files define in two ways takes whatever either
+    # takes: which runs depends on the order the files load in.
+    ANY_PARAMETERS = [Facts::Parameter.new(kind: "rest", name: nil), Facts::Parameter.new(kind: "keyrest", name: nil)].freeze #: Array[Facts::Parameter]
+
+    # outlines are the classes and modules of the checked code the
+    # autoloaders do not load, as Outline read them.
     # @rbs facts: Facts
     # @rbs declared: Declarations
-    #: (Facts, Declarations) -> Hash[String, String]
-    def self.of(facts, declared) = Writer.new(facts, declared).files
+    # @rbs outlines: Array[Outline::Namespace]
+    #: (Facts, Declarations, ?Array[Outline::Namespace]) -> Hash[String, String]
+    def self.of(facts, declared, outlines = []) = Writer.new(facts, declared, outlines).files
 
     # What the signatures leave untyped that the facts cannot know, because
     # it depends on the declarations: each entry with the class or module it
     # belongs to.
     # @rbs facts: Facts
     # @rbs declared: Declarations
-    #: (Facts, Declarations) -> Array[[String, Facts::Untyped]]
-    def self.untyped(facts, declared) = Writer.new(facts, declared).untyped
+    # @rbs outlines: Array[Outline::Namespace]
+    #: (Facts, Declarations, ?Array[Outline::Namespace]) -> Array[[String, Facts::Untyped]]
+    def self.untyped(facts, declared, outlines = []) = Writer.new(facts, declared, outlines).untyped
+
+    # The facts with the classes and modules read from source added to
+    # their namespaces, each written name resolved first. A class or module
+    # the facts already hold keeps the shape Reflect read, which Ruby itself
+    # reported, and gains the methods and constants only the source has.
+    # @rbs facts: Facts
+    # @rbs declared: Declarations
+    # @rbs outlines: Array[Outline::Namespace]
+    #: (Facts, Declarations, Array[Outline::Namespace]) -> Facts
+    def self.merge(facts, declared, outlines)
+      return facts if outlines.empty?
+
+      names = Set.new([*facts.namespaces.map(&:name), *facts.models.map(&:name), *outlines.map(&:name)])
+      known = ->(name) { names.include?(name) || declared.declared?(name) } #: ^(String) -> bool
+      namespaces = facts.namespaces.to_h { [_1.name, _1] }
+      outlines.group_by(&:name).each do |name, parts|
+        read = combine(parts.map { resolved(_1, known) })
+        own = namespaces[name]
+        namespaces[name] = own ? gain(own, read) : read
+      end
+      facts.with(namespaces: namespaces.values.sort_by(&:name))
+    end
+
+    # The class or module a written name means, tried through the names
+    # around it, innermost first, then at the top: the first that a
+    # signature, the facts, or the source define wins, as Ruby looks up a
+    # constant. A name that resolves to none of them is kept as written, so
+    # the skeleton leaves it out and says why.
+    # @rbs reference: Outline::Reference
+    # @rbs known: ^(String) -> bool
+    #: (Outline::Reference, ^(String) -> bool) -> String
+    def self.resolve(reference, known)
+      path = reference.path
+      return path.delete_prefix("::") if path.start_with?("::")
+
+      head, *rest = path.split("::")
+      found = [*reference.nesting.map { "#{_1}::#{head}" }, head.to_s].find { known.call(_1) }
+      found ? [found, *rest].join("::") : path
+    end
+
+    # One outline as a namespace of the facts. A Struct or Data class is a
+    # record only when its superclass resolves to Struct or Data itself.
+    # @rbs outline: Outline::Namespace
+    # @rbs known: ^(String) -> bool
+    #: (Outline::Namespace, ^(String) -> bool) -> Facts::Namespace
+    def self.resolved(outline, known)
+      superclass = outline.superclass&.then { resolve(_1, known) }
+      record = outline.record
+      record = nil unless record && superclass == (record.kind == "data" ? "Data" : "Struct")
+      Facts::Namespace.new(
+        name: outline.name, kind: outline.kind, superclass: superclass,
+        includes: outline.includes.map { resolve(_1, known) }.uniq, extends: outline.extends.map { resolve(_1, known) }.uniq,
+        self_type: nil, constants: outline.constants, defined_methods: outline.defined_methods, record: record,
+        url_helpers: nil, generated_methods: [], mailer_actions: []
+      )
+    end
+
+    # One class or module that several files reopen. Which file loads first
+    # is not in the text, so a method the files define differently takes
+    # any arguments and is public.
+    # @rbs parts: Array[Facts::Namespace]
+    #: (Array[Facts::Namespace]) -> Facts::Namespace
+    def self.combine(parts)
+      methods = parts.flat_map(&:defined_methods).group_by { [_1.singleton, _1.name] }.map do |_, found|
+        same = found.uniq
+        next same.first if same.size == 1
+
+        visibility = same.map(&:visibility).uniq.size == 1 ? same.first.visibility : "public"
+        parameters = same.map(&:parameters).uniq.size == 1 ? same.first.parameters : ANY_PARAMETERS
+        same.first.with(visibility: visibility, parameters: parameters)
+      end
+      parts.first.with(
+        superclass: parts.filter_map(&:superclass).first, record: parts.filter_map(&:record).first,
+        includes: parts.flat_map(&:includes).uniq, extends: parts.flat_map(&:extends).uniq,
+        constants: parts.flat_map(&:constants).uniq.sort, defined_methods: methods.sort_by { [_1.singleton ? 1 : 0, _1.name] }
+      )
+    end
+
+    # @rbs own: Facts::Namespace
+    # @rbs read: Facts::Namespace
+    #: (Facts::Namespace, Facts::Namespace) -> Facts::Namespace
+    def self.gain(own, read)
+      added = read.defined_methods.reject { |method| own.defined_methods.any? { _1.singleton == method.singleton && _1.name == method.name } }
+      own.with(defined_methods: (own.defined_methods + added).sort_by { [_1.singleton ? 1 : 0, _1.name] },
+               constants: (own.constants | read.constants).sort)
+    end
 
     # The parameters of a method as RBS writes them. RBS has no place for a
     # required positional after an optional or a rest one, and Steep reads
@@ -167,8 +267,9 @@ module Railscan
 
       # @rbs facts: Facts
       # @rbs declared: Declarations
-      def initialize(facts, declared) #: void
-        @facts = facts
+      # @rbs outlines: Array[Outline::Namespace]
+      def initialize(facts, declared, outlines = []) #: void
+        @facts = Signatures.merge(facts, declared, outlines) #: Facts
         @declared = declared
         @untyped = []
         @files = write
@@ -200,6 +301,14 @@ module Railscan
       #: (String) -> bool
       def model?(name) = !@facts.model(name).nil?
 
+      # Whether to say how Rails runs a test's blocks: when the libraries
+      # declare the test case class and the app's code reopens it or
+      # subclasses it.
+      #: () -> bool
+      def test_blocks?
+        @declared.declared?(TEST_CASE) && @facts.namespaces.any? { _1.name == TEST_CASE || _1.superclass == TEST_CASE }
+      end
+
       # @rbs name: String
       #: (String) -> Facts::Tableless?
       def tableless(name) = @facts.tableless.find { _1.name == name }
@@ -227,7 +336,9 @@ module Railscan
       #: () -> Hash[String, String]
       def write
         texts = {} #: Hash[String, Array[String]]
-        (@facts.namespaces.map(&:name) | @facts.models.map(&:name)).sort.each do |name|
+        names = @facts.namespaces.map(&:name) | @facts.models.map(&:name)
+        names |= [TEST_CASE] if test_blocks?
+        names.sort.each do |name|
           unless name.match?(CONSTANT_PATH)
             leave(name, "class or module #{name}", "RBS cannot spell its name, so railscan writes nothing for it")
             next
@@ -331,7 +442,7 @@ module Railscan
       end
 
       #: () -> Array[String]
-      def members = [*constants, *included_hook, *record_methods, *defined_methods, *generated_methods, *mailer_actions]
+      def members = [*constants, *included_hook, *test_blocks, *record_methods, *defined_methods, *generated_methods, *mailer_actions]
 
       # Whether a signature outside railscan declares the member of the
       # class or module named.
@@ -408,6 +519,19 @@ module Railscan
         return [] if defines?(true, "included") || declared?(:singleton, "included")
 
         ["def self.included: (?untyped base) ?{ () [self: singleton(::#{self_type})] -> untyped } -> untyped"]
+      end
+
+      # Rails defines a test's block as a method of the test and runs setup's
+      # and teardown's on the test too. The signatures of Rails give these
+      # blocks no self, which leaves it the class, so every assertion in them
+      # is refused.
+      #: () -> Array[String]
+      def test_blocks
+        return [] unless @name == TEST_CASE && @writer.test_blocks?
+
+        TEST_BLOCKS.filter_map do |name, parameters|
+          "def self.#{name}: #{parameters} ?{ () [self: instance] -> untyped } -> untyped" unless written?(true, name)
+        end
       end
 
       #: () -> Array[String]

@@ -48,6 +48,13 @@ module Railscan
     # : (Project) -> Declarations
     def declarations: (Project) -> Declarations
 
+    # The classes and modules of the code the Steepfile checks and the
+    # autoloaders do not load.
+    # @rbs project: Project
+    # @rbs facts: Facts
+    # : (Project, Facts) -> Array[Outline::Namespace]
+    def outlines: (Project, Facts) -> Array[Outline::Namespace]
+
     # Type checks the app and prints what the shelf does not hold. With
     # paths, the shelf is judged for those files only: the run cannot know
     # whether an entry of another file still occurs.

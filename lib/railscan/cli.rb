@@ -109,8 +109,10 @@ module Railscan
 
     #: () -> Integer
     def rbs
-      declared = declarations(Project.new(@workspace.root))
-      @workspace.write_signatures(@workspace.fresh_facts, declared).each do |path|
+      project = Project.new(@workspace.root)
+      declared = declarations(project)
+      facts = @workspace.fresh_facts
+      @workspace.write_signatures(facts, declared, outlines(project, facts)).each do |path|
         @out.puts "#{File.file?(File.join(@workspace.root, path)) ? "wrote" : "removed"} #{path}"
       end
       0
@@ -123,6 +125,13 @@ module Railscan
     def declarations(project)
       Declarations.read(@workspace.root, project.libraries(SIGNATURE), cache: File.join(@workspace.root, Workspace::CACHE))
     end
+
+    # The classes and modules of the code the Steepfile checks and the
+    # autoloaders do not load.
+    # @rbs project: Project
+    # @rbs facts: Facts
+    #: (Project, Facts) -> Array[Outline::Namespace]
+    def outlines(project, facts) = @workspace.outlines(facts, project.checked_files)
 
     # Type checks the app and prints what the shelf does not hold. With
     # paths, the shelf is judged for those files only: the run cannot know
@@ -236,7 +245,7 @@ module Railscan
         @out.puts "#{Init::CONFIG} is already there"
       end
       @out.puts(facts.to_json == before ? "#{Workspace::FACTS} is up to date" : "wrote #{Workspace::FACTS} (#{count(facts.models.size, "model")})")
-      touched = @workspace.write_signatures(facts, declarations(project))
+      touched = @workspace.write_signatures(facts, declarations(project), outlines(project, facts))
       written = touched.count { File.file?(File.join(root, _1)) }
       removed = touched.size - written
       @out.puts(
@@ -338,13 +347,14 @@ module Railscan
       facts = frozen ? frozen_facts : @workspace.fresh_facts
       return nil unless facts
 
+      sources = outlines(project, facts)
       if frozen
-        if (stale = @workspace.stale_signature(facts, declared))
+        if (stale = @workspace.stale_signature(facts, declared, sources))
           @err.puts "railscan: #{stale} does not match #{Workspace::FACTS}; run railscan rbs"
           return nil
         end
       else
-        @workspace.write_signatures(facts, declared)
+        @workspace.write_signatures(facts, declared, sources)
       end
       [project, facts]
     end
@@ -405,10 +415,11 @@ module Railscan
     # @rbs json: bool
     #: (json: bool) -> Integer
     def untyped(json:)
-      declared = declarations(Project.new(@workspace.root))
+      project = Project.new(@workspace.root)
+      declared = declarations(project)
       facts = @workspace.fresh_facts
       owned = facts.models.flat_map { |model| model.untyped.map { [model.name, _1] } } #: Array[[String, Facts::Untyped]]
-      entries = owned + Signatures.untyped(facts, declared)
+      entries = owned + Signatures.untyped(facts, declared, outlines(project, facts))
       entries.each_with_index.sort_by { |(owner, _), index| [owner, index] }.each do |(owner, entry), _|
         if json
           @out.puts JSON.generate({ owner: owner, subject: entry.subject, reason: entry.reason, fix: entry.fix })

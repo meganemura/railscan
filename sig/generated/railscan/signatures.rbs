@@ -70,18 +70,71 @@ module Railscan
 
     ROUTE_HELPERS_PATH: String
 
+    # The class whose test, setup, and teardown blocks Rails runs with the
+    # test as self, and the parameters of each.
+    TEST_CASE: String
+
+    TEST_BLOCKS: Hash[String, String]
+
+    # A method that two files define in two ways takes whatever either
+    # takes: which runs depends on the order the files load in.
+    ANY_PARAMETERS: Array[Facts::Parameter]
+
+    # outlines are the classes and modules of the checked code the
+    # autoloaders do not load, as Outline read them.
     # @rbs facts: Facts
     # @rbs declared: Declarations
-    # : (Facts, Declarations) -> Hash[String, String]
-    def self.of: (Facts, Declarations) -> Hash[String, String]
+    # @rbs outlines: Array[Outline::Namespace]
+    # : (Facts, Declarations, ?Array[Outline::Namespace]) -> Hash[String, String]
+    def self.of: (Facts, Declarations, ?Array[Outline::Namespace]) -> Hash[String, String]
 
     # What the signatures leave untyped that the facts cannot know, because
     # it depends on the declarations: each entry with the class or module it
     # belongs to.
     # @rbs facts: Facts
     # @rbs declared: Declarations
-    # : (Facts, Declarations) -> Array[[String, Facts::Untyped]]
-    def self.untyped: (Facts, Declarations) -> Array[[ String, Facts::Untyped ]]
+    # @rbs outlines: Array[Outline::Namespace]
+    # : (Facts, Declarations, ?Array[Outline::Namespace]) -> Array[[String, Facts::Untyped]]
+    def self.untyped: (Facts, Declarations, ?Array[Outline::Namespace]) -> Array[[ String, Facts::Untyped ]]
+
+    # The facts with the classes and modules read from source added to
+    # their namespaces, each written name resolved first. A class or module
+    # the facts already hold keeps the shape Reflect read, which Ruby itself
+    # reported, and gains the methods and constants only the source has.
+    # @rbs facts: Facts
+    # @rbs declared: Declarations
+    # @rbs outlines: Array[Outline::Namespace]
+    # : (Facts, Declarations, Array[Outline::Namespace]) -> Facts
+    def self.merge: (Facts, Declarations, Array[Outline::Namespace]) -> Facts
+
+    # The class or module a written name means, tried through the names
+    # around it, innermost first, then at the top: the first that a
+    # signature, the facts, or the source define wins, as Ruby looks up a
+    # constant. A name that resolves to none of them is kept as written, so
+    # the skeleton leaves it out and says why.
+    # @rbs reference: Outline::Reference
+    # @rbs known: ^(String) -> bool
+    # : (Outline::Reference, ^(String) -> bool) -> String
+    def self.resolve: (Outline::Reference, ^(String) -> bool) -> String
+
+    # One outline as a namespace of the facts. A Struct or Data class is a
+    # record only when its superclass resolves to Struct or Data itself.
+    # @rbs outline: Outline::Namespace
+    # @rbs known: ^(String) -> bool
+    # : (Outline::Namespace, ^(String) -> bool) -> Facts::Namespace
+    def self.resolved: (Outline::Namespace, ^(String) -> bool) -> Facts::Namespace
+
+    # One class or module that several files reopen. Which file loads first
+    # is not in the text, so a method the files define differently takes
+    # any arguments and is public.
+    # @rbs parts: Array[Facts::Namespace]
+    # : (Array[Facts::Namespace]) -> Facts::Namespace
+    def self.combine: (Array[Facts::Namespace]) -> Facts::Namespace
+
+    # @rbs own: Facts::Namespace
+    # @rbs read: Facts::Namespace
+    # : (Facts::Namespace, Facts::Namespace) -> Facts::Namespace
+    def self.gain: (Facts::Namespace, Facts::Namespace) -> Facts::Namespace
 
     # The parameters of a method as RBS writes them. RBS has no place for a
     # required positional after an optional or a rest one, and Steep reads
@@ -103,7 +156,8 @@ module Railscan
 
       # @rbs facts: Facts
       # @rbs declared: Declarations
-      def initialize: (Facts facts, Declarations declared) -> void
+      # @rbs outlines: Array[Outline::Namespace]
+      def initialize: (Facts facts, Declarations declared, ?Array[Outline::Namespace] outlines) -> void
 
       # Whether the signatures the app reads, railscan's own among them,
       # know the class or module.
@@ -127,6 +181,12 @@ module Railscan
       # @rbs name: String
       # : (String) -> bool
       def model?: (String) -> bool
+
+      # Whether to say how Rails runs a test's blocks: when the libraries
+      # declare the test case class and the app's code reopens it or
+      # subclasses it.
+      # : () -> bool
+      def test_blocks?: () -> bool
 
       # @rbs name: String
       # : (String) -> Facts::Tableless?
@@ -254,6 +314,13 @@ module Railscan
       # can run the block with that module as self, so it keeps Concern's.
       # : () -> Array[String]
       def included_hook: () -> Array[String]
+
+      # Rails defines a test's block as a method of the test and runs setup's
+      # and teardown's on the test too. The signatures of Rails give these
+      # blocks no self, which leaves it the class, so every assertion in them
+      # is refused.
+      # : () -> Array[String]
+      def test_blocks: () -> Array[String]
 
       # : () -> Array[String]
       def defined_methods: () -> Array[String]

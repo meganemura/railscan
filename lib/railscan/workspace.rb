@@ -8,6 +8,7 @@ require_relative "baseline"
 require_relative "declarations"
 require_relative "facts"
 require_relative "inputs"
+require_relative "outline"
 require_relative "signatures"
 
 module Railscan
@@ -140,15 +141,29 @@ module Railscan
       refreshed
     end
 
-    # Writes the signatures of the facts, leaving out what the declarations
-    # hold. railscan owns sig/railscan/, so a file there that the facts no
-    # longer give is removed. Returns the paths it wrote or removed; a file
-    # whose text is already right is left untouched.
+    # The classes and modules of the checked files, paths from the root,
+    # that the app's autoloaders do not load, such as its tests: Reflect
+    # never sees them. They are read from the files as they are now, on
+    # every run, and the facts do not keep them, so they cannot go stale.
+    # @rbs facts: Facts
+    # @rbs checked: Array[String]
+    #: (Facts, Array[String]) -> Array[Outline::Namespace]
+    def outlines(facts, checked)
+      checked.reject { facts.inputs.autoloaded?(_1) }.sort.flat_map do |path|
+        Outline.of(File.read(File.join(@root, path), encoding: "UTF-8"))
+      end
+    end
+
+    # Writes the signatures of the facts and the outlines, leaving out what
+    # the declarations hold. railscan owns sig/railscan/, so a file there
+    # that they no longer give is removed. Returns the paths it wrote or
+    # removed; a file whose text is already right is left untouched.
     # @rbs facts: Facts
     # @rbs declared: Declarations
-    #: (Facts, Declarations) -> Array[String]
-    def write_signatures(facts, declared)
-      wanted = Signatures.of(facts, declared).transform_keys { File.join(SIGNATURES, _1) }
+    # @rbs outlines: Array[Outline::Namespace]
+    #: (Facts, Declarations, ?Array[Outline::Namespace]) -> Array[String]
+    def write_signatures(facts, declared, outlines = [])
+      wanted = Signatures.of(facts, declared, outlines).transform_keys { File.join(SIGNATURES, _1) }
       touched = [] #: Array[String]
       wanted.each do |path, text|
         full = File.join(@root, path)
@@ -166,13 +181,14 @@ module Railscan
       touched.sort
     end
 
-    # The first signature file that differs from what the facts give, that
-    # is missing, or that the facts no longer give.
+    # The first signature file that differs from what the facts and the
+    # outlines give, that is missing, or that they no longer give.
     # @rbs facts: Facts
     # @rbs declared: Declarations
-    #: (Facts, Declarations) -> String?
-    def stale_signature(facts, declared)
-      wanted = Signatures.of(facts, declared).transform_keys { File.join(SIGNATURES, _1) }
+    # @rbs outlines: Array[Outline::Namespace]
+    #: (Facts, Declarations, ?Array[Outline::Namespace]) -> String?
+    def stale_signature(facts, declared, outlines = [])
+      wanted = Signatures.of(facts, declared, outlines).transform_keys { File.join(SIGNATURES, _1) }
       (wanted.keys | written_signatures).sort.find do |path|
         full = File.join(@root, path)
         !File.file?(full) || File.read(full, encoding: "UTF-8") != wanted[path]

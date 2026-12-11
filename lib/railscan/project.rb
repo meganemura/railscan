@@ -81,6 +81,15 @@ module Railscan
       found
     end
 
+    # Every Ruby file some target of the Steepfile type checks, by its path
+    # from the root, found as Steep finds them: by the check patterns.
+    #: () -> Array[String]
+    def checked_files
+      loader = Steep::Services::FileLoader.new(base_dir: Pathname(@root))
+      found = @steep.targets.flat_map { |target| [*target.groups, target].flat_map { loader.each_path_in_patterns(_1.source_pattern).to_a } }
+      found.select { |path| @steep.targets.any? { _1.possible_source_file?(path) } }.map(&:to_s).uniq.sort
+    end
+
     # Whether some target of the Steepfile reads the signature file.
     # @rbs path: String
     #: (String) -> bool

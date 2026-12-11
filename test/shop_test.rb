@@ -91,6 +91,23 @@ class ShopTest < Minitest::Test
     end
   end
 
+  # The Steepfile checks the shop's tests, which the autoloaders never
+  # load: railscan reads their classes from source and runs a test's blocks
+  # on the test, so they check clean, and a misspelled column in one is
+  # named as it is in app/.
+  def test_a_misspelled_column_in_a_test_is_named_in_the_models_words
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir)
+      tests = %w[test/models/order_test.rb test/support/receipt_printer.rb test/test_helper.rb]
+      assert_equal [0, "", "0 diagnostics\n"], Shop.railscan(dir, "check", "--frozen", *tests)
+
+      test = File.join(dir, "test/models/order_test.rb")
+      File.write(test, File.read(test).sub('Order.where(status: "pending")', 'Order.where(stauts: "pending")'))
+      assert_equal [1, "test/models/order_test.rb:16:29: [error] Order has no column stauts. Did you mean status? #{ORDER_COLUMNS}\n", "1 diagnostic\n"],
+                   Shop.railscan(dir, "check", "--frozen", *tests)
+    end
+  end
+
   # What the shelf holds for the shop: the five diagnostics Steep cannot
   # follow, and the 28 calls it cannot check because their receivers are
   # untyped.
@@ -187,13 +204,18 @@ class ShopTest < Minitest::Test
   end
 
   # The shop's Restock keeps a customer in an instance variable and takes
-  # an order as a parameter, and no signature of the shop types either.
+  # an order as a parameter, its ReceiptPrinter takes them as parameters,
+  # and no signature of the shop types any of them.
   def test_unchecked_names_each_query_railscan_could_not_check_and_why
     Dir.mktmpdir do |dir|
       Shop.copy(dir)
-      assert_equal [0, <<~TEXT, "checked 10 of 12 query calls\n"], Shop.railscan(dir, "unchecked")
+      assert_equal [0, <<~TEXT, "checked 14 of 20 query calls\n"], Shop.railscan(dir, "unchecked")
         app/services/restock.rb:10:33: where is not checked: @customer.orders is untyped; Restock declares no type for @customer
         app/services/restock.rb:12:37: pluck is not checked: order.line_items is untyped; order is a parameter of Restock#skus, and railscan's skeleton leaves it untyped
+        test/support/receipt_printer.rb:6:64: where is not checked: customer.orders is untyped; customer is a parameter of ReceiptPrinter#heading, and railscan's skeleton leaves it untyped
+        test/support/receipt_printer.rb:8:38: where is not checked: order.line_items is untyped; order is a parameter of ReceiptPrinter#lines, and railscan's skeleton leaves it untyped
+        test/support/receipt_printer.rb:8:57: pluck is not checked: order.line_items.where(quantity: 1) is untyped; order is a parameter of ReceiptPrinter#lines, and railscan's skeleton leaves it untyped
+        test/support/receipt_printer.rb:12:21: pluck is not checked: order.line_items is untyped; order is a local variable
       TEXT
       status, out, err = Shop.railscan(dir, "unchecked", "--json", "app/services/restock.rb")
       assert_equal [0, "checked 2 of 4 query calls\n"], [status, err]

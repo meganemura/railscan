@@ -101,6 +101,8 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
   そのファイルは `db/schema.rb` か `db/structure.sql`、アプリのオートローダーが読む Ruby ファイル、`config/railscan.rb`、`config/application.rb`、`Gemfile.lock` です。
   アプリ自身の RBS ファイル、Steepfile、`rbs_collection.lock.yaml` が変わると、railscan の書くものは変わりますが、アプリの中身は変わりません。
   そのときはアプリを起動せずに書き直します。
+  Steepfile が検査し、オートローダーが読まないファイル、たとえばテストが変わったときも同じです。
+  railscan はそれを実行のたびにソースから読みます。
   `sig/railscan/` は railscan のものです。
   もうどのクラスからも出てこないファイルは消し、二回目は何も書きません。
   Steepfile が名前を挙げるライブラリの RBS を読むので、Steepfile が要ります。
@@ -190,8 +192,63 @@ end
 
 アプリ自身のコードとは、オートローダーがアプリのルートの中のディレクトリから読むものです。
 `vendor/` と、gem が入るディレクトリは除きます。
-テスト、イニシャライザ、アプリが自分で require するファイルはオートロードされないので、railscan は読みません。
 オートロードされるファイルは、どれも facts の入力です。
+テスト、イニシャライザ、アプリが自分で require するファイルはオートロードされないので、起動したアプリはそれらを railscan に見せません。
+
+**オートローダーが読まないテストなどのコード。**
+Steepfile が検査し、オートローダーが読まない Ruby ファイル、たとえばテストにも、ソースから読んだ骨組みが付きます。
+railscan はそれを実行のたびに Prism で読み、facts には残しません。
+そのため、テストを変えてもアプリを読み直す必要はありません。
+テストを型検査するには、check の行に `test` を足します。
+
+```ruby
+# Steepfile
+target :app do
+  signature "sig"
+  check "app", "test"
+end
+```
+
+`railscan init` は `check "app", "lib"` と書き、`test` を足すかどうかはアプリに任せます。
+
+ソースからは、クラスやモジュールごとに、テキストで決まるものを読みます。
+スーパークラスと、include と extend するモジュールの名前は、それを書いたクラスやモジュールの内側から順に、Ruby が定数を探すのと同じように解決します。
+ほかに、定数と、`def`、`attr_reader`、`attr_writer`、`attr_accessor`、`alias`、`alias_method` で定義するメソッドを、可視性と、Ruby が示すはずの引数のまま読みます。
+リテラルのメンバーを持つ `Struct.new` と `Data.define` は、`app/` と同じくレコードになります。
+オートローダーも読むクラスは、Ruby が示した形をそのまま保ち、ソースだけが定義するメソッドと定数を足します。
+二つのファイルが一つのメソッドを違う形で定義すると、そのメソッドはどんな引数も取り、public になります。
+どのファイルが後に読まれるかは、テキストには書いていないからです。
+テキストで決まらないものは書きません。
+`define_method` で作るメソッド、ブロックや条件の中の `def`、ほかのクラスやモジュールの中に `class Admin::Report` のように名前空間付きで書いたクラス、`prepend` がそうです。
+
+Rails は `test`、`setup`、`teardown` のブロックを、テストを self として動かします。
+Rails の RBS はそれらのブロックに self を与えないので、Steep はブロックの中のアサーションをすべてクラスへの呼び出しとして読んでしまいます。
+アプリのコードが `ActiveSupport::TestCase` を開き直すか継承するときは、railscan が `sig/railscan/active_support/test_case.rbs` にそのことを書きます。
+例のアプリでは、`test/test_helper.rb` がヘルパー `regular` を足しています。
+
+```rbs
+class ::ActiveSupport::TestCase
+  def self.test: (untyped name) ?{ () [self: instance] -> untyped } -> untyped
+  def self.setup: (*untyped) ?{ () [self: instance] -> untyped } -> untyped
+  def self.teardown: (*untyped) ?{ () [self: instance] -> untyped } -> untyped
+  def regular: (?untyped name) ?{ (?) -> untyped } -> untyped
+end
+```
+
+アプリの RBS ファイルが宣言するブロックのメソッドは、そのファイルに任せます。
+例のアプリの `test/` は診断を一つも出さず、テストの中のカラムの書き間違いは `app/` と同じように名前を挙げて言います。
+
+```
+test/models/order_test.rb:16:29: [error] Order has no column stauts. Did you mean status? (columns: id, customer_id, coupon_id, status, total, placed_at, note, created_at, updated_at)
+```
+
+**テストに残る診断。**
+アプリが読むどの RBS も宣言しないヘルパーの呼び出しは、メソッドが無いという診断になります。
+たとえば、システムテストの `visit` や `assert_text` は、その元のライブラリの RBS がコレクションに無ければそうなります。
+結合テストの中のルートのヘルパーもそうです。
+railscan は、起動したアプリが見せるクラスにしかルートのヘルパーを書かないからです。
+どの RBS もスーパークラスを宣言しないテストのクラスは、スーパークラス無しで書くので、そのブロックはクラスを self として動きます。
+これらは `railscan baseline` が預かるので、検査では新しく出たものだけを出します。
 
 **アプリが宣言したものが勝ちます。**
 アプリ自身の RBS ファイルは、`sig/` の下で `sig/railscan/` の外にある `.rbs` ファイルです。
@@ -269,7 +326,8 @@ app/models/order.rb:21:23: [error] Type `::Order` does not have method `order`
 | `CurrentAttributes` | public なインスタンスメソッドを、クラスメソッドとして | untyped |
 | アプリのほかのクラスとモジュール | 骨組み(スーパークラス、混ぜ込むモジュール、定数、引数付きの各メソッド) | 形は正確で、型はすべて untyped |
 | `record[:name]` と `read_attribute` | Rails の RBS にあるもののほかは何も書きません | untyped。独自の `select` で読んだレコードは、スキーマに無い名前にも答えるからです |
-| テスト、イニシャライザ、アプリが自分で require するファイル | 何も書きません | 読みません |
+| Steepfile が検査し、オートローダーが読まないコード(テストなど) | ソースから読んだ骨組みと、テストを self とする `test`、`setup`、`teardown` のブロック | ソースで決まるところは形が正確で、型はすべて untyped |
+| イニシャライザと、Steepfile が検査しない、アプリが自分で require するファイル | 何も書きません | 読みません |
 
 ## railscan が言い直すもの
 
@@ -364,7 +422,8 @@ railscan は `app/models` の下のモデルを読みます。
 `railscan facts` は、アプリ自身のバンドルで、`bin/rails runner` を通してアプリの中で `lib/railscan/reflect.rb` を動かします。
 ほかはすべて、それが書いた JSON を読むだけで、アプリを起動しません。
 `lib/railscan/declarations.rb` がアプリ自身の RBS ファイルとライブラリの RBS が宣言するものを読みます。
-`lib/railscan/signatures.rb` が facts とその宣言から RBS を書き、Steep に触れるのは `lib/railscan/project.rb` だけです。
+`lib/railscan/outline.rb` が、検査するコードのうちオートローダーが読まないもののクラスとモジュールを、ソースから読みます。
+`lib/railscan/signatures.rb` が facts とその宣言と読んだクラスから RBS を書き、Steep に触れるのは `lib/railscan/project.rb` だけです。
 
 ## 動く環境
 

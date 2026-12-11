@@ -58,6 +58,13 @@ module Railscan
       SIGNATURES.any? { File.fnmatch?(_1, path, File::FNM_PATHNAME | File::FNM_EXTGLOB) }
     end
 
+    # Whether the file, by its path from the app root, lies in a directory
+    # the app autoloads from: Reflect added a pattern for each, and the
+    # rest of the patterns are fixed.
+    # @rbs path: String
+    #: (String) -> bool
+    def autoloaded?(path) = (patterns - FACTS - SIGNATURES).any? { File.fnmatch?(_1, path, File::FNM_PATHNAME) }
+
     # The same patterns, read again from the app root.
     # @rbs root: String
     #: (String) -> Inputs

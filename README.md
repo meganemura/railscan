@@ -76,7 +76,7 @@ Run each command from the app's root.
 
   It ends with the files to commit, `.gem_rbs_collection/` for `.gitignore`, and the two commands that matter from there. It exits 1 when it could not write the baseline, and 0 otherwise.
 - `railscan facts [--json]` boots the app, reads its models, and writes `.railscan/facts.json`. With `--json` it also prints them. When the app does not boot, it prints the app's own error and one line that says so, and exits 1.
-- `railscan rbs` writes `sig/railscan/` from the facts and the app's own signature files. It reads the app again only when a file the facts depend on changed since they were written: `db/schema.rb` or `db/structure.sql`, a Ruby file the app's autoloaders load, `config/railscan.rb`, `config/application.rb`, or `Gemfile.lock`. A change to one of the app's own signature files, the Steepfile, or `rbs_collection.lock.yaml` changes what railscan writes but not what the app holds, so railscan writes again without booting the app. railscan owns `sig/railscan/`: it removes a file that no class gives any more, and a second run writes nothing. It reads the library signatures the Steepfile names, so it needs the Steepfile. It keeps what they declare in `.railscan/cache/`, keyed by the path and the content of each library signature file it reads, so it parses them again only when one of them changed, such as after a change to `rbs_collection.lock.yaml`. That folder has its own `.gitignore`, because the key names files by their place on one machine. When one of the app's signature files does not parse, it prints the file and the parser's message, exits 1, and writes nothing.
+- `railscan rbs` writes `sig/railscan/` from the facts and the app's own signature files. It reads the app again only when a file the facts depend on changed since they were written: `db/schema.rb` or `db/structure.sql`, a Ruby file the app's autoloaders load, `config/railscan.rb`, `config/application.rb`, or `Gemfile.lock`. A change to one of the app's own signature files, the Steepfile, or `rbs_collection.lock.yaml` changes what railscan writes but not what the app holds, so railscan writes again without booting the app. So does a change to a file the Steepfile checks that the autoloaders do not load, such as a test, which railscan reads from its source on every run. railscan owns `sig/railscan/`: it removes a file that no class gives any more, and a second run writes nothing. It reads the library signatures the Steepfile names, so it needs the Steepfile. It keeps what they declare in `.railscan/cache/`, keyed by the path and the content of each library signature file it reads, so it parses them again only when one of them changed, such as after a change to `rbs_collection.lock.yaml`. That folder has its own `.gitignore`, because the key names files by their place on one machine. When one of the app's signature files does not parse, it prints the file and the parser's message, exits 1, and writes nothing.
 - `railscan check [--json] [--frozen] [--no-baseline] [PATH ...]` brings the facts and the signatures up to date, then type checks the app with its Steepfile, in process. It prints each error and warning as `path:line:column: [severity] message`, then the count on stderr. It exits 0 when it printed none and 1 otherwise. A path limits the check to those files.
   - When `.railscan/baseline.json` is there, it hides the diagnostics the baseline holds, and the count says how many it hid: `3 diagnostics (84 in the baseline)`. A diagnostic railscan rewrote is always printed. When a file has more of one diagnostic than the baseline holds, the last ones in the file are printed. When the baseline holds a diagnostic that no longer occurs, or occurs fewer times, it says how many and `run railscan baseline` on stderr, and does not fail. With a path, it judges the baseline for those files only: a run that did not check a file cannot know whether its entries still occur.
   - With a baseline, each call whose receiver Steep types as untyped is a warning too: ``path:line:column: [warning] Steep cannot check the call to `METHOD`: its receiver is untyped``, with the id `Railscan::UntypedCall`. Steep checks neither the method nor the arguments of such a call. The baseline holds how many of these each file has for each method, so new code cannot add one that nobody sees, and a call that becomes typed makes the baseline stale. These are all the calls Steep cannot check, as `steep stats` counts them; `railscan unchecked` lists only the query calls among them, and why.
@@ -105,7 +105,40 @@ end
 
 A `Data` class gets a reader for each member and both forms of `new` and `[]`, as its own `initialize` allows. A `Struct` class also gets a writer for each member, and the forms of `new` its `keyword_init` allows. A superclass that RBS knows only as generic, such as `KeyError`, takes `untyped` for each type parameter. A module that classes include gets, as its self type, the nearest class they all descend from, and a module that extends `ActiveSupport::Concern` runs its `included` block with that class as self. A namespace that is only a directory is a module.
 
-The app's own code is what the autoloaders load from directories inside the app's root, except `vendor/` and the directories gems are installed in. Tests, initializers, and files the app requires by hand are not autoloaded, so railscan does not read them, and every autoloaded file is an input of the facts.
+The app's own code is what the autoloaders load from directories inside the app's root, except `vendor/` and the directories gems are installed in. Every autoloaded file is an input of the facts. Tests, initializers, and files the app requires by hand are not autoloaded, so the booted app does not show them to railscan.
+
+**Tests and other code the autoloaders do not load.** A Ruby file the Steepfile checks that the autoloaders do not load, such as a test, gets a skeleton too, read from its source. railscan reads it with Prism on every run and the facts do not keep it, so a changed test needs no new read of the app. To type check the tests, add `test` to the check line:
+
+```ruby
+# Steepfile
+target :app do
+  signature "sig"
+  check "app", "test"
+end
+```
+
+`railscan init` writes `check "app", "lib"` and leaves `test` to the app.
+
+The source gives each class and module what the text settles: its superclass and the modules it includes and extends, each name resolved through the classes and modules it is written in, innermost first, as Ruby looks up a constant; its constants; and each method it defines with `def`, `attr_reader`, `attr_writer`, `attr_accessor`, `alias`, or `alias_method`, with its visibility and the parameters Ruby would report. A `Struct.new` or `Data.define` with literal members is a record, as in `app/`. A class the autoloaders also load keeps the shape Ruby reported for it and gains only the methods and constants the source alone defines. A method that two files define in two ways takes any arguments and is public, because which file loads last is not in the text. What the text does not settle is not written: a method from `define_method`, a `def` inside a block or a condition, a class written with its namespace, such as `class Admin::Report`, inside another class or module, and `prepend`.
+
+Rails runs the blocks of `test`, `setup`, and `teardown` with the test as self. The Rails signatures give those blocks no self, so Steep would read every assertion in them as a call on the class. When the app's code reopens or subclasses `ActiveSupport::TestCase`, railscan says so in `sig/railscan/active_support/test_case.rbs`. In the example app, `test/test_helper.rb` adds the helper `regular`:
+
+```rbs
+class ::ActiveSupport::TestCase
+  def self.test: (untyped name) ?{ () [self: instance] -> untyped } -> untyped
+  def self.setup: (*untyped) ?{ () [self: instance] -> untyped } -> untyped
+  def self.teardown: (*untyped) ?{ () [self: instance] -> untyped } -> untyped
+  def regular: (?untyped name) ?{ (?) -> untyped } -> untyped
+end
+```
+
+A block method that one of the app's signature files declares is left to that file. The example app's `test/` checks with no diagnostic, and a misspelled column in a test is named as in `app/`:
+
+```
+test/models/order_test.rb:16:29: [error] Order has no column stauts. Did you mean status? (columns: id, customer_id, coupon_id, status, total, placed_at, note, created_at, updated_at)
+```
+
+**What stays noisy in tests.** A call to a helper that no signature the app reads declares is a missing method: a system test's `visit` or `assert_text` when the collection holds no signatures for the library behind them, or a route helper in an integration test, which railscan writes only for the classes the booted app shows it. A test class whose superclass no signature declares is written without it, so its blocks run with the class as self. `railscan baseline` holds these, so a check prints only what is new.
 
 **What the app declares wins.** The app's own signature files are the `.rbs` files under `sig/` outside `sig/railscan/`, so the files rbs-inline writes to `sig/generated/` are among them. railscan leaves out whatever they declare: a method, an attribute, an alias, a constant, and a superclass. That holds for a model's methods too. Three lines of rbs-inline give one method a real type:
 
@@ -163,7 +196,8 @@ Each row is one family of Rails features: what railscan writes for it, and what 
 | `CurrentAttributes` | each public instance method as a class method | untyped |
 | The app's other classes and modules | a skeleton: the superclass, the mixins, the constants, and each method with its parameters | the shape is exact, every type untyped |
 | `record[:name]` and `read_attribute` | nothing beyond the Rails signatures | untyped: a record loaded with a custom `select` answers names the schema does not have |
-| Tests, initializers, and files the app requires by hand | nothing | not read |
+| Code the Steepfile checks and the autoloaders do not load, such as tests | a skeleton read from the source, and the blocks of `test`, `setup`, and `teardown` with the test as self | the shape is exact where the source settles it, every type untyped |
+| Initializers, and files the app requires by hand that the Steepfile does not check | nothing | not read |
 
 ## What railscan rewrites
 
@@ -220,7 +254,7 @@ railscan reads models under `app/models`. It skips abstract classes, and a model
 
 ## How it works
 
-`railscan facts` runs `lib/railscan/reflect.rb` inside the app through `bin/rails runner`, with the app's own bundle. Everything else reads the JSON it writes and never boots the app. `lib/railscan/declarations.rb` reads what the app's own signature files and the library signatures declare, `lib/railscan/signatures.rb` turns facts and those declarations into RBS, and `lib/railscan/project.rb` is the one file that touches Steep.
+`railscan facts` runs `lib/railscan/reflect.rb` inside the app through `bin/rails runner`, with the app's own bundle. Everything else reads the JSON it writes and never boots the app. `lib/railscan/declarations.rb` reads what the app's own signature files and the library signatures declare, `lib/railscan/outline.rb` reads the classes and modules of the checked code the autoloaders do not load from its source, `lib/railscan/signatures.rb` turns facts, those declarations, and those outlines into RBS, and `lib/railscan/project.rb` is the one file that touches Steep.
 
 ## Requirements
 

@@ -77,21 +77,32 @@ module Railscan
     # : () -> Facts
     def fresh_facts: () -> Facts
 
-    # Writes the signatures of the facts, leaving out what the declarations
-    # hold. railscan owns sig/railscan/, so a file there that the facts no
-    # longer give is removed. Returns the paths it wrote or removed; a file
-    # whose text is already right is left untouched.
+    # The classes and modules of the checked files, paths from the root,
+    # that the app's autoloaders do not load, such as its tests: Reflect
+    # never sees them. They are read from the files as they are now, on
+    # every run, and the facts do not keep them, so they cannot go stale.
     # @rbs facts: Facts
-    # @rbs declared: Declarations
-    # : (Facts, Declarations) -> Array[String]
-    def write_signatures: (Facts, Declarations) -> Array[String]
+    # @rbs checked: Array[String]
+    # : (Facts, Array[String]) -> Array[Outline::Namespace]
+    def outlines: (Facts, Array[String]) -> Array[Outline::Namespace]
 
-    # The first signature file that differs from what the facts give, that
-    # is missing, or that the facts no longer give.
+    # Writes the signatures of the facts and the outlines, leaving out what
+    # the declarations hold. railscan owns sig/railscan/, so a file there
+    # that they no longer give is removed. Returns the paths it wrote or
+    # removed; a file whose text is already right is left untouched.
     # @rbs facts: Facts
     # @rbs declared: Declarations
-    # : (Facts, Declarations) -> String?
-    def stale_signature: (Facts, Declarations) -> String?
+    # @rbs outlines: Array[Outline::Namespace]
+    # : (Facts, Declarations, ?Array[Outline::Namespace]) -> Array[String]
+    def write_signatures: (Facts, Declarations, ?Array[Outline::Namespace]) -> Array[String]
+
+    # The first signature file that differs from what the facts and the
+    # outlines give, that is missing, or that they no longer give.
+    # @rbs facts: Facts
+    # @rbs declared: Declarations
+    # @rbs outlines: Array[Outline::Namespace]
+    # : (Facts, Declarations, ?Array[Outline::Namespace]) -> String?
+    def stale_signature: (Facts, Declarations, ?Array[Outline::Namespace]) -> String?
 
     private
 

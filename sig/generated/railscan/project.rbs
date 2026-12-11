@@ -49,6 +49,11 @@ module Railscan
     # : (?Array[String], ?untyped: bool) -> Array[[Diagnostic, Call?]]
     def diagnostics: (?Array[String], ?untyped: bool) -> Array[[ Diagnostic, Call? ]]
 
+    # Every Ruby file some target of the Steepfile type checks, by its path
+    # from the root, found as Steep finds them: by the check patterns.
+    # : () -> Array[String]
+    def checked_files: () -> Array[String]
+
     # Whether some target of the Steepfile reads the signature file.
     # @rbs path: String
     # : (String) -> bool

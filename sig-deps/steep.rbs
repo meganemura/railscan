@@ -19,6 +19,11 @@ module Steep
       def self.string: (String) -> untyped
     end
 
+    class FileLoader
+      def initialize: (base_dir: Pathname) -> void
+      def each_path_in_patterns: (untyped pattern) -> Enumerator[Pathname, void]
+    end
+
     class TypeCheckService
       def self.type_check: (source: untyped, subtyping: untyped, constant_resolver: untyped, cursor: Integer?) -> untyped
       def initialize: (project: Project) -> void

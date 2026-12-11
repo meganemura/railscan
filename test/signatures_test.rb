@@ -5,16 +5,20 @@ require "test_helper"
 # The RBS the shop's facts give: the committed files are exactly what
 # Signatures writes, and they validate against the Rails signatures.
 class SignaturesTest < Minitest::Test
-  def written = @written ||= Railscan::Signatures.of(Shop.facts, Shop.declarations)
+  def written = @written ||= Railscan::Signatures.of(Shop.facts, Shop.declarations, Shop.outlines)
   def order = written.fetch("order.rbs")
 
   # What the signatures would be if the app's own files were these.
-  def written_with(app)
+  def written_with(app, outlines: Shop.outlines)
     Dir.mktmpdir do |dir|
       app.each { Probe.write(dir, _1, _2) }
-      Railscan::Signatures.of(Shop.facts, Railscan::Declarations.read(dir, [Shop.library]))
+      Railscan::Signatures.of(Shop.facts, Railscan::Declarations.read(dir, [Shop.library]), outlines)
     end
   end
+
+  # What the signatures would be if the shop's test folder held only these
+  # files.
+  def written_from(*sources) = Railscan::Signatures.of(Shop.facts, Shop.declarations, sources.flat_map { Railscan::Outline.of(_1) })
 
   def test_the_committed_signatures_are_what_the_facts_give
     committed = Dir.glob("**/*.rbs", base: File.join(Shop::DIR, "sig/railscan")).sort.to_h do |path|
@@ -133,6 +137,114 @@ class SignaturesTest < Minitest::Test
     gift = written.fetch("gift_coupon.rbs")
     assert_includes gift, "class ::GiftCoupon < ::Coupon\n" \
                           "  extend ::ActiveRecord::Base::ClassMethods[::GiftCoupon, ::GiftCoupon::ActiveRecord_Relation, ::Integer]\n"
+  end
+
+  # The shop's test folder is checked, and the autoloaders never load it,
+  # so its classes come from its source.
+  def test_a_class_the_autoloaders_do_not_load_is_written_from_its_source
+    assert_equal <<~RBS, written.fetch("receipt_printer.rbs")
+      #{Railscan::Signatures::HEADER.chomp}
+      class ::ReceiptPrinter
+        def heading: (untyped customer) ?{ (?) -> untyped } -> untyped
+        def latest: (untyped order) ?{ (?) -> untyped } -> untyped
+        def lines: (untyped order) ?{ (?) -> untyped } -> untyped
+      end
+    RBS
+    assert_equal "#{Railscan::Signatures::HEADER}class ::OrderTest < ::ActiveSupport::TestCase\nend\n", written.fetch("order_test.rbs")
+  end
+
+  # The Rails signatures give a test's blocks no self, so Steep would read
+  # every assertion in them as a call on the class.
+  def test_the_blocks_of_a_test_run_on_the_test
+    assert_equal <<~RBS, written.fetch("active_support/test_case.rbs")
+      #{Railscan::Signatures::HEADER.chomp}
+      class ::ActiveSupport::TestCase
+        def self.test: (untyped name) ?{ () [self: instance] -> untyped } -> untyped
+        def self.setup: (*untyped) ?{ () [self: instance] -> untyped } -> untyped
+        def self.teardown: (*untyped) ?{ () [self: instance] -> untyped } -> untyped
+        def regular: (?untyped name) ?{ (?) -> untyped } -> untyped
+      end
+    RBS
+    assert_includes written_from("class CartTest < ActiveSupport::TestCase\nend\n").fetch("active_support/test_case.rbs"),
+                    "  def self.test: (untyped name) ?{ () [self: instance] -> untyped } -> untyped\n"
+  end
+
+  # Code that neither reopens the test case nor subclasses it runs no test
+  # block, and a block method the app declares keeps the app's type.
+  def test_the_blocks_are_left_as_they_are_where_no_test_needs_them
+    refute written_from("class Printer\nend\n").key?("active_support/test_case.rbs")
+    declared = written_with({ "sig/test_case.rbs" => "class ActiveSupport::TestCase\n  def self.test: (String name) { () -> void } -> void\nend\n" },
+                            outlines: Railscan::Outline.of("class CartTest < ActiveSupport::TestCase\nend\n"))
+    assert_equal <<~RBS, declared.fetch("active_support/test_case.rbs")
+      #{Railscan::Signatures::HEADER.chomp}
+      class ::ActiveSupport::TestCase
+        def self.setup: (*untyped) ?{ () [self: instance] -> untyped } -> untyped
+        def self.teardown: (*untyped) ?{ () [self: instance] -> untyped } -> untyped
+      end
+    RBS
+  end
+
+  # Reflect read a class the autoloaders load from Ruby itself, so its shape
+  # stays, and a test that reopens it adds what the class did not have.
+  def test_a_class_the_facts_hold_keeps_its_shape_and_gains_what_only_the_source_defines
+    quote = written_from(<<~RUBY).fetch("shipping_quote.rbs")
+      class ShippingQuote
+        RETRIES = 3
+        def carrier(fast) = fast
+        def stub_rate(zone) = zone
+      end
+    RUBY
+    assert_equal ["  RETRIES: untyped\n", "  def stub_rate: (untyped zone) ?{ (?) -> untyped } -> untyped\n"],
+                 quote.lines - written.fetch("shipping_quote.rbs").lines
+    assert_equal [], written.fetch("shipping_quote.rbs").lines - quote.lines
+  end
+
+  # A name means the innermost class or module around it that exists, as
+  # Ruby looks it up, and one that no signature knows is left out.
+  def test_a_written_name_means_the_innermost_class_that_exists
+    files = written_from(<<~RUBY)
+      module Payments
+        class TestCharge < CardCharge
+          include Labelled
+        end
+      end
+
+      class StubQuote < Unknown::Quote
+      end
+    RUBY
+    assert_equal "#{Railscan::Signatures::HEADER}class ::Payments::TestCharge < ::Payments::CardCharge\n  include ::Labelled\nend\n",
+                 files.fetch("payments/test_charge.rbs")
+    assert_equal "#{Railscan::Signatures::HEADER}class ::StubQuote\nend\n", files.fetch("stub_quote.rbs")
+    assert_equal [["StubQuote", Railscan::Facts::Untyped.new(
+      subject: "superclass Unknown::Quote", reason: "the signatures the app reads do not declare Unknown::Quote, so railscan leaves it out",
+      fix: "add a signature for it: a gem's from gem_rbs_collection, or the app's own under sig/"
+    )]], Railscan::Signatures.untyped(Shop.facts, Shop.declarations, Railscan::Outline.of("class StubQuote < Unknown::Quote\nend\n"))
+      .select { _1.first == "StubQuote" }
+  end
+
+  # Two files that define one method in two ways leave which one wins to
+  # the order they load in, which the text does not say.
+  def test_a_method_two_files_define_differently_takes_anything
+    files = written_from(<<~RUBY, <<~SECOND)
+      class Ledger
+        def total(year) = year
+        def rows = []
+      end
+    RUBY
+      class Ledger
+        private
+
+        def total(year, month) = month
+        def rows = []
+      end
+    SECOND
+    assert_equal <<~RBS, files.fetch("ledger.rbs")
+      #{Railscan::Signatures::HEADER.chomp}
+      class ::Ledger
+        def rows: () ?{ (?) -> untyped } -> untyped
+        def total: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+      end
+    RBS
   end
 
   # Ruby's order of parameters that RBS has no spelling for takes anything
