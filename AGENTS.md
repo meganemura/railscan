@@ -40,7 +40,7 @@ Do not reference private tools, private repositories, or internal working docume
 - A change to Reflect or Signatures regenerates the fixture's committed facts and signatures: run `railscan facts` and then `railscan rbs` in a copy of `test/fixture/shop` with its database loaded, and copy `.railscan/facts.json` and `sig/railscan/` back. Read the diff. `railscan rbs` alone keeps facts whose inputs did not change, and railscan's own code is not one of them.
 - Write property tests with hegeltest wherever a property exists. They need Ruby 3.4.
 - Comments say why: the constraint, or the alternative that was refused. Each file starts with its responsibility and its boundary.
-- A release or a change of the repository's visibility is the owner's to run. Every change that a gem user can notice adds a line under `## [Unreleased]` in `CHANGELOG.md`.
+- A release or a change of the repository's visibility is the owner's to run. A commit that changes `lib/railscan/version.rb` and lands on `main` starts `.github/workflows/release.yml`; `docs/releasing.md` has the steps. Every change that a gem user can notice adds a line under `## [Unreleased]` in `CHANGELOG.md`.
 
 ## Commands
 
