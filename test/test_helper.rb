@@ -16,6 +16,11 @@ module Shop
   LIB = File.expand_path("../lib", __dir__)
   STUB = File.expand_path("support/rails.rbs", __dir__)
 
+  # The environment of a process outside railscan's bundle. Tests run side
+  # by side, so none may change this process's own environment for a while,
+  # as Bundler.with_unbundled_env does.
+  UNBUNDLED = Bundler.unbundled_env.freeze
+
   # What railscan never copies: the database, logs, and the installed
   # collection, which a copy links to instead.
   LEFT_OUT = %w[db/development.sqlite3 log tmp .gem_rbs_collection].freeze
@@ -48,9 +53,7 @@ module Shop
   def self.missing
     return @missing if defined?(@missing)
 
-    bundled = Bundler.with_unbundled_env do
-      system(RbConfig.ruby, "-S", "bundle", "check", chdir: DIR, out: File::NULL, err: File::NULL)
-    end
+    bundled = system(UNBUNDLED, RbConfig.ruby, "-S", "bundle", "check", chdir: DIR, out: File::NULL, err: File::NULL, unsetenv_others: true)
     @missing =
       if !bundled then "the fixture's bundle is not installed (cd test/fixture/shop && bundle install)"
       elsif !File.directory?(File.join(DIR, ".gem_rbs_collection"))
@@ -82,9 +85,7 @@ module Shop
   end
 
   def self.load_schema(dir)
-    output, status = Bundler.with_unbundled_env do
-      Open3.capture2e(RbConfig.ruby, "bin/rails", "db:schema:load", chdir: dir)
-    end
+    output, status = Open3.capture2e(UNBUNDLED, RbConfig.ruby, "bin/rails", "db:schema:load", chdir: dir, unsetenv_others: true)
     raise "db:schema:load failed in #{dir}:\n#{output}" unless status.success?
   end
 
