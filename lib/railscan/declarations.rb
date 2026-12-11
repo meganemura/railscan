@@ -5,6 +5,7 @@ require "digest"
 require "fileutils"
 require "json"
 require "rbs"
+require_relative "false_signatures"
 require_relative "inputs"
 
 module Railscan
@@ -15,11 +16,16 @@ module Railscan
   # Ruby. The app's own signature files are the .rbs files under sig/ outside
   # sig/railscan/, and it parses them itself; the library signatures come as
   # the loaders Project builds from the Steepfile, and it reads their files
-  # itself too, so that it knows each one it read.
+  # itself too, so that it knows each one it read. It also reads what the
+  # app's own files claim, which FalseSignatures holds against the app.
   class Declarations
     # A signature file that does not parse. Writing past it would declare
     # what it may already declare a second time.
     class Invalid < StandardError; end
+
+    # RBS makes these instance methods private unless a member says
+    # otherwise, as Ruby does.
+    PRIVATE_BY_NAME = %w[initialize initialize_copy initialize_clone initialize_dup respond_to_missing?].freeze #: Array[String]
 
     # How the cache spells a member's kind.
     KINDS = { "instance" => :instance, "singleton" => :singleton, "constant" => :constant }.freeze #: Hash[String, Symbol]
@@ -44,7 +50,8 @@ module Railscan
       declarations = new
       app_files(root).each do |path|
         buffer = RBS::Buffer.new(name: Pathname(path), content: File.read(File.join(root, path), encoding: "UTF-8"))
-        declarations.add(parse(buffer), app: true)
+        directives, decls = parse(buffer)
+        declarations.add(decls, app: true, directives: !directives.empty?)
       end
       declarations.absorb(library(libraries, cache))
     end
@@ -61,7 +68,7 @@ module Railscan
       return cached if cached
 
       library = new
-      files.each { |path, content| library.add(parse(RBS::Buffer.new(name: path, content: content))) }
+      files.each { |path, content| library.add(parse(RBS::Buffer.new(name: path, content: content)).last) }
       store(cache, key, library.entries) if cache
       library.entries
     end
@@ -127,11 +134,12 @@ module Railscan
     def self.revive(entry)
       return unless entry.is_a?(Hash)
 
-      params, superclass, self_type, members = entry.values_at("type_params", "superclass", "self_type", "members")
-      return unless params.is_a?(Array) && params.all?(String) && [true, false].include?(superclass) && [true, false].include?(self_type)
+      params, superclass, self_type, aliased, members = entry.values_at("type_params", "superclass", "self_type", "alias", "members")
+      return unless params.is_a?(Array) && params.all?(String) && [superclass, self_type, aliased].all? { [true, false].include?(_1) }
       return unless members.is_a?(Array) && members.all? { _1.is_a?(Array) && _1.size == 2 && KINDS.key?(_1[0]) && _1[1].is_a?(String) }
 
-      { type_params: params, superclass: superclass, self_type: self_type, members: Set.new(members.map { [KINDS.fetch(_1), _2] }) }
+      { type_params: params, superclass: superclass, self_type: self_type, alias: aliased,
+        members: Set.new(members.map { [KINDS.fetch(_1), _2] }) }
     end
 
     # Writes the cache beside a .gitignore that keeps the folder out of the
@@ -155,20 +163,28 @@ module Railscan
       nil
     end
 
+    # The file's directives, such as `use`, and its declarations.
     # @rbs buffer: RBS::Buffer
-    #: (RBS::Buffer) -> Array[RBS::AST::Declarations::t]
+    #: (RBS::Buffer) -> [Array[RBS::AST::Directives::t], Array[RBS::AST::Declarations::t]]
     def self.parse(buffer)
-      RBS::Parser.parse_signature(buffer)[2]
+      _, directives, decls = RBS::Parser.parse_signature(buffer)
+      [directives, decls]
     rescue RBS::BaseError => e
       raise Invalid, "#{buffer.name} does not parse: #{e.message}"
     end
 
     # Each class or module as all of its declarations together say: its
-    # type parameters, whether one names a superclass or a self type, and
-    # its members.
+    # type parameters, whether one names a superclass or a self type,
+    # whether it is an alias, and its members.
     def initialize #: void
       @entries = {} #: Hash[String, Hash[Symbol, untyped]]
       @app_methods = Set.new #: Set[String]
+      @namespaces = [] #: Array[FalseSignatures::Claims::Namespace]
+      @constants = [] #: Array[FalseSignatures::Claims::Constant]
+      @methods = [] #: Array[FalseSignatures::Claims::Method]
+      # A superclass or a mixin as written, with the class or module it is
+      # written in, how, the declarations around it, and its place.
+      @written = [] #: Array[[String, String, RBS::TypeName, Array[String], FalseSignatures::Place]]
     end
 
     # Each class or module by name: its type parameters, whether a
@@ -182,7 +198,7 @@ module Railscan
     # read the library files.
     # @rbs other: untyped
     #: (untyped) -> bool
-    def ==(other) = other.is_a?(Declarations) && entries == other.entries && app_methods == other.app_methods
+    def ==(other) = other.is_a?(Declarations) && entries == other.entries && app_methods == other.app_methods && claims == other.claims
 
     # Adds the entries of a later read, as if its declarations came after
     # these: a later list of type parameters wins, and the rest add up.
@@ -191,23 +207,48 @@ module Railscan
     def absorb(others)
       others.each do |name, other|
         params = [] #: Array[String]
-        entry = @entries[name] ||= { type_params: params, superclass: false, self_type: false, members: Set.new }
+        entry = @entries[name] ||= { type_params: params, superclass: false, self_type: false, alias: false, members: Set.new }
         entry[:type_params] = other[:type_params] unless other[:type_params].empty?
         entry[:superclass] ||= other[:superclass]
         entry[:self_type] ||= other[:self_type]
+        entry[:alias] ||= other[:alias]
         entry[:members] = entry[:members] | other[:members]
       end
       self
     end
 
-    # app says the declarations come from the app's own signature files.
+    # app says the declarations come from the app's own signature files,
+    # and directives that their file has directives, such as `use`, which
+    # change what a written name means there.
     # @rbs decls: Array[RBS::AST::Declarations::t]
     # @rbs app: bool
-    #: (Array[RBS::AST::Declarations::t], ?app: bool) -> self
-    def add(decls, app: false)
+    # @rbs directives: bool
+    #: (Array[RBS::AST::Declarations::t], ?app: bool, ?directives: bool) -> self
+    def add(decls, app: false, directives: false)
       decls.each { walk(_1, RBS::Namespace.root) }
-      decls.each { collect_methods(_1) } if app
+      return self unless app
+
+      decls.each { collect_methods(_1) }
+      decls.each { claim(_1, RBS::Namespace.root, [], directives) }
       self
+    end
+
+    # What the app's own signature files claim. A superclass or a mixin is
+    # claimed by the absolute name RBS gives the written one: the first of
+    # the declarations around it, innermost first, then the top, that
+    # declares the head of the name, as RBS resolves a name. known says
+    # what other signatures declare, such as railscan's own, which are not
+    # among these declarations. A name that resolves to nothing, or to a
+    # class or module alias, whose name is not the class's own, is not
+    # claimed; nor is one in a file with directives.
+    # @rbs known: ^(String) -> bool
+    #: (?^(String) -> bool) -> FalseSignatures::Claims
+    def claims(known = ->(_) { false })
+      relations = @written.filter_map do |owner, how, written, context, at|
+        name = resolve(written, context, known) or next
+        FalseSignatures::Claims::Relation.new(owner: owner, how: how, name: name, at: at)
+      end
+      FalseSignatures::Claims.new(namespaces: @namespaces, relations: relations, constants: @constants, methods: @methods)
     end
 
     # Whether one of the app's own signature files declares an instance
@@ -219,6 +260,11 @@ module Railscan
     # @rbs name: String
     #: (String) -> bool
     def declared?(name) = @entries.key?(name)
+
+    # Whether the name is a class or module alias, such as `class A = B`.
+    # @rbs name: String
+    #: (String) -> bool
+    def alias?(name) = @entries.dig(name, :alias) || false
 
     # The type parameters as RBS spells them, such as "out T < Integer".
     # @rbs name: String
@@ -261,11 +307,157 @@ module Railscan
       end
     end
 
+    # What one declaration of the app's claims, and each declaration in it.
+    # context holds the names of the declarations around it, innermost
+    # first, as RBS resolves a name written there.
+    # @rbs decl: untyped
+    # @rbs namespace: RBS::Namespace
+    # @rbs context: Array[String]
+    # @rbs directives: bool
+    #: (untyped, RBS::Namespace, Array[String], bool) -> void
+    def claim(decl, namespace, context, directives)
+      case decl
+      when RBS::AST::Declarations::Class, RBS::AST::Declarations::Module
+        full = decl.name.with_prefix(namespace)
+        name = full.to_s.delete_prefix("::")
+        superclass = decl.is_a?(RBS::AST::Declarations::Class) ? decl.super_class : nil
+        kind = decl.is_a?(RBS::AST::Declarations::Class) ? "class" : "module"
+        @namespaces << FalseSignatures::Claims::Namespace.new(name: name, kind: kind, at: place(decl.location))
+        # RBS reads a superclass in the declarations around the class, and
+        # its members in the class itself.
+        @written << [name, "superclass", superclass.name, context, place(superclass.location)] if superclass && !directives
+        members(name, full.to_namespace, decl.members, [name, *context], directives)
+      when RBS::AST::Declarations::Constant
+        full = decl.name.with_prefix(namespace)
+        owner = full.namespace.empty? ? "Object" : full.namespace.to_type_name.to_s.delete_prefix("::")
+        @constants << FalseSignatures::Claims::Constant.new(owner: owner, name: full.name.to_s, at: place(decl.location))
+      end
+    end
+
+    # The members of one declaration. A `private` or `public` line sets the
+    # visibility of the instance methods and attributes after it, and RBS
+    # makes initialize and its kin private unless a member says otherwise;
+    # a singleton method is public unless it says otherwise.
+    # @rbs owner: String
+    # @rbs namespace: RBS::Namespace
+    # @rbs members: Array[untyped]
+    # @rbs context: Array[String]
+    # @rbs directives: bool
+    #: (String, RBS::Namespace, Array[untyped], Array[String], bool) -> void
+    def members(owner, namespace, members, context, directives)
+      section = "public"
+      members.each do |member|
+        case member
+        when RBS::AST::Members::Public then section = "public"
+        when RBS::AST::Members::Private then section = "private"
+        when RBS::AST::Members::MethodDefinition
+          name = member.name.to_s
+          shapes = member.overloads.filter_map { shape(_1.method_type) }
+          written = member.visibility&.to_s
+          case member.kind
+          when :instance
+            claim_method(owner, name, false, written || (PRIVATE_BY_NAME.include?(name) ? "private" : section), shapes, member)
+          when :singleton
+            claim_method(owner, name, true, written || "public", shapes, member)
+          else
+            # `def self?.x` is a public singleton method and a private
+            # instance method, as module_function makes them.
+            claim_method(owner, name, true, written || "public", shapes, member)
+            claim_method(owner, name, false, written || "private", shapes, member)
+          end
+        when RBS::AST::Members::AttrReader, RBS::AST::Members::AttrWriter, RBS::AST::Members::AttrAccessor
+          singleton = member.kind == :singleton
+          visibility = member.visibility&.to_s || (singleton ? "public" : section)
+          name = member.name.to_s
+          at = place(member.location)
+          unless member.is_a?(RBS::AST::Members::AttrWriter)
+            claim_method(owner, name, singleton, visibility, [attribute_shape(0, "()", at)], member)
+          end
+          unless member.is_a?(RBS::AST::Members::AttrReader)
+            claim_method(owner, "#{name}=", singleton, visibility, [attribute_shape(1, "(#{member.type})", at)], member)
+          end
+        when RBS::AST::Members::Alias
+          # An alias is as visible as what it names, which may be declared
+          # anywhere, so it claims only that the method is there.
+          claim_method(owner, member.new_name.to_s, member.kind == :singleton, nil, [], member)
+        when RBS::AST::Members::Include, RBS::AST::Members::Extend, RBS::AST::Members::Prepend
+          next if member.name.interface? || directives
+
+          how = { RBS::AST::Members::Include => "include", RBS::AST::Members::Extend => "extend" }.fetch(member.class, "prepend")
+          @written << [owner, how, member.name, context, place(member.location)]
+        when RBS::AST::Declarations::Base
+          claim(member, namespace, context, directives)
+        end
+      end
+    end
+
+    # @rbs owner: String
+    # @rbs name: String
+    # @rbs singleton: bool
+    # @rbs visibility: String?
+    # @rbs shapes: Array[FalseSignatures::Shape]
+    # @rbs member: untyped
+    #: (String, String, bool, String?, Array[FalseSignatures::Shape], untyped) -> void
+    def claim_method(owner, name, singleton, visibility, shapes, member)
+      @methods << FalseSignatures::Claims::Method.new(owner: owner, name: name, singleton: singleton, visibility: visibility,
+                                                       shapes: shapes, at: place(member.location))
+    end
+
+    # The calls one overload allows, nil for `(?)`, which allows any.
+    # @rbs method_type: RBS::MethodType
+    #: (RBS::MethodType) -> FalseSignatures::Shape?
+    def shape(method_type)
+      function = method_type.type
+      return nil unless function.is_a?(RBS::Types::Function)
+
+      FalseSignatures::Shape.new(
+        required: function.required_positionals.size, optional: function.optional_positionals.size,
+        rest: !function.rest_positionals.nil?, trailing: function.trailing_positionals.size,
+        required_keywords: function.required_keywords.keys.map(&:to_s), optional_keywords: function.optional_keywords.keys.map(&:to_s),
+        keyword_rest: !function.rest_keywords.nil?, text: "(#{function.param_to_s})", at: place(method_type.location)
+      )
+    end
+
+    # An attribute's reader takes nothing, and its writer one argument.
+    # @rbs required: Integer
+    # @rbs text: String
+    # @rbs at: FalseSignatures::Place
+    #: (Integer, String, FalseSignatures::Place) -> FalseSignatures::Shape
+    def attribute_shape(required, text, at)
+      FalseSignatures::Shape.new(required: required, optional: 0, rest: false, trailing: 0, required_keywords: [],
+                                 optional_keywords: [], keyword_rest: false, text: text, at: at)
+    end
+
+    # @rbs location: untyped
+    #: (untyped) -> FalseSignatures::Place
+    def place(location) = FalseSignatures::Place.new(path: location.buffer.name.to_s, line: location.start_line, column: location.start_column)
+
+    # The absolute name of a written class or module name, as RBS resolves
+    # it: an absolute name as it is, and otherwise the head of the name
+    # tried in each declaration around it, innermost first, then at the
+    # top. nil when it names nothing declared, or an alias.
+    # @rbs written: RBS::TypeName
+    # @rbs context: Array[String]
+    # @rbs known: ^(String) -> bool
+    #: (RBS::TypeName, Array[String], ^(String) -> bool) -> String?
+    def resolve(written, context, known)
+      found = ->(name) { declared?(name) || known.call(name) } #: ^(String) -> bool
+      path = written.to_s
+      name =
+        if written.absolute? then path.delete_prefix("::")
+        else
+          head, *rest = path.split("::")
+          base = [*context.map { "#{_1}::#{head}" }, head.to_s].find(&found) or return nil
+          [base, *rest].join("::")
+        end
+      found.call(name) && !alias?(name) ? name : nil
+    end
+
     # @rbs name: RBS::TypeName
     #: (RBS::TypeName) -> Hash[Symbol, untyped]
     def entry(name)
       params = [] #: Array[String]
-      @entries[name.to_s.delete_prefix("::")] ||= { type_params: params, superclass: false, self_type: false, members: Set.new }
+      @entries[name.to_s.delete_prefix("::")] ||= { type_params: params, superclass: false, self_type: false, alias: false, members: Set.new }
     end
 
     # @rbs decl: untyped
@@ -281,7 +473,7 @@ module Railscan
         entry[:self_type] ||= decl.is_a?(RBS::AST::Declarations::Module) && !decl.self_types.empty?
         decl.members.each { member(entry, _1, name.to_namespace) }
       when RBS::AST::Declarations::ClassAlias, RBS::AST::Declarations::ModuleAlias
-        entry(decl.new_name.with_prefix(namespace))
+        entry(decl.new_name.with_prefix(namespace))[:alias] = true
       when RBS::AST::Declarations::Constant
         name = decl.name.with_prefix(namespace)
         entry(name.namespace.to_type_name)[:members] << [:constant, name.name.to_s] unless name.namespace.empty?

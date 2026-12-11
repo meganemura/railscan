@@ -36,6 +36,71 @@ module Railscan
       :at #: Place
     )
 
+    # What the app's own signature files claim, by kind: each class and
+    # module declaration; each superclass and module mixed in, by the
+    # absolute name RBS gives it; and each constant and method declared.
+    Claims = Data.define(
+      :namespaces, #: Array[Claims::Namespace]
+      :relations, #: Array[Claims::Relation]
+      :constants, #: Array[Claims::Constant]
+      :methods #: Array[Claims::Method]
+    )
+
+    class Claims
+      # A declaration of a class or module: kind is "class" or "module".
+      Namespace = Data.define(
+        :name, #: String
+        :kind, #: String
+        :at #: Place
+      )
+
+      # A superclass or a module the owner mixes in: how is "superclass",
+      # "include", "extend", or "prepend".
+      Relation = Data.define(
+        :owner, #: String
+        :how, #: String
+        :name, #: String
+        :at #: Place
+      )
+
+      # A top-level constant's owner is Object.
+      Constant = Data.define(
+        :owner, #: String
+        :name, #: String
+        :at #: Place
+      )
+
+      # A method, an attribute's reader or writer, or an alias. visibility
+      # is "public" or "private", or nil where the signature does not say,
+      # as for an alias, which is as visible as what it names. shapes are
+      # the overloads with their parameters written: `(?)` allows any call
+      # and claims nothing about the parameters.
+      Method = Data.define(
+        :owner, #: String
+        :name, #: String
+        :singleton, #: bool
+        :visibility, #: String?
+        :shapes, #: Array[Shape]
+        :at #: Place
+      )
+
+      # The names railscan asks the booted app about, by class or module:
+      # every class or module the claims name, and the instance methods,
+      # singleton methods, and constants claimed of it, each sorted. A
+      # superclass or a mixin is asked about by the names of its owner's
+      # ancestors, so it needs no name of its own here.
+      #: () -> Hash[String, Hash[Symbol, Array[String]]]
+      def request
+        named = [
+          *namespaces.map { [_1.name, nil, nil] }, *relations.map { [_1.owner, nil, nil] },
+          *constants.map { [_1.owner, :constants, _1.name] }, *methods.map { [_1.owner, _1.singleton ? :singleton : :instance, _1.name] }
+        ] #: Array[[String, Symbol?, String?]]
+        named.group_by(&:first).sort.to_h do |owner, found|
+          [owner, %i[instance singleton constants].to_h { |kind| [kind, found.filter_map { |_, of, name| name if of == kind }.uniq.sort] }]
+        end
+      end
+    end
+
     # What a method with these parameters, as Method#parameters gives
     # them, does not take of the calls the overload allows, each said as
     # what the method does, such as "takes at most 1 positional argument".

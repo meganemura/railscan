@@ -53,7 +53,8 @@ class DeclarationsTest < Minitest::Test
     declarations = Railscan::Declarations.new
     Railscan::Declarations.app_files(dir).each do |path|
       buffer = RBS::Buffer.new(name: Pathname(path), content: File.read(File.join(dir, path), encoding: "UTF-8"))
-      declarations.add(Railscan::Declarations.parse(buffer), app: true)
+      directives, decls = Railscan::Declarations.parse(buffer)
+      declarations.add(decls, app: true, directives: !directives.empty?)
     end
     libraries.each { |loader| loader.each_signature { |_s, _p, _b, decls, _d| declarations.add(decls) } }
     declarations
@@ -128,5 +129,107 @@ class DeclarationsTest < Minitest::Test
       assert read(dir).member?("LanternLedger", :instance, "total")
       assert_equal "*\n", File.read(File.join(dir, ".railscan/cache/.gitignore"))
     end
+  end
+end
+
+# What the app's own signature files claim, read as RBS reads them: names
+# resolved through the declarations around them, visibility by the
+# sections and RBS's own rules, and each claim at the place it is written.
+class DeclarationsClaimsTest < Minitest::Test
+  CRATE = <<~RBS
+    class Crate < Box
+      include Stackable
+      include _Countable
+      extend Ordering
+      SIZES: Array[Integer]
+      attr_reader label: String
+      attr_accessor weight: Integer
+      def initialize: (String label) -> void
+      def fill: (Integer count, ?String note, *Integer more, size: Integer, ?color: String, **untyped) -> void
+              | (?) -> void
+      def self.stack: () -> Crate
+      def self?.measure: (Integer) -> Integer
+      alias tag label
+      private
+      def seal: () -> void
+      public def open: () -> void
+
+      class Lid < Box
+      end
+    end
+    module Stackable end
+    module Ordering end
+    class Box end
+    class Box2 = Box
+    class Pallet < Box2
+    end
+    class Bin < Shelf
+    end
+    LIMIT: Integer
+    Crate::Lid::DEPTH: Integer
+  RBS
+
+  def claims(files, known: ->(_) { false })
+    Dir.mktmpdir do |dir|
+      files.each { Probe.write(dir, _1, _2) }
+      Railscan::Declarations.read(dir, []).claims(known)
+    end
+  end
+
+  def at(line, column) = Railscan::FalseSignatures::Place.new(path: "sig/crate.rbs", line: line, column: column)
+
+  def test_each_class_and_module_is_claimed_where_it_is_declared
+    assert_equal [["Crate", "class", at(1, 0)], ["Crate::Lid", "class", at(18, 2)], ["Stackable", "module", at(21, 0)],
+                  ["Ordering", "module", at(22, 0)], ["Box", "class", at(23, 0)], ["Pallet", "class", at(25, 0)], ["Bin", "class", at(27, 0)]],
+                 claims({ "sig/crate.rbs" => CRATE }).namespaces.map { [_1.name, _1.kind, _1.at] }
+  end
+
+  # An interface is no module, an alias's name is not its class's, and a
+  # name that resolves to nothing declared claims nothing.
+  def test_a_superclass_and_a_mixin_are_claimed_by_the_name_rbs_resolves
+    assert_equal [%w[Crate superclass Box], %w[Crate include Stackable], %w[Crate extend Ordering], %w[Crate::Lid superclass Box]],
+                 claims({ "sig/crate.rbs" => CRATE }).relations.map { [_1.owner, _1.how, _1.name] }
+  end
+
+  def test_a_name_resolves_innermost_first_and_through_what_other_signatures_declare
+    rbs = "module Depot\n  class Box end\n  class Crate < Box\n  end\nend\nclass Box end\nclass Bin < Shelf\nend\n"
+    assert_equal [%w[Depot::Crate superclass Depot::Box], %w[Bin superclass Shelf]],
+                 claims({ "sig/depot.rbs" => rbs }, known: ->(name) { name == "Shelf" }).relations.map { [_1.owner, _1.how, _1.name] }
+  end
+
+  # A `use` changes what a written name means in its file.
+  def test_a_file_with_directives_claims_no_superclass_or_mixin
+    claimed = claims({ "sig/depot.rbs" => "use Depot::*\nclass Crate < Box\n  include Stackable\nend\n", "sig/box.rbs" => "class Box end\nmodule Stackable end\n" })
+    assert_equal [], claimed.relations
+    assert_equal %w[Box Stackable Crate], claimed.namespaces.map(&:name)
+  end
+
+  def test_constants_are_claimed_of_the_class_or_module_that_holds_them
+    assert_equal [["Crate", "SIZES", at(5, 2)], ["Object", "LIMIT", at(29, 0)], ["Crate::Lid", "DEPTH", at(30, 0)]],
+                 claims({ "sig/crate.rbs" => CRATE }).constants.map { [_1.owner, _1.name, _1.at] }
+  end
+
+  # initialize is private and `def self?.x` is both, as RBS reads them; an
+  # alias says nothing of its visibility; `(?)` claims no parameters.
+  def test_methods_are_claimed_with_their_visibility_and_the_calls_each_overload_allows
+    methods = claims({ "sig/crate.rbs" => CRATE }).methods.map { [_1.name, _1.singleton, _1.visibility, _1.shapes.map(&:text), _1.at.line] }
+    assert_equal [["label", false, "public", ["()"], 6], ["weight", false, "public", ["()"], 7], ["weight=", false, "public", ["(Integer)"], 7],
+                  ["initialize", false, "private", ["(String label)"], 8],
+                  ["fill", false, "public", ["(Integer count, ?String note, *Integer more, size: Integer, ?color: String, **untyped)"], 9],
+                  ["stack", true, "public", ["()"], 11], ["measure", true, "public", ["(Integer)"], 12], ["measure", false, "private", ["(Integer)"], 12],
+                  ["tag", false, nil, [], 13], ["seal", false, "private", ["()"], 15], ["open", false, "public", ["()"], 16]], methods
+  end
+
+  def test_an_overload_says_the_calls_it_allows
+    fill = claims({ "sig/crate.rbs" => CRATE }).methods.find { _1.name == "fill" }
+    assert_equal [{ required: 1, optional: 1, rest: true, trailing: 0, required_keywords: ["size"], optional_keywords: ["color"], keyword_rest: true, at: at(9, 12) }],
+                 fill.shapes.map { _1.to_h.except(:text) }
+  end
+
+  def test_the_request_names_each_class_or_module_and_what_is_claimed_of_it
+    request = claims({ "sig/crate.rbs" => CRATE }).request
+    assert_equal({ instance: %w[fill initialize label measure open seal tag weight weight=], singleton: %w[measure stack], constants: %w[SIZES] }, request["Crate"])
+    assert_equal({ instance: [], singleton: [], constants: %w[LIMIT] }, request["Object"])
+    assert_equal %w[Bin Box Crate Crate::Lid Object Ordering Pallet Stackable], request.keys
   end
 end

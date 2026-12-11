@@ -57,6 +57,113 @@ module Railscan
       def members: () -> [ :required, :optional, :rest, :trailing, :required_keywords, :optional_keywords, :keyword_rest, :text, :at ]
     end
 
+    # What the app's own signature files claim, by kind: each class and
+    # module declaration; each superclass and module mixed in, by the
+    # absolute name RBS gives it; and each constant and method declared.
+    class Claims < Data
+      attr_reader namespaces(): Array[Claims::Namespace]
+
+      attr_reader relations(): Array[Claims::Relation]
+
+      attr_reader constants(): Array[Claims::Constant]
+
+      attr_reader methods(): Array[Claims::Method]
+
+      def self.new: (Array[Claims::Namespace] namespaces, Array[Claims::Relation] relations, Array[Claims::Constant] constants, Array[Claims::Method] methods) -> instance
+                  | (namespaces: Array[Claims::Namespace], relations: Array[Claims::Relation], constants: Array[Claims::Constant], methods: Array[Claims::Method]) -> instance
+
+      def self.members: () -> [ :namespaces, :relations, :constants, :methods ]
+
+      def members: () -> [ :namespaces, :relations, :constants, :methods ]
+    end
+
+    class Claims
+      # A declaration of a class or module: kind is "class" or "module".
+      class Namespace < Data
+        attr_reader name(): String
+
+        attr_reader kind(): String
+
+        attr_reader at(): Place
+
+        def self.new: (String name, String kind, Place at) -> instance
+                    | (name: String, kind: String, at: Place) -> instance
+
+        def self.members: () -> [ :name, :kind, :at ]
+
+        def members: () -> [ :name, :kind, :at ]
+      end
+
+      # A superclass or a module the owner mixes in: how is "superclass",
+      # "include", "extend", or "prepend".
+      class Relation < Data
+        attr_reader owner(): String
+
+        attr_reader how(): String
+
+        attr_reader name(): String
+
+        attr_reader at(): Place
+
+        def self.new: (String owner, String how, String name, Place at) -> instance
+                    | (owner: String, how: String, name: String, at: Place) -> instance
+
+        def self.members: () -> [ :owner, :how, :name, :at ]
+
+        def members: () -> [ :owner, :how, :name, :at ]
+      end
+
+      # A top-level constant's owner is Object.
+      class Constant < Data
+        attr_reader owner(): String
+
+        attr_reader name(): String
+
+        attr_reader at(): Place
+
+        def self.new: (String owner, String name, Place at) -> instance
+                    | (owner: String, name: String, at: Place) -> instance
+
+        def self.members: () -> [ :owner, :name, :at ]
+
+        def members: () -> [ :owner, :name, :at ]
+      end
+
+      # A method, an attribute's reader or writer, or an alias. visibility
+      # is "public" or "private", or nil where the signature does not say,
+      # as for an alias, which is as visible as what it names. shapes are
+      # the overloads with their parameters written: `(?)` allows any call
+      # and claims nothing about the parameters.
+      class Method < Data
+        attr_reader owner(): String
+
+        attr_reader name(): String
+
+        attr_reader singleton(): bool
+
+        attr_reader visibility(): String?
+
+        attr_reader shapes(): Array[Shape]
+
+        attr_reader at(): Place
+
+        def self.new: (String owner, String name, bool singleton, String? visibility, Array[Shape] shapes, Place at) -> instance
+                    | (owner: String, name: String, singleton: bool, visibility: String?, shapes: Array[Shape], at: Place) -> instance
+
+        def self.members: () -> [ :owner, :name, :singleton, :visibility, :shapes, :at ]
+
+        def members: () -> [ :owner, :name, :singleton, :visibility, :shapes, :at ]
+      end
+
+      # The names railscan asks the booted app about, by class or module:
+      # every class or module the claims name, and the instance methods,
+      # singleton methods, and constants claimed of it, each sorted. A
+      # superclass or a mixin is asked about by the names of its owner's
+      # ancestors, so it needs no name of its own here.
+      # : () -> Hash[String, Hash[Symbol, Array[String]]]
+      def request: () -> Hash[String, Hash[Symbol, Array[String]]]
+    end
+
     # What a method with these parameters, as Method#parameters gives
     # them, does not take of the calls the overload allows, each said as
     # what the method does, such as "takes at most 1 positional argument".
