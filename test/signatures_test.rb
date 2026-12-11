@@ -184,6 +184,30 @@ class SignaturesTest < Minitest::Test
     RBS
   end
 
+  # An integration test answers the route helpers through its session and a
+  # system test through a proxy, and neither includes them, so no fact says
+  # so. A test of the app's that subclasses one inherits them.
+  def test_an_integration_test_and_a_system_test_answer_the_route_helpers
+    files = written_with(
+      { "sig/tests.rbs" => "class ActionDispatch::IntegrationTest < ActiveSupport::TestCase\nend\nclass ActionDispatch::SystemTestCase < ActiveSupport::TestCase\nend\n" },
+      outlines: Railscan::Outline.of(<<~RUBY)
+        class CheckoutTest < ActionDispatch::IntegrationTest
+        end
+        class BrowserTest < ActionDispatch::SystemTestCase
+        end
+        class CartBrowserTest < BrowserTest
+        end
+        class CartTest < ActiveSupport::TestCase
+        end
+      RUBY
+    )
+    helpers = "  include ::_RoutePathHelpers\n  include ::_RouteUrlHelpers\n"
+    assert_equal "#{Railscan::Signatures::HEADER}class ::CheckoutTest < ::ActionDispatch::IntegrationTest\n#{helpers}end\n", files.fetch("checkout_test.rbs")
+    assert_equal "#{Railscan::Signatures::HEADER}class ::BrowserTest < ::ActionDispatch::SystemTestCase\n#{helpers}end\n", files.fetch("browser_test.rbs")
+    assert_equal "#{Railscan::Signatures::HEADER}class ::CartBrowserTest < ::BrowserTest\nend\n", files.fetch("cart_browser_test.rbs")
+    assert_equal "#{Railscan::Signatures::HEADER}class ::CartTest < ::ActiveSupport::TestCase\nend\n", files.fetch("cart_test.rbs")
+  end
+
   # Reflect read a class the autoloaders load from Ruby itself, so its shape
   # stays, and a test that reopens it adds what the class did not have.
   def test_a_class_the_facts_hold_keeps_its_shape_and_gains_what_only_the_source_defines

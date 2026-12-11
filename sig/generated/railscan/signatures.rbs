@@ -76,6 +76,13 @@ module Railscan
 
     TEST_BLOCKS: Hash[String, String]
 
+    # The test classes of Rails that answer the app's route helpers without
+    # including them: each hands a method it does not define to an object
+    # that includes the helpers, the session of an integration test and the
+    # proxy of a system test. Ruby shows no mixin there, so Reflect could not
+    # say it even of a class it had loaded.
+    ROUTED_TESTS: Array[String]
+
     # A method that two files define in two ways takes whatever either
     # takes: which runs depends on the order the files load in.
     ANY_PARAMETERS: Array[Facts::Parameter]

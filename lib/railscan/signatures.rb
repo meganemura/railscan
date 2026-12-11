@@ -114,6 +114,13 @@ module Railscan
     TEST_CASE = "ActiveSupport::TestCase" #: String
     TEST_BLOCKS = { "test" => "(untyped name)", "setup" => "(*untyped)", "teardown" => "(*untyped)" }.freeze #: Hash[String, String]
 
+    # The test classes of Rails that answer the app's route helpers without
+    # including them: each hands a method it does not define to an object
+    # that includes the helpers, the session of an integration test and the
+    # proxy of a system test. Ruby shows no mixin there, so Reflect could not
+    # say it even of a class it had loaded.
+    ROUTED_TESTS = %w[ActionDispatch::IntegrationTest ActionDispatch::SystemTestCase].freeze #: Array[String]
+
     # A method that two files define in two ways takes whatever either
     # takes: which runs depends on the order the files load in.
     ANY_PARAMETERS = [Facts::Parameter.new(kind: "rest", name: nil), Facts::Parameter.new(kind: "keyrest", name: nil)].freeze #: Array[Facts::Parameter]
@@ -187,7 +194,7 @@ module Railscan
         name: outline.name, kind: outline.kind, superclass: superclass,
         includes: outline.includes.map { resolve(_1, known) }.uniq, extends: outline.extends.map { resolve(_1, known) }.uniq,
         self_type: nil, constants: outline.constants, defined_methods: outline.defined_methods, record: record,
-        url_helpers: nil, generated_methods: [], mailer_actions: []
+        url_helpers: ROUTED_TESTS.include?(superclass) ? "paths" : nil, generated_methods: [], mailer_actions: []
       )
     end
 
@@ -207,6 +214,7 @@ module Railscan
       end
       parts.first.with(
         superclass: parts.filter_map(&:superclass).first, record: parts.filter_map(&:record).first,
+        url_helpers: parts.filter_map(&:url_helpers).first,
         includes: parts.flat_map(&:includes).uniq, extends: parts.flat_map(&:extends).uniq,
         constants: parts.flat_map(&:constants).uniq.sort, defined_methods: methods.sort_by { [_1.singleton ? 1 : 0, _1.name] }
       )

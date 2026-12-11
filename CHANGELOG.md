@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - The gem is under the MIT license.
+- A test whose superclass is `ActionDispatch::IntegrationTest` or `ActionDispatch::SystemTestCase` answers the app's route helpers. Rails hands them to the test's session or proxy and includes them nowhere in the test, so a route helper in such a test was a missing method.
 
 First version. railscan reads a booted Rails app's models and writes RBS that names every column and association.
 
