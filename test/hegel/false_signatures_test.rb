@@ -8,9 +8,9 @@ require "hegel"
 # overload, the shapes alone say what Ruby does: the method takes every
 # call the overload allows exactly when FalseSignatures refuses none. A
 # def is built from the drawn parameters and called with each call the
-# overload allows, so Ruby itself is the oracle. An overload written to
-# allow exactly what the method takes is refused nothing, and each change
-# that lets through a call the method cannot take is refused.
+# overload allows, so Ruby itself is the oracle. A signature whose overload
+# allows exactly what the method takes yields no finding, and each change
+# that lets through a call the method cannot take yields one.
 class FalseSignaturesPropertyTest < Minitest::Test
   include Hegel::Syntax::Methods
 
@@ -92,6 +92,18 @@ class FalseSignaturesPropertyTest < Minitest::Test
     false
   end
 
+  # The findings for a signature that declares the method with the one
+  # overload, against the app's method.
+  def findings(drawn, shape)
+    claim = Railscan::FalseSignatures::Claims::Method.new(owner: "Crate", name: "m", singleton: false, visibility: "public", shapes: [shape], at: AT)
+    claims = Railscan::FalseSignatures::Claims.new(namespaces: [], relations: [], constants: [], methods: [claim])
+    method = Railscan::Facts::Method.new(name: "m", singleton: false, visibility: "public", parameters: parameters(method_of(drawn)))
+    answer = Railscan::Facts::Answer.new(name: "Crate", kind: "class", superclass: "Object", ancestors: nil, singleton_ancestors: nil,
+                                         method_missing: false, singleton_method_missing: false, descendants: false,
+                                         instance_methods: { "m" => method }, singleton_methods: {}, constants: {})
+    Railscan::FalseSignatures.of(claims, [answer], [])
+  end
+
   def assert_oracle(drawn, shape)
     klass = method_of(drawn)
     refusals = Railscan::FalseSignatures.refusals(shape, parameters(klass))
@@ -105,18 +117,18 @@ class FalseSignaturesPropertyTest < Minitest::Test
     end
   end
 
-  def test_an_overload_that_allows_exactly_what_the_method_takes_is_refused_nothing
+  def test_an_overload_that_allows_exactly_what_the_method_takes_yields_no_finding
     Hegel.test(**SETTINGS) do |tc|
       drawn = drawn(tc)
-      assert_equal [], Railscan::FalseSignatures.refusals(exact(drawn), parameters(method_of(drawn)))
+      assert_equal [], findings(drawn, exact(drawn))
       assert_oracle(drawn, exact(drawn))
     end
   end
 
-  # Each change lets through a call the method cannot take, so each is
-  # refused. A keyword the method lacks reaches a method that takes no
+  # Each change lets through a call the method cannot take, so each yields
+  # one finding. A keyword the method lacks reaches a method that takes no
   # keywords as one more positional argument, which a rest takes.
-  def test_each_change_that_widens_an_exact_overload_is_refused
+  def test_each_change_that_widens_an_exact_overload_yields_one_finding
     Hegel.test(**SETTINGS) do |tc|
       drawn = drawn(tc)
       exact = exact(drawn)
@@ -130,7 +142,7 @@ class FalseSignaturesPropertyTest < Minitest::Test
       tc.assume(!changes.empty?)
       name = tc.draw(sampled_from(changes.keys))
       changed = changes.fetch(name)
-      refute_empty Railscan::FalseSignatures.refusals(changed, parameters(method_of(drawn))), "#{name} on def m(#{source(drawn)})"
+      assert_equal 1, findings(drawn, changed).size, "#{name} on def m(#{source(drawn)})"
       assert_oracle(drawn, changed)
     end
   end

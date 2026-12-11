@@ -200,6 +200,125 @@ module Railscan
       def unanswered: (Array[Facts::Answer]) -> [ String, Place ]?
     end
 
+    # The diagnostic id of every finding, so a shelf counts them apart from
+    # what Steep says.
+    ID: String
+
+    # One claim the app denies: where the signature writes it, and what
+    # the signature says against what the app says.
+    class Finding < Data
+      attr_reader at(): Place
+
+      attr_reader message(): String
+
+      def self.new: (Place at, String message) -> instance
+                  | (at: Place, message: String) -> instance
+
+      def self.members: () -> [ :at, :message ]
+
+      def members: () -> [ :at, :message ]
+    end
+
+    # Each claim the answers deny, in the order the signature files write
+    # them. outlined names the classes and modules an Outline defines: the
+    # app is booted without that code, so it cannot answer about them or
+    # about anything nested in them.
+    # @rbs claims: Claims
+    # @rbs answers: Array[Facts::Answer]
+    # @rbs outlined: Array[String]
+    # : (Claims, Array[Facts::Answer], Array[String]) -> Array[Finding]
+    def self.of: (Claims, Array[Facts::Answer], Array[String]) -> Array[Finding]
+
+    # One comparison of the claims with the answers.
+    class Comparison
+      # @rbs claims: Claims
+      # @rbs answers: Array[Facts::Answer]
+      # @rbs outlined: Array[String]
+      def initialize: (Claims claims, Array[Facts::Answer] answers, Array[String] outlined) -> void
+
+      # : () -> Array[Finding]
+      def findings: () -> Array[Finding]
+
+      private
+
+      # A class or module the app does not define is said once, where it
+      # is first declared, and not again for a class or module nested in
+      # one already said to be missing.
+      # : () -> Array[Finding]
+      def namespaces: () -> Array[Finding]
+
+      # A superclass is compared with the nearest named one, since a
+      # signature cannot name an anonymous class such as the one
+      # Data.define makes. A mixin is looked for among the ancestors of the
+      # side it is mixed into, wherever it sits there, so a module prepended
+      # where the signature says included is not reported.
+      # : () -> Array[Finding]
+      def relations: () -> Array[Finding]
+
+      # A constant of a class or module that no signature declares, and
+      # that the app does not define, is missing with its owner.
+      # : () -> Array[Finding]
+      def constants: () -> Array[Finding]
+
+      # : () -> Array[Finding]
+      def methods: () -> Array[Finding]
+
+      # A method the app does not have is not reported where the app could
+      # still answer the call: through method_missing on that side, or by a
+      # class or module below that defines it, which Reflect answers as
+      # "below". A module's instance method is not reported either when
+      # nothing in the app includes the module, descends from it, or is
+      # extended with it: its methods can come from whatever includes it,
+      # and nothing does here to say.
+      # @rbs method: Claims::Method
+      # @rbs answer: Facts::Answer
+      # : (Claims::Method, Facts::Answer) -> Finding?
+      def missing: (Claims::Method, Facts::Answer) -> Finding?
+
+      # RBS has no protected, so a signature that says private of a
+      # protected method says the closest it can.
+      # @rbs method: Claims::Method
+      # @rbs reply: Facts::Method
+      # : (Claims::Method, Facts::Method) -> Finding?
+      def visibility: (Claims::Method, Facts::Method) -> Finding?
+
+      # One finding for each overload that allows a call the method does
+      # not take, at the overload.
+      # @rbs method: Claims::Method
+      # @rbs reply: Facts::Method
+      # : (Claims::Method, Facts::Method) -> Array[Finding]
+      def parameters: (Claims::Method, Facts::Method) -> Array[Finding]
+
+      # Whether the claims about the class or module say nothing the app
+      # can be held to: it, or one it is nested in, is defined by code the
+      # app is booted without, or is already said to be missing.
+      # @rbs owner: String
+      # : (String) -> bool
+      def hidden?: (String) -> bool
+
+      # @rbs name: String
+      # : (String) -> bool
+      def outlined?: (String) -> bool
+
+      # Whether the name is the outer name or nested in it.
+      # @rbs name: String
+      # @rbs outer: String
+      # : (String, String) -> bool
+      def within?: (String, String) -> bool
+
+      # @rbs place: Place
+      # : (Place) -> [String, Integer, Integer]
+      def at: (Place) -> [ String, Integer, Integer ]
+
+      # @rbs method: Claims::Method
+      # : (Claims::Method) -> String
+      def spelled: (Claims::Method) -> String
+
+      # @rbs items: Array[String]
+      # : (Array[String]) -> String
+      def listed: (Array[String]) -> String
+    end
+
     # What a method with these parameters, as Method#parameters gives
     # them, does not take of the calls the overload allows, each said as
     # what the method does, such as "takes at most 1 positional argument".

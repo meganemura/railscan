@@ -152,6 +152,211 @@ module Railscan
       end
     end
 
+    # The diagnostic id of every finding, so a shelf counts them apart from
+    # what Steep says.
+    ID = "Railscan::FalseSignature" #: String
+
+    # One claim the app denies: where the signature writes it, and what
+    # the signature says against what the app says.
+    Finding = Data.define(
+      :at, #: Place
+      :message #: String
+    )
+
+    # Each claim the answers deny, in the order the signature files write
+    # them. outlined names the classes and modules an Outline defines: the
+    # app is booted without that code, so it cannot answer about them or
+    # about anything nested in them.
+    # @rbs claims: Claims
+    # @rbs answers: Array[Facts::Answer]
+    # @rbs outlined: Array[String]
+    #: (Claims, Array[Facts::Answer], Array[String]) -> Array[Finding]
+    def self.of(claims, answers, outlined) = Comparison.new(claims, answers, outlined).findings
+
+    # One comparison of the claims with the answers.
+    class Comparison
+      # @rbs claims: Claims
+      # @rbs answers: Array[Facts::Answer]
+      # @rbs outlined: Array[String]
+      def initialize(claims, answers, outlined) #: void
+        @claims = claims
+        @answers = answers.to_h { [_1.name, _1] } #: Hash[String, Facts::Answer]
+        @outlined = outlined
+        # One finding says that a class or module is missing; what the
+        # signatures say of its members would only repeat it, and what they
+        # say of one that cannot be loaded the app cannot answer.
+        @gone = claims.namespaces.map(&:name).uniq.select { %w[missing unloadable].include?(@answers[_1]&.kind) } #: Array[String]
+      end
+
+      #: () -> Array[Finding]
+      def findings
+        found = [*namespaces, *relations, *constants, *methods]
+        found.each_with_index.sort_by { |finding, index| [finding.at.path, finding.at.line, finding.at.column, index] }.map(&:first)
+      end
+
+      private
+
+      # A class or module the app does not define is said once, where it
+      # is first declared, and not again for a class or module nested in
+      # one already said to be missing.
+      #: () -> Array[Finding]
+      def namespaces
+        @claims.namespaces.group_by(&:name).filter_map do |name, declared|
+          answer = @answers[name]
+          next if answer.nil? || outlined?(name)
+
+          first = declared.min_by { at(_1.at) } or next
+          case answer.kind
+          when "missing"
+            next if @gone.any? { _1 != name && within?(name, _1) }
+
+            Finding.new(at: first.at, message: "The signature declares #{first.kind} #{name}, but the app defines no class or module #{name}")
+          when "class", "module"
+            wrong = declared.select { _1.kind != answer.kind }.min_by { at(_1.at) } or next
+            Finding.new(at: wrong.at, message: "The signature declares #{name} as a #{wrong.kind}, but the app's #{name} is a #{answer.kind}")
+          end
+        end
+      end
+
+      # A superclass is compared with the nearest named one, since a
+      # signature cannot name an anonymous class such as the one
+      # Data.define makes. A mixin is looked for among the ancestors of the
+      # side it is mixed into, wherever it sits there, so a module prepended
+      # where the signature says included is not reported.
+      #: () -> Array[Finding]
+      def relations
+        @claims.relations.filter_map do |relation|
+          name = relation.name
+          owner = relation.owner
+          answer = @answers[owner]
+          next if name.nil? || answer.nil? || hidden?(owner) || outlined?(name)
+
+          if relation.how == "superclass"
+            actual = answer.superclass
+            next unless answer.kind == "class" && actual && actual != name
+
+            Finding.new(at: relation.at, message: "The signature declares class #{owner} < #{name}, but the app's #{owner} inherits from #{actual}")
+          else
+            ancestors = relation.how == "extend" ? answer.singleton_ancestors : answer.ancestors
+            next if ancestors.nil? || ancestors.include?(name)
+
+            Finding.new(at: relation.at, message: "The signature says #{owner} #{relation.how}s #{name}, but the app's #{owner} does not #{relation.how} #{name}")
+          end
+        end
+      end
+
+      # A constant of a class or module that no signature declares, and
+      # that the app does not define, is missing with its owner.
+      #: () -> Array[Finding]
+      def constants
+        @claims.constants.filter_map do |constant|
+          answer = @answers[constant.owner]
+          next if answer.nil? || hidden?(constant.owner)
+
+          spelled = constant.owner == "Object" ? constant.name : "#{constant.owner}::#{constant.name}"
+          missing = answer.kind == "missing" || (%w[class module].include?(answer.kind) && answer.constants[constant.name] == false)
+          next unless missing
+
+          Finding.new(at: constant.at, message: "The signature declares the constant #{spelled}, but the app does not define #{spelled}")
+        end
+      end
+
+      #: () -> Array[Finding]
+      def methods
+        @claims.methods.flat_map do |method|
+          answer = @answers[method.owner]
+          next [] if answer.nil? || hidden?(method.owner) || !%w[class module].include?(answer.kind)
+
+          replies = method.singleton ? answer.singleton_methods : answer.instance_methods
+          next [] unless replies.key?(method.name)
+
+          reply = replies[method.name]
+          next [missing(method, answer)].compact if reply.nil?
+          # "below": a class or module below defines it.
+          next [] unless reply.is_a?(Facts::Method)
+
+          [visibility(method, reply), *parameters(method, reply)].compact
+        end
+      end
+
+      # A method the app does not have is not reported where the app could
+      # still answer the call: through method_missing on that side, or by a
+      # class or module below that defines it, which Reflect answers as
+      # "below". A module's instance method is not reported either when
+      # nothing in the app includes the module, descends from it, or is
+      # extended with it: its methods can come from whatever includes it,
+      # and nothing does here to say.
+      # @rbs method: Claims::Method
+      # @rbs answer: Facts::Answer
+      #: (Claims::Method, Facts::Answer) -> Finding?
+      def missing(method, answer)
+        return nil if method.singleton ? answer.singleton_method_missing : answer.method_missing
+        return nil if !method.singleton && answer.kind == "module" && !answer.descendants
+
+        side = method.singleton ? "singleton" : "instance"
+        Finding.new(at: method.at, message: "The signature declares #{spelled(method)}, but the app's #{method.owner} has no #{side} method #{method.name}")
+      end
+
+      # RBS has no protected, so a signature that says private of a
+      # protected method says the closest it can.
+      # @rbs method: Claims::Method
+      # @rbs reply: Facts::Method
+      #: (Claims::Method, Facts::Method) -> Finding?
+      def visibility(method, reply)
+        claimed = method.visibility or return nil
+        return nil unless claimed == "public" ? reply.visibility != "public" : reply.visibility == "public"
+
+        Finding.new(at: method.at, message: "The signature declares #{spelled(method)} #{claimed}, but the app's #{spelled(method)} is #{reply.visibility}")
+      end
+
+      # One finding for each overload that allows a call the method does
+      # not take, at the overload.
+      # @rbs method: Claims::Method
+      # @rbs reply: Facts::Method
+      #: (Claims::Method, Facts::Method) -> Array[Finding]
+      def parameters(method, reply)
+        method.shapes.filter_map do |shape|
+          refusals = FalseSignatures.refusals(shape, reply.parameters)
+          next if refusals.empty?
+
+          Finding.new(at: shape.at, message: "The signature lets #{spelled(method)} take #{shape.text}, but the app's #{spelled(method)} #{listed(refusals)}")
+        end
+      end
+
+      # Whether the claims about the class or module say nothing the app
+      # can be held to: it, or one it is nested in, is defined by code the
+      # app is booted without, or is already said to be missing.
+      # @rbs owner: String
+      #: (String) -> bool
+      def hidden?(owner) = outlined?(owner) || @gone.any? { within?(owner, _1) }
+
+      # @rbs name: String
+      #: (String) -> bool
+      def outlined?(name) = @outlined.any? { within?(name, _1) }
+
+      # Whether the name is the outer name or nested in it.
+      # @rbs name: String
+      # @rbs outer: String
+      #: (String, String) -> bool
+      def within?(name, outer) = name == outer || name.start_with?("#{outer}::")
+
+      # @rbs place: Place
+      #: (Place) -> [String, Integer, Integer]
+      def at(place) = [place.path, place.line, place.column]
+
+      # @rbs method: Claims::Method
+      #: (Claims::Method) -> String
+      def spelled(method) = "#{method.owner}#{method.singleton ? "." : "#"}#{method.name}"
+
+      # @rbs items: Array[String]
+      #: (Array[String]) -> String
+      def listed(items)
+        return items.join(" and ") if items.size < 3
+
+        "#{items[0...-1].to_a.join(", ")}, and #{items.last}"
+      end
+    end
+
     # What a method with these parameters, as Method#parameters gives
     # them, does not take of the calls the overload allows, each said as
     # what the method does, such as "takes at most 1 positional argument".
