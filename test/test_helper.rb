@@ -106,9 +106,9 @@ module Probe
   # Each diagnostic Steep reports on the given Ruby, as railscan prints it.
   # The shop's own signature files and the given RBS are the app's, so
   # railscan leaves out what they declare, as it does in an app.
-  def self.check(ruby, rbs: "", facts: Shop.facts, app: Shop.app_signatures)
+  def self.check(ruby, rbs: "", facts: Shop.facts, app: Shop.app_signatures, untyped: false)
     project(ruby, rbs: rbs, facts: facts, app: app) do |project|
-      project.diagnostics.map do |diagnostic, call|
+      project.diagnostics(untyped: untyped).map do |diagnostic, call|
         (call ? Railscan::Diagnosis.rewrite(diagnostic, call, facts) : diagnostic)
       end
     end

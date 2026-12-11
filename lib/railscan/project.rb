@@ -27,6 +27,15 @@ module Railscan
 
     SEVERITIES = { 1 => "error", 2 => "warning" }.freeze #: Hash[Integer, String]
 
+    # What Steep reports when it raised while it checked a node, and when a
+    # file did not parse. Its default severities hide both.
+    UNEXPECTED = "Ruby::UnexpectedError" #: String
+    SYNTAX = "Ruby::SyntaxError" #: String
+
+    # The ids of what railscan reports about code Steep did not check.
+    NOT_CHECKED = "Railscan::NotChecked" #: String
+    UNTYPED_CALL = "Railscan::UntypedCall" #: String
+
     # The nodes that name a parameter, of a method or of a block.
     PARAMETERS = %i[arg optarg restarg kwarg kwoptarg kwrestarg blockarg shadowarg procarg0].freeze #: Array[Symbol]
 
@@ -50,10 +59,14 @@ module Railscan
 
     # Every error and warning of the given files, paths from the root, or of
     # every file the Steepfile names, with the call each argument diagnostic
-    # sits on.
+    # sits on. Code Steep did not check comes as an error whatever the
+    # Steepfile says, because Steep reports it as a hint or not at all and a
+    # run that hides it looks clean. With untyped, each call Steep could not
+    # check because its receiver is untyped comes as a warning too.
     # @rbs paths: Array[String]
-    #: (?Array[String]) -> Array[[Diagnostic, Call?]]
-    def diagnostics(paths = [])
+    # @rbs untyped: bool
+    #: (?Array[String], ?untyped: bool) -> Array[[Diagnostic, Call?]]
+    def diagnostics(paths = [], untyped: false)
       changes = load
       found = [] #: Array[[Diagnostic, Call?]]
       changes.keys.sort.each do |path|
@@ -62,7 +75,7 @@ module Railscan
         if path.extname == ".rbs"
           found.concat(signature_diagnostics(path))
         else
-          found.concat(source_diagnostics(path))
+          found.concat(source_diagnostics(path, untyped: untyped))
         end
       end
       found
@@ -346,23 +359,82 @@ module Railscan
     end
 
     # @rbs path: Pathname
-    #: (Pathname) -> Array[[Diagnostic, Call?]]
-    def source_diagnostics(path)
+    # @rbs untyped: bool
+    #: (Pathname, untyped: bool) -> Array[[Diagnostic, Call?]]
+    def source_diagnostics(path, untyped:)
       target = @steep.target_for_source_path(path) or return []
       diagnostics = @service.typecheck_source(path: path, target: target) || []
       file = @service.source_files.fetch(path)
       typing = file.typing
-      parents = parents_of(typing && file.node)
+      return [[not_checked_file(path, diagnostics), nil]] unless typing
+    
+      parents = parents_of(file.node)
       formatter = Steep::Diagnostic::LSPFormatter.new(target.code_diagnostics_config)
-      diagnostics.filter_map do |diagnostic|
+      found = diagnostics.filter_map do |diagnostic|
+        line, column = start_of(diagnostic.location)
+        next [not_checked(path, line, column, "Steep stopped on this code, so it is not checked: #{diagnostic.header_line}"), nil] if diagnostic.diagnostic_code == UNEXPECTED
+    
         severity = SEVERITIES[formatter.severity_for(diagnostic)] or next
-        location = diagnostic.location
-        line = location.is_a?(RBS::Location) ? location.start_line : location.first_line
-        column = location.is_a?(RBS::Location) ? location.start_column : location.column
         self_type = ->(node) { context_at(path, target, file.content, node)&.self_type&.to_s } #: ^(untyped) -> String?
-        call = typing && call_of(diagnostic, typing, parents, self_type)
-        [build(path, line, column, severity, diagnostic), call]
+        [build(path, line, column, severity, diagnostic), call_of(diagnostic, typing, parents, self_type)]
       end
+      found.concat(untyped_calls(path, typing).map { [_1, nil] }) if untyped
+      found
+    end
+    
+    # A file Steep has no typing for: it did not parse, or Steep raised on it
+    # and checked none of it.
+    # @rbs path: Pathname
+    # @rbs diagnostics: Array[untyped]
+    #: (Pathname, Array[untyped]) -> Diagnostic
+    def not_checked_file(path, diagnostics)
+      syntax = diagnostics.find { _1.diagnostic_code == SYNTAX }
+      if syntax
+        line, column = start_of(syntax.location)
+        return not_checked(path, line, column, "Steep cannot parse this file, so none of it is checked: #{syntax.header_line}")
+      end
+
+      not_checked(path, 1, 0, "Steep stopped on this file, so none of it is checked")
+    end
+    
+    # @rbs path: Pathname
+    # @rbs line: Integer
+    # @rbs column: Integer
+    # @rbs message: String
+    #: (Pathname, Integer, Integer, String) -> Diagnostic
+    def not_checked(path, line, column, message)
+      Diagnostic.new(
+        path: path.to_s, line: line, column: column, severity: "error", id: NOT_CHECKED, message: message,
+        model: nil, kind: "not_checked", name: nil, suggestion: nil
+      )
+    end
+    
+    # Each call whose receiver Steep types as untyped, so it checks neither
+    # the method nor its arguments. The message names the method, so the
+    # shelf counts the calls of each method apart.
+    # @rbs path: Pathname
+    # @rbs typing: untyped
+    #: (Pathname, untyped) -> Array[Diagnostic]
+    def untyped_calls(path, typing)
+      calls = typing.method_calls.each_value.grep(Steep::TypeInference::MethodCall::Untyped)
+      # Parser nodes are equal by shape, so two calls written the same way are
+      # two calls only by identity.
+      calls = calls.uniq { _1.node.__id__ }
+      calls.map do |call|
+        node = %i[block numblock itblock].include?(call.node.type) ? call.node.children[0] : call.node
+        at = node.location.respond_to?(:selector) && node.location.selector || node.location.expression
+        Diagnostic.new(
+          path: path.to_s, line: at.line, column: at.column, severity: "warning", id: UNTYPED_CALL,
+          message: "Steep cannot check the call to `#{call.method_name}`: its receiver is untyped",
+          model: nil, kind: nil, name: nil, suggestion: nil
+        )
+      end.sort_by { [_1.line, _1.column] }
+    end
+
+    # @rbs location: untyped
+    #: (untyped) -> [Integer, Integer]
+    def start_of(location)
+      location.is_a?(RBS::Location) ? [location.start_line, location.start_column] : [location.first_line, location.column]
     end
 
     # @rbs path: Pathname

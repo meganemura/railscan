@@ -70,7 +70,7 @@ class BaselineTest < Minitest::Test
     shelf = Railscan::Baseline.new(entries: [entry("a.rb", "no `x`", 2), entry("b.rb", "済み", 1)])
     assert_equal <<~JSON, shelf.to_json
       {
-        "railscan": 1,
+        "railscan": 2,
         "diagnostics": [
           {"path":"a.rb","id":"Ruby::NoMethod","message":"no `x`","count":2},
           {"path":"b.rb","id":"Ruby::NoMethod","message":"済み","count":1}
@@ -78,16 +78,16 @@ class BaselineTest < Minitest::Test
       }
     JSON
     assert_equal shelf, Railscan::Baseline.parse(shelf.to_json)
-    assert_equal %({\n  "railscan": 1,\n  "diagnostics": []\n}\n), Railscan::Baseline.of([]).to_json
+    assert_equal %({\n  "railscan": 2,\n  "diagnostics": []\n}\n), Railscan::Baseline.of([]).to_json
   end
 
   def test_a_baseline_that_does_not_fit_names_the_place
     {
       "[]" => "expected an object, got Array",
-      %({"railscan": 2, "diagnostics": []}) => "format 2, but this railscan reads format 1",
-      %({"railscan": 1}) => "diagnostics: expected an array",
-      %({"railscan": 1, "diagnostics": [{"path": "a.rb", "id": "x", "message": 3, "count": 1}]}) => "diagnostics[0].message: expected a string",
-      %({"railscan": 1, "diagnostics": [{"path": "a.rb", "id": "x", "message": "m", "count": 0}]}) => "diagnostics[0].count: expected a positive integer"
+      %({"railscan": 1, "diagnostics": []}) => "format 1, but this railscan reads format 2",
+      %({"railscan": 2}) => "diagnostics: expected an array",
+      %({"railscan": 2, "diagnostics": [{"path": "a.rb", "id": "x", "message": 3, "count": 1}]}) => "diagnostics[0].message: expected a string",
+      %({"railscan": 2, "diagnostics": [{"path": "a.rb", "id": "x", "message": "m", "count": 0}]}) => "diagnostics[0].count: expected a positive integer"
     }.each do |text, message|
       assert_equal message, assert_raises(Railscan::Baseline::Invalid) { Railscan::Baseline.parse(text) }.message
     end

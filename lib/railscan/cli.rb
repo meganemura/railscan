@@ -142,7 +142,7 @@ module Railscan
         @err.puts "railscan: the Steepfile reads no signature in #{Workspace::SIGNATURES}; add signature \"#{Workspace::SIGNATURES}\" to a target"
       end
       wanted = paths.map { @workspace.relative(_1) }
-      found = diagnose(project, facts, wanted)
+      found = diagnose(project, facts, wanted, untyped: !shelf.nil?)
       result = shelf&.apply(found, paths: wanted.empty? ? nil : wanted) || Baseline::Result.new(printed: found, hidden: 0, stale: 0)
       report(result, json: json, shelf: !shelf.nil?)
       return 2 if frozen && result.stale.positive?
@@ -173,7 +173,7 @@ module Railscan
     # @rbs facts: Facts
     #: (Project, Facts) -> [bool, Baseline::Result]
     def shelve(project, facts)
-      found = diagnose(project, facts, [])
+      found = diagnose(project, facts, [], untyped: true)
       shelf = Baseline.of(found)
       [@workspace.write_baseline(shelf), shelf.apply(found)]
     end
@@ -250,7 +250,7 @@ module Railscan
         @out.puts "skipped #{Workspace::BASELINE}: #{blocked}; once that is fixed, run railscan baseline"
       elsif (shelf = @workspace.baseline)
         @out.puts "#{Workspace::BASELINE} is already there"
-        report(shelf.apply(diagnose(project, facts, [])), json: false, shelf: true)
+        report(shelf.apply(diagnose(project, facts, [], untyped: true)), json: false, shelf: true)
       else
         _, result = shelve(project, facts)
         @out.puts "wrote #{Workspace::BASELINE}"
@@ -350,13 +350,17 @@ module Railscan
     end
 
     # Every diagnostic of the files, each rewritten in the model's words
-    # when the facts explain it.
+    # when the facts explain it. With untyped, each call Steep could not
+    # check for an untyped receiver too: the shelf holds their number per
+    # file and method, so new code cannot add one unseen. Without a shelf
+    # they are left out, because an app starts with hundreds.
     # @rbs project: Project
     # @rbs facts: Facts
     # @rbs paths: Array[String]
-    #: (Project, Facts, Array[String]) -> Array[Diagnostic]
-    def diagnose(project, facts, paths)
-      project.diagnostics(paths).map do |diagnostic, call|
+    # @rbs untyped: bool
+    #: (Project, Facts, Array[String], untyped: bool) -> Array[Diagnostic]
+    def diagnose(project, facts, paths, untyped:)
+      project.diagnostics(paths, untyped: untyped).map do |diagnostic, call|
         call ? Diagnosis.rewrite(diagnostic, call, facts) : diagnostic
       end
     end

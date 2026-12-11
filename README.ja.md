@@ -119,9 +119,22 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
     ベースラインにある診断がもう出ないか、出る数が減ったときは、その数と `run railscan baseline` を stderr に出し、失敗にはしません。
     パスを渡したときは、そのファイルの分だけベースラインと比べます。
     検査しなかったファイルの診断がまだ出るかどうかは、その実行には分からないからです。
-  - `--no-baseline` はすべての診断を出します。
+- ベースラインがあるときは、Steep が受け手を untyped と見る呼び出しも警告として出します(``path:line:column: [warning] Steep cannot check the call to `METHOD`: its receiver is untyped``、ID は `Railscan::UntypedCall`)。
+  こうした呼び出しは、メソッドも引数も Steep が検査しません。
+  ベースラインには、ファイルごと、メソッドごとの数を書きます。
+  そのため、新しいコードが誰にも見えないまま増やすことはできず、型が付いて減ればベースラインが古いと分かります。
+  数えるのは `steep stats` と同じ、Steep が検査できない呼び出しすべてです。
+  `railscan unchecked` は、そのうちクエリの呼び出しだけを、理由と一緒に並べます。
+- Steep が検査しなかったコードは、Steepfile の設定にかかわらずエラーとして出します(ID は `Railscan::NotChecked`、kind は `not_checked`)。
+  ベースラインには入れません。
+  Steep はこれを hint として出すか、まったく出さないので、何も検査していない所でも結果がきれいに見えるからです。
+  構文として読めないファイル、Steep が途中でやめたファイル(`@type` の注釈が一つ間違っているだけで起きます)、Steep がエラーを起こしたノードがこれに当たります。
+- `--no-baseline` はすべての診断を出します。
+  untyped の呼び出しは出しません。
+  アプリには最初から何百もあるからです。
   - `--json` は、テキストで出すはずの診断を、一つずつ一つのオブジェクトで出します。
     `path`、`line`、`column`、`severity`、`id`、`message` を持ち、言い直した診断は `model`、`kind`(`missing_column`、`missing_association`、`wrong_type` のどれか)、`name`、`suggestion` も持ちます。
+    Steep が検査しなかったコードは、`kind` が `not_checked` です。
   - `--frozen` は CI のためのものです。
     アプリを起動しません。
     コミットされた `.railscan/facts.json` と `sig/railscan/` を読み、どちらかが古ければ、そのファイル名を出して 2 で終わります。
@@ -129,10 +142,11 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
     ベースラインにある診断がもう出ないときも 2 で終わるので、ベースラインは減る一方になります。
     三つともコミットしておきます。
 - `railscan baseline` は検査をして、`.railscan/baseline.json` を書きます。
-  railscan が言い直さなかった診断を、パス、ID、メッセージ、出る回数で一つずつ書き、行番号は書きません。
+  railscan が言い直さなかった診断と untyped の呼び出しを、パス、ID、メッセージ、出る回数で一つずつ書き、行番号は書きません。
   そのため、診断より上を編集しても、その診断はベースラインから外れません。
   ベースラインに入れなかった診断(railscan が言い直したもの)と数を、次の検査と同じように出します。
   何も変わっていなければ、二回目は何も書きません。
+  前の railscan が書いたベースライン(形式 1、untyped の呼び出しなし)は読めないので、`railscan baseline` をもう一度実行します。
   Steepfile が `sig/railscan` の RBS を一つも読まないときは、何も書かずに 2 で終わります。
   railscan の RBS で説明できるものまでベースラインに入ってしまうからです。
 - `railscan unchecked [--json] [PATH ...]` は、railscan が検査できなかったクエリの呼び出しと、その理由を、確かに言える範囲で並べます。

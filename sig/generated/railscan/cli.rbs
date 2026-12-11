@@ -123,12 +123,16 @@ module Railscan
     def prepare: (frozen: bool) -> [ Project, Facts ]?
 
     # Every diagnostic of the files, each rewritten in the model's words
-    # when the facts explain it.
+    # when the facts explain it. With untyped, each call Steep could not
+    # check for an untyped receiver too: the shelf holds their number per
+    # file and method, so new code cannot add one unseen. Without a shelf
+    # they are left out, because an app starts with hundreds.
     # @rbs project: Project
     # @rbs facts: Facts
     # @rbs paths: Array[String]
-    # : (Project, Facts, Array[String]) -> Array[Diagnostic]
-    def diagnose: (Project, Facts, Array[String]) -> Array[Diagnostic]
+    # @rbs untyped: bool
+    # : (Project, Facts, Array[String], untyped: bool) -> Array[Diagnostic]
+    def diagnose: (Project, Facts, Array[String], untyped: bool) -> Array[Diagnostic]
 
     # @rbs result: Baseline::Result
     # @rbs shelf: bool

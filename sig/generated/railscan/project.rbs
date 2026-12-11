@@ -15,6 +15,17 @@ module Railscan
 
     SEVERITIES: Hash[Integer, String]
 
+    # What Steep reports when it raised while it checked a node, and when a
+    # file did not parse. Its default severities hide both.
+    UNEXPECTED: String
+
+    SYNTAX: String
+
+    # The ids of what railscan reports about code Steep did not check.
+    NOT_CHECKED: String
+
+    UNTYPED_CALL: String
+
     # The nodes that name a parameter, of a method or of a block.
     PARAMETERS: Array[Symbol]
 
@@ -29,10 +40,14 @@ module Railscan
 
     # Every error and warning of the given files, paths from the root, or of
     # every file the Steepfile names, with the call each argument diagnostic
-    # sits on.
+    # sits on. Code Steep did not check comes as an error whatever the
+    # Steepfile says, because Steep reports it as a hint or not at all and a
+    # run that hides it looks clean. With untyped, each call Steep could not
+    # check because its receiver is untyped comes as a warning too.
     # @rbs paths: Array[String]
-    # : (?Array[String]) -> Array[[Diagnostic, Call?]]
-    def diagnostics: (?Array[String]) -> Array[[ Diagnostic, Call? ]]
+    # @rbs untyped: bool
+    # : (?Array[String], ?untyped: bool) -> Array[[Diagnostic, Call?]]
+    def diagnostics: (?Array[String], ?untyped: bool) -> Array[[ Diagnostic, Call? ]]
 
     # Whether some target of the Steepfile reads the signature file.
     # @rbs path: String
@@ -156,8 +171,35 @@ module Railscan
     def signature_diagnostics: (Pathname) -> Array[[ Diagnostic, Call? ]]
 
     # @rbs path: Pathname
-    # : (Pathname) -> Array[[Diagnostic, Call?]]
-    def source_diagnostics: (Pathname) -> Array[[ Diagnostic, Call? ]]
+    # @rbs untyped: bool
+    # : (Pathname, untyped: bool) -> Array[[Diagnostic, Call?]]
+    def source_diagnostics: (Pathname, untyped: bool) -> Array[[ Diagnostic, Call? ]]
+
+    # A file Steep has no typing for: it did not parse, or Steep raised on it
+    # and checked none of it.
+    # @rbs path: Pathname
+    # @rbs diagnostics: Array[untyped]
+    # : (Pathname, Array[untyped]) -> Diagnostic
+    def not_checked_file: (Pathname, Array[untyped]) -> Diagnostic
+
+    # @rbs path: Pathname
+    # @rbs line: Integer
+    # @rbs column: Integer
+    # @rbs message: String
+    # : (Pathname, Integer, Integer, String) -> Diagnostic
+    def not_checked: (Pathname, Integer, Integer, String) -> Diagnostic
+
+    # Each call whose receiver Steep types as untyped, so it checks neither
+    # the method nor its arguments. The message names the method, so the
+    # shelf counts the calls of each method apart.
+    # @rbs path: Pathname
+    # @rbs typing: untyped
+    # : (Pathname, untyped) -> Array[Diagnostic]
+    def untyped_calls: (Pathname, untyped) -> Array[Diagnostic]
+
+    # @rbs location: untyped
+    # : (untyped) -> [Integer, Integer]
+    def start_of: (untyped) -> [ Integer, Integer ]
 
     # @rbs path: Pathname
     # @rbs line: Integer

@@ -18,8 +18,9 @@ module Railscan
 
   class Baseline
     # The format of baseline.json. A change that an older railscan cannot
-    # read raises it.
-    FORMAT = 1 #: Integer
+    # read raises it. Format 2 holds the untyped calls too; a format 1 file
+    # would print every one of them as new.
+    FORMAT = 2 #: Integer
 
     # The JSON is not a baseline this railscan can read.
     class Invalid < StandardError; end

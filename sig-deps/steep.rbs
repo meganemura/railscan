@@ -52,6 +52,11 @@ module Steep
       class Typed
         def method_decls: () -> Enumerable[untyped]
       end
+
+      # A call whose receiver is untyped: Steep checks neither its method nor
+      # its arguments.
+      class Untyped
+      end
     end
   end
 

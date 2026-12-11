@@ -335,4 +335,41 @@ class CheckTest < Minitest::Test
       model: "Order", kind: "missing_column", name: "nte", suggestion: "note"
     }], found.map(&:to_h)
   end
+  # Each call Steep checks nothing of, because its receiver is untyped,
+  # comes only when asked: the shelf counts them, and an app starts with
+  # too many to print.
+  def test_a_call_on_an_untyped_receiver_comes_only_when_asked
+    ruby = <<~PROBE
+      class Probe
+        def run(order)
+          order.lines.each { |line| line.price }
+          Order.where(note: "x")
+        end
+      end
+    PROBE
+    rbs = "class Probe\n  def run: (untyped) -> untyped\nend\n"
+    assert_equal [], Probe.check(ruby, rbs: rbs)
+    assert_equal [
+      "app/probe.rb:3:10: [warning] Steep cannot check the call to `lines`: its receiver is untyped",
+      "app/probe.rb:3:16: [warning] Steep cannot check the call to `each`: its receiver is untyped",
+      "app/probe.rb:3:35: [warning] Steep cannot check the call to `price`: its receiver is untyped"
+    ], Probe.check(ruby, rbs: rbs, untyped: true).map(&:to_s)
+  end
+
+  # Steep reports code it did not check at a severity its defaults hide,
+  # or not at all, so a run looks clean where nothing was checked.
+  def test_code_steep_did_not_check_is_an_error_that_never_goes_on_the_shelf
+    stopped = Probe.check("class Probe\n  define_method(:run) { super() }\nend\n", rbs: "class Probe\nend\n")
+    assert_equal [{
+      path: "app/probe.rb", line: 2, column: 24, severity: "error", id: "Railscan::NotChecked",
+      message: "Steep stopped on this code, so it is not checked: UnexpectedError: (RuntimeError)", kind: "not_checked"
+    }], stopped.map(&:to_h)
+    assert_equal [], Railscan::Baseline.of(stopped).entries
+
+    annotated = "class Probe\n  def run\n    # @type var x: Strin[\n    x = 1\n  end\nend\n"
+    assert_equal ["app/probe.rb:1:0: [error] Steep stopped on this file, so none of it is checked"],
+                 Probe.check(annotated, rbs: "class Probe\n  def run: () -> untyped\nend\n").map(&:to_s)
+    assert_equal ["app/probe.rb:2:9: [error] Steep cannot parse this file, so none of it is checked: SyntaxError: unexpected end-of-input, assuming it is closing the parent top level context"],
+                 Probe.check("class Probe\n  def run\n", rbs: "class Probe\nend\n").map(&:to_s)
+  end
 end
