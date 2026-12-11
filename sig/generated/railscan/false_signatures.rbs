@@ -1,0 +1,76 @@
+# Generated from lib/railscan/false_signatures.rb with RBS::Inline
+
+module Railscan
+  # Where the app's own signature files say something the booted app
+  # denies. What those files declare wins over what railscan writes, so
+  # Steep checks every caller against it, and Steep compares a signature
+  # with a def in the checked source only, by its arity. Pure: what the
+  # signatures claim and what the app answers in, the findings out. It
+  # knows neither RBS's parser nor Rails. Exact or silent: where the app
+  # cannot say, it reports nothing.
+  module FalseSignatures
+    # Where a claim is written: a signature file by its path from the app
+    # root, and the line and the column, from 0, where the claim starts.
+    class Place < Data
+      attr_reader path(): String
+
+      attr_reader line(): Integer
+
+      attr_reader column(): Integer
+
+      def self.new: (String path, Integer line, Integer column) -> instance
+                  | (path: String, line: Integer, column: Integer) -> instance
+
+      def self.members: () -> [ :path, :line, :column ]
+
+      def members: () -> [ :path, :line, :column ]
+    end
+
+    # The calls one overload allows: the positional arguments it requires
+    # before and after its optional ones, how many optional ones, whether
+    # it takes any number more, and its keywords. text is the parameters as
+    # the signature writes them, and at is where the overload starts.
+    class Shape < Data
+      attr_reader required(): Integer
+
+      attr_reader optional(): Integer
+
+      attr_reader rest(): bool
+
+      attr_reader trailing(): Integer
+
+      attr_reader required_keywords(): Array[String]
+
+      attr_reader optional_keywords(): Array[String]
+
+      attr_reader keyword_rest(): bool
+
+      attr_reader text(): String
+
+      attr_reader at(): Place
+
+      def self.new: (Integer required, Integer optional, bool rest, Integer trailing, Array[String] required_keywords, Array[String] optional_keywords, bool keyword_rest, String text, Place at) -> instance
+                  | (required: Integer, optional: Integer, rest: bool, trailing: Integer, required_keywords: Array[String], optional_keywords: Array[String], keyword_rest: bool, text: String, at: Place) -> instance
+
+      def self.members: () -> [ :required, :optional, :rest, :trailing, :required_keywords, :optional_keywords, :keyword_rest, :text, :at ]
+
+      def members: () -> [ :required, :optional, :rest, :trailing, :required_keywords, :optional_keywords, :keyword_rest, :text, :at ]
+    end
+
+    # What a method with these parameters, as Method#parameters gives
+    # them, does not take of the calls the overload allows, each said as
+    # what the method does, such as "takes at most 1 positional argument".
+    # Empty when it takes every one. It reads the two shapes only, so a
+    # method that takes whatever it is given, such as a C method of arity
+    # -1 or one that forwards with `...`, takes every call. Blocks are not
+    # compared.
+    # @rbs shape: Shape
+    # @rbs parameters: Array[Facts::Parameter]
+    # : (Shape, Array[Facts::Parameter]) -> Array[String]
+    def self.refusals: (Shape, Array[Facts::Parameter]) -> Array[String]
+
+    # @rbs count: Integer
+    # : (Integer) -> String
+    def self.positionals: (Integer) -> String
+  end
+end
