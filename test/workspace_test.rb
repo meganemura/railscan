@@ -105,6 +105,8 @@ class WorkspaceTest < Minitest::Test
   # A change to one of the app's signature files changes what railscan
   # writes, not what the app holds, so the facts stand without a boot: the
   # copy has no bin/rails to boot with.
+  # The answers keep only what the signatures still ask for, as a boot
+  # with them would.
   def test_a_changed_signature_file_refreshes_the_facts_without_a_boot
     Dir.mktmpdir do |dir|
       Shop.copy(dir)
@@ -112,11 +114,27 @@ class WorkspaceTest < Minitest::Test
       workspace = Railscan::Workspace.new(dir)
       File.write(File.join(dir, "sig/order.rbs"), "class Order\nend\n")
       assert_equal "sig/order.rbs", workspace.changed_input(Shop.facts)
-      facts = workspace.fresh_facts
+      facts = workspace.fresh_facts(Railscan::Declarations.read(dir, []).claims)
       assert_equal Shop.facts.namespaces, facts.namespaces
+      assert_equal [{ "summary" => Shop.facts.answers.find { _1.name == "Order" }&.instance_methods&.fetch("summary") }, {}],
+                   [Shop.facts, facts].map { |each| each.answers.find { _1.name == "Order" }&.instance_methods }
       assert_nil workspace.changed_input(facts)
       File.write(File.join(dir, "app/services/shipping_quote.rb"), "\n", mode: "a")
-      assert_raises(Railscan::Workspace::BootFailed) { workspace.fresh_facts }
+      assert_raises(Railscan::Workspace::BootFailed) { workspace.fresh_facts(Railscan::Declarations.read(dir, []).claims) }
+    end
+  end
+
+  # The facts cannot say what the app answers about a name they were not
+  # asked about, so a signature that names one boots the app again.
+  def test_a_signature_that_names_something_new_boots_the_app
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir)
+      FileUtils.rm(File.join(dir, "bin/rails"))
+      workspace = Railscan::Workspace.new(dir)
+      File.write(File.join(dir, "sig/order.rbs"), "class Order\n  def summary: () -> String\n  def total: () -> Integer\nend\n")
+      claims = Railscan::Declarations.read(dir, []).claims
+      assert_equal ["Order#total", Railscan::FalseSignatures::Place.new(path: "sig/order.rbs", line: 3, column: 2)], claims.unanswered(Shop.facts.answers)
+      assert_raises(Railscan::Workspace::BootFailed) { workspace.fresh_facts(claims) }
     end
   end
 end

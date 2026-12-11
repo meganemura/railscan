@@ -2,11 +2,13 @@
 # rbs_inline: enabled
 
 require "fileutils"
+require "json"
 require "open3"
 require "rbconfig"
 require_relative "baseline"
 require_relative "declarations"
 require_relative "facts"
+require_relative "false_signatures"
 require_relative "inputs"
 require_relative "outline"
 require_relative "signatures"
@@ -93,19 +95,23 @@ module Railscan
     #: (Facts) -> String?
     def changed_input(facts) = facts.inputs.reread(@root).changes_since(facts.inputs).first
 
-    # Boots the app in a child process, reads its models, and writes the
-    # facts. The child writes to a scratch file, and the facts file is
-    # replaced only by facts that parse.
-    #: () -> Facts
-    def reflect
+    # Boots the app in a child process, reads its models, asks it about
+    # each name the claims of the app's own signature files name, and
+    # writes the facts. The child writes to a scratch file, and the facts
+    # file is replaced only by facts that parse.
+    # @rbs claims: FalseSignatures::Claims
+    #: (FalseSignatures::Claims) -> Facts
+    def reflect(claims)
       reason = unbootable
       raise BootFailed.new(reason, "") if reason
 
       rails = File.join(@root, "bin/rails")
       FileUtils.mkdir_p(File.join(@root, ".railscan"))
       scratch = File.join(@root, ".railscan", "facts.#{Process.pid}.json")
+      request = File.join(@root, ".railscan", "request.#{Process.pid}.json")
       begin
-        output, status = unbundled { Open3.capture2e(RbConfig.ruby, rails, "runner", RUNNER, scratch, chdir: @root) }
+        File.write(request, JSON.generate(claims.request.transform_values(&:to_h)), encoding: "UTF-8")
+        output, status = unbundled { Open3.capture2e(RbConfig.ruby, rails, "runner", RUNNER, scratch, request, chdir: @root) }
         unless status.success? && File.file?(scratch)
           raise BootFailed.new("bin/rails runner failed while railscan read the app's models (exit #{status.exitstatus})", output)
         end
@@ -114,7 +120,7 @@ module Railscan
         File.write(File.join(@root, FACTS), facts.to_json)
         facts
       ensure
-        FileUtils.rm_f(scratch)
+        FileUtils.rm_f([scratch, request])
       end
     end
 
@@ -124,19 +130,25 @@ module Railscan
       "there is no bin/rails in #{@root}; run railscan from the app's root" unless File.file?(File.join(@root, "bin/rails"))
     end
 
-    # The facts, read again from the app when they are missing or when a
-    # file they depend on changed. When only a signature input changed, such
-    # as one of the app's own signature files, the facts stand without a
-    # boot, and only their record of the inputs is brought up to date.
-    #: () -> Facts
-    def fresh_facts
-      current = facts or return reflect
+    # The facts, read again from the app when they are missing, when a
+    # file they depend on changed, or when the claims of the app's own
+    # signature files name something the facts do not answer. When only a
+    # signature input changed, such as one of the app's own signature
+    # files, and the facts answer every name the claims name, the facts
+    # stand without a boot: their record of the inputs is brought up to
+    # date, and they keep the answers the claims still ask for.
+    # @rbs claims: FalseSignatures::Claims
+    #: (FalseSignatures::Claims) -> Facts
+    def fresh_facts(claims)
+      current = facts
+      return reflect(claims) if current.nil? || claims.unanswered(current.answers)
+
       inputs = current.inputs.reread(@root)
       changes = inputs.changes_since(current.inputs)
       return current if changes.empty?
-      return reflect unless changes.all? { Inputs.signature_only?(_1) }
+      return reflect(claims) unless changes.all? { Inputs.signature_only?(_1) }
 
-      refreshed = current.with(inputs: inputs)
+      refreshed = current.with(inputs: inputs, answers: claims.kept(current.answers))
       File.write(File.join(@root, FACTS), refreshed.to_json)
       refreshed
     end

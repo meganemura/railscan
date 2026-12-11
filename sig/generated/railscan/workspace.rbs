@@ -60,22 +60,28 @@ module Railscan
     # : (Facts) -> String?
     def changed_input: (Facts) -> String?
 
-    # Boots the app in a child process, reads its models, and writes the
-    # facts. The child writes to a scratch file, and the facts file is
-    # replaced only by facts that parse.
-    # : () -> Facts
-    def reflect: () -> Facts
+    # Boots the app in a child process, reads its models, asks it about
+    # each name the claims of the app's own signature files name, and
+    # writes the facts. The child writes to a scratch file, and the facts
+    # file is replaced only by facts that parse.
+    # @rbs claims: FalseSignatures::Claims
+    # : (FalseSignatures::Claims) -> Facts
+    def reflect: (FalseSignatures::Claims) -> Facts
 
     # Why railscan cannot boot an app here, nil when it can try.
     # : () -> String?
     def unbootable: () -> String?
 
-    # The facts, read again from the app when they are missing or when a
-    # file they depend on changed. When only a signature input changed, such
-    # as one of the app's own signature files, the facts stand without a
-    # boot, and only their record of the inputs is brought up to date.
-    # : () -> Facts
-    def fresh_facts: () -> Facts
+    # The facts, read again from the app when they are missing, when a
+    # file they depend on changed, or when the claims of the app's own
+    # signature files name something the facts do not answer. When only a
+    # signature input changed, such as one of the app's own signature
+    # files, and the facts answer every name the claims name, the facts
+    # stand without a boot: their record of the inputs is brought up to
+    # date, and they keep the answers the claims still ask for.
+    # @rbs claims: FalseSignatures::Claims
+    # : (FalseSignatures::Claims) -> Facts
+    def fresh_facts: (FalseSignatures::Claims) -> Facts
 
     # The classes and modules of the checked files, paths from the root,
     # that the app's autoloaders do not load, such as its tests: Reflect

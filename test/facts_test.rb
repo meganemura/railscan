@@ -93,8 +93,24 @@ class FactsTest < Minitest::Test
     ], entries
   end
 
+  # The app answers about the names its own signature files declare, and
+  # the names asked about stay as the keys, so the answers say what they
+  # answer.
+  def test_the_app_answers_about_what_its_own_signatures_name
+    assert_equal %w[Checkout Customer::Id Money Money::Type Order Order::Id Report ShippingQuote TypedId TypedId::Type UpcaseString],
+                 Shop.facts.answers.map(&:name)
+    order = Shop.facts.answers.find { _1.name == "Order" } or flunk
+    assert_equal ["class", "ApplicationRecord", nil, true, true, false], [order.kind, order.superclass, order.ancestors, order.method_missing,
+                                                                          order.singleton_method_missing, order.descendants]
+    typed = Shop.facts.answers.find { _1.name == "TypedId" } or flunk
+    assert_equal [true, %w[[] type]], [typed.descendants, typed.singleton_methods.keys]
+    price = Shop.facts.answers.find { _1.name == "ShippingQuote" }&.instance_methods&.fetch("price")
+    assert_equal ["public", [%w[rest extras], %w[keyreq zone], %w[key insured], %w[keyrest surcharges], %w[block adjust]]],
+                 price.is_a?(Railscan::Facts::Method) ? [price.visibility, price.parameters.map { [_1.kind, _1.name] }] : flunk
+  end
+
   def test_a_fact_railscan_cannot_use_is_refused_with_its_place
-    assert_equal "facts.railscan: format 1, but this railscan reads format 3", refusal { _1["railscan"] = 1 }
+    assert_equal "facts.railscan: format 1, but this railscan reads format 4", refusal { _1["railscan"] = 1 }
     assert_equal %(facts.namespaces[25].defined_methods[1].parameters[0][0]: "block!" is not a parameter kind),
                  refusal { _1["namespaces"][25]["defined_methods"][1]["parameters"][0] = ["block!", "x"] }
     assert_equal %(facts.namespaces[0].kind: expected one of class, module, got "struct"),
@@ -103,6 +119,10 @@ class FactsTest < Minitest::Test
     assert_equal "facts.models[0].name: expected string, got 3", refusal { _1["models"][0]["name"] = 3 }
     assert_match(/\Afacts\.models\[1\]\.attributes\[0\]\.reads: "::Money \|" is not an RBS type/,
                  refusal { _1["models"][1]["attributes"][0]["reads"] = "::Money |" })
+    assert_equal %(facts.answers[0].kind: expected one of class, module, missing, unloadable, got "gone"),
+                 refusal { _1["answers"][0]["kind"] = "gone" }
+    assert_equal %(facts.answers[0].instance_methods["place"].visibility: expected one of public, protected, private, got "hidden"),
+                 refusal { _1["answers"][0]["instance_methods"]["place"]["visibility"] = "hidden" }
     assert_match(/\Afacts: not JSON/, assert_raises(Railscan::Facts::Invalid) { Railscan::Facts.parse("{") }.message)
   end
 end

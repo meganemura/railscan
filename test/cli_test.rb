@@ -33,6 +33,16 @@ class CLITest < Minitest::Test
     end
   end
 
+  # Whether the app has what the signature names is something only a boot
+  # can answer, and --frozen never boots.
+  def test_check_frozen_fails_when_a_signature_names_what_the_facts_do_not_answer
+    in_copy do |dir|
+      File.write(File.join(dir, "sig/order.rbs"), "class Order\n  def summary: () -> String\n  def total: () -> Integer\nend\n")
+      assert_equal [2, "", "railscan: sig/order.rbs:3 names Order#total, which .railscan/facts.json does not answer; run railscan rbs\n"],
+                   Shop.railscan(dir, "check", "--frozen")
+    end
+  end
+
   # What a signature file that does not parse declares cannot be known, so
   # railscan writes nothing rather than declare a member twice.
   def test_rbs_stops_on_an_app_signature_file_that_does_not_parse
@@ -56,7 +66,7 @@ class CLITest < Minitest::Test
   def test_check_frozen_fails_on_facts_it_cannot_read
     in_copy do |dir|
       File.write(File.join(dir, ".railscan/facts.json"), %({"railscan": 0}))
-      assert_equal [2, "", "railscan: .railscan/facts.json cannot be read (facts.railscan: format 0, but this railscan reads format 3); run railscan rbs\n"],
+      assert_equal [2, "", "railscan: .railscan/facts.json cannot be read (facts.railscan: format 0, but this railscan reads format 4); run railscan rbs\n"],
                    Shop.railscan(dir, "check", "--frozen")
     end
   end

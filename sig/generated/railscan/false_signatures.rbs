@@ -95,22 +95,44 @@ module Railscan
       end
 
       # A superclass or a module the owner mixes in: how is "superclass",
-      # "include", "extend", or "prepend".
+      # "include", "extend", or "prepend". name is nil when the written
+      # name means nothing that can be held against the app: it resolves
+      # to no class or module declared by its own name.
       class Relation < Data
         attr_reader owner(): String
 
         attr_reader how(): String
 
-        attr_reader name(): String
+        attr_reader name(): String?
 
         attr_reader at(): Place
 
-        def self.new: (String owner, String how, String name, Place at) -> instance
-                    | (owner: String, how: String, name: String, at: Place) -> instance
+        def self.new: (String owner, String how, String? name, Place at) -> instance
+                    | (owner: String, how: String, name: String?, at: Place) -> instance
 
         def self.members: () -> [ :owner, :how, :name, :at ]
 
         def members: () -> [ :owner, :how, :name, :at ]
+      end
+
+      # What railscan asks the booted app about one class or module: the
+      # instance methods, singleton methods, and constants claimed of it,
+      # and whether its ancestors are wanted, for a module it mixes in.
+      class Asked < Data
+        attr_reader instance(): Array[String]
+
+        attr_reader singleton(): Array[String]
+
+        attr_reader constants(): Array[String]
+
+        attr_reader ancestors(): bool
+
+        def self.new: (Array[String] instance, Array[String] singleton, Array[String] constants, bool ancestors) -> instance
+                    | (instance: Array[String], singleton: Array[String], constants: Array[String], ancestors: bool) -> instance
+
+        def self.members: () -> [ :instance, :singleton, :constants, :ancestors ]
+
+        def members: () -> [ :instance, :singleton, :constants, :ancestors ]
       end
 
       # A top-level constant's owner is Object.
@@ -155,13 +177,27 @@ module Railscan
         def members: () -> [ :owner, :name, :singleton, :visibility, :shapes, :at ]
       end
 
-      # The names railscan asks the booted app about, by class or module:
-      # every class or module the claims name, and the instance methods,
-      # singleton methods, and constants claimed of it, each sorted. A
-      # superclass or a mixin is asked about by the names of its owner's
-      # ancestors, so it needs no name of its own here.
-      # : () -> Hash[String, Hash[Symbol, Array[String]]]
-      def request: () -> Hash[String, Hash[Symbol, Array[String]]]
+      # What railscan asks the booted app about, by class or module: every
+      # class or module the claims name, the methods and constants claimed
+      # of each, sorted, and its ancestors when it mixes a module in. A
+      # mixin is asked about by its owner's ancestors whatever name it
+      # resolves to, so the request does not depend on what other
+      # signatures declare.
+      # : () -> Hash[String, Asked]
+      def request: () -> Hash[String, Asked]
+
+      # The answers to the request alone: what a read of the app with this
+      # request would give, when the answers answer all of it.
+      # @rbs answers: Array[Facts::Answer]
+      # : (Array[Facts::Answer]) -> Array[Facts::Answer]
+      def kept: (Array[Facts::Answer]) -> Array[Facts::Answer]
+
+      # The first claim, by its place, that names something the answers
+      # do not answer, as the name it names and its place; nil when they
+      # answer every one.
+      # @rbs answers: Array[Facts::Answer]
+      # : (Array[Facts::Answer]) -> [String, Place]?
+      def unanswered: (Array[Facts::Answer]) -> [ String, Place ]?
     end
 
     # What a method with these parameters, as Method#parameters gives

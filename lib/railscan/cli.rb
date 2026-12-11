@@ -101,7 +101,9 @@ module Railscan
     # @rbs json: bool
     #: (json: bool) -> Integer
     def facts(json:)
-      facts = @workspace.reflect
+      # The request needs the app's own signature files alone, not the
+      # libraries the Steepfile names, so facts needs no Steepfile.
+      facts = @workspace.reflect(Declarations.read(@workspace.root, []).claims)
       @out.print facts.to_json if json
       @err.puts "railscan: wrote #{Workspace::FACTS} (#{facts.models.size} models)" unless json
       0
@@ -111,7 +113,7 @@ module Railscan
     def rbs
       project = Project.new(@workspace.root)
       declared = declarations(project)
-      facts = @workspace.fresh_facts
+      facts = @workspace.fresh_facts(declared.claims)
       @workspace.write_signatures(facts, declared, outlines(project, facts)).each do |path|
         @out.puts "#{File.file?(File.join(@workspace.root, path)) ? "wrote" : "removed"} #{path}"
       end
@@ -235,17 +237,18 @@ module Railscan
       missing = project.missing_collection
 
       before = text_of(Workspace::FACTS)
-      facts = @workspace.fresh_facts
+      declared = declarations(project)
+      facts = @workspace.fresh_facts(declared.claims)
       if write_once(Init::CONFIG) { Init.config(facts.unknown_attribute_types) }
         @out.puts "wrote #{Init::CONFIG}"
         # The config is an input of the facts. Read again, they record it,
         # so check --frozen does not call them stale.
-        facts = @workspace.fresh_facts
+        facts = @workspace.fresh_facts(declared.claims)
       else
         @out.puts "#{Init::CONFIG} is already there"
       end
       @out.puts(facts.to_json == before ? "#{Workspace::FACTS} is up to date" : "wrote #{Workspace::FACTS} (#{count(facts.models.size, "model")})")
-      touched = @workspace.write_signatures(facts, declarations(project), outlines(project, facts))
+      touched = @workspace.write_signatures(facts, declared, outlines(project, facts))
       written = touched.count { File.file?(File.join(root, _1)) }
       removed = touched.size - written
       @out.puts(
@@ -344,7 +347,8 @@ module Railscan
     def prepare(frozen:)
       project = Project.new(@workspace.root)
       declared = declarations(project)
-      facts = frozen ? frozen_facts : @workspace.fresh_facts
+      claims = declared.claims
+      facts = frozen ? frozen_facts(claims) : @workspace.fresh_facts(claims)
       return nil unless facts
 
       sources = outlines(project, facts)
@@ -389,9 +393,12 @@ module Railscan
     def count(number, noun) = "#{number} #{noun}#{number == 1 ? "" : "s"}"
 
     # The facts as committed, for CI: a missing or stale file is a failure,
-    # never a reason to boot the app.
-    #: () -> Facts?
-    def frozen_facts
+    # never a reason to boot the app. Facts that do not answer a name the
+    # app's own signature files claim are stale, and the claim says where
+    # it is written.
+    # @rbs claims: FalseSignatures::Claims
+    #: (FalseSignatures::Claims) -> Facts?
+    def frozen_facts(claims)
       path = File.join(@workspace.root, Workspace::FACTS)
       unless File.file?(path)
         @err.puts "railscan: #{Workspace::FACTS} is missing; run railscan rbs"
@@ -401,6 +408,10 @@ module Railscan
         facts = Facts.load(path)
       rescue Facts::Invalid => e
         @err.puts "railscan: #{Workspace::FACTS} cannot be read (#{e.message}); run railscan rbs"
+        return nil
+      end
+      if (name, at = claims.unanswered(facts.answers))
+        @err.puts "railscan: #{at.path}:#{at.line} names #{name}, which #{Workspace::FACTS} does not answer; run railscan rbs"
         return nil
       end
       if (changed = @workspace.changed_input(facts))
@@ -417,7 +428,7 @@ module Railscan
     def untyped(json:)
       project = Project.new(@workspace.root)
       declared = declarations(project)
-      facts = @workspace.fresh_facts
+      facts = @workspace.fresh_facts(declared.claims)
       owned = facts.models.flat_map { |model| model.untyped.map { [model.name, _1] } } #: Array[[String, Facts::Untyped]]
       entries = owned + Signatures.untyped(facts, declared, outlines(project, facts))
       entries.each_with_index.sort_by { |(owner, _), index| [owner, index] }.each do |(owner, entry), _|

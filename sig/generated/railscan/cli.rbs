@@ -152,9 +152,12 @@ module Railscan
     def count: (Integer, String) -> String
 
     # The facts as committed, for CI: a missing or stale file is a failure,
-    # never a reason to boot the app.
-    # : () -> Facts?
-    def frozen_facts: () -> Facts?
+    # never a reason to boot the app. Facts that do not answer a name the
+    # app's own signature files claim are stale, and the claim says where
+    # it is written.
+    # @rbs claims: FalseSignatures::Claims
+    # : (FalseSignatures::Claims) -> Facts?
+    def frozen_facts: (FalseSignatures::Claims) -> Facts?
 
     # What the facts leave untyped and what the signatures leave out, by
     # the class or module each belongs to.

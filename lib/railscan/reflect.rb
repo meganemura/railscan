@@ -5,8 +5,9 @@ require "json"
 require_relative "inputs"
 
 # Reads the facts of a booted Rails app: its models, each attribute's Ruby
-# types, its associations, enums, and scopes, and the shape of every class and
-# module the app's own code defines. It runs inside the app process (through
+# types, its associations, enums, and scopes, the shape of every class and
+# module the app's own code defines, and what the app answers about each name
+# the app's own signature files declare. It runs inside the app process (through
 # `bin/rails runner`), so it loads nothing of railscan but Inputs, and nothing
 # outside the standard library. Everything after it reads the JSON.
 module Railscan
@@ -138,10 +139,13 @@ module Railscan
       end
     end
 
-    # Reflects the app and writes the facts as JSON to the given path.
+    # Reflects the app and writes the facts as JSON to the given path. The
+    # request is a JSON file of the names to answer about, which railscan
+    # reads from the app's own signature files: Reflect cannot read RBS.
     # @rbs path: String
-    #: (String) -> void
-    def self.write(path)
+    # @rbs request: String
+    #: (String, String) -> void
+    def self.write(path, request)
       root = File.realpath(Rails.root.to_s)
       roots = autoload_roots(root)
       inputs = Inputs.read(root, Inputs::FACTS + roots.map { "#{_1}/**/*.rb" } + Inputs::SIGNATURES)
@@ -160,14 +164,18 @@ module Railscan
       # methods of both sides, which gives each an id_value alias that a
       # model in a fresh process does not have yet.
       read.each { |klass, fact| fact[:generated_methods] += missing_delegated(klass, fact[:untyped]) }
+      # Last of all, because it defines the attribute methods of the
+      # models it is asked about, as their first record would.
+      answers = Answers.new(JSON.parse(File.read(request, encoding: "UTF-8"))).read
       facts = {
-        railscan: 3,
+        railscan: 4,
         rails: Rails.version,
         inputs: inputs.to_h,
         route_helpers: route_helpers,
         namespaces: namespaces,
         models: read.map(&:last),
-        tableless: tableless.map { { name: _1.name, table: _1.table_name } }
+        tableless: tableless.map { { name: _1.name, table: _1.table_name } },
+        answers: answers
       }
       File.write(path, JSON.generate(facts))
     end
@@ -813,6 +821,178 @@ module Railscan
         elsif mod < Struct
           { kind: "struct", fields: record.members.map(&:to_s), keyword_init: record.keyword_init? }
         end
+      end
+    end
+
+    # What the loaded app answers about each name railscan asks about: the
+    # classes and modules the app's own signature files declare, and the
+    # methods and constants they declare of each. A class or module is
+    # looked up one segment at a time, each in the one before alone, so a
+    # name the app does not define is not found through an ancestor, as
+    # Object.const_get("A::String") finds ::String.
+    class Answers
+      # What a lookup gives when loading the constant raised.
+      UNLOADABLE = Object.new.freeze #: Object
+
+      # The names of the classes and modules a name of the app's is looked
+      # up in, and the methods and constants asked about each.
+      # @rbs request: Hash[String, Hash[String, untyped]]
+      def initialize(request) #: void
+        @request = request
+        @modules = nil #: Array[untyped]?
+      end
+
+      #: () -> Array[Hash[Symbol, untyped]]
+      def read = @request.sort.map { |name, asked| answer(name, asked) }
+
+      private
+
+      # @rbs name: String
+      # @rbs asked: Hash[String, untyped]
+      #: (String, Hash[String, untyped]) -> Hash[Symbol, untyped]
+      def answer(name, asked)
+        instance = asked.fetch("instance") #: Array[String]
+        singleton = asked.fetch("singleton") #: Array[String]
+        constants = asked.fetch("constants") #: Array[String]
+        none = [] #: Array[String]
+        ancestors = asked.fetch("ancestors") ? none : nil
+        found = lookup(name)
+        unless found.is_a?(Module)
+          return { name: name, kind: found.equal?(UNLOADABLE) ? "unloadable" : "missing", superclass: nil, ancestors: ancestors, singleton_ancestors: ancestors,
+                   method_missing: false, singleton_method_missing: false, descendants: false,
+                   instance_methods: instance.to_h { [_1, nil] }, singleton_methods: singleton.to_h { [_1, nil] }, constants: constants.to_h { [_1, false] } }
+        end
+
+        define_attribute_methods(found)
+        below = modules.select { _1 < found }
+        {
+          name: name,
+          kind: found.is_a?(Class) ? "class" : "module",
+          superclass: superclass_of(found),
+          ancestors: ancestors && names(found.ancestors),
+          singleton_ancestors: ancestors && names(found.singleton_class.ancestors),
+          method_missing: missing?(found.ancestors),
+          singleton_method_missing: missing?(found.singleton_class.ancestors),
+          descendants: !below.empty?,
+          instance_methods: instance.to_h { [_1, reply(found, _1, false, below)] },
+          singleton_methods: singleton.to_h { [_1, reply(found, _1, true, below)] },
+          constants: constants.to_h { [_1, constant?(found, _1)] }
+        }
+      end
+
+      # The class or module of the name, nil when the app defines none, and
+      # UNLOADABLE when loading it raised.
+      # @rbs name: String
+      #: (String) -> untyped
+      def lookup(name)
+        found = Object #: untyped
+        name.split("::").each do |segment|
+          return nil unless found.is_a?(Module) && found.const_defined?(segment, false)
+
+          found = found.const_get(segment, false)
+        end
+        found.is_a?(Module) ? found : nil
+      rescue StandardError, ScriptError
+        UNLOADABLE
+      end
+
+      # Every module and class in the process, read once: a method missing
+      # on one may be defined below it.
+      #: () -> Array[untyped]
+      def modules = @modules ||= ObjectSpace.each_object(Module).to_a
+
+      # A model defines the methods of its attributes on first use; the
+      # answer is about the model as a record of it sees it.
+      # @rbs mod: untyped
+      #: (untyped) -> void
+      def define_attribute_methods(mod)
+        return unless defined?(ActiveRecord::Base) && ActiveRecord::Base > mod
+
+        mod.define_attribute_methods if !mod.abstract_class? && mod.table_exists?
+      end
+
+      # A class can override name, so it is read as Module defines it.
+      # @rbs mod: untyped
+      #: (untyped) -> String?
+      def name_of(mod) = Module.instance_method(:name).bind_call(mod)
+
+      # The names of the named modules, without the ones Reflect itself
+      # prepends to record what Rails keeps no record of.
+      # @rbs modules: Array[untyped]
+      #: (Array[untyped]) -> Array[String]
+      def names(modules) = (modules - [EnumRecorder, ScopeRecorder, MissingRecorder]).filter_map { name_of(_1) }
+
+      # The nearest named superclass: an anonymous one, such as the one
+      # Data.define makes, has no name a signature can write.
+      # @rbs mod: untyped
+      #: (untyped) -> String?
+      def superclass_of(mod)
+        return nil unless mod.is_a?(Class)
+
+        parent = mod.superclass
+        parent = parent.superclass while parent && name_of(parent).nil?
+        parent && name_of(parent)
+      end
+
+      # Whether one of the ancestors below Object defines method_missing:
+      # BasicObject's raises, and a gem's on Object or Kernel would make
+      # every class answer every name.
+      # @rbs ancestors: Array[untyped]
+      #: (Array[untyped]) -> bool
+      def missing?(ancestors)
+        ancestors.take_while { !_1.equal?(Object) && !_1.equal?(BasicObject) }.any? do
+          _1.method_defined?(:method_missing, false) || _1.private_method_defined?(:method_missing, false)
+        end
+      end
+
+      # The method of the name on one side, "below" when the class or
+      # module has none but one below it does, and nil otherwise. Class#new
+      # hands its arguments to initialize, so its parameters are those.
+      # @rbs mod: untyped
+      # @rbs name: String
+      # @rbs singleton: bool
+      # @rbs below: Array[untyped]
+      #: (untyped, String, bool, Array[untyped]) -> (Hash[Symbol, untyped] | String | nil)
+      def reply(mod, name, singleton, below)
+        holder = singleton ? mod.singleton_class : mod
+        visibility = %w[public protected private].find { holder.public_send(:"#{_1}_method_defined?", name) }
+        unless visibility
+          return below?(mod, name, singleton, below) ? "below" : nil
+        end
+
+        method = holder.instance_method(name)
+        method = mod.instance_method(:initialize) if singleton && name == "new" && method.owner.equal?(Class)
+        Reflect.method_fact(name, singleton, visibility, method)
+      end
+
+      # Whether a class or module that descends from the given one or
+      # includes it defines the method. A module's singleton methods reach
+      # nothing that includes it, and a class's reach only its subclasses.
+      # @rbs mod: untyped
+      # @rbs name: String
+      # @rbs singleton: bool
+      # @rbs below: Array[untyped]
+      #: (untyped, String, bool, Array[untyped]) -> bool
+      def below?(mod, name, singleton, below)
+        return false if singleton && !mod.is_a?(Class)
+
+        below.any? do |lower|
+          next false if singleton && (!lower.is_a?(Class) || lower.singleton_class?)
+
+          holder = singleton ? lower.singleton_class : lower
+          holder.method_defined?(name) || holder.private_method_defined?(name)
+        end
+      end
+
+      # A constant the class or module reaches by its own name: its own, or
+      # an ancestor's below Object, as Ruby finds A::B.
+      # @rbs mod: untyped
+      # @rbs name: String
+      #: (untyped, String) -> bool
+      def constant?(mod, name)
+        [mod, *mod.ancestors.take_while { !_1.equal?(Object) }].any? { _1.const_defined?(name, false) }
+      rescue NameError
+        false
       end
     end
 

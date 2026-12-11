@@ -1,5 +1,5 @@
 {
-  "railscan": 3,
+  "railscan": 4,
   "rails": "8.1.4.1",
   "inputs": {
     "digest": "745fc6ce279dfb1abc2852752015eebc96838f58bd2e6a8701eecf9f35b31eb7",
@@ -3522,6 +3522,442 @@
     {
       "name": "Report",
       "table": "reports"
+    }
+  ],
+  "answers": [
+    {
+      "name": "Checkout",
+      "kind": "class",
+      "superclass": "Object",
+      "ancestors": null,
+      "singleton_ancestors": null,
+      "method_missing": false,
+      "singleton_method_missing": false,
+      "descendants": false,
+      "instance_methods": {
+        "initialize": {
+          "name": "initialize",
+          "singleton": false,
+          "visibility": "private",
+          "parameters": [
+            [
+              "req",
+              "customer"
+            ]
+          ]
+        },
+        "largest": {
+          "name": "largest",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        "place": {
+          "name": "place",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "sku"
+            ],
+            [
+              "req",
+              "quantity"
+            ],
+            [
+              "req",
+              "price"
+            ]
+          ]
+        },
+        "recent": {
+          "name": "recent",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        "skus": {
+          "name": "skus",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      },
+      "singleton_methods": {},
+      "constants": {}
+    },
+    {
+      "name": "Customer::Id",
+      "kind": "class",
+      "superclass": "TypedId",
+      "ancestors": null,
+      "singleton_ancestors": null,
+      "method_missing": false,
+      "singleton_method_missing": false,
+      "descendants": false,
+      "instance_methods": {},
+      "singleton_methods": {},
+      "constants": {}
+    },
+    {
+      "name": "Money",
+      "kind": "class",
+      "superclass": "Object",
+      "ancestors": null,
+      "singleton_ancestors": null,
+      "method_missing": false,
+      "singleton_method_missing": false,
+      "descendants": false,
+      "instance_methods": {
+        "+": {
+          "name": "+",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "other"
+            ]
+          ]
+        },
+        "==": {
+          "name": "==",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "other"
+            ]
+          ]
+        },
+        "cents": {
+          "name": "cents",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        "initialize": {
+          "name": "initialize",
+          "singleton": false,
+          "visibility": "private",
+          "parameters": [
+            [
+              "req",
+              "cents"
+            ]
+          ]
+        }
+      },
+      "singleton_methods": {},
+      "constants": {}
+    },
+    {
+      "name": "Money::Type",
+      "kind": "class",
+      "superclass": "ActiveModel::Type::Value",
+      "ancestors": null,
+      "singleton_ancestors": null,
+      "method_missing": false,
+      "singleton_method_missing": false,
+      "descendants": false,
+      "instance_methods": {
+        "cast": {
+          "name": "cast",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        "deserialize": {
+          "name": "deserialize",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        "serialize": {
+          "name": "serialize",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        "type": {
+          "name": "type",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      },
+      "singleton_methods": {},
+      "constants": {}
+    },
+    {
+      "name": "Order",
+      "kind": "class",
+      "superclass": "ApplicationRecord",
+      "ancestors": null,
+      "singleton_ancestors": null,
+      "method_missing": true,
+      "singleton_method_missing": true,
+      "descendants": false,
+      "instance_methods": {
+        "summary": {
+          "name": "summary",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      },
+      "singleton_methods": {},
+      "constants": {}
+    },
+    {
+      "name": "Order::Id",
+      "kind": "class",
+      "superclass": "TypedId",
+      "ancestors": null,
+      "singleton_ancestors": null,
+      "method_missing": false,
+      "singleton_method_missing": false,
+      "descendants": false,
+      "instance_methods": {},
+      "singleton_methods": {},
+      "constants": {}
+    },
+    {
+      "name": "Report",
+      "kind": "class",
+      "superclass": "ApplicationRecord",
+      "ancestors": null,
+      "singleton_ancestors": null,
+      "method_missing": true,
+      "singleton_method_missing": true,
+      "descendants": false,
+      "instance_methods": {},
+      "singleton_methods": {},
+      "constants": {}
+    },
+    {
+      "name": "ShippingQuote",
+      "kind": "class",
+      "superclass": "Object",
+      "ancestors": null,
+      "singleton_ancestors": null,
+      "method_missing": false,
+      "singleton_method_missing": false,
+      "descendants": false,
+      "instance_methods": {
+        "price": {
+          "name": "price",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "extras"
+            ],
+            [
+              "keyreq",
+              "zone"
+            ],
+            [
+              "key",
+              "insured"
+            ],
+            [
+              "keyrest",
+              "surcharges"
+            ],
+            [
+              "block",
+              "adjust"
+            ]
+          ]
+        }
+      },
+      "singleton_methods": {},
+      "constants": {}
+    },
+    {
+      "name": "TypedId",
+      "kind": "class",
+      "superclass": "Object",
+      "ancestors": null,
+      "singleton_ancestors": null,
+      "method_missing": false,
+      "singleton_method_missing": false,
+      "descendants": true,
+      "instance_methods": {
+        "==": {
+          "name": "==",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "other"
+            ]
+          ]
+        },
+        "eql?": {
+          "name": "eql?",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "other"
+            ]
+          ]
+        },
+        "hash": {
+          "name": "hash",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        "initialize": {
+          "name": "initialize",
+          "singleton": false,
+          "visibility": "private",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        "to_s": {
+          "name": "to_s",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        "value": {
+          "name": "value",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      },
+      "singleton_methods": {
+        "[]": {
+          "name": "[]",
+          "singleton": true,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        "type": {
+          "name": "type",
+          "singleton": true,
+          "visibility": "public",
+          "parameters": []
+        }
+      },
+      "constants": {}
+    },
+    {
+      "name": "TypedId::Type",
+      "kind": "class",
+      "superclass": "ActiveModel::Type::Value",
+      "ancestors": null,
+      "singleton_ancestors": null,
+      "method_missing": false,
+      "singleton_method_missing": false,
+      "descendants": false,
+      "instance_methods": {
+        "cast": {
+          "name": "cast",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        "deserialize": {
+          "name": "deserialize",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        "id_class": {
+          "name": "id_class",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        "initialize": {
+          "name": "initialize",
+          "singleton": false,
+          "visibility": "private",
+          "parameters": [
+            [
+              "req",
+              "id_class"
+            ]
+          ]
+        },
+        "serialize": {
+          "name": "serialize",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "value"
+            ]
+          ]
+        },
+        "type": {
+          "name": "type",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      },
+      "singleton_methods": {},
+      "constants": {}
+    },
+    {
+      "name": "UpcaseString",
+      "kind": "class",
+      "superclass": "ActiveModel::Type::String",
+      "ancestors": null,
+      "singleton_ancestors": null,
+      "method_missing": false,
+      "singleton_method_missing": false,
+      "descendants": false,
+      "instance_methods": {},
+      "singleton_methods": {},
+      "constants": {}
     }
   ]
 }

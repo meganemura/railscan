@@ -183,8 +183,9 @@ module Railscan
       @constants = [] #: Array[FalseSignatures::Claims::Constant]
       @methods = [] #: Array[FalseSignatures::Claims::Method]
       # A superclass or a mixin as written, with the class or module it is
-      # written in, how, the declarations around it, and its place.
-      @written = [] #: Array[[String, String, RBS::TypeName, Array[String], FalseSignatures::Place]]
+      # written in, how, the declarations around it, its place, and whether
+      # its file has directives.
+      @written = [] #: Array[[String, String, RBS::TypeName, Array[String], FalseSignatures::Place, bool]]
     end
 
     # Each class or module by name: its type parameters, whether a
@@ -239,13 +240,13 @@ module Railscan
     # declares the head of the name, as RBS resolves a name. known says
     # what other signatures declare, such as railscan's own, which are not
     # among these declarations. A name that resolves to nothing, or to a
-    # class or module alias, whose name is not the class's own, is not
-    # claimed; nor is one in a file with directives.
+    # class or module alias, whose name is not the class's own, is claimed
+    # with no name, and so is every one in a file with directives.
     # @rbs known: ^(String) -> bool
     #: (?^(String) -> bool) -> FalseSignatures::Claims
     def claims(known = ->(_) { false })
-      relations = @written.filter_map do |owner, how, written, context, at|
-        name = resolve(written, context, known) or next
+      relations = @written.map do |owner, how, written, context, at, directives|
+        name = directives ? nil : resolve(written, context, known)
         FalseSignatures::Claims::Relation.new(owner: owner, how: how, name: name, at: at)
       end
       FalseSignatures::Claims.new(namespaces: @namespaces, relations: relations, constants: @constants, methods: @methods)
@@ -325,7 +326,7 @@ module Railscan
         @namespaces << FalseSignatures::Claims::Namespace.new(name: name, kind: kind, at: place(decl.location))
         # RBS reads a superclass in the declarations around the class, and
         # its members in the class itself.
-        @written << [name, "superclass", superclass.name, context, place(superclass.location)] if superclass && !directives
+        @written << [name, "superclass", superclass.name, context, place(superclass.location), directives] if superclass
         members(name, full.to_namespace, decl.members, [name, *context], directives)
       when RBS::AST::Declarations::Constant
         full = decl.name.with_prefix(namespace)
@@ -381,10 +382,10 @@ module Railscan
           # anywhere, so it claims only that the method is there.
           claim_method(owner, member.new_name.to_s, member.kind == :singleton, nil, [], member)
         when RBS::AST::Members::Include, RBS::AST::Members::Extend, RBS::AST::Members::Prepend
-          next if member.name.interface? || directives
+          next if member.name.interface?
 
           how = { RBS::AST::Members::Include => "include", RBS::AST::Members::Extend => "extend" }.fetch(member.class, "prepend")
-          @written << [owner, how, member.name, context, place(member.location)]
+          @written << [owner, how, member.name, context, place(member.location), directives]
         when RBS::AST::Declarations::Base
           claim(member, namespace, context, directives)
         end

@@ -15,12 +15,13 @@ module Railscan
     :route_helpers, #: Array[String]
     :namespaces, #: Array[Facts::Namespace]
     :models, #: Array[Facts::Model]
-    :tableless #: Array[Facts::Tableless]
+    :tableless, #: Array[Facts::Tableless]
+    :answers #: Array[Facts::Answer]
   )
 
   class Facts
     # The facts format. A change that an older railscan cannot read raises it.
-    FORMAT = 3 #: Integer
+    FORMAT = 4 #: Integer
 
     # The JSON is not facts this railscan can read.
     class Invalid < StandardError; end
@@ -137,6 +138,48 @@ module Railscan
       :defined_methods #: Array[Method]
     )
 
+    # What the booted app answers about one class or module that the app's
+    # own signature files name, as railscan asked. kind is "class" or
+    # "module"; "missing" when the loaded app defines no class or module
+    # of the name; and "unloadable" when loading it raised, so the app
+    # cannot say. superclass is the nearest named one. ancestors and
+    # singleton_ancestors are the names of the named ones, of the class or
+    # module and of its singleton class, nil when railscan did not ask for
+    # them: it asks only when a signature mixes a module in. method_missing and
+    # singleton_method_missing say whether it or an ancestor below Object
+    # defines method_missing, on that side. descendants says whether a
+    # class or module descends from it or includes it. Each method asked
+    # about is the method; "below" when it has none of the name but a
+    # class or module that descends from it or includes it does; or nil.
+    # Each constant asked about is whether it or an ancestor below Object
+    # defines it. The names asked about are the keys, so the answers keep
+    # the request they answer.
+    Answer = Data.define(
+      :name, #: String
+      :kind, #: String
+      :superclass, #: String?
+      :ancestors, #: Array[String]?
+      :singleton_ancestors, #: Array[String]?
+      :method_missing, #: bool
+      :singleton_method_missing, #: bool
+      :descendants, #: bool
+      :instance_methods, #: Hash[String, Method | "below" | nil]
+      :singleton_methods, #: Hash[String, Method | "below" | nil]
+      :constants #: Hash[String, bool]
+    )
+
+    class Answer
+      # The answer as facts.json writes it.
+      #: () -> Hash[Symbol, untyped]
+      def to_json_value
+        to_h.merge(instance_methods: Answer.replies_value(instance_methods), singleton_methods: Answer.replies_value(singleton_methods))
+      end
+
+      # @rbs replies: Hash[String, Method | "below" | nil]
+      #: (Hash[String, Method | "below" | nil]) -> Hash[String, untyped]
+      def self.replies_value(replies) = replies.transform_values { _1.is_a?(Method) ? _1.to_json_value : _1 }
+    end
+
     # Something railscan leaves untyped, why, and what the app can do about it.
     Untyped = Data.define(
       :subject, #: String
@@ -220,7 +263,8 @@ module Railscan
             untyped: model.untyped.map(&:to_h)
           )
         end,
-        tableless: tableless.map(&:to_h)
+        tableless: tableless.map(&:to_h),
+        answers: answers.map(&:to_json_value)
       }
     end
 
@@ -268,8 +312,38 @@ module Railscan
           route_helpers: each("route_helpers") { _1.as(String) },
           namespaces: each("namespaces") { _1.namespace },
           models: each("models") { _1.model },
-          tableless: each("tableless") { Tableless.new(name: _1.fetch("name", String), table: _1.fetch("table", String)) }
+          tableless: each("tableless") { Tableless.new(name: _1.fetch("name", String), table: _1.fetch("table", String)) },
+          answers: each("answers") { _1.answer }
         )
+      end
+
+      #: () -> Answer
+      def answer
+        Answer.new(
+          name: fetch("name", String),
+          kind: one_of("kind", %w[class module missing unloadable]),
+          superclass: optional("superclass", String),
+          ancestors: self["ancestors"].value.nil? ? nil : each("ancestors") { _1.as(String) },
+          singleton_ancestors: self["singleton_ancestors"].value.nil? ? nil : each("singleton_ancestors") { _1.as(String) },
+          method_missing: boolean("method_missing"),
+          singleton_method_missing: boolean("singleton_method_missing"),
+          descendants: boolean("descendants"),
+          instance_methods: replies("instance_methods"),
+          singleton_methods: replies("singleton_methods"),
+          constants: fetch("constants", Hash).to_h { |name, _| [name, self["constants"].boolean(name)] }
+        )
+      end
+
+      # Each method asked about, by name: the method, "below", or nil.
+      # @rbs key: String
+      #: (String) -> Hash[String, Method | "below" | nil]
+      def replies(key)
+        reader = self[key]
+        found = reader.as(Hash) #: Hash[String, untyped]
+        found.to_h do |name, value|
+          reply = Reader.new(value, "#{reader.at}[#{name.inspect}]")
+          [name, value.nil? || value == "below" ? value : reply.defined_method]
+        end
       end
 
       #: () -> Namespace

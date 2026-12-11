@@ -130,8 +130,8 @@ module Railscan
     # declares the head of the name, as RBS resolves a name. known says
     # what other signatures declare, such as railscan's own, which are not
     # among these declarations. A name that resolves to nothing, or to a
-    # class or module alias, whose name is not the class's own, is not
-    # claimed; nor is one in a file with directives.
+    # class or module alias, whose name is not the class's own, is claimed
+    # with no name, and so is every one in a file with directives.
     # @rbs known: ^(String) -> bool
     # : (?^(String) -> bool) -> FalseSignatures::Claims
     def claims: (?^(String) -> bool) -> FalseSignatures::Claims

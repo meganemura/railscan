@@ -55,12 +55,24 @@ module Railscan
       )
 
       # A superclass or a module the owner mixes in: how is "superclass",
-      # "include", "extend", or "prepend".
+      # "include", "extend", or "prepend". name is nil when the written
+      # name means nothing that can be held against the app: it resolves
+      # to no class or module declared by its own name.
       Relation = Data.define(
         :owner, #: String
         :how, #: String
-        :name, #: String
+        :name, #: String?
         :at #: Place
+      )
+
+      # What railscan asks the booted app about one class or module: the
+      # instance methods, singleton methods, and constants claimed of it,
+      # and whether its ancestors are wanted, for a module it mixes in.
+      Asked = Data.define(
+        :instance, #: Array[String]
+        :singleton, #: Array[String]
+        :constants, #: Array[String]
+        :ancestors #: bool
       )
 
       # A top-level constant's owner is Object.
@@ -84,20 +96,59 @@ module Railscan
         :at #: Place
       )
 
-      # The names railscan asks the booted app about, by class or module:
-      # every class or module the claims name, and the instance methods,
-      # singleton methods, and constants claimed of it, each sorted. A
-      # superclass or a mixin is asked about by the names of its owner's
-      # ancestors, so it needs no name of its own here.
-      #: () -> Hash[String, Hash[Symbol, Array[String]]]
+      # What railscan asks the booted app about, by class or module: every
+      # class or module the claims name, the methods and constants claimed
+      # of each, sorted, and its ancestors when it mixes a module in. A
+      # mixin is asked about by its owner's ancestors whatever name it
+      # resolves to, so the request does not depend on what other
+      # signatures declare.
+      #: () -> Hash[String, Asked]
       def request
         named = [
-          *namespaces.map { [_1.name, nil, nil] }, *relations.map { [_1.owner, nil, nil] },
+          *namespaces.map { [_1.name, nil, nil] }, *relations.map { [_1.owner, _1.how == "superclass" ? nil : :ancestors, nil] },
           *constants.map { [_1.owner, :constants, _1.name] }, *methods.map { [_1.owner, _1.singleton ? :singleton : :instance, _1.name] }
         ] #: Array[[String, Symbol?, String?]]
         named.group_by(&:first).sort.to_h do |owner, found|
-          [owner, %i[instance singleton constants].to_h { |kind| [kind, found.filter_map { |_, of, name| name if of == kind }.uniq.sort] }]
+          names = ->(kind) { found.filter_map { |_, of, name| name if of == kind }.uniq.sort } #: ^(Symbol) -> Array[String]
+          [owner, Asked.new(instance: names.call(:instance), singleton: names.call(:singleton), constants: names.call(:constants),
+                            ancestors: found.any? { _2 == :ancestors })]
         end
+      end
+
+      # The answers to the request alone: what a read of the app with this
+      # request would give, when the answers answer all of it.
+      # @rbs answers: Array[Facts::Answer]
+      #: (Array[Facts::Answer]) -> Array[Facts::Answer]
+      def kept(answers)
+        asked = request
+        answers.filter_map do |answer|
+          names = asked[answer.name] or next
+          answer.with(instance_methods: answer.instance_methods.slice(*names.instance),
+                      singleton_methods: answer.singleton_methods.slice(*names.singleton),
+                      constants: answer.constants.slice(*names.constants),
+                      ancestors: names.ancestors ? answer.ancestors : nil,
+                      singleton_ancestors: names.ancestors ? answer.singleton_ancestors : nil)
+        end
+      end
+
+      # The first claim, by its place, that names something the answers
+      # do not answer, as the name it names and its place; nil when they
+      # answer every one.
+      # @rbs answers: Array[Facts::Answer]
+      #: (Array[Facts::Answer]) -> [String, Place]?
+      def unanswered(answers)
+        by_name = answers.to_h { [_1.name, _1] }
+        named = [
+          *namespaces.map { [_1.name, _1.at, by_name.key?(_1.name)] },
+          *relations.map { |relation| [relation.owner, relation.at, by_name[relation.owner]&.then { relation.how == "superclass" || !_1.ancestors.nil? }] },
+          *constants.map { ["#{_1.owner}::#{_1.name}", _1.at, by_name[_1.owner]&.constants&.key?(_1.name)] },
+          *methods.map do |method|
+            replies = by_name[method.owner]&.then { method.singleton ? _1.singleton_methods : _1.instance_methods }
+            ["#{method.owner}#{method.singleton ? "." : "#"}#{method.name}", method.at, replies&.key?(method.name)]
+          end
+        ] #: Array[[String, Place, bool?]]
+        name, at, = named.reject(&:last).min_by { |_, place| [place.path, place.line, place.column] }
+        name && at ? [name, at] : nil
       end
     end
 

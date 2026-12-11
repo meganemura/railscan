@@ -1,8 +1,9 @@
 # Generated from lib/railscan/reflect.rb with RBS::Inline
 
 # Reads the facts of a booted Rails app: its models, each attribute's Ruby
-# types, its associations, enums, and scopes, and the shape of every class and
-# module the app's own code defines. It runs inside the app process (through
+# types, its associations, enums, and scopes, the shape of every class and
+# module the app's own code defines, and what the app answers about each name
+# the app's own signature files declare. It runs inside the app process (through
 # `bin/rails runner`), so it loads nothing of railscan but Inputs, and nothing
 # outside the standard library. Everything after it reads the JSON.
 module Railscan
@@ -105,10 +106,13 @@ module Railscan
       def enum: (untyped, ?untyped, **untyped) -> untyped
     end
 
-    # Reflects the app and writes the facts as JSON to the given path.
+    # Reflects the app and writes the facts as JSON to the given path. The
+    # request is a JSON file of the names to answer about, which railscan
+    # reads from the app's own signature files: Reflect cannot read RBS.
     # @rbs path: String
-    # : (String) -> void
-    def self.write: (String) -> void
+    # @rbs request: String
+    # : (String, String) -> void
+    def self.write: (String, String) -> void
 
     # The _path and _url helpers of the app's routes: one of each for every
     # named route, and the ones `direct` defines. Rails loads the routes on
@@ -372,6 +376,100 @@ module Railscan
       # @rbs mod: untyped
       # : (untyped) -> Hash[Symbol, untyped]?
       def record: (untyped) -> Hash[Symbol, untyped]?
+    end
+
+    # What the loaded app answers about each name railscan asks about: the
+    # classes and modules the app's own signature files declare, and the
+    # methods and constants they declare of each. A class or module is
+    # looked up one segment at a time, each in the one before alone, so a
+    # name the app does not define is not found through an ancestor, as
+    # Object.const_get("A::String") finds ::String.
+    class Answers
+      # What a lookup gives when loading the constant raised.
+      UNLOADABLE: Object
+
+      # The names of the classes and modules a name of the app's is looked
+      # up in, and the methods and constants asked about each.
+      # @rbs request: Hash[String, Hash[String, untyped]]
+      def initialize: (Hash[String, Hash[String, untyped]] request) -> void
+
+      # : () -> Array[Hash[Symbol, untyped]]
+      def read: () -> Array[Hash[Symbol, untyped]]
+
+      private
+
+      # @rbs name: String
+      # @rbs asked: Hash[String, untyped]
+      # : (String, Hash[String, untyped]) -> Hash[Symbol, untyped]
+      def answer: (String, Hash[String, untyped]) -> Hash[Symbol, untyped]
+
+      # The class or module of the name, nil when the app defines none, and
+      # UNLOADABLE when loading it raised.
+      # @rbs name: String
+      # : (String) -> untyped
+      def lookup: (String) -> untyped
+
+      # Every module and class in the process, read once: a method missing
+      # on one may be defined below it.
+      # : () -> Array[untyped]
+      def modules: () -> Array[untyped]
+
+      # A model defines the methods of its attributes on first use; the
+      # answer is about the model as a record of it sees it.
+      # @rbs mod: untyped
+      # : (untyped) -> void
+      def define_attribute_methods: (untyped) -> void
+
+      # A class can override name, so it is read as Module defines it.
+      # @rbs mod: untyped
+      # : (untyped) -> String?
+      def name_of: (untyped) -> String?
+
+      # The names of the named modules, without the ones Reflect itself
+      # prepends to record what Rails keeps no record of.
+      # @rbs modules: Array[untyped]
+      # : (Array[untyped]) -> Array[String]
+      def names: (Array[untyped]) -> Array[String]
+
+      # The nearest named superclass: an anonymous one, such as the one
+      # Data.define makes, has no name a signature can write.
+      # @rbs mod: untyped
+      # : (untyped) -> String?
+      def superclass_of: (untyped) -> String?
+
+      # Whether one of the ancestors below Object defines method_missing:
+      # BasicObject's raises, and a gem's on Object or Kernel would make
+      # every class answer every name.
+      # @rbs ancestors: Array[untyped]
+      # : (Array[untyped]) -> bool
+      def missing?: (Array[untyped]) -> bool
+
+      # The method of the name on one side, "below" when the class or
+      # module has none but one below it does, and nil otherwise. Class#new
+      # hands its arguments to initialize, so its parameters are those.
+      # @rbs mod: untyped
+      # @rbs name: String
+      # @rbs singleton: bool
+      # @rbs below: Array[untyped]
+      # : (untyped, String, bool, Array[untyped]) -> (Hash[Symbol, untyped] | String | nil)
+      def reply: (untyped, String, bool, Array[untyped]) -> (Hash[Symbol, untyped] | String | nil)
+
+      # Whether a class or module that descends from the given one or
+      # includes it defines the method. A module's singleton methods reach
+      # nothing that includes it, and a class's reach only its subclasses.
+      # @rbs mod: untyped
+      # @rbs name: String
+      # @rbs singleton: bool
+      # @rbs below: Array[untyped]
+      # : (untyped, String, bool, Array[untyped]) -> bool
+      def below?: (untyped, String, bool, Array[untyped]) -> bool
+
+      # A constant the class or module reaches by its own name: its own, or
+      # an ancestor's below Object, as Ruby finds A::B.
+      # @rbs mod: untyped
+      # @rbs name: String
+      # : (untyped, String) -> bool
+      def constant?: (untyped, String) -> bool
     end
 
     # @rbs option: untyped

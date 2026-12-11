@@ -184,10 +184,12 @@ class DeclarationsClaimsTest < Minitest::Test
                  claims({ "sig/crate.rbs" => CRATE }).namespaces.map { [_1.name, _1.kind, _1.at] }
   end
 
-  # An interface is no module, an alias's name is not its class's, and a
-  # name that resolves to nothing declared claims nothing.
+  # An interface is no module. An alias's name is not its class's, and a
+  # name that resolves to nothing declared names nothing to hold against
+  # the app, so neither has a name.
   def test_a_superclass_and_a_mixin_are_claimed_by_the_name_rbs_resolves
-    assert_equal [%w[Crate superclass Box], %w[Crate include Stackable], %w[Crate extend Ordering], %w[Crate::Lid superclass Box]],
+    assert_equal [["Crate", "superclass", "Box"], ["Crate", "include", "Stackable"], ["Crate", "extend", "Ordering"],
+                  ["Crate::Lid", "superclass", "Box"], ["Pallet", "superclass", nil], ["Bin", "superclass", nil]],
                  claims({ "sig/crate.rbs" => CRATE }).relations.map { [_1.owner, _1.how, _1.name] }
   end
 
@@ -198,9 +200,9 @@ class DeclarationsClaimsTest < Minitest::Test
   end
 
   # A `use` changes what a written name means in its file.
-  def test_a_file_with_directives_claims_no_superclass_or_mixin
+  def test_a_file_with_directives_names_no_superclass_or_mixin
     claimed = claims({ "sig/depot.rbs" => "use Depot::*\nclass Crate < Box\n  include Stackable\nend\n", "sig/box.rbs" => "class Box end\nmodule Stackable end\n" })
-    assert_equal [], claimed.relations
+    assert_equal [["Crate", "superclass", nil], ["Crate", "include", nil]], claimed.relations.map { [_1.owner, _1.how, _1.name] }
     assert_equal %w[Box Stackable Crate], claimed.namespaces.map(&:name)
   end
 
@@ -228,8 +230,17 @@ class DeclarationsClaimsTest < Minitest::Test
 
   def test_the_request_names_each_class_or_module_and_what_is_claimed_of_it
     request = claims({ "sig/crate.rbs" => CRATE }).request
-    assert_equal({ instance: %w[fill initialize label measure open seal tag weight weight=], singleton: %w[measure stack], constants: %w[SIZES] }, request["Crate"])
-    assert_equal({ instance: [], singleton: [], constants: %w[LIMIT] }, request["Object"])
+    assert_equal({ instance: %w[fill initialize label measure open seal tag weight weight=], singleton: %w[measure stack], constants: %w[SIZES], ancestors: true },
+                 request["Crate"].to_h)
+    assert_equal({ instance: [], singleton: [], constants: %w[LIMIT], ancestors: false }, request["Object"].to_h)
     assert_equal %w[Bin Box Crate Crate::Lid Object Ordering Pallet Stackable], request.keys
+  end
+
+  # A mixin is asked about by its owner's ancestors even where its name
+  # resolves to nothing, so what other files declare never changes what
+  # the app is asked.
+  def test_a_mixin_asks_for_its_owners_ancestors_whatever_it_names
+    request = claims({ "sig/depot.rbs" => "class Crate\n  include Unknown\nend\nclass Lid < Unknown\nend\n" }).request
+    assert_equal [true, false], [request["Crate"].ancestors, request["Lid"].ancestors]
   end
 end
