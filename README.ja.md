@@ -8,14 +8,17 @@ railscan は、アプリが定義するほかのクラスとモジュールに�
 
 ## はじめかた
 
-railscan はまだ RubyGems にありません。
-アプリの Gemfile からチェックアウトを指します。
+アプリの Gemfile に railscan を足します。
 
 ```ruby
 group :development do
-  gem "railscan", path: "../railscan", require: false
+  gem "railscan", require: false
 end
 ```
+
+`bundle install` のあと、`bundle exec railscan init` がアプリを最初の検査まで一度に進めます。
+書くものは[コマンド](#コマンド)にあります。
+下の手順は、同じことを手で行うものです。
 
 railscan の RBS は [gem_rbs_collection](https://github.com/ruby/gem_rbs_collection) の Rails の RBS の上に立ちます。
 最初に一度、`bundle exec rbs collection init` と `bundle exec rbs collection install` で入れます。

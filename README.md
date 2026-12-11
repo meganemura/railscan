@@ -7,13 +7,15 @@ railscan also writes a skeleton of every other class and module the app defines,
 
 ## Quick start
 
-railscan is not on RubyGems yet. Point the app's Gemfile at a checkout:
+Add railscan to the app's Gemfile:
 
 ```ruby
 group :development do
-  gem "railscan", path: "../railscan", require: false
+  gem "railscan", require: false
 end
 ```
+
+After `bundle install`, `bundle exec railscan init` takes the app from nothing to its first check in one command: [Commands](#commands) lists what it writes. The steps below do the same by hand.
 
 The signatures build on the Rails signatures of [gem_rbs_collection](https://github.com/ruby/gem_rbs_collection), so install those once with `bundle exec rbs collection init` and `bundle exec rbs collection install`. Then give Steep a target that reads `sig/railscan`:
 
