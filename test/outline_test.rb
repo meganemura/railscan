@@ -1,0 +1,304 @@
+# frozen_string_literal: true
+
+require "test_helper"
+require "railscan/outline"
+
+# What Outline reads from a Ruby text: each class and module with the
+# methods Ruby would report once the text is loaded, its constants, and its
+# superclass and mixins as written. Where the text does not settle
+# something, it reads nothing for it.
+class OutlineTest < Minitest::Test
+  def outline(text) = Railscan::Outline.of(text).to_h { [_1.name, _1] }
+
+  # Each method as "visibility name parameters", the parameters as
+  # Method#parameters gives them, a class method with self. in front.
+  def methods_of(text, name)
+    outline(text).fetch(name).defined_methods.map do |method|
+      parameters = method.parameters.map { [_1.kind, _1.name].compact }
+      "#{method.visibility} #{"self." if method.singleton}#{method.name} #{parameters.inspect}"
+    end
+  end
+
+  def test_a_name_comes_from_the_nesting_it_is_written_in
+    found = outline(<<~RUBY)
+      module Shop
+        class Receipt
+          class Line
+          end
+        end
+        class ::Ledger
+        end
+        class Admin::Report
+          class Page
+          end
+        end
+      end
+      class Shop::Refund
+      end
+      Shop::Note = 1
+    RUBY
+    # Admin::Report inside Shop is Shop::Admin::Report or Admin::Report,
+    # depending on which Admin another file defines.
+    assert_equal %w[Shop Shop::Receipt Shop::Receipt::Line Ledger Shop::Refund], found.keys
+    assert_equal %w[module class class class class], found.values.map(&:kind)
+  end
+
+  def test_a_superclass_and_mixins_are_kept_as_written_with_their_nesting
+    found = outline(<<~RUBY).fetch("Shop::OrderTest")
+      module Shop
+        class OrderTest < ActiveSupport::TestCase
+          include Helpers, ::Fixtures
+          include Helpers
+          extend Macros
+          class << self
+            include Probes
+          end
+        end
+      end
+    RUBY
+    reference = Railscan::Outline::Reference
+    assert_equal reference.new(path: "ActiveSupport::TestCase", nesting: ["Shop"]), found.superclass
+    # include A, B puts A first among the ancestors, so B is mixed in first.
+    assert_equal [reference.new(path: "::Fixtures", nesting: %w[Shop::OrderTest Shop]), reference.new(path: "Helpers", nesting: %w[Shop::OrderTest Shop])],
+                 found.includes
+    assert_equal %w[Macros Probes], found.extends.map(&:path)
+  end
+
+  def test_extend_self_names_the_module_itself
+    assert_equal ["::Shop::Pricing"], outline("module Shop\n  module Pricing\n    extend self\n  end\nend\n").fetch("Shop::Pricing").extends.map(&:path)
+  end
+
+  def test_constants_leave_out_private_ones_and_classes
+    found = outline(<<~RUBY).fetch("Shop")
+      module Shop
+        RATES = { domestic: 5 }.freeze
+        LIMIT ||= 3
+        SECRET = "x"
+        private_constant :SECRET
+        class Receipt; end
+        Point = Struct.new(:x)
+      end
+    RUBY
+    assert_equal %w[LIMIT RATES], found.constants
+  end
+
+  def test_parameters_read_as_method_parameters_gives_them
+    assert_equal [
+      %(public all [["req", "a"], ["req"], ["opt", "b"], ["rest", "c"], ["req", "d"], ["keyreq", "e"], ["key", "f"], ["keyrest", "g"], ["block", "h"]]),
+      %(public anonymous [["rest", "*"], ["keyrest", "**"], ["block", "&"]]),
+      %(public endless [])
+    ], methods_of(<<~RUBY, "Shop")
+      module Shop
+        def all(a, (x, y), b = 1, *c, d, e:, f: 2, **g, &h); end
+        def anonymous(*, **, &); end
+        def endless = 1
+      end
+    RUBY
+    assert_equal [
+      %(public forward [["rest", "*"], ["keyrest", "**"], ["block", "&"]]),
+      %(public lead [["req", "a"], ["rest", "*"], ["keyrest", "**"], ["block", "&"]]),
+      %(public none [["nokey"]])
+    ], methods_of(<<~RUBY, "Shop")
+      module Shop
+        def forward(...) = nil
+        def lead(a, ...) = nil
+        def none(**nil); end
+      end
+    RUBY
+  end
+
+  def test_visibility_follows_each_form_ruby_has
+    assert_equal [
+      "private a1 []", "private a2 []", "private b1 []", "private b2 []", "public c1 []", "private c2 []", "private c3 []",
+      "protected d1 []", "private e1 []", "public e2 []", "private initialize []", "private initialize_copy [[\"req\", \"other\"]]",
+      "public self.f1 []", "private self.f2 []"
+    ], methods_of(<<~RUBY, "Shop::Receipt")
+      module Shop
+        class Receipt
+          def a1; end
+          def a2; end
+          private :a1, "a2"
+          def b1; end
+          def b2; end
+          private [:b1, :b2]
+          def c1; end
+          private def c2; end
+          private
+          def c3; end
+          def initialize_copy(other); end
+          def self.f1; end
+          protected
+          def d1; end
+          public
+          def initialize; end
+          private def e1; end
+          def e2; end
+          def self.f2; end
+          private_class_method :f2
+        end
+      end
+    RUBY
+  end
+
+  def test_private_def_self_names_the_instance_method_as_ruby_does
+    assert_equal ["private x []", "public self.x []"], methods_of(<<~RUBY, "Shop")
+      class Shop
+        def x; end
+        private def self.x; end
+      end
+    RUBY
+  end
+
+  def test_initialize_is_private_until_made_public
+    assert_equal ["public initialize []"], methods_of("class Shop\n  def initialize; end\n  public :initialize\nend\n", "Shop")
+  end
+
+  def test_class_methods_come_from_def_self_and_class_shovel_self
+    assert_equal [
+      "public self.build [[\"rest\", \"args\"]]", "public self.count []", "public self.count= [[\"req\"]]",
+      "private self.hidden []", "private self.made []", "public self.reset []"
+    ], methods_of(<<~RUBY, "Shop")
+      class Shop
+        private
+        def self.build(*args); end
+        class << self
+          attr_accessor :count
+          def reset; end
+          private
+          def hidden; end
+        end
+        private_class_method def self.made; end
+      end
+    RUBY
+  end
+
+  def test_attributes_take_the_visibility_around_them
+    assert_equal [
+      "public a []", "public a= [[\"req\"]]", "public b []", "private c []", "private c= [[\"req\"]]", "public d= [[\"req\"]]", "private e []"
+    ], methods_of(<<~RUBY, "Shop")
+      class Shop
+        attr_accessor :a
+        attr :b
+        private attr_accessor :c
+        attr_writer "d"
+        private
+        attr_reader :e
+        attr_reader name_of_something
+      end
+    RUBY
+  end
+
+  def test_module_function_makes_a_private_copy_and_a_public_class_method
+    assert_equal [
+      "private quote [[\"req\", \"parcel\"]]", "private rate []", "public tax []",
+      "public self.quote [[\"req\", \"parcel\"]]", "public self.rate []"
+    ], methods_of(<<~RUBY, "Pricing")
+      module Pricing
+        def rate; end
+        module_function :rate
+        module_function
+        def quote(parcel); end
+        public
+        def tax; end
+      end
+    RUBY
+  end
+
+  def test_an_alias_copies_the_method_with_its_visibility
+    assert_equal [
+      "public cost [[\"req\", \"parcel\"]]", "private fee [[\"req\", \"parcel\"]]", "private price [[\"req\", \"parcel\"]]",
+      "private rate [[\"req\", \"parcel\"]]", "public total [[\"req\", \"parcel\"]]"
+    ], methods_of(<<~RUBY, "Quote")
+      class Quote
+        def rate(parcel); end
+        alias cost rate
+        private :rate
+        alias_method :price, :rate
+        alias fee rate
+        alias_method :total, :cost
+        alias to_s inspect
+        alias_method :name, some_name
+      end
+    RUBY
+  end
+
+  def test_undef_and_remove_method_take_a_method_away
+    assert_equal ["public kept []"], methods_of(<<~RUBY, "Shop")
+      class Shop
+        def a; end
+        def b; end
+        def c; end
+        def kept; end
+        undef a
+        remove_method :b
+        undef_method "c"
+      end
+    RUBY
+  end
+
+  def test_a_later_def_replaces_an_earlier_one
+    assert_equal ["public total [[\"req\", \"tax\"]]"], methods_of(<<~RUBY, "Shop")
+      class Shop
+        def total; end
+        private :total
+        def total(tax); end
+      end
+    RUBY
+  end
+
+  def test_struct_and_data_make_classes_with_their_members
+    found = outline(<<~RUBY)
+      module Shop
+        Dimensions = Struct.new(:width, :height, keyword_init: true) do
+          def area = width * height
+        end
+        Parcel = Data.define(:weight) do
+          include Measured
+        end
+        class Box < Struct.new(:size)
+          def big? = size > 3
+        end
+        Loose = Struct.new(*FIELDS)
+        Named = Struct.new("Named", :a)
+        Odd = Data.define(:a, keyword_init: true)
+      end
+    RUBY
+    record = Railscan::Facts::Record
+    assert_equal record.new(kind: "struct", fields: %w[width height], keyword_init: true), found.fetch("Shop::Dimensions").record
+    assert_equal record.new(kind: "data", fields: %w[weight], keyword_init: nil), found.fetch("Shop::Parcel").record
+    assert_equal record.new(kind: "struct", fields: %w[size], keyword_init: nil), found.fetch("Shop::Box").record
+    assert_equal ["Struct", ["Shop"]], found.fetch("Shop::Dimensions").superclass.deconstruct
+    # The block's constants are the ones around the call, not the class's.
+    assert_equal [Railscan::Outline::Reference.new(path: "Measured", nesting: ["Shop"])], found.fetch("Shop::Parcel").includes
+    assert_equal ["public area []"], methods_of(<<~RUBY, "Shop::Dimensions")
+      module Shop
+        Dimensions = Struct.new(:width, keyword_init: true) do
+          def area = width
+        end
+      end
+    RUBY
+    assert_equal %w[Loose Named Odd], found.fetch("Shop").constants
+  end
+
+  # define_method's name and parameters are values, a def in a block runs
+  # when the block does, and a def under a condition may not run at all.
+  def test_what_the_text_does_not_settle_is_left_out
+    assert_equal ["public plain []"], methods_of(<<~RUBY, "Shop")
+      class Shop
+        define_method(:made) { |x| x }
+        included do
+          def in_block; end
+        end
+        if ENV["FAST"]
+          def conditional; end
+        end
+        def other.x; end
+        def plain; end
+      end
+    RUBY
+  end
+
+  def test_a_text_that_does_not_parse_defines_nothing
+    assert_equal({}, outline("class Shop\n  def broken(\nend\n"))
+  end
+end
