@@ -161,6 +161,28 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
   untyped の受け手に続く呼び出しの連なりは、連なりの始まりまでたどります。
   stderr には、検査した数を `checked 10 of 12 query calls` のように出し、0 で終わります。
   `--json` は一つの呼び出しを一つのオブジェクトで出し、`path`、`line`、`column`、`method`、`receiver`、`kind`、`name`、`owner` を持ちます。
+  下で述べる `calls` と `models` も、あれば持ちます。
+
+  連なりの始まりが引数、ローカル変数、インスタンス変数なら、コードがその変数に直接呼ぶメソッドのすべてに答えるモデルも言います。
+  引数とローカル変数はそのメソッドの中の呼び出しを、インスタンス変数は同じファイルにあるそのクラスのインスタンスメソッドの中の呼び出しを見ます。
+  モデルが答えるのは、facts がそのモデルに与えるものです。
+  属性と別名と関連、それぞれに Rails が定義するメソッド、enum の `x?` と `x!`、アクセサ、そしてモデル、そのスーパークラス、それらが include するモジュールが定義するか Rails が生成する public なインスタンスメソッドです。
+  例のアプリでは、次のようになります。
+
+  ```
+  test/support/receipt_printer.rb:6:64: where is not checked: customer.orders is untyped; customer is a parameter of ReceiptPrinter#heading, and railscan's skeleton leaves it untyped; Customer is the only model that answers email and orders
+  test/support/receipt_printer.rb:8:38: where is not checked: order.line_items is untyped; order is a parameter of ReceiptPrinter#lines, and railscan's skeleton leaves it untyped; LineItem and Order answer line_items and total
+  ```
+
+  `LineItem` が `total` に答えるのは、自分が答えないものを `delegate_missing_to` で注文に渡すからです。
+  答えるモデルが無いか三つより多いとき、変数に二回以上代入するとき(代入し直す引数もそうです)、レコードが答えない `order` のようなクエリを変数に呼ぶときは、何も足しません。
+  最後の場合、変数が持つのはクラスかリレーションだからです。
+  `save` のように Active Record がすべてのモデルに与えるメソッドは、どのモデルの facts にも無いので、それを呼ぶと何も言えなくなります。
+  `delegate_missing_to` でポリモーフィックな関連に渡すか、自分の `method_missing` で、railscan が名前を言えないオブジェクトに知らないメソッドを渡すモデルも、facts が与えるものにしか答えません。
+  これはモデルについての文で、型ではありません。
+  値は同じ名前に答えるほかの何かかもしれず、railscan はこれから RBS を書きません。
+  その呼び出しを検査させるには、`sig/` の下のファイルに `def heading: (Customer customer) -> String` のように、アプリ自身の RBS で型を宣言します。
+  `--json` は、名前を `calls` に、モデルを `models` に入れます。
 - `railscan untyped [--json]` は、railscan が untyped のまま残したもの、その理由、アプリでできることを、それが属するクラスやモジュールごとに並べます。
   `--json` は一つの項目を一つのオブジェクトで出し、`owner`、`subject`、`reason`、`fix` を持ちます。
 

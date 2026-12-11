@@ -205,25 +205,37 @@ class ShopTest < Minitest::Test
 
   # The shop's Restock keeps a customer in an instance variable and takes
   # an order as a parameter, its ReceiptPrinter takes them as parameters,
-  # and no signature of the shop types any of them.
+  # and no signature of the shop types any of them. What the code calls on
+  # each narrows down which models it can be: ReceiptPrinter#heading's
+  # customer to one, #lines's order to two, and #latest reassigns its
+  # order, so nothing is said of it.
   def test_unchecked_names_each_query_railscan_could_not_check_and_why
     Dir.mktmpdir do |dir|
       Shop.copy(dir)
       assert_equal [0, <<~TEXT, "checked 14 of 20 query calls\n"], Shop.railscan(dir, "unchecked")
-        app/services/restock.rb:10:33: where is not checked: @customer.orders is untyped; Restock declares no type for @customer
-        app/services/restock.rb:12:37: pluck is not checked: order.line_items is untyped; order is a parameter of Restock#skus, and railscan's skeleton leaves it untyped
-        test/support/receipt_printer.rb:6:64: where is not checked: customer.orders is untyped; customer is a parameter of ReceiptPrinter#heading, and railscan's skeleton leaves it untyped
-        test/support/receipt_printer.rb:8:38: where is not checked: order.line_items is untyped; order is a parameter of ReceiptPrinter#lines, and railscan's skeleton leaves it untyped
-        test/support/receipt_printer.rb:8:57: pluck is not checked: order.line_items.where(quantity: 1) is untyped; order is a parameter of ReceiptPrinter#lines, and railscan's skeleton leaves it untyped
+        app/services/restock.rb:10:33: where is not checked: @customer.orders is untyped; Restock declares no type for @customer; Coupon, Customer, and GiftCoupon answer orders
+        app/services/restock.rb:12:37: pluck is not checked: order.line_items is untyped; order is a parameter of Restock#skus, and railscan's skeleton leaves it untyped; Customer, LineItem, and Order answer line_items
+        test/support/receipt_printer.rb:6:64: where is not checked: customer.orders is untyped; customer is a parameter of ReceiptPrinter#heading, and railscan's skeleton leaves it untyped; Customer is the only model that answers email and orders
+        test/support/receipt_printer.rb:8:38: where is not checked: order.line_items is untyped; order is a parameter of ReceiptPrinter#lines, and railscan's skeleton leaves it untyped; LineItem and Order answer line_items and total
+        test/support/receipt_printer.rb:8:57: pluck is not checked: order.line_items.where(quantity: 1) is untyped; order is a parameter of ReceiptPrinter#lines, and railscan's skeleton leaves it untyped; LineItem and Order answer line_items and total
         test/support/receipt_printer.rb:12:21: pluck is not checked: order.line_items is untyped; order is a local variable
       TEXT
-      status, out, err = Shop.railscan(dir, "unchecked", "--json", "app/services/restock.rb")
-      assert_equal [0, "checked 2 of 4 query calls\n"], [status, err]
+      status, out, err = Shop.railscan(dir, "unchecked", "--json", "app/services/restock.rb", "test/support/receipt_printer.rb")
+      assert_equal [0, "checked 2 of 8 query calls\n"], [status, err]
       assert_equal [
         { "path" => "app/services/restock.rb", "line" => 10, "column" => 33, "method" => "where", "receiver" => "@customer.orders",
-          "kind" => "undeclared_instance_variable", "name" => "@customer", "owner" => "Restock" },
+          "kind" => "undeclared_instance_variable", "name" => "@customer", "owner" => "Restock",
+          "calls" => ["orders"], "models" => %w[Coupon Customer GiftCoupon] },
         { "path" => "app/services/restock.rb", "line" => 12, "column" => 37, "method" => "pluck", "receiver" => "order.line_items",
-          "kind" => "skeleton_parameter", "name" => "order", "owner" => "Restock#skus" }
+          "kind" => "skeleton_parameter", "name" => "order", "owner" => "Restock#skus", "calls" => ["line_items"], "models" => %w[Customer LineItem Order] },
+        { "path" => "test/support/receipt_printer.rb", "line" => 6, "column" => 64, "method" => "where", "receiver" => "customer.orders",
+          "kind" => "skeleton_parameter", "name" => "customer", "owner" => "ReceiptPrinter#heading", "calls" => %w[email orders], "models" => ["Customer"] },
+        { "path" => "test/support/receipt_printer.rb", "line" => 8, "column" => 38, "method" => "where", "receiver" => "order.line_items",
+          "kind" => "skeleton_parameter", "name" => "order", "owner" => "ReceiptPrinter#lines", "calls" => %w[line_items total], "models" => %w[LineItem Order] },
+        { "path" => "test/support/receipt_printer.rb", "line" => 8, "column" => 57, "method" => "pluck", "receiver" => "order.line_items.where(quantity: 1)",
+          "kind" => "skeleton_parameter", "name" => "order", "owner" => "ReceiptPrinter#lines", "calls" => %w[line_items total], "models" => %w[LineItem Order] },
+        { "path" => "test/support/receipt_printer.rb", "line" => 12, "column" => 21, "method" => "pluck", "receiver" => "order.line_items",
+          "kind" => "local_variable", "name" => "order" }
       ], out.lines.map { JSON.parse(_1) }
     end
   end

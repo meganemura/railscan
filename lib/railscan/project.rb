@@ -39,6 +39,14 @@ module Railscan
     # The nodes that name a parameter, of a method or of a block.
     PARAMETERS = %i[arg optarg restarg kwarg kwoptarg kwrestarg blockarg shadowarg procarg0].freeze #: Array[Symbol]
 
+    # The nodes that give a local variable a value: a parameter, an
+    # assignment, and a pattern.
+    BINDINGS = [*PARAMETERS, :lvasgn, :match_var].freeze #: Array[Symbol]
+
+    # The nodes that open a scope of local variables of their own. A block
+    # shares the variables of the scope around it.
+    LOCAL_SCOPES = %i[def defs class module sclass].freeze #: Array[Symbol]
+
     # The app has no Steepfile, so there is nothing to type check.
     class NoSteepfile < StandardError; end
 
@@ -189,33 +197,35 @@ module Railscan
     # @rbs context: ^(untyped) -> untyped
     #: (untyped, untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
     def origin_of(node, typing, parents, context)
-      return Origin.new(kind: "self", name: "self", owner: nil, declared: nil) unless node
+      return Origin.new(kind: "self", name: "self", owner: nil, declared: nil, calls: []) unless node
 
       while (inner = receiver_node(node)) && untyped?(inner, typing)
         node = inner
       end
       case node.type
-      when :ivar then instance_variable_origin(node, context)
+      when :ivar then instance_variable_origin(node, parents, context)
       when :lvar then local_origin(node, parents, context)
       when :send, :csend, :block, :numblock
         call = %i[block numblock].include?(node.type) ? node.children[0] : node
-        Origin.new(kind: "call", name: call.children[1].to_s, owner: called_method(call, typing), declared: nil)
-      when :const then Origin.new(kind: "constant", name: one_line(node), owner: nil, declared: nil)
-      when :self then Origin.new(kind: "self", name: "self", owner: nil, declared: nil)
-      else Origin.new(kind: "expression", name: one_line(node), owner: nil, declared: nil)
+        Origin.new(kind: "call", name: call.children[1].to_s, owner: called_method(call, typing), declared: nil, calls: [])
+      when :const then Origin.new(kind: "constant", name: one_line(node), owner: nil, declared: nil, calls: [])
+      when :self then Origin.new(kind: "self", name: "self", owner: nil, declared: nil, calls: [])
+      else Origin.new(kind: "expression", name: one_line(node), owner: nil, declared: nil, calls: [])
       end
     end
 
     # An instance variable has no declared type when Steep's environment
     # there holds none for it: what Steep itself reads it from.
     # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
     # @rbs context: ^(untyped) -> untyped
-    #: (untyped, ^(untyped) -> untyped) -> Origin
-    def instance_variable_origin(node, context)
+    #: (untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
+    def instance_variable_origin(node, parents, context)
       name = node.children[0]
       found = context.call(node)
       declared = found && !found.type_env[name] ? [] : nil #: Array[String]?
-      Origin.new(kind: "instance_variable", name: name.to_s, owner: found&.self_type&.to_s, declared: declared)
+      Origin.new(kind: "instance_variable", name: name.to_s, owner: found&.self_type&.to_s, declared: declared,
+                 calls: instance_variable_calls(node, parents))
     end
 
     # A local variable is a parameter of its method when the method's
@@ -228,7 +238,8 @@ module Railscan
     #: (untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
     def local_origin(node, parents, context)
       name = node.children[0]
-      return Origin.new(kind: "local_variable", name: name.to_s, owner: nil, declared: nil) unless parameter?(node, parents)
+      calls = local_calls(node, parents)
+      return Origin.new(kind: "local_variable", name: name.to_s, owner: nil, declared: nil, calls: calls) unless parameter?(node, parents)
 
       found = context.call(node)
       method = found&.method_context
@@ -238,7 +249,72 @@ module Railscan
         elsif method.method then method.method.defs.filter_map { _1.member.location&.buffer&.name&.to_s }
         elsif method.method_type.nil? then []
         end #: Array[String]?
-      Origin.new(kind: "parameter", name: name.to_s, owner: owner, declared: declared)
+      Origin.new(kind: "parameter", name: name.to_s, owner: owner, declared: declared, calls: calls)
+    end
+
+    # What the code around a local variable calls on it, within the method
+    # or the class or module body it lives in; a block shares the variables
+    # of the scope around it. A variable bound there more than once, as a
+    # reassigned parameter is, can hold two values, so it gets none.
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    #: (untyped, Hash[untyped, untyped]) -> Array[String]
+    def local_calls(node, parents)
+      name = node.children[0]
+      scope = node
+      while (outer = parents[scope])
+        scope = outer
+        break if LOCAL_SCOPES.include?(scope.type)
+      end
+      nodes = within(scope)
+      bound = nodes.count { BINDINGS.include?(_1.type) && _1.children[0] == name }
+      bound > 1 ? [] : calls_on(nodes, :lvar, name)
+    end
+
+    # What the instance methods of a class or module, in this file, call on
+    # one of its instance variables. One that two places assign can hold
+    # two values, so it gets none, and so does one read outside an instance
+    # method, which may be the class's own.
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    #: (untyped, Hash[untyped, untyped]) -> Array[String]
+    def instance_variable_calls(node, parents)
+      name = node.children[0]
+      method = parents[node]
+      method = parents[method] until method.nil? || LOCAL_SCOPES.include?(method.type)
+      owner = method&.type == :def ? parents[method] : nil #: untyped
+      owner = parents[owner] until owner.nil? || LOCAL_SCOPES.include?(owner.type)
+      return [] unless owner && %i[class module].include?(owner.type)
+
+      nodes = within(owner).select { _1.type == :def }.flat_map { within(_1) }
+      nodes.count { _1.type == :ivasgn && _1.children[0] == name } > 1 ? [] : calls_on(nodes, :ivar, name)
+    end
+
+    # Every node of a scope, in the order written. A method, class, or
+    # module inside it is listed and not entered: it has a scope of its own.
+    # @rbs scope: untyped
+    #: (untyped) -> Array[untyped]
+    def within(scope)
+      scope.children.flat_map do |child|
+        next [] unless child.is_a?(::Parser::AST::Node)
+
+        LOCAL_SCOPES.include?(child.type) ? [child] : [child, *within(child)]
+      end
+    end
+
+    # The names of the methods called on the variable, each once.
+    # @rbs nodes: Array[untyped]
+    # @rbs type: Symbol
+    # @rbs name: Symbol
+    #: (Array[untyped], Symbol, Symbol) -> Array[String]
+    def calls_on(nodes, type, name)
+      found = nodes.filter_map do |node|
+        next unless %i[send csend].include?(node.type)
+
+        receiver = node.children[0]
+        node.children[1].to_s if receiver.is_a?(::Parser::AST::Node) && receiver.type == type && receiver.children[0] == name
+      end
+      found.uniq
     end
 
     # @rbs node: untyped

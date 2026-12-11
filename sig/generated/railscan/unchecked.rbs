@@ -38,6 +38,12 @@ module Railscan
   # a call, as Steep spells them; nil when Steep does not say. declared is
   # the signature files that declare the instance variable or the
   # parameter's method, empty when none does; nil when Steep does not say.
+  # calls are the names of the methods the code around a variable calls on
+  # it directly, in the order written: within its method for a parameter
+  # or a local variable, within the instance methods of its class in the
+  # same file for an instance variable. They are empty for anything else,
+  # and for a variable bound more than once there, which can hold two
+  # values.
   class Origin < Data
     attr_reader kind(): String
 
@@ -47,12 +53,14 @@ module Railscan
 
     attr_reader declared(): Array[String]?
 
-    def self.new: (String kind, String name, String? owner, Array[String]? declared) -> instance
-                | (kind: String, name: String, owner: String?, declared: Array[String]?) -> instance
+    attr_reader calls(): Array[String]
 
-    def self.members: () -> [ :kind, :name, :owner, :declared ]
+    def self.new: (String kind, String name, String? owner, Array[String]? declared, Array[String] calls) -> instance
+                | (kind: String, name: String, owner: String?, declared: Array[String]?, calls: Array[String]) -> instance
 
-    def members: () -> [ :kind, :name, :owner, :declared ]
+    def self.members: () -> [ :kind, :name, :owner, :declared, :calls ]
+
+    def members: () -> [ :kind, :name, :owner, :declared, :calls ]
   end
 
   # The query calls railscan could not check, and why, as far as that can
@@ -65,8 +73,14 @@ module Railscan
     # with no sentence says only that the receiver is untyped.
     REASONS: Hash[String, String]
 
+    # Past this many models, a list of the models that answer the calls
+    # narrows nothing down.
+    MOST_MODELS: Integer
+
     # One call railscan could not check. kind is a key of REASONS, or
-    # constant, self, or expression.
+    # constant, self, or expression. calls are the origin's, nil when it
+    # has none; models are the models whose records answer every one of
+    # them, by the facts, nil unless there are one to MOST_MODELS of them.
     class Entry < Data
       attr_reader path(): String
 
@@ -84,12 +98,16 @@ module Railscan
 
       attr_reader owner(): String?
 
-      def self.new: (String path, Integer line, Integer column, String method, String receiver, String kind, String name, String? owner) -> instance
-                  | (path: String, line: Integer, column: Integer, method: String, receiver: String, kind: String, name: String, owner: String?) -> instance
+      attr_reader calls(): Array[String]?
 
-      def self.members: () -> [ :path, :line, :column, :method, :receiver, :kind, :name, :owner ]
+      attr_reader models(): Array[String]?
 
-      def members: () -> [ :path, :line, :column, :method, :receiver, :kind, :name, :owner ]
+      def self.new: (String path, Integer line, Integer column, String method, String receiver, String kind, String name, String? owner, Array[String]? calls, Array[String]? models) -> instance
+                  | (path: String, line: Integer, column: Integer, method: String, receiver: String, kind: String, name: String, owner: String?, calls: Array[String]?, models: Array[String]?) -> instance
+
+      def self.members: () -> [ :path, :line, :column, :method, :receiver, :kind, :name, :owner, :calls, :models ]
+
+      def members: () -> [ :path, :line, :column, :method, :receiver, :kind, :name, :owner, :calls, :models ]
     end
 
     class Entry
@@ -98,6 +116,12 @@ module Railscan
 
       # : () -> Hash[Symbol, untyped]
       def to_h: () -> Hash[Symbol, untyped]
+
+      # Which models answer what the code calls on the receiver's origin.
+      # It is said of the models, not of the value: the value could be
+      # anything else that answers the same names.
+      # : () -> String?
+      def answering: () -> String?
     end
 
     # checked counts the calls railscan checks; entries are the ones it
@@ -126,8 +150,49 @@ module Railscan
     def self.of: (Array[Query], Facts) -> Report
 
     # @rbs query: Query
-    # : (Query) -> Entry
-    def self.entry: (Query) -> Entry
+    # @rbs facts: Facts
+    # : (Query, Facts) -> Entry
+    def self.entry: (Query, Facts) -> Entry
+
+    # The models whose records answer every name, by name. A model answers
+    # a name its facts give it: an attribute, an alias, or an association,
+    # with the methods Rails defines for each; an enum's predicate and bang
+    # method; an accessor; and the public instance methods that it, its
+    # superclasses, and the modules they include define or are generated.
+    # A name only Active Record gives every model, such as save, is in no
+    # model's facts, so no model answers it: the list can only be short of
+    # a model that answers, never hold one that does not.
+    # @rbs names: Array[String]
+    # @rbs facts: Facts
+    # : (Array[String], Facts) -> Array[String]
+    def self.answering: (Array[String], Facts) -> Array[String]
+
+    # @rbs model: Facts::Model
+    # @rbs facts: Facts
+    # @rbs seen: Set[String]
+    # : (Facts::Model, Facts, ?Set[String]) -> Array[String]
+    def self.answered: (Facts::Model, Facts, ?Set[String]) -> Array[String]
+
+    # @rbs association: Facts::Association
+    # : (Facts::Association) -> Array[String]
+    def self.association_methods: (Facts::Association) -> Array[String]
+
+    # The class or module of the name, its superclasses, and the modules
+    # each includes, as far as the facts hold them.
+    # @rbs name: String
+    # @rbs facts: Facts
+    # @rbs seen: Set[String]
+    # : (String, Facts, Set[String]) -> Array[Facts::Namespace]
+    def self.namespaces: (String, Facts, Set[String]) -> Array[Facts::Namespace]
+
+    # @rbs methods: Array[Facts::Method]
+    # : (Array[Facts::Method]) -> Array[String]
+    def self.public_instance: (Array[Facts::Method]) -> Array[String]
+
+    # Names as a sentence lists them: a, a and b, or a, b, and c.
+    # @rbs names: Array[String]
+    # : (Array[String]) -> String
+    def self.listed: (Array[String]) -> String
 
     # What can be said for sure of an origin. An instance variable is
     # undeclared only when Steep says no type is declared for it, and a

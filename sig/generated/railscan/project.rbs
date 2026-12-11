@@ -29,6 +29,14 @@ module Railscan
     # The nodes that name a parameter, of a method or of a block.
     PARAMETERS: Array[Symbol]
 
+    # The nodes that give a local variable a value: a parameter, an
+    # assignment, and a pattern.
+    BINDINGS: Array[Symbol]
+
+    # The nodes that open a scope of local variables of their own. A block
+    # shares the variables of the scope around it.
+    LOCAL_SCOPES: Array[Symbol]
+
     # The app has no Steepfile, so there is nothing to type check.
     class NoSteepfile < StandardError
     end
@@ -111,9 +119,10 @@ module Railscan
     # An instance variable has no declared type when Steep's environment
     # there holds none for it: what Steep itself reads it from.
     # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
     # @rbs context: ^(untyped) -> untyped
-    # : (untyped, ^(untyped) -> untyped) -> Origin
-    def instance_variable_origin: (untyped, ^(untyped) -> untyped) -> Origin
+    # : (untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
+    def instance_variable_origin: (untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
 
     # A local variable is a parameter of its method when the method's
     # parameters name it, no block between them names it, and nothing in
@@ -124,6 +133,37 @@ module Railscan
     # @rbs context: ^(untyped) -> untyped
     # : (untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
     def local_origin: (untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
+
+    # What the code around a local variable calls on it, within the method
+    # or the class or module body it lives in; a block shares the variables
+    # of the scope around it. A variable bound there more than once, as a
+    # reassigned parameter is, can hold two values, so it gets none.
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, Hash[untyped, untyped]) -> Array[String]
+    def local_calls: (untyped, Hash[untyped, untyped]) -> Array[String]
+
+    # What the instance methods of a class or module, in this file, call on
+    # one of its instance variables. One that two places assign can hold
+    # two values, so it gets none, and so does one read outside an instance
+    # method, which may be the class's own.
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, Hash[untyped, untyped]) -> Array[String]
+    def instance_variable_calls: (untyped, Hash[untyped, untyped]) -> Array[String]
+
+    # Every node of a scope, in the order written. A method, class, or
+    # module inside it is listed and not entered: it has a scope of its own.
+    # @rbs scope: untyped
+    # : (untyped) -> Array[untyped]
+    def within: (untyped) -> Array[untyped]
+
+    # The names of the methods called on the variable, each once.
+    # @rbs nodes: Array[untyped]
+    # @rbs type: Symbol
+    # @rbs name: Symbol
+    # : (Array[untyped], Symbol, Symbol) -> Array[String]
+    def calls_on: (Array[untyped], Symbol, Symbol) -> Array[String]
 
     # @rbs node: untyped
     # @rbs parents: Hash[untyped, untyped]
