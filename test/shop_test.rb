@@ -144,7 +144,19 @@ class ShopTest < Minitest::Test
         {"path":"app/services/shipping_quote.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `map`: its receiver is untyped","count":1},
         {"path":"app/services/shipping_quote.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `min_by`: its receiver is untyped","count":1},
         {"path":"app/services/shipping_quote.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `price`: its receiver is untyped","count":1},
-        {"path":"app/services/shipping_quote.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `zone`: its receiver is untyped","count":1}
+        {"path":"app/services/shipping_quote.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `zone`: its receiver is untyped","count":1},
+        {"path":"test/support/receipt_printer.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `+`: its receiver is untyped","count":1},
+        {"path":"test/support/receipt_printer.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `cents`: its receiver is untyped","count":1},
+        {"path":"test/support/receipt_printer.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `count`: its receiver is untyped","count":1},
+        {"path":"test/support/receipt_printer.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `customer`: its receiver is untyped","count":1},
+        {"path":"test/support/receipt_printer.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `email`: its receiver is untyped","count":1},
+        {"path":"test/support/receipt_printer.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `last_order`: its receiver is untyped","count":1},
+        {"path":"test/support/receipt_printer.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `line_items`: its receiver is untyped","count":2},
+        {"path":"test/support/receipt_printer.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `orders`: its receiver is untyped","count":1},
+        {"path":"test/support/receipt_printer.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `pluck`: its receiver is untyped","count":2},
+        {"path":"test/support/receipt_printer.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `to_s`: its receiver is untyped","count":1},
+        {"path":"test/support/receipt_printer.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `total`: its receiver is untyped","count":1},
+        {"path":"test/support/receipt_printer.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `where`: its receiver is untyped","count":2}
       ]
     }
   JSON
@@ -154,15 +166,15 @@ class ShopTest < Minitest::Test
   def test_the_baseline_hides_what_was_there_and_check_prints_what_is_new
     Dir.mktmpdir do |dir|
       Shop.copy(dir, database: true)
-      assert_equal [0, "", "railscan: wrote .railscan/baseline.json\n0 diagnostics (33 in the baseline)\n"], Shop.railscan(dir, "baseline")
+      assert_equal [0, "", "railscan: wrote .railscan/baseline.json\n0 diagnostics (48 in the baseline)\n"], Shop.railscan(dir, "baseline")
       assert_equal SHELF, File.read(File.join(dir, ".railscan/baseline.json"))
-      assert_equal [0, "", "railscan: .railscan/baseline.json is up to date\n0 diagnostics (33 in the baseline)\n"], Shop.railscan(dir, "baseline")
+      assert_equal [0, "", "railscan: .railscan/baseline.json is up to date\n0 diagnostics (48 in the baseline)\n"], Shop.railscan(dir, "baseline")
 
       labelled = File.join(dir, "app/models/concerns/labelled.rb")
       File.write(labelled, "\n#{File.read(labelled)}")
       File.write(File.join(dir, "app/services/planted.rb"), PLANTED.sub("  end\nend\n", "    1 + \"a\"\n  end\nend\n"))
       File.write(File.join(dir, "sig/planted.rbs"), PLANTED_RBS)
-      assert_equal [1, <<~TEXT, "6 diagnostics (33 in the baseline)\n"], Shop.railscan(dir, "check")
+      assert_equal [1, <<~TEXT, "6 diagnostics (48 in the baseline)\n"], Shop.railscan(dir, "check")
         app/services/planted.rb:5:16: [error] Order has no column nte. Did you mean note? #{ORDER_COLUMNS}
         app/services/planted.rb:6:39: [error] Order.customer_id takes Customer::Id, Integer, or String, not Order::Id.
         app/services/planted.rb:7:22: [error] LineItem has no association ordr. Did you mean order? (associations: order)
@@ -191,8 +203,8 @@ class ShopTest < Minitest::Test
       gone = %(    {"path":"app/models/order.rb","id":"Ruby::NoMethod","message":"Type `::Order` does not have method `staus`","count":2},\n)
       File.write(File.join(dir, ".railscan/baseline.json"), SHELF.sub(%(  "diagnostics": [\n), %(  "diagnostics": [\n#{gone})))
       stale = "railscan: .railscan/baseline.json holds 2 diagnostics that no longer occur; run railscan baseline\n"
-      assert_equal [0, "", "#{stale}0 diagnostics (33 in the baseline)\n"], Shop.railscan(dir, "check")
-      assert_equal [2, "", "#{stale}0 diagnostics (33 in the baseline)\n"], Shop.railscan(dir, "check", "--frozen")
+      assert_equal [0, "", "#{stale}0 diagnostics (48 in the baseline)\n"], Shop.railscan(dir, "check")
+      assert_equal [2, "", "#{stale}0 diagnostics (48 in the baseline)\n"], Shop.railscan(dir, "check", "--frozen")
       assert_equal [0, "", "#{stale}0 diagnostics (2 in the baseline)\n"], Shop.railscan(dir, "check", "app/models/order.rb")
       assert_equal [1, STEEP, "5 diagnostics\n"], Shop.railscan(dir, "check", "--no-baseline")
 
