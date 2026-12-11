@@ -7,6 +7,8 @@ require "test_helper"
 # collection are installed; RAILSCAN_FIXTURE=required turns the skip into a
 # failure.
 class ShopTest < Minitest::Test
+  # Each test waits on a process of its own in a folder of its own.
+  parallelize_me!
   PLANTED = <<~RUBY
     # frozen_string_literal: true
 

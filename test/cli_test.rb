@@ -5,6 +5,8 @@ require "test_helper"
 # exe/railscan in a copy of the shop whose committed facts are fresh, so no
 # command here boots the app.
 class CLITest < Minitest::Test
+  # Each test waits on a process of its own in a folder of its own.
+  parallelize_me!
   def in_copy
     Dir.mktmpdir { yield Shop.copy(_1) }
   end

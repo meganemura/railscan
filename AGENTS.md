@@ -44,7 +44,7 @@ Do not reference private tools, private repositories, or internal working docume
 
 ## Commands
 
-- `bundle exec bin/test` runs every test. `bundle exec bin/test test/check_test.rb` runs one file. On Ruby 3.3, `BUNDLE_WITHOUT=hegel bundle exec bin/test test/*_test.rb` runs all but the properties.
+- `bundle exec bin/test` runs every test: each property file in a process of its own beside the rest, and the tests that start a process on threads (`MT_CPU` sets how many). `bundle exec bin/test test/check_test.rb` runs one file. On Ruby 3.3, `BUNDLE_WITHOUT=hegel bundle exec bin/test test/*_test.rb` runs all but the properties.
 - The fixture tests boot the shop and type check it against its RBS collection. They skip until both are installed: `bundle install` in `test/fixture/shop`, then `BUNDLE_GEMFILE=../../../Gemfile bundle exec rbs collection install --frozen` there. `RAILSCAN_FIXTURE=required` turns the skip into a failure.
 - `bundle exec rbs-inline --output=sig/generated lib` writes `sig/generated/` from the comments in `lib/`.
 - `bundle exec steep check` checks `lib/` against `sig/` and `sig-deps/`.

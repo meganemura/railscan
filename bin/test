@@ -1,10 +1,30 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Runs the Minitest files given, or every one under test/. Other arguments go
-# to Minitest, which reads ARGV at exit.
+# Runs the Minitest files given in this process, or every one under test/.
+# Other arguments go to Minitest, which reads ARGV at exit.
+#
+# With no file, each property file runs in a process of its own beside the
+# rest: a property test computes in Ruby, so a thread would only take turns
+# with the others.
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__), File.expand_path("../test", __dir__)
 files, options = ARGV.partition { _1.end_with?(".rb") }
+
+if files.empty?
+  require "open3"
+  require "rbconfig"
+
+  all = Dir[File.expand_path("../test/**/*_test.rb", __dir__)].reject { _1.include?("/fixture/") }
+  properties, rest = all.partition { _1.include?("/hegel/") }
+  runs = [rest, *properties.map { [_1] }].reject(&:empty?).map do |group|
+    Thread.new { Open3.capture2e(RbConfig.ruby, __FILE__, *group, *options) }
+  end
+  passed = runs.map(&:value).map do |output, status|
+    print output
+    status.success?
+  end
+  exit passed.all?
+end
+
 ARGV.replace(options)
-files = Dir[File.expand_path("../test/**/*_test.rb", __dir__)].reject { _1.include?("/fixture/") } if files.empty?
 files.each { require File.expand_path(_1) }
