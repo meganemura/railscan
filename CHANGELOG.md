@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-11
+
 - The gem is under the MIT license.
 - A test whose superclass is `ActionDispatch::IntegrationTest` or `ActionDispatch::SystemTestCase` answers the app's route helpers. Rails hands them to the test's session or proxy and includes them nowhere in the test, so a route helper in such a test was a missing method.
 
