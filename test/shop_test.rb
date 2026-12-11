@@ -215,6 +215,118 @@ class ShopTest < Minitest::Test
     end
   end
 
+  # Code, and a signature file that says something wrong of each kind
+  # about it: what Steep compares (a def's arity, a class declared as a
+  # module) and what only the booted app can answer. Order hands what it
+  # does not answer to method_missing, so a method only that could answer
+  # is not said to be missing.
+  LIES = {
+    "app/services/stockroom.rb" => <<~RUBY,
+      # frozen_string_literal: true
+
+      class Stockroom
+        SHELVES = 3
+
+        def self.open(name) = name
+        private_class_method :open
+
+        define_method(:restock) { |sku, quantity| [sku, quantity] }
+
+        def count(sku) = sku.size
+
+        protected
+
+        def ledger = []
+      end
+    RUBY
+    "app/services/stocktake.rb" => <<~RUBY,
+      # frozen_string_literal: true
+
+      module Stocktake
+        module_function
+
+        def tally(items) = items.size
+      end
+    RUBY
+    "app/services/inventory.rb" => <<~RUBY,
+      # frozen_string_literal: true
+
+      module Inventory
+      end
+    RUBY
+    "sig/stockroom.rbs" => <<~RBS
+      class Stockroom < Checkout
+        include Payments
+        SHELVES: Integer
+        AISLES: Integer
+        def self.open: (String name) -> String
+        def restock: (String sku) -> Array[String]
+        def count: (String sku, ?Integer limit) -> Integer
+        def ledger: () -> Array[untyped]
+        def audit: () -> void
+      end
+
+      module Stocktake
+        def tally: (Array[untyped] items) -> Integer
+      end
+
+      class Inventory
+      end
+
+      class Warehouse
+        def stock: () -> Integer
+      end
+
+      class Order
+        def wrapping: () -> String
+      end
+    RBS
+  }.freeze
+
+  DENIED = <<~TEXT
+    sig/stockroom.rbs:1:18: [error] The signature declares class Stockroom < Checkout, but the app's Stockroom inherits from Object
+    sig/stockroom.rbs:2:2: [error] The signature says Stockroom includes Payments, but the app's Stockroom does not include Payments
+    sig/stockroom.rbs:4:2: [error] The signature declares the constant Stockroom::AISLES, but the app does not define Stockroom::AISLES
+    sig/stockroom.rbs:5:2: [error] The signature declares Stockroom.open public, but the app's Stockroom.open is private
+    sig/stockroom.rbs:6:15: [error] The signature lets Stockroom#restock take (String sku), but the app's Stockroom#restock needs 2 positional arguments
+    sig/stockroom.rbs:7:13: [error] The signature lets Stockroom#count take (String sku, ?Integer limit), but the app's Stockroom#count takes at most 1 positional argument
+    sig/stockroom.rbs:8:2: [error] The signature declares Stockroom#ledger public, but the app's Stockroom#ledger is protected
+    sig/stockroom.rbs:9:2: [error] The signature declares Stockroom#audit, but the app's Stockroom has no instance method audit
+    sig/stockroom.rbs:13:2: [error] The signature declares Stocktake#tally public, but the app's Stocktake#tally is private
+    sig/stockroom.rbs:16:0: [error] The signature declares Inventory as a class, but the app's Inventory is a module
+    sig/stockroom.rbs:19:0: [error] The signature declares class Warehouse, but the app defines no class or module Warehouse
+  TEXT
+
+  # The new files are new inputs, so the first check boots the copy; the
+  # rest change a signature file alone and do not. A finding goes on the
+  # shelf as any diagnostic railscan did not rewrite, and a fixed one
+  # leaves the shelf stale.
+  def test_check_names_what_the_apps_own_signatures_say_wrong
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir, database: true)
+      LIES.each { |path, text| File.write(File.join(dir, path), text) }
+      assert_equal [1, <<~TEXT, "18 diagnostics\n"], Shop.railscan(dir, "check")
+        #{STEEP.chomp}
+        app/services/inventory.rb:3:7: [error] ::Inventory is declared as a class in RBS
+        app/services/stockroom.rb:11:11: [error] Method parameters are incompatible with declaration `(::String, ?::Integer) -> ::Integer`
+        #{DENIED.chomp}
+      TEXT
+
+      status, out, err = Shop.railscan(dir, "check", "--json", "sig/stockroom.rbs")
+      assert_equal [1, ""], [status, err]
+      assert_equal 11, out.lines.size
+      assert_equal({ "path" => "sig/stockroom.rbs", "line" => 6, "column" => 15, "severity" => "error", "id" => "Railscan::FalseSignature",
+                     "message" => "The signature lets Stockroom#restock take (String sku), but the app's Stockroom#restock needs 2 positional arguments" },
+                   JSON.parse(out.lines.fetch(4)))
+
+      assert_equal [0, "", "railscan: wrote .railscan/baseline.json\n0 diagnostics (61 in the baseline)\n"], Shop.railscan(dir, "baseline")
+      signature = File.join(dir, "sig/stockroom.rbs")
+      File.write(signature, File.read(signature).sub("  AISLES: Integer\n", ""))
+      assert_equal [0, "", "railscan: .railscan/baseline.json holds 1 diagnostic that no longer occurs; run railscan baseline\n0 diagnostics (60 in the baseline)\n"],
+                   Shop.railscan(dir, "check")
+    end
+  end
+
   # The shop's Restock keeps a customer in an instance variable and takes
   # an order as a parameter, its ReceiptPrinter takes them as parameters,
   # and no signature of the shop types any of them. What the code calls on

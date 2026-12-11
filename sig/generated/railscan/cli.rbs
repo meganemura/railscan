@@ -75,8 +75,9 @@ module Railscan
     # Writes the shelf of a whole check, and says whether it wrote.
     # @rbs project: Project
     # @rbs facts: Facts
-    # : (Project, Facts) -> [bool, Baseline::Result]
-    def shelve: (Project, Facts) -> [ bool, Baseline::Result ]
+    # @rbs denied: Array[Diagnostic]
+    # : (Project, Facts, Array[Diagnostic]) -> [bool, Baseline::Result]
+    def shelve: (Project, Facts, Array[Diagnostic]) -> [ bool, Baseline::Result ]
 
     # Prints a check's diagnostics, then on stderr a stale shelf and the
     # count.
@@ -121,25 +122,48 @@ module Railscan
     # : (Array[String], json: bool) -> Integer
     def unchecked: (Array[String], json: bool) -> Integer
 
-    # The project, and the facts its signatures were written from: the
-    # committed ones when frozen, which must match what they were written
-    # from, and otherwise the app's facts, with the signatures brought up
-    # to date. nil when frozen and the committed files are stale.
+    # The project, the facts its signatures were written from, and what
+    # the app's own signature files claim that the app denies. The facts
+    # are the committed ones when frozen, which must match what they were
+    # written from, and otherwise the app's, with the signatures brought
+    # up to date. nil when frozen and the committed files are stale.
     # @rbs frozen: bool
-    # : (frozen: bool) -> [Project, Facts]?
-    def prepare: (frozen: bool) -> [ Project, Facts ]?
+    # : (frozen: bool) -> [Project, Facts, Array[Diagnostic]]?
+    def prepare: (frozen: bool) -> [ Project, Facts, Array[Diagnostic] ]?
+
+    # What the app's own signature files claim that the booted app denies,
+    # as diagnostics with no kind, so the shelf can hold them. A name the
+    # signatures write resolves as Steep resolves it, through railscan's
+    # signatures too: those declare the facts' classes and modules and the
+    # outlines'.
+    # @rbs declared: Declarations
+    # @rbs facts: Facts
+    # @rbs sources: Array[Outline::Namespace]
+    # : (Declarations, Facts, Array[Outline::Namespace]) -> Array[Diagnostic]
+    def denied_claims: (Declarations, Facts, Array[Outline::Namespace]) -> Array[Diagnostic]
 
     # Every diagnostic of the files, each rewritten in the model's words
-    # when the facts explain it. With untyped, each call Steep could not
-    # check for an untyped receiver too: the shelf holds their number per
-    # file and method, so new code cannot add one unseen. Without a shelf
-    # they are left out, because an app starts with hundreds.
+    # when the facts explain it, and what the app denies of the signature
+    # files among them. With untyped, each call Steep could not check for
+    # an untyped receiver too: the shelf holds their number per file and
+    # method, so new code cannot add one unseen. Without a shelf they are
+    # left out, because an app starts with hundreds.
     # @rbs project: Project
     # @rbs facts: Facts
+    # @rbs denied: Array[Diagnostic]
     # @rbs paths: Array[String]
     # @rbs untyped: bool
-    # : (Project, Facts, Array[String], untyped: bool) -> Array[Diagnostic]
-    def diagnose: (Project, Facts, Array[String], untyped: bool) -> Array[Diagnostic]
+    # : (Project, Facts, Array[Diagnostic], Array[String], untyped: bool) -> Array[Diagnostic]
+    def diagnose: (Project, Facts, Array[Diagnostic], Array[String], untyped: bool) -> Array[Diagnostic]
+
+    # The denied claims put among Steep's diagnostics, which come file by
+    # file in the order Project reads the files: each goes in its file
+    # before the first diagnostic that starts after it, so Steep's own
+    # order stands.
+    # @rbs found: Array[Diagnostic]
+    # @rbs denied: Array[Diagnostic]
+    # : (Array[Diagnostic], Array[Diagnostic]) -> Array[Diagnostic]
+    def among: (Array[Diagnostic], Array[Diagnostic]) -> Array[Diagnostic]
 
     # @rbs result: Baseline::Result
     # @rbs shelf: bool

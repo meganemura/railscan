@@ -43,6 +43,24 @@ class CLITest < Minitest::Test
     end
   end
 
+  # A signature file's findings go among what Steep says of the same file,
+  # by line. The copy cannot boot, and needs not: the facts answer every
+  # name the file declares.
+  def test_check_puts_what_the_app_denies_among_steeps_diagnostics_by_line
+    in_copy do |dir|
+      FileUtils.rm(File.join(dir, "bin/rails"))
+      signature = File.join(dir, "sig/checkout.rbs")
+      public_initialize = File.read(signature).sub("  def initialize:", "  public def initialize:")
+      denied = "sig/checkout.rbs:4:2: [error] The signature declares Checkout#initialize public, but the app's Checkout#initialize is private\n"
+      File.write(signature, public_initialize.sub("-> Order\n", "-> Nope\n"))
+      assert_equal [1, "#{denied}sig/checkout.rbs:5:60: [error] Cannot find type `Nope`\n", "2 diagnostics\n"],
+                   Shop.railscan(dir, "check", "--no-baseline", "sig/checkout.rbs")
+      File.write(signature, public_initialize.sub("  @customer: Customer\n", "  def largest: () -> Nope\n").sub("  def largest: () -> Money?\n", ""))
+      assert_equal [1, "sig/checkout.rbs:2:21: [error] Cannot find type `Nope`\n#{denied}", "2 diagnostics\n"],
+                   Shop.railscan(dir, "check", "--no-baseline", "sig/checkout.rbs")
+    end
+  end
+
   # What a signature file that does not parse declares cannot be known, so
   # railscan writes nothing rather than declare a member twice.
   def test_rbs_stops_on_an_app_signature_file_that_does_not_parse

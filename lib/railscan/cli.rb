@@ -148,12 +148,12 @@ module Railscan
       # the type check.
       shelf = (@workspace.baseline if baseline)
       prepared = prepare(frozen: frozen) or return 2
-      project, facts = prepared
+      project, facts, denied = prepared
       unless project.reads?(SIGNATURE)
         @err.puts "railscan: the Steepfile reads no signature in #{Workspace::SIGNATURES}; add signature \"#{Workspace::SIGNATURES}\" to a target"
       end
       wanted = paths.map { @workspace.relative(_1) }
-      found = diagnose(project, facts, wanted, untyped: !shelf.nil?)
+      found = diagnose(project, facts, denied, wanted, untyped: !shelf.nil?)
       result = shelf&.apply(found, paths: wanted.empty? ? nil : wanted) || Baseline::Result.new(printed: found, hidden: 0, stale: 0)
       report(result, json: json, shelf: !shelf.nil?)
       return 2 if frozen && result.stale.positive?
@@ -168,12 +168,12 @@ module Railscan
     #: () -> Integer
     def baseline
       prepared = prepare(frozen: false) or return 2
-      project, facts = prepared
+      project, facts, denied = prepared
       unless project.reads?(SIGNATURE)
         @err.puts "railscan: the Steepfile reads no signature in #{Workspace::SIGNATURES}, so the baseline would hold what railscan explains; add signature \"#{Workspace::SIGNATURES}\" to a target"
         return 2
       end
-      wrote, result = shelve(project, facts)
+      wrote, result = shelve(project, facts, denied)
       @err.puts "railscan: #{wrote ? "wrote #{Workspace::BASELINE}" : "#{Workspace::BASELINE} is up to date"}"
       report(result, json: false, shelf: true)
       0
@@ -182,9 +182,10 @@ module Railscan
     # Writes the shelf of a whole check, and says whether it wrote.
     # @rbs project: Project
     # @rbs facts: Facts
-    #: (Project, Facts) -> [bool, Baseline::Result]
-    def shelve(project, facts)
-      found = diagnose(project, facts, [], untyped: true)
+    # @rbs denied: Array[Diagnostic]
+    #: (Project, Facts, Array[Diagnostic]) -> [bool, Baseline::Result]
+    def shelve(project, facts, denied)
+      found = diagnose(project, facts, denied, [], untyped: true)
       shelf = Baseline.of(found)
       [@workspace.write_baseline(shelf), shelf.apply(found)]
     end
@@ -248,7 +249,9 @@ module Railscan
         @out.puts "#{Init::CONFIG} is already there"
       end
       @out.puts(facts.to_json == before ? "#{Workspace::FACTS} is up to date" : "wrote #{Workspace::FACTS} (#{count(facts.models.size, "model")})")
-      touched = @workspace.write_signatures(facts, declared, outlines(project, facts))
+      sources = outlines(project, facts)
+      touched = @workspace.write_signatures(facts, declared, sources)
+      denied = denied_claims(declared, facts, sources)
       written = touched.count { File.file?(File.join(root, _1)) }
       removed = touched.size - written
       @out.puts(
@@ -262,9 +265,9 @@ module Railscan
         @out.puts "skipped #{Workspace::BASELINE}: #{blocked}; once that is fixed, run railscan baseline"
       elsif (shelf = @workspace.baseline)
         @out.puts "#{Workspace::BASELINE} is already there"
-        report(shelf.apply(diagnose(project, facts, [], untyped: true)), json: false, shelf: true)
+        report(shelf.apply(diagnose(project, facts, denied, [], untyped: true)), json: false, shelf: true)
       else
-        _, result = shelve(project, facts)
+        _, result = shelve(project, facts, denied)
         @out.puts "wrote #{Workspace::BASELINE}"
         report(result, json: false, shelf: true)
       end
@@ -331,19 +334,20 @@ module Railscan
     #: (Array[String], json: bool) -> Integer
     def unchecked(paths, json:)
       prepared = prepare(frozen: false) or return 2
-      project, facts = prepared
+      project, facts, = prepared
       report = Unchecked.of(project.queries(paths.map { @workspace.relative(_1) }), facts)
       report.entries.each { @out.puts(json ? JSON.generate(_1.to_h) : _1.to_s) }
       @err.puts report.summary
       0
     end
 
-    # The project, and the facts its signatures were written from: the
-    # committed ones when frozen, which must match what they were written
-    # from, and otherwise the app's facts, with the signatures brought up
-    # to date. nil when frozen and the committed files are stale.
+    # The project, the facts its signatures were written from, and what
+    # the app's own signature files claim that the app denies. The facts
+    # are the committed ones when frozen, which must match what they were
+    # written from, and otherwise the app's, with the signatures brought
+    # up to date. nil when frozen and the committed files are stale.
     # @rbs frozen: bool
-    #: (frozen: bool) -> [Project, Facts]?
+    #: (frozen: bool) -> [Project, Facts, Array[Diagnostic]]?
     def prepare(frozen:)
       project = Project.new(@workspace.root)
       declared = declarations(project)
@@ -360,22 +364,69 @@ module Railscan
       else
         @workspace.write_signatures(facts, declared, sources)
       end
-      [project, facts]
+      [project, facts, denied_claims(declared, facts, sources)]
+    end
+
+    # What the app's own signature files claim that the booted app denies,
+    # as diagnostics with no kind, so the shelf can hold them. A name the
+    # signatures write resolves as Steep resolves it, through railscan's
+    # signatures too: those declare the facts' classes and modules and the
+    # outlines'.
+    # @rbs declared: Declarations
+    # @rbs facts: Facts
+    # @rbs sources: Array[Outline::Namespace]
+    #: (Declarations, Facts, Array[Outline::Namespace]) -> Array[Diagnostic]
+    def denied_claims(declared, facts, sources)
+      known = Set.new([*facts.namespaces.map(&:name), *facts.models.map(&:name), *sources.map(&:name)])
+      claims = declared.claims(->(name) { known.include?(name) })
+      FalseSignatures.of(claims, facts.answers, sources.map(&:name)).map do |finding|
+        at = finding.at
+        Diagnostic.new(path: at.path, line: at.line, column: at.column, severity: "error", id: FalseSignatures::ID,
+                       message: finding.message, model: nil, kind: nil, name: nil, suggestion: nil)
+      end
     end
 
     # Every diagnostic of the files, each rewritten in the model's words
-    # when the facts explain it. With untyped, each call Steep could not
-    # check for an untyped receiver too: the shelf holds their number per
-    # file and method, so new code cannot add one unseen. Without a shelf
-    # they are left out, because an app starts with hundreds.
+    # when the facts explain it, and what the app denies of the signature
+    # files among them. With untyped, each call Steep could not check for
+    # an untyped receiver too: the shelf holds their number per file and
+    # method, so new code cannot add one unseen. Without a shelf they are
+    # left out, because an app starts with hundreds.
     # @rbs project: Project
     # @rbs facts: Facts
+    # @rbs denied: Array[Diagnostic]
     # @rbs paths: Array[String]
     # @rbs untyped: bool
-    #: (Project, Facts, Array[String], untyped: bool) -> Array[Diagnostic]
-    def diagnose(project, facts, paths, untyped:)
-      project.diagnostics(paths, untyped: untyped).map do |diagnostic, call|
+    #: (Project, Facts, Array[Diagnostic], Array[String], untyped: bool) -> Array[Diagnostic]
+    def diagnose(project, facts, denied, paths, untyped:)
+      found = project.diagnostics(paths, untyped: untyped).map do |diagnostic, call|
         call ? Diagnosis.rewrite(diagnostic, call, facts) : diagnostic
+      end
+      among(found, denied.select { paths.empty? || paths.include?(_1.path) })
+    end
+
+    # The denied claims put among Steep's diagnostics, which come file by
+    # file in the order Project reads the files: each goes in its file
+    # before the first diagnostic that starts after it, so Steep's own
+    # order stands.
+    # @rbs found: Array[Diagnostic]
+    # @rbs denied: Array[Diagnostic]
+    #: (Array[Diagnostic], Array[Diagnostic]) -> Array[Diagnostic]
+    def among(found, denied)
+      return found if denied.empty?
+
+      steep = found.group_by(&:path)
+      mine = denied.group_by(&:path)
+      # Project orders the files as Pathname does, which reads a slash as
+      # the lowest character.
+      (steep.keys | mine.keys).sort_by { _1.tr("/", "\0") }.flat_map do |path|
+        pending = (mine[path] || []).sort_by { [_1.line, _1.column] }
+        merged = (steep[path] || []).flat_map do |diagnostic|
+          earlier = pending.take_while { _1.line < diagnostic.line || (_1.line == diagnostic.line && _1.column < diagnostic.column) }
+          pending = pending.drop(earlier.size)
+          [*earlier, diagnostic]
+        end
+        merged + pending
       end
     end
 
