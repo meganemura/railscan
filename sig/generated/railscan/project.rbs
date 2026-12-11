@@ -152,6 +152,13 @@ module Railscan
     # : (untyped, Hash[untyped, untyped]) -> Array[String]
     def instance_variable_calls: (untyped, Hash[untyped, untyped]) -> Array[String]
 
+    # Whether the node runs as an instance method: a def, or the block of
+    # a test, setup, or teardown in a class body, which Rails runs on the
+    # test, where setup is the usual place to assign what a test reads.
+    # @rbs node: untyped
+    # : (untyped) -> bool
+    def instance_method?: (untyped) -> bool
+
     # Every node of a scope, in the order written. A method, class, or
     # module inside it is listed and not entered: it has a scope of its own.
     # @rbs scope: untyped

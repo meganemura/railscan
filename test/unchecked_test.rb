@@ -144,6 +144,39 @@ class UncheckedTest < Minitest::Test
     ], Probe.unchecked(HINTED, rbs: "class Probe\n  def loose: () -> untyped\nend\n\nclass Twice\nend\n").entries.map(&:to_s)
   end
 
+  TESTED = <<~RUBY
+    class ProbeTest < ActiveSupport::TestCase
+      setup do
+        @order = loose
+      end
+
+      test "an order lists its lines" do
+        @order.total
+        @order.line_items.where(quantity: 1)
+      end
+    end
+  RUBY
+
+  TESTED_RBS = <<~RBS
+    class ActiveSupport::TestCase
+      def self.test: (untyped name) ?{ () [self: instance] -> untyped } -> untyped
+      def self.setup: (*untyped) ?{ () [self: instance] -> untyped } -> untyped
+      def loose: () -> untyped
+    end
+
+    class ProbeTest < ActiveSupport::TestCase
+    end
+  RBS
+
+  # Rails runs the blocks of test and setup on the test, so what they call
+  # on an instance variable is what the test's methods call on it.
+  def test_the_blocks_of_a_test_are_its_instance_methods
+    assert_equal [
+      "app/probe.rb:8:22: where is not checked: @order.line_items is untyped; ProbeTest declares no type for @order; " \
+      "LineItem and Order answer total and line_items"
+    ], Probe.unchecked(TESTED, rbs: TESTED_RBS).entries.map(&:to_s)
+  end
+
   # A model answers what its facts give it, with the methods Rails defines
   # for each attribute and association, and what its superclasses and the
   # modules they include define.

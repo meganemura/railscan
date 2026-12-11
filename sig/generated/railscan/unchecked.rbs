@@ -41,7 +41,8 @@ module Railscan
   # calls are the names of the methods the code around a variable calls on
   # it directly, in the order written: within its method for a parameter
   # or a local variable, within the instance methods of its class in the
-  # same file for an instance variable. They are empty for anything else,
+  # same file for an instance variable, which in a test include the blocks
+  # of test, setup, and teardown. They are empty for anything else,
   # and for a variable bound more than once there, which can hold two
   # values.
   class Origin < Data

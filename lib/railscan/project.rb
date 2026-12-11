@@ -4,6 +4,7 @@
 require "steep"
 require_relative "diagnosis"
 require_relative "registry"
+require_relative "signatures"
 require_relative "unchecked"
 
 module Railscan
@@ -281,13 +282,26 @@ module Railscan
     def instance_variable_calls(node, parents)
       name = node.children[0]
       method = parents[node]
-      method = parents[method] until method.nil? || LOCAL_SCOPES.include?(method.type)
-      owner = method&.type == :def ? parents[method] : nil #: untyped
+      method = parents[method] until method.nil? || LOCAL_SCOPES.include?(method.type) || instance_method?(method)
+      owner = method && instance_method?(method) ? parents[method] : nil #: untyped
       owner = parents[owner] until owner.nil? || LOCAL_SCOPES.include?(owner.type)
       return [] unless owner && %i[class module].include?(owner.type)
 
-      nodes = within(owner).select { _1.type == :def }.flat_map { within(_1) }
+      nodes = within(owner).select { instance_method?(_1) }.flat_map { within(_1) }
       nodes.count { _1.type == :ivasgn && _1.children[0] == name } > 1 ? [] : calls_on(nodes, :ivar, name)
+    end
+
+    # Whether the node runs as an instance method: a def, or the block of
+    # a test, setup, or teardown in a class body, which Rails runs on the
+    # test, where setup is the usual place to assign what a test reads.
+    # @rbs node: untyped
+    #: (untyped) -> bool
+    def instance_method?(node)
+      return true if node.type == :def
+      return false unless node.type == :block
+
+      call = node.children[0]
+      call.type == :send && call.children[0].nil? && Signatures::TEST_BLOCKS.key?(call.children[1].to_s)
     end
 
     # Every node of a scope, in the order written. A method, class, or
