@@ -4,4 +4,7 @@
 module Open3
   def self?.capture2e: (*String, chdir: String) -> [String, Process::Status]
                      | ...
+
+  def self?.capture3: (Hash[String, String], *String, chdir: String) -> [String, String, Process::Status]
+                    | ...
 end

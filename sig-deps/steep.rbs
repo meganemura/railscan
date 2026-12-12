@@ -44,6 +44,7 @@ module Steep
 
   class Source
     def self.parse: (String source_code, path: Pathname, factory: untyped) -> untyped
+    def self.new_parser: () -> untyped
   end
 
   class Typing

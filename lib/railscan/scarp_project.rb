@@ -1,0 +1,367 @@
+# frozen_string_literal: true
+# rbs_inline: enabled
+
+require "json"
+require "open3"
+require "tempfile"
+require_relative "project"
+
+module Railscan
+  # A project that scarp type checks: a checker that reports what Steep
+  # reports, many times sooner. It answers what Project answers. The
+  # Steepfile and the syntax (which node is a query, what a variable is,
+  # where a key sits) are read as Project reads them; every diagnostic and
+  # every type comes from the document `scarp check --format=json --calls`
+  # prints. This file is the one place that knows that document.
+  class ScarpProject < Project
+    # Tells railscan which checker to use whatever is installed: "steep" or
+    # "scarp".
+    CHECKER = "RAILSCAN_CHECKER" #: String
+
+    # scarp stopped before it checked anything, with what it printed.
+    class Failed < StandardError; end
+
+    # Whether scarp can check a project here: its gem is installed with the
+    # binary of this platform. The gem is no dependency of railscan, because
+    # it has a binary for some platforms only.
+    #: () -> bool
+    def self.available?
+      return @available if defined?(@available)
+
+      @available = ENV[CHECKER] != "steep" && executable?
+    end
+
+    #: () -> bool
+    def self.executable?
+      require "scarp"
+      File.executable?(Scarp.executable)
+    rescue LoadError, Scarp::Error
+      raise if ENV[CHECKER] == "scarp"
+
+      false
+    end
+
+    # @rbs paths: Array[String]
+    # @rbs untyped: bool
+    #: (?Array[String], ?untyped: bool) -> Array[[Diagnostic, Call?]]
+    def diagnostics(paths = [], untyped: false)
+      # railscan builds the project before it writes the signatures a check
+      # reads, so each check reads the files again.
+      files = check
+      files.keys.sort.flat_map do |path|
+        next [] unless paths.empty? || paths.include?(path)
+
+        file = files.fetch(path)
+        file["kind"] == "signature" ? signature_diagnostics(file) : source_diagnostics(file, untyped: untyped)
+      end
+    end
+
+    # @rbs paths: Array[String]
+    #: (?Array[String]) -> Array[Query]
+    def queries(paths = [])
+      files = @files || check
+      files.keys.sort.flat_map do |path|
+        file = files.fetch(path)
+        next [] unless file["kind"] == "ruby" && file["status"] == "typed" && (paths.empty? || paths.include?(path))
+
+        root, parents = tree(path)
+        next [] unless root
+
+        calls = [root, *parents.keys].select { query?(_1) }.sort_by { [_1.location.selector.line, _1.location.selector.column] }
+        calls.filter_map { query_of(file, _1, parents) }
+      end
+    end
+
+    private
+
+    # Runs scarp on the app and returns each file of its document by path.
+    # The document goes through a file: with every call it is large, and a
+    # file needs no reader while scarp writes.
+    #: () -> Hash[String, Hash[String, untyped]]
+    def check
+      @trees = {} #: Hash[String, [untyped, Hash[untyped, untyped]]]
+      document = Tempfile.create(["railscan", ".json"]) do |output|
+        output.close
+        _, err, status = Open3.capture3(Scarp.command_env, Scarp.executable, "check", "--format=json", "--calls", "--output=#{output.path}", chdir: @root)
+        raise Failed, err.empty? ? "scarp check failed (#{status})" : err.chomp unless [0, 1].include?(status.exitstatus)
+
+        JSON.parse(File.read(output.path, encoding: "UTF-8"))
+      end
+      @files = document.fetch("files").to_h { [_1.fetch("path"), _1] } #: Hash[String, Hash[String, untyped]]
+    end
+
+    # The parser's tree of a file and each node's parent, read once a check.
+    # @rbs path: String
+    #: (String) -> [untyped, Hash[untyped, untyped]]
+    def tree(path)
+      @trees[path] ||= begin
+        buffer = ::Parser::Source::Buffer.new(path, 1, source: File.read(File.join(@root, path), encoding: "UTF-8"))
+        root = Steep::Source.new_parser.parse(buffer)
+        parents = root ? parents_of(root) : {} #: Hash[untyped, untyped]
+        [root, parents]
+      end
+    end
+
+    # @rbs node: untyped
+    #: (untyped) -> [Integer, Integer, Integer, Integer]?
+    def range_of(node)
+      at = node.location.expression or return nil
+      [at.line, at.column, at.last_line, at.last_column]
+    end
+
+    # @rbs entry: Hash[String, untyped]
+    #: (Hash[String, untyped]) -> [Integer, Integer, Integer, Integer]
+    def range_in(entry) = [entry.dig("start", "line"), entry.dig("start", "column"), entry.dig("end", "line"), entry.dig("end", "column")]
+
+    # The document's call of a send of the tree, by its range and name. A
+    # call Steep builds around the tree's nodes has no send of its own.
+    # @rbs file: Hash[String, untyped]
+    # @rbs node: untyped
+    #: (Hash[String, untyped], untyped) -> Hash[String, untyped]?
+    def entry_of(file, node)
+      index = (file["sends"] ||= (file["calls"] || []).reject { _1["built"] }.group_by { [range_in(_1), _1["method_name"]] })
+      index[[range_of(node), node.children[1].to_s]]&.first
+    end
+
+    # @rbs file: Hash[String, untyped]
+    #: (Hash[String, untyped]) -> Array[[Diagnostic, Call?]]
+    def signature_diagnostics(file)
+      file.fetch("diagnostics").map { [diagnostic(file, _1, "error"), nil] }
+    end
+
+    # @rbs file: Hash[String, untyped]
+    # @rbs found: Hash[String, untyped]
+    # @rbs severity: String
+    #: (Hash[String, untyped], Hash[String, untyped], String) -> Diagnostic
+    def diagnostic(file, found, severity)
+      Diagnostic.new(path: file.fetch("path"), line: found.dig("start", "line"), column: found.dig("start", "column"), severity: severity,
+                     id: found.fetch("code"), message: found.fetch("header"), model: nil, kind: nil, name: nil, suggestion: nil)
+    end
+
+    # @rbs file: Hash[String, untyped]
+    # @rbs untyped: bool
+    #: (Hash[String, untyped], untyped: bool) -> Array[[Diagnostic, Call?]]
+    def source_diagnostics(file, untyped:)
+      path = Pathname(file.fetch("path"))
+      return [[not_checked_file(path, file.fetch("unchecked")), nil]] unless file["status"] == "typed"
+
+      root, parents = tree(file.fetch("path"))
+      stopped = file.fetch("unchecked").select { _1["reason"] == "unexpected_error" && _1["start"] }
+      found = stopped.map do |code|
+        [not_checked(path, code.dig("start", "line"), code.dig("start", "column"), "Steep stopped on this code, so it is not checked: #{code["message"]}"), nil]
+      end #: Array[[Diagnostic, Call?]]
+      file.fetch("diagnostics").each do |reported|
+        next unless SEVERITIES.value?(reported["severity"]) && reported["code"] != UNEXPECTED
+
+        found << [diagnostic(file, reported, reported.fetch("severity")), call_under(file, reported, root, parents)]
+      end
+      found.concat(untyped_calls(file, root, parents).map { [_1, nil] }) if untyped
+      found
+    end
+
+    # A file with no typing: it did not parse, or the check stopped on it.
+    # @rbs path: Pathname
+    # @rbs unchecked: Array[Hash[String, untyped]]
+    #: (Pathname, Array[Hash[String, untyped]]) -> Diagnostic
+    def not_checked_file(path, unchecked)
+      syntax = unchecked.find { _1["reason"] == "syntax_error" && _1["start"] }
+      return not_checked(path, 1, 0, "Steep stopped on this file, so none of it is checked") unless syntax
+
+      not_checked(path, syntax.dig("start", "line"), syntax.dig("start", "column"),
+                  "Steep cannot parse this file, so none of it is checked: #{syntax["message"]}")
+    end
+
+    # The node a diagnostic sits on. The document gives its range; one on a
+    # call is found through the call, because Steep reports some of those at
+    # the selector.
+    # @rbs reported: Hash[String, untyped]
+    # @rbs root: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    #: (Hash[String, untyped], untyped, Hash[untyped, untyped]) -> untyped
+    def node_of(reported, root, parents)
+      nodes = [root, *parents.keys]
+      range = range_in(reported)
+      name = reported.dig("call", "method_name")
+      if name
+        sends = nodes.select do |node|
+          around = range_of(node)
+          %i[send csend].include?(node.type) && node.children[1].to_s == name && around && covers?(around, range)
+        end
+        sends.min_by { |node| (range_of(node) || raise).then { [_1[2] - _1[0], _1[3] - _1[1]] } }
+      else
+        exact = nodes.select { range_of(_1) == range }
+        # The innermost of the nodes that share the range.
+        exact.find { |node| exact.none? { parents[_1].equal?(node) } }
+      end
+    end
+
+    # @rbs outer: [Integer, Integer, Integer, Integer]
+    # @rbs inner: [Integer, Integer, Integer, Integer]
+    #: ([Integer, Integer, Integer, Integer], [Integer, Integer, Integer, Integer]) -> bool
+    def covers?(outer, inner)
+      (outer.take(2) <=> inner.take(2)).to_i <= 0 && (outer.drop(2) <=> inner.drop(2)).to_i >= 0
+    end
+
+    # The registry call an argument diagnostic is about, as Project#call_of
+    # finds it.
+    # @rbs file: Hash[String, untyped]
+    # @rbs reported: Hash[String, untyped]
+    # @rbs root: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    #: (Hash[String, untyped], Hash[String, untyped], untyped, Hash[untyped, untyped]) -> Call?
+    def call_under(file, reported, root, parents)
+      return nil unless ARGUMENT_DIAGNOSTICS.include?(reported["code"]) && root
+
+      node = node_of(reported, root, parents)
+      until node.nil? || call?(node)
+        parent = parents[node]
+        return nil unless parent && (ARGUMENT_PARTS.include?(parent.type) || call?(parent))
+        return nil if call?(parent) && parent.children[0].equal?(node)
+
+        node = parent
+      end
+      node && call_at(file, node)
+    end
+
+    # @rbs file: Hash[String, untyped]
+    # @rbs node: untyped
+    #: (Hash[String, untyped], untyped) -> Call?
+    def call_at(file, node)
+      entry = entry_of(file, node) or return nil
+
+      Call.new(method: node.children[1].to_s, receiver: receiver_in(entry), arguments: arguments_at(node, entry))
+    end
+
+    # A call with no receiver reports its receiver as `self`, and the
+    # document says what self is there.
+    # @rbs entry: Hash[String, untyped]
+    #: (Hash[String, untyped]) -> String
+    def receiver_in(entry)
+      receiver = entry["receiver_type"].to_s
+      receiver == "self" ? entry["self_type"] || receiver : receiver
+    end
+
+    # @rbs node: untyped
+    # @rbs entry: Hash[String, untyped]
+    #: (untyped, Hash[String, untyped]) -> Array[Argument]
+    def arguments_at(node, entry)
+      positional = entry["arguments"] || []
+      index = -1
+      node.children.drop(2).flat_map do |child|
+        next [] if child.type == :block_pass
+
+        index += 1 unless child.type == :kwargs
+        case child.type
+        when :sym
+          [Argument.new(keyword: nil, symbol: child.children[0].to_s, type: "::Symbol", at: place(child), value_at: place(child))]
+        when :kwargs, :hash
+          types = child.type == :kwargs ? entry["keywords"] : positional.dig(index, "entries")
+          child.children.filter_map do |pair|
+            next unless pair.type == :pair && pair.children[0].type == :sym
+
+            key, value = pair.children
+            Argument.new(keyword: key.children[0].to_s, symbol: nil, type: (types || {})[key.children[0].to_s] || "untyped", at: place(key), value_at: place(value))
+          end
+        else
+          [Argument.new(keyword: nil, symbol: nil, type: positional.dig(index, "type") || "untyped", at: place(child), value_at: place(child))]
+        end
+      end
+    end
+
+    # @rbs file: Hash[String, untyped]
+    # @rbs root: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    #: (Hash[String, untyped], untyped, Hash[untyped, untyped]) -> Array[Diagnostic]
+    def untyped_calls(file, root, parents)
+      sends = [root, *parents.keys].compact.select { %i[send csend].include?(_1.type) }.group_by { [range_of(_1), _1.children[1].to_s] }
+      found = (file["calls"] || []).select { _1["kind"] == "untyped" }.map do |entry|
+        node = entry["built"] ? nil : sends[[range_in(entry), entry["method_name"]]]&.first #: untyped
+        at = node && (node.location.respond_to?(:selector) && node.location.selector || node.location.expression)
+        line, column = at ? [at.line, at.column] : [entry.dig("start", "line"), entry.dig("start", "column")]
+        Diagnostic.new(path: file.fetch("path"), line: line, column: column, severity: "warning", id: UNTYPED_CALL,
+                       message: "Steep cannot check the call to `#{entry["method_name"]}`: its receiver is untyped",
+                       model: nil, kind: nil, name: nil, suggestion: nil)
+      end
+      found.sort_by { [_1.line, _1.column] }
+    end
+
+    # @rbs file: Hash[String, untyped]
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    #: (Hash[String, untyped], untyped, Hash[untyped, untyped]) -> Query?
+    def query_of(file, node, parents)
+      entry = entry_of(file, node) or return nil
+
+      receiver = receiver_in(entry)
+      subject = node.children[0]
+      selector = node.location.selector
+      Query.new(
+        path: file.fetch("path"), line: selector.line, column: selector.column, method: node.children[1].to_s,
+        receiver: receiver, text: subject ? one_line(subject) : "self",
+        origin: receiver == "untyped" ? origin_at(file, entry, subject, parents) : nil
+      )
+    end
+
+    # Where an untyped receiver's type is lost, as Project#origin_of finds
+    # it: the document lists the receivers of a chain with their types, and
+    # the last untyped one is where the chain starts.
+    # @rbs file: Hash[String, untyped]
+    # @rbs entry: Hash[String, untyped]
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    #: (Hash[String, untyped], Hash[String, untyped], untyped, Hash[untyped, untyped]) -> Origin
+    def origin_at(file, entry, node, parents)
+      return Origin.new(kind: "self", name: "self", owner: nil, declared: nil, calls: []) unless node
+
+      untyped = (entry["receiver_chain"] || []).take_while { _1["type"] == "untyped" }
+      (untyped.size - 1).times { node = receiver_node(node) || break }
+      context = untyped.last&.fetch("context", nil)
+      case node.type
+      when :ivar
+        declared = context && !untyped.last["in_type_env"] ? [] : nil #: Array[String]?
+        Origin.new(kind: "instance_variable", name: node.children[0].to_s, owner: context && context["self_type"], declared: declared,
+                   calls: instance_variable_calls(node, parents))
+      when :lvar then local_origin_at(node, parents, context)
+      when :send, :csend, :block, :numblock
+        call = %i[block numblock].include?(node.type) ? node.children[0] : node
+        found = entry_of(file, call)
+        names = found && found["kind"] == "typed" ? found["method_decls"].to_a.uniq : [] #: Array[String]
+        Origin.new(kind: "call", name: call.children[1].to_s, owner: names.size == 1 ? names.first : nil, declared: nil, calls: [])
+      when :const then Origin.new(kind: "constant", name: one_line(node), owner: nil, declared: nil, calls: [])
+      when :self then Origin.new(kind: "self", name: "self", owner: nil, declared: nil, calls: [])
+      else Origin.new(kind: "expression", name: one_line(node), owner: nil, declared: nil, calls: [])
+      end
+    end
+
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # @rbs context: Hash[String, untyped]?
+    #: (untyped, Hash[untyped, untyped], Hash[String, untyped]?) -> Origin
+    def local_origin_at(node, parents, context)
+      name = node.children[0].to_s
+      calls = local_calls(node, parents)
+      return Origin.new(kind: "local_variable", name: name, owner: nil, declared: nil, calls: calls) unless parameter?(node, parents)
+
+      signature = context && context["method_signature"]
+      declared =
+        if signature.nil? then nil
+        elsif signature["files"] then signature["files"]
+        elsif !signature["method_type"] then []
+        end #: Array[String]?
+      Origin.new(kind: "parameter", name: name, owner: signature && context && method_of(context["self_type"], context["method_name"]),
+                 declared: declared, calls: calls)
+    end
+
+    # The method a context is in, spelled as Steep spells it, from the text
+    # of the type of self there.
+    # @rbs self_type: String
+    # @rbs name: String
+    #: (String, String) -> String?
+    def method_of(self_type, name)
+      case self_type
+      when /\Asingleton\((::[\w:]+)\)\z/ then "#{$1}.#{name}"
+      when /\A(::[\w:]+)(\[.*\])?\z/ then "#{$1}##{name}"
+      end
+    end
+  end
+end

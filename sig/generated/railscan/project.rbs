@@ -4,7 +4,7 @@ module Railscan
   # Type checks a project from its Steepfile, in process, the way `steep
   # check` does, and hands back each diagnostic with the registry call it
   # sits on. Steep's type check service is not a public API, so this file is
-  # the one place that touches it.
+  # the one place that touches it. ScarpProject answers the same from scarp.
   class Project
     # The diagnostics about a call's arguments. Any other diagnostic is about
     # something else, even when it sits inside the arguments.
@@ -45,6 +45,12 @@ module Railscan
 
     # @rbs root: String
     def initialize: (String root) -> void
+
+    # The project of the app at root, checked by scarp where its gem and
+    # its binary are there, and by Steep anywhere else.
+    # @rbs root: String
+    # : (String) -> Project
+    def self.open: (String) -> Project
 
     # Every error and warning of the given files, paths from the root, or of
     # every file the Steepfile names, with the call each argument diagnostic
@@ -89,6 +95,12 @@ module Railscan
     def queries: (?Array[String]) -> Array[Query]
 
     private
+
+    # Built on first use: it reads every signature of the Steepfile's
+    # libraries, which a project that only answers about the Steepfile, or
+    # one scarp checks, never needs.
+    # : () -> untyped
+    def service: () -> untyped
 
     # @rbs path: Pathname
     # : (Pathname) -> Array[Query]

@@ -41,7 +41,7 @@ module Shop
   # What the shop's test folder defines, read from its source as railscan
   # reads it: the Steepfile checks the folder and the autoloaders never
   # load it.
-  def self.outlines = @outlines ||= Railscan::Workspace.new(DIR).outlines(facts, Railscan::Project.new(DIR).checked_files)
+  def self.outlines = @outlines ||= Railscan::Workspace.new(DIR).outlines(facts, Railscan::Project.open(DIR).checked_files)
 
   # The shop's own signature files, by path, as an app keeps them.
   def self.app_signatures = Railscan::Declarations.app_files(DIR).to_h { [_1, File.read(File.join(DIR, _1))] }
@@ -215,7 +215,7 @@ module Probe
       write(dir, "sig/probe.rbs", rbs)
       write(dir, "app/probe.rb", ruby)
       write(dir, "Steepfile", STEEPFILE)
-      project = Railscan::Project.new(dir)
+      project = Railscan::Project.open(dir)
       declared = Railscan::Declarations.read(dir, project.libraries("sig/railscan/x.rbs"))
       Railscan::Signatures.of(facts, declared).each { write(dir, File.join("sig/railscan", _1), _2) }
       yield project

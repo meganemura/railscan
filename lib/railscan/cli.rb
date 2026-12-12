@@ -8,6 +8,7 @@ require "rbconfig"
 require_relative "init"
 require_relative "workspace"
 require_relative "project"
+require_relative "scarp_project"
 
 module Railscan
   # The railscan command, run from the app root. It prints to the given IOs
@@ -88,6 +89,9 @@ module Railscan
     rescue Project::NoSteepfile => e
       @err.puts "railscan: #{e.message}"
       2
+    rescue ScarpProject::Failed => e
+      @err.puts "railscan: scarp could not check the app: #{e.message}"
+      2
     end
 
     private
@@ -111,7 +115,7 @@ module Railscan
 
     #: () -> Integer
     def rbs
-      project = Project.new(@workspace.root)
+      project = Project.open(@workspace.root)
       declared = declarations(project)
       facts = @workspace.fresh_facts(declared.claims)
       @workspace.write_signatures(facts, declared, outlines(project, facts)).each do |path|
@@ -223,7 +227,7 @@ module Railscan
       wrote_collection = write_once(Init::COLLECTION) { Init::COLLECTION_TEXT }
       # Steep reads which collection a target uses when it reads the
       # Steepfile, so the project is read after both are there.
-      project = Project.new(root)
+      project = Project.open(root)
       reads = project.reads?(SIGNATURE)
       @out.puts(
         if wrote_steepfile then "wrote #{Init::STEEPFILE}"
@@ -234,7 +238,7 @@ module Railscan
       @out.puts(wrote_collection ? "wrote #{Init::COLLECTION}" : "#{Init::COLLECTION} is already there")
       # The project loads the collection's signatures when it starts, so a
       # collection installed now needs a project read again.
-      project = Project.new(root) if project.missing_collection && install_collection
+      project = Project.open(root) if project.missing_collection && install_collection
       missing = project.missing_collection
 
       before = text_of(Workspace::FACTS)
@@ -349,7 +353,7 @@ module Railscan
     # @rbs frozen: bool
     #: (frozen: bool) -> [Project, Facts, Array[Diagnostic]]?
     def prepare(frozen:)
-      project = Project.new(@workspace.root)
+      project = Project.open(@workspace.root)
       declared = declarations(project)
       claims = declared.claims
       facts = frozen ? frozen_facts(claims) : @workspace.fresh_facts(claims)
@@ -477,7 +481,7 @@ module Railscan
     # @rbs json: bool
     #: (json: bool) -> Integer
     def untyped(json:)
-      project = Project.new(@workspace.root)
+      project = Project.open(@workspace.root)
       declared = declarations(project)
       facts = @workspace.fresh_facts(declared.claims)
       owned = facts.models.flat_map { |model| model.untyped.map { [model.name, _1] } } #: Array[[String, Facts::Untyped]]

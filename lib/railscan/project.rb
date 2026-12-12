@@ -11,7 +11,7 @@ module Railscan
   # Type checks a project from its Steepfile, in process, the way `steep
   # check` does, and hands back each diagnostic with the registry call it
   # sits on. Steep's type check service is not a public API, so this file is
-  # the one place that touches it.
+  # the one place that touches it. ScarpProject answers the same from scarp.
   class Project
     # The diagnostics about a call's arguments. Any other diagnostic is about
     # something else, even when it sits inside the arguments.
@@ -63,8 +63,13 @@ module Railscan
       Steep.logger.level = ::Logger::FATAL
       @steep = Steep::Project.new(steepfile_path: Pathname(steepfile))
       Steep::Project::DSL.parse(@steep, File.read(steepfile, encoding: "UTF-8"), filename: steepfile)
-      @service = Steep::Services::TypeCheckService.new(project: @steep)
     end
+
+    # The project of the app at root, checked by scarp where its gem and
+    # its binary are there, and by Steep anywhere else.
+    # @rbs root: String
+    #: (String) -> Project
+    def self.open(root) = ScarpProject.available? ? ScarpProject.new(root) : new(root)
 
     # Every error and warning of the given files, paths from the root, or of
     # every file the Steepfile names, with the call each argument diagnostic
@@ -147,12 +152,18 @@ module Railscan
 
     private
 
+    # Built on first use: it reads every signature of the Steepfile's
+    # libraries, which a project that only answers about the Steepfile, or
+    # one scarp checks, never needs.
+    #: () -> untyped
+    def service = @service ||= Steep::Services::TypeCheckService.new(project: @steep)
+
     # @rbs path: Pathname
     #: (Pathname) -> Array[Query]
     def source_queries(path)
       target = @steep.target_for_source_path(path) or return []
-      @service.typecheck_source(path: path, target: target)
-      file = @service.source_files.fetch(path)
+      service.typecheck_source(path: path, target: target)
+      file = service.source_files.fetch(path)
       typing = file.typing
       root = file.node
       return [] unless typing && root
@@ -436,7 +447,7 @@ module Railscan
 
         changes[path] = [Steep::Services::ContentChange.string(File.read(File.join(@root, file), encoding: "UTF-8"))]
       end
-      @service.update(changes: changes)
+      service.update(changes: changes)
       changes
     end
 
@@ -447,8 +458,8 @@ module Railscan
       @steep.targets.each do |target|
         next unless target.possible_signature_file?(path)
 
-        @service.validate_signature(path: path, target: target)
-        diagnostics = @service.signature_validation_diagnostics.fetch(target.name)[path] or next
+        service.validate_signature(path: path, target: target)
+        diagnostics = service.signature_validation_diagnostics.fetch(target.name)[path] or next
         diagnostics.each do |diagnostic|
           location = diagnostic.location
           found << [build(path, location.start_line, location.start_column, "error", diagnostic), nil]
@@ -462,8 +473,8 @@ module Railscan
     #: (Pathname, untyped: bool) -> Array[[Diagnostic, Call?]]
     def source_diagnostics(path, untyped:)
       target = @steep.target_for_source_path(path) or return []
-      diagnostics = @service.typecheck_source(path: path, target: target) || []
-      file = @service.source_files.fetch(path)
+      diagnostics = service.typecheck_source(path: path, target: target) || []
+      file = service.source_files.fetch(path)
       typing = file.typing
       return [[not_checked_file(path, diagnostics), nil]] unless typing
     
@@ -603,7 +614,7 @@ module Railscan
     # @rbs node: untyped
     #: (Pathname, untyped, String, untyped) -> untyped
     def context_at(path, target, content, node)
-      signatures = @service.signature_services.fetch(target.name)
+      signatures = service.signature_services.fetch(target.name)
       subtyping = signatures.current_subtyping or return nil
       source = Steep::Source.parse(content, path: path, factory: subtyping.factory)
       typing = Steep::Services::TypeCheckService.type_check(

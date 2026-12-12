@@ -513,13 +513,37 @@ RBS が書けない名前のキーワードを持つメソッドは、どんな�
 railscan は `app/models` の下のモデルを読みます。
 抽象クラスは飛ばし、テーブルの無いモデルにはクエリのメソッドを untyped で書きます。
 
+## scarp で検査する
+
+[scarp](https://rubygems.org/gems/scarp) は Rust で書かれた型検査器で、Steep 2.1 と同じ診断を出します。
+scarp の gem がバンドルにあり、そのプラットフォーム用のバイナリを持っていれば、`railscan check`、`railscan baseline`、`railscan unchecked`、`railscan init` は scarp で型検査します。
+出力は Steep のときと同じです。
+例のアプリの検査は、Steep で 8.3 秒、scarp で 1.2 秒でした。
+railscan の隣に gem を足します。
+
+```ruby
+group :development do
+  gem "railscan", require: false
+  gem "scarp", require: false
+end
+```
+
+scarp のバイナリがあるのは、Apple シリコンの macOS と、glibc の Linux です。
+ほかのプラットフォームや、gem が無いときは、railscan は Steep で検査します。
+Steep は railscan の依存のままです。
+`RAILSCAN_CHECKER=steep` は、何が入っていても Steep で検査します。
+`RAILSCAN_CHECKER=scarp` は、scarp が動かないときに止まります。
+scarp は自分を実験だと言っています。
+2 つの結果が違うときは、Steep が正しいです。
+
 ## しくみ
 
 `railscan facts` は、アプリ自身のバンドルで、`bin/rails runner` を通してアプリの中で `lib/railscan/reflect.rb` を動かします。
 ほかはすべて、それが書いた JSON を読むだけで、アプリを起動しません。
 `lib/railscan/declarations.rb` がアプリ自身の RBS ファイルとライブラリの RBS が宣言するものを読みます。
 `lib/railscan/outline.rb` が、検査するコードのうちオートローダーが読まないもののクラスとモジュールを、ソースから読みます。
-`lib/railscan/signatures.rb` が facts とその宣言と読んだクラスから RBS を書き、Steep に触れるのは `lib/railscan/project.rb` だけです。
+`lib/railscan/signatures.rb` が facts とその宣言と読んだクラスから RBS を書きます。
+Steep に触れるのは `lib/railscan/project.rb` だけで、scarp を読むのは `lib/railscan/scarp_project.rb` だけです。
 Reflect は、アプリ自身の RBS ファイルが宣言するクラス、メソッド、定数にも答えます。
 railscan はその名前を、ただの名前を並べたファイルにして渡します。
 `lib/railscan/false_signatures.rb` が、それらのファイルの宣言とアプリの答えを比べます。

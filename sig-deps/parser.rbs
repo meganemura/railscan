@@ -1,6 +1,12 @@
 # The parts of the parser gem that lib/ names. Steep parses with it. lib/
 # reads a node's type and children, and treats its locations as untyped.
 module Parser
+  module Source
+    class Buffer
+      def initialize: (String name, Integer first_line, source: String) -> void
+    end
+  end
+
   module AST
     class Node
       def type: () -> Symbol

@@ -17,3 +17,10 @@ group :types do
   gem "steep", "2.1.0", require: false
   gem "rbs-inline", "0.14.0", require: false
 end
+
+# scarp checks what Steep checks, sooner, and has a binary for some
+# platforms only, so railscan uses it where it is installed and does not
+# depend on it. The tests run with it where the bundle holds it.
+group :scarp do
+  gem "scarp", "0.1.0", require: false
+end

@@ -43,7 +43,7 @@ class DeclarationsTest < Minitest::Test
   end
 
   def read(dir, cache: File.join(dir, ".railscan/cache/declarations.json"))
-    libraries = Railscan::Project.new(dir).libraries("sig/railscan/x.rbs")
+    libraries = Railscan::Project.open(dir).libraries("sig/railscan/x.rbs")
     Railscan::Declarations.read(dir, libraries, cache: cache)
   end
 
@@ -64,7 +64,7 @@ class DeclarationsTest < Minitest::Test
     Shop.require!(self)
     Dir.mktmpdir do |dir|
       Shop.copy(dir)
-      libraries = Railscan::Project.new(dir).libraries("sig/railscan/x.rbs")
+      libraries = Railscan::Project.open(dir).libraries("sig/railscan/x.rbs")
       expected = walked(dir, libraries)
       cache = File.join(dir, ".railscan/cache/declarations.json")
       # Thousands of classes: a failure names the read, not its contents.

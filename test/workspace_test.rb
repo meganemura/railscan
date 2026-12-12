@@ -48,7 +48,7 @@ class WorkspaceTest < Minitest::Test
     Dir.mktmpdir do |dir|
       Shop.copy(dir)
       workspace = Railscan::Workspace.new(dir)
-      checked = Railscan::Project.new(dir).checked_files
+      checked = Railscan::Project.open(dir).checked_files
       assert_equal %w[app/models/order.rb test/models/order_test.rb], checked & %w[app/models/order.rb test/models/order_test.rb]
       outlines = workspace.outlines(Shop.facts, checked)
       assert_equal %w[ActiveSupport ActiveSupport::TestCase OrderTest ReceiptPrinter], outlines.map(&:name).sort

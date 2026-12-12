@@ -21,7 +21,11 @@ jobs:
     strategy:
       matrix:
         ruby: [ "3.3", "3.4", "4.0" ]
+        # railscan checks with scarp where its gem is installed, as it is
+        # in this bundle, and with Steep anywhere else.
+        checker: [ scarp, steep ]
     env:
+      RAILSCAN_CHECKER: ${{ matrix.checker }}
       BUNDLE_WITHOUT: ${{ matrix.ruby == '3.3' && 'hegel' || '' }}
       RAILSCAN_FIXTURE: required
     steps:

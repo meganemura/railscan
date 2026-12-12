@@ -303,9 +303,22 @@ The signatures also leave these untyped by design: the attributes of `build_x` a
 
 railscan reads models under `app/models`. It skips abstract classes, and a model whose table does not exist gets the query methods untyped.
 
+## Checking with scarp
+
+[scarp](https://rubygems.org/gems/scarp) is a type checker written in Rust that reports what Steep 2.1 reports. When the scarp gem is in the bundle and has a binary for the platform, `railscan check`, `railscan baseline`, `railscan unchecked`, and `railscan init` type check with it, and print what they print with Steep. A check of the example app took 8.3 s with Steep and 1.2 s with scarp. Add the gem beside railscan:
+
+```ruby
+group :development do
+  gem "railscan", require: false
+  gem "scarp", require: false
+end
+```
+
+scarp has a binary for macOS on Apple silicon and for Linux with glibc. On any other platform, and without the gem, railscan checks with Steep, which stays its dependency. `RAILSCAN_CHECKER=steep` checks with Steep whatever is installed, and `RAILSCAN_CHECKER=scarp` stops when scarp cannot run. scarp calls itself an experiment: where the two differ, Steep is right.
+
 ## How it works
 
-`railscan facts` runs `lib/railscan/reflect.rb` inside the app through `bin/rails runner`, with the app's own bundle. Everything else reads the JSON it writes and never boots the app. `lib/railscan/declarations.rb` reads what the app's own signature files and the library signatures declare, `lib/railscan/outline.rb` reads the classes and modules of the checked code the autoloaders do not load from its source, `lib/railscan/signatures.rb` turns facts, those declarations, and those outlines into RBS, and `lib/railscan/project.rb` is the one file that touches Steep. Reflect also answers about each class, method, and constant the app's own signature files declare, which railscan hands it as a file of plain names, and `lib/railscan/false_signatures.rb` holds what those files claim to what the app answered.
+`railscan facts` runs `lib/railscan/reflect.rb` inside the app through `bin/rails runner`, with the app's own bundle. Everything else reads the JSON it writes and never boots the app. `lib/railscan/declarations.rb` reads what the app's own signature files and the library signatures declare, `lib/railscan/outline.rb` reads the classes and modules of the checked code the autoloaders do not load from its source, `lib/railscan/signatures.rb` turns facts, those declarations, and those outlines into RBS, `lib/railscan/project.rb` is the one file that touches Steep, and `lib/railscan/scarp_project.rb` the one that reads scarp. Reflect also answers about each class, method, and constant the app's own signature files declare, which railscan hands it as a file of plain names, and `lib/railscan/false_signatures.rb` holds what those files claim to what the app answered.
 
 ## Requirements
 

@@ -162,4 +162,9 @@ class CLITest < Minitest::Test
       assert_equal [2, "", Railscan::CLI::USAGE], Shop.exe(dir)
     end
   end
+
+  def test_the_checker_is_the_one_the_environment_names
+    named = { "scarp" => Railscan::ScarpProject, "steep" => Railscan::Project }[ENV[Railscan::ScarpProject::CHECKER]] or skip("no checker is named")
+    assert_instance_of named, Railscan::Project.open(Shop::DIR)
+  end
 end

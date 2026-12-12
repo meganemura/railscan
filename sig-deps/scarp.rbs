@@ -1,0 +1,10 @@
+# The parts of the scarp gem that lib/ calls. The gem is no dependency of
+# railscan, so its own signatures are not always there.
+module Scarp
+  class Error < StandardError
+  end
+
+  def self.executable: () -> String
+
+  def self.command_env: () -> Hash[String, String]
+end
