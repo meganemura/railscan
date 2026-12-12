@@ -1752,7 +1752,8 @@ module Railscan
         when :column_values
           ["(#{Signatures.keywords(Signatures.column_values(@model))}) -> #{returns}", "(::Hash[::String, untyped] attributes) -> #{returns}"]
         # The entry's own overloads say what else the method takes.
-        when :column, :attribute then [] #: Array[String]
+        when :column, :attribute
+          [] #: Array[String]
         when :associations then association_overloads(returns)
         when :association_names
           associations = @model.associations.map { Signatures.symbol(_1.name) }
