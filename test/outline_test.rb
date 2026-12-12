@@ -374,6 +374,21 @@ class OutlineTest < Minitest::Test
     assert_equal [], Railscan::Outline.references("class Shop\n  def broken(\nend\n")
   end
 
+  def test_tags_are_the_names_called_on_the_tag_builder
+    text = <<~RUBY
+      module Badges
+        def badge(label)
+          tag.status_badge(label, class: "badge") { tag.span(label) }
+          view.tag.ignored
+          tag(:div).ignored
+          tag.Upper
+        end
+      end
+    RUBY
+    assert_equal %w[span status_badge], Railscan::Outline.tags(text)
+    assert_equal [], Railscan::Outline.tags("tag.broken(\n")
+  end
+
   def test_a_text_that_does_not_parse_defines_nothing
     assert_equal({}, outline("class Shop\n  def broken(\nend\n"))
   end

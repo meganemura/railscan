@@ -77,6 +77,13 @@ module Railscan
     # : (String) -> Array[Reference]
     def self.references: (String) -> Array[Reference]
 
+    # The names the text calls on `tag`, as in `tag.lexxy_prompt`. Action
+    # View's tag builder answers any name with an element of that name, so
+    # a custom element is a method no signature can list in advance.
+    # @rbs text: String
+    # : (String) -> Array[String]
+    def self.tags: (String) -> Array[String]
+
     # Walks a whole tree for the constants it names, keeping the nesting.
     class Referrer < Prism::Visitor
       attr_reader found: Array[Reference]

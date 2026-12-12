@@ -66,6 +66,29 @@ module Railscan
       referrer.found.uniq
     end
 
+    # The names the text calls on `tag`, as in `tag.lexxy_prompt`. Action
+    # View's tag builder answers any name with an element of that name, so
+    # a custom element is a method no signature can list in advance.
+    # @rbs text: String
+    #: (String) -> Array[String]
+    def self.tags(text)
+      return [] unless text.include?("tag.")
+
+      result = Prism.parse(text)
+      return [] unless result.success?
+
+      found = [] #: Array[String]
+      queue = [result.value] #: Array[Prism::Node]
+      while (node = queue.pop)
+        if node.is_a?(Prism::CallNode) && (builder = node.receiver).is_a?(Prism::CallNode) &&
+           builder.name == :tag && builder.receiver.nil? && builder.arguments.nil? && builder.block.nil? && node.name.match?(/\A[a-z_][a-z0-9_]*\z/)
+          found << node.name.to_s
+        end
+        queue.concat(node.compact_child_nodes)
+      end
+      found.uniq.sort
+    end
+
     # Walks a whole tree for the constants it names, keeping the nesting.
     class Referrer < Prism::Visitor
       attr_reader :found #: Array[Reference]

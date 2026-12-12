@@ -218,8 +218,10 @@ module Railscan
     # @rbs checked: Array[String]
     #: (Facts, Array[String]) -> Array[Outline::Namespace]
     def outlines(facts, checked)
-      checked.sort.flat_map do |path|
+      tags = [] #: Array[String]
+      found = checked.sort.flat_map do |path|
         text = File.read(File.join(@root, path), encoding: "UTF-8")
+        tags.concat(Outline.tags(text))
         next Outline.of(text, hooks: HOOKS) unless facts.inputs.autoloaded?(path) && !facts.unloaded.include?(path)
         next [] unless text.include?("private_constant")
 
@@ -229,6 +231,25 @@ module Railscan
           found.with(superclass: nil, includes: [], extends: [], constants: [], defined_methods: [], record: nil)
         end
       end
+      tags.empty? ? found : [*found, tag_builder(tags.uniq.sort)]
+    end
+
+    # The tag builder as the checked code calls it: an element method for
+    # each name, which the skeleton leaves out where a signature declares
+    # it. Rails answers each with tag_string(name, content, **options).
+    TAG_BUILDER = "ActionView::Helpers::TagHelper::TagBuilder" #: String
+    TAG_PARAMETERS = [
+      Facts::Parameter.new(kind: "opt", name: "content"), Facts::Parameter.new(kind: "key", name: "escape"),
+      Facts::Parameter.new(kind: "keyrest", name: "options"), Facts::Parameter.new(kind: "block", name: "block")
+    ].freeze #: Array[Facts::Parameter]
+
+    # @rbs names: Array[String]
+    #: (Array[String]) -> Outline::Namespace
+    def tag_builder(names)
+      Outline::Namespace.new(
+        name: TAG_BUILDER, kind: "class", superclass: nil, includes: [], extends: [], constants: [], private_constants: [], record: nil,
+        defined_methods: names.map { Facts::Method.new(name: _1, singleton: false, visibility: "public", parameters: TAG_PARAMETERS) }
+      )
     end
 
     # Writes the signatures of the facts and the outlines, leaving out what

@@ -276,6 +276,7 @@ end
 ほかに、定数と、`def`、`attr_reader`、`attr_writer`、`attr_accessor`、`alias`、`alias_method`、Active Support の `delegate` で定義するメソッドを、可視性と、Ruby が示すはずの引数のまま読みます。
 `delegate` のメソッドは、Active Support が定義するとおり、まわりの可視性にかかわらず `private: true` がなければ public です。
 `ActiveSupport.on_load` のブロックの中のクラス、モジュール、定数は、ブロックの外に書いたものとして読みます。
+検査するコードが `tag.lexxy_prompt` のように `tag` に呼ぶ名前は、どの名前にもその名前の要素で答える Action View のタグビルダーの untyped なメソッドとして書きます(署名が宣言しているものは除きます)。
 Rails はフレームワークを読み込んだときにそのブロックを動かし、ブロックは定数を書いた場所に定義するからです。
 そのブロックの中のメソッドやマクロはフレームワークのクラスの上で動くので、読みません。
 リテラルのメンバーを持つ `Struct.new` と `Data.define` は、`app/` と同じくレコードになります。

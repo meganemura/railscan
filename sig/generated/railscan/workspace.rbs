@@ -130,6 +130,17 @@ module Railscan
     # : (Facts, Array[String]) -> Array[Outline::Namespace]
     def outlines: (Facts, Array[String]) -> Array[Outline::Namespace]
 
+    # The tag builder as the checked code calls it: an element method for
+    # each name, which the skeleton leaves out where a signature declares
+    # it. Rails answers each with tag_string(name, content, **options).
+    TAG_BUILDER: String
+
+    TAG_PARAMETERS: Array[Facts::Parameter]
+
+    # @rbs names: Array[String]
+    # : (Array[String]) -> Outline::Namespace
+    def tag_builder: (Array[String]) -> Outline::Namespace
+
     # Writes the signatures of the facts and the outlines, leaving out what
     # the declarations hold. railscan owns sig/railscan/, so a file there
     # that they no longer give is removed. Returns the paths it wrote or
