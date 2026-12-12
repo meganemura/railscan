@@ -911,10 +911,11 @@ module Railscan
             method = owner.instance_method(name)
             next unless method.owner.equal?(owner)
 
-            # A method written in C is Ruby's own, which RBS's core declares,
-            # and one of a standard library is the Steepfile's to name.
+            # A method written in C or in Ruby's own prelude (<internal:...>)
+            # is Ruby's, which RBS's core declares and which differs between
+            # Ruby versions; one of a standard library is the Steepfile's to name.
             file, = method.source_location
-            next if file.nil? || app_file?(file) || file.start_with?("#{RbConfig::CONFIG["rubylibdir"]}/")
+            next if file.nil? || file.start_with?("<internal:") || app_file?(file) || file.start_with?("#{RbConfig::CONFIG["rubylibdir"]}/")
 
             Reflect.method_fact(name, singleton, :public, method)
           end
