@@ -11,4 +11,7 @@ class ParcelLabel
   def text = tracking_number(PREFIX)
 
   def page = Tracking::Page.url_for(text)
+
+  # The library extends every model, so a model answers its lookup.
+  def self.order_of(number) = Order.tracked(number)
 end

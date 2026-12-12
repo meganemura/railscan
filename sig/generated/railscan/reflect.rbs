@@ -339,6 +339,16 @@ module Railscan
       # : (Array[Hash[Symbol, untyped]], Set[String], ?Array[String]) -> Array[Hash[Symbol, untyped]]
       def outside: (Array[Hash[Symbol, untyped]], Set[String], ?Array[String]) -> Array[Hash[Symbol, untyped]]
 
+      # The library classes the app's classes stand on, and the view its
+      # helpers run in, each with the modules a gem mixes into it that no
+      # signature declares, such as a pagination gem's controller methods
+      # in ActionController::Base: Ruby shows them among the class's own
+      # mixins, and the library's signatures cannot know them.
+      # @rbs read: Array[Hash[Symbol, untyped]]
+      # @rbs declared: Set[String]
+      # : (Array[Hash[Symbol, untyped]], Set[String]) -> Array[Hash[Symbol, untyped]]
+      def patches: (Array[Hash[Symbol, untyped]], Set[String]) -> Array[Hash[Symbol, untyped]]
+
       # The name of the class or module a constant means where it is
       # written, as Ruby looks it up: in the classes and modules around it,
       # innermost first, then in the ancestors of the innermost one and at

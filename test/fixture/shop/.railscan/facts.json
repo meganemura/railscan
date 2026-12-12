@@ -1,8 +1,8 @@
 {
-  "railscan": 9,
+  "railscan": 10,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "c144f3266ad4a87008b1c492b8b28f5c7a2cd48a469d1e0bcb2b736ae2e075c8",
+    "digest": "4cce0cbbe3beba6a28181fb0d2b34c0e6e57d24aaa040211aed0494231b07a6f",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -52,7 +52,7 @@
       "app/models/upcase_string.rb": "95b68ad040f65713edd77dcaa30114ba8bec5f3ec7ce0a7297ab91811faff284",
       "app/services/checkout.rb": "648fd639054a7f2716fc5484d618a8424720e42ba3a62badb46d78304f7cff2e",
       "app/services/overrides/receipt_footer_override.rb": "3f583f68ac89a25ee391ec5e1f4273b73c3f26e39a82ac38094f0553c9f400bf",
-      "app/services/parcel_label.rb": "9a40306156d6bdf7678c1ab8569f08ccb9d986cfbf289ea58a1fd46576956b46",
+      "app/services/parcel_label.rb": "272abb8f1d3a2aad764dba21a2adabf3a7a9f444b66f443f3534ea767f134d96",
       "app/services/payments/card_charge.rb": "5502852ab1cbf3173a2c84eb5727af8576488982de61551c0927f4db46d8de64",
       "app/services/payments/declined.rb": "bcc525ff9fdb4b40c13dfd84b1aca927c20e15efb35e9050b7c155add8cb12ea",
       "app/services/receipt_link.rb": "7cefe030765411d325c1f4a030c3209a9ac8651b60194285d10383a724a0456a",
@@ -856,6 +856,17 @@
           "singleton": false,
           "visibility": "public",
           "parameters": []
+        },
+        {
+          "name": "order_of",
+          "singleton": true,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "number"
+            ]
+          ]
         }
       ],
       "record": null,
@@ -4330,6 +4341,35 @@
     {
       "library": null,
       "namespace": {
+        "name": "Tracking::Lookup",
+        "kind": "module",
+        "superclass": null,
+        "includes": [],
+        "extends": [],
+        "self_type": null,
+        "constants": [],
+        "defined_methods": [
+          {
+            "name": "tracked",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "req",
+                "number"
+              ]
+            ]
+          }
+        ],
+        "record": null,
+        "url_helpers": null,
+        "generated_methods": [],
+        "mailer_actions": []
+      }
+    },
+    {
+      "library": null,
+      "namespace": {
         "name": "Tracking::Page",
         "kind": "class",
         "superclass": null,
@@ -4396,6 +4436,15 @@
       "path": "WORD",
       "nesting": [
         "ReceiptStamp"
+      ]
+    }
+  ],
+  "patches": [
+    {
+      "name": "ActiveRecord::Base",
+      "includes": [],
+      "extends": [
+        "Tracking::Lookup"
       ]
     }
   ],

@@ -19,6 +19,7 @@ module Railscan
     :unloaded, #: Array[String]
     :outside, #: Array[Facts::Outside]?
     :referenced, #: Array[Facts::Reference]?
+    :patches, #: Array[Facts::Patch]
     :views, #: Array[Facts::View]
     :config_options, #: Array[String]
     :answers #: Array[Facts::Answer]
@@ -26,7 +27,7 @@ module Railscan
 
   class Facts
     # The facts format. A change that an older railscan cannot read raises it.
-    FORMAT = 9 #: Integer
+    FORMAT = 10 #: Integer
 
     # The JSON is not facts this railscan can read.
     class Invalid < StandardError; end
@@ -206,6 +207,14 @@ module Railscan
       :namespace #: Namespace
     )
 
+# A class of a library the app stands on, with the modules a gem mixes
+    # into it, by name, that no signature declares.
+    Patch = Data.define(
+      :name, #: String
+      :includes, #: Array[String]
+      :extends #: Array[String]
+    )
+    
     # What the views of a controller or a mailer answer besides ActionView::Base:
     # the app's helper modules they mix in, by name, and the methods
     # helper_method hands them from the controller.
@@ -305,6 +314,7 @@ module Railscan
         unloaded: unloaded,
         outside: outside&.map { { library: _1.library, namespace: Facts.namespace_value(_1.namespace) } },
         referenced: referenced&.map(&:to_h),
+        patches: patches.map(&:to_h),
         config_options: config_options,
         views: views.map { { helpers: _1.helpers, helper_methods: _1.helper_methods.map(&:to_json_value) } },
         answers: answers.map(&:to_json_value)
@@ -359,6 +369,7 @@ module Railscan
           unloaded: each("unloaded") { _1.as(String) },
           outside: self["outside"].value.nil? ? nil : each("outside") { Outside.new(library: _1.optional("library", String), namespace: _1["namespace"].namespace) },
           referenced: self["referenced"].value.nil? ? nil : each("referenced") { Reference.new(path: _1.fetch("path", String), nesting: _1.each("nesting") { |name| name.as(String) }) },
+          patches: each("patches") { Patch.new(name: _1.fetch("name", String), includes: _1.each("includes") { |name| name.as(String) }, extends: _1.each("extends") { |name| name.as(String) }) },
           config_options: each("config_options") { _1.as(String) },
           views: each("views") { View.new(helpers: _1.each("helpers") { |name| name.as(String) }, helper_methods: _1.each("helper_methods") { |method| method.defined_method }) },
           answers: each("answers") { _1.answer }

@@ -5,4 +5,5 @@ class ::ParcelLabel
   PREFIX: untyped
   def page: () ?{ (?) -> untyped } -> untyped
   def text: () ?{ (?) -> untyped } -> untyped
+  def self.order_of: (untyped number) ?{ (?) -> untyped } -> untyped
 end

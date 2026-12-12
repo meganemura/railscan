@@ -173,8 +173,9 @@ module Railscan
       answers = Answers.new(asked.fetch("answers")).read
       declared = asked.fetch("declared")&.to_set
       referenced = asked["referenced"] #: Array[Hash[String, untyped]]?
+      patches = declared ? reader.patches(namespaces, declared) : [] #: Array[Hash[Symbol, untyped]]
       facts = {
-        railscan: 9,
+        railscan: 10,
         rails: Rails.version,
         inputs: inputs.to_h,
         route_helpers: route_helpers,
@@ -182,8 +183,10 @@ module Railscan
         models: read.map(&:last),
         tableless: tableless.map { { name: _1.name, table: _1.table_name } },
         unloaded: unloaded(root, inputs),
-        outside: declared && reader.outside(namespaces, declared, (referenced || []).filter_map { reader.resolve(_1.fetch("path"), _1.fetch("nesting")) }),
+        outside: declared && reader.outside(namespaces, declared, (referenced || []).filter_map { reader.resolve(_1.fetch("path"), _1.fetch("nesting")) } +
+                                                                    patches.flat_map { [*_1[:includes], *_1[:extends]] }),
         referenced: referenced,
+        patches: patches,
         config_options: config_options,
         views: reader.views(namespaces.select { _1[:self_type] == Namespaces::VIEW }.to_set { _1[:name] }),
         answers: answers
@@ -716,6 +719,42 @@ module Railscan
           queue.concat((1...parts.size).map { parts.take(_1).join("::") })
         end
         found.sort.map(&:last)
+      end
+
+      # The library classes the app's classes stand on, and the view its
+      # helpers run in, each with the modules a gem mixes into it that no
+      # signature declares, such as a pagination gem's controller methods
+      # in ActionController::Base: Ruby shows them among the class's own
+      # mixins, and the library's signatures cannot know them.
+      # @rbs read: Array[Hash[Symbol, untyped]]
+      # @rbs declared: Set[String]
+      #: (Array[Hash[Symbol, untyped]], Set[String]) -> Array[Hash[Symbol, untyped]]
+      def patches(read, declared)
+        own = read.to_set { _1[:name] }
+        bases = read.any? { _1[:self_type] == VIEW } ? [VIEW] : [] #: Array[String]
+        read.each do |namespace|
+          klass = namespace[:superclass] && lookup(namespace[:superclass])
+          while klass.is_a?(Class) && klass.name && !klass.equal?(Object) && !klass.equal?(BasicObject)
+            bases << klass.name unless own.include?(klass.name)
+            klass = klass.superclass
+          end
+        end
+        bases.uniq.sort.filter_map do |name|
+          klass = lookup(name)
+          next unless klass.is_a?(Class) && declared.include?(name)
+
+          parent = klass.superclass
+          # A module of the class's own library that its signatures leave
+          # out is the library's inside, not a patch: writing it would only
+          # add an untyped skeleton under a namespace the signatures may not
+          # declare. Reflect's own recorders are mixed in only while it reads
+          # the app.
+          root = "#{name.split("::").first}::"
+          skip = ->(mixin) { declared.include?(mixin) || mixin.start_with?(root, "Railscan::") }
+          includes = direct(klass.ancestors.drop(1) - (parent&.ancestors || [])).reject(&skip)
+          extends = direct(klass.singleton_class.ancestors.drop(1) - (parent ? parent.singleton_class.ancestors : [])).reject(&skip)
+          { name: name, includes: includes, extends: extends } unless includes.empty? && extends.empty?
+        end
       end
 
       # The name of the class or module a constant means where it is

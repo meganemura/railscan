@@ -23,18 +23,20 @@ module Railscan
 
     attr_reader referenced(): Array[Facts::Reference]?
 
+    attr_reader patches(): Array[Facts::Patch]
+
     attr_reader views(): Array[Facts::View]
 
     attr_reader config_options(): Array[String]
 
     attr_reader answers(): Array[Facts::Answer]
 
-    def self.new: (String rails, Inputs inputs, Array[String] route_helpers, Array[Facts::Namespace] namespaces, Array[Facts::Model] models, Array[Facts::Tableless] tableless, Array[String] unloaded, Array[Facts::Outside]? outside, Array[Facts::Reference]? referenced, Array[Facts::View] views, Array[String] config_options, Array[Facts::Answer] answers) -> instance
-                | (rails: String, inputs: Inputs, route_helpers: Array[String], namespaces: Array[Facts::Namespace], models: Array[Facts::Model], tableless: Array[Facts::Tableless], unloaded: Array[String], outside: Array[Facts::Outside]?, referenced: Array[Facts::Reference]?, views: Array[Facts::View], config_options: Array[String], answers: Array[Facts::Answer]) -> instance
+    def self.new: (String rails, Inputs inputs, Array[String] route_helpers, Array[Facts::Namespace] namespaces, Array[Facts::Model] models, Array[Facts::Tableless] tableless, Array[String] unloaded, Array[Facts::Outside]? outside, Array[Facts::Reference]? referenced, Array[Facts::Patch] patches, Array[Facts::View] views, Array[String] config_options, Array[Facts::Answer] answers) -> instance
+                | (rails: String, inputs: Inputs, route_helpers: Array[String], namespaces: Array[Facts::Namespace], models: Array[Facts::Model], tableless: Array[Facts::Tableless], unloaded: Array[String], outside: Array[Facts::Outside]?, referenced: Array[Facts::Reference]?, patches: Array[Facts::Patch], views: Array[Facts::View], config_options: Array[String], answers: Array[Facts::Answer]) -> instance
 
-    def self.members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :outside, :referenced, :views, :config_options, :answers ]
+    def self.members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :outside, :referenced, :patches, :views, :config_options, :answers ]
 
-    def members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :outside, :referenced, :views, :config_options, :answers ]
+    def members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :outside, :referenced, :patches, :views, :config_options, :answers ]
   end
 
   class Facts
@@ -350,6 +352,22 @@ module Railscan
       def self.members: () -> [ :library, :namespace ]
 
       def members: () -> [ :library, :namespace ]
+    end
+
+    # into it, by name, that no signature declares.
+    class Patch < Data
+      attr_reader name(): String
+
+      attr_reader includes(): Array[String]
+
+      attr_reader extends(): Array[String]
+
+      def self.new: (String name, Array[String] includes, Array[String] extends) -> instance
+                  | (name: String, includes: Array[String], extends: Array[String]) -> instance
+
+      def self.members: () -> [ :name, :includes, :extends ]
+
+      def members: () -> [ :name, :includes, :extends ]
     end
 
     # What the views of a controller or a mailer answer besides ActionView::Base:

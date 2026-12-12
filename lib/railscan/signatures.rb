@@ -500,6 +500,10 @@ module Railscan
           texts[ROUTE_HELPERS_PATH] = helpers_module ? [route_helpers, url_helpers_module] : [route_helpers]
         end
         (options = config_options) && (texts[Signatures.path_of(CONFIGURATION)] ||= []) << options
+        @facts.patches.each do |patch|
+          text = patched(patch)
+          (texts[Signatures.path_of(patch.name)] ||= []) << text if text
+        end
         texts.sort.to_h { |path, list| [path, "#{HEADER}#{list.join("\n")}"] }
       end
 
@@ -522,6 +526,20 @@ module Railscan
 
         leave(CONFIGURATION, "options", "Rails answers the options set on the configuration by method_missing, so railscan writes each untyped")
         "class ::#{CONFIGURATION}\n#{Signatures.indent(methods)}\nend\n"
+      end
+
+      # The library class again, with the modules a gem mixes into it, so
+      # each class of the app's that stands on it answers their methods. A
+      # module that takes type arguments cannot be mixed in without them,
+      # and one no signature knows has no skeleton to mix in.
+      # @rbs patch: Facts::Patch
+      #: (Facts::Patch) -> String?
+      def patched(patch)
+        return nil unless @declared.declared?(patch.name)
+
+        mixable = ->(name) { known?(name) && @declared.type_params(name).empty? }
+        lines = patch.includes.select(&mixable).map { "include ::#{_1}" } + patch.extends.select(&mixable).map { "extend ::#{_1}" }
+        lines.empty? ? nil : "class ::#{patch.name}\n#{Signatures.indent(lines)}\nend\n"
       end
 
       # @rbs name: String

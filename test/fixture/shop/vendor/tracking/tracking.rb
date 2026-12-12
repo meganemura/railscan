@@ -11,3 +11,13 @@ module Tracking
     def self.url_for(number) = "https://track.example/#{number}"
   end
 end
+
+# What the library adds to every model, as a gem's railtie would: the app
+# calls it on its models, and no signature knows it is there.
+module Tracking
+  module Lookup
+    def tracked(number) = find_by(id: number.to_s.split("-").last)
+  end
+end
+
+ActiveSupport.on_load(:active_record) { extend Tracking::Lookup }

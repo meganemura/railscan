@@ -298,6 +298,14 @@ module Railscan
       # : () -> String?
       def config_options: () -> String?
 
+      # The library class again, with the modules a gem mixes into it, so
+      # each class of the app's that stands on it answers their methods. A
+      # module that takes type arguments cannot be mixed in without them,
+      # and one no signature knows has no skeleton to mix in.
+      # @rbs patch: Facts::Patch
+      # : (Facts::Patch) -> String?
+      def patched: (Facts::Patch) -> String?
+
       # @rbs name: String
       # : (String) -> bool
       def configured?: (String) -> bool
