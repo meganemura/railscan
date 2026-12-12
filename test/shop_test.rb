@@ -56,6 +56,23 @@ class ShopTest < Minitest::Test
     end
   end
 
+  # A class of a standard library that RBS ships signatures for is the
+  # Steepfile's to name, so railscan writes no shape for it and says which
+  # library to add.
+  def test_a_class_of_a_standard_library_is_left_to_the_steepfile
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir, database: true)
+      File.write(File.join(dir, "app/services/carrier_link.rb"), "require \"net/http\"\n\nclass CarrierLink < Net::HTTP\nend\n")
+      assert_equal [0, "wrote sig/railscan/carrier_link.rbs\n", ""], Shop.railscan(dir, "rbs")
+      status, out, err = Shop.railscan(dir, "untyped")
+      assert_equal [0, ""], [status, err]
+      assert_includes out, <<~TEXT
+        CarrierLink superclass Net::HTTP: the signatures the app reads do not declare Net::HTTP, so railscan leaves it out
+          fix: add library "net-http" to the Steepfile's target; RBS ships its signatures
+      TEXT
+    end
+  end
+
   def test_the_signatures_validate_against_the_collection
     Dir.mktmpdir do |dir|
       Shop.copy(dir)

@@ -84,7 +84,7 @@ class CLITest < Minitest::Test
   def test_check_frozen_fails_on_facts_it_cannot_read
     in_copy do |dir|
       File.write(File.join(dir, ".railscan/facts.json"), %({"railscan": 0}))
-      assert_equal [2, "", "railscan: .railscan/facts.json cannot be read (facts.railscan: format 0, but this railscan reads format 5); run railscan rbs\n"],
+      assert_equal [2, "", "railscan: .railscan/facts.json cannot be read (facts.railscan: format 0, but this railscan reads format 6); run railscan rbs\n"],
                    Shop.railscan(dir, "check", "--frozen")
     end
   end
@@ -117,6 +117,8 @@ class CLITest < Minitest::Test
       status, out, err = Shop.railscan(dir, "untyped")
       assert_equal [0, ""], [status, err]
       assert_equal <<~TEXT, out
+        ActionMailer::Base::HelperMethods methods: the signatures the app reads do not declare ActionMailer::Base::HelperMethods, so railscan writes its methods untyped, as the booted app reports them (it comes from actionpack)
+          fix: add a signature for it: a gem's from gem_rbs_collection, or the app's own under sig/
         Comment association commentable: a polymorphic association can hold a record of any model
         Comment delegate_missing_to commentable: the target is not an association to one model, so railscan cannot know the methods the model hands it, and a call to one is an error
           fix: declare the methods Comment hands to commentable in a signature file under sig/
@@ -128,10 +130,10 @@ class CLITest < Minitest::Test
         Customer store accessor theme: the store settings declares no type for its keys
         GiftCoupon attribute code: UpcaseString is a type railscan does not know
           fix: add to config/railscan.rb: Railscan.attribute_type "UpcaseString", reads: <class a read returns>, writes: [<classes an assignment accepts>]
-        ReceiptMailer::HelperMethods include ActionMailer::Base::HelperMethods: the signatures the app reads do not declare ActionMailer::Base::HelperMethods, so railscan leaves it out
-          fix: add a signature for it: a gem's from gem_rbs_collection, or the app's own under sig/
         Report table reports: it does not exist in the database railscan read, so the class answers the query methods untyped and a record answers no column
           fix: create the table with a migration; railscan reads the app again when db/schema.rb changes
+        Tracking methods: the signatures the app reads do not declare Tracking, so railscan writes its methods untyped, as the booted app reports them
+          fix: add a signature for it: a gem's from gem_rbs_collection, or the app's own under sig/
       TEXT
     end
   end
@@ -141,8 +143,8 @@ class CLITest < Minitest::Test
       _, out, = Shop.railscan(dir, "untyped", "--json")
       assert_equal({ "owner" => "Comment", "subject" => "association commentable",
                      "reason" => "a polymorphic association can hold a record of any model", "fix" => nil },
-                   JSON.parse(out.lines.first))
-      assert_equal 9, out.lines.size
+                   JSON.parse(out.lines.fetch(1)))
+      assert_equal 10, out.lines.size
     end
   end
 

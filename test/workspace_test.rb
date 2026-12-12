@@ -115,13 +115,13 @@ class WorkspaceTest < Minitest::Test
       workspace = Railscan::Workspace.new(dir)
       File.write(File.join(dir, "sig/order.rbs"), "class Order\nend\n")
       assert_equal "sig/order.rbs", workspace.changed_input(Shop.facts)
-      facts = workspace.fresh_facts(Railscan::Declarations.read(dir, []).claims)
+      facts = workspace.fresh_facts(Railscan::Declarations.read(dir, []), libraries: false)
       assert_equal Shop.facts.namespaces, facts.namespaces
       assert_equal [{ "summary" => Shop.facts.answers.find { _1.name == "Order" }&.instance_methods&.fetch("summary") }, {}],
                    [Shop.facts, facts].map { |each| each.answers.find { _1.name == "Order" }&.instance_methods }
       assert_nil workspace.changed_input(facts)
       File.write(File.join(dir, "app/services/shipping_quote.rb"), "\n", mode: "a")
-      assert_raises(Railscan::Workspace::BootFailed) { workspace.fresh_facts(Railscan::Declarations.read(dir, []).claims) }
+      assert_raises(Railscan::Workspace::BootFailed) { workspace.fresh_facts(Railscan::Declarations.read(dir, []), libraries: false) }
     end
   end
 
@@ -133,9 +133,10 @@ class WorkspaceTest < Minitest::Test
       FileUtils.rm(File.join(dir, "bin/rails"))
       workspace = Railscan::Workspace.new(dir)
       File.write(File.join(dir, "sig/order.rbs"), "class Order\n  def summary: () -> String\n  def total: () -> Integer\nend\n")
-      claims = Railscan::Declarations.read(dir, []).claims
+      declared = Railscan::Declarations.read(dir, [])
+      claims = declared.claims
       assert_equal ["Order#total", Railscan::FalseSignatures::Place.new(path: "sig/order.rbs", line: 3, column: 2)], claims.unanswered(Shop.facts.answers)
-      assert_raises(Railscan::Workspace::BootFailed) { workspace.fresh_facts(claims) }
+      assert_raises(Railscan::Workspace::BootFailed) { workspace.fresh_facts(declared, libraries: false) }
     end
   end
 end

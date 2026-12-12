@@ -17,12 +17,13 @@ module Railscan
     :models, #: Array[Facts::Model]
     :tableless, #: Array[Facts::Tableless]
     :unloaded, #: Array[String]
+    :outside, #: Array[Facts::Outside]?
     :answers #: Array[Facts::Answer]
   )
 
   class Facts
     # The facts format. A change that an older railscan cannot read raises it.
-    FORMAT = 5 #: Integer
+    FORMAT = 6 #: Integer
 
     # The JSON is not facts this railscan can read.
     class Invalid < StandardError; end
@@ -181,6 +182,18 @@ module Railscan
       def self.replies_value(replies) = replies.transform_values { _1.is_a?(Method) ? _1.to_json_value : _1 }
     end
 
+    # A class or module outside the app's own code that one of the app's
+    # mixes in, descends from, or takes as its self type, or that holds one
+    # of those, which the signatures the app read when railscan asked did
+    # not declare: its shape as Ruby reports it, every method it defines
+    # itself, wherever the file. library names the gem that defines it, or
+    # for a file of Ruby's own library the path under it with "-" for "/",
+    # as RBS names its standard libraries; nil when it is neither.
+    Outside = Data.define(
+      :library, #: String?
+      :namespace #: Namespace
+    )
+
     # Something railscan leaves untyped, why, and what the app can do about it.
     Untyped = Data.define(
       :subject, #: String
@@ -236,6 +249,17 @@ module Railscan
     #: (String) -> Facts
     def self.load(path) = parse(File.read(path, encoding: "UTF-8"))
 
+    # @rbs namespace: Namespace
+    #: (Namespace) -> Hash[Symbol, untyped]
+    def self.namespace_value(namespace)
+      namespace.to_h.merge(
+        defined_methods: namespace.defined_methods.map(&:to_json_value),
+        record: namespace.record&.to_h,
+        generated_methods: namespace.generated_methods.map(&:to_json_value),
+        mailer_actions: namespace.mailer_actions.map(&:to_json_value)
+      )
+    end
+
     #: () -> Hash[Symbol, untyped]
     def to_h
       {
@@ -243,14 +267,7 @@ module Railscan
         rails: rails,
         inputs: inputs.to_h,
         route_helpers: route_helpers,
-        namespaces: namespaces.map do |namespace|
-          namespace.to_h.merge(
-            defined_methods: namespace.defined_methods.map(&:to_json_value),
-            record: namespace.record&.to_h,
-            generated_methods: namespace.generated_methods.map(&:to_json_value),
-            mailer_actions: namespace.mailer_actions.map(&:to_json_value)
-          )
-        end,
+        namespaces: namespaces.map { Facts.namespace_value(_1) },
         models: models.map do |model|
           model.to_h.merge(
             attributes: model.attributes.map { _1.to_h.compact.merge(reads: _1.reads, writes: _1.writes) },
@@ -266,6 +283,7 @@ module Railscan
         end,
         tableless: tableless.map(&:to_h),
         unloaded: unloaded,
+        outside: outside&.map { { library: _1.library, namespace: Facts.namespace_value(_1.namespace) } },
         answers: answers.map(&:to_json_value)
       }
     end
@@ -316,6 +334,7 @@ module Railscan
           models: each("models") { _1.model },
           tableless: each("tableless") { Tableless.new(name: _1.fetch("name", String), table: _1.fetch("table", String)) },
           unloaded: each("unloaded") { _1.as(String) },
+          outside: self["outside"].value.nil? ? nil : each("outside") { Outside.new(library: _1.optional("library", String), namespace: _1["namespace"].namespace) },
           answers: each("answers") { _1.answer }
         )
       end

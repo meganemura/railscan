@@ -108,7 +108,9 @@ module Railscan
 
     # Reflects the app and writes the facts as JSON to the given path. The
     # request is a JSON file of the names to answer about, which railscan
-    # reads from the app's own signature files: Reflect cannot read RBS.
+    # reads from the app's own signature files, and of the classes and
+    # modules the signatures the app reads declare, or null when railscan
+    # did not read them: Reflect cannot read RBS.
     # @rbs path: String
     # @rbs request: String
     # : (String, String) -> void
@@ -297,6 +299,8 @@ module Railscan
     class Namespaces
       VISIBILITIES: Array[Symbol]
 
+      MODULE_NAME: UnboundMethod
+
       # The self of a helper module, which Rails mixes into every view.
       VIEW: String
 
@@ -306,6 +310,15 @@ module Railscan
 
       # : () -> Array[Hash[Symbol, untyped]]
       def read: () -> Array[Hash[Symbol, untyped]]
+
+      # The classes and modules outside the app's own code that the read
+      # ones mix in, descend from, or take as their self type, and in turn
+      # theirs and the ones that hold them, leaving out what declared
+      # names. Each comes with the library that defines it.
+      # @rbs read: Array[Hash[Symbol, untyped]]
+      # @rbs declared: Set[String]
+      # : (Array[Hash[Symbol, untyped]], Set[String]) -> Array[Hash[Symbol, untyped]]
+      def outside: (Array[Hash[Symbol, untyped]], Set[String]) -> Array[Hash[Symbol, untyped]]
 
       private
 
@@ -338,8 +351,22 @@ module Railscan
       def real: (String) -> String?
 
       # @rbs mod: untyped
-      # : (untyped) -> Hash[Symbol, untyped]
-      def namespace: (untyped) -> Hash[Symbol, untyped]
+      # @rbs outside: bool
+      # : (untyped, ?outside: bool) -> Hash[Symbol, untyped]
+      def namespace: (untyped, ?outside: bool) -> Hash[Symbol, untyped]
+
+      # The class or module of the name, nil when there is none or the name
+      # is not its own.
+      # @rbs name: String
+      # : (String) -> untyped
+      def lookup: (String) -> untyped
+
+      # The gem that defines the class or module, by where its constant was
+      # first set; for a file of Ruby's own library, the path under it with
+      # "-" for "/", as RBS names its standard libraries, such as net-http.
+      # @rbs mod: untyped
+      # : (untyped) -> String?
+      def library: (untyped) -> String?
 
       # The methods Rails generates for a class that is not a model, which
       # writes its models' own: instance methods by the rule of
@@ -386,9 +413,11 @@ module Railscan
       # : (untyped) -> bool
       def helper?: (untyped) -> bool
 
+      # The methods the chain defines in the app's own files, or anywhere.
       # @rbs chain: Array[untyped]
-      # : (Array[untyped]) -> Array[Hash[Symbol, untyped]]
-      def defined_methods: (Array[untyped]) -> Array[Hash[Symbol, untyped]]
+      # @rbs anywhere: bool
+      # : (Array[untyped], ?anywhere: bool) -> Array[Hash[Symbol, untyped]]
+      def defined_methods: (Array[untyped], ?anywhere: bool) -> Array[Hash[Symbol, untyped]]
 
       # @rbs mod: untyped
       # : (untyped) -> Hash[Symbol, untyped]?

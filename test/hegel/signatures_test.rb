@@ -139,7 +139,7 @@ class SignaturesPropertyTest < Minitest::Test
       route_helpers: tc.draw(arrays(sampled_from(%w[root_path root_url order_path order_url]), max_size: 4, unique: true)).sort,
       namespaces: namespaces.sort_by(&:name), models: models,
       tableless: tc.draw(subsequences(others)).map { Railscan::Facts::Tableless.new(name: _1, table: _1.downcase) },
-      unloaded: [],
+      unloaded: [], outside: [],
       answers: []
     )
   end

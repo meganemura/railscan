@@ -262,6 +262,10 @@ module Railscan
     #: (String) -> bool
     def declared?(name) = @entries.key?(name)
 
+    # Every class and module the declarations name.
+    #: () -> Array[String]
+    def names = @entries.keys.sort
+
     # Whether the name is a class or module alias, such as `class A = B`.
     # @rbs name: String
     #: (String) -> bool

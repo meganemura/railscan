@@ -8,6 +8,7 @@ require "active_record/railtie"
 require "action_mailer/railtie"
 
 Bundler.require(*Rails.groups)
+require_relative "../vendor/tracking/tracking"
 
 module Shop
   class Application < Rails::Application

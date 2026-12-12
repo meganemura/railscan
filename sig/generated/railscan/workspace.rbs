@@ -64,9 +64,13 @@ module Railscan
     # each name the claims of the app's own signature files name, and
     # writes the facts. The child writes to a scratch file, and the facts
     # file is replaced only by facts that parse.
+    # declared names the classes and modules the signatures the app reads
+    # declare; with it, the facts describe the ones the app's code leans on
+    # that none of them declares. nil leaves those out.
     # @rbs claims: FalseSignatures::Claims
-    # : (FalseSignatures::Claims) -> Facts
-    def reflect: (FalseSignatures::Claims) -> Facts
+    # @rbs declared: Array[String]?
+    # : (FalseSignatures::Claims, ?Array[String]?) -> Facts
+    def reflect: (FalseSignatures::Claims, ?Array[String]?) -> Facts
 
     # Why railscan cannot boot an app here, nil when it can try.
     # : () -> String?
@@ -79,9 +83,16 @@ module Railscan
     # files, and the facts answer every name the claims name, the facts
     # stand without a boot: their record of the inputs is brought up to
     # date, and they keep the answers the claims still ask for.
-    # @rbs claims: FalseSignatures::Claims
-    # : (FalseSignatures::Claims) -> Facts
-    def fresh_facts: (FalseSignatures::Claims) -> Facts
+    # Facts read with no declarations to hold the classes and modules
+    # outside the app's code against, as railscan facts reads them, are
+    # read again too.
+    # libraries says the declarations hold the libraries the Steepfile
+    # names; without them, nothing says which classes outside the app's
+    # code have a signature, so the facts describe none.
+    # @rbs declared: Declarations
+    # @rbs libraries: bool
+    # : (Declarations, libraries: bool) -> Facts
+    def fresh_facts: (Declarations, libraries: bool) -> Facts
 
     # The classes and modules of the checked files, paths from the root,
     # that the app's autoloaders do not load, such as its tests: Reflect

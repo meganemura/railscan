@@ -99,9 +99,13 @@ module Railscan
     # each name the claims of the app's own signature files name, and
     # writes the facts. The child writes to a scratch file, and the facts
     # file is replaced only by facts that parse.
+    # declared names the classes and modules the signatures the app reads
+    # declare; with it, the facts describe the ones the app's code leans on
+    # that none of them declares. nil leaves those out.
     # @rbs claims: FalseSignatures::Claims
-    #: (FalseSignatures::Claims) -> Facts
-    def reflect(claims)
+    # @rbs declared: Array[String]?
+    #: (FalseSignatures::Claims, ?Array[String]?) -> Facts
+    def reflect(claims, declared = nil)
       reason = unbootable
       raise BootFailed.new(reason, "") if reason
 
@@ -110,7 +114,7 @@ module Railscan
       scratch = File.join(@root, ".railscan", "facts.#{Process.pid}.json")
       request = File.join(@root, ".railscan", "request.#{Process.pid}.json")
       begin
-        File.write(request, JSON.generate(claims.request.transform_values(&:to_h)), encoding: "UTF-8")
+        File.write(request, JSON.generate({ answers: claims.request.transform_values(&:to_h), declared: declared }), encoding: "UTF-8")
         output, status = unbundled { Open3.capture2e(RbConfig.ruby, rails, "runner", RUNNER, scratch, request, chdir: @root) }
         unless status.success? && File.file?(scratch)
           raise BootFailed.new("bin/rails runner failed while railscan read the app's models (exit #{status.exitstatus})", output)
@@ -137,16 +141,25 @@ module Railscan
     # files, and the facts answer every name the claims name, the facts
     # stand without a boot: their record of the inputs is brought up to
     # date, and they keep the answers the claims still ask for.
-    # @rbs claims: FalseSignatures::Claims
-    #: (FalseSignatures::Claims) -> Facts
-    def fresh_facts(claims)
+    # Facts read with no declarations to hold the classes and modules
+    # outside the app's code against, as railscan facts reads them, are
+    # read again too.
+    # libraries says the declarations hold the libraries the Steepfile
+    # names; without them, nothing says which classes outside the app's
+    # code have a signature, so the facts describe none.
+    # @rbs declared: Declarations
+    # @rbs libraries: bool
+    #: (Declarations, libraries: bool) -> Facts
+    def fresh_facts(declared, libraries:)
+      claims = declared.claims
+      names = (declared.names if libraries)
       current = facts
-      return reflect(claims) if current.nil? || claims.unanswered(current.answers)
+      return reflect(claims, names) if current.nil? || (libraries && current.outside.nil?) || claims.unanswered(current.answers)
 
       inputs = current.inputs.reread(@root)
       changes = inputs.changes_since(current.inputs)
       return current if changes.empty?
-      return reflect(claims) unless changes.all? { Inputs.signature_only?(_1) }
+      return reflect(claims, names) unless changes.all? { Inputs.signature_only?(_1) }
 
       refreshed = current.with(inputs: inputs, answers: claims.kept(current.answers))
       File.write(File.join(@root, FACTS), refreshed.to_json)

@@ -19,14 +19,16 @@ module Railscan
 
     attr_reader unloaded(): Array[String]
 
+    attr_reader outside(): Array[Facts::Outside]?
+
     attr_reader answers(): Array[Facts::Answer]
 
-    def self.new: (String rails, Inputs inputs, Array[String] route_helpers, Array[Facts::Namespace] namespaces, Array[Facts::Model] models, Array[Facts::Tableless] tableless, Array[String] unloaded, Array[Facts::Answer] answers) -> instance
-                | (rails: String, inputs: Inputs, route_helpers: Array[String], namespaces: Array[Facts::Namespace], models: Array[Facts::Model], tableless: Array[Facts::Tableless], unloaded: Array[String], answers: Array[Facts::Answer]) -> instance
+    def self.new: (String rails, Inputs inputs, Array[String] route_helpers, Array[Facts::Namespace] namespaces, Array[Facts::Model] models, Array[Facts::Tableless] tableless, Array[String] unloaded, Array[Facts::Outside]? outside, Array[Facts::Answer] answers) -> instance
+                | (rails: String, inputs: Inputs, route_helpers: Array[String], namespaces: Array[Facts::Namespace], models: Array[Facts::Model], tableless: Array[Facts::Tableless], unloaded: Array[String], outside: Array[Facts::Outside]?, answers: Array[Facts::Answer]) -> instance
 
-    def self.members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :answers ]
+    def self.members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :outside, :answers ]
 
-    def members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :answers ]
+    def members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :outside, :answers ]
   end
 
   class Facts
@@ -307,6 +309,26 @@ module Railscan
       def self.replies_value: (Hash[String, Method | "below" | nil]) -> Hash[String, untyped]
     end
 
+    # A class or module outside the app's own code that one of the app's
+    # mixes in, descends from, or takes as its self type, or that holds one
+    # of those, which the signatures the app read when railscan asked did
+    # not declare: its shape as Ruby reports it, every method it defines
+    # itself, wherever the file. library names the gem that defines it, or
+    # for a file of Ruby's own library the path under it with "-" for "/",
+    # as RBS names its standard libraries; nil when it is neither.
+    class Outside < Data
+      attr_reader library(): String?
+
+      attr_reader namespace(): Namespace
+
+      def self.new: (String? library, Namespace namespace) -> instance
+                  | (library: String?, namespace: Namespace) -> instance
+
+      def self.members: () -> [ :library, :namespace ]
+
+      def members: () -> [ :library, :namespace ]
+    end
+
     # Something railscan leaves untyped, why, and what the app can do about it.
     class Untyped < Data
       attr_reader subject(): String
@@ -386,6 +408,10 @@ module Railscan
     # @rbs path: String
     # : (String) -> Facts
     def self.load: (String) -> Facts
+
+    # @rbs namespace: Namespace
+    # : (Namespace) -> Hash[Symbol, untyped]
+    def self.namespace_value: (Namespace) -> Hash[Symbol, untyped]
 
     # : () -> Hash[Symbol, untyped]
     def to_h: () -> Hash[Symbol, untyped]

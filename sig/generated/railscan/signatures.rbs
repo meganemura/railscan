@@ -45,6 +45,10 @@ module Railscan
 
     UNDECLARED_FIX: String
 
+    # The standard libraries RBS ships signatures for, by the names a
+    # Steepfile's library takes.
+    STANDARD_LIBRARIES: Set[String]
+
     # The query methods of a model's class, as the Rails signatures declare
     # them for any model.
     CLASS_METHODS: String
@@ -213,6 +217,12 @@ module Railscan
       # @rbs name: String?
       # : (String?) -> String?
       def url_helpers_of: (String?) -> String?
+
+      # What the app can do to give the class or module named a signature:
+      # name its standard library in the Steepfile when RBS ships one.
+      # @rbs name: String
+      # : (String) -> String
+      def undeclared_fix: (String) -> String
 
       # @rbs owner: String
       # @rbs subject: String

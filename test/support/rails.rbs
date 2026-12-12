@@ -25,6 +25,9 @@ module ActionMailer
   class Base
   end
 
+  module MailHelper
+  end
+
   class MessageDelivery
     def deliver_later: () -> untyped
   end

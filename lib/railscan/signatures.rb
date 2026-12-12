@@ -87,6 +87,10 @@ module Railscan
 
     UNDECLARED_FIX = "add a signature for it: a gem's from gem_rbs_collection, or the app's own under sig/" #: String
 
+    # The standard libraries RBS ships signatures for, by the names a
+    # Steepfile's library takes.
+    STANDARD_LIBRARIES = Dir.children(RBS::Repository::DEFAULT_STDLIB_ROOT.to_s).to_set #: Set[String]
+
     # The query methods of a model's class, as the Rails signatures declare
     # them for any model.
     CLASS_METHODS = "ActiveRecord::Base::ClassMethods" #: String
@@ -277,9 +281,22 @@ module Railscan
       # @rbs declared: Declarations
       # @rbs outlines: Array[Outline::Namespace]
       def initialize(facts, declared, outlines = []) #: void
-        @facts = Signatures.merge(facts, declared, outlines) #: Facts
+        merged = Signatures.merge(facts, declared, outlines)
+        # A class or module outside the app's code that a standard library
+        # of RBS's declares is the Steepfile's to name: a skeleton would
+        # stand in the way of the real signature.
+        outside, @standard = (merged.outside || []).reject { declared.declared?(_1.namespace.name) || merged.namespace(_1.namespace.name) }
+                                                   .partition { !STANDARD_LIBRARIES.include?(_1.library) }
+        @outside = outside.to_set { _1.namespace.name } #: Set[String]
+        @facts = merged.with(namespaces: (merged.namespaces + outside.map(&:namespace)).sort_by(&:name)) #: Facts
         @declared = declared
         @untyped = []
+        outside.each do |found|
+          name = found.namespace.name
+          from = found.library ? " (it comes from #{found.library})" : ""
+          leave(name, "methods", "the signatures the app reads do not declare #{name}, so railscan writes its methods untyped, as the booted app reports them#{from}",
+                UNDECLARED_FIX)
+        end
         @files = write
       end
 
@@ -317,6 +334,8 @@ module Railscan
       # @rbs name: String
       #: (String) -> String?
       def record_of(name)
+        return nil if @outside.include?(name)
+
         includers = @facts.namespaces.select { _1.includes.include?(name) }
         return nil unless includers.size == 1 && (includer = includers.first) && model?(includer.name)
 
@@ -340,6 +359,15 @@ module Railscan
       # @rbs name: String?
       #: (String?) -> String?
       def url_helpers_of(name) = name && @facts.namespace(name)&.url_helpers
+
+      # What the app can do to give the class or module named a signature:
+      # name its standard library in the Steepfile when RBS ships one.
+      # @rbs name: String
+      #: (String) -> String
+      def undeclared_fix(name)
+        library = @standard.find { _1.namespace.name == name }&.library
+        library ? "add library \"#{library}\" to the Steepfile's target; RBS ships its signatures" : UNDECLARED_FIX
+      end
 
       # @rbs owner: String
       # @rbs subject: String
@@ -509,7 +537,7 @@ module Railscan
       def known(name, role)
         return @writer.instance(name) if @writer.known?(name)
 
-        @writer.leave(@name, "#{role} #{name}", "the signatures the app reads do not declare #{name}, so railscan leaves it out", UNDECLARED_FIX)
+        @writer.leave(@name, "#{role} #{name}", "the signatures the app reads do not declare #{name}, so railscan leaves it out", @writer.undeclared_fix(name))
       end
 
       # @rbs kind: Symbol

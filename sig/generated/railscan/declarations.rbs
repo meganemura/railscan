@@ -146,6 +146,10 @@ module Railscan
     # : (String) -> bool
     def declared?: (String) -> bool
 
+    # Every class and module the declarations name.
+    # : () -> Array[String]
+    def names: () -> Array[String]
+
     # Whether the name is a class or module alias, such as `class A = B`.
     # @rbs name: String
     # : (String) -> bool

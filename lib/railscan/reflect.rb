@@ -141,7 +141,9 @@ module Railscan
 
     # Reflects the app and writes the facts as JSON to the given path. The
     # request is a JSON file of the names to answer about, which railscan
-    # reads from the app's own signature files: Reflect cannot read RBS.
+    # reads from the app's own signature files, and of the classes and
+    # modules the signatures the app reads declare, or null when railscan
+    # did not read them: Reflect cannot read RBS.
     # @rbs path: String
     # @rbs request: String
     #: (String, String) -> void
@@ -158,7 +160,8 @@ module Railscan
 
       own = ActiveRecord::Base.descendants.select { own?(_1, root) }.sort_by(&:name)
       models, tableless = own.reject(&:abstract_class?).partition(&:table_exists?)
-      namespaces = Namespaces.new(root, roots).read
+      reader = Namespaces.new(root, roots)
+      namespaces = reader.read
       read = models.map { [_1, model(_1, root, own, models, roots.map { |dir| File.join(root, dir) })] }
       # Last, because naming what a model hands on defines the attribute
       # methods of both sides, which gives each an id_value alias that a
@@ -166,9 +169,11 @@ module Railscan
       read.each { |klass, fact| fact[:generated_methods] += missing_delegated(klass, fact[:untyped]) }
       # Last of all, because it defines the attribute methods of the
       # models it is asked about, as their first record would.
-      answers = Answers.new(JSON.parse(File.read(request, encoding: "UTF-8"))).read
+      asked = JSON.parse(File.read(request, encoding: "UTF-8"))
+      answers = Answers.new(asked.fetch("answers")).read
+      declared = asked.fetch("declared")&.to_set
       facts = {
-        railscan: 5,
+        railscan: 6,
         rails: Rails.version,
         inputs: inputs.to_h,
         route_helpers: route_helpers,
@@ -176,6 +181,7 @@ module Railscan
         models: read.map(&:last),
         tableless: tableless.map { { name: _1.name, table: _1.table_name } },
         unloaded: unloaded(root, inputs),
+        outside: declared && reader.outside(namespaces, declared),
         answers: answers
       }
       File.write(path, JSON.generate(facts))
@@ -624,6 +630,8 @@ module Railscan
     class Namespaces
       VISIBILITIES = %i[public protected private].freeze #: Array[Symbol]
 
+      MODULE_NAME = Module.instance_method(:name) #: UnboundMethod
+
       # The self of a helper module, which Rails mixes into every view.
       VIEW = "ActionView::Base" #: String
 
@@ -651,6 +659,30 @@ module Railscan
           queue.concat(nested(mod))
         end
         found.sort.map { |_, mod| namespace(mod) }
+      end
+
+      # The classes and modules outside the app's own code that the read
+      # ones mix in, descend from, or take as their self type, and in turn
+      # theirs and the ones that hold them, leaving out what declared
+      # names. Each comes with the library that defines it.
+      # @rbs read: Array[Hash[Symbol, untyped]]
+      # @rbs declared: Set[String]
+      #: (Array[Hash[Symbol, untyped]], Set[String]) -> Array[Hash[Symbol, untyped]]
+      def outside(read, declared)
+        own = read.to_set { _1[:name] }
+        queue = read.flat_map { [_1[:superclass], *_1[:includes], *_1[:extends], _1[:self_type]] }.compact
+        found = {} #: Hash[String, Hash[Symbol, untyped]]
+        while (name = queue.shift)
+          next if own.include?(name) || declared.include?(name) || found.key?(name)
+
+          mod = lookup(name) or next
+          described = namespace(mod, outside: true)
+          found[name] = { library: library(mod), namespace: described }
+          parts = name.split("::")
+          queue.concat([described[:superclass], *described[:includes], *described[:extends]].compact)
+          queue.concat((1...parts.size).map { parts.take(_1).join("::") })
+        end
+        found.sort.map(&:last)
       end
 
       private
@@ -701,8 +733,9 @@ module Railscan
       def real(path) = @real.fetch(path) { @real[path] = Reflect.real(path) }
 
       # @rbs mod: untyped
-      #: (untyped) -> Hash[Symbol, untyped]
-      def namespace(mod)
+      # @rbs outside: bool
+      #: (untyped, ?outside: bool) -> Hash[Symbol, untyped]
+      def namespace(mod, outside: false)
         klass = mod.is_a?(Class)
         # An anonymous superclass, such as the one Data.define returns, has
         # no name RBS can write, so the class stands on the nearest named one
@@ -713,7 +746,7 @@ module Railscan
           chain << stop
           stop = stop.superclass
         end
-        self_type = klass ? nil : self_type(mod)
+        self_type = klass || outside ? nil : self_type(mod)
         # A view answers the route helpers, so a helper module may call them.
         view = self_type == VIEW ? "paths" : nil
         {
@@ -724,12 +757,45 @@ module Railscan
           extends: direct(mod.singleton_class.ancestors.drop(1) - (klass ? stop.singleton_class : Module).ancestors),
           self_type: self_type,
           constants: mod.constants(false).reject { named(mod.const_get(_1, false), "#{mod.name}::#{_1}") }.map(&:to_s).sort,
-          defined_methods: defined_methods(chain),
+          defined_methods: defined_methods(chain, anywhere: outside),
           record: record(mod),
-          url_helpers: @url_helpers.find { |_, helpers| mod.include?(helpers) }&.first || view,
-          generated_methods: generated(mod),
-          mailer_actions: mailer_actions(mod)
+          url_helpers: outside ? nil : @url_helpers.find { |_, helpers| mod.include?(helpers) }&.first || view,
+          generated_methods: outside ? [] : generated(mod),
+          mailer_actions: outside ? [] : mailer_actions(mod)
         }
+      end
+
+      # The class or module of the name, nil when there is none or the name
+      # is not its own.
+      # @rbs name: String
+      #: (String) -> untyped
+      def lookup(name)
+        value = Object.const_get(name)
+        # Through Module's own methods, so a constant that stands in for
+        # another, such as a deprecated one, answers for itself and warns
+        # nothing.
+        Module === value && MODULE_NAME.bind_call(value) == name ? value : nil
+      rescue NameError, LoadError
+        nil
+      end
+
+      # The gem that defines the class or module, by where its constant was
+      # first set; for a file of Ruby's own library, the path under it with
+      # "-" for "/", as RBS names its standard libraries, such as net-http.
+      # @rbs mod: untyped
+      #: (untyped) -> String?
+      def library(mod)
+        file = Object.const_source_location(mod.name)&.first
+        real = file && real(file) or return nil
+        @gems ||= Gem.loaded_specs.values.filter_map { |spec| Reflect.real(spec.full_gem_path)&.then { [spec.name, "#{_1}/"] } }
+        gem, = @gems.find { |_, dir| real.start_with?(dir) }
+        # Zeitwerk sets the module of a directory with no file of its own,
+        # which says nothing of the gem that the directory belongs to.
+        return nil if gem == "zeitwerk" && !mod.name.start_with?("Zeitwerk")
+        return gem if gem
+
+        lib = Reflect.real(RbConfig::CONFIG["rubylibdir"])
+        lib && real.start_with?("#{lib}/") ? real.delete_prefix("#{lib}/").delete_suffix(".rb").tr("/", "-") : nil
       end
 
       # The methods Rails generates for a class that is not a model, which
@@ -818,16 +884,18 @@ module Railscan
         @helpers.include?(mod)
       end
 
+      # The methods the chain defines in the app's own files, or anywhere.
       # @rbs chain: Array[untyped]
-      #: (Array[untyped]) -> Array[Hash[Symbol, untyped]]
-      def defined_methods(chain)
+      # @rbs anywhere: bool
+      #: (Array[untyped], ?anywhere: bool) -> Array[Hash[Symbol, untyped]]
+      def defined_methods(chain, anywhere: false)
         found = {} #: Hash[[bool, Symbol], Hash[Symbol, untyped]]
         chain.each do |owner|
           [[owner, false], [owner.singleton_class, true]].each do |holder, singleton|
             VISIBILITIES.each do |visibility|
               holder.public_send(:"#{visibility}_instance_methods", false).each do |name|
                 method = holder.instance_method(name)
-                next unless own_file?(method.source_location&.first)
+                next unless anywhere || own_file?(method.source_location&.first)
 
                 found[[singleton, name]] ||= {
                   name: name.to_s, singleton: singleton, visibility: visibility.to_s,

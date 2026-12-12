@@ -119,6 +119,8 @@ A `Data` class gets a reader for each member and both forms of `new` and `[]`, a
 
 The app's own code is what the autoloaders load from directories inside the app's root, except `vendor/` and the directories gems are installed in. Every autoloaded file is an input of the facts. Tests, initializers, and files the app requires by hand are not autoloaded, so the booted app does not show them to railscan.
 
+**Classes and modules of a gem with no signature.** When the app's code descends from, includes, or extends a class or module that no signature the app reads declares, such as a gem's that the RBS collection has no signatures for, railscan writes a skeleton of it too, from the booted app: the methods it defines, with the parameters Ruby reports, and its superclass and mixins where a signature knows them. It does the same for the classes and modules that hold it, so the name resolves. `railscan untyped` lists each one, with the gem it comes from. A class of a standard library that RBS ships signatures for, such as `Net::HTTP`, gets no skeleton: `railscan untyped` says to add `library "net-http"` to the Steepfile instead. railscan reads these only once the RBS collection is installed, because before that it cannot tell which classes have a signature.
+
 **Tests and other code the autoloaders do not load.** A Ruby file the Steepfile checks that the autoloaders do not load, such as a test, gets a skeleton too, read from its source. So does a file that the autoloaders ignore inside a directory they load, such as `lib/ext` under `autoload_lib(ignore: %w[ext])`. railscan reads it with Prism on every run and the facts do not keep it, so a changed test needs no new read of the app. To type check the tests, add `test` to the check line:
 
 ```ruby
