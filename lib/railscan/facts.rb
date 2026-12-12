@@ -22,12 +22,13 @@ module Railscan
     :patches, #: Array[Facts::Patch]
     :views, #: Array[Facts::View]
     :config_options, #: Array[String]
+    :load_hooks, #: Array[Facts::LoadHook]
     :answers #: Array[Facts::Answer]
   )
 
   class Facts
     # The facts format. A change that an older railscan cannot read raises it.
-    FORMAT = 11 #: Integer
+    FORMAT = 12 #: Integer
 
     # The JSON is not facts this railscan can read.
     class Invalid < StandardError; end
@@ -207,7 +208,14 @@ module Railscan
       :namespace #: Namespace
     )
 
-# A class of a library the app stands on, with the modules a gem mixes
+    # A name ActiveSupport.on_load takes, with the one class or module it
+    # ran its blocks on, which is their self.
+    LoadHook = Data.define(
+      :name, #: String
+      :base #: String
+    )
+
+    # A class of a library the app stands on, with the modules a gem mixes
     # into it, by name, that no signature declares: the ones it includes,
     # extends, and prepends.
     Patch = Data.define(
@@ -318,6 +326,7 @@ module Railscan
         referenced: referenced&.map(&:to_h),
         patches: patches.map(&:to_h),
         config_options: config_options,
+        load_hooks: load_hooks.map(&:to_h),
         views: views.map { { helpers: _1.helpers, helper_methods: _1.helper_methods.map(&:to_json_value) } },
         answers: answers.map(&:to_json_value)
       }
@@ -373,6 +382,7 @@ module Railscan
           referenced: self["referenced"].value.nil? ? nil : each("referenced") { Reference.new(path: _1.fetch("path", String), nesting: _1.each("nesting") { |name| name.as(String) }) },
           patches: each("patches") { Patch.new(name: _1.fetch("name", String), includes: _1.each("includes") { |name| name.as(String) }, extends: _1.each("extends") { |name| name.as(String) }, prepends: _1.each("prepends") { |name| name.as(String) }) },
           config_options: each("config_options") { _1.as(String) },
+          load_hooks: each("load_hooks") { LoadHook.new(name: _1.fetch("name", String), base: _1.fetch("base", String)) },
           views: each("views") { View.new(helpers: _1.each("helpers") { |name| name.as(String) }, helper_methods: _1.each("helper_methods") { |method| method.defined_method }) },
           answers: each("answers") { _1.answer }
         )

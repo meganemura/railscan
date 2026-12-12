@@ -361,7 +361,8 @@ railscan は、ブロックが始まる行の行末にコメントを足して�
 Concern の `class_methods do` には `# @implements ::Concern::ClassMethods` を足し、その中の各メソッドの `def` の行に `# @type self: singleton(::Model)` を足します。
 このモデルは Concern を include する一つのモデル、なければ Concern の self 型で、メソッドはそのクラスの上で動きます。
 Concern が自分で書いた `module ClassMethods` には `@implements` は要らず、その中のメソッドに同じ `@type self` を足します。
-`has_many :items do` のブロックには、Active Record がそのブロックから作るモジュールの `# @implements ::Model::ItemsAssociationExtension` を足し、その中の各メソッドの `def` の行に `# @type self: ::Item::ActiveRecord_Associations_CollectionProxy & ::Model::ItemsAssociationExtension` を足します。
+`ActiveSupport.on_load(:active_storage_blob) do` のブロックには、メソッドを定義するなら Rails がそれを動かしたクラスの `# @implements ::ActiveStorage::Blob` を、定義しないなら `# @type self: singleton(::ActiveStorage::Blob)` を足します。
+モデルや Concern の `included do` の中の `has_many :items do` のブロックには、Active Record がそのブロックから作るモジュールの `# @implements ::Model::ItemsAssociationExtension` を足し、その中の各メソッドの `def` の行に `# @type self: ::Item::ActiveRecord_Associations_CollectionProxy & ::Model::ItemsAssociationExtension` を足します。
 そのモジュールを extend する関連がすべて一つのモデルを持つとき、メソッドはそのモジュールを extend したプロキシの上で動くからです。
 `before_action do`、`before_save do`、`rescue_from KeyError do`、`content_security_policy do |policy|` のように、Rails がインスタンスの上で動かすコールバックのブロックには、`# @type self: ::Klass` を足します。
 クラスの本体でも、Concern の `included do` の中でも同じです。

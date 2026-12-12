@@ -63,6 +63,22 @@ module Railscan
       def members: () -> [ :line, :name, :run_elsewhere, :defs, :block ]
     end
 
+    # Where a block sits in a concern's `included do`, the name of what its
+    # defs define starts from the class that includes the concern, which
+    # INCLUDED marks with the concern's name.
+    INCLUDED: Regexp
+
+    # The name with the class that includes the concern in place of the
+    # mark, nil where no one class does; the name as it is without a mark.
+    # @rbs name: String
+    # @rbs instance_of: ^(String) -> String?
+    # : (String, ^(String) -> String?) -> String?
+    def self.owned: (String, ^(String) -> String?) -> String?
+
+    # The name a block of ActiveSupport.on_load stands for until
+    # instance_of says the class or module it runs on: `<on_load:name>`.
+    ON_LOAD: String
+
     # A block Ruby runs on an instance of the class or module its call sits
     # in: the line it opens on and that class or module.
     class Callback < Data
@@ -103,6 +119,12 @@ module Railscan
     # @rbs callbacks: Array[Callback]
     # : (Prism::ModuleNode | Prism::ClassNode, String, Array[Callback]) -> void
     def self.instance_blocks: (Prism::ModuleNode | Prism::ClassNode, String, Array[Callback]) -> void
+
+    # The line a block opens on, when it opens with `do` on a line that
+    # ends with its parameters, where a comment can say its self.
+    # @rbs block: Prism::Node?
+    # : (Prism::Node?) -> Integer?
+    def self.do_line: (Prism::Node?) -> Integer?
 
     # The block of the call, when it opens with `do` on a line that ends with
     # its parameters, and its body defines a method.

@@ -177,7 +177,7 @@ module Railscan
       helpers = namespaces.select { _1[:self_type] == Namespaces::VIEW }.to_set { _1[:name] }
       views = reader.views(helpers, namespaces.to_set { _1[:name] }, declared)
       facts = {
-        railscan: 11,
+        railscan: 12,
         rails: Rails.version,
         inputs: inputs.to_h,
         route_helpers: route_helpers,
@@ -191,10 +191,24 @@ module Railscan
         referenced: referenced,
         patches: patches,
         config_options: config_options,
+        load_hooks: load_hooks,
         views: views,
         answers: answers
       }
       File.write(path, JSON.generate(facts))
+    end
+
+    # Each name ActiveSupport.on_load has run blocks for on one named class
+    # or module: a block the app hands it runs with that one as self. A name
+    # with several, such as :action_controller for both kinds of
+    # controller, says no one self.
+    #: () -> Array[Hash[Symbol, String]]
+    def self.load_hooks
+      loaded = ActiveSupport.instance_variable_get(:@loaded) || {} #: Hash[Symbol, Array[untyped]]
+      loaded.filter_map do |name, bases|
+        named = bases.uniq.select { Module === _1 }.map { Namespaces::MODULE_NAME.bind_call(_1) }
+        { name: name.to_s, base: named.first } if bases.uniq.size == 1 && named.first
+      end.sort_by { _1[:name] }
     end
 
     # The options the app sets on Rails.application.config that no class

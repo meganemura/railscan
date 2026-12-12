@@ -231,6 +231,10 @@ module Railscan
       # concern's included block, the one model or library class that takes
       # the concern, or else its self type joined with the concern.
       instance_of = lambda do |name|
+        if (hook = name[/\A<on_load:(.*)>\z/, 1])
+          base = facts.load_hooks.find { _1.name == hook }&.base
+          next base && known.call(base) ? "singleton(::#{base})" : nil
+        end
         next writer.instance(name) if (facts.model(name) || facts.namespace(name)&.kind == "class") && known.call(name)
 
         model = writer.sole_class(name) || writer.patched_into(name)

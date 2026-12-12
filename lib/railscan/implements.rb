@@ -52,7 +52,9 @@ module Railscan
       lines = text.lines
       notes = {} #: Hash[Integer, String]
       found.each do |each|
-        next unless known.call(each.name)
+        name = owned(each.name, instance_of) or next
+        each = each.with(name: name)
+        next unless known.call(name)
 
         unless each.block
           # A concern's own `module ClassMethods` is a module RBS knows, so
@@ -75,7 +77,7 @@ module Railscan
         notes[each.line] = "@implements ::#{each.name}"
       end
       callbacks.each do |each|
-        next if notes.key?(each.line) || !known.call(each.owner)
+        next if notes.key?(each.line) || !(each.owner.start_with?(ON_LOAD) || known.call(each.owner))
 
         selfish = instance_of.call(each.owner) or next
         notes[each.line] = "@type self: #{selfish}"
@@ -100,6 +102,30 @@ module Railscan
       :defs, #: Array[Integer?]
       :block #: bool
     )
+
+    # Where a block sits in a concern's `included do`, the name of what its
+    # defs define starts from the class that includes the concern, which
+    # INCLUDED marks with the concern's name.
+    INCLUDED = /\A<included:([^>]+)>/ #: Regexp
+
+    # The name with the class that includes the concern in place of the
+    # mark, nil where no one class does; the name as it is without a mark.
+    # @rbs name: String
+    # @rbs instance_of: ^(String) -> String?
+    #: (String, ^(String) -> String?) -> String?
+    def self.owned(name, instance_of)
+      if name.start_with?(ON_LOAD)
+        base = instance_of.call(name)&.then { _1[/\Asingleton\(::([A-Z]\w*(?:::[A-Z]\w*)*)\)\z/, 1] }
+        return base
+      end
+      concern = name[INCLUDED, 1] or return name
+      owner = instance_of.call(concern)&.delete_prefix("::")
+      owner&.match?(/\A[A-Z]\w*(::[A-Z]\w*)*\z/) ? name.sub(INCLUDED, owner) : nil
+    end
+
+    # The name a block of ActiveSupport.on_load stands for until
+    # instance_of says the class or module it runs on: `<on_load:name>`.
+    ON_LOAD = "<on_load:" #: String
 
     # A block Ruby runs on an instance of the class or module its call sits
     # in: the line it opens on and that class or module.
@@ -151,6 +177,25 @@ module Railscan
         node.body&.then { walk(_1, inner.compact, found, callbacks) } if name
         return
       when Prism::CallNode
+        if node.receiver.nil? && node.name == :included && node.arguments.nil? && !nesting.empty? &&
+           !nesting.first.to_s.start_with?("<") && (block = node.block).is_a?(Prism::BlockNode)
+          # The block runs on the class that includes the concern, so an
+          # association's module there is that class's.
+          block.body&.then { walk(_1, ["<included:#{nesting.join("::")}>"], found, callbacks) }
+          return
+        end
+        if node.name == :on_load && path(node.receiver || node) == "ActiveSupport" &&
+           (hook = node.arguments&.arguments&.first).is_a?(Prism::SymbolNode)
+          # Rails runs the block on the class or module that loads under the
+          # name: its defs are that one's, and the rest runs on it.
+          name = "#{ON_LOAD}#{hook.unescaped}>"
+          block = node.block
+          if block.is_a?(Prism::BlockNode) && defines?(block.body)
+            block_of(node, name, false, found)
+          elsif (line = do_line(block))
+            callbacks << Callback.new(line: line, owner: name)
+          end
+        end
         if node.receiver.nil? && node.name == :class_methods && node.arguments.nil? && !nesting.empty?
           block_of(node, "#{nesting.join("::")}::ClassMethods", true, found)
         elsif node.receiver.nil? && EXTENDED.include?(node.name) && !nesting.empty? &&
@@ -185,15 +230,21 @@ module Railscan
       body.each do |call|
         next unless call.is_a?(Prism::CallNode) && call.receiver.nil? && INSTANCE_BLOCKS.include?(call.name)
 
-        block = call.block
-        next unless block.is_a?(Prism::BlockNode) && block.opening == "do"
-
-        opening = block.opening_loc
-        rest = opening.slice_lines.byteslice((opening.start_column + 2)..).to_s
-        next unless rest.match?(/\A[ \t]*(\|[^|#\n]*\|)?[ \t]*\r?\n?\z/)
-
-        callbacks << Callback.new(line: opening.start_line, owner: name)
+        line = do_line(call.block) or next
+        callbacks << Callback.new(line: line, owner: name)
       end
+    end
+
+    # The line a block opens on, when it opens with `do` on a line that
+    # ends with its parameters, where a comment can say its self.
+    # @rbs block: Prism::Node?
+    #: (Prism::Node?) -> Integer?
+    def self.do_line(block)
+      return unless block.is_a?(Prism::BlockNode) && block.opening == "do"
+
+      opening = block.opening_loc
+      rest = opening.slice_lines.byteslice((opening.start_column + 2)..).to_s
+      rest.match?(/\A[ \t]*(\|[^|#\n]*\|)?[ \t]*\r?\n?\z/) ? opening.start_line : nil
     end
 
     # The block of the call, when it opens with `do` on a line that ends with

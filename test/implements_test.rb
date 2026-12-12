@@ -269,6 +269,69 @@ class ImplementsTest < Minitest::Test
     RUBY
   end
 
+  # A block of ActiveSupport.on_load runs on the class that loads under its
+  # name: its defs are that class's, and a block with none runs on it.
+  def test_a_block_of_on_load_runs_on_the_class_that_loads
+    instance_of = ->(name) { { "<on_load:active_record>" => "singleton(::ActiveRecord::Base)", "<on_load:action_mailer>" => "singleton(::ActionMailer::Base)" }[name] }
+    assert_equal <<~RUBY, annotate(<<~RUBY, instance_of: instance_of)
+      ActiveSupport.on_load :active_record do # @implements ::ActiveRecord::Base
+        def archived? = false
+      end
+
+      ActiveSupport.on_load(:action_mailer) do # @type self: singleton(::ActionMailer::Base)
+        include Stamps
+      end
+
+      ActiveSupport.on_load(:unknown) do
+        include Stamps
+      end
+    RUBY
+      ActiveSupport.on_load :active_record do
+        def archived? = false
+      end
+
+      ActiveSupport.on_load(:action_mailer) do
+        include Stamps
+      end
+
+      ActiveSupport.on_load(:unknown) do
+        include Stamps
+      end
+    RUBY
+  end
+
+  # The block of `has_many :items do` in a concern's included block makes
+  # its module in the class that includes the concern.
+  def test_an_association_block_in_a_concern_is_the_including_models
+    instance_of = ->(name) { name == "Listed" ? "::Order" : nil }
+    self_of = ->(name) { name == "Order::ItemsAssociationExtension" ? "::LineItem::ActiveRecord_Associations_CollectionProxy & ::Order::ItemsAssociationExtension" : nil }
+    assert_equal <<~RUBY, annotate(<<~RUBY, self_of: self_of, instance_of: instance_of)
+      module Listed
+        extend ActiveSupport::Concern
+
+        included do
+          has_many :items do # @implements ::Order::ItemsAssociationExtension
+            def first_item # @type self: ::LineItem::ActiveRecord_Associations_CollectionProxy & ::Order::ItemsAssociationExtension
+              first
+            end
+          end
+        end
+      end
+    RUBY
+      module Listed
+        extend ActiveSupport::Concern
+
+        included do
+          has_many :items do
+            def first_item
+              first
+            end
+          end
+        end
+      end
+    RUBY
+  end
+
   def test_the_shop_reads_with_its_class_methods_and_its_struct_noted
     printable = File.read(File.join(Shop::DIR, "app/models/order/printable.rb"))
     noted = annotate(printable)

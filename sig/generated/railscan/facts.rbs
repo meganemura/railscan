@@ -29,14 +29,16 @@ module Railscan
 
     attr_reader config_options(): Array[String]
 
+    attr_reader load_hooks(): Array[Facts::LoadHook]
+
     attr_reader answers(): Array[Facts::Answer]
 
-    def self.new: (String rails, Inputs inputs, Array[String] route_helpers, Array[Facts::Namespace] namespaces, Array[Facts::Model] models, Array[Facts::Tableless] tableless, Array[String] unloaded, Array[Facts::Outside]? outside, Array[Facts::Reference]? referenced, Array[Facts::Patch] patches, Array[Facts::View] views, Array[String] config_options, Array[Facts::Answer] answers) -> instance
-                | (rails: String, inputs: Inputs, route_helpers: Array[String], namespaces: Array[Facts::Namespace], models: Array[Facts::Model], tableless: Array[Facts::Tableless], unloaded: Array[String], outside: Array[Facts::Outside]?, referenced: Array[Facts::Reference]?, patches: Array[Facts::Patch], views: Array[Facts::View], config_options: Array[String], answers: Array[Facts::Answer]) -> instance
+    def self.new: (String rails, Inputs inputs, Array[String] route_helpers, Array[Facts::Namespace] namespaces, Array[Facts::Model] models, Array[Facts::Tableless] tableless, Array[String] unloaded, Array[Facts::Outside]? outside, Array[Facts::Reference]? referenced, Array[Facts::Patch] patches, Array[Facts::View] views, Array[String] config_options, Array[Facts::LoadHook] load_hooks, Array[Facts::Answer] answers) -> instance
+                | (rails: String, inputs: Inputs, route_helpers: Array[String], namespaces: Array[Facts::Namespace], models: Array[Facts::Model], tableless: Array[Facts::Tableless], unloaded: Array[String], outside: Array[Facts::Outside]?, referenced: Array[Facts::Reference]?, patches: Array[Facts::Patch], views: Array[Facts::View], config_options: Array[String], load_hooks: Array[Facts::LoadHook], answers: Array[Facts::Answer]) -> instance
 
-    def self.members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :outside, :referenced, :patches, :views, :config_options, :answers ]
+    def self.members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :outside, :referenced, :patches, :views, :config_options, :load_hooks, :answers ]
 
-    def members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :outside, :referenced, :patches, :views, :config_options, :answers ]
+    def members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :outside, :referenced, :patches, :views, :config_options, :load_hooks, :answers ]
   end
 
   class Facts
@@ -354,6 +356,22 @@ module Railscan
       def members: () -> [ :library, :namespace ]
     end
 
+    # A name ActiveSupport.on_load takes, with the one class or module it
+    # ran its blocks on, which is their self.
+    class LoadHook < Data
+      attr_reader name(): String
+
+      attr_reader base(): String
+
+      def self.new: (String name, String base) -> instance
+                  | (name: String, base: String) -> instance
+
+      def self.members: () -> [ :name, :base ]
+
+      def members: () -> [ :name, :base ]
+    end
+
+    # A class of a library the app stands on, with the modules a gem mixes
     # into it, by name, that no signature declares: the ones it includes,
     # extends, and prepends.
     class Patch < Data

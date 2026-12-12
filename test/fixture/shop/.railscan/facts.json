@@ -1,5 +1,5 @@
 {
-  "railscan": 11,
+  "railscan": 12,
   "rails": "8.1.4.1",
   "inputs": {
     "digest": "394b231ce02728e0683aa0186eee944f832f7a9d0081f9377bda22b25f903aed",
@@ -4565,6 +4565,68 @@
     "global_id",
     "i18n",
     "receipt_host"
+  ],
+  "load_hooks": [
+    {
+      "name": "action_cable_channel",
+      "base": "ActionCable::Channel::Base"
+    },
+    {
+      "name": "action_cable_connection",
+      "base": "ActionCable::Connection::Base"
+    },
+    {
+      "name": "action_dispatch_request",
+      "base": "ActionDispatch::Request"
+    },
+    {
+      "name": "action_mailer",
+      "base": "ActionMailer::Base"
+    },
+    {
+      "name": "action_view",
+      "base": "ActionView::Base"
+    },
+    {
+      "name": "active_job",
+      "base": "ActiveJob::Base"
+    },
+    {
+      "name": "active_model_error",
+      "base": "ActiveModel::Error"
+    },
+    {
+      "name": "active_model_secure_password",
+      "base": "ActiveModel::SecurePassword"
+    },
+    {
+      "name": "active_model_translation",
+      "base": "ActiveModel::Translation"
+    },
+    {
+      "name": "active_record",
+      "base": "ActiveRecord::Base"
+    },
+    {
+      "name": "active_record_database_configurations",
+      "base": "ActiveRecord::DatabaseConfigurations"
+    },
+    {
+      "name": "active_record_encryption",
+      "base": "ActiveRecord::Encryption"
+    },
+    {
+      "name": "active_record_sqlite3adapter",
+      "base": "ActiveRecord::ConnectionAdapters::SQLite3Adapter"
+    },
+    {
+      "name": "before_configuration",
+      "base": "Shop::Application"
+    },
+    {
+      "name": "i18n",
+      "base": "Object"
+    }
   ],
   "views": [
     {
