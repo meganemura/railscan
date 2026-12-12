@@ -32,13 +32,11 @@ class ShopTest < Minitest::Test
 
   # What Steep cannot follow in the shop. In the concern: the lambda a
   # scope runs on the including model's relation, a method defined in a
-  # block that Ruby runs in another module, and self.class of a module's
-  # instance, which RBS types as the self type's class alone. In Order: a
+  # block that Ruby runs in another module. In Order: a
   # method defined in a scope's block, which Steep reads as the model's.
   STEEP = <<~TEXT
     app/models/concerns/labelled.rb:8:30: [error] Type `singleton(::ApplicationRecord)` does not have method `order`
     app/models/concerns/labelled.rb:12:8: [warning] Method `::Labelled#label_prefix` is not declared in RBS
-    app/models/concerns/labelled.rb:15:28: [error] Type `singleton(::ApplicationRecord)` does not have method `label_prefix`
     app/models/order.rb:21:8: [warning] Method `::Order#newest_first` is not declared in RBS
     app/models/order.rb:21:23: [error] Type `::Order` does not have method `order`
   TEXT
@@ -85,11 +83,11 @@ class ShopTest < Minitest::Test
   def test_check_reports_what_steep_cannot_follow_and_names_each_planted_mistake
     Dir.mktmpdir do |dir|
       Shop.copy(dir, database: true)
-      assert_equal [1, STEEP, "5 diagnostics\n"], Shop.railscan(dir, "check", "--frozen")
+      assert_equal [1, STEEP, "4 diagnostics\n"], Shop.railscan(dir, "check", "--frozen")
 
       File.write(File.join(dir, "app/services/planted.rb"), PLANTED)
       File.write(File.join(dir, "sig/planted.rbs"), PLANTED_RBS)
-      assert_equal [1, <<~TEXT, "10 diagnostics\n"], Shop.railscan(dir, "check")
+      assert_equal [1, <<~TEXT, "9 diagnostics\n"], Shop.railscan(dir, "check")
         #{STEEP.chomp}
         app/services/planted.rb:5:16: [error] Order has no column nte. Did you mean note? #{ORDER_COLUMNS}
         app/services/planted.rb:6:39: [error] Order.customer_id takes Customer::Id, Integer, or String, not Order::Id.
@@ -133,7 +131,6 @@ class ShopTest < Minitest::Test
       "railscan": 2,
       "diagnostics": [
         {"path":"app/mailers/receipt_mailer.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `id`: its receiver is untyped","count":1},
-        {"path":"app/models/concerns/labelled.rb","id":"Ruby::NoMethod","message":"Type `singleton(::ApplicationRecord)` does not have method `label_prefix`","count":1},
         {"path":"app/models/concerns/labelled.rb","id":"Ruby::NoMethod","message":"Type `singleton(::ApplicationRecord)` does not have method `order`","count":1},
         {"path":"app/models/concerns/labelled.rb","id":"Ruby::UndeclaredMethodDefinition","message":"Method `::Labelled#label_prefix` is not declared in RBS","count":1},
         {"path":"app/models/current.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `name`: its receiver is untyped","count":1},
@@ -183,15 +180,15 @@ class ShopTest < Minitest::Test
   def test_the_baseline_hides_what_was_there_and_check_prints_what_is_new
     Dir.mktmpdir do |dir|
       Shop.copy(dir, database: true)
-      assert_equal [0, "", "railscan: wrote .railscan/baseline.json\n0 diagnostics (48 in the baseline)\n"], Shop.railscan(dir, "baseline")
+      assert_equal [0, "", "railscan: wrote .railscan/baseline.json\n0 diagnostics (47 in the baseline)\n"], Shop.railscan(dir, "baseline")
       assert_equal SHELF, File.read(File.join(dir, ".railscan/baseline.json"))
-      assert_equal [0, "", "railscan: .railscan/baseline.json is up to date\n0 diagnostics (48 in the baseline)\n"], Shop.railscan(dir, "baseline")
+      assert_equal [0, "", "railscan: .railscan/baseline.json is up to date\n0 diagnostics (47 in the baseline)\n"], Shop.railscan(dir, "baseline")
 
       labelled = File.join(dir, "app/models/concerns/labelled.rb")
       File.write(labelled, "\n#{File.read(labelled)}")
       File.write(File.join(dir, "app/services/planted.rb"), PLANTED.sub("  end\nend\n", "    1 + \"a\"\n  end\nend\n"))
       File.write(File.join(dir, "sig/planted.rbs"), PLANTED_RBS)
-      assert_equal [1, <<~TEXT, "6 diagnostics (48 in the baseline)\n"], Shop.railscan(dir, "check")
+      assert_equal [1, <<~TEXT, "6 diagnostics (47 in the baseline)\n"], Shop.railscan(dir, "check")
         app/services/planted.rb:5:16: [error] Order has no column nte. Did you mean note? #{ORDER_COLUMNS}
         app/services/planted.rb:6:39: [error] Order.customer_id takes Customer::Id, Integer, or String, not Order::Id.
         app/services/planted.rb:7:22: [error] LineItem has no association ordr. Did you mean order? (associations: order)
@@ -220,10 +217,10 @@ class ShopTest < Minitest::Test
       gone = %(    {"path":"app/models/order.rb","id":"Ruby::NoMethod","message":"Type `::Order` does not have method `staus`","count":2},\n)
       File.write(File.join(dir, ".railscan/baseline.json"), SHELF.sub(%(  "diagnostics": [\n), %(  "diagnostics": [\n#{gone})))
       stale = "railscan: .railscan/baseline.json holds 2 diagnostics that no longer occur; run railscan baseline\n"
-      assert_equal [0, "", "#{stale}0 diagnostics (48 in the baseline)\n"], Shop.railscan(dir, "check")
-      assert_equal [2, "", "#{stale}0 diagnostics (48 in the baseline)\n"], Shop.railscan(dir, "check", "--frozen")
+      assert_equal [0, "", "#{stale}0 diagnostics (47 in the baseline)\n"], Shop.railscan(dir, "check")
+      assert_equal [2, "", "#{stale}0 diagnostics (47 in the baseline)\n"], Shop.railscan(dir, "check", "--frozen")
       assert_equal [0, "", "#{stale}0 diagnostics (2 in the baseline)\n"], Shop.railscan(dir, "check", "app/models/order.rb")
-      assert_equal [1, STEEP, "5 diagnostics\n"], Shop.railscan(dir, "check", "--no-baseline")
+      assert_equal [1, STEEP, "4 diagnostics\n"], Shop.railscan(dir, "check", "--no-baseline")
 
       File.write(File.join(dir, ".railscan/baseline.json"), "{")
       status, out, err = Shop.railscan(dir, "check")
@@ -322,7 +319,7 @@ class ShopTest < Minitest::Test
     Dir.mktmpdir do |dir|
       Shop.copy(dir, database: true)
       LIES.each { |path, text| File.write(File.join(dir, path), text) }
-      assert_equal [1, <<~TEXT, "18 diagnostics\n"], Shop.railscan(dir, "check")
+      assert_equal [1, <<~TEXT, "17 diagnostics\n"], Shop.railscan(dir, "check")
         #{STEEP.chomp}
         app/services/inventory.rb:3:7: [error] ::Inventory is declared as a class in RBS
         app/services/stockroom.rb:11:11: [error] Method parameters are incompatible with declaration `(::String, ?::Integer) -> ::Integer`
@@ -336,10 +333,10 @@ class ShopTest < Minitest::Test
                      "message" => "The signature lets Stockroom#restock take (String sku), but the app's Stockroom#restock needs 2 positional arguments" },
                    JSON.parse(out.lines.fetch(4)))
 
-      assert_equal [0, "", "railscan: wrote .railscan/baseline.json\n0 diagnostics (61 in the baseline)\n"], Shop.railscan(dir, "baseline")
+      assert_equal [0, "", "railscan: wrote .railscan/baseline.json\n0 diagnostics (60 in the baseline)\n"], Shop.railscan(dir, "baseline")
       signature = File.join(dir, "sig/stockroom.rbs")
       File.write(signature, File.read(signature).sub("  AISLES: Integer\n", ""))
-      assert_equal [0, "", "railscan: .railscan/baseline.json holds 1 diagnostic that no longer occurs; run railscan baseline\n0 diagnostics (60 in the baseline)\n"],
+      assert_equal [0, "", "railscan: .railscan/baseline.json holds 1 diagnostic that no longer occurs; run railscan baseline\n0 diagnostics (59 in the baseline)\n"],
                    Shop.railscan(dir, "check")
     end
   end

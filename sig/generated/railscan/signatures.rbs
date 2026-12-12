@@ -291,6 +291,12 @@ module Railscan
       # : (String) -> String?
       def shared_of: (String) -> String?
 
+      # Whether two or more models include the module named, and nothing
+      # else does.
+      # @rbs name: String
+      # : (String) -> bool
+      def models_only?: (String) -> bool
+
       # @rbs name: String
       # : (String) -> Array[String]
       def shared_methods: (String) -> Array[String]
@@ -474,6 +480,13 @@ module Railscan
       # leaves the block's self the module and refuses every class method
       # the block calls. A module that another of the app's modules includes
       # can run the block with that module as self, so it keeps Concern's.
+      # self.class in a concern that only models include is the class of one
+      # of them: it answers the self type's class methods and the concern's
+      # own. Each model's record interface comes later in its ancestors, so
+      # the model's own class still answers there.
+      # : () -> Array[String]
+      def class_of_includers: () -> Array[String]
+
       # : () -> Array[String]
       def included_hook: () -> Array[String]
 

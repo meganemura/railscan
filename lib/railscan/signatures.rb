@@ -490,12 +490,21 @@ module Railscan
         shared_methods(name).empty? ? nil : "::#{name}::_Shared"
       end
 
+      # Whether two or more models include the module named, and nothing
+      # else does.
+      # @rbs name: String
+      #: (String) -> bool
+      def models_only?(name)
+        includers = @facts.namespaces.select { _1.includes.include?(name) }
+        !@outside.include?(name) && includers.size >= 2 && includers.all? { model?(_1.name) }
+      end
+
       # @rbs name: String
       #: (String) -> Array[String]
       def shared_methods(name)
         @shared[name] ||= begin
           includers = @facts.namespaces.select { _1.includes.include?(name) }
-          if @outside.include?(name) || includers.size < 2 || !includers.all? { model?(_1.name) }
+          if !models_only?(name)
             [] #: Array[String]
           else
             lists = includers.map { |includer| model_of(includer.name).record_methods.to_h { [_1[/\Adef ([^:]+):/, 1].to_s, _1] } }
@@ -741,7 +750,7 @@ module Railscan
       end
 
       #: () -> Array[String]
-      def members = [*constants, *included_hook, *test_blocks, *rate_limit, *record_methods, *defined_methods, *generated_methods, *mailer_actions]
+      def members = [*constants, *included_hook, *class_of_includers, *test_blocks, *rate_limit, *record_methods, *defined_methods, *generated_methods, *mailer_actions]
 
       # Whether a signature outside railscan declares the member of the
       # class or module named.
@@ -818,6 +827,20 @@ module Railscan
       # leaves the block's self the module and refuses every class method
       # the block calls. A module that another of the app's modules includes
       # can run the block with that module as self, so it keeps Concern's.
+      # self.class in a concern that only models include is the class of one
+      # of them: it answers the self type's class methods and the concern's
+      # own. Each model's record interface comes later in its ancestors, so
+      # the model's own class still answers there.
+      #: () -> Array[String]
+      def class_of_includers
+        self_type = @namespace.self_type
+        class_methods = "#{@name}::ClassMethods"
+        return [] unless self_type && @writer.known?(self_type) && @writer.known?(class_methods) && @writer.models_only?(@name)
+        return [] if defines?(false, "class") || declared?(:instance, "class")
+
+        ["def class: () -> (singleton(::#{self_type}) & ::#{class_methods})"]
+      end
+
       #: () -> Array[String]
       def included_hook
         self_type = @namespace.self_type

@@ -74,6 +74,7 @@ class SignaturesTest < Minitest::Test
         extend ::ActiveSupport::Concern
 
         def self.included: (?untyped base) ?{ () [self: singleton(::ApplicationRecord)] -> untyped } -> untyped
+        def class: () -> (singleton(::ApplicationRecord) & ::Labelled::ClassMethods)
         def label: () ?{ (?) -> untyped } -> untyped
       end
 

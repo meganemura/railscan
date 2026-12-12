@@ -99,4 +99,26 @@ class SharedRecordTest < Minitest::Test
                   "app/probe.rb:4:4: [error] Type `(::Object & ::ApplicationRecord & ::Labelled::_Shared & ::Labelled)` does not have method `ordr_ids`"],
                  Probe.check(ruby).map(&:to_s)
   end
+
+  # self.class there answers the concern's class methods, and a model's
+  # own class still answers what that model alone has.
+  def test_the_class_of_a_concern_of_several_models_has_its_class_methods
+    ruby = <<~RUBY
+      module Labelled
+        def heading
+          self.class.label_prefix
+          self.class.lable_prefix
+        end
+      end
+
+      class Probe
+        def run(customer)
+          customer.class.has_one(:last_order, -> { all })
+        end
+      end
+    RUBY
+    rbs = "module Labelled\n  def heading: () -> untyped\nend\n\nclass Probe\n  def run: (::Customer) -> untyped\nend\n"
+    assert_equal ["app/probe.rb:4:15: [error] Type `(singleton(::ApplicationRecord) & ::Labelled::ClassMethods)` does not have method `lable_prefix`"],
+                 Probe.check(ruby, rbs: rbs).map(&:to_s)
+  end
 end
