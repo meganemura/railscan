@@ -30,9 +30,14 @@ module Railscan
     # neither as its self.
     # @rbs text: String
     # @rbs known: ^(String) -> bool
+    # instance_of gives, by a class or module, the type of an instance of
+    # it, or of what includes it: the blocks of callbacks such as
+    # `before_action do` run on that instance, where Steep reads the self
+    # of the class body.
     # @rbs self_of: ^(String) -> String?
-    # : (String, ^(String) -> bool, ?^(String) -> String?) -> String
-    def self.annotate: (String, ^(String) -> bool, ?^(String) -> String?) -> String
+    # @rbs instance_of: ^(String) -> String?
+    # : (String, ^(String) -> bool, ?^(String) -> String?, ?^(String) -> String?) -> String
+    def self.annotate: (String, ^(String) -> bool, ?^(String) -> String?, ?^(String) -> String?) -> String
 
     # A block to annotate: the line it opens on, the module or class its
     # defs define, whether something other than that one runs them, and the
@@ -58,6 +63,26 @@ module Railscan
       def members: () -> [ :line, :name, :run_elsewhere, :defs, :block ]
     end
 
+    # A block Ruby runs on an instance of the class or module its call sits
+    # in: the line it opens on and that class or module.
+    class Callback < Data
+      attr_reader line(): Integer
+
+      attr_reader owner(): String
+
+      def self.new: (Integer line, String owner) -> instance
+                  | (line: Integer, owner: String) -> instance
+
+      def self.members: () -> [ :line, :owner ]
+
+      def members: () -> [ :line, :owner ]
+    end
+
+    # The class macros that run their block with an instance as self:
+    # callbacks of controllers, models, jobs, and channels, and
+    # content_security_policy, which runs it on the controller.
+    INSTANCE_BLOCKS: Array[Symbol]
+
     # The associations whose block Active Record turns into a module the
     # association's proxy extends, named after the association.
     EXTENDED: Array[Symbol]
@@ -67,8 +92,17 @@ module Railscan
     # @rbs node: Prism::Node
     # @rbs nesting: Array[String]
     # @rbs found: Array[Found]
-    # : (Prism::Node, Array[String], Array[Found]) -> void
-    def self.walk: (Prism::Node, Array[String], Array[Found]) -> void
+    # @rbs callbacks: Array[Callback]
+    # : (Prism::Node, Array[String], Array[Found], Array[Callback]) -> void
+    def self.walk: (Prism::Node, Array[String], Array[Found], Array[Callback]) -> void
+
+    # The callback blocks in a class body, or in the `included do` block of
+    # a module, which Ruby runs on the class that includes it.
+    # @rbs node: Prism::ModuleNode | Prism::ClassNode
+    # @rbs name: String
+    # @rbs callbacks: Array[Callback]
+    # : (Prism::ModuleNode | Prism::ClassNode, String, Array[Callback]) -> void
+    def self.instance_blocks: (Prism::ModuleNode | Prism::ClassNode, String, Array[Callback]) -> void
 
     # The block of the call, when it opens with `do` on a line that ends with
     # its parameters, and its body defines a method.

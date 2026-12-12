@@ -54,11 +54,14 @@ module Railscan
     # Names the classes and modules the signatures declare, so the checker
     # reads a def in a block that Ruby runs on one of them as that one's
     # (Implements). Until then it reads every file as it is.
-    # self_of gives the self of the methods of such a block.
+    # self_of gives the self of the methods of such a block, and
+    # instance_of the instance a callback block of a class or a concern
+    # runs on.
     # @rbs known: ^(String) -> bool
     # @rbs self_of: ^(String) -> String?
-    # : (^(String) -> bool, ^(String) -> String?) -> void
-    def implementing: (^(String) -> bool, ^(String) -> String?) -> void
+    # @rbs instance_of: ^(String) -> String?
+    # : (^(String) -> bool, ^(String) -> String?, ?^(String) -> String?) -> void
+    def implementing: (^(String) -> bool, ^(String) -> String?, ?^(String) -> String?) -> void
 
     # The text the checker reads for a Ruby file, a path from the root.
     # @rbs path: String

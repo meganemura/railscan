@@ -10,7 +10,7 @@ require "railscan/implements"
 class ImplementsTest < Minitest::Test
   ALL = ->(_) { true }
 
-  def annotate(text, known: ALL, self_of: ->(_) { "singleton(::Order)" }) = Railscan::Implements.annotate(text, known, self_of)
+  def annotate(text, known: ALL, self_of: ->(_) { "singleton(::Order)" }, instance_of: ->(_) {}) = Railscan::Implements.annotate(text, known, self_of, instance_of)
 
   def test_a_concerns_class_methods_are_the_modules_and_run_on_its_class
     assert_equal <<~RUBY, annotate(<<~RUBY)
@@ -202,6 +202,68 @@ class ImplementsTest < Minitest::Test
 
       module Other
         def other
+        end
+      end
+    RUBY
+  end
+
+  # Ruby runs the block of a callback on an instance, of the class or of
+  # whatever includes the concern, where Steep reads the class body's self.
+  # A block that opens with a brace or holds a comment is left as it is.
+  def test_a_callback_block_runs_on_an_instance
+    instance_of = ->(name) { { "OrdersController" => "::OrdersController", "Guarded" => "::ApplicationController & ::Guarded" }[name] }
+    assert_equal <<~RUBY, annotate(<<~RUBY, instance_of: instance_of)
+      class OrdersController
+        before_action only: :show do # @type self: ::OrdersController
+          load_order
+        end
+        after_action { load_order }
+        rescue_from KeyError do |error| # @type self: ::OrdersController
+          head :not_found
+        end
+        before_action do # load first
+        end
+        helper do
+        end
+      end
+
+      module Guarded
+        extend ActiveSupport::Concern
+
+        included do
+          content_security_policy do |policy| # @type self: ::ApplicationController & ::Guarded
+            policy.script_src :self, *script_hashes
+          end
+        end
+
+        before_action do
+        end
+      end
+    RUBY
+      class OrdersController
+        before_action only: :show do
+          load_order
+        end
+        after_action { load_order }
+        rescue_from KeyError do |error|
+          head :not_found
+        end
+        before_action do # load first
+        end
+        helper do
+        end
+      end
+
+      module Guarded
+        extend ActiveSupport::Concern
+
+        included do
+          content_security_policy do |policy|
+            policy.script_src :self, *script_hashes
+          end
+        end
+
+        before_action do
         end
       end
     RUBY

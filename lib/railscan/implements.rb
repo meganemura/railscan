@@ -33,16 +33,22 @@ module Railscan
     # neither as its self.
     # @rbs text: String
     # @rbs known: ^(String) -> bool
+    # instance_of gives, by a class or module, the type of an instance of
+    # it, or of what includes it: the blocks of callbacks such as
+    # `before_action do` run on that instance, where Steep reads the self
+    # of the class body.
     # @rbs self_of: ^(String) -> String?
-    #: (String, ^(String) -> bool, ?^(String) -> String?) -> String
-    def self.annotate(text, known, self_of = ->(_) {})
+    # @rbs instance_of: ^(String) -> String?
+    #: (String, ^(String) -> bool, ?^(String) -> String?, ?^(String) -> String?) -> String
+    def self.annotate(text, known, self_of = ->(_) {}, instance_of = ->(_) {})
       return text unless text.include?(" do") || text.include?("module ")
 
       result = Prism.parse(text)
       return text unless result.success?
 
       found = [] #: Array[Found]
-      walk(result.value, [], found)
+      callbacks = [] #: Array[Callback]
+      walk(result.value, [], found, callbacks)
       lines = text.lines
       notes = {} #: Hash[Integer, String]
       found.each do |each|
@@ -68,6 +74,12 @@ module Railscan
         end
         notes[each.line] = "@implements ::#{each.name}"
       end
+      callbacks.each do |each|
+        next if notes.key?(each.line) || !known.call(each.owner)
+
+        selfish = instance_of.call(each.owner) or next
+        notes[each.line] = "@type self: #{selfish}"
+      end
       notes.each do |line, note|
         current = lines[line - 1] or next
         ending = current.end_with?("\n") ? "\n" : ""
@@ -89,6 +101,30 @@ module Railscan
       :block #: bool
     )
 
+    # A block Ruby runs on an instance of the class or module its call sits
+    # in: the line it opens on and that class or module.
+    Callback = Data.define(
+      :line, #: Integer
+      :owner #: String
+    )
+
+    # The class macros that run their block with an instance as self:
+    # callbacks of controllers, models, jobs, and channels, and
+    # content_security_policy, which runs it on the controller.
+    INSTANCE_BLOCKS = %w[
+      before_action after_action around_action
+      prepend_before_action prepend_after_action prepend_around_action
+      append_before_action append_after_action append_around_action
+      content_security_policy rescue_from validate
+      before_validation after_validation
+      before_save after_save around_save before_create after_create around_create
+      before_update after_update around_update before_destroy after_destroy around_destroy
+      after_commit after_rollback after_create_commit after_update_commit after_destroy_commit after_save_commit
+      after_initialize after_find after_touch
+      before_enqueue after_enqueue around_enqueue before_perform after_perform around_perform
+      before_subscribe after_subscribe before_unsubscribe after_unsubscribe
+    ].map(&:to_sym).freeze #: Array[Symbol]
+
     # The associations whose block Active Record turns into a module the
     # association's proxy extends, named after the association.
     EXTENDED = %i[has_many has_and_belongs_to_many].freeze #: Array[Symbol]
@@ -98,8 +134,9 @@ module Railscan
     # @rbs node: Prism::Node
     # @rbs nesting: Array[String]
     # @rbs found: Array[Found]
-    #: (Prism::Node, Array[String], Array[Found]) -> void
-    def self.walk(node, nesting, found)
+    # @rbs callbacks: Array[Callback]
+    #: (Prism::Node, Array[String], Array[Found], Array[Callback]) -> void
+    def self.walk(node, nesting, found, callbacks)
       case node
       when Prism::ModuleNode, Prism::ClassNode
         written = node.constant_path
@@ -109,8 +146,9 @@ module Railscan
         if name
           class_methods(node, inner.join("::"), found)
           own_methods(node, inner.join("::"), found)
+          instance_blocks(node, inner.join("::"), callbacks)
         end
-        node.body&.then { walk(_1, inner.compact, found) } if name
+        node.body&.then { walk(_1, inner.compact, found, callbacks) } if name
         return
       when Prism::CallNode
         if node.receiver.nil? && node.name == :class_methods && node.arguments.nil? && !nesting.empty?
@@ -128,7 +166,34 @@ module Railscan
           block_of(value, [*nesting, node.name.to_s].join("::"), false, found)
         end
       end
-      node.compact_child_nodes.each { walk(_1, nesting, found) }
+      node.compact_child_nodes.each { walk(_1, nesting, found, callbacks) }
+    end
+
+    # The callback blocks in a class body, or in the `included do` block of
+    # a module, which Ruby runs on the class that includes it.
+    # @rbs node: Prism::ModuleNode | Prism::ClassNode
+    # @rbs name: String
+    # @rbs callbacks: Array[Callback]
+    #: (Prism::ModuleNode | Prism::ClassNode, String, Array[Callback]) -> void
+    def self.instance_blocks(node, name, callbacks)
+      body = statements(node.body)
+      if node.is_a?(Prism::ModuleNode)
+        included = body.find { _1.is_a?(Prism::CallNode) && _1.receiver.nil? && _1.name == :included && _1.arguments.nil? }
+        block = included.is_a?(Prism::CallNode) ? included.block : nil
+        body = statements(block.is_a?(Prism::BlockNode) ? block.body : nil)
+      end
+      body.each do |call|
+        next unless call.is_a?(Prism::CallNode) && call.receiver.nil? && INSTANCE_BLOCKS.include?(call.name)
+
+        block = call.block
+        next unless block.is_a?(Prism::BlockNode) && block.opening == "do"
+
+        opening = block.opening_loc
+        rest = opening.slice_lines.byteslice((opening.start_column + 2)..).to_s
+        next unless rest.match?(/\A[ \t]*(\|[^|#\n]*\|)?[ \t]*\r?\n?\z/)
+
+        callbacks << Callback.new(line: opening.start_line, owner: name)
+      end
     end
 
     # The block of the call, when it opens with `do` on a line that ends with

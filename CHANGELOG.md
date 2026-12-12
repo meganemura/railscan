@@ -39,6 +39,7 @@
 - `init` runs `rbs collection install` with the app's own Gemfile, so the collection holds the app's gems even when railscan runs in another bundle.
 - `check`, `baseline`, and `unchecked` stop with a sentence when the RBS collection is not installed, rather than report every file as one the checker stopped on.
 - When two libraries declare one name, such as a gem whose own signatures declare `module Ractor`, railscan names both and how to leave the gem's out, rather than print a backtrace. A gem's signatures that the bundle railscan runs in cannot find are named with the advice to run railscan in the app's bundle.
+- The block of a callback that Rails runs on an instance, such as `before_action do`, `before_save do`, or `content_security_policy do |policy|`, in a class body or in a concern's `included do`, is checked with that instance as self: railscan writes `# @type self:` at the end of the line the block opens on. So such a block in a concern reaches the concern's private methods. On both open source apps this took 5 diagnostics away (92 to 89 and 52 to 50), with no new ones.
 
 ## [0.2.0] - 2026-12-12
 

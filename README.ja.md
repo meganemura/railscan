@@ -363,6 +363,10 @@ Concern の `class_methods do` には `# @implements ::Concern::ClassMethods` �
 Concern が自分で書いた `module ClassMethods` には `@implements` は要らず、その中のメソッドに同じ `@type self` を足します。
 `has_many :items do` のブロックには、Active Record がそのブロックから作るモジュールの `# @implements ::Model::ItemsAssociationExtension` を足し、その中の各メソッドの `def` の行に `# @type self: ::Item::ActiveRecord_Associations_CollectionProxy & ::Model::ItemsAssociationExtension` を足します。
 そのモジュールを extend する関連がすべて一つのモデルを持つとき、メソッドはそのモジュールを extend したプロキシの上で動くからです。
+`before_action do`、`before_save do`、`rescue_from KeyError do`、`content_security_policy do |policy|` のように、Rails がインスタンスの上で動かすコールバックのブロックには、`# @type self: ::Klass` を足します。
+クラスの本体でも、Concern の `included do` の中でも同じです。
+Concern では、include するクラスが一つならそのクラス、そうでなければ `::ApplicationController & ::Concern` のように self 型と Concern を合わせた型にします。
+これでブロックから Concern の private メソッドを呼べます。
 署名が名前を宣言していないとき、行がすでにコメントで終わるとき、`class_methods` や関連のブロックのメソッドに一行で書く `def` があるときは、ブロックをそのままにします。
 一行の `def` には、self を書ける自分の行がないからです。
 Steep には railscan が渡すテキストを読ませます。
@@ -386,15 +390,12 @@ Ruby は起動したアプリに private な定数を一覧で見せないので
 Steep は、スコープのブロックの中や、`class_methods do ... end` や関連のブロックの中の一行の `def` のように、railscan が印を付けないブロックの中で定義したメソッドを、ブロックを囲むクラスのメソッドとして数えます。
 スコープの本体や `rescue_from ..., with: -> { ... }` のように、クラスの本体に書いたラムダは、クラスを self として型を付けます。
 `new(*values)` や `new(**hash)` のような展開を、必須の引数に渡すことを拒みます。
-また、複数のモデルが include するモジュールのメソッドの中の `self.class` は self 型のクラス `ApplicationRecord` で、Concern の `ClassMethods` を extend していません。
-一つのモデルだけが include するモジュールなら、それはそのモデルです。
 例のアプリでは、このうち三つが出ます。
 最後の二行は、`Order` のスコープのブロックから出ます。
 
 ```
 app/models/concerns/labelled.rb:8:30: [error] Type `singleton(::ApplicationRecord)` does not have method `order`
 app/models/concerns/labelled.rb:12:8: [warning] Method `::Labelled#label_prefix` is not declared in RBS
-app/models/concerns/labelled.rb:15:28: [error] Type `singleton(::ApplicationRecord)` does not have method `label_prefix`
 app/models/order.rb:21:8: [warning] Method `::Order#newest_first` is not declared in RBS
 app/models/order.rb:21:23: [error] Type `::Order` does not have method `order`
 ```

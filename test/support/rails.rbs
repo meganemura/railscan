@@ -128,6 +128,7 @@ module ActiveRecord
     def self.belongs_to: (Symbol name, ?untyped scope, **untyped options) -> void
     def self.has_and_belongs_to_many: (Symbol name, ?untyped scope, **untyped options) -> void
     def self.scope: (Symbol name, untyped body) -> void
+    def self.before_save: (*untyped) ?{ () -> void } -> void
 
     module ClassMethods[Model, Relation, PrimaryKey]
       def all: () -> Relation

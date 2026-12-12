@@ -148,8 +148,8 @@ module Railscan
     # @rbs facts: Facts
     # @rbs declared: Declarations
     # @rbs outlines: Array[Outline::Namespace]
-    # : (Facts, Declarations, Array[Outline::Namespace]) -> [^(String) -> bool, ^(String) -> String?]
-    def self.known: (Facts, Declarations, Array[Outline::Namespace]) -> [ ^(String) -> bool, ^(String) -> String? ]
+    # : (Facts, Declarations, Array[Outline::Namespace]) -> [^(String) -> bool, ^(String) -> String?, ^(String) -> String?]
+    def self.known: (Facts, Declarations, Array[Outline::Namespace]) -> [ ^(String) -> bool, ^(String) -> String?, ^(String) -> String? ]
 
     # The facts with the classes and modules read from source added to
     # their namespaces, each written name resolved first. A class or module

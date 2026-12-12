@@ -70,18 +70,23 @@ module Railscan
       Steep::Project::DSL.parse(@steep, File.read(steepfile, encoding: "UTF-8"), filename: steepfile)
       @known = ->(_) { false } #: ^(String) -> bool
       @self_of = ->(_) {} #: ^(String) -> String?
+      @instance_of = ->(_) {} #: ^(String) -> String?
     end
 
     # Names the classes and modules the signatures declare, so the checker
     # reads a def in a block that Ruby runs on one of them as that one's
     # (Implements). Until then it reads every file as it is.
-    # self_of gives the self of the methods of such a block.
+    # self_of gives the self of the methods of such a block, and
+    # instance_of the instance a callback block of a class or a concern
+    # runs on.
     # @rbs known: ^(String) -> bool
     # @rbs self_of: ^(String) -> String?
-    #: (^(String) -> bool, ^(String) -> String?) -> void
-    def implementing(known, self_of)
+    # @rbs instance_of: ^(String) -> String?
+    #: (^(String) -> bool, ^(String) -> String?, ?^(String) -> String?) -> void
+    def implementing(known, self_of, instance_of = ->(_) {})
       @known = known
       @self_of = self_of
+      @instance_of = instance_of
     end
 
     # The text the checker reads for a Ruby file, a path from the root.
@@ -89,7 +94,7 @@ module Railscan
     #: (String) -> String
     def source(path)
       text = File.read(File.join(@root, path), encoding: "UTF-8")
-      path.end_with?(".rb") ? Implements.annotate(text, @known, @self_of) : text
+      path.end_with?(".rb") ? Implements.annotate(text, @known, @self_of, @instance_of) : text
     end
 
     # The project of the app at root, checked by scarp where its gem and

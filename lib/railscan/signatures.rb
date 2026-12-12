@@ -192,7 +192,7 @@ module Railscan
     # @rbs facts: Facts
     # @rbs declared: Declarations
     # @rbs outlines: Array[Outline::Namespace]
-    #: (Facts, Declarations, Array[Outline::Namespace]) -> [^(String) -> bool, ^(String) -> String?]
+    #: (Facts, Declarations, Array[Outline::Namespace]) -> [^(String) -> bool, ^(String) -> String?, ^(String) -> String?]
     def self.known(facts, declared, outlines)
       writer = Writer.new(facts, declared, outlines)
       known = ->(name) { writer.known?(name) || (!facts.model(name).nil? && name.match?(CONSTANT_PATH)) } #: ^(String) -> bool
@@ -216,7 +216,19 @@ module Railscan
 
         "::#{target}::ActiveRecord_Associations_CollectionProxy & ::#{name}"
       end #: ^(String) -> String?
-      [known, self_of]
+      # The instance a callback block runs on: the class named, or, for a
+      # concern's included block, the one model or library class that takes
+      # the concern, or else its self type joined with the concern.
+      instance_of = lambda do |name|
+        next "::#{name}" if (facts.model(name) || facts.namespace(name)&.kind == "class") && known.call(name)
+
+        model = writer.sole_model(name) || writer.patched_into(name)
+        next known.call(model) ? "::#{model}" : nil if model
+
+        base = facts.namespace(name)&.self_type
+        base && known.call(base) && known.call(name) ? "::#{base} & ::#{name}" : nil
+      end #: ^(String) -> String?
+      [known, self_of, instance_of]
     end
 
     # The facts with the classes and modules read from source added to

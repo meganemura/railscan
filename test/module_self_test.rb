@@ -122,3 +122,29 @@ class SharedRecordTest < Minitest::Test
                  Probe.check(ruby, rbs: rbs).map(&:to_s)
   end
 end
+
+# Plain Steep on a callback block in a concern's included block: Ruby runs
+# it on each record, so it reaches the concern's own private methods.
+class CallbackBlockTest < Minitest::Test
+  def test_a_callback_block_of_a_concern_runs_on_the_record
+    ruby = <<~RUBY
+      module Labelled
+        extend ActiveSupport::Concern
+
+        included do
+          before_save do
+            tidy_label
+            tidy_lable
+          end
+        end
+
+        private
+
+        def tidy_label = nil
+      end
+    RUBY
+    rbs = "module Labelled\n  private def tidy_label: () -> nil\nend\n"
+    assert_equal ["app/probe.rb:7:6: [error] Type `(::ApplicationRecord & ::Labelled)` does not have method `tidy_lable`"],
+                 Probe.check(ruby, rbs: rbs, outlined: true).map(&:to_s)
+  end
+end
