@@ -21,3 +21,13 @@ module Tracking
 end
 
 ActiveSupport.on_load(:active_record) { extend Tracking::Lookup }
+
+# What the library adds to every mailer's views, as an engine's helpers
+# would: through a module with no name that includes the library's.
+module Tracking
+  module LinkHelper
+    def tracking_link(number) = "Track #{number}: #{Tracking::Page.url_for(number)}"
+  end
+end
+
+ActiveSupport.on_load(:action_mailer) { helper(Module.new { include Tracking::LinkHelper }) }

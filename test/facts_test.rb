@@ -100,15 +100,18 @@ class FactsTest < Minitest::Test
   # The app answers about the names its own signature files declare, and
   # the names asked about stay as the keys, so the answers say what they
   # answer.
-  # The mailer's views mix in both helpers it names and answer its
-  # helper_method, so each helper may call the other's methods.
+  # The mailer's views mix in both helpers it names, the helper a library
+  # adds to every mailer through a module with no name, and answer its
+  # helper_method, so each helper may call the others' methods.
   def test_the_mailers_views_name_its_helpers_and_its_helper_methods
     view = Shop.facts.views.find { _1.helpers.include?("ReceiptsHelper") } || flunk
-    assert_equal [%w[MoneyHelper ReceiptMailer::HelperMethods ReceiptsHelper], true],
+    assert_equal [%w[MoneyHelper ReceiptMailer::HelperMethods ReceiptsHelper Tracking::LinkHelper], true],
                  [view.helpers, view.helper_methods.map(&:name).include?("store_name")]
     assert_includes File.read(File.join(Shop::DIR, "sig/railscan/receipts_helper.rbs")), <<~RBS
       interface ::ReceiptsHelper::_View
         def amount: (untyped cents) ?{ (?) -> untyped } -> untyped
+        def store_name: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+        def tracking_link: (untyped number) ?{ (?) -> untyped } -> untyped
     RBS
   end
 

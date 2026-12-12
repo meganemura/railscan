@@ -819,7 +819,7 @@ module Railscan
       #: () -> String
       def view_interface
         lines = view_lines
-        lines.empty? ? "" : "\ninterface ::#{@name}::_View\n#{Signatures.indent(lines)}\nend\n"
+        lines.empty? || @namespace.self_type != VIEW ? "" : "\ninterface ::#{@name}::_View\n#{Signatures.indent(lines)}\nend\n"
       end
 
       #: () -> Array[String]

@@ -7,4 +7,6 @@ module ReceiptsHelper
   def order_link(order) = link_to("Your order", order_url(order))
 
   def total_line(cents) = "#{store_name}: #{amount(cents)}"
+
+  def tracking_line(number) = tracking_link(number)
 end

@@ -13,6 +13,8 @@ interface ::ReceiptMailer::HelperMethods::_View
   def amount: (untyped cents) ?{ (?) -> untyped } -> untyped
   def order_link: (untyped order) ?{ (?) -> untyped } -> untyped
   def total_line: (untyped cents) ?{ (?) -> untyped } -> untyped
+  def tracking_line: (untyped number) ?{ (?) -> untyped } -> untyped
+  def tracking_link: (untyped number) ?{ (?) -> untyped } -> untyped
   def combined_fragment_cache_key: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
   def view_cache_dependencies: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
 end

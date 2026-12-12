@@ -135,6 +135,8 @@ class CLITest < Minitest::Test
           fix: create the table with a migration; railscan reads the app again when db/schema.rb changes
         Tracking methods: the signatures the app reads do not declare Tracking, so railscan writes its methods untyped, as the booted app reports them
           fix: add a signature for it: a gem's from gem_rbs_collection, or the app's own under sig/
+        Tracking::LinkHelper methods: the signatures the app reads do not declare Tracking::LinkHelper, so railscan writes its methods untyped, as the booted app reports them
+          fix: add a signature for it: a gem's from gem_rbs_collection, or the app's own under sig/
         Tracking::Lookup methods: the signatures the app reads do not declare Tracking::Lookup, so railscan writes its methods untyped, as the booted app reports them
           fix: add a signature for it: a gem's from gem_rbs_collection, or the app's own under sig/
         Tracking::Page methods: the signatures the app reads do not declare Tracking::Page, so railscan writes its methods untyped, as the booted app reports them
@@ -149,7 +151,7 @@ class CLITest < Minitest::Test
       assert_equal({ "owner" => "Comment", "subject" => "association commentable",
                      "reason" => "a polymorphic association can hold a record of any model", "fix" => nil },
                    JSON.parse(out.lines.fetch(1)))
-      assert_equal 13, out.lines.size
+      assert_equal 14, out.lines.size
     end
   end
 

@@ -174,6 +174,8 @@ module Railscan
       declared = asked.fetch("declared")&.to_set
       referenced = asked["referenced"] #: Array[Hash[String, untyped]]?
       patches = declared ? reader.patches(namespaces, declared) : [] #: Array[Hash[Symbol, untyped]]
+      helpers = namespaces.select { _1[:self_type] == Namespaces::VIEW }.to_set { _1[:name] }
+      views = reader.views(helpers, namespaces.to_set { _1[:name] }, declared)
       facts = {
         railscan: 10,
         rails: Rails.version,
@@ -184,11 +186,12 @@ module Railscan
         tableless: tableless.map { { name: _1.name, table: _1.table_name } },
         unloaded: unloaded(root, inputs),
         outside: declared && reader.outside(namespaces, declared, (referenced || []).filter_map { reader.resolve(_1.fetch("path"), _1.fetch("nesting")) } +
-                                                                    patches.flat_map { [*_1[:includes], *_1[:extends]] }),
+                                                                    patches.flat_map { [*_1[:includes], *_1[:extends]] } +
+                                                                    views.flat_map { _1[:helpers] }),
         referenced: referenced,
         patches: patches,
         config_options: config_options,
-        views: reader.views(namespaces.select { _1[:self_type] == Namespaces::VIEW }.to_set { _1[:name] }),
+        views: views,
         answers: answers
       }
       File.write(path, JSON.generate(facts))
@@ -791,17 +794,28 @@ module Railscan
       end
 
       # What the views of each controller and mailer answer, each set once:
-      # the helper modules of the app's, by the names given, that its helper
-      # module mixes in, and the methods helper_method defines on the helper
-      # modules of the class and its superclasses.
+      # the helper modules its helper module mixes in that are the app's, by
+      # the names given, or that no signature declares, such as a gem's
+      # `turbo_frame_tag`, and the methods helper_method defines on the
+      # helper modules of the class and its superclasses. A gem's helper is
+      # in every view of the classes that mix it in, and in no other, so
+      # it goes with the app's own rather than onto ActionView::Base.
       # @rbs helpers: Set[String]
-      #: (Set[String]) -> Array[Hash[Symbol, untyped]]
-      def views(helpers)
+      # @rbs own: Set[String]
+      # @rbs declared: Set[String]?
+      #: (Set[String], Set[String], Set[String]?) -> Array[Hash[Symbol, untyped]]
+      def views(helpers, own, declared)
         holders = @classes.select { !_1.singleton_class? && _1.respond_to?(:_helpers) }
         generated = holders.map(&:_helpers).to_set
+        gem = ->(name) { declared && !own.include?(name) && !declared.include?(name) && !name.start_with?("Railscan::") }
         holders.map do |klass|
           ancestors = klass._helpers.ancestors
-          names = ancestors.filter_map { MODULE_NAME.bind_call(_1) }.select { helpers.include?(_1) }.sort
+          # The helper modules Rails makes for helper_method are told by
+          # their methods below, not as a gem's.
+          names = ancestors.filter_map do |mod|
+            name = MODULE_NAME.bind_call(mod)
+            name if name && (helpers.include?(name) || (!generated.include?(mod) && gem.(name)))
+          end.uniq.sort
           methods = ancestors.select { generated.include?(_1) }.flat_map do |mod|
             mod.public_instance_methods(false).map { Reflect.method_fact(_1, false, "public", mod.instance_method(_1)) }
           end
@@ -1001,9 +1015,10 @@ module Railscan
       # @rbs ancestors: Array[untyped]
       #: (Array[untyped]) -> Array[String]
       def direct(ancestors)
-        modules = ancestors.reject { _1.is_a?(Class) }
-        modules = modules.reject { |mod| modules.any? { !_1.equal?(mod) && _1.include?(mod) } }
-        modules.select { |mod| mod.name && Reflect.public_constant?(mod) }.reverse.map(&:name)
+        # A module with no name, such as the one a Rails engine's `helpers`
+        # gives, cannot be written, so it covers none of what it includes.
+        modules = ancestors.reject { _1.is_a?(Class) }.select { |mod| mod.name && Reflect.public_constant?(mod) }
+        modules.reject { |mod| modules.any? { !_1.equal?(mod) && _1.include?(mod) } }.reverse.map(&:name)
       end
 
       # Every class that includes the module descends from this one, and
