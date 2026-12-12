@@ -158,54 +158,54 @@ class ImplementsTest < Minitest::Test
     assert_equal "Point = Data.define(:x) do\n  def sum = x\nend\n", annotate("Point = Data.define(:x) do\n  def sum = x\nend\n", known: ->(_) { false })
   end
 
-# A module that one model alone includes runs its methods on that model,
-# private ones too. A def on one line, or with a receiver, is left as it is.
-def test_the_methods_of_a_module_one_model_includes_run_on_the_model
-  self_of = ->(name) { name == "Rankable" ? "::Order" : nil }
-  assert_equal <<~RUBY, annotate(<<~RUBY, self_of: self_of)
-    module Rankable
-      def rank # @type self: ::Order
-        siblings.count
-      end
-
-      def short = rank
-
-      def self.build
-      end
-
-      private
-        def siblings # @type self: ::Order
-          Order.all
+  # A module that one model alone includes runs its methods on that model,
+  # private ones too. A def on one line, or with a receiver, is left as it is.
+  def test_the_methods_of_a_module_one_model_includes_run_on_the_model
+    self_of = ->(name) { name == "Rankable" ? "::Order" : nil }
+    assert_equal <<~RUBY, annotate(<<~RUBY, self_of: self_of)
+      module Rankable
+        def rank # @type self: ::Order
+          siblings.count
         end
-    end
 
-    module Other
-      def other
-      end
-    end
-  RUBY
-    module Rankable
-      def rank
-        siblings.count
-      end
+        def short = rank
 
-      def short = rank
-
-      def self.build
-      end
-
-      private
-        def siblings
-          Order.all
+        def self.build
         end
-    end
 
-    module Other
-      def other
+        private
+          def siblings # @type self: ::Order
+            Order.all
+          end
       end
-    end
-  RUBY
-end
+
+      module Other
+        def other
+        end
+      end
+    RUBY
+      module Rankable
+        def rank
+          siblings.count
+        end
+
+        def short = rank
+
+        def self.build
+        end
+
+        private
+          def siblings
+            Order.all
+          end
+      end
+
+      module Other
+        def other
+        end
+      end
+    RUBY
+  end
 
   def test_the_shop_reads_with_its_class_methods_and_its_struct_noted
     printable = File.read(File.join(Shop::DIR, "app/models/order/printable.rb"))

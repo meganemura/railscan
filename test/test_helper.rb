@@ -194,9 +194,11 @@ module Probe
 
   # Each diagnostic Steep reports on the given Ruby, as railscan prints it.
   # The shop's own signature files and the given RBS are the app's, so
-  # railscan leaves out what they declare, as it does in an app.
-  def self.check(ruby, rbs: "", facts: Shop.facts, app: Shop.app_signatures, untyped: false)
-    project(ruby, rbs: rbs, facts: facts, app: app) do |project|
+  # railscan leaves out what they declare, as it does in an app. With
+  # outlined, the Ruby is read as code the autoloaders do not load, and the
+  # checker reads it with the notes Implements adds.
+  def self.check(ruby, rbs: "", facts: Shop.facts, app: Shop.app_signatures, untyped: false, outlined: false)
+    project(ruby, rbs: rbs, facts: facts, app: app, outlined: outlined) do |project|
       project.diagnostics(untyped: untyped).map do |diagnostic, call|
         (call ? Railscan::Diagnosis.rewrite(diagnostic, call, facts) : diagnostic)
       end
@@ -208,7 +210,7 @@ module Probe
     project(ruby, rbs: rbs, facts: facts, app: app) { Railscan::Unchecked.of(_1.queries, facts) }
   end
 
-  def self.project(ruby, rbs:, facts:, app:)
+  def self.project(ruby, rbs:, facts:, app:, outlined: false)
     Dir.mktmpdir do |dir|
       app.each { write(dir, _1, _2) }
       write(dir, "sig/rails.rbs", File.read(Shop::STUB))
@@ -217,7 +219,9 @@ module Probe
       write(dir, "Steepfile", STEEPFILE)
       project = Railscan::Project.open(dir)
       declared = Railscan::Declarations.read(dir, project.libraries("sig/railscan/x.rbs"))
-      Railscan::Signatures.of(facts, declared).each { write(dir, File.join("sig/railscan", _1), _2) }
+      outlines = outlined ? Railscan::Outline.of(ruby) : []
+      Railscan::Signatures.of(facts, declared, outlines).each { write(dir, File.join("sig/railscan", _1), _2) }
+      project.implementing(*Railscan::Signatures.known(facts, declared, outlines)) if outlined
       yield project
     end
   end

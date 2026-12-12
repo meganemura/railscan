@@ -141,7 +141,8 @@ module Railscan
     # methods defines, the self that runs them: for a concern's
     # ClassMethods, the singleton of the one model that includes the
     # concern, or else of its self type; for any other module, the one
-    # model that includes it; for the module of an association's
+    # model that includes it, or the one library class the app mixes it
+    # into; for the module of an association's
     # block, the proxy of the one model its associations hold, which
     # extends it.
     # @rbs facts: Facts
@@ -272,6 +273,14 @@ module Railscan
       # @rbs name: String
       # : (String) -> String?
       def sole_model: (String) -> String?
+
+      # The one library class that the app mixes the module named into, such
+      # as ActiveRecord::Base for a concern an initializer includes there, when
+      # no class or module of the app's includes it; nil otherwise.
+      # @rbs name: String
+      # @rbs mixin: :includes | :extends
+      # : (String, ?(:includes | :extends)) -> String?
+      def patched_into: (String, ?:includes | :extends) -> String?
 
       # Whether to say how Rails runs a test's blocks: when the libraries
       # declare the test case class and the app's code reopens it or

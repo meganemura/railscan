@@ -185,7 +185,8 @@ module Railscan
     # methods defines, the self that runs them: for a concern's
     # ClassMethods, the singleton of the one model that includes the
     # concern, or else of its self type; for any other module, the one
-    # model that includes it; for the module of an association's
+    # model that includes it, or the one library class the app mixes it
+    # into; for the module of an association's
     # block, the proxy of the one model its associations hold, which
     # extends it.
     # @rbs facts: Facts
@@ -198,10 +199,10 @@ module Railscan
       self_of = lambda do |name|
         concern = name.delete_suffix("::ClassMethods")
         if concern != name
-          model = writer.sole_model(concern) || facts.namespace(concern)&.self_type
+          model = writer.sole_model(concern) || writer.patched_into(name, :extends) || facts.namespace(concern)&.self_type
           next model && known.call(model) ? "singleton(::#{model})" : nil
         end
-        model = writer.sole_model(name)
+        model = writer.sole_model(name) || writer.patched_into(name)
         next "::#{model}" if model && known.call(model)
 
         targets = facts.models.flat_map(&:associations).select { _1.extensions.include?(name) }.map(&:model).uniq
@@ -461,6 +462,19 @@ module Railscan
         return nil unless includers.size == 1 && (includer = includers.first) && model?(includer.name)
 
         includer.name
+      end
+
+      # The one library class that the app mixes the module named into, such
+      # as ActiveRecord::Base for a concern an initializer includes there, when
+      # no class or module of the app's includes it; nil otherwise.
+      # @rbs name: String
+      # @rbs mixin: :includes | :extends
+      #: (String, ?(:includes | :extends)) -> String?
+      def patched_into(name, mixin = :includes)
+        return nil if @facts.namespaces.any? { _1.includes.include?(name) }
+
+        classes = @facts.patches.select { _1.public_send(mixin).include?(name) }
+        classes.size == 1 ? classes.first&.name : nil
       end
 
       # Whether to say how Rails runs a test's blocks: when the libraries
