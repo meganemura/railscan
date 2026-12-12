@@ -235,6 +235,9 @@ Concern からこれらのメソッドを呼び出せます。
 そのモジュールの `self.class` は、モジュール自身のクラスメソッドにも答えます。
 `ActiveSupport.on_load(:active_record) { include M }` や `ActiveStorage::Attachment.include M`、`prepend` のように、アプリがライブラリ内の 1 つのクラスにモジュールを組み込む場合、そのモジュールのメソッドと `included` のブロックは組み込み先のクラスを self として実行されます。
 `ActiveSupport.on_load(:active_storage_blob) do def accessible_to?(user)` のように、アプリのファイルがライブラリのクラスにメソッドを定義した場合、署名がなければそのクラスのメソッドとして untyped で宣言します。
+Active Support が `ActiveSupport::CurrentAttributes` に定義する `set` のように、ライブラリが自分のクラスに定義する public メソッドも、署名がそのクラスにも、署名が include や extend するモジュールやインターフェースにも、クラスの祖先にも宣言していなければ、untyped で宣言します。
+C で書いたメソッド、標準ライブラリのメソッド、`new` は RBS に任せます。
+`railscan untyped` は、クラスごとにいくつのメソッドを足したかを出します。
 Rails がビューに混ぜ込むヘルパーのモジュールは、`ActionView::Base` を self 型に持ち、ルートのヘルパーを含みます。
 さらに、そのモジュールを混ぜ込むすべてのビューが持つ、アプリのほかのヘルパーのモジュールの public なメソッド、署名のない gem のヘルパー(`turbo_frame_tag` など)のメソッド、`helper_method` のメソッドを、インターフェース `<Helper>::_View` として self 型に持ちます。
 そのため、ヘルパーからほかのヘルパーを呼べます。

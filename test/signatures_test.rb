@@ -20,11 +20,16 @@ class SignaturesTest < Minitest::Test
   # files.
   def written_from(*sources) = Railscan::Signatures.of(Shop.facts, Shop.declarations, sources.flat_map { Railscan::Outline.of(_1) })
 
+  # The methods a library defines on its own classes that its signature
+  # leaves out are written from the Rails signatures the shop reads, which
+  # the stand-in does not hold.
   def test_the_committed_signatures_are_what_the_facts_give
+    Shop.require!(self)
     committed = Dir.glob("**/*.rbs", base: File.join(Shop::DIR, "sig/railscan")).sort.to_h do |path|
       [path, File.read(File.join(Shop::DIR, "sig/railscan", path))]
     end
-    assert_equal committed, written
+    declared = Railscan::Declarations.read(Shop::DIR, Railscan::Project.open(Shop::DIR).libraries("sig/railscan/x.rbs"))
+    assert_equal committed, Railscan::Signatures.of(Shop.facts, declared, Shop.outlines)
   end
 
   def test_the_signatures_validate_against_the_rails_signatures

@@ -28,7 +28,7 @@ module Railscan
 
   class Facts
     # The facts format. A change that an older railscan cannot read raises it.
-    FORMAT = 13 #: Integer
+    FORMAT = 14 #: Integer
 
     # The JSON is not facts this railscan can read.
     class Invalid < StandardError; end
@@ -217,14 +217,23 @@ module Railscan
 
     # A class of a library the app stands on, with the modules a gem mixes
     # into it, by name, that no signature declares: the ones it includes,
-    # extends, and prepends; and the methods the app's own files define on
-    # it.
+    # extends, and prepends; the gem or standard library that defines it, as
+    # Outside names one; the methods the app's own files define on it;
+    # the public methods the library defines on the class itself; and where
+    # a signature may declare those: its ancestors for an instance method,
+    # and for a class method the classes above it and the modules it
+    # extends.
     Patch = Data.define(
       :name, #: String
+      :library, #: String?
       :includes, #: Array[String]
       :extends, #: Array[String]
       :prepends, #: Array[String]
-      :defined_methods #: Array[Method]
+      :defined_methods, #: Array[Method]
+      :library_methods, #: Array[Method]
+      :ancestors, #: Array[String]
+      :superclasses, #: Array[String]
+      :extended #: Array[String]
     )
     
     # What the views of a controller or a mailer answer besides ActionView::Base:
@@ -326,7 +335,8 @@ module Railscan
         unloaded: unloaded,
         outside: outside&.map { { library: _1.library, namespace: Facts.namespace_value(_1.namespace) } },
         referenced: referenced&.map(&:to_h),
-        patches: patches.map { { name: _1.name, includes: _1.includes, extends: _1.extends, prepends: _1.prepends, methods: _1.defined_methods.map(&:to_json_value) } },
+        patches: patches.map { { name: _1.name, library: _1.library, includes: _1.includes, extends: _1.extends, prepends: _1.prepends, methods: _1.defined_methods.map(&:to_json_value),
+                                     library_methods: _1.library_methods.map(&:to_json_value), ancestors: _1.ancestors, superclasses: _1.superclasses, extended: _1.extended } },
         config_options: config_options,
         load_hooks: load_hooks.map(&:to_h),
         views: views.map { { helpers: _1.helpers, helper_methods: _1.helper_methods.map(&:to_json_value) } },
@@ -382,7 +392,9 @@ module Railscan
           unloaded: each("unloaded") { _1.as(String) },
           outside: self["outside"].value.nil? ? nil : each("outside") { Outside.new(library: _1.optional("library", String), namespace: _1["namespace"].namespace) },
           referenced: self["referenced"].value.nil? ? nil : each("referenced") { Reference.new(path: _1.fetch("path", String), nesting: _1.each("nesting") { |name| name.as(String) }) },
-          patches: each("patches") { Patch.new(name: _1.fetch("name", String), includes: _1.each("includes") { |name| name.as(String) }, extends: _1.each("extends") { |name| name.as(String) }, prepends: _1.each("prepends") { |name| name.as(String) }, defined_methods: _1.each("methods") { |method| method.defined_method }) },
+          patches: each("patches") { Patch.new(name: _1.fetch("name", String), library: _1.optional("library", String), includes: _1.each("includes") { |name| name.as(String) }, extends: _1.each("extends") { |name| name.as(String) }, prepends: _1.each("prepends") { |name| name.as(String) }, defined_methods: _1.each("methods") { |method| method.defined_method },
+                                         library_methods: _1.each("library_methods") { |method| method.defined_method }, ancestors: _1.each("ancestors") { |name| name.as(String) },
+                                         superclasses: _1.each("superclasses") { |name| name.as(String) }, extended: _1.each("extended") { |name| name.as(String) }) },
           config_options: each("config_options") { _1.as(String) },
           load_hooks: each("load_hooks") { LoadHook.new(name: _1.fetch("name", String), base: _1.fetch("base", String)) },
           views: each("views") { View.new(helpers: _1.each("helpers") { |name| name.as(String) }, helper_methods: _1.each("helper_methods") { |method| method.defined_method }) },

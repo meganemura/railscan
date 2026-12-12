@@ -132,6 +132,21 @@ def test_a_library_class_answers_a_method_the_app_defines_on_it
   assert_equal ["app/probe.rb:4:11: [error] Type `::ActiveModel::Errors` does not have method `count_txt`"], found
 end
 
+# A method a library defines on its own class that the library's signature
+# leaves out, such as CurrentAttributes.set, is answered untyped.
+def test_a_library_class_answers_a_method_its_signature_leaves_out
+  rbs = "class Probe\n  def run: () -> untyped\nend\n\nclass Shift < ActiveSupport::CurrentAttributes\nend\n"
+  found = Probe.check(<<~PROBE, rbs: rbs).map(&:to_s)
+    class Probe
+      def run
+        Shift.set(user: nil) { 1 }
+        Shift.sett(user: nil)
+      end
+    end
+  PROBE
+  assert_equal ["app/probe.rb:4:10: [error] Type `singleton(::Shift)` does not have method `sett`"], found
+end
+
   # A scope's block extends the relation the scope returns, so that
   # relation answers the block's methods, through a proxy too.
   def test_a_scope_answers_its_extension_methods

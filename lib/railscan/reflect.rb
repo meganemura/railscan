@@ -184,7 +184,7 @@ module Railscan
       helpers = namespaces.select { _1[:self_type] == Namespaces::VIEW }.to_set { _1[:name] }
       views = reader.views(helpers, namespaces.to_set { _1[:name] }, declared)
       facts = {
-        railscan: 13,
+        railscan: 14,
         rails: Rails.version,
         inputs: inputs.to_h,
         route_helpers: route_helpers,
@@ -844,9 +844,14 @@ module Railscan
           extends = direct(klass.singleton_class.ancestors.drop(1) - (parent ? parent.singleton_class.ancestors : [])).reject(&skip)
           prepends = direct(prepended(klass)).reject(&skip)
           methods = app_methods(klass)
-          next if [includes, extends, prepends, methods].all?(&:empty?)
+          library = library_methods(klass)
+          next if [includes, extends, prepends, methods, library].all?(&:empty?)
 
-          { name: name, includes: includes, extends: extends, prepends: prepends, methods: methods }
+          { name: name, library: library(klass), includes: includes, extends: extends, prepends: prepends, methods: methods, library_methods: library,
+            # Where a signature may declare one of those methods: Ruby's
+            # ancestors for an instance method; for a class method, the
+            # classes above it and the modules it extends.
+            ancestors: names_of(klass.ancestors), superclasses: names_of(klass.ancestors.grep(Class)), extended: names_of(klass.singleton_class.ancestors.grep_v(Class)) }
         end
       end
 
@@ -872,6 +877,35 @@ module Railscan
           end
         end
       end
+
+      # The public methods a library class defines on itself, as
+      # class_attribute or `class << self; delegate` do, which its signature
+      # may leave out, as the collection's ActiveSupport::CurrentAttributes
+      # leaves out `set`. Signatures writes the ones no signature declares.
+      # @rbs klass: untyped
+      #: (untyped) -> Array[Hash[Symbol, untyped]]
+      def library_methods(klass)
+        [[klass, false], [klass.singleton_class, true]].flat_map do |owner, singleton|
+          owner.public_instance_methods(false).sort.filter_map do |name|
+            # RBS gives new from initialize.
+            next if name.start_with?("_") || (singleton && %i[new allocate].include?(name))
+
+            method = owner.instance_method(name)
+            next unless method.owner.equal?(owner)
+
+            # A method written in C is Ruby's own, which RBS's core declares,
+            # and one of a standard library is the Steepfile's to name.
+            file, = method.source_location
+            next if file.nil? || app_file?(file) || file.start_with?("#{RbConfig::CONFIG["rubylibdir"]}/")
+
+            Reflect.method_fact(name, singleton, :public, method)
+          end
+        end
+      end
+
+      # @rbs modules: Array[untyped]
+      #: (Array[untyped]) -> Array[String]
+      def names_of(modules) = modules.filter_map { Namespaces::MODULE_NAME.bind_call(_1) }.uniq
 
       # The modules a class mixes in itself: Ruby puts the ones it prepends
       # before it among its ancestors, and the ones it includes after it.

@@ -21,6 +21,8 @@ module Railscan
     PRIVATE_BY_NAME: Array[String]
 
     # How the cache spells a member's kind.
+    # A member is a method of each kind, a constant, or a module or an
+    # interface the declaration includes or extends, by the name written.
     KINDS: Hash[String, Symbol]
 
     # The app's own signature files under the app root, in path order.
@@ -177,7 +179,24 @@ module Railscan
     # : (String, Symbol, String) -> bool
     def member?: (String, Symbol, String) -> bool
 
+    # Whether the class, module, or interface declares the method, or a
+    # module or an interface it includes, for an :instance method, or
+    # extends, for a :singleton one, declares it as an instance method. A
+    # written name is tried in the namespaces of the owner's name, innermost
+    # first, then at the top.
+    # @rbs name: String
+    # @rbs kind: Symbol
+    # @rbs method: String
+    # @rbs seen: Set[String]
+    # : (String, Symbol, String, ?Set[String]) -> bool
+    def answers?: (String, Symbol, String, ?Set[String]) -> bool
+
     private
+
+    # @rbs owner: String
+    # @rbs written: String
+    # : (String, String) -> String?
+    def mixin_name: (String, String) -> String?
 
     # @rbs decl: untyped
     # : (untyped) -> void

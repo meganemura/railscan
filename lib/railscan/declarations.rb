@@ -28,7 +28,9 @@ module Railscan
     PRIVATE_BY_NAME = %w[initialize initialize_copy initialize_clone initialize_dup respond_to_missing?].freeze #: Array[String]
 
     # How the cache spells a member's kind.
-    KINDS = { "instance" => :instance, "singleton" => :singleton, "constant" => :constant }.freeze #: Hash[String, Symbol]
+    # A member is a method of each kind, a constant, or a module or an
+    # interface the declaration includes or extends, by the name written.
+    KINDS = { "instance" => :instance, "singleton" => :singleton, "constant" => :constant, "include" => :include, "extend" => :extend }.freeze #: Hash[String, Symbol]
 
     # The app's own signature files under the app root, in path order.
     # @rbs root: String
@@ -293,7 +295,41 @@ module Railscan
     #: (String, Symbol, String) -> bool
     def member?(name, kind, member) = @entries.dig(name, :members)&.include?([kind, member]) || false
 
+    # Whether the class, module, or interface declares the method, or a
+    # module or an interface it includes, for an :instance method, or
+    # extends, for a :singleton one, declares it as an instance method. A
+    # written name is tried in the namespaces of the owner's name, innermost
+    # first, then at the top.
+    # @rbs name: String
+    # @rbs kind: Symbol
+    # @rbs method: String
+    # @rbs seen: Set[String]
+    #: (String, Symbol, String, ?Set[String]) -> bool
+    def answers?(name, kind, method, seen = Set.new)
+      return false unless seen.add?("#{kind} #{name}")
+      return true if member?(name, kind, method)
+
+      how = kind == :singleton ? :extend : :include
+      members = @entries.dig(name, :members) || Set.new #: Set[[Symbol, String]]
+      members.any? do |member_kind, written|
+        next false unless member_kind == how
+
+        mixin = mixin_name(name, written) or next false
+        answers?(mixin, :instance, method, seen)
+      end
+    end
+
     private
+
+    # @rbs owner: String
+    # @rbs written: String
+    #: (String, String) -> String?
+    def mixin_name(owner, written)
+      return written.delete_prefix("::") if written.start_with?("::")
+
+      parts = owner.split("::")
+      parts.size.downto(0).map { [*parts.first(_1), written].join("::") }.find { @entries.key?(_1) }
+    end
 
     # @rbs decl: untyped
     #: (untyped) -> void
@@ -477,6 +513,9 @@ module Railscan
         entry[:superclass] ||= decl.is_a?(RBS::AST::Declarations::Class) && !decl.super_class.nil?
         entry[:self_type] ||= decl.is_a?(RBS::AST::Declarations::Module) && !decl.self_types.empty?
         decl.members.each { member(entry, _1, name.to_namespace) }
+      when RBS::AST::Declarations::Interface
+        name = decl.name.with_prefix(namespace)
+        decl.members.each { member(entry(name), _1, name.to_namespace) }
       when RBS::AST::Declarations::ClassAlias, RBS::AST::Declarations::ModuleAlias
         entry(decl.new_name.with_prefix(namespace))[:alias] = true
       when RBS::AST::Declarations::Constant
@@ -501,6 +540,10 @@ module Railscan
         members << [member.kind, "#{name}="] unless member.is_a?(RBS::AST::Members::AttrReader)
       when RBS::AST::Members::Alias
         members << [member.kind, member.new_name.to_s]
+      when RBS::AST::Members::Include
+        members << [:include, member.name.to_s]
+      when RBS::AST::Members::Extend
+        members << [:extend, member.name.to_s]
       when RBS::AST::Declarations::Constant
         members << [:constant, member.name.name.to_s] if member.name.namespace.empty?
         walk(member, namespace) unless member.name.namespace.empty?

@@ -685,7 +685,7 @@ module Railscan
 
         mixable = ->(name) { known?(name) && @declared.type_params(name).empty? }
         lines = patch.includes.select(&mixable).map { "include ::#{_1}" } + patch.extends.select(&mixable).map { "extend ::#{_1}" } +
-                patch.prepends.select(&mixable).map { "prepend ::#{_1}" } + patched_methods(patch)
+                patch.prepends.select(&mixable).map { "prepend ::#{_1}" } + patched_methods(patch) + library_methods(patch)
         # Every declaration of a class gives the same type parameters.
         params = @declared.type_params(patch.name)
         lines.empty? ? nil : "class ::#{patch.name}#{"[#{params.join(", ")}]" unless params.empty?}\n#{Signatures.indent(lines)}\nend\n"
@@ -713,6 +713,36 @@ module Railscan
           visibility = method.visibility == "private" ? "private " : ""
           "#{visibility}def #{"self." if method.singleton}#{name}: #{Signatures.parameters(method.parameters)} #{BLOCK} -> untyped"
         end
+      end
+
+      # The methods the library defines on the class itself that no signature
+      # declares, here or where Ruby would find them, untyped, so a call to one
+      # is not a missing method. One the app also defines is the app's.
+      # @rbs patch: Facts::Patch
+      #: (Facts::Patch) -> Array[String]
+      def library_methods(patch)
+        # A model's own signature writes what Rails defines on it, such as
+        # its scopes. A standard library's class is the Steepfile's to name.
+        return [] if @facts.model(patch.name) || STANDARD_LIBRARIES.include?(patch.library.to_s)
+
+        written = patch.library_methods.filter_map do |method|
+          next if method.name.include?("`")
+          next if patch.defined_methods.any? { _1.name == method.name && _1.singleton == method.singleton }
+
+          declared = if method.singleton
+            patch.superclasses.any? { @declared.answers?(_1, :singleton, method.name) } || patch.extended.any? { @declared.answers?(_1, :instance, method.name) }
+          else
+            patch.ancestors.any? { @declared.answers?(_1, :instance, method.name) }
+          end
+          next if declared
+
+          "def #{"self." if method.singleton}#{Signatures.method_name(method.name)}: #{Signatures.parameters(method.parameters)} #{BLOCK} -> untyped"
+        end
+        unless written.empty?
+          leave(patch.name, "library methods", "the library defines #{written.size} methods on the class that its signature does not declare, so railscan writes them untyped, as the booted app reports them",
+                "add the missing methods to the library's signature")
+        end
+        written
       end
 
       # @rbs name: String

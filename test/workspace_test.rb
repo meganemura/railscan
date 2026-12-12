@@ -56,13 +56,14 @@ class WorkspaceTest < Minitest::Test
       assert_equal %w[ActiveSupport ActiveSupport::TestCase DistinctMessages ErrorSummary ListSentence OrderTest ParcelLabel ReceiptFooter ReceiptPrinter ReceiptStamp], outlines.map(&:name).sort
       label = outlines.find { _1.name == "ParcelLabel" }
       assert_equal [[], %w[PREFIX], []], [label.constants, label.private_constants, label.defined_methods]
-      assert_nil workspace.stale_signature(Shop.facts, Shop.declarations, outlines)
+      declared = Railscan::Declarations.read(dir, Railscan::Project.open(dir).libraries("sig/railscan/x.rbs"))
+      assert_nil workspace.stale_signature(Shop.facts, declared, outlines)
 
       printer = File.join(dir, "test/support/receipt_printer.rb")
       File.write(printer, File.read(printer).sub("class ReceiptPrinter\n", "class ReceiptPrinter\n  def footer = \"thanks\"\n"))
       edited = workspace.outlines(Shop.facts, checked)
-      assert_equal "sig/railscan/receipt_printer.rbs", workspace.stale_signature(Shop.facts, Shop.declarations, edited)
-      assert_equal ["sig/railscan/receipt_printer.rbs"], workspace.write_signatures(Shop.facts, Shop.declarations, edited)
+      assert_equal "sig/railscan/receipt_printer.rbs", workspace.stale_signature(Shop.facts, declared, edited)
+      assert_equal ["sig/railscan/receipt_printer.rbs"], workspace.write_signatures(Shop.facts, declared, edited)
       assert_includes File.read(File.join(dir, "sig/railscan/receipt_printer.rbs")), "  def footer: () ?{ (?) -> untyped } -> untyped\n"
     end
   end

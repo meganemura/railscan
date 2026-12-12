@@ -385,6 +385,18 @@ module Railscan
       # : (untyped) -> Array[Hash[Symbol, untyped]]
       def app_methods: (untyped) -> Array[Hash[Symbol, untyped]]
 
+      # The public methods a library class defines on itself, as
+      # class_attribute or `class << self; delegate` do, which its signature
+      # may leave out, as the collection's ActiveSupport::CurrentAttributes
+      # leaves out `set`. Signatures writes the ones no signature declares.
+      # @rbs klass: untyped
+      # : (untyped) -> Array[Hash[Symbol, untyped]]
+      def library_methods: (untyped) -> Array[Hash[Symbol, untyped]]
+
+      # @rbs modules: Array[untyped]
+      # : (Array[untyped]) -> Array[String]
+      def names_of: (Array[untyped]) -> Array[String]
+
       # The modules a class mixes in itself: Ruby puts the ones it prepends
       # before it among its ancestors, and the ones it includes after it.
       # @rbs klass: untyped

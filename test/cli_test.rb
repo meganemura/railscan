@@ -84,7 +84,7 @@ class CLITest < Minitest::Test
   def test_check_frozen_fails_on_facts_it_cannot_read
     in_copy do |dir|
       File.write(File.join(dir, ".railscan/facts.json"), %({"railscan": 0}))
-      assert_equal [2, "", "railscan: .railscan/facts.json cannot be read (facts.railscan: format 0, but this railscan reads format 13); run railscan rbs\n"],
+      assert_equal [2, "", "railscan: .railscan/facts.json cannot be read (facts.railscan: format 0, but this railscan reads format 14); run railscan rbs\n"],
                    Shop.railscan(dir, "check", "--frozen")
     end
   end
@@ -117,9 +117,23 @@ class CLITest < Minitest::Test
       status, out, err = Shop.railscan(dir, "untyped")
       assert_equal [0, ""], [status, err]
       assert_equal <<~TEXT, out
+        AbstractController::Base library methods: the library defines 3 methods on the class that its signature does not declare, so railscan writes them untyped, as the booted app reports them
+          fix: add the missing methods to the library's signature
+        ActionCable::Channel::Base library methods: the library defines 6 methods on the class that its signature does not declare, so railscan writes them untyped, as the booted app reports them
+          fix: add the missing methods to the library's signature
+        ActionCable::Connection::Base library methods: the library defines 6 methods on the class that its signature does not declare, so railscan writes them untyped, as the booted app reports them
+          fix: add the missing methods to the library's signature
+        ActionMailer::Base library methods: the library defines 87 methods on the class that its signature does not declare, so railscan writes them untyped, as the booted app reports them
+          fix: add the missing methods to the library's signature
         ActionMailer::Base::HelperMethods methods: the signatures the app reads do not declare ActionMailer::Base::HelperMethods, so railscan writes its methods untyped, as the booted app reports them (it comes from actionpack)
           fix: add a signature for it: a gem's from gem_rbs_collection, or the app's own under sig/
+        ActionView::Base library methods: the library defines 42 methods on the class that its signature does not declare, so railscan writes them untyped, as the booted app reports them
+          fix: add the missing methods to the library's signature
         ActiveModel::Errors method count_text: the app defines it on a library class, and railscan writes what the app defines untyped
+        ActiveRecord::Base library methods: the library defines 34 methods on the class that its signature does not declare, so railscan writes them untyped, as the booted app reports them
+          fix: add the missing methods to the library's signature
+        ActiveSupport::CurrentAttributes library methods: the library defines 9 methods on the class that its signature does not declare, so railscan writes them untyped, as the booted app reports them
+          fix: add the missing methods to the library's signature
         Comment association commentable: a polymorphic association can hold a record of any model
         Comment delegate_missing_to commentable: the target is not an association to one model, so railscan cannot know the methods the model hands it, and a call to one is an error
           fix: declare the methods Comment hands to commentable in a signature file under sig/
@@ -151,8 +165,8 @@ class CLITest < Minitest::Test
       _, out, = Shop.railscan(dir, "untyped", "--json")
       assert_equal({ "owner" => "Comment", "subject" => "association commentable",
                      "reason" => "a polymorphic association can hold a record of any model", "fix" => nil },
-                   JSON.parse(out.lines.fetch(2)))
-      assert_equal 15, out.lines.size
+                   JSON.parse(out.lines.fetch(9)))
+      assert_equal 22, out.lines.size
     end
   end
 

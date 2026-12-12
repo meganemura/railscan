@@ -384,6 +384,13 @@ module Railscan
       # : (Facts::Patch) -> Array[String]
       def patched_methods: (Facts::Patch) -> Array[String]
 
+      # The methods the library defines on the class itself that no signature
+      # declares, here or where Ruby would find them, untyped, so a call to one
+      # is not a missing method. One the app also defines is the app's.
+      # @rbs patch: Facts::Patch
+      # : (Facts::Patch) -> Array[String]
+      def library_methods: (Facts::Patch) -> Array[String]
+
       # @rbs name: String
       # : (String) -> bool
       def configured?: (String) -> bool

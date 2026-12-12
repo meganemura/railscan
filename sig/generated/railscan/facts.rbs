@@ -373,10 +373,16 @@ module Railscan
 
     # A class of a library the app stands on, with the modules a gem mixes
     # into it, by name, that no signature declares: the ones it includes,
-    # extends, and prepends; and the methods the app's own files define on
-    # it.
+    # extends, and prepends; the gem or standard library that defines it, as
+    # Outside names one; the methods the app's own files define on it;
+    # the public methods the library defines on the class itself; and where
+    # a signature may declare those: its ancestors for an instance method,
+    # and for a class method the classes above it and the modules it
+    # extends.
     class Patch < Data
       attr_reader name(): String
+
+      attr_reader library(): String?
 
       attr_reader includes(): Array[String]
 
@@ -386,12 +392,20 @@ module Railscan
 
       attr_reader defined_methods(): Array[Method]
 
-      def self.new: (String name, Array[String] includes, Array[String] extends, Array[String] prepends, Array[Method] defined_methods) -> instance
-                  | (name: String, includes: Array[String], extends: Array[String], prepends: Array[String], defined_methods: Array[Method]) -> instance
+      attr_reader library_methods(): Array[Method]
 
-      def self.members: () -> [ :name, :includes, :extends, :prepends, :defined_methods ]
+      attr_reader ancestors(): Array[String]
 
-      def members: () -> [ :name, :includes, :extends, :prepends, :defined_methods ]
+      attr_reader superclasses(): Array[String]
+
+      attr_reader extended(): Array[String]
+
+      def self.new: (String name, String? library, Array[String] includes, Array[String] extends, Array[String] prepends, Array[Method] defined_methods, Array[Method] library_methods, Array[String] ancestors, Array[String] superclasses, Array[String] extended) -> instance
+                  | (name: String, library: String?, includes: Array[String], extends: Array[String], prepends: Array[String], defined_methods: Array[Method], library_methods: Array[Method], ancestors: Array[String], superclasses: Array[String], extended: Array[String]) -> instance
+
+      def self.members: () -> [ :name, :library, :includes, :extends, :prepends, :defined_methods, :library_methods, :ancestors, :superclasses, :extended ]
+
+      def members: () -> [ :name, :library, :includes, :extends, :prepends, :defined_methods, :library_methods, :ancestors, :superclasses, :extended ]
     end
 
     # What the views of a controller or a mailer answer besides ActionView::Base:
