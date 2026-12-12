@@ -43,3 +43,42 @@ class PatchedModuleTest < Minitest::Test
                  Probe.check(ruby, facts: facts, outlined: true).map(&:to_s)
   end
 end
+
+# Plain Steep on the class methods of a concern that several classes
+# include: they run on the class, which the concern's self type stands
+# for, and which each of those classes extends with the concern's module.
+class ConcernClassMethodsTest < Minitest::Test
+  def namespace(name, **fields)
+    Railscan::Facts::Namespace.new(
+      name: name, kind: "module", superclass: nil, includes: [], extends: [], self_type: nil, constants: [], defined_methods: [],
+      record: nil, url_helpers: nil, generated_methods: [], mailer_actions: [], **fields
+    )
+  end
+
+  def test_the_class_methods_of_a_concern_answer_each_other_and_the_self_type
+    methods = %w[open_gate close_gate].map { Railscan::Facts::Method.new(name: _1, singleton: false, visibility: "public", parameters: []) }
+    added = [
+      namespace("Gate", extends: ["ActiveSupport::Concern"], self_type: "ActionController::Base"),
+      namespace("Gate::ClassMethods", defined_methods: methods)
+    ]
+    facts = Shop.facts.with(namespaces: [*Shop.facts.namespaces, *added].sort_by(&:name))
+    ruby = <<~RUBY
+      module Gate
+        extend ActiveSupport::Concern
+
+        class_methods do
+          def open_gate
+            close_gate
+            rate_limit(to: 1, within: 1)
+            clos_gate
+          end
+
+          def close_gate
+          end
+        end
+      end
+    RUBY
+    assert_equal ["app/probe.rb:8:6: [error] Type `(singleton(::ActionController::Base) & ::Gate::ClassMethods)` does not have method `clos_gate`"],
+                 Probe.check(ruby, facts: facts, outlined: true).map(&:to_s)
+  end
+end

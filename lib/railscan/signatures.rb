@@ -199,8 +199,13 @@ module Railscan
       self_of = lambda do |name|
         concern = name.delete_suffix("::ClassMethods")
         if concern != name
-          model = writer.sole_model(concern) || writer.patched_into(name, :extends) || facts.namespace(concern)&.self_type
-          next model && known.call(model) ? "singleton(::#{model})" : nil
+          model = writer.sole_model(concern) || writer.patched_into(name, :extends)
+          next known.call(model) ? "singleton(::#{model})" : nil if model
+
+          # The self type does not extend the module, as each class that
+          # includes the concern does, so the module joins it.
+          base = facts.namespace(concern)&.self_type
+          next base && known.call(base) && known.call(name) ? "singleton(::#{base}) & ::#{name}" : nil
         end
         model = writer.sole_model(name) || writer.patched_into(name)
         next "::#{model}" if model && known.call(model)
