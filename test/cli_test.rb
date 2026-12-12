@@ -84,7 +84,7 @@ class CLITest < Minitest::Test
   def test_check_frozen_fails_on_facts_it_cannot_read
     in_copy do |dir|
       File.write(File.join(dir, ".railscan/facts.json"), %({"railscan": 0}))
-      assert_equal [2, "", "railscan: .railscan/facts.json cannot be read (facts.railscan: format 0, but this railscan reads format 8); run railscan rbs\n"],
+      assert_equal [2, "", "railscan: .railscan/facts.json cannot be read (facts.railscan: format 0, but this railscan reads format 9); run railscan rbs\n"],
                    Shop.railscan(dir, "check", "--frozen")
     end
   end
@@ -130,6 +130,7 @@ class CLITest < Minitest::Test
         Customer store accessor theme: the store settings declares no type for its keys
         GiftCoupon attribute code: UpcaseString is a type railscan does not know
           fix: add to config/railscan.rb: Railscan.attribute_type "UpcaseString", reads: <class a read returns>, writes: [<classes an assignment accepts>]
+        Rails::Application::Configuration options: Rails answers the options set on the configuration by method_missing, so railscan writes each untyped
         Report table reports: it does not exist in the database railscan read, so the class answers the query methods untyped and a record answers no column
           fix: create the table with a migration; railscan reads the app again when db/schema.rb changes
         Tracking methods: the signatures the app reads do not declare Tracking, so railscan writes its methods untyped, as the booted app reports them
@@ -146,7 +147,7 @@ class CLITest < Minitest::Test
       assert_equal({ "owner" => "Comment", "subject" => "association commentable",
                      "reason" => "a polymorphic association can hold a record of any model", "fix" => nil },
                    JSON.parse(out.lines.fetch(1)))
-      assert_equal 11, out.lines.size
+      assert_equal 12, out.lines.size
     end
   end
 

@@ -6,6 +6,11 @@ module Rails
   def self.version: () -> String
   def self.application: () -> untyped
   def self.autoloaders: () -> untyped
+
+  class Railtie
+    class Configuration
+    end
+  end
 end
 
 module ActiveRecord

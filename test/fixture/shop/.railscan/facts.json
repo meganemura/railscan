@@ -1,8 +1,8 @@
 {
-  "railscan": 8,
+  "railscan": 9,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "52bdf53f90cf331a43fa6f43698cccd0ce6063b40adfd458f956b4654632cbd6",
+    "digest": "c144f3266ad4a87008b1c492b8b28f5c7a2cd48a469d1e0bcb2b736ae2e075c8",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -55,10 +55,10 @@
       "app/services/parcel_label.rb": "9a40306156d6bdf7678c1ab8569f08ccb9d986cfbf289ea58a1fd46576956b46",
       "app/services/payments/card_charge.rb": "5502852ab1cbf3173a2c84eb5727af8576488982de61551c0927f4db46d8de64",
       "app/services/payments/declined.rb": "bcc525ff9fdb4b40c13dfd84b1aca927c20e15efb35e9050b7c155add8cb12ea",
-      "app/services/receipt_link.rb": "ab8c7a35d93a2f12b9930d0f482e0c689387fcc90a83b5e70bcd0ee5adaa8acc",
+      "app/services/receipt_link.rb": "7cefe030765411d325c1f4a030c3209a9ac8651b60194285d10383a724a0456a",
       "app/services/restock.rb": "2b34d0603b5c12255925f6bc8559f85574a270d6dda25d4c616082a92fa90253",
       "app/services/shipping_quote.rb": "4ebe866d3da02b3666a1c1bc8a170148fcd6f66273907c6cb4e4f83b348980e3",
-      "config/application.rb": "c889f163a7276a3de12060a13f06c255e66fda6eda2af7d851f18780829c5cf4",
+      "config/application.rb": "ab28ca0f898c941586c61e7d093d5387814a53748a4bba5e3e255c0e32c23a8d",
       "config/railscan.rb": "0903d45c2499a41f25ce287f2b080ba25429b883a7e5d3e7ec222b3f1e9f99a3",
       "config/routes.rb": "e683c705530196e7522de90c1e9a04ec8802be050562172a9e14a41aa2887d1e",
       "db/schema.rb": "e1ead65c85037ab2fb7f63f02f493f350832a5318f07b2edb38debed0a0b0914",
@@ -948,6 +948,12 @@
         {
           "name": "path",
           "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "host",
+          "singleton": true,
           "visibility": "public",
           "parameters": []
         },
@@ -4392,6 +4398,20 @@
         "ReceiptStamp"
       ]
     }
+  ],
+  "config_options": [
+    "action_cable",
+    "action_controller",
+    "action_dispatch",
+    "action_mailer",
+    "action_view",
+    "active_job",
+    "active_model",
+    "active_record",
+    "active_support",
+    "global_id",
+    "i18n",
+    "receipt_host"
   ],
   "views": [
     {

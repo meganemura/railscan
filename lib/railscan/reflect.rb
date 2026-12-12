@@ -174,7 +174,7 @@ module Railscan
       declared = asked.fetch("declared")&.to_set
       referenced = asked["referenced"] #: Array[Hash[String, untyped]]?
       facts = {
-        railscan: 8,
+        railscan: 9,
         rails: Rails.version,
         inputs: inputs.to_h,
         route_helpers: route_helpers,
@@ -184,10 +184,21 @@ module Railscan
         unloaded: unloaded(root, inputs),
         outside: declared && reader.outside(namespaces, declared, (referenced || []).filter_map { reader.resolve(_1.fetch("path"), _1.fetch("nesting")) }),
         referenced: referenced,
+        config_options: config_options,
         views: reader.views(namespaces.select { _1[:self_type] == Namespaces::VIEW }.to_set { _1[:name] }),
         answers: answers
       }
       File.write(path, JSON.generate(facts))
+    end
+
+    # The options the app sets on Rails.application.config that no class
+    # defines, such as `config.app_version = ...`: Rails keeps them in one
+    # table and answers each by method_missing.
+    #: () -> Array[String]
+    def self.config_options
+      Rails::Railtie::Configuration.class_variable_get(:@@options).keys.map(&:to_s).sort
+    rescue StandardError
+      []
     end
 
     # The files under the autoloaded directories that the autoloaders

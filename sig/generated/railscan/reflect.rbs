@@ -116,6 +116,12 @@ module Railscan
     # : (String, String) -> void
     def self.write: (String, String) -> void
 
+    # The options the app sets on Rails.application.config that no class
+    # defines, such as `config.app_version = ...`: Rails keeps them in one
+    # table and answers each by method_missing.
+    # : () -> Array[String]
+    def self.config_options: () -> Array[String]
+
     # The files under the autoloaded directories that the autoloaders
     # ignore, such as lib/ext with `autoload_lib(ignore: ...)`. The app
     # requires them itself, if at all, so railscan reads them as source.

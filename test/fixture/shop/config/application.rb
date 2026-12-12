@@ -17,6 +17,8 @@ module Shop
     config.eager_load = false
     config.logger = Logger.new(nil)
     config.active_record.logger = nil
+    # An option of the app's own, which Rails answers by method_missing.
+    config.receipt_host = "receipts.example.com"
 
     overrides = "#{root}/app/services/overrides"
     Rails.autoloaders.main.ignore(overrides)

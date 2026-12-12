@@ -404,6 +404,7 @@ app/models/order.rb:21:23: [error] Type `::Order` does not have method `order`
 | リレーションやプロキシでの、モデルのクラスメソッド | アプリのファイルがモデルに与える public なクラスメソッドと、`has_secure_password` の `find_by_password_reset_token` のように Rails がそのモデルだけに定義するもの | untyped |
 | テーブルの無いモデル | クエリのメソッド | untyped。`railscan untyped` が並べます |
 | ルートのヘルパー | Rails が取り込むところ、`Rails.application.routes.url_helpers` そのもの、結合テストとシステムテストでの `_path` と `_url` のヘルパー | 戻り値は `String`、引数は untyped |
+| `config.app_version = ...` のような `Rails.application.config` の設定 | Rails の署名が宣言していなければ、`Rails::Application::Configuration` にそれぞれの読み書きのメソッド | untyped |
 | メーラー | クラスメソッドとしての各アクションと、`with` のあとの各アクション | 戻り値は配送と `Mail::Message` をあわせた型、引数は untyped |
 | `CurrentAttributes` | public なインスタンスメソッドを、クラスメソッドとして | untyped |
 | アプリのほかのクラスとモジュール | 骨組み(スーパークラス、混ぜ込むモジュール、定数、引数付きの各メソッド) | 形は正確で、型はすべて untyped |

@@ -83,6 +83,10 @@ module Rails
 
   class Application
     def routes: () -> ActionDispatch::Routing::RouteSet
+    def config: () -> Configuration
+
+    class Configuration
+    end
   end
 end
 

@@ -46,6 +46,12 @@ module Railscan
     # The self of a helper module, which Rails mixes into every view.
     VIEW: String
 
+    # The class of Rails.application.config, as the Rails signatures name it,
+    # and the classes it inherits options from.
+    CONFIGURATION: String
+
+    CONFIGURATIONS: Array[String]
+
     UNDECLARED_FIX: String
 
     # The standard libraries RBS ships signatures for, by the names a
@@ -284,6 +290,17 @@ module Railscan
       # the autoloaded files; it still gets its model signature.
       # : () -> Hash[String, String]
       def write: () -> Hash[String, String]
+
+      # The options set on Rails.application.config, a reader and a writer
+      # each, untyped: Rails answers them by method_missing, and what each
+      # holds is the app's or the framework's to say. One a signature already
+      # declares on the class or a class it inherits from is left to it.
+      # : () -> String?
+      def config_options: () -> String?
+
+      # @rbs name: String
+      # : (String) -> bool
+      def configured?: (String) -> bool
 
       # : () -> String
       def url_helpers_module: () -> String

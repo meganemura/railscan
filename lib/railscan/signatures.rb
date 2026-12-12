@@ -88,6 +88,11 @@ module Railscan
     # The self of a helper module, which Rails mixes into every view.
     VIEW = "ActionView::Base" #: String
 
+    # The class of Rails.application.config, as the Rails signatures name it,
+    # and the classes it inherits options from.
+    CONFIGURATION = "Rails::Application::Configuration" #: String
+    CONFIGURATIONS = [CONFIGURATION, "Rails::Engine::Configuration", "Rails::Railtie::Configuration"].freeze #: Array[String]
+
     UNDECLARED_FIX = "add a signature for it: a gem's from gem_rbs_collection, or the app's own under sig/" #: String
 
     # The standard libraries RBS ships signatures for, by the names a
@@ -494,8 +499,34 @@ module Railscan
         if helpers_module || @facts.namespaces.any?(&:url_helpers)
           texts[ROUTE_HELPERS_PATH] = helpers_module ? [route_helpers, url_helpers_module] : [route_helpers]
         end
+        (options = config_options) && (texts[Signatures.path_of(CONFIGURATION)] ||= []) << options
         texts.sort.to_h { |path, list| [path, "#{HEADER}#{list.join("\n")}"] }
       end
+
+      # The options set on Rails.application.config, a reader and a writer
+      # each, untyped: Rails answers them by method_missing, and what each
+      # holds is the app's or the framework's to say. One a signature already
+      # declares on the class or a class it inherits from is left to it.
+      #: () -> String?
+      def config_options
+        return nil unless @declared.declared?(CONFIGURATION)
+
+        methods = @facts.config_options.flat_map do |option|
+          next [] unless option.match?(/\A[a-z_][A-Za-z0-9_]*\z/)
+
+          reader = "def #{option}: () -> untyped" unless configured?(option)
+          writer = "def #{option}=: (untyped) -> untyped" unless configured?("#{option}=")
+          [reader, writer].compact
+        end
+        return nil if methods.empty?
+
+        leave(CONFIGURATION, "options", "Rails answers the options set on the configuration by method_missing, so railscan writes each untyped")
+        "class ::#{CONFIGURATION}\n#{Signatures.indent(methods)}\nend\n"
+      end
+
+      # @rbs name: String
+      #: (String) -> bool
+      def configured?(name) = CONFIGURATIONS.any? { @declared.member?(_1, :instance, name) }
 
       #: () -> String
       def url_helpers_module
