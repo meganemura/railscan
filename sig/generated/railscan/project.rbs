@@ -41,6 +41,11 @@ module Railscan
     class NoSteepfile < StandardError
     end
 
+    # Two libraries declare one name, so no signature loads and no file is
+    # checked. The message names them and the way to leave one out.
+    class LibraryConflict < StandardError
+    end
+
     attr_reader root: String
 
     # @rbs root: String
@@ -101,6 +106,26 @@ module Railscan
     # one scarp checks, never needs.
     # : () -> untyped
     def service: () -> untyped
+
+    public
+
+    # What keeps the libraries' signatures from loading together, as a
+    # sentence, or nil. It loads them as Steep does, which takes seconds, so
+    # it is asked only once a checker has failed.
+    # : () -> String?
+    def library_conflict: () -> String?
+
+    private
+
+    # @rbs error: RBS::DuplicatedDeclarationError
+    # : (RBS::DuplicatedDeclarationError) -> String
+    def conflict: (RBS::DuplicatedDeclarationError) -> String
+
+    # Who wrote the signature file at a path: Ruby's own signatures, a gem
+    # through the RBS collection or its own sig/, or the app.
+    # @rbs path: String
+    # : (String) -> String
+    def owner_of: (String) -> String
 
     # @rbs path: Pathname
     # : (Pathname) -> Array[Query]

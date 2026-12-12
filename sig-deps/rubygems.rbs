@@ -1,0 +1,7 @@
+# RubyGems' signature leaves out the parts of Specification that Project
+# reads to name the gem a signature file comes from.
+class Gem::Specification
+  def self.each: () -> Enumerator[Gem::Specification, void]
+  def name: () -> String
+  def full_gem_path: () -> String
+end

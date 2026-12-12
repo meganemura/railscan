@@ -51,6 +51,10 @@ module Railscan
     # The app has no Steepfile, so there is nothing to type check.
     class NoSteepfile < StandardError; end
 
+    # Two libraries declare one name, so no signature loads and no file is
+    # checked. The message names them and the way to leave one out.
+    class LibraryConflict < StandardError; end
+
     attr_reader :root #: String
 
     # @rbs root: String
@@ -156,7 +160,54 @@ module Railscan
     # libraries, which a project that only answers about the Steepfile, or
     # one scarp checks, never needs.
     #: () -> untyped
-    def service = @service ||= Steep::Services::TypeCheckService.new(project: @steep)
+    def service
+      @service ||= Steep::Services::TypeCheckService.new(project: @steep)
+    rescue RBS::DuplicatedDeclarationError => e
+      raise LibraryConflict, conflict(e)
+    end
+
+    public
+
+    # What keeps the libraries' signatures from loading together, as a
+    # sentence, or nil. It loads them as Steep does, which takes seconds, so
+    # it is asked only once a checker has failed.
+    #: () -> String?
+    def library_conflict
+      @steep.targets.each do |target|
+        RBS::Environment.from_loader(target.new_env_loader)
+      rescue RBS::DuplicatedDeclarationError => e
+        return conflict(e)
+      end
+      nil
+    end
+
+    private
+
+    # @rbs error: RBS::DuplicatedDeclarationError
+    #: (RBS::DuplicatedDeclarationError) -> String
+    def conflict(error)
+      places = error.decls.filter_map(&:location)
+      owners = places.map { owner_of(_1.buffer.name.to_s) }.uniq
+      gems = owners.filter_map { _1.delete_prefix("the gem ") if _1.start_with?("the gem ") }
+      fix = gems.empty? ? "" : "; to leave #{gems.last}'s out, list it under gems: in rbs_collection.yaml with ignore: true and run rbs collection install"
+      at = places.map { "#{_1.buffer.name}:#{_1.start_line}" }.join(", ")
+      "#{owners.join(" and ")} both declare #{error.name} (#{at}), so the signatures cannot load#{fix}"
+    end
+
+    # Who wrote the signature file at a path: Ruby's own signatures, a gem
+    # through the RBS collection or its own sig/, or the app.
+    # @rbs path: String
+    #: (String) -> String
+    def owner_of(path)
+      collected = path[%r{/\.gem_rbs_collection/([^/]+)/}, 1]
+      return "the gem #{collected}" if collected
+
+      spec = Gem::Specification.each.find { path.start_with?("#{_1.full_gem_path}/") }
+      return "the app's signatures" unless spec
+      return "Ruby's own signatures" if spec.name == "rbs"
+
+      "the gem #{spec.name}"
+    end
 
     # @rbs path: Pathname
     #: (Pathname) -> Array[Query]

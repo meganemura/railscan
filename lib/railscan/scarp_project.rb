@@ -83,7 +83,13 @@ module Railscan
       document = Tempfile.create(["railscan", ".json"]) do |output|
         output.close
         _, err, status = Open3.capture3(Scarp.command_env, Scarp.executable, "check", "--format=json", "--calls", "--output=#{output.path}", chdir: @root)
-        raise Failed, err.empty? ? "scarp check failed (#{status})" : err.chomp unless [0, 1].include?(status.exitstatus)
+        unless [0, 1].include?(status.exitstatus)
+          # scarp names a duplicated declaration in its own words; Steep's
+          # loader names the libraries, as the Steep project says them.
+          conflict = library_conflict if err.include?("DuplicatedDeclaration")
+          raise LibraryConflict, conflict if conflict
+          raise Failed, err.empty? ? "scarp check failed (#{status})" : err.chomp
+        end
 
         JSON.parse(File.read(output.path, encoding: "UTF-8"))
       end

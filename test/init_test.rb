@@ -64,7 +64,7 @@ class InitTest < Minitest::Test
         rbs_collection.yaml is already there
         wrote config/railscan.rb
         wrote .railscan/facts.json (6 models)
-        wrote 24 files in sig/railscan
+        wrote 26 files in sig/railscan
         wrote .railscan/baseline.json
 
         Commit Steepfile, rbs_collection.yaml, rbs_collection.lock.yaml, config/railscan.rb, .railscan/, and sig/railscan/.
@@ -114,7 +114,7 @@ class InitTest < Minitest::Test
         rbs_collection.yaml is already there
         wrote config/railscan.rb
         wrote .railscan/facts.json (6 models)
-        wrote 24 files in sig/railscan
+        wrote 26 files in sig/railscan
         skipped .railscan/baseline.json: the Steepfile reads no signature in sig/railscan; once that is fixed, run railscan baseline
 
         Commit Steepfile, rbs_collection.yaml, rbs_collection.lock.yaml, config/railscan.rb, .railscan/, and sig/railscan/.
@@ -126,7 +126,9 @@ class InitTest < Minitest::Test
 
   # The install reaches the network, so a stand-in takes its place: first
   # one that fails as an offline install would, then one that puts the
-  # fixture's lock and collection where `rbs collection install` puts them.
+  # fixture's lock and collection where `rbs collection install` puts them,
+  # and notes the Gemfile it was handed, so the lock is the app's whichever
+  # bundle railscan runs in.
   def test_a_missing_collection_is_installed_and_a_failed_install_leaves_the_rest_done
     Shop.require!(self)
     Dir.mktmpdir do |dir|
@@ -140,7 +142,7 @@ class InitTest < Minitest::Test
         wrote rbs_collection.yaml
         wrote config/railscan.rb
         wrote .railscan/facts.json (6 models)
-        wrote 24 files in sig/railscan
+        wrote 26 files in sig/railscan
         skipped .railscan/baseline.json: rbs_collection.lock.yaml is missing; once that is fixed, run railscan baseline
 
         Commit Steepfile, rbs_collection.yaml, config/railscan.rb, .railscan/, and sig/railscan/.
@@ -154,7 +156,8 @@ class InitTest < Minitest::Test
 
       installing = [
         RbConfig.ruby, "-rfileutils", "-e",
-        "FileUtils.cp(ARGV[0], 'rbs_collection.lock.yaml'); File.symlink(ARGV[1], '.gem_rbs_collection')",
+        "FileUtils.cp(ARGV[0], 'rbs_collection.lock.yaml'); File.symlink(ARGV[1], '.gem_rbs_collection'); " \
+        "File.write('.install-gemfile', ENV.fetch('BUNDLE_GEMFILE'))",
         File.join(Shop::DIR, "rbs_collection.lock.yaml"), File.join(Shop::DIR, ".gem_rbs_collection")
       ]
       status, out, err = init(dir, installing)
@@ -164,11 +167,12 @@ class InitTest < Minitest::Test
         installed the RBS collection
         config/railscan.rb is already there
         wrote .railscan/facts.json (6 models)
-        wrote 5 files in sig/railscan
+        wrote 7 files in sig/railscan
         wrote .railscan/baseline.json
 
         Commit Steepfile, rbs_collection.yaml, rbs_collection.lock.yaml, config/railscan.rb, .railscan/, and sig/railscan/.
       TEXT
+      assert_equal File.join(dir, "Gemfile"), File.read(File.join(dir, ".install-gemfile"))
     end
   end
 

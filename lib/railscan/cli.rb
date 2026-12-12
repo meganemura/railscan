@@ -89,6 +89,14 @@ module Railscan
     rescue Project::NoSteepfile => e
       @err.puts "railscan: #{e.message}"
       2
+    rescue RBS::EnvironmentLoader::UnknownLibraryError => e
+      # A gem that ships its own signatures is found through the bundle
+      # railscan runs in, so another bundle than the app's lacks it.
+      @err.puts "railscan: #{e.message}; run railscan in the app's bundle, with bundle exec railscan"
+      2
+    rescue Project::LibraryConflict => e
+      @err.puts "railscan: #{e.message}"
+      2
     rescue ScarpProject::Failed => e
       @err.puts "railscan: scarp could not check the app: #{e.message}"
       2
@@ -312,7 +320,20 @@ module Railscan
     #: () -> bool
     def install_collection
       command = @install || [RbConfig.ruby, Gem.bin_path("rbs", "rbs"), "collection", "install"]
-      output, status = Open3.capture2e(*command, chdir: @workspace.root)
+      # rbs picks the gems from the Gemfile.lock BUNDLE_GEMFILE names, and
+      # railscan may run in another bundle than the app's: a collection made
+      # from that one's lock has none of the app's gems. rbs reads the lock
+      # alone, so the install does not set up either bundle.
+      gemfile = File.join(@workspace.root, "Gemfile")
+      env = {} #: Hash[String, String?]
+      if File.file?(gemfile)
+        env["BUNDLE_GEMFILE"] = gemfile
+        env["BUNDLE_LOCKFILE"] = nil
+        # RubyGems requires what BUNDLER_SETUP names in every Ruby it starts.
+        env["BUNDLER_SETUP"] = nil
+        env["RUBYOPT"] = ENV["RUBYOPT"]&.split&.reject { _1.include?("bundler/setup") }&.join(" ")
+      end
+      output, status = Open3.capture2e(env, *command, chdir: @workspace.root)
       if status.success?
         @out.puts "installed the RBS collection"
         return true
@@ -354,6 +375,12 @@ module Railscan
     #: (frozen: bool) -> [Project, Facts, Array[Diagnostic]]?
     def prepare(frozen:)
       project = Project.open(@workspace.root)
+      # Without the collection no Rails signature loads, and the checker
+      # stops on every file without saying why.
+      if (missing = project.missing_collection)
+        @err.puts "railscan: #{missing}; run bundle exec rbs collection install"
+        return nil
+      end
       declared = declarations(project)
       claims = declared.claims
       facts = frozen ? frozen_facts(claims) : @workspace.fresh_facts(claims)
