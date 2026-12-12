@@ -82,3 +82,21 @@ class ConcernClassMethodsTest < Minitest::Test
                  Probe.check(ruby, facts: facts, outlined: true).map(&:to_s)
   end
 end
+
+# Plain Steep on a concern that several models include: it can call what
+# those models all have, written alike, such as a shared association's ids.
+class SharedRecordTest < Minitest::Test
+  def test_a_concern_of_several_models_calls_what_they_share
+    ruby = <<~RUBY
+      module Labelled
+        def order_count
+          order_ids.map(&:value)
+          ordr_ids
+        end
+      end
+    RUBY
+    assert_equal ["app/probe.rb:2:6: [warning] Method `::Labelled#order_count` is not declared in RBS",
+                  "app/probe.rb:4:4: [error] Type `(::Object & ::ApplicationRecord & ::Labelled::_Shared & ::Labelled)` does not have method `ordr_ids`"],
+                 Probe.check(ruby).map(&:to_s)
+  end
+end

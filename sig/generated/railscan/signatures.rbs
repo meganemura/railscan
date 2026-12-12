@@ -268,6 +268,33 @@ module Railscan
       # : (String) -> Array[Facts::Method]
       def view_methods: (String) -> Array[Facts::Method]
 
+      # The model named, with its skeleton, made once: its record methods
+      # are read again for each module that several models include.
+      # @rbs name: String
+      # : (String) -> Model
+      def model_of: (String) -> Model
+
+      # The namespace of the class or module named, or a bare class for a
+      # model the autoloaded files do not define.
+      # @rbs name: String
+      # : (String) -> Facts::Namespace
+      def namespace_of: (String) -> Facts::Namespace
+
+      # The interface of the record methods that every model including the
+      # module named has, when two or more models include it and nothing
+      # else does; nil otherwise. It holds only the methods the models write
+      # alike: an untyped one would stand before the self type's own, which
+      # Steep then stops checking. A module that several models include
+      # takes it beside its self type, so it can call a column or an
+      # association they all have.
+      # @rbs name: String
+      # : (String) -> String?
+      def shared_of: (String) -> String?
+
+      # @rbs name: String
+      # : (String) -> Array[String]
+      def shared_methods: (String) -> Array[String]
+
       # The one model that includes the module named, when nothing else
       # does; nil otherwise.
       # @rbs name: String
@@ -502,6 +529,12 @@ module Railscan
       # : () -> String
       def view_interface: () -> String
 
+      # The record methods the models that include the module share, when
+      # its declaration line takes them beside its self type.
+      # @rbs line: String
+      # : (String) -> String
+      def shared_interface: (String) -> String
+
       # : () -> Array[String]
       def view_lines: () -> Array[String]
 
@@ -656,10 +689,20 @@ module Railscan
       # @rbs skeleton: Skeleton
       def initialize: (Facts::Model model, Facts facts, Skeleton skeleton) -> void
 
+      # The methods of the model's record interface.
+      # : () -> Array[String]
+      def record_methods: () -> Array[String]
+
       # : () -> String
       def to_rbs: () -> String
 
       private
+
+      # The model's own methods, the skeleton's other members, and the
+      # methods of the record interface, worked out once: a module that
+      # several models include reads the interface too.
+      # : () -> [Array[String], Array[String], Array[String]]
+      def parts: () -> [ Array[String], Array[String], Array[String] ]
 
       # The public instance methods of the app's modules the model includes
       # that railscan writes untyped, so one module of the model's can call

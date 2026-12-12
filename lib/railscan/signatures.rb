@@ -367,6 +367,8 @@ module Railscan
         @facts = merged.with(namespaces: (merged.namespaces + outside.map(&:namespace)).sort_by(&:name)) #: Facts
         @declared = declared
         @untyped = []
+        @models = {} #: Hash[String, Model]
+        @shared = {} #: Hash[String, Array[String]]
         outside.each do |found|
           name = found.namespace.name
           from = found.library ? " (it comes from #{found.library})" : ""
@@ -456,6 +458,58 @@ module Railscan
         [*helpers, *given.select { shared.include?(_1.name) }].select { !_1.singleton && _1.visibility == "public" }.uniq(&:name)
       end
 
+      # The model named, with its skeleton, made once: its record methods
+      # are read again for each module that several models include.
+      # @rbs name: String
+      #: (String) -> Model
+      def model_of(name)
+        @models[name] ||= Model.new(@facts.model(name) || raise(ArgumentError, name), @facts, Skeleton.new(namespace_of(name), self))
+      end
+
+      # The namespace of the class or module named, or a bare class for a
+      # model the autoloaded files do not define.
+      # @rbs name: String
+      #: (String) -> Facts::Namespace
+      def namespace_of(name)
+        @facts.namespace(name) || Facts::Namespace.new(
+          name: name, kind: "class", superclass: @facts.model(name)&.superclass, includes: [], extends: [], self_type: nil,
+          constants: [], defined_methods: [], record: nil, url_helpers: nil, generated_methods: [], mailer_actions: []
+        )
+      end
+
+      # The interface of the record methods that every model including the
+      # module named has, when two or more models include it and nothing
+      # else does; nil otherwise. It holds only the methods the models write
+      # alike: an untyped one would stand before the self type's own, which
+      # Steep then stops checking. A module that several models include
+      # takes it beside its self type, so it can call a column or an
+      # association they all have.
+      # @rbs name: String
+      #: (String) -> String?
+      def shared_of(name)
+        shared_methods(name).empty? ? nil : "::#{name}::_Shared"
+      end
+
+      # @rbs name: String
+      #: (String) -> Array[String]
+      def shared_methods(name)
+        @shared[name] ||= begin
+          includers = @facts.namespaces.select { _1.includes.include?(name) }
+          if @outside.include?(name) || includers.size < 2 || !includers.all? { model?(_1.name) }
+            [] #: Array[String]
+          else
+            lists = includers.map { |includer| model_of(includer.name).record_methods.to_h { [_1[/\Adef ([^:]+):/, 1].to_s, _1] } }
+            # The module's own methods are its already.
+            own = @facts.namespace(name)&.defined_methods&.map { Signatures.method_name(_1.name) } || []
+            names = lists.map { _1.keys.to_set }.reduce(:&).to_a.sort - ["class", "", *own]
+            names.filter_map do |method|
+              texts = lists.map { _1[method] }.uniq
+              texts.first if texts.size == 1
+            end
+          end
+        end
+      end
+
       # The one model that includes the module named, when nothing else
       # does; nil otherwise.
       # @rbs name: String
@@ -533,13 +587,7 @@ module Railscan
             leave(name, "class or module #{name}", "RBS cannot spell its name, so railscan writes nothing for it")
             next
           end
-          model = @facts.model(name)
-          namespace = @facts.namespace(name) || Facts::Namespace.new(
-            name: name, kind: "class", superclass: model&.superclass, includes: [], extends: [], self_type: nil,
-            constants: [], defined_methods: [], record: nil, url_helpers: nil, generated_methods: [], mailer_actions: []
-          )
-          skeleton = Skeleton.new(namespace, self)
-          text = model ? Model.new(model, @facts, skeleton).to_rbs : skeleton.to_rbs
+          text = @facts.model(name) ? model_of(name).to_rbs : Skeleton.new(namespace_of(name), self).to_rbs
           (texts[Signatures.path_of(name)] ||= []) << text if text
         end
         helpers_module = @declared.declared?(URL_HELPERS_MODULE) && !@facts.route_helpers.empty?
@@ -638,7 +686,7 @@ module Railscan
         body = [mixins, members].reject(&:empty?).map { Signatures.indent(_1) }
         return nil if body.empty? && line == head && @writer.declared.declared?(@name)
 
-        "#{line}\n#{body.map { "#{_1}\n" }.join("\n")}end\n#{parameterized_interface}#{view_interface}"
+        "#{line}\n#{body.map { "#{_1}\n" }.join("\n")}end\n#{parameterized_interface}#{view_interface}#{shared_interface(line)}"
       end
 
       # The declaration line. A superclass or a self type that another
@@ -653,7 +701,7 @@ module Railscan
         else
           self_type = @namespace.self_type && !@writer.declared.self_type?(@name) && known(@namespace.self_type.to_s, "self type")
           view = self_type == "::#{VIEW}" && !view_lines.empty? ? "::#{@name}::_View" : nil
-          self_type ? "#{head} : #{[self_type, @writer.record_of(@name), view].compact.join(", ")}" : head
+          self_type ? "#{head} : #{[self_type, @writer.record_of(@name), @writer.shared_of(@name), view].compact.join(", ")}" : head
         end
       end
 
@@ -902,6 +950,15 @@ module Railscan
       def view_interface
         lines = view_lines
         lines.empty? || @namespace.self_type != VIEW ? "" : "\ninterface ::#{@name}::_View\n#{Signatures.indent(lines)}\nend\n"
+      end
+
+      # The record methods the models that include the module share, when
+      # its declaration line takes them beside its self type.
+      # @rbs line: String
+      #: (String) -> String
+      def shared_interface(line)
+        shared = @writer.shared_of(@name)
+        shared && line.include?(shared) ? "\ninterface #{shared}\n#{Signatures.indent(@writer.shared_methods(@name))}\nend\n" : ""
       end
 
       #: () -> Array[String]
@@ -1197,22 +1254,13 @@ module Railscan
         @overloads.compare_by_identity
       end
 
+      # The methods of the model's record interface.
+      #: () -> Array[String]
+      def record_methods = parts[2]
+
       #: () -> String
       def to_rbs
-        model = [*attribute_methods, *alias_methods, *accessor_methods, *association_methods, *enum_methods, *macros, *query(:class), *query(:record),
-                 *generated_methods]
-        # A record's public methods go in an interface the model includes,
-        # so a module that only the model includes can take them as its
-        # self. An interface holds no singleton or private method.
-        kept, record = model.compact.partition { _1.start_with?("def self.", "private ") }
-        # self.class in a module that takes the interface as its self is the
-        # model, as Ruby says, not the ApplicationRecord beside it.
-        # The public methods railscan writes untyped for the model go in the
-        # interface too, so a module of the model's can call them; RBS takes
-        # one in both the class and the interface for a second definition.
-        members, moved = @skeleton.members.partition { !_1.start_with?("def ") || _1.start_with?("def self.", "def initialize:") }
-        record.unshift("def class: () -> singleton(#{@name})") unless @skeleton.defines?(false, "class")
-        record.concat(moved).concat(module_methods(record))
+        kept, members, record = parts
         interface = Signatures.record_interface(@model.name)
         sections = [
           ["extend ::#{CLASS_METHODS}[#{@name}, #{@relation}, #{@key_reads}]", *@skeleton.mixins, "include #{interface}"],
@@ -1249,6 +1297,30 @@ module Railscan
       end
 
       private
+
+      # The model's own methods, the skeleton's other members, and the
+      # methods of the record interface, worked out once: a module that
+      # several models include reads the interface too.
+      #: () -> [Array[String], Array[String], Array[String]]
+      def parts
+        @parts ||= begin
+          model = [*attribute_methods, *alias_methods, *accessor_methods, *association_methods, *enum_methods, *macros, *query(:class), *query(:record),
+                   *generated_methods]
+          # A record's public methods go in an interface the model includes,
+          # so a module that only the model includes can take them as its
+          # self. An interface holds no singleton or private method.
+          kept, record = model.compact.partition { _1.start_with?("def self.", "private ") }
+          # self.class in a module that takes the interface as its self is the
+          # model, as Ruby says, not the ApplicationRecord beside it.
+          # The public methods railscan writes untyped for the model go in the
+          # interface too, so a module of the model's can call them; RBS takes
+          # one in both the class and the interface for a second definition.
+          members, moved = @skeleton.members.partition { !_1.start_with?("def ") || _1.start_with?("def self.", "def initialize:") }
+          record.unshift("def class: () -> singleton(#{@name})") unless @skeleton.defines?(false, "class")
+          record.concat(moved).concat(module_methods(record))
+          [kept, members, record]
+        end
+      end
 
       # The public instance methods of the app's modules the model includes
       # that railscan writes untyped, so one module of the model's can call

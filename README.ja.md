@@ -227,6 +227,9 @@ end
 クラスが include するモジュールは、それらのクラスがみな継承するいちばん近いクラスを self 型に持ちます。
 `ActiveSupport::Concern` を extend するモジュールは、`included` のブロックをそのクラスを self として動かします。
 1 つのモデルだけが include するモジュールは、そのモデルの列や関連などレコードのメソッドに、モデルとほかのモジュールが定義し railscan が untyped で書く public なメソッドを加えたインターフェース `<Model>::_Record` も self 型に持ち、Concern からそれらを呼べます。
+そのモジュールのほかのメソッドはモデルを self として動くので、モデルの private メソッドも呼べます。
+複数のモデルだけが include するモジュールは、それらのモデルすべてが同じ形で持つレコードのメソッド(全モデルにある関連など)を集めたインターフェース `<Module>::_Shared` を self 型に持ちます。
+`ActiveSupport.on_load(:active_record) { include M }` のようにアプリが 1 つのライブラリのクラスに混ぜたモジュールは、そのクラスを self としてメソッドが動きます。
 そのモジュールの `included` ブロックはモデル自身を self として動くので、そこに書いた scope からモデルのクエリメソッドを呼べます。
 Rails がビューに混ぜ込むヘルパーのモジュールは、`ActionView::Base` を self 型に持ち、ルートのヘルパーを含みます。
 さらに、そのモジュールを混ぜ込むすべてのビューが持つ、アプリのほかのヘルパーのモジュールの public なメソッド、署名のない gem のヘルパー(`turbo_frame_tag` など)のメソッド、`helper_method` のメソッドを、インターフェース `<Helper>::_View` として self 型に持ちます。

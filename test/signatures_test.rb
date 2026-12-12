@@ -70,11 +70,23 @@ class SignaturesTest < Minitest::Test
   def test_a_concern_runs_its_included_block_on_the_class_that_includes_it
     assert_equal <<~RBS, written.fetch("labelled.rbs")
       #{Railscan::Signatures::HEADER.chomp}
-      module ::Labelled : ::ApplicationRecord
+      module ::Labelled : ::ApplicationRecord, ::Labelled::_Shared
         extend ::ActiveSupport::Concern
 
         def self.included: (?untyped base) ?{ () [self: singleton(::ApplicationRecord)] -> untyped } -> untyped
         def label: () ?{ (?) -> untyped } -> untyped
+      end
+
+      interface ::Labelled::_Shared
+        def clear_id_change: () -> void
+        def id?: () -> bool
+        def id_before_type_cast: () -> untyped
+        def id_for_database: () -> untyped
+        def id_will_change!: () -> void
+        def order_ids: () -> ::Array[::Order::Id]
+        def order_ids=: (::Array[(::Order::Id | ::Integer | ::String)]) -> ::Array[(::Order::Id | ::Integer | ::String)]
+        def orders=: (::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) -> (::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order])
+        def restore_id!: () -> void
       end
     RBS
     assert_includes written.fetch("customer.rbs"), "  include ::Labelled\n  extend ::Labelled::ClassMethods\n"
