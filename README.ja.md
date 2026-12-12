@@ -403,7 +403,7 @@ app/models/order.rb:21:23: [error] Type `::Order` does not have method `order`
 | `delegate_missing_to` | 一つのモデルへの関連なら、そのモデルの public なメソッドのうち、レコード自身が答えないもの | 戻り値は untyped。ほかの行き先には何も宣言せず、`railscan untyped` が並べます |
 | リレーションやプロキシでの、モデルのクラスメソッド | アプリのファイルがモデルに与える public なクラスメソッドと、`has_secure_password` の `find_by_password_reset_token` のように Rails がそのモデルだけに定義するもの | untyped |
 | テーブルの無いモデル | クエリのメソッド | untyped。`railscan untyped` が並べます |
-| ルートのヘルパー | Rails が取り込むところ、`Rails.application.routes.url_helpers` そのもの、結合テストとシステムテストでの `_path` と `_url` のヘルパー | 戻り値は `String`、引数は untyped |
+| ルートのヘルパー(含めるクラスがすべて持つモジュールでも) | Rails が取り込むところ、`Rails.application.routes.url_helpers` そのもの、結合テストとシステムテストでの `_path` と `_url` のヘルパー | 戻り値は `String`、引数は untyped |
 | `ActionController::Base` など、アプリが継承する Rails のクラスに gem が混ぜたモジュール | そのクラスへの include や extend と、署名が無ければモジュールの骨組み | モジュールのメソッドは untyped |
 | `config.app_version = ...` のような `Rails.application.config` の設定 | Rails の署名が宣言していなければ、`Rails::Application::Configuration` にそれぞれの読み書きのメソッド | untyped |
 | メーラー | クラスメソッドとしての各アクションと、`with` のあとの各アクション | 戻り値は配送と `Mail::Message` をあわせた型、引数は untyped |

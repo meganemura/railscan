@@ -2,6 +2,8 @@
 
 # Sends an order's receipt. Rails answers each action as a class method too.
 class ReceiptMailer < ActionMailer::Base
+  include OrderMention
+
   helper ReceiptsHelper, MoneyHelper
   helper_method :store_name
 

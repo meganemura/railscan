@@ -888,7 +888,14 @@ module Railscan
         end
         self_type = klass || outside ? nil : self_type(mod)
         # A view answers the route helpers, so a helper module may call them.
-        view = self_type == VIEW ? "paths" : nil
+        # Rails includes them in each controller class it makes, not in
+        # ActionController::Base, so a concern may call them when every
+        # class that includes it has them.
+        view = if self_type == VIEW
+                 "paths"
+               elsif self_type && (holders = @classes.select { !_1.singleton_class? && _1 < mod }).any?
+                 @url_helpers.find { |_, helpers| holders.all? { _1.include?(helpers) } }&.first
+               end
         {
           name: mod.name,
           kind: klass ? "class" : "module",

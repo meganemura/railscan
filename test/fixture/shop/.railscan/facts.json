@@ -2,7 +2,7 @@
   "railscan": 10,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "2a031f71efa3201986c7a8235c029ecb02dc50fafe67d694bbe2ccedc6a9d5f5",
+    "digest": "c8a15a70a36ef9b52d6fe60d45f59332bc9de450051c5af4a0ddafdc8fa9855f",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -31,7 +31,8 @@
       "app/channels/order_channel.rb": "106e859882581b56b88bc39d47ab8cc6dbb201b1b853480638a45405f1ef9c96",
       "app/helpers/money_helper.rb": "4f62158eff3e4860a08e85387fc5a11d4f5138aa91a2677a1d0d3fe34ffa5d01",
       "app/helpers/receipts_helper.rb": "f7891473d51b2dec531965210017ec12fc7a966fce81aa656281d678c9e54a00",
-      "app/mailers/receipt_mailer.rb": "3b8090f87cdb5baa668fa61a48078e61e9102b6dec10d836fe11702fb11e0f2f",
+      "app/mailers/order_mention.rb": "24a3f6c32155374dce77f923159dd52eee1cb7721ac64786b0368763f1669ed4",
+      "app/mailers/receipt_mailer.rb": "fd9ab409c677a577d8798c4c2f1b92a38f095feb667eb01736bfd504e336e4a5",
       "app/models/address.rb": "686b03f777826c4bd3cd08135ac58e4b1ab18fe6e3216c3120d85f23a935281b",
       "app/models/application_record.rb": "4f269f401f3a48c1c49a7afee84a2f8bf38db23fc634aca0c0734a23c7dab60c",
       "app/models/comment.rb": "5c27333c15d47e8ad8eddc296f05956708fb0316e4d044963a02cb3729597a34",
@@ -792,6 +793,32 @@
       "mailer_actions": []
     },
     {
+      "name": "OrderMention",
+      "kind": "module",
+      "superclass": null,
+      "includes": [],
+      "extends": [],
+      "self_type": "ActionMailer::Base",
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "order_mention",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "order"
+            ]
+          ]
+        }
+      ],
+      "record": null,
+      "url_helpers": "urls",
+      "generated_methods": [],
+      "mailer_actions": []
+    },
+    {
       "name": "Parcel",
       "kind": "class",
       "superclass": "Data",
@@ -1035,7 +1062,9 @@
       "name": "ReceiptMailer",
       "kind": "class",
       "superclass": "ActionMailer::Base",
-      "includes": [],
+      "includes": [
+        "OrderMention"
+      ],
       "extends": [],
       "self_type": null,
       "constants": [],
@@ -1066,6 +1095,17 @@
       "url_helpers": "urls",
       "generated_methods": [],
       "mailer_actions": [
+        {
+          "name": "order_mention",
+          "singleton": true,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "order"
+            ]
+          ]
+        },
         {
           "name": "receipt",
           "singleton": true,
