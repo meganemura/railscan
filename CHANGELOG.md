@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+
 - With the scarp gem in the bundle, on a platform it has a binary for, `railscan check`, `baseline`, `unchecked`, and `init` type check with scarp and print what they print with Steep, sooner: a check of the example app took 8.3 s with Steep and 1.2 s with scarp. Without it they check with Steep as before. `RAILSCAN_CHECKER=steep` or `RAILSCAN_CHECKER=scarp` names the checker.
 
 ## [0.1.0] - 2026-12-11
