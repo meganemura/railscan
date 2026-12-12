@@ -19,12 +19,13 @@ module Railscan
     :unloaded, #: Array[String]
     :outside, #: Array[Facts::Outside]?
     :referenced, #: Array[Facts::Reference]?
+    :views, #: Array[Facts::View]
     :answers #: Array[Facts::Answer]
   )
 
   class Facts
     # The facts format. A change that an older railscan cannot read raises it.
-    FORMAT = 7 #: Integer
+    FORMAT = 8 #: Integer
 
     # The JSON is not facts this railscan can read.
     class Invalid < StandardError; end
@@ -204,6 +205,14 @@ module Railscan
       :namespace #: Namespace
     )
 
+    # What the views of a controller or a mailer answer besides ActionView::Base:
+    # the app's helper modules they mix in, by name, and the methods
+    # helper_method hands them from the controller.
+    View = Data.define(
+      :helpers, #: Array[String]
+      :helper_methods #: Array[Method]
+    )
+
     # Something railscan leaves untyped, why, and what the app can do about it.
     Untyped = Data.define(
       :subject, #: String
@@ -295,6 +304,7 @@ module Railscan
         unloaded: unloaded,
         outside: outside&.map { { library: _1.library, namespace: Facts.namespace_value(_1.namespace) } },
         referenced: referenced&.map(&:to_h),
+        views: views.map { { helpers: _1.helpers, helper_methods: _1.helper_methods.map(&:to_json_value) } },
         answers: answers.map(&:to_json_value)
       }
     end
@@ -347,6 +357,7 @@ module Railscan
           unloaded: each("unloaded") { _1.as(String) },
           outside: self["outside"].value.nil? ? nil : each("outside") { Outside.new(library: _1.optional("library", String), namespace: _1["namespace"].namespace) },
           referenced: self["referenced"].value.nil? ? nil : each("referenced") { Reference.new(path: _1.fetch("path", String), nesting: _1.each("nesting") { |name| name.as(String) }) },
+          views: each("views") { View.new(helpers: _1.each("helpers") { |name| name.as(String) }, helper_methods: _1.each("helper_methods") { |method| method.defined_method }) },
           answers: each("answers") { _1.answer }
         )
       end

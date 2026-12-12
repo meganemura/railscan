@@ -37,7 +37,7 @@ class FactsTest < Minitest::Test
   # them, and the directory that defines no file of its own.
   def test_the_shop_names_each_class_and_module_its_own_files_define
     assert_equal %w[Address ApplicationCable ApplicationCable::Channel ApplicationCable::Connection ApplicationRecord Checkout Comment Coupon Coupon::OrdersAssociationExtension Current
-                    Customer Customer::Id Dimensions GiftCoupon Labelled Labelled::ClassMethods LineItem Money Money::Type Order Order::Id Order::Printable
+                    Customer Customer::Id Dimensions GiftCoupon Labelled Labelled::ClassMethods LineItem Money Money::Type MoneyHelper Order Order::Id Order::Printable
                     Order::Printable::ClassMethods OrderChannel OrderListing Parcel ParcelLabel
                     Payments Payments::CardCharge Payments::Declined ReceiptLink ReceiptMailer ReceiptMailer::HelperMethods ReceiptsHelper Report Restock ShippingQuote TypedId TypedId::Type UpcaseString],
                  Shop.facts.namespaces.map(&:name)
@@ -100,6 +100,18 @@ class FactsTest < Minitest::Test
   # The app answers about the names its own signature files declare, and
   # the names asked about stay as the keys, so the answers say what they
   # answer.
+  # The mailer's views mix in both helpers it names and answer its
+  # helper_method, so each helper may call the other's methods.
+  def test_the_mailers_views_name_its_helpers_and_its_helper_methods
+    view = Shop.facts.views.find { _1.helpers.include?("ReceiptsHelper") } || flunk
+    assert_equal [%w[MoneyHelper ReceiptMailer::HelperMethods ReceiptsHelper], true],
+                 [view.helpers, view.helper_methods.map(&:name).include?("store_name")]
+    assert_includes File.read(File.join(Shop::DIR, "sig/railscan/receipts_helper.rbs")), <<~RBS
+      interface ::ReceiptsHelper::_View
+        def amount: (untyped cents) ?{ (?) -> untyped } -> untyped
+    RBS
+  end
+
   def test_the_app_answers_about_what_its_own_signatures_name
     assert_equal %w[Checkout Customer::Id Money Money::Type Order Order::Id Report ShippingQuote TypedId TypedId::Type UpcaseString],
                  Shop.facts.answers.map(&:name)
@@ -114,9 +126,9 @@ class FactsTest < Minitest::Test
   end
 
   def test_a_fact_railscan_cannot_use_is_refused_with_its_place
-    assert_equal "facts.railscan: format 1, but this railscan reads format 7", refusal { _1["railscan"] = 1 }
-    assert_equal %(facts.namespaces[35].defined_methods[1].parameters[0][0]: "block!" is not a parameter kind),
-                 refusal { _1["namespaces"][35]["defined_methods"][1]["parameters"][0] = ["block!", "x"] }
+    assert_equal "facts.railscan: format 1, but this railscan reads format 8", refusal { _1["railscan"] = 1 }
+    assert_equal %(facts.namespaces[36].defined_methods[1].parameters[0][0]: "block!" is not a parameter kind),
+                 refusal { _1["namespaces"][36]["defined_methods"][1]["parameters"][0] = ["block!", "x"] }
     assert_equal %(facts.namespaces[0].kind: expected one of class, module, got "struct"),
                  refusal { _1["namespaces"][0]["kind"] = "struct" }
     assert_equal "facts.models[0].associations[0].macro: missing", refusal { _1["models"][0]["associations"][0].delete("macro") }

@@ -85,6 +85,9 @@ module Railscan
     # Any method takes a block: Ruby lets every method yield.
     BLOCK = "?{ (?) -> untyped }" #: String
 
+    # The self of a helper module, which Rails mixes into every view.
+    VIEW = "ActionView::Base" #: String
+
     UNDECLARED_FIX = "add a signature for it: a gem's from gem_rbs_collection, or the app's own under sig/" #: String
 
     # The standard libraries RBS ships signatures for, by the names a
@@ -396,6 +399,24 @@ module Railscan
       #: (String) -> String?
       def record_of(name) = sole_model(name)&.then { Signatures.record_interface(_1) }
 
+      # What every view that mixes in the helper module named answers
+      # besides ActionView::Base and the module itself: the public methods
+      # of the app's other helper modules each of those views mixes in, then
+      # the methods helper_method gives each of them. Empty for a module no
+      # view mixes in.
+      # @rbs name: String
+      #: (String) -> Array[Facts::Method]
+      def view_methods(name)
+        views = @facts.views.select { _1.helpers.include?(name) }
+        return [] if views.empty?
+
+        fellows = views.map { _1.helpers.to_set }.reduce(:&).to_a.sort - [name]
+        shared = views.map { |view| view.helper_methods.map(&:name).to_set }.reduce(:&)
+        helpers = fellows.flat_map { |fellow| @facts.namespace(fellow)&.defined_methods || [] }
+        given = views.first&.helper_methods || []
+        [*helpers, *given.select { shared.include?(_1.name) }].select { !_1.singleton && _1.visibility == "public" }.uniq(&:name)
+      end
+
       # The one model that includes the module named, when nothing else
       # does; nil otherwise.
       # @rbs name: String
@@ -521,7 +542,7 @@ module Railscan
         body = [mixins, members].reject(&:empty?).map { Signatures.indent(_1) }
         return nil if body.empty? && line == head && @writer.declared.declared?(@name)
 
-        "#{line}\n#{body.map { "#{_1}\n" }.join("\n")}end\n#{parameterized_interface}"
+        "#{line}\n#{body.map { "#{_1}\n" }.join("\n")}end\n#{parameterized_interface}#{view_interface}"
       end
 
       # The declaration line. A superclass or a self type that another
@@ -535,7 +556,8 @@ module Railscan
           parent ? "#{head} < #{parent}" : head
         else
           self_type = @namespace.self_type && !@writer.declared.self_type?(@name) && known(@namespace.self_type.to_s, "self type")
-          self_type ? "#{head} : #{[self_type, @writer.record_of(@name)].compact.join(", ")}" : head
+          view = self_type == "::#{VIEW}" && !view_lines.empty? ? "::#{@name}::_View" : nil
+          self_type ? "#{head} : #{[self_type, @writer.record_of(@name), view].compact.join(", ")}" : head
         end
       end
 
@@ -739,6 +761,25 @@ module Railscan
           "def #{Signatures.method_name(method.name)}: #{Signatures.parameters(method.parameters)} #{BLOCK} -> #{delivery}"
         end
         "\ninterface ::#{@name}::_Parameterized\n#{Signatures.indent(actions)}\nend\n"
+      end
+
+      # A helper module runs in a view, which mixes in the app's other
+      # helpers and the controller's helper methods too. An interface holds
+      # what they answer, as the self type beside ActionView::Base: two
+      # modules that take each other as self leave self untyped in Steep.
+      #: () -> String
+      def view_interface
+        lines = view_lines
+        lines.empty? ? "" : "\ninterface ::#{@name}::_View\n#{Signatures.indent(lines)}\nend\n"
+      end
+
+      #: () -> Array[String]
+      def view_lines
+        @view_lines ||= @writer.view_methods(@name).filter_map do |method|
+          next if method.name.include?("`") || defines?(false, method.name)
+
+          "def #{Signatures.method_name(method.name)}: #{Signatures.parameters(method.parameters)} #{BLOCK} -> untyped"
+        end
       end
 
       # Whether the app's files or signatures, or another part of the

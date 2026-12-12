@@ -174,7 +174,7 @@ module Railscan
       declared = asked.fetch("declared")&.to_set
       referenced = asked["referenced"] #: Array[Hash[String, untyped]]?
       facts = {
-        railscan: 7,
+        railscan: 8,
         rails: Rails.version,
         inputs: inputs.to_h,
         route_helpers: route_helpers,
@@ -184,6 +184,7 @@ module Railscan
         unloaded: unloaded(root, inputs),
         outside: declared && reader.outside(namespaces, declared, (referenced || []).filter_map { reader.resolve(_1.fetch("path"), _1.fetch("nesting")) }),
         referenced: referenced,
+        views: reader.views(namespaces.select { _1[:self_type] == Namespaces::VIEW }.to_set { _1[:name] }),
         answers: answers
       }
       File.write(path, JSON.generate(facts))
@@ -720,6 +721,27 @@ module Railscan
         Module === value && (name = MODULE_NAME.bind_call(value)) ? name : nil
       rescue StandardError, ScriptError
         nil
+      end
+
+      # What the views of each controller and mailer answer, each set once:
+      # the helper modules of the app's, by the names given, that its helper
+      # module mixes in, and the methods helper_method defines on the helper
+      # modules of the class and its superclasses.
+      # @rbs helpers: Set[String]
+      #: (Set[String]) -> Array[Hash[Symbol, untyped]]
+      def views(helpers)
+        holders = @classes.select { !_1.singleton_class? && _1.respond_to?(:_helpers) }
+        generated = holders.map(&:_helpers).to_set
+        holders.map do |klass|
+          ancestors = klass._helpers.ancestors
+          names = ancestors.filter_map { MODULE_NAME.bind_call(_1) }.select { helpers.include?(_1) }.sort
+          methods = ancestors.select { generated.include?(_1) }.flat_map do |mod|
+            mod.public_instance_methods(false).map { Reflect.method_fact(_1, false, "public", mod.instance_method(_1)) }
+          end
+          { helpers: names, helper_methods: methods.uniq { _1[:name] }.sort_by { _1[:name] } }
+        end.uniq.sort_by { [_1[:helpers], _1[:helper_methods].map { |method| method[:name] }] }
+      rescue StandardError, ScriptError
+        []
       end
 
       private

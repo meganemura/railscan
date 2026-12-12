@@ -3,6 +3,7 @@ class ::ReceiptMailer < ::ActionMailer::Base
   include ::_RouteUrlHelpers
 
   def receipt: (untyped order, ?copy: untyped) ?{ (?) -> untyped } -> untyped
+  private def store_name: () ?{ (?) -> untyped } -> untyped
   def self.receipt: (untyped order, ?copy: untyped) ?{ (?) -> untyped } -> (::ActionMailer::MessageDelivery & ::Mail::Message)
   def self.with: (untyped params) -> (::ActionMailer::Parameterized::Mailer & ::ReceiptMailer::_Parameterized)
 end

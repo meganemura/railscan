@@ -1,8 +1,8 @@
 {
-  "railscan": 7,
+  "railscan": 8,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "de5afb94448e263b4e3c10ae134f175f6657126bf2207ed1d705ee1338a343ef",
+    "digest": "52bdf53f90cf331a43fa6f43698cccd0ce6063b40adfd458f956b4654632cbd6",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -29,8 +29,9 @@
       "app/channels/application_cable/channel.rb": "d4b6a7cbfcc12df0beaef86e4aaa0e9788aa6949c832985eedd518f03d72d72c",
       "app/channels/application_cable/connection.rb": "dcea84ee636dad131e8418bd75bec7ad1f486203c5bd8f873e8a410ead4df846",
       "app/channels/order_channel.rb": "106e859882581b56b88bc39d47ab8cc6dbb201b1b853480638a45405f1ef9c96",
-      "app/helpers/receipts_helper.rb": "a82009537636be48c1cb41817521ade42a1d4ed0566ec92ee57e994d5cdb0737",
-      "app/mailers/receipt_mailer.rb": "1a54eb1114eec213ae603d93e8ad0441b4f72df3de2d2cce30335d9da9ac42fb",
+      "app/helpers/money_helper.rb": "4f62158eff3e4860a08e85387fc5a11d4f5138aa91a2677a1d0d3fe34ffa5d01",
+      "app/helpers/receipts_helper.rb": "51cc3dfbdaf95463498964990973e8dc788fe6fb8106612b9ff3654b2b7a242d",
+      "app/mailers/receipt_mailer.rb": "3b8090f87cdb5baa668fa61a48078e61e9102b6dec10d836fe11702fb11e0f2f",
       "app/models/address.rb": "686b03f777826c4bd3cd08135ac58e4b1ab18fe6e3216c3120d85f23a935281b",
       "app/models/application_record.rb": "4f269f401f3a48c1c49a7afee84a2f8bf38db23fc634aca0c0734a23c7dab60c",
       "app/models/comment.rb": "5c27333c15d47e8ad8eddc296f05956708fb0316e4d044963a02cb3729597a34",
@@ -608,6 +609,32 @@
       "mailer_actions": []
     },
     {
+      "name": "MoneyHelper",
+      "kind": "module",
+      "superclass": null,
+      "includes": [],
+      "extends": [],
+      "self_type": "ActionView::Base",
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "amount",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "cents"
+            ]
+          ]
+        }
+      ],
+      "record": null,
+      "url_helpers": "paths",
+      "generated_methods": [],
+      "mailer_actions": []
+    },
+    {
       "name": "Order",
       "kind": "class",
       "superclass": "ApplicationRecord",
@@ -1010,6 +1037,12 @@
               "copy"
             ]
           ]
+        },
+        {
+          "name": "store_name",
+          "singleton": false,
+          "visibility": "private",
+          "parameters": []
         }
       ],
       "record": null,
@@ -1039,12 +1072,33 @@
       "superclass": null,
       "includes": [
         "ActionMailer::Base::HelperMethods",
-        "ReceiptsHelper"
+        "ReceiptsHelper",
+        "MoneyHelper"
       ],
       "extends": [],
       "self_type": "ActionView::Base",
       "constants": [],
-      "defined_methods": [],
+      "defined_methods": [
+        {
+          "name": "store_name",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "*"
+            ],
+            [
+              "keyrest",
+              "**"
+            ],
+            [
+              "block",
+              "&"
+            ]
+          ]
+        }
+      ],
       "record": null,
       "url_helpers": "paths",
       "generated_methods": [],
@@ -1067,6 +1121,17 @@
             [
               "req",
               "order"
+            ]
+          ]
+        },
+        {
+          "name": "total_line",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "cents"
             ]
           ]
         }
@@ -3983,6 +4048,117 @@
       "path": "WORD",
       "nesting": [
         "ReceiptStamp"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "helpers": [],
+      "helper_methods": [
+        {
+          "name": "combined_fragment_cache_key",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "*"
+            ],
+            [
+              "keyrest",
+              "**"
+            ],
+            [
+              "block",
+              "&"
+            ]
+          ]
+        },
+        {
+          "name": "view_cache_dependencies",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "*"
+            ],
+            [
+              "keyrest",
+              "**"
+            ],
+            [
+              "block",
+              "&"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "helpers": [
+        "MoneyHelper",
+        "ReceiptMailer::HelperMethods",
+        "ReceiptsHelper"
+      ],
+      "helper_methods": [
+        {
+          "name": "combined_fragment_cache_key",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "*"
+            ],
+            [
+              "keyrest",
+              "**"
+            ],
+            [
+              "block",
+              "&"
+            ]
+          ]
+        },
+        {
+          "name": "store_name",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "*"
+            ],
+            [
+              "keyrest",
+              "**"
+            ],
+            [
+              "block",
+              "&"
+            ]
+          ]
+        },
+        {
+          "name": "view_cache_dependencies",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "*"
+            ],
+            [
+              "keyrest",
+              "**"
+            ],
+            [
+              "block",
+              "&"
+            ]
+          ]
+        }
       ]
     }
   ],

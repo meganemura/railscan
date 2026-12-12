@@ -333,6 +333,14 @@ module Railscan
       # : (String, Array[String]) -> String?
       def resolve: (String, Array[String]) -> String?
 
+      # What the views of each controller and mailer answer, each set once:
+      # the helper modules of the app's, by the names given, that its helper
+      # module mixes in, and the methods helper_method defines on the helper
+      # modules of the class and its superclasses.
+      # @rbs helpers: Set[String]
+      # : (Set[String]) -> Array[Hash[Symbol, untyped]]
+      def views: (Set[String]) -> Array[Hash[Symbol, untyped]]
+
       private
 
       # What the autoloaders load from the app's directories. A directory

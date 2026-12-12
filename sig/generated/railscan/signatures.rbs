@@ -43,6 +43,9 @@ module Railscan
     # Any method takes a block: Ruby lets every method yield.
     BLOCK: String
 
+    # The self of a helper module, which Rails mixes into every view.
+    VIEW: String
+
     UNDECLARED_FIX: String
 
     # The standard libraries RBS ships signatures for, by the names a
@@ -231,6 +234,15 @@ module Railscan
       # : (String) -> String?
       def record_of: (String) -> String?
 
+      # What every view that mixes in the helper module named answers
+      # besides ActionView::Base and the module itself: the public methods
+      # of the app's other helper modules each of those views mixes in, then
+      # the methods helper_method gives each of them. Empty for a module no
+      # view mixes in.
+      # @rbs name: String
+      # : (String) -> Array[Facts::Method]
+      def view_methods: (String) -> Array[Facts::Method]
+
       # The one model that includes the module named, when nothing else
       # does; nil otherwise.
       # @rbs name: String
@@ -413,6 +425,16 @@ module Railscan
       # the delivery that keeps the params.
       # : () -> String
       def parameterized_interface: () -> String
+
+      # A helper module runs in a view, which mixes in the app's other
+      # helpers and the controller's helper methods too. An interface holds
+      # what they answer, as the self type beside ActionView::Base: two
+      # modules that take each other as self leave self untyped in Steep.
+      # : () -> String
+      def view_interface: () -> String
+
+      # : () -> Array[String]
+      def view_lines: () -> Array[String]
 
       # Whether the app's files or signatures, or another part of the
       # skeleton, already declare the method: RBS refuses a second one.
