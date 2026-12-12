@@ -103,6 +103,11 @@ module Railscan
     # them for any model.
     CLASS_METHODS = "ActiveRecord::Base::ClassMethods" #: String
 
+    # The classes of Rails a controller descends from, and the method
+    # rate_limit, as the Rails signatures declare it.
+    CONTROLLERS = %w[ActionController::Base ActionController::API].freeze #: Array[String]
+    RATE_LIMIT = ["ActionController::RateLimiting::ClassMethods", :instance, "rate_limit"].freeze #: [String, Symbol, String]
+
     # What a mailer's action returns when the class is called. The delivery
     # is a Delegator: it hands each method it does not define to the mail
     # message the action makes, so it answers the message's methods too.
@@ -391,6 +396,21 @@ module Railscan
       #: (String) -> bool
       def included_by_module?(name) = @facts.namespaces.any? { _1.kind == "module" && _1.includes.include?(name) }
 
+      # Whether the class named descends from a controller class of Rails,
+      # through the app's own classes.
+      # @rbs name: String
+      #: (String) -> bool
+      def controller?(name)
+        seen = Set.new #: Set[String]
+        current = @facts.namespace(name)&.superclass
+        while current && seen.add?(current)
+          return true if CONTROLLERS.include?(current)
+
+          current = @facts.namespace(current)&.superclass
+        end
+        false
+      end
+
       # @rbs name: String
       #: (String) -> bool
       def model?(name) = !@facts.model(name).nil?
@@ -638,7 +658,7 @@ module Railscan
       end
 
       #: () -> Array[String]
-      def members = [*constants, *included_hook, *test_blocks, *record_methods, *defined_methods, *generated_methods, *mailer_actions]
+      def members = [*constants, *included_hook, *test_blocks, *rate_limit, *record_methods, *defined_methods, *generated_methods, *mailer_actions]
 
       # Whether a signature outside railscan declares the member of the
       # class or module named.
@@ -717,6 +737,25 @@ module Railscan
         # The block runs on the class that includes the module, so a concern
         # of one model calls that model's scopes and query methods there.
         ["def self.included: (?untyped base) ?{ () [self: singleton(::#{@writer.sole_model(@name) || self_type})] -> untyped } -> untyped"]
+      end
+
+      # Rails runs the `by:` and `with:` of rate_limit on the controller
+      # that takes the request, as instance_exec does, but the Rails
+      # signatures take both untyped, which leaves a lambda's self the
+      # class and refuses every call in it. A lambda that says its self is
+      # checked on the controller; a Symbol, which instance_exec also takes,
+      # is its own overload, so a lambda that does not check is refused
+      # rather than taken by the other.
+      #: () -> Array[String]
+      def rate_limit
+        return [] unless @namespace.kind == "class" && @writer.controller?(@name) && @writer.declared.member?(*RATE_LIMIT)
+        return [] if defines?(true, "rate_limit") || declared?(:singleton, "rate_limit")
+
+        callback = "^() [self: ::#{@name}] -> untyped"
+        shapes = [callback, "Symbol"].product([callback, "Symbol"]).map do |by, with|
+          "(to: untyped, within: untyped, ?by: #{by}, ?with: #{with}, ?store: untyped, ?name: untyped, ?scope: untyped, **untyped options) -> untyped"
+        end
+        ["def self.rate_limit: #{shapes.join("\n                   | ")}"]
       end
 
       # Rails defines a test's block as a method of the test and runs setup's

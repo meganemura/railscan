@@ -62,6 +62,12 @@ module Railscan
     # them for any model.
     CLASS_METHODS: String
 
+    # The classes of Rails a controller descends from, and the method
+    # rate_limit, as the Rails signatures declare it.
+    CONTROLLERS: Array[String]
+
+    RATE_LIMIT: [ String, Symbol, String ]
+
     # What a mailer's action returns when the class is called. The delivery
     # is a Delegator: it hands each method it does not define to the mail
     # message the action makes, so it answers the message's methods too.
@@ -226,6 +232,12 @@ module Railscan
       # @rbs name: String
       # : (String) -> bool
       def included_by_module?: (String) -> bool
+
+      # Whether the class named descends from a controller class of Rails,
+      # through the app's own classes.
+      # @rbs name: String
+      # : (String) -> bool
+      def controller?: (String) -> bool
 
       # @rbs name: String
       # : (String) -> bool
@@ -415,6 +427,16 @@ module Railscan
       # can run the block with that module as self, so it keeps Concern's.
       # : () -> Array[String]
       def included_hook: () -> Array[String]
+
+      # Rails runs the `by:` and `with:` of rate_limit on the controller
+      # that takes the request, as instance_exec does, but the Rails
+      # signatures take both untyped, which leaves a lambda's self the
+      # class and refuses every call in it. A lambda that says its self is
+      # checked on the controller; a Symbol, which instance_exec also takes,
+      # is its own overload, so a lambda that does not check is refused
+      # rather than taken by the other.
+      # : () -> Array[String]
+      def rate_limit: () -> Array[String]
 
       # Rails defines a test's block as a method of the test and runs setup's
       # and teardown's on the test too. The signatures of Rails give these

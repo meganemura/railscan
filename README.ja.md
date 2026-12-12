@@ -359,6 +359,13 @@ Concern が自分で書いた `module ClassMethods` には `@implements` は要�
 Steep には railscan が渡すテキストを読ませます。
 scarp はファイルを読むので、アプリのファイルへのリンクと書き換えたファイルを置いた一時フォルダで動かします。
 
+**rate_limit のラムダ。**
+Rails は `rate_limit` の `by:` と `with:` のラムダを、リクエストを受けたコントローラの上で動かします。
+しかし Rails の署名はどちらも untyped で受けるので、ラムダの self はクラスのままです。
+railscan はコントローラごとに `rate_limit` を書き、そのラムダの self をそのコントローラにします。
+これで `with: -> { redirect_to root_path }` はコントローラの上で検査されます。
+代わりに Symbol を渡す形は別のオーバーロードにします。
+
 **private な定数。**
 `private_constant` で private にした定数は、ふつうの定数として書きます。
 RBS には private な定数が無いからです。

@@ -41,6 +41,18 @@ module ActionMailer
   end
 end
 
+module ActionController
+  class Base
+    extend RateLimiting::ClassMethods
+  end
+
+  module RateLimiting
+    module ClassMethods
+      def rate_limit: (to: untyped, within: untyped, ?by: untyped, ?with: untyped, ?store: untyped, ?name: untyped, ?scope: untyped, **untyped options) -> untyped
+    end
+  end
+end
+
 module ActionView
   class Base
   end
