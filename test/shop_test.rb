@@ -17,6 +17,7 @@ class ShopTest < Minitest::Test
         LineItem.includes(:ordr).pluck(:quantity)
         Customer.order(:nmae)
         customer.orders.create!(totl: 3)
+        Order.where(id: LineItem.select(:order_id)).joins(:customer).order(customers: { name: :asc })
       end
     end
   RUBY
@@ -179,7 +180,7 @@ class ShopTest < Minitest::Test
         app/services/planted.rb:7:22: [error] LineItem has no association ordr. Did you mean order? (associations: order)
         app/services/planted.rb:8:19: [error] Customer has no column nmae. Did you mean name? (columns: id, name, email, preferences, settings, invite_token, created_at, updated_at)
         app/services/planted.rb:9:28: [error] Order has no column totl. Did you mean total? #{ORDER_COLUMNS}
-        app/services/planted.rb:10:4: [error] Cannot find compatible overloading of method `+` of type `::Integer`
+        app/services/planted.rb:11:4: [error] Cannot find compatible overloading of method `+` of type `::Integer`
       TEXT
 
       # One more query on what Restock keeps untyped is one more than the
@@ -360,6 +361,39 @@ class ShopTest < Minitest::Test
         { "path" => "test/support/receipt_printer.rb", "line" => 12, "column" => 21, "method" => "pluck", "receiver" => "order.line_items",
           "kind" => "local_variable", "name" => "order" }
       ], out.lines.map { JSON.parse(_1) }
+    end
+  end
+
+  def test_check_without_the_collection_says_so_and_checks_nothing
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir, database: true)
+      File.delete(File.join(dir, ".gem_rbs_collection"))
+      assert_equal [2, "", "railscan: the RBS collection is not installed; run bundle exec rbs collection install\n"], Shop.railscan(dir, "check")
+    end
+  end
+
+  # A gem whose own signatures declare Ractor a module, as an unfinished
+  # `bundle gem` template does, keeps every signature from loading.
+  def test_a_gem_that_declares_a_core_name_again_is_named_with_the_way_out
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir, database: true)
+      collection = File.join(dir, ".gem_rbs_collection")
+      File.delete(collection)
+      FileUtils.mkdir_p(File.join(collection, "stray/1.0"))
+      Dir.children(File.join(Shop::DIR, ".gem_rbs_collection")).each { File.symlink(File.join(Shop::DIR, ".gem_rbs_collection", _1), File.join(collection, _1)) }
+      File.write(File.join(collection, "stray/1.0/stray.rbs"), "module Ractor\nend\n")
+      lock = File.join(dir, "rbs_collection.lock.yaml")
+      locked = YAML.load_file(lock)
+      source = locked.fetch("gems").find { _1["name"] == "activesupport" }.fetch("source")
+      stray = { "name" => "stray", "version" => "1.0", "source" => source.dup }
+      locked["gems"] << stray
+      File.write(File.join(collection, "stray/1.0/.rbs_meta.yaml"), YAML.dump(stray))
+      File.write(lock, YAML.dump(locked))
+
+      core = File.join(Gem.loaded_specs.fetch("rbs").full_gem_path, "core/ractor.rbs")
+      assert_equal [2, "", "railscan: the gem stray and Ruby's own signatures both declare ::Ractor (#{collection}/stray/1.0/stray.rbs:1, #{core}:207), " \
+                           "so the signatures cannot load; to leave stray's out, list it under gems: in rbs_collection.yaml with ignore: true and run rbs collection install\n"],
+                   Shop.railscan(dir, "check")
     end
   end
 

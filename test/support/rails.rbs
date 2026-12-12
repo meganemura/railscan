@@ -38,6 +38,11 @@ module ActionMailer
   end
 end
 
+module ActionView
+  class Base
+  end
+end
+
 module Mail
   class Message
     def subject: () -> untyped

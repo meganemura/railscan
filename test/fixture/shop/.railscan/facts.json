@@ -2,7 +2,7 @@
   "railscan": 4,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "745fc6ce279dfb1abc2852752015eebc96838f58bd2e6a8701eecf9f35b31eb7",
+    "digest": "d96f7dd1d35fffea9a1e6ec99f0aad97e7e3bc05850a50ce73f243b5fca95c53",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -13,6 +13,7 @@
       "config/application.rb",
       "config/routes.rb",
       "config/routes/**/*.rb",
+      "app/helpers/**/*.rb",
       "app/mailers/**/*.rb",
       "app/models/**/*.rb",
       "app/models/concerns/**/*.rb",
@@ -24,7 +25,8 @@
     "files": {
       "Gemfile.lock": "2a7a037b0fb55f572c46e852fc6948490e8c57742229793b34f4eb927ff779d4",
       "Steepfile": "1a123d9b0c58f078d3926433723abb0c76232864f1c01a1f545638fc6d924739",
-      "app/mailers/receipt_mailer.rb": "04247a74f3a7e816c00394539c87332155a72eb7d48c292428ec2ae88d4a5b3b",
+      "app/helpers/receipts_helper.rb": "a82009537636be48c1cb41817521ade42a1d4ed0566ec92ee57e994d5cdb0737",
+      "app/mailers/receipt_mailer.rb": "1a54eb1114eec213ae603d93e8ad0441b4f72df3de2d2cce30335d9da9ac42fb",
       "app/models/address.rb": "686b03f777826c4bd3cd08135ac58e4b1ab18fe6e3216c3120d85f23a935281b",
       "app/models/application_record.rb": "4f269f401f3a48c1c49a7afee84a2f8bf38db23fc634aca0c0734a23c7dab60c",
       "app/models/comment.rb": "5c27333c15d47e8ad8eddc296f05956708fb0316e4d044963a02cb3729597a34",
@@ -807,6 +809,49 @@
           ]
         }
       ]
+    },
+    {
+      "name": "ReceiptMailer::HelperMethods",
+      "kind": "module",
+      "superclass": null,
+      "includes": [
+        "ActionMailer::Base::HelperMethods",
+        "ReceiptsHelper"
+      ],
+      "extends": [],
+      "self_type": "ActionView::Base",
+      "constants": [],
+      "defined_methods": [],
+      "record": null,
+      "url_helpers": "paths",
+      "generated_methods": [],
+      "mailer_actions": []
+    },
+    {
+      "name": "ReceiptsHelper",
+      "kind": "module",
+      "superclass": null,
+      "includes": [],
+      "extends": [],
+      "self_type": "ActionView::Base",
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "order_link",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "order"
+            ]
+          ]
+        }
+      ],
+      "record": null,
+      "url_helpers": "paths",
+      "generated_methods": [],
+      "mailer_actions": []
     },
     {
       "name": "Report",

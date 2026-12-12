@@ -475,6 +475,13 @@ module Railscan
     # : (Facts::Model, Facts) -> Hash[String, String]
     def self.conditions: (Facts::Model, Facts) -> Hash[String, String]
 
+    # The tables a query on the model can name: its own, and those of the
+    # models it is associated with, which a join brings in.
+    # @rbs model: Facts::Model
+    # @rbs facts: Facts
+    # : (Facts::Model, Facts) -> Array[String]
+    def self.tables: (Facts::Model, Facts) -> Array[String]
+
     # Each keyword an assignment of attributes takes, with its type: a
     # column, an attribute with no column, or an alias of either, and an
     # association by what its writer takes. Rails hands every other key to
@@ -620,6 +627,11 @@ module Railscan
       # @rbs entry: Registry::Entry
       # : (Registry::Entry) -> String
       def block: (Registry::Entry) -> String
+
+      # Each keyword an order takes: a column with its direction, or a table
+      # with its columns' directions. The columns of a table are not checked.
+      # : () -> Hash[String, String]
+      def directions: () -> Hash[String, String]
 
       # : () -> String
       def columns: () -> String

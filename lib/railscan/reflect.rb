@@ -610,6 +610,9 @@ module Railscan
     class Namespaces
       VISIBILITIES = %i[public protected private].freeze #: Array[Symbol]
 
+      # The self of a helper module, which Rails mixes into every view.
+      VIEW = "ActionView::Base" #: String
+
       # @rbs root: String
       # @rbs roots: Array[String]
       def initialize(root, roots) #: void
@@ -696,17 +699,20 @@ module Railscan
           chain << stop
           stop = stop.superclass
         end
+        self_type = klass ? nil : self_type(mod)
+        # A view answers the route helpers, so a helper module may call them.
+        view = self_type == VIEW ? "paths" : nil
         {
           name: mod.name,
           kind: klass ? "class" : "module",
           superclass: stop.nil? || stop.equal?(Object) ? nil : stop.name,
           includes: direct(mod.ancestors.drop_while { !_1.equal?(mod) }.drop(1) - (stop&.ancestors || [])),
           extends: direct(mod.singleton_class.ancestors.drop(1) - (klass ? stop.singleton_class : Module).ancestors),
-          self_type: klass ? nil : self_type(mod),
+          self_type: self_type,
           constants: mod.constants(false).reject { named(mod.const_get(_1, false), "#{mod.name}::#{_1}") }.map(&:to_s).sort,
           defined_methods: defined_methods(chain),
           record: record(mod),
-          url_helpers: @url_helpers.find { |_, helpers| mod.include?(helpers) }&.first,
+          url_helpers: @url_helpers.find { |_, helpers| mod.include?(helpers) }&.first || view,
           generated_methods: generated(mod),
           mailer_actions: mailer_actions(mod)
         }
@@ -778,12 +784,24 @@ module Railscan
       #: (untyped) -> String?
       def self_type(mod)
         holders = @classes.select { _1 < mod }
+        # Rails mixes the app's helpers into every view through a module,
+        # never into a class of the app's, so a view is their self.
+        return VIEW if holders.empty? && helper?(mod)
         return nil if holders.empty? || holders.any?(&:singleton_class?)
 
         common = holders.first
         common = common.superclass until common.nil? || holders.all? { _1 <= common }
         common = common.superclass while common && (common.name.nil? || common < mod)
         common.nil? || common.equal?(Object) || common.equal?(BasicObject) ? nil : common.name
+      end
+
+      # Whether the helper module of a controller's or a mailer's views
+      # mixes the module in.
+      # @rbs mod: untyped
+      #: (untyped) -> bool
+      def helper?(mod)
+        @helpers ||= @classes.select { !_1.singleton_class? && _1.respond_to?(:_helpers) }.flat_map { _1._helpers.ancestors }.to_set
+        @helpers.include?(mod)
       end
 
       # @rbs chain: Array[untyped]

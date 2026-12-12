@@ -815,12 +815,13 @@ module Railscan
     #: (Facts::Model, Facts) -> Hash[String, String]
     def self.conditions(model, facts)
       # A range may leave either end open, and Steep types `x..` as a
-      # range of `x`'s type or nil.
+      # range of `x`'s type or nil. A relation is a subquery, which the
+      # relation's type does not tie to the column it selects.
       keywords = queried(model).to_h do |attribute|
         next [attribute.name, "untyped"] unless (writes = attribute.writes)
 
         value = Signatures.optional(writes)
-        [attribute.name, "#{value} | ::Array[#{value}] | ::Range[#{value}]"]
+        [attribute.name, "#{value} | ::Array[#{value}] | ::Range[#{value}] | ::ActiveRecord::Relation"]
       end
       model.associations.each do |association|
         next if keywords.key?(association.name)
@@ -833,10 +834,16 @@ module Railscan
         end
       end
       # A nested condition can name a table instead of an association.
-      tables = [model.table, *model.associations.filter_map { facts.model(_1.model.to_s)&.table }]
-      tables.each { keywords[_1] ||= "untyped" }
+      tables(model, facts).each { keywords[_1] ||= "untyped" }
       keywords
     end
+
+    # The tables a query on the model can name: its own, and those of the
+    # models it is associated with, which a join brings in.
+    # @rbs model: Facts::Model
+    # @rbs facts: Facts
+    #: (Facts::Model, Facts) -> Array[String]
+    def self.tables(model, facts) = [model.table, *model.associations.filter_map { facts.model(_1.model.to_s)&.table }].uniq
 
     # Each keyword an assignment of attributes takes, with its type: a
     # column, an attribute with no column, or an alias of either, and an
@@ -1274,6 +1281,15 @@ module Railscan
       #: (Registry::Entry) -> String
       def block(entry) = entry.block ? " ?{ (#{@name}) -> void }" : ""
 
+      # Each keyword an order takes: a column with its direction, or a table
+      # with its columns' directions. The columns of a table are not checked.
+      #: () -> Hash[String, String]
+      def directions
+        directions = Signatures.queried(@model).to_h { [_1.name, DIRECTION] }
+        Signatures.tables(@model, @facts).each { directions[_1] ||= "::Hash[::Symbol | ::String, #{DIRECTION}]" }
+        directions
+      end
+
       #: () -> String
       def columns = Signatures.queried(@model).map { Signatures.symbol(_1.name) }.join(" | ")
 
@@ -1300,7 +1316,7 @@ module Railscan
             typed + ["(#{EXPRESSION} column) -> untyped"]
           end
         else
-          directions = entry.directions ? Signatures.queried(@model).to_h { [_1.name, DIRECTION] } : {} #: Hash[String, String]
+          directions = entry.directions ? self.directions : {} #: Hash[String, String]
           directions = Signatures.keywords(directions).then { _1.empty? ? "" : ", #{_1}" }
           entry.many ? ["(*(#{any})#{directions}) -> #{returns}"] : ["(#{any} column) -> #{returns}"]
         end

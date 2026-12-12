@@ -289,6 +289,9 @@ module Railscan
     class Namespaces
       VISIBILITIES: Array[Symbol]
 
+      # The self of a helper module, which Rails mixes into every view.
+      VIEW: String
+
       # @rbs root: String
       # @rbs roots: Array[String]
       def initialize: (String root, Array[String] roots) -> void
@@ -368,6 +371,12 @@ module Railscan
       # @rbs mod: untyped
       # : (untyped) -> String?
       def self_type: (untyped) -> String?
+
+      # Whether the helper module of a controller's or a mailer's views
+      # mixes the module in.
+      # @rbs mod: untyped
+      # : (untyped) -> bool
+      def helper?: (untyped) -> bool
 
       # @rbs chain: Array[untyped]
       # : (Array[untyped]) -> Array[Hash[Symbol, untyped]]
