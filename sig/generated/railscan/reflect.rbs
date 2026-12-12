@@ -169,6 +169,19 @@ module Railscan
     # : (untyped, String) -> bool
     def self.own?: (untyped, String) -> bool
 
+    # Where a model is defined: under the app's root, or under the gem that
+    # defines it, which names no place on this machine.
+    # @rbs file: String
+    # @rbs root: String
+    # : (String, String) -> String
+    def self.model_path: (String, String) -> String
+
+    # @rbs klass: untyped
+    # @rbs root: String
+    # @rbs declared: Set[String]
+    # : (untyped, String, Set[String]) -> bool
+    def self.library_model?: (untyped, String, Set[String]) -> bool
+
     # The nearest ancestor the signatures can name: ActiveRecord::Base or a
     # class of the app's own.
     # @rbs klass: untyped

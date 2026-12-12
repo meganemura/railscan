@@ -158,8 +158,17 @@ module Railscan
       load config if File.file?(config)
       eager_load(root, roots)
 
+      asked = JSON.parse(File.read(request, encoding: "UTF-8"))
+      declared = asked.fetch("declared")&.to_set
       own = ActiveRecord::Base.descendants.select { own?(_1, root) }.sort_by(&:name)
       models, tableless = own.reject(&:abstract_class?).partition(&:table_exists?)
+      # A library's model that a signature declares as a plain class, such
+      # as ActiveStorage::Attachment, gets the same signature as the app's,
+      # less what the library's signature declares, so its query methods and
+      # the columns the app adds to its table are found.
+      library = declared ? ActiveRecord::Base.descendants.select { library_model?(_1, root, declared) }.sort_by(&:name) : [] #: Array[untyped]
+      own += library
+      models += library
       reader = Namespaces.new(root, roots)
       namespaces = reader.read
       read = models.map { [_1, model(_1, root, own, models, roots.map { |dir| File.join(root, dir) })] }
@@ -169,9 +178,7 @@ module Railscan
       read.each { |klass, fact| fact[:generated_methods] += missing_delegated(klass, fact[:untyped]) }
       # Last of all, because it defines the attribute methods of the
       # models it is asked about, as their first record would.
-      asked = JSON.parse(File.read(request, encoding: "UTF-8"))
       answers = Answers.new(asked.fetch("answers")).read
-      declared = asked.fetch("declared")&.to_set
       referenced = asked["referenced"] #: Array[Hash[String, untyped]]?
       patches = declared ? reader.patches(namespaces, declared) : [] #: Array[Hash[Symbol, untyped]]
       helpers = namespaces.select { _1[:self_type] == Namespaces::VIEW }.to_set { _1[:name] }
@@ -304,6 +311,35 @@ module Railscan
       false
     end
 
+    # Where a model is defined: under the app's root, or under the gem that
+    # defines it, which names no place on this machine.
+    # @rbs file: String
+    # @rbs root: String
+    #: (String, String) -> String
+    def self.model_path(file, root)
+      return file.delete_prefix("#{root}/") if file.start_with?("#{root}/")
+
+      spec = Gem.loaded_specs.each_value.find { file.start_with?("#{File.realpath(_1.full_gem_path)}/") }
+      spec ? "#{spec.name}/#{file.delete_prefix("#{File.realpath(spec.full_gem_path)}/")}" : File.basename(file)
+    rescue Errno::ENOENT
+      File.basename(file)
+    end
+
+    # @rbs klass: untyped
+    # @rbs root: String
+    # @rbs declared: Set[String]
+    #: (untyped, String, Set[String]) -> bool
+    def self.library_model?(klass, root, declared)
+      name = Namespaces::MODULE_NAME.bind_call(klass)
+      return false unless name && declared.include?(name) && !own?(klass, root) && !klass.abstract_class?
+      # A signature that gives the model its relation types it as a model.
+      return false if declared.include?("#{name}::ActiveRecord_Relation")
+
+      klass.table_exists?
+    rescue StandardError
+      false
+    end
+
     # The nearest ancestor the signatures can name: ActiveRecord::Base or a
     # class of the app's own.
     # @rbs klass: untyped
@@ -340,7 +376,7 @@ module Railscan
         superclass: superclass_of(klass, own),
         table: klass.table_name,
         primary_key: keys.size == 1 ? keys.first : klass.primary_key,
-        path: File.realpath(file).delete_prefix("#{root}/"),
+        path: model_path(File.realpath(file), root),
         attributes: klass.columns.map { attribute(klass, _1, keys, untyped) },
         virtual_attributes: virtual.map { attribute(klass, _1, keys, untyped) },
         aliases: klass.attribute_aliases.sort.to_h,
@@ -786,7 +822,7 @@ module Railscan
         # `ActiveStorage::Attachment.include M`.
         # A class can answer `name` itself, so Module#name gives its name.
         mixed = @classes.filter_map do |klass|
-          name = MODULE_NAME.bind_call(klass)
+          name = Namespaces::MODULE_NAME.bind_call(klass)
           next unless name && declared.include?(name) && !own.include?(name)
 
           name if direct(own_mixins(klass)).any? { app_module?(_1) } || !app_methods(klass).empty?

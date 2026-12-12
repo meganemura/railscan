@@ -696,11 +696,15 @@ module Railscan
       # @rbs patch: Facts::Patch
       #: (Facts::Patch) -> Array[String]
       def patched_methods(patch)
+        # A library's model gets its own signature, which writes the methods
+        # it found in the app's autoloaded files.
+        model = @facts.models.find { _1.name == patch.name }
         outlined = @facts.namespace(patch.name)
         patch.defined_methods.filter_map do |method|
           next if @declared.member?(patch.name, method.singleton ? :singleton : :instance, method.name)
           # A method in a file the autoloaders skip is in its outline's skeleton already.
           next if outlined&.defined_methods&.any? { _1.name == method.name && _1.singleton == method.singleton }
+          next if model&.generated_methods&.any? { _1.name == method.name && _1.singleton == method.singleton }
 
           next if method.name.include?("`")
 
