@@ -79,12 +79,12 @@ class InitTest < Minitest::Test
     Dir.mktmpdir do |dir|
       bare(dir)
       status, out, err = Shop.railscan(dir, "init")
-      assert_equal [0, <<~TEXT + NEXT, "0 diagnostics (33 in the baseline)\n"], [status, out, err]
+      assert_equal [0, <<~TEXT + NEXT, "0 diagnostics (35 in the baseline)\n"], [status, out, err]
         wrote Steepfile
         rbs_collection.yaml is already there
         wrote config/railscan.rb
         wrote .railscan/facts.json (6 models)
-        wrote 47 files in sig/railscan
+        wrote 48 files in sig/railscan
         wrote .railscan/baseline.json
 
         Commit Steepfile, rbs_collection.yaml, rbs_collection.lock.yaml, config/railscan.rb, .railscan/, and sig/railscan/.
@@ -101,12 +101,12 @@ class InitTest < Minitest::Test
         # Railscan.attribute_type "TypedId::Type", reads: <class a read returns>, writes: [<classes an assignment accepts>]
         # Railscan.attribute_type "UpcaseString", reads: <class a read returns>, writes: [<classes an assignment accepts>]
       RUBY
-      assert_equal 33, Railscan::Workspace.new(dir).baseline&.size
-      assert_equal [0, "", "0 diagnostics (33 in the baseline)\n"], Shop.railscan(dir, "check", "--frozen")
+      assert_equal 35, Railscan::Workspace.new(dir).baseline&.size
+      assert_equal [0, "", "0 diagnostics (35 in the baseline)\n"], Shop.railscan(dir, "check", "--frozen")
 
       before = tree(dir)
       status, out, err = Shop.railscan(dir, "init")
-      assert_equal [0, <<~TEXT + NEXT, "0 diagnostics (33 in the baseline)\n"], [status, out, err]
+      assert_equal [0, <<~TEXT + NEXT, "0 diagnostics (35 in the baseline)\n"], [status, out, err]
         Steepfile is already there
         rbs_collection.yaml is already there
         config/railscan.rb is already there
@@ -134,7 +134,7 @@ class InitTest < Minitest::Test
         rbs_collection.yaml is already there
         wrote config/railscan.rb
         wrote .railscan/facts.json (6 models)
-        wrote 47 files in sig/railscan
+        wrote 48 files in sig/railscan
         skipped .railscan/baseline.json: the Steepfile reads no signature in sig/railscan; once that is fixed, run railscan baseline
 
         Commit Steepfile, rbs_collection.yaml, rbs_collection.lock.yaml, config/railscan.rb, .railscan/, and sig/railscan/.
@@ -162,7 +162,7 @@ class InitTest < Minitest::Test
         wrote rbs_collection.yaml
         wrote config/railscan.rb
         wrote .railscan/facts.json (6 models)
-        wrote 39 files in sig/railscan
+        wrote 40 files in sig/railscan
         skipped .railscan/baseline.json: rbs_collection.lock.yaml is missing; once that is fixed, run railscan baseline
 
         Commit Steepfile, rbs_collection.yaml, config/railscan.rb, .railscan/, and sig/railscan/.
@@ -181,7 +181,7 @@ class InitTest < Minitest::Test
         File.join(Shop::DIR, "rbs_collection.lock.yaml"), File.join(Shop::DIR, ".gem_rbs_collection")
       ]
       status, out, err = init(dir, installing)
-      assert_equal [0, <<~TEXT + NEXT, "0 diagnostics (33 in the baseline)\n"], [status, out, err]
+      assert_equal [0, <<~TEXT + NEXT, "0 diagnostics (35 in the baseline)\n"], [status, out, err]
         Steepfile is already there
         rbs_collection.yaml is already there
         installed the RBS collection

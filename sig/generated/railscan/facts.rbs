@@ -354,7 +354,8 @@ module Railscan
       def members: () -> [ :library, :namespace ]
     end
 
-    # into it, by name, that no signature declares.
+    # into it, by name, that no signature declares: the ones it includes,
+    # extends, and prepends.
     class Patch < Data
       attr_reader name(): String
 
@@ -362,12 +363,14 @@ module Railscan
 
       attr_reader extends(): Array[String]
 
-      def self.new: (String name, Array[String] includes, Array[String] extends) -> instance
-                  | (name: String, includes: Array[String], extends: Array[String]) -> instance
+      attr_reader prepends(): Array[String]
 
-      def self.members: () -> [ :name, :includes, :extends ]
+      def self.new: (String name, Array[String] includes, Array[String] extends, Array[String] prepends) -> instance
+                  | (name: String, includes: Array[String], extends: Array[String], prepends: Array[String]) -> instance
 
-      def members: () -> [ :name, :includes, :extends ]
+      def self.members: () -> [ :name, :includes, :extends, :prepends ]
+
+      def members: () -> [ :name, :includes, :extends, :prepends ]
     end
 
     # What the views of a controller or a mailer answer besides ActionView::Base:

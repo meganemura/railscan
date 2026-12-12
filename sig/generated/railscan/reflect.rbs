@@ -350,6 +350,16 @@ module Railscan
       # : (Array[Hash[Symbol, untyped]], Set[String]) -> Array[Hash[Symbol, untyped]]
       def patches: (Array[Hash[Symbol, untyped]], Set[String]) -> Array[Hash[Symbol, untyped]]
 
+      # The modules a class mixes in itself: Ruby puts the ones it prepends
+      # before it among its ancestors, and the ones it includes after it.
+      # @rbs klass: untyped
+      # : (untyped) -> Array[untyped]
+      def own_mixins: (untyped) -> Array[untyped]
+
+      # @rbs klass: untyped
+      # : (untyped) -> Array[untyped]
+      def prepended: (untyped) -> Array[untyped]
+
       # Whether the module named is one the app's own files define, in one
       # of dirs. A module in an autoloaded directory that Reflect does not
       # read, as one the autoloaders ignore, is read from its source.

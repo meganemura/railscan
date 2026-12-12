@@ -27,7 +27,7 @@ module Railscan
 
   class Facts
     # The facts format. A change that an older railscan cannot read raises it.
-    FORMAT = 10 #: Integer
+    FORMAT = 11 #: Integer
 
     # The JSON is not facts this railscan can read.
     class Invalid < StandardError; end
@@ -208,11 +208,13 @@ module Railscan
     )
 
 # A class of a library the app stands on, with the modules a gem mixes
-    # into it, by name, that no signature declares.
+    # into it, by name, that no signature declares: the ones it includes,
+    # extends, and prepends.
     Patch = Data.define(
       :name, #: String
       :includes, #: Array[String]
-      :extends #: Array[String]
+      :extends, #: Array[String]
+      :prepends #: Array[String]
     )
     
     # What the views of a controller or a mailer answer besides ActionView::Base:
@@ -369,7 +371,7 @@ module Railscan
           unloaded: each("unloaded") { _1.as(String) },
           outside: self["outside"].value.nil? ? nil : each("outside") { Outside.new(library: _1.optional("library", String), namespace: _1["namespace"].namespace) },
           referenced: self["referenced"].value.nil? ? nil : each("referenced") { Reference.new(path: _1.fetch("path", String), nesting: _1.each("nesting") { |name| name.as(String) }) },
-          patches: each("patches") { Patch.new(name: _1.fetch("name", String), includes: _1.each("includes") { |name| name.as(String) }, extends: _1.each("extends") { |name| name.as(String) }) },
+          patches: each("patches") { Patch.new(name: _1.fetch("name", String), includes: _1.each("includes") { |name| name.as(String) }, extends: _1.each("extends") { |name| name.as(String) }, prepends: _1.each("prepends") { |name| name.as(String) }) },
           config_options: each("config_options") { _1.as(String) },
           views: each("views") { View.new(helpers: _1.each("helpers") { |name| name.as(String) }, helper_methods: _1.each("helper_methods") { |method| method.defined_method }) },
           answers: each("answers") { _1.answer }

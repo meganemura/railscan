@@ -177,7 +177,7 @@ module Railscan
       helpers = namespaces.select { _1[:self_type] == Namespaces::VIEW }.to_set { _1[:name] }
       views = reader.views(helpers, namespaces.to_set { _1[:name] }, declared)
       facts = {
-        railscan: 10,
+        railscan: 11,
         rails: Rails.version,
         inputs: inputs.to_h,
         route_helpers: route_helpers,
@@ -749,7 +749,7 @@ module Railscan
         # `ActiveStorage::Attachment.include M`.
         mixed = @classes.select do |klass|
           klass.name && declared.include?(klass.name) && !own.include?(klass.name) &&
-            direct(klass.ancestors.drop(1) - (klass.superclass&.ancestors || [])).any? { app_module?(_1) }
+            direct(own_mixins(klass)).any? { app_module?(_1) }
         end
         bases.concat(mixed.map(&:name))
         bases.uniq.sort.filter_map do |name|
@@ -766,9 +766,22 @@ module Railscan
           skip = ->(mixin) { declared.include?(mixin) || (mixin.start_with?(root, "Railscan::") && !app_module?(mixin)) }
           includes = direct(klass.ancestors.drop(1) - (parent&.ancestors || [])).reject(&skip)
           extends = direct(klass.singleton_class.ancestors.drop(1) - (parent ? parent.singleton_class.ancestors : [])).reject(&skip)
-          { name: name, includes: includes, extends: extends } unless includes.empty? && extends.empty?
+          prepends = direct(prepended(klass)).reject(&skip)
+          { name: name, includes: includes, extends: extends, prepends: prepends } unless [includes, extends, prepends].all?(&:empty?)
         end
       end
+
+      # The modules a class mixes in itself: Ruby puts the ones it prepends
+      # before it among its ancestors, and the ones it includes after it.
+      # @rbs klass: untyped
+      #: (untyped) -> Array[untyped]
+      def own_mixins(klass)
+        prepended(klass) + klass.ancestors.drop_while { !_1.equal?(klass) }.drop(1) - (klass.superclass&.ancestors || [])
+      end
+
+      # @rbs klass: untyped
+      #: (untyped) -> Array[untyped]
+      def prepended(klass) = klass.ancestors.take_while { !_1.equal?(klass) }
 
       # Whether the module named is one the app's own files define, in one
       # of dirs. A module in an autoloaded directory that Reflect does not

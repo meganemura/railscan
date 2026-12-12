@@ -233,7 +233,7 @@ Concern からこれらのメソッドを呼び出せます。
 モジュールの他のメソッドでもモデルが self になるため、モデルの private メソッドも呼び出せます。
 複数のモデルだけが include するモジュールでは、すべてのモデルで定義が一致するレコードのメソッド（共通の関連など）を `<Module>::_Shared` にまとめ、self 型に加えます。
 そのモジュールの `self.class` は、モジュール自身のクラスメソッドにも答えます。
-`ActiveSupport.on_load(:active_record) { include M }` や `ActiveStorage::Attachment.include M` のように、アプリがライブラリ内の 1 つのクラスにモジュールを組み込む場合、そのモジュールのメソッドと `included` のブロックは組み込み先のクラスを self として実行されます。
+`ActiveSupport.on_load(:active_record) { include M }` や `ActiveStorage::Attachment.include M`、`prepend` のように、アプリがライブラリ内の 1 つのクラスにモジュールを組み込む場合、そのモジュールのメソッドと `included` のブロックは組み込み先のクラスを self として実行されます。
 Rails がビューに混ぜ込むヘルパーのモジュールは、`ActionView::Base` を self 型に持ち、ルートのヘルパーを含みます。
 さらに、そのモジュールを混ぜ込むすべてのビューが持つ、アプリのほかのヘルパーのモジュールの public なメソッド、署名のない gem のヘルパー(`turbo_frame_tag` など)のメソッド、`helper_method` のメソッドを、インターフェース `<Helper>::_View` として self 型に持ちます。
 そのため、ヘルパーからほかのヘルパーを呼べます。

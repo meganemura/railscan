@@ -9,3 +9,12 @@ module ErrorSummary
 end
 
 ActiveModel::Errors.include ErrorSummary
+
+# Each message once, prepended so it runs before the class's own method.
+module DistinctMessages
+  def full_messages
+    super.uniq
+  end
+end
+
+ActiveModel::Errors.prepend DistinctMessages

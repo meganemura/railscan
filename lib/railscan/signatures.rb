@@ -579,7 +579,7 @@ module Railscan
       def patched_into(name, mixin = :includes)
         return nil if @facts.namespaces.any? { _1.includes.include?(name) }
 
-        classes = @facts.patches.select { _1.public_send(mixin).include?(name) }
+        classes = @facts.patches.select { (mixin == :includes ? _1.includes + _1.prepends : _1.extends).include?(name) }
         classes.size == 1 ? classes.first&.name : nil
       end
 
@@ -680,7 +680,8 @@ module Railscan
         return nil unless @declared.declared?(patch.name)
 
         mixable = ->(name) { known?(name) && @declared.type_params(name).empty? }
-        lines = patch.includes.select(&mixable).map { "include ::#{_1}" } + patch.extends.select(&mixable).map { "extend ::#{_1}" }
+        lines = patch.includes.select(&mixable).map { "include ::#{_1}" } + patch.extends.select(&mixable).map { "extend ::#{_1}" } +
+                patch.prepends.select(&mixable).map { "prepend ::#{_1}" }
         lines.empty? ? nil : "class ::#{patch.name}\n#{Signatures.indent(lines)}\nend\n"
       end
 

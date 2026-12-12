@@ -145,6 +145,8 @@ class ShopTest < Minitest::Test
         {"path":"app/models/typed_id.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `instance_of?`: its receiver is untyped","count":1},
         {"path":"app/models/typed_id.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `nil?`: its receiver is untyped","count":1},
         {"path":"app/models/upcase_string.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `upcase`: its receiver is untyped","count":1},
+        {"path":"app/services/overrides/error_summary_override.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `join`: its receiver is untyped","count":1},
+        {"path":"app/services/overrides/error_summary_override.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `uniq`: its receiver is untyped","count":1},
         {"path":"app/services/payments/card_charge.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `total`: its receiver is untyped","count":1},
         {"path":"app/services/restock.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `line_items`: its receiver is untyped","count":1},
         {"path":"app/services/restock.rb","id":"Railscan::UntypedCall","message":"Steep cannot check the call to `orders`: its receiver is untyped","count":1},
@@ -180,15 +182,15 @@ class ShopTest < Minitest::Test
   def test_the_baseline_hides_what_was_there_and_check_prints_what_is_new
     Dir.mktmpdir do |dir|
       Shop.copy(dir, database: true)
-      assert_equal [0, "", "railscan: wrote .railscan/baseline.json\n0 diagnostics (47 in the baseline)\n"], Shop.railscan(dir, "baseline")
+      assert_equal [0, "", "railscan: wrote .railscan/baseline.json\n0 diagnostics (49 in the baseline)\n"], Shop.railscan(dir, "baseline")
       assert_equal SHELF, File.read(File.join(dir, ".railscan/baseline.json"))
-      assert_equal [0, "", "railscan: .railscan/baseline.json is up to date\n0 diagnostics (47 in the baseline)\n"], Shop.railscan(dir, "baseline")
+      assert_equal [0, "", "railscan: .railscan/baseline.json is up to date\n0 diagnostics (49 in the baseline)\n"], Shop.railscan(dir, "baseline")
 
       labelled = File.join(dir, "app/models/concerns/labelled.rb")
       File.write(labelled, "\n#{File.read(labelled)}")
       File.write(File.join(dir, "app/services/planted.rb"), PLANTED.sub("  end\nend\n", "    1 + \"a\"\n  end\nend\n"))
       File.write(File.join(dir, "sig/planted.rbs"), PLANTED_RBS)
-      assert_equal [1, <<~TEXT, "6 diagnostics (47 in the baseline)\n"], Shop.railscan(dir, "check")
+      assert_equal [1, <<~TEXT, "6 diagnostics (49 in the baseline)\n"], Shop.railscan(dir, "check")
         app/services/planted.rb:5:16: [error] Order has no column nte. Did you mean note? #{ORDER_COLUMNS}
         app/services/planted.rb:6:39: [error] Order.customer_id takes Customer::Id, Integer, or String, not Order::Id.
         app/services/planted.rb:7:22: [error] LineItem has no association ordr. Did you mean order? (associations: order)
@@ -217,8 +219,8 @@ class ShopTest < Minitest::Test
       gone = %(    {"path":"app/models/order.rb","id":"Ruby::NoMethod","message":"Type `::Order` does not have method `staus`","count":2},\n)
       File.write(File.join(dir, ".railscan/baseline.json"), SHELF.sub(%(  "diagnostics": [\n), %(  "diagnostics": [\n#{gone})))
       stale = "railscan: .railscan/baseline.json holds 2 diagnostics that no longer occur; run railscan baseline\n"
-      assert_equal [0, "", "#{stale}0 diagnostics (47 in the baseline)\n"], Shop.railscan(dir, "check")
-      assert_equal [2, "", "#{stale}0 diagnostics (47 in the baseline)\n"], Shop.railscan(dir, "check", "--frozen")
+      assert_equal [0, "", "#{stale}0 diagnostics (49 in the baseline)\n"], Shop.railscan(dir, "check")
+      assert_equal [2, "", "#{stale}0 diagnostics (49 in the baseline)\n"], Shop.railscan(dir, "check", "--frozen")
       assert_equal [0, "", "#{stale}0 diagnostics (2 in the baseline)\n"], Shop.railscan(dir, "check", "app/models/order.rb")
       assert_equal [1, STEEP, "4 diagnostics\n"], Shop.railscan(dir, "check", "--no-baseline")
 
@@ -333,10 +335,10 @@ class ShopTest < Minitest::Test
                      "message" => "The signature lets Stockroom#restock take (String sku), but the app's Stockroom#restock needs 2 positional arguments" },
                    JSON.parse(out.lines.fetch(4)))
 
-      assert_equal [0, "", "railscan: wrote .railscan/baseline.json\n0 diagnostics (60 in the baseline)\n"], Shop.railscan(dir, "baseline")
+      assert_equal [0, "", "railscan: wrote .railscan/baseline.json\n0 diagnostics (62 in the baseline)\n"], Shop.railscan(dir, "baseline")
       signature = File.join(dir, "sig/stockroom.rbs")
       File.write(signature, File.read(signature).sub("  AISLES: Integer\n", ""))
-      assert_equal [0, "", "railscan: .railscan/baseline.json holds 1 diagnostic that no longer occurs; run railscan baseline\n0 diagnostics (59 in the baseline)\n"],
+      assert_equal [0, "", "railscan: .railscan/baseline.json holds 1 diagnostic that no longer occurs; run railscan baseline\n0 diagnostics (61 in the baseline)\n"],
                    Shop.railscan(dir, "check")
     end
   end
