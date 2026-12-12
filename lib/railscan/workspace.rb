@@ -170,12 +170,22 @@ module Railscan
     # that the app's autoloaders do not load, such as its tests: Reflect
     # never sees them. They are read from the files as they are now, on
     # every run, and the facts do not keep them, so they cannot go stale.
+    # Of a file the app loads, only the private constants are read: Ruby
+    # lists none of them to Reflect, and the rest Reflect read from Ruby.
     # @rbs facts: Facts
     # @rbs checked: Array[String]
     #: (Facts, Array[String]) -> Array[Outline::Namespace]
     def outlines(facts, checked)
-      checked.reject { facts.inputs.autoloaded?(_1) && !facts.unloaded.include?(_1) }.sort.flat_map do |path|
-        Outline.of(File.read(File.join(@root, path), encoding: "UTF-8"))
+      checked.sort.flat_map do |path|
+        text = File.read(File.join(@root, path), encoding: "UTF-8")
+        next Outline.of(text) unless facts.inputs.autoloaded?(path) && !facts.unloaded.include?(path)
+        next [] unless text.include?("private_constant")
+
+        Outline.of(text).filter_map do |found|
+          next if found.private_constants.empty? || facts.namespace(found.name).nil?
+
+          found.with(superclass: nil, includes: [], extends: [], constants: [], defined_methods: [], record: nil)
+        end
       end
     end
 

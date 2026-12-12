@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- A constant made private with `private_constant` is declared in the skeleton, read from the file that defines it, since Ruby lists no private constant to the booted app. Its own class no longer draws `Cannot find the declaration of constant` for it. RBS has no private constant, so Steep also lets code outside read it.
 - A condition on a column takes a relation, as a subquery: `where(id: Membership.select(:room_id))` is no longer refused. `order` takes the table of the model or of an associated model with its columns' directions, as in `joins(:room).order(rooms: { updated_at: :desc })`.
 - A helper module that Rails mixes into the views of a controller or a mailer gets `ActionView::Base` as its self type and the route helpers, so `link_to`, `tag`, or `root_path` in a helper is no longer a missing method. On an open source chat app this took 95 of 592 diagnostics away.
 - A model's record methods (columns, associations, enums, and the rest) are in an interface, `<Model>::_Record`, that the model includes. A concern that only one model includes takes that interface as its self type beside `ApplicationRecord`, so it can call the model's columns and associations. On the same app this took 48 more diagnostics away.

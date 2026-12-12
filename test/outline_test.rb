@@ -68,7 +68,7 @@ class OutlineTest < Minitest::Test
     assert_equal ["::Shop::Pricing"], outline("module Shop\n  module Pricing\n    extend self\n  end\nend\n").fetch("Shop::Pricing").extends.map(&:path)
   end
 
-  def test_constants_leave_out_private_ones_and_classes
+  def test_constants_keep_private_ones_apart_and_leave_out_classes
     found = outline(<<~RUBY).fetch("Shop")
       module Shop
         RATES = { domestic: 5 }.freeze
@@ -80,6 +80,7 @@ class OutlineTest < Minitest::Test
       end
     RUBY
     assert_equal %w[LIMIT RATES], found.constants
+    assert_equal %w[SECRET], found.private_constants
   end
 
   def test_parameters_read_as_method_parameters_gives_them

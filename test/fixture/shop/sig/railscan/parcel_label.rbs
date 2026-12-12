@@ -2,5 +2,6 @@
 class ::ParcelLabel
   include ::Tracking
 
+  PREFIX: untyped
   def text: () ?{ (?) -> untyped } -> untyped
 end

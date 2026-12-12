@@ -139,6 +139,9 @@ module Railscan
 
     # One outline as a namespace of the facts. A Struct or Data class is a
     # record only when its superclass resolves to Struct or Data itself.
+    # A private constant is written as a constant: RBS has no private one,
+    # and leaving it out refuses every use of it inside its own module,
+    # while writing it lets only a use from outside pass.
     # @rbs outline: Outline::Namespace
     # @rbs known: ^(String) -> bool
     # : (Outline::Namespace, ^(String) -> bool) -> Facts::Namespace

@@ -46,16 +46,18 @@ module Railscan
 
       attr_reader constants(): Array[String]
 
+      attr_reader private_constants(): Array[String]
+
       attr_reader defined_methods(): Array[Facts::Method]
 
       attr_reader record(): Facts::Record?
 
-      def self.new: (String name, String kind, Reference? superclass, Array[Reference] includes, Array[Reference] extends, Array[String] constants, Array[Facts::Method] defined_methods, Facts::Record? record) -> instance
-                  | (name: String, kind: String, superclass: Reference?, includes: Array[Reference], extends: Array[Reference], constants: Array[String], defined_methods: Array[Facts::Method], record: Facts::Record?) -> instance
+      def self.new: (String name, String kind, Reference? superclass, Array[Reference] includes, Array[Reference] extends, Array[String] constants, Array[String] private_constants, Array[Facts::Method] defined_methods, Facts::Record? record) -> instance
+                  | (name: String, kind: String, superclass: Reference?, includes: Array[Reference], extends: Array[Reference], constants: Array[String], private_constants: Array[String], defined_methods: Array[Facts::Method], record: Facts::Record?) -> instance
 
-      def self.members: () -> [ :name, :kind, :superclass, :includes, :extends, :constants, :defined_methods, :record ]
+      def self.members: () -> [ :name, :kind, :superclass, :includes, :extends, :constants, :private_constants, :defined_methods, :record ]
 
-      def members: () -> [ :name, :kind, :superclass, :includes, :extends, :constants, :defined_methods, :record ]
+      def members: () -> [ :name, :kind, :superclass, :includes, :extends, :constants, :private_constants, :defined_methods, :record ]
     end
 
     # Ruby makes these instance methods private wherever they are defined.

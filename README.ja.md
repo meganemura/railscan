@@ -344,6 +344,12 @@ Concern の `class_methods do` には `# @implements ::Concern::ClassMethods` �
 Steep には railscan が渡すテキストを読ませます。
 scarp はファイルを読むので、アプリのファイルへのリンクと書き換えたファイルを置いた一時フォルダで動かします。
 
+**private な定数。**
+`private_constant` で private にした定数は、ふつうの定数として書きます。
+RBS には private な定数が無いからです。
+Ruby は起動したアプリに private な定数を一覧で見せないので、railscan は定数を定義するファイルから読みます。
+これでそのクラスの中のコードは定数を使えますが、Ruby が拒む外からの読み出しも Steep は通します。
+
 **Steep が追えないもの。**
 骨組みが正確に書いた Ruby でも、Steep が別の読み方をするために診断が出るものがあります。
 Steep は、スコープや関連のブロックの中や、`class_methods do ... end` の中の一行の `def` のように、railscan が印を付けないブロックの中で定義したメソッドを、ブロックを囲むクラスのメソッドとして数えます。

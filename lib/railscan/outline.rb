@@ -36,6 +36,7 @@ module Railscan
       :includes, #: Array[Reference]
       :extends, #: Array[Reference]
       :constants, #: Array[String]
+      :private_constants, #: Array[String]
       :defined_methods, #: Array[Facts::Method]
       :record #: Facts::Record?
     )
@@ -96,6 +97,7 @@ module Railscan
         Namespace.new(
           name: name, kind: kind, superclass: superclass, includes: includes, extends: extends,
           constants: (constants - private_constants).uniq.sort,
+          private_constants: (constants & private_constants).uniq.sort,
           defined_methods: defined.values.sort_by { [_1.singleton ? 1 : 0, _1.name] },
           record: record
         )

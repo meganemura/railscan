@@ -257,7 +257,10 @@ class OutlinePropertyTest < Minitest::Test
           assert_equal mixins_in_ruby(mod.ancestors.drop(1) - (own&.ancestors || [])), namespace.includes, message
           assert_equal mixins_in_ruby(mod.singleton_class.ancestors.drop(1) - (own ? own.singleton_class : Module).ancestors), namespace.extends, message
           constants = mod.constants(false).reject { (value = mod.const_get(_1)).is_a?(Module) && value.name == "#{mod.name}::#{_1}" }
-          assert_equal constants.map(&:to_s).sort, namespace.constants, message
+          # Ruby lists no private constant, so those are held to const_defined?.
+          hidden = namespace.constants - constants.map(&:to_s)
+          assert_equal constants.map(&:to_s).sort, namespace.constants - hidden, message
+          hidden.each { assert mod.const_defined?(_1, false), "#{_1} is not defined: #{message}" }
           next unless mod.is_a?(Class)
 
           same own.equal?(Object) ? nil : own.name, namespace.superclass, message

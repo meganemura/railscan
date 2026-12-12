@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
-# The label on a parcel, numbered by a library with no signature.
+# The label on a parcel, numbered by a library with no signature. Its prefix
+# is a private constant, which Ruby does not list to Reflect.
 class ParcelLabel
   include Tracking
 
-  def text = tracking_number("PCL")
+  PREFIX = "PCL"
+  private_constant :PREFIX
+
+  def text = tracking_number(PREFIX)
 end
