@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- A hash under the name of a belongs_to in a query condition, such as `joins(:creator).where(creator: { role: :system })`, is taken as a nested condition on the associated table, as Rails takes it, instead of being refused.
 - The gem's RBS manifest loads the signatures it references from `rbs`, `logger`, `prism`, `pathname`.
 - The `default:` lambda of a `belongs_to` is checked on the record, as Rails runs it there: the model's `belongs_to` takes it with the model as self. The facts format is 15. On an open source app this took 28 diagnostics away.
 - `Rails.application.routes.url_helpers.room_path(room)`, as a model or a job calls a route helper, is typed: the module Rails returns there answers each `_path` and `_url` helper with a String. This needs the Rails signatures of the RBS collection, which name that module. On the same app this took 6 more diagnostics away.

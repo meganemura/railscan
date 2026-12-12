@@ -1305,9 +1305,11 @@ module Railscan
       model.associations.each do |association|
         next if keywords.key?(association.name)
 
+        # A hash under a belongs_to's name is a nested condition on the
+        # associated table, as under any other association's.
         keywords[association.name] = if association.macro == "belongs_to" && association.model
           target = "::#{association.model}"
-          "#{target}? | ::Array[#{target}] | #{target}::ActiveRecord_Relation | #{target}::ActiveRecord_Associations_CollectionProxy"
+          "#{target}? | ::Array[#{target}] | #{target}::ActiveRecord_Relation | #{target}::ActiveRecord_Associations_CollectionProxy | ::Hash[::Symbol | ::String, untyped]"
         else
           "untyped"
         end

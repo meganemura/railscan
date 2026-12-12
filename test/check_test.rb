@@ -291,6 +291,7 @@ class CheckTest < Minitest::Test
           Order.where(status: :paid).where.not(note: nil).order(:placed_at).pluck(:total)
           Order.where("total > ?", 3).rewhere(status: "shipped")
           Order.where(customer: customer, placed_at: Time.now..)
+          Order.joins(:customer).where(customer: { name: "Ann" })
           Order.find_by(id: 1)&.status
           Order.find(1).customer.name
           Order.exists?
