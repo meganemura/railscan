@@ -357,6 +357,23 @@ class OutlineTest < Minitest::Test
     assert_equal %w[Shop], outline(hooked).keys
   end
 
+  def test_references_are_the_constants_named_with_their_nesting
+    found = Railscan::Outline.references(<<~RUBY).map { [_1.path, _1.nesting] }
+      module Shop
+        class Label < Base
+          LIMIT = Tracking::Page.url_for(::Net::HTTP)
+          def run = record::Field
+        end
+        class Admin::Report; Rows; end
+      end
+    RUBY
+    assert_equal [
+      ["Base", ["Shop"]], ["Tracking::Page", ["Shop::Label", "Shop"]], ["::Net::HTTP", ["Shop::Label", "Shop"]],
+      ["Rows", ["Shop::Admin::Report", "Shop"]]
+    ], found
+    assert_equal [], Railscan::Outline.references("class Shop\n  def broken(\nend\n")
+  end
+
   def test_a_text_that_does_not_parse_defines_nothing
     assert_equal({}, outline("class Shop\n  def broken(\nend\n"))
   end

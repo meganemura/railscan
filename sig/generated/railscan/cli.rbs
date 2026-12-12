@@ -42,10 +42,11 @@ module Railscan
     # : () -> Integer
     def rbs: () -> Integer
 
-    # The declarations with the libraries the Steepfile names, nil when
-    # there is no Steepfile or its collection is not installed.
-    # : () -> Declarations?
-    def library_declarations: () -> Declarations?
+    # The project and the declarations with the libraries the Steepfile
+    # names, nil when there is no Steepfile or its collection is not
+    # installed.
+    # : () -> [Project, Declarations]?
+    def library_declarations: () -> [ Project, Declarations ]?
 
     # What the signatures outside sig/railscan/ declare, read before
     # anything is written, so a file that does not parse stops railscan.

@@ -315,10 +315,23 @@ module Railscan
       # ones mix in, descend from, or take as their self type, and in turn
       # theirs and the ones that hold them, leaving out what declared
       # names. Each comes with the library that defines it.
+      # named adds the classes and modules the app's code names.
       # @rbs read: Array[Hash[Symbol, untyped]]
       # @rbs declared: Set[String]
-      # : (Array[Hash[Symbol, untyped]], Set[String]) -> Array[Hash[Symbol, untyped]]
-      def outside: (Array[Hash[Symbol, untyped]], Set[String]) -> Array[Hash[Symbol, untyped]]
+      # @rbs named: Array[String]
+      # : (Array[Hash[Symbol, untyped]], Set[String], ?Array[String]) -> Array[Hash[Symbol, untyped]]
+      def outside: (Array[Hash[Symbol, untyped]], Set[String], ?Array[String]) -> Array[Hash[Symbol, untyped]]
+
+      # The name of the class or module a constant means where it is
+      # written, as Ruby looks it up: in the classes and modules around it,
+      # innermost first, then in the ancestors of the innermost one and at
+      # the top; each later part of a path is looked up in the one before.
+      # nil when it means none, or something that is not a named class or
+      # module, or when a name around it is not one.
+      # @rbs path: String
+      # @rbs nesting: Array[String]
+      # : (String, Array[String]) -> String?
+      def resolve: (String, Array[String]) -> String?
 
       private
 
@@ -362,8 +375,10 @@ module Railscan
       def lookup: (String) -> untyped
 
       # The gem that defines the class or module, by where its constant was
-      # first set; for a file of Ruby's own library, the path under it with
-      # "-" for "/", as RBS names its standard libraries, such as net-http.
+      # first set; for a file of Ruby's own library, the feature that file
+      # belongs to, the shortest path above it that is a file of its own,
+      # with "-" for "/", as RBS names its standard libraries: net/http.rb
+      # and net/http/requests.rb are both net-http.
       # @rbs mod: untyped
       # : (untyped) -> String?
       def library: (untyped) -> String?

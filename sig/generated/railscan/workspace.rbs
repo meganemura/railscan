@@ -67,10 +67,13 @@ module Railscan
     # declared names the classes and modules the signatures the app reads
     # declare; with it, the facts describe the ones the app's code leans on
     # that none of them declares. nil leaves those out.
+    # referenced lists the constants the app's checked code names that
+    # nothing railscan read defines, which the app is asked about too.
     # @rbs claims: FalseSignatures::Claims
     # @rbs declared: Array[String]?
-    # : (FalseSignatures::Claims, ?Array[String]?) -> Facts
-    def reflect: (FalseSignatures::Claims, ?Array[String]?) -> Facts
+    # @rbs referenced: Array[Facts::Reference]?
+    # : (FalseSignatures::Claims, ?Array[String]?, ?Array[Facts::Reference]?) -> Facts
+    def reflect: (FalseSignatures::Claims, ?Array[String]?, ?Array[Facts::Reference]?) -> Facts
 
     # Why railscan cannot boot an app here, nil when it can try.
     # : () -> String?
@@ -89,10 +92,27 @@ module Railscan
     # libraries says the declarations hold the libraries the Steepfile
     # names; without them, nothing says which classes outside the app's
     # code have a signature, so the facts describe none.
+    # The constants the checked files name that nothing railscan read
+    # defines are asked about too, and facts that were not asked about one
+    # of them are read again: the checked files include ones, such as the
+    # tests, that are no input of the facts.
     # @rbs declared: Declarations
     # @rbs libraries: bool
-    # : (Declarations, libraries: bool) -> Facts
-    def fresh_facts: (Declarations, libraries: bool) -> Facts
+    # @rbs checked: Array[String]
+    # : (Declarations, libraries: bool, ?checked: Array[String]) -> Facts
+    def fresh_facts: (Declarations, libraries: bool, ?checked: Array[String]) -> Facts
+
+    # The constants the checked files name that neither a signature, the
+    # facts, nor the source railscan reads defines, by where they are
+    # written. A name in a path counts once it means a class or module
+    # that one of those defines, as Signatures resolves it. The outside
+    # classes and modules the facts describe are asked about again, or a
+    # new read of the app would drop them.
+    # @rbs checked: Array[String]
+    # @rbs declared: Declarations
+    # @rbs facts: Facts?
+    # : (Array[String], Declarations, Facts?) -> Array[Facts::Reference]
+    def unknown_references: (Array[String], Declarations, Facts?) -> Array[Facts::Reference]
 
     # The calls whose block Rails runs once the framework it names loads.
     # An app defines a class there, such as one that extends Action Text,

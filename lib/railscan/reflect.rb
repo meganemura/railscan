@@ -172,8 +172,9 @@ module Railscan
       asked = JSON.parse(File.read(request, encoding: "UTF-8"))
       answers = Answers.new(asked.fetch("answers")).read
       declared = asked.fetch("declared")&.to_set
+      referenced = asked["referenced"] #: Array[Hash[String, untyped]]?
       facts = {
-        railscan: 6,
+        railscan: 7,
         rails: Rails.version,
         inputs: inputs.to_h,
         route_helpers: route_helpers,
@@ -181,7 +182,8 @@ module Railscan
         models: read.map(&:last),
         tableless: tableless.map { { name: _1.name, table: _1.table_name } },
         unloaded: unloaded(root, inputs),
-        outside: declared && reader.outside(namespaces, declared),
+        outside: declared && reader.outside(namespaces, declared, (referenced || []).filter_map { reader.resolve(_1.fetch("path"), _1.fetch("nesting")) }),
+        referenced: referenced,
         answers: answers
       }
       File.write(path, JSON.generate(facts))
@@ -665,12 +667,14 @@ module Railscan
       # ones mix in, descend from, or take as their self type, and in turn
       # theirs and the ones that hold them, leaving out what declared
       # names. Each comes with the library that defines it.
+      # named adds the classes and modules the app's code names.
       # @rbs read: Array[Hash[Symbol, untyped]]
       # @rbs declared: Set[String]
-      #: (Array[Hash[Symbol, untyped]], Set[String]) -> Array[Hash[Symbol, untyped]]
-      def outside(read, declared)
+      # @rbs named: Array[String]
+      #: (Array[Hash[Symbol, untyped]], Set[String], ?Array[String]) -> Array[Hash[Symbol, untyped]]
+      def outside(read, declared, named = [])
         own = read.to_set { _1[:name] }
-        queue = read.flat_map { [_1[:superclass], *_1[:includes], *_1[:extends], _1[:self_type]] }.compact
+        queue = read.flat_map { [_1[:superclass], *_1[:includes], *_1[:extends], _1[:self_type]] }.compact + named
         found = {} #: Hash[String, Hash[Symbol, untyped]]
         while (name = queue.shift)
           next if own.include?(name) || declared.include?(name) || found.key?(name)
@@ -683,6 +687,39 @@ module Railscan
           queue.concat((1...parts.size).map { parts.take(_1).join("::") })
         end
         found.sort.map(&:last)
+      end
+
+      # The name of the class or module a constant means where it is
+      # written, as Ruby looks it up: in the classes and modules around it,
+      # innermost first, then in the ancestors of the innermost one and at
+      # the top; each later part of a path is looked up in the one before.
+      # nil when it means none, or something that is not a named class or
+      # module, or when a name around it is not one.
+      # @rbs path: String
+      # @rbs nesting: Array[String]
+      #: (String, Array[String]) -> String?
+      def resolve(path, nesting)
+        head, *rest = path.delete_prefix("::").split("::")
+        return nil unless head
+
+        value =
+          if path.start_with?("::")
+            Object.const_get(head, false)
+          else
+            scopes = nesting.map { lookup(_1) }
+            return nil if scopes.include?(nil)
+
+            around = scopes.find { _1.const_defined?(head, false) }
+            around ? around.const_get(head, false) : (scopes.first || Object).const_get(head)
+          end
+        rest.each do |segment|
+          return nil unless Module === value && value.const_defined?(segment, false)
+
+          value = value.const_get(segment, false)
+        end
+        Module === value && (name = MODULE_NAME.bind_call(value)) ? name : nil
+      rescue StandardError, ScriptError
+        nil
       end
 
       private
@@ -780,8 +817,10 @@ module Railscan
       end
 
       # The gem that defines the class or module, by where its constant was
-      # first set; for a file of Ruby's own library, the path under it with
-      # "-" for "/", as RBS names its standard libraries, such as net-http.
+      # first set; for a file of Ruby's own library, the feature that file
+      # belongs to, the shortest path above it that is a file of its own,
+      # with "-" for "/", as RBS names its standard libraries: net/http.rb
+      # and net/http/requests.rb are both net-http.
       # @rbs mod: untyped
       #: (untyped) -> String?
       def library(mod)
@@ -795,7 +834,11 @@ module Railscan
         return gem if gem
 
         lib = Reflect.real(RbConfig::CONFIG["rubylibdir"])
-        lib && real.start_with?("#{lib}/") ? real.delete_prefix("#{lib}/").delete_suffix(".rb").tr("/", "-") : nil
+        return nil unless lib && real.start_with?("#{lib}/")
+
+        parts = real.delete_prefix("#{lib}/").delete_suffix(".rb").split("/")
+        feature = (1..parts.size).map { parts.take(_1) }.find { File.file?(File.join(lib, "#{_1.join("/")}.rb")) }
+        feature&.join("-")
       end
 
       # The methods Rails generates for a class that is not a model, which

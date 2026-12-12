@@ -1,8 +1,8 @@
 {
-  "railscan": 6,
+  "railscan": 7,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "4d2aa6be922b5ade1d47d10586aac9c82c308e753741b639a4947aa75f1f2eb8",
+    "digest": "ce42e95c6ab4a0445609441279bb1d73bb8f69e263a3a9bb1643e2714437b3c8",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -47,7 +47,7 @@
       "app/models/upcase_string.rb": "95b68ad040f65713edd77dcaa30114ba8bec5f3ec7ce0a7297ab91811faff284",
       "app/services/checkout.rb": "648fd639054a7f2716fc5484d618a8424720e42ba3a62badb46d78304f7cff2e",
       "app/services/overrides/receipt_footer_override.rb": "3f583f68ac89a25ee391ec5e1f4273b73c3f26e39a82ac38094f0553c9f400bf",
-      "app/services/parcel_label.rb": "792664a30c0db89758b7e311f1f08efb0665d0ca8028a9e9e61d0330c7af3f1c",
+      "app/services/parcel_label.rb": "9a40306156d6bdf7678c1ab8569f08ccb9d986cfbf289ea58a1fd46576956b46",
       "app/services/payments/card_charge.rb": "5502852ab1cbf3173a2c84eb5727af8576488982de61551c0927f4db46d8de64",
       "app/services/payments/declined.rb": "bcc525ff9fdb4b40c13dfd84b1aca927c20e15efb35e9050b7c155add8cb12ea",
       "app/services/receipt_link.rb": "ab8c7a35d93a2f12b9930d0f482e0c689387fcc90a83b5e70bcd0ee5adaa8acc",
@@ -693,6 +693,12 @@
       "self_type": null,
       "constants": [],
       "defined_methods": [
+        {
+          "name": "page",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
         {
           "name": "text",
           "singleton": false,
@@ -3772,6 +3778,77 @@
         "generated_methods": [],
         "mailer_actions": []
       }
+    },
+    {
+      "library": null,
+      "namespace": {
+        "name": "Tracking::Page",
+        "kind": "class",
+        "superclass": null,
+        "includes": [],
+        "extends": [],
+        "self_type": null,
+        "constants": [],
+        "defined_methods": [
+          {
+            "name": "url_for",
+            "singleton": true,
+            "visibility": "public",
+            "parameters": [
+              [
+                "req",
+                "number"
+              ]
+            ]
+          }
+        ],
+        "record": null,
+        "url_helpers": null,
+        "generated_methods": [],
+        "mailer_actions": []
+      }
+    }
+  ],
+  "referenced": [
+    {
+      "path": "ENV",
+      "nesting": []
+    },
+    {
+      "path": "LINE",
+      "nesting": [
+        "ReceiptFooter"
+      ]
+    },
+    {
+      "path": "PREFIX",
+      "nesting": [
+        "ParcelLabel"
+      ]
+    },
+    {
+      "path": "RATES",
+      "nesting": [
+        "ShippingQuote"
+      ]
+    },
+    {
+      "path": "Tracking",
+      "nesting": [
+        "ParcelLabel"
+      ]
+    },
+    {
+      "path": "Tracking::Page",
+      "nesting": [
+        "ParcelLabel"
+      ]
+    },
+    {
+      "path": "WORD",
+      "nesting": [
+        "ReceiptStamp"
+      ]
     }
   ],
   "answers": [

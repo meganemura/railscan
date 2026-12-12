@@ -67,6 +67,53 @@ module Railscan
     # The parameters Ruby gives a method that takes `...`.
     FORWARDING: Array[Facts::Parameter]
 
+    # Every constant the text names, as written, with the names of the
+    # classes and modules lexically around it, innermost first, as
+    # Module.nesting gives them there when each name means what it says. A
+    # path such as Net::HTTP is one reference, and the name a class or
+    # module statement defines is none. A text that does not parse names
+    # nothing here.
+    # @rbs text: String
+    # : (String) -> Array[Reference]
+    def self.references: (String) -> Array[Reference]
+
+    # Walks a whole tree for the constants it names, keeping the nesting.
+    class Referrer < Prism::Visitor
+      attr_reader found: Array[Reference]
+
+      def initialize: () -> void
+
+      # @rbs node: Prism::ClassNode
+      # : (Prism::ClassNode) -> void
+      def visit_class_node: (Prism::ClassNode) -> void
+
+      # @rbs node: Prism::ModuleNode
+      # : (Prism::ModuleNode) -> void
+      def visit_module_node: (Prism::ModuleNode) -> void
+
+      # @rbs node: Prism::ConstantReadNode
+      # : (Prism::ConstantReadNode) -> void
+      def visit_constant_read_node: (Prism::ConstantReadNode) -> void
+
+      # A path whose parent is not a constant, such as foo::Bar, names
+      # nothing settled; its parent is still walked.
+      # @rbs node: Prism::ConstantPathNode
+      # : (Prism::ConstantPathNode) -> void
+      def visit_constant_path_node: (Prism::ConstantPathNode) -> void
+
+      private
+
+      # @rbs path: Prism::Node
+      # @rbs &block: () -> void
+      # : (Prism::Node) { () -> void } -> void
+      def within: (Prism::Node) { () -> void } -> void
+    end
+
+    # A constant path as written, nil for anything but constants.
+    # @rbs node: Prism::Node?
+    # : (Prism::Node?) -> String?
+    def self.written: (Prism::Node?) -> String?
+
     # The classes and modules the text defines, by name. A text that does
     # not parse defines nothing here: what it would define is not settled.
     # hooks names the calls, as "Receiver.method", whose block the caller

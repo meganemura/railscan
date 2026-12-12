@@ -117,9 +117,9 @@ module Railscan
       # needs no Steepfile. With one and its collection, the libraries it
       # names say which classes and modules outside the app's code have no
       # signature, and the facts describe those.
-      declared = library_declarations
-      facts = if declared
-                @workspace.reflect(declared.claims, declared.names)
+      project, declared = library_declarations
+      facts = if project && declared
+                @workspace.reflect(declared.claims, declared.names, @workspace.unknown_references(project.checked_files, declared, nil))
               else
                 @workspace.reflect(Declarations.read(@workspace.root, []).claims)
               end
@@ -132,21 +132,22 @@ module Railscan
     def rbs
       project = Project.open(@workspace.root)
       declared = declarations(project)
-      facts = @workspace.fresh_facts(declared, libraries: project.missing_collection.nil?)
+      facts = @workspace.fresh_facts(declared, libraries: project.missing_collection.nil?, checked: project.checked_files)
       @workspace.write_signatures(facts, declared, outlines(project, facts)).each do |path|
         @out.puts "#{File.file?(File.join(@workspace.root, path)) ? "wrote" : "removed"} #{path}"
       end
       0
     end
 
-    # The declarations with the libraries the Steepfile names, nil when
-    # there is no Steepfile or its collection is not installed.
-    #: () -> Declarations?
+    # The project and the declarations with the libraries the Steepfile
+    # names, nil when there is no Steepfile or its collection is not
+    # installed.
+    #: () -> [Project, Declarations]?
     def library_declarations
       return nil unless File.file?(File.join(@workspace.root, Init::STEEPFILE))
 
       project = Project.open(@workspace.root)
-      project.missing_collection ? nil : declarations(project)
+      project.missing_collection ? nil : [project, declarations(project)]
     end
 
     # What the signatures outside sig/railscan/ declare, read before
@@ -268,12 +269,12 @@ module Railscan
 
       before = text_of(Workspace::FACTS)
       declared = declarations(project)
-      facts = @workspace.fresh_facts(declared, libraries: project.missing_collection.nil?)
+      facts = @workspace.fresh_facts(declared, libraries: project.missing_collection.nil?, checked: project.checked_files)
       if write_once(Init::CONFIG) { Init.config(facts.unknown_attribute_types) }
         @out.puts "wrote #{Init::CONFIG}"
         # The config is an input of the facts. Read again, they record it,
         # so check --frozen does not call them stale.
-        facts = @workspace.fresh_facts(declared, libraries: project.missing_collection.nil?)
+        facts = @workspace.fresh_facts(declared, libraries: project.missing_collection.nil?, checked: project.checked_files)
       else
         @out.puts "#{Init::CONFIG} is already there"
       end
@@ -402,7 +403,7 @@ module Railscan
       end
       declared = declarations(project)
       claims = declared.claims
-      facts = frozen ? frozen_facts(claims) : @workspace.fresh_facts(declared, libraries: project.missing_collection.nil?)
+      facts = frozen ? frozen_facts(claims) : @workspace.fresh_facts(declared, libraries: project.missing_collection.nil?, checked: project.checked_files)
       return nil unless facts
 
       sources = outlines(project, facts)
@@ -531,7 +532,7 @@ module Railscan
     def untyped(json:)
       project = Project.open(@workspace.root)
       declared = declarations(project)
-      facts = @workspace.fresh_facts(declared, libraries: project.missing_collection.nil?)
+      facts = @workspace.fresh_facts(declared, libraries: project.missing_collection.nil?, checked: project.checked_files)
       owned = facts.models.flat_map { |model| model.untyped.map { [model.name, _1] } } #: Array[[String, Facts::Untyped]]
       entries = owned + Signatures.untyped(facts, declared, outlines(project, facts))
       entries.each_with_index.sort_by { |(owner, _), index| [owner, index] }.each do |(owner, entry), _|

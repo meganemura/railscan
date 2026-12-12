@@ -9,4 +9,6 @@ class ParcelLabel
   private_constant :PREFIX
 
   def text = tracking_number(PREFIX)
+
+  def page = Tracking::Page.url_for(text)
 end

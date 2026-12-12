@@ -18,12 +18,13 @@ module Railscan
     :tableless, #: Array[Facts::Tableless]
     :unloaded, #: Array[String]
     :outside, #: Array[Facts::Outside]?
+    :referenced, #: Array[Facts::Reference]?
     :answers #: Array[Facts::Answer]
   )
 
   class Facts
     # The facts format. A change that an older railscan cannot read raises it.
-    FORMAT = 6 #: Integer
+    FORMAT = 7 #: Integer
 
     # The JSON is not facts this railscan can read.
     class Invalid < StandardError; end
@@ -182,9 +183,18 @@ module Railscan
       def self.replies_value(replies) = replies.transform_values { _1.is_a?(Method) ? _1.to_json_value : _1 }
     end
 
+    # A constant the app's checked code names that nothing railscan read
+    # defines, as written, with the names of the classes and modules
+    # lexically around it, innermost first. railscan asked the booted app
+    # what each means, and the outside ones it means are described.
+    Reference = Data.define(
+      :path, #: String
+      :nesting #: Array[String]
+    )
+
     # A class or module outside the app's own code that one of the app's
-    # mixes in, descends from, or takes as its self type, or that holds one
-    # of those, which the signatures the app read when railscan asked did
+    # mixes in, descends from, takes as its self type, or names, or that
+    # holds one of those, which the signatures the app read when railscan asked did
     # not declare: its shape as Ruby reports it, every method it defines
     # itself, wherever the file. library names the gem that defines it, or
     # for a file of Ruby's own library the path under it with "-" for "/",
@@ -284,6 +294,7 @@ module Railscan
         tableless: tableless.map(&:to_h),
         unloaded: unloaded,
         outside: outside&.map { { library: _1.library, namespace: Facts.namespace_value(_1.namespace) } },
+        referenced: referenced&.map(&:to_h),
         answers: answers.map(&:to_json_value)
       }
     end
@@ -335,6 +346,7 @@ module Railscan
           tableless: each("tableless") { Tableless.new(name: _1.fetch("name", String), table: _1.fetch("table", String)) },
           unloaded: each("unloaded") { _1.as(String) },
           outside: self["outside"].value.nil? ? nil : each("outside") { Outside.new(library: _1.optional("library", String), namespace: _1["namespace"].namespace) },
+          referenced: self["referenced"].value.nil? ? nil : each("referenced") { Reference.new(path: _1.fetch("path", String), nesting: _1.each("nesting") { |name| name.as(String) }) },
           answers: each("answers") { _1.answer }
         )
       end

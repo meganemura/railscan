@@ -102,10 +102,13 @@ module Railscan
     # declared names the classes and modules the signatures the app reads
     # declare; with it, the facts describe the ones the app's code leans on
     # that none of them declares. nil leaves those out.
+    # referenced lists the constants the app's checked code names that
+    # nothing railscan read defines, which the app is asked about too.
     # @rbs claims: FalseSignatures::Claims
     # @rbs declared: Array[String]?
-    #: (FalseSignatures::Claims, ?Array[String]?) -> Facts
-    def reflect(claims, declared = nil)
+    # @rbs referenced: Array[Facts::Reference]?
+    #: (FalseSignatures::Claims, ?Array[String]?, ?Array[Facts::Reference]?) -> Facts
+    def reflect(claims, declared = nil, referenced = nil)
       reason = unbootable
       raise BootFailed.new(reason, "") if reason
 
@@ -114,7 +117,8 @@ module Railscan
       scratch = File.join(@root, ".railscan", "facts.#{Process.pid}.json")
       request = File.join(@root, ".railscan", "request.#{Process.pid}.json")
       begin
-        File.write(request, JSON.generate({ answers: claims.request.transform_values(&:to_h), declared: declared }), encoding: "UTF-8")
+        File.write(request, JSON.generate({ answers: claims.request.transform_values(&:to_h), declared: declared, referenced: referenced&.map(&:to_h) }),
+                   encoding: "UTF-8")
         output, status = unbundled { Open3.capture2e(RbConfig.ruby, rails, "runner", RUNNER, scratch, request, chdir: @root) }
         unless status.success? && File.file?(scratch)
           raise BootFailed.new("bin/rails runner failed while railscan read the app's models (exit #{status.exitstatus})", output)
@@ -147,23 +151,56 @@ module Railscan
     # libraries says the declarations hold the libraries the Steepfile
     # names; without them, nothing says which classes outside the app's
     # code have a signature, so the facts describe none.
+    # The constants the checked files name that nothing railscan read
+    # defines are asked about too, and facts that were not asked about one
+    # of them are read again: the checked files include ones, such as the
+    # tests, that are no input of the facts.
     # @rbs declared: Declarations
     # @rbs libraries: bool
-    #: (Declarations, libraries: bool) -> Facts
-    def fresh_facts(declared, libraries:)
+    # @rbs checked: Array[String]
+    #: (Declarations, libraries: bool, ?checked: Array[String]) -> Facts
+    def fresh_facts(declared, libraries:, checked: [])
       claims = declared.claims
       names = (declared.names if libraries)
       current = facts
-      return reflect(claims, names) if current.nil? || (libraries && current.outside.nil?) || claims.unanswered(current.answers)
+      referenced = (unknown_references(checked, declared, current) if libraries)
+      asked = current&.referenced
+      unasked = referenced && (asked.nil? || !(referenced - asked).empty?)
+      return reflect(claims, names, referenced) if current.nil? || (libraries && current.outside.nil?) || unasked || claims.unanswered(current.answers)
 
       inputs = current.inputs.reread(@root)
       changes = inputs.changes_since(current.inputs)
       return current if changes.empty?
-      return reflect(claims, names) unless changes.all? { Inputs.signature_only?(_1) }
+      return reflect(claims, names, referenced) unless changes.all? { Inputs.signature_only?(_1) }
 
       refreshed = current.with(inputs: inputs, answers: claims.kept(current.answers))
       File.write(File.join(@root, FACTS), refreshed.to_json)
       refreshed
+    end
+
+    # The constants the checked files name that neither a signature, the
+    # facts, nor the source railscan reads defines, by where they are
+    # written. A name in a path counts once it means a class or module
+    # that one of those defines, as Signatures resolves it. The outside
+    # classes and modules the facts describe are asked about again, or a
+    # new read of the app would drop them.
+    # @rbs checked: Array[String]
+    # @rbs declared: Declarations
+    # @rbs facts: Facts?
+    #: (Array[String], Declarations, Facts?) -> Array[Facts::Reference]
+    def unknown_references(checked, declared, facts)
+      sources = checked.select { _1.end_with?(".rb") }.sort.map { File.read(File.join(@root, _1), encoding: "UTF-8") }
+      defined = Set.new(sources.flat_map { Outline.of(_1, hooks: HOOKS).map(&:name) })
+      if facts
+        defined.merge(facts.namespaces.map(&:name))
+        defined.merge(facts.models.map(&:name))
+      end
+      known = ->(name) { defined.include?(name) || declared.declared?(name) } #: ^(String) -> bool
+      sources.flat_map { Outline.references(_1) }.uniq.filter_map do |reference|
+        next if known.call(Signatures.resolve(reference, known).delete_prefix("::"))
+
+        Facts::Reference.new(path: reference.path, nesting: reference.nesting)
+      end.uniq.sort_by { [_1.path, _1.nesting] }
     end
 
     # The calls whose block Rails runs once the framework it names loads.

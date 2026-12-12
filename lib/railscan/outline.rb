@@ -49,6 +49,94 @@ module Railscan
     FORWARDING = [Facts::Parameter.new(kind: "rest", name: "*"), Facts::Parameter.new(kind: "keyrest", name: "**"),
                   Facts::Parameter.new(kind: "block", name: "&")].freeze #: Array[Facts::Parameter]
 
+    # Every constant the text names, as written, with the names of the
+    # classes and modules lexically around it, innermost first, as
+    # Module.nesting gives them there when each name means what it says. A
+    # path such as Net::HTTP is one reference, and the name a class or
+    # module statement defines is none. A text that does not parse names
+    # nothing here.
+    # @rbs text: String
+    #: (String) -> Array[Reference]
+    def self.references(text)
+      result = Prism.parse(text)
+      return [] unless result.success?
+
+      referrer = Referrer.new
+      result.value.accept(referrer)
+      referrer.found.uniq
+    end
+
+    # Walks a whole tree for the constants it names, keeping the nesting.
+    class Referrer < Prism::Visitor
+      attr_reader :found #: Array[Reference]
+
+      def initialize #: void
+        super
+        @found = []
+        @nesting = [] #: Array[String]
+      end
+
+      # @rbs node: Prism::ClassNode
+      #: (Prism::ClassNode) -> void
+      def visit_class_node(node)
+        node.superclass&.accept(self)
+        within(node.constant_path) { node.body&.accept(self) }
+      end
+
+      # @rbs node: Prism::ModuleNode
+      #: (Prism::ModuleNode) -> void
+      def visit_module_node(node)
+        within(node.constant_path) { node.body&.accept(self) }
+      end
+
+      # @rbs node: Prism::ConstantReadNode
+      #: (Prism::ConstantReadNode) -> void
+      def visit_constant_read_node(node)
+        @found << Reference.new(path: node.name.to_s, nesting: @nesting.dup)
+      end
+
+      # A path whose parent is not a constant, such as foo::Bar, names
+      # nothing settled; its parent is still walked.
+      # @rbs node: Prism::ConstantPathNode
+      #: (Prism::ConstantPathNode) -> void
+      def visit_constant_path_node(node)
+        path = Outline.written(node)
+        return super unless path
+
+        @found << Reference.new(path: path, nesting: @nesting.dup)
+      end
+
+      private
+
+      # @rbs path: Prism::Node
+      # @rbs &block: () -> void
+      #: (Prism::Node) { () -> void } -> void
+      def within(path, &block)
+        name = Outline.written(path)
+        return yield unless name
+
+        outer = @nesting.first
+        @nesting.unshift(name.start_with?("::") || outer.nil? ? name.delete_prefix("::") : "#{outer}::#{name}")
+        yield
+      ensure
+        @nesting.shift if name
+      end
+    end
+
+    # A constant path as written, nil for anything but constants.
+    # @rbs node: Prism::Node?
+    #: (Prism::Node?) -> String?
+    def self.written(node)
+      case node
+      when Prism::ConstantReadNode then node.name.to_s
+      when Prism::ConstantPathNode
+        parent = node.parent
+        return "::#{node.name}" if parent.nil?
+
+        written(parent)&.then { "#{_1}::#{node.name}" }
+      end
+    end
+
     # The classes and modules the text defines, by name. A text that does
     # not parse defines nothing here: what it would define is not settled.
     # hooks names the calls, as "Receiver.method", whose block the caller
@@ -248,16 +336,7 @@ module Railscan
       # A constant path as written, nil for anything but constants.
       # @rbs node: Prism::Node?
       #: (Prism::Node?) -> String?
-      def constant_path(node)
-        case node
-        when Prism::ConstantReadNode then node.name.to_s
-        when Prism::ConstantPathNode
-          parent = node.parent
-          return "::#{node.name}" if parent.nil?
-
-          constant_path(parent)&.then { "#{_1}::#{node.name}" }
-        end
-      end
+      def constant_path(node) = Outline.written(node)
 
       # @rbs node: Prism::SingletonClassNode
       # @rbs frame: Frame

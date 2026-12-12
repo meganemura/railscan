@@ -3,5 +3,6 @@ class ::ParcelLabel
   include ::Tracking
 
   PREFIX: untyped
+  def page: () ?{ (?) -> untyped } -> untyped
   def text: () ?{ (?) -> untyped } -> untyped
 end

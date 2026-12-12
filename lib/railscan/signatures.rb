@@ -319,6 +319,13 @@ module Railscan
           leave(name, "methods", "the signatures the app reads do not declare #{name}, so railscan writes its methods untyped, as the booted app reports them#{from}",
                 UNDECLARED_FIX)
         end
+        @standard.group_by(&:library).each do |library, found|
+          names = found.map { _1.namespace.name }
+          tops = names.reject { |name| names.any? { name.start_with?("#{_1}::") } }.sort
+          leave(tops.first.to_s, "library #{library}",
+                "the app leans on #{tops.join(", ")}, which RBS's #{library} library declares, and the Steepfile does not read it",
+                "add library \"#{library}\" to the Steepfile's target; RBS ships its signatures")
+        end
         @files = write
       end
 

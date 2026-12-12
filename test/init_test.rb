@@ -64,7 +64,7 @@ class InitTest < Minitest::Test
         rbs_collection.yaml is already there
         wrote config/railscan.rb
         wrote .railscan/facts.json (6 models)
-        wrote 33 files in sig/railscan
+        wrote 34 files in sig/railscan
         wrote .railscan/baseline.json
 
         Commit Steepfile, rbs_collection.yaml, rbs_collection.lock.yaml, config/railscan.rb, .railscan/, and sig/railscan/.
@@ -114,7 +114,7 @@ class InitTest < Minitest::Test
         rbs_collection.yaml is already there
         wrote config/railscan.rb
         wrote .railscan/facts.json (6 models)
-        wrote 33 files in sig/railscan
+        wrote 34 files in sig/railscan
         skipped .railscan/baseline.json: the Steepfile reads no signature in sig/railscan; once that is fixed, run railscan baseline
 
         Commit Steepfile, rbs_collection.yaml, rbs_collection.lock.yaml, config/railscan.rb, .railscan/, and sig/railscan/.
@@ -167,7 +167,7 @@ class InitTest < Minitest::Test
         installed the RBS collection
         config/railscan.rb is already there
         wrote .railscan/facts.json (6 models)
-        wrote 12 files in sig/railscan
+        wrote 13 files in sig/railscan
         wrote .railscan/baseline.json
 
         Commit Steepfile, rbs_collection.yaml, rbs_collection.lock.yaml, config/railscan.rb, .railscan/, and sig/railscan/.

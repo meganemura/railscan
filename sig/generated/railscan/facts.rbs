@@ -21,14 +21,16 @@ module Railscan
 
     attr_reader outside(): Array[Facts::Outside]?
 
+    attr_reader referenced(): Array[Facts::Reference]?
+
     attr_reader answers(): Array[Facts::Answer]
 
-    def self.new: (String rails, Inputs inputs, Array[String] route_helpers, Array[Facts::Namespace] namespaces, Array[Facts::Model] models, Array[Facts::Tableless] tableless, Array[String] unloaded, Array[Facts::Outside]? outside, Array[Facts::Answer] answers) -> instance
-                | (rails: String, inputs: Inputs, route_helpers: Array[String], namespaces: Array[Facts::Namespace], models: Array[Facts::Model], tableless: Array[Facts::Tableless], unloaded: Array[String], outside: Array[Facts::Outside]?, answers: Array[Facts::Answer]) -> instance
+    def self.new: (String rails, Inputs inputs, Array[String] route_helpers, Array[Facts::Namespace] namespaces, Array[Facts::Model] models, Array[Facts::Tableless] tableless, Array[String] unloaded, Array[Facts::Outside]? outside, Array[Facts::Reference]? referenced, Array[Facts::Answer] answers) -> instance
+                | (rails: String, inputs: Inputs, route_helpers: Array[String], namespaces: Array[Facts::Namespace], models: Array[Facts::Model], tableless: Array[Facts::Tableless], unloaded: Array[String], outside: Array[Facts::Outside]?, referenced: Array[Facts::Reference]?, answers: Array[Facts::Answer]) -> instance
 
-    def self.members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :outside, :answers ]
+    def self.members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :outside, :referenced, :answers ]
 
-    def members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :outside, :answers ]
+    def members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :outside, :referenced, :answers ]
   end
 
   class Facts
@@ -309,9 +311,26 @@ module Railscan
       def self.replies_value: (Hash[String, Method | "below" | nil]) -> Hash[String, untyped]
     end
 
+    # A constant the app's checked code names that nothing railscan read
+    # defines, as written, with the names of the classes and modules
+    # lexically around it, innermost first. railscan asked the booted app
+    # what each means, and the outside ones it means are described.
+    class Reference < Data
+      attr_reader path(): String
+
+      attr_reader nesting(): Array[String]
+
+      def self.new: (String path, Array[String] nesting) -> instance
+                  | (path: String, nesting: Array[String]) -> instance
+
+      def self.members: () -> [ :path, :nesting ]
+
+      def members: () -> [ :path, :nesting ]
+    end
+
     # A class or module outside the app's own code that one of the app's
-    # mixes in, descends from, or takes as its self type, or that holds one
-    # of those, which the signatures the app read when railscan asked did
+    # mixes in, descends from, takes as its self type, or names, or that
+    # holds one of those, which the signatures the app read when railscan asked did
     # not declare: its shape as Ruby reports it, every method it defines
     # itself, wherever the file. library names the gem that defines it, or
     # for a file of Ruby's own library the path under it with "-" for "/",
