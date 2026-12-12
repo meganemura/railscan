@@ -233,6 +233,11 @@ module Railscan
       # : (String) -> bool
       def included_by_module?: (String) -> bool
 
+      # Whether railscan gives the module named a self type.
+      # @rbs name: String
+      # : (String) -> bool
+      def self_typed?: (String) -> bool
+
       # Whether the class named descends from a controller class of Rails,
       # through the app's own classes.
       # @rbs name: String

@@ -253,6 +253,7 @@ class CheckTest < Minitest::Test
           Order.order(placed_at: :desc, id: :asc).pick(:note)
           Order.includes(:customer, line_items: :order).joins(:coupon).left_joins(:line_items)
           Order.placed.paid.where(total: [Money.new(1), 2])
+          Order.where(id: Set[1, 2])
           order.paid?
           order.paid!
           Order.statuses

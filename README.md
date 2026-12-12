@@ -273,7 +273,7 @@ The facts keep the answers under `answers`, by the names asked. A signature file
 
 ## The rules
 
-**Reads and writes.** An attribute has two types: what a read returns, and what an assignment or a query condition accepts. An enum reads its labels as strings and also takes them as symbols. A time reads as `ActiveSupport::TimeWithZone` and also takes a `Time`. A decimal reads as `BigDecimal` and also takes an `Integer`. A query condition also takes nil, an array, and a range of what the column takes.
+**Reads and writes.** An attribute has two types: what a read returns, and what an assignment or a query condition accepts. An enum reads its labels as strings and also takes them as symbols. A time reads as `ActiveSupport::TimeWithZone` and also takes a `Time`. A decimal reads as `BigDecimal` and also takes an `Integer`. A query condition also takes nil, an array, a Set, and a range of what the column takes.
 
 **Saved records.** A reader assumes a record that was saved. The primary key reads as present, a `NOT NULL` column reads as non-nil, and a required `belongs_to` reads as its record, not nil.
 

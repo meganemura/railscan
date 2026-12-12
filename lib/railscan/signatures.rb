@@ -396,6 +396,11 @@ module Railscan
       #: (String) -> bool
       def included_by_module?(name) = @facts.namespaces.any? { _1.kind == "module" && _1.includes.include?(name) }
 
+      # Whether railscan gives the module named a self type.
+      # @rbs name: String
+      #: (String) -> bool
+      def self_typed?(name) = !@facts.namespace(name)&.self_type.nil?
+
       # Whether the class named descends from a controller class of Rails,
       # through the app's own classes.
       # @rbs name: String
@@ -632,7 +637,15 @@ module Railscan
 
       #: () -> Array[String]
       def mixins
-        includes = @namespace.includes.filter_map { |name| known(name, "include")&.then { "include #{_1}" } }
+        # A module with a self type of its own asks the same of a module
+        # that includes it, which one without a self type cannot meet, such
+        # as a helper in a module Rails makes for the views.
+        selfless = @namespace.kind == "module" && @namespace.self_type.nil?
+        includes = @namespace.includes.filter_map do |name|
+          next if selfless && (@writer.declared.self_type?(name) || @writer.self_typed?(name))
+
+          known(name, "include")&.then { "include #{_1}" }
+        end
         includes + route_helpers + @namespace.extends.filter_map { |name| known(name, "extend")&.then { "extend #{_1}" } } + queries
       end
 
@@ -1078,7 +1091,8 @@ module Railscan
 
         value = Signatures.optional(writes)
         # An array may hold ranges beside values, which Rails joins with OR.
-        [attribute.name, "#{value} | ::Array[#{value} | ::Range[#{value}]] | ::Range[#{value}] | ::ActiveRecord::Relation"]
+        # Rails takes a Set as it takes an array.
+        [attribute.name, "#{value} | ::Array[#{value} | ::Range[#{value}]] | ::Set[#{value} | ::Range[#{value}]] | ::Range[#{value}] | ::ActiveRecord::Relation"]
       end
       model.associations.each do |association|
         next if keywords.key?(association.name)
