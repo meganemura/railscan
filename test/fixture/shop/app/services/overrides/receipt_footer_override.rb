@@ -7,3 +7,12 @@ module ReceiptFooter
 
   def self.text = LINE
 end
+
+# A stamp defined once Action Mailer loads, as an app extends a framework.
+ActiveSupport.on_load(:action_mailer) do
+  class ReceiptStamp
+    WORD = "Paid"
+
+    def self.text = WORD
+  end
+end

@@ -13,7 +13,8 @@ module Railscan
   # visibility; its constants; and the superclass and mixins as written,
   # with the nesting they were written in. Which class or module a written
   # name means depends on names this text cannot see, so the caller
-  # resolves them. It knows Prism and nothing of Steep, Rails, or files.
+  # resolves them. It knows Prism and nothing of Steep, Rails, or files,
+  # but for Active Support's delegate, which every Rails app has.
   # Where the text does not settle something, such as a method a block
   # defines or a class whose name depends on what another file defines, it
   # records nothing for it.
@@ -50,13 +51,18 @@ module Railscan
 
     # The classes and modules the text defines, by name. A text that does
     # not parse defines nothing here: what it would define is not settled.
+    # hooks names the calls, as "Receiver.method", whose block the caller
+    # knows runs: the classes, modules, and constants in such a block are
+    # read as if written around it, because a block defines a constant
+    # where it is written, whatever self it runs with.
     # @rbs text: String
-    #: (String) -> Array[Namespace]
-    def self.of(text)
+    # @rbs hooks: Array[String]
+    #: (String, ?hooks: Array[String]) -> Array[Namespace]
+    def self.of(text, hooks: [])
       result = Prism.parse(text)
       return [] unless result.success?
 
-      Reader.new.read(result.value)
+      Reader.new(hooks).read(result.value)
     end
 
     # What one class or module has gathered so far. Methods are keyed by
@@ -130,8 +136,10 @@ module Railscan
     # them, because a later statement can change what an earlier one
     # defined: a visibility call, an alias, a second def.
     class Reader
-      def initialize #: void
+      # @rbs hooks: Array[String]
+      def initialize(hooks) #: void
         @found = {} #: Hash[String, Builder]
+        @hooks = hooks
       end
 
       # @rbs program: Prism::ProgramNode
@@ -154,7 +162,8 @@ module Railscan
 
       # A statement at the top of the text or of a class body. Anything
       # that runs only on a condition, or in a block, does not settle what
-      # is defined, so it is passed over.
+      # is defined, so it is passed over, but for the block of a hook the
+      # caller names.
       # @rbs node: Prism::Node
       # @rbs frame: Frame?
       #: (Prism::Node, Frame?) -> void
@@ -162,6 +171,7 @@ module Railscan
         case node
         when Prism::ClassNode, Prism::ModuleNode then namespace(node, frame)
         when Prism::ConstantWriteNode, Prism::ConstantOrWriteNode then constant(node, frame)
+        when Prism::CallNode then return hooked(node, frame) if hook?(node)
         end
         return unless frame
 
@@ -171,6 +181,32 @@ module Railscan
         when Prism::CallNode then macro(node, frame) if node.receiver.nil?
         when Prism::AliasMethodNode then alias_of(node.new_name, node.old_name, frame)
         when Prism::UndefNode then node.names.each { remove(literal(_1), frame) }
+        end
+      end
+
+      # A call the caller says runs its block, such as a load hook.
+      # @rbs node: Prism::CallNode
+      #: (Prism::CallNode) -> bool
+      def hook?(node)
+        receiver = constant_path(node.receiver)&.delete_prefix("::")
+        !receiver.nil? && node.block.is_a?(Prism::BlockNode) && @hooks.include?("#{receiver}.#{node.name}")
+      end
+
+      # The classes, modules, and constants of a hook's block. Its methods
+      # and macros run on whatever self the hook gives, which the text does
+      # not settle, so they are passed over.
+      # @rbs node: Prism::CallNode
+      # @rbs frame: Frame?
+      #: (Prism::CallNode, Frame?) -> void
+      def hooked(node, frame)
+        body = node.block&.then { _1.is_a?(Prism::BlockNode) ? _1.body : nil }
+        return unless body.is_a?(Prism::StatementsNode)
+
+        body.body.each do |inner|
+          case inner
+          when Prism::ClassNode, Prism::ModuleNode, Prism::ConstantWriteNode, Prism::ConstantOrWriteNode then statement(inner, frame)
+          when Prism::CallNode then hooked(inner, frame) if hook?(inner)
+          end
         end
       end
 
@@ -390,6 +426,7 @@ module Railscan
         when :public_class_method, :private_class_method then class_visibility(node.name, arguments, frame)
         when :module_function then module_function(arguments, frame)
         when :attr_reader, :attr_writer, :attr_accessor, :attr then return attributes(node.name, arguments, frame)
+        when :delegate then return delegated(arguments, frame)
         when :alias_method
           return [] unless arguments.size == 2
 
@@ -524,6 +561,48 @@ module Railscan
             put(frame.builder, frame.singleton, method, frame.visibility, parameters, [parameters.empty? ? :reader : :writer, attribute])
             [frame.singleton, method]
           end
+        end
+      end
+
+      # Active Support's delegate, which every Rails app has: a method per
+      # name that forwards its arguments, public whatever visibility is
+      # around it unless private: true says so, named with the prefix the
+      # options give. Options the text does not settle define nothing.
+      # @rbs arguments: Array[Prism::Node]
+      # @rbs frame: Frame
+      #: (Array[Prism::Node], Frame) -> Array[[bool, String]]
+      def delegated(arguments, frame)
+        options = arguments.last
+        return [] unless options.is_a?(Prism::KeywordHashNode)
+
+        given = {} #: Hash[String, Prism::Node]
+        options.elements.each do |pair|
+          return [] unless pair.is_a?(Prism::AssocNode) && (key = literal(pair.key))
+
+          given[key] = pair.value
+        end
+        written = arguments[0...-1].to_a
+        names = written.filter_map { literal(_1) }
+        to = given["to"]&.then { literal(_1) }
+        return [] if names.empty? || names.size != written.size || to.nil?
+
+        prefix =
+          case (value = given["prefix"])
+          when nil, Prism::FalseNode, Prism::NilNode then ""
+          when Prism::TrueNode then to.match?(/\A[a-z_]/) ? "#{to}_" : (return [])
+          else literal(value)&.then { "#{_1}_" } or return []
+          end
+        visibility =
+          case given["private"]
+          when nil, Prism::FalseNode, Prism::NilNode then "public"
+          when Prism::TrueNode then "private"
+          else return []
+          end
+        names.map do |name|
+          method = "#{prefix}#{name}"
+          parameters = method.end_with?("=") ? [Facts::Parameter.new(kind: "req", name: "arg")] : FORWARDING
+          put(frame.builder, frame.singleton, method, visibility, parameters, [:delegate, method])
+          [frame.singleton, method]
         end
       end
 

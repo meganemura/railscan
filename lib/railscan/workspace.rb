@@ -166,6 +166,11 @@ module Railscan
       refreshed
     end
 
+    # The calls whose block Rails runs once the framework it names loads.
+    # An app defines a class there, such as one that extends Action Text,
+    # so the class is there whenever the code that uses it runs.
+    HOOKS = %w[ActiveSupport.on_load].freeze #: Array[String]
+
     # The classes and modules of the checked files, paths from the root,
     # that the app's autoloaders do not load, such as its tests: Reflect
     # never sees them. They are read from the files as they are now, on
@@ -178,10 +183,10 @@ module Railscan
     def outlines(facts, checked)
       checked.sort.flat_map do |path|
         text = File.read(File.join(@root, path), encoding: "UTF-8")
-        next Outline.of(text) unless facts.inputs.autoloaded?(path) && !facts.unloaded.include?(path)
+        next Outline.of(text, hooks: HOOKS) unless facts.inputs.autoloaded?(path) && !facts.unloaded.include?(path)
         next [] unless text.include?("private_constant")
 
-        Outline.of(text).filter_map do |found|
+        Outline.of(text, hooks: HOOKS).filter_map do |found|
           next if found.private_constants.empty? || facts.namespace(found.name).nil?
 
           found.with(superclass: nil, includes: [], extends: [], constants: [], defined_methods: [], record: nil)

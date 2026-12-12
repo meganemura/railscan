@@ -94,6 +94,11 @@ module Railscan
     # : (Declarations, libraries: bool) -> Facts
     def fresh_facts: (Declarations, libraries: bool) -> Facts
 
+    # The calls whose block Rails runs once the framework it names loads.
+    # An app defines a class there, such as one that extends Action Text,
+    # so the class is there whenever the code that uses it runs.
+    HOOKS: Array[String]
+
     # The classes and modules of the checked files, paths from the root,
     # that the app's autoloaders do not load, such as its tests: Reflect
     # never sees them. They are read from the files as they are now, on

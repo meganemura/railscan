@@ -299,6 +299,64 @@ class OutlineTest < Minitest::Test
     RUBY
   end
 
+  # The methods are held to what Active Support's delegate defines when
+  # the text is loaded, in the shop's bundle, which has Active Support.
+  def test_delegate_defines_what_active_support_defines
+    Shop.require!(self)
+    text = <<~RUBY
+      class Probe
+        private
+
+        attr_reader :content
+        delegate :fragment, :title=, to: :content
+        delegate :size, to: :content, prefix: true
+        delegate :kind, to: :content, prefix: :item, private: true
+        class << self
+          delegate :store, to: :itself
+        end
+      end
+    RUBY
+    report = <<~'RUBY'
+      require "active_support"
+      require "active_support/core_ext/module/delegation"
+      eval($stdin.read)
+      %i[public private].each do |visibility|
+        [Probe, Probe.singleton_class].each do |owner|
+          owner.send(:"#{visibility}_instance_methods", false).sort.each do |name|
+            puts "#{visibility} #{"self." if owner.singleton_class?}#{name} #{owner.instance_method(name).parameters.map { _1.map(&:to_s) }.inspect}"
+          end
+        end
+      end
+    RUBY
+    output, status = Open3.capture2e(Shop::UNBUNDLED, RbConfig.ruby, "-rbundler/setup", "-e", report, stdin_data: text, chdir: Shop::DIR, unsetenv_others: true)
+    assert status.success?, output
+    assert_equal output.lines(chomp: true).sort, methods_of(text, "Probe").sort
+    assert_equal [], methods_of("class Probe\n  delegate :skipped, to: target\nend\n", "Probe")
+  end
+
+  def test_a_hook_block_defines_its_classes_and_constants_where_it_is_written
+    hooked = <<~RUBY
+      module Shop
+        ActiveSupport.on_load(:action_text_content) do
+          class Embed
+            KIND = "embed"
+            def kind = KIND
+          end
+          LIMIT = 3
+          def on_the_hook_base; end
+        end
+        Other.on_load(:x) do
+          class Skipped; end
+        end
+      end
+    RUBY
+    found = Railscan::Outline.of(hooked, hooks: %w[ActiveSupport.on_load]).to_h { [_1.name, _1] }
+    assert_equal %w[Shop Shop::Embed], found.keys.sort
+    assert_equal [%w[LIMIT], []], [found.fetch("Shop").constants, found.fetch("Shop").defined_methods]
+    assert_equal [%w[KIND], %w[kind]], [found.fetch("Shop::Embed").constants, found.fetch("Shop::Embed").defined_methods.map(&:name)]
+    assert_equal %w[Shop], outline(hooked).keys
+  end
+
   def test_a_text_that_does_not_parse_defines_nothing
     assert_equal({}, outline("class Shop\n  def broken(\nend\n"))
   end

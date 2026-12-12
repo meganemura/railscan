@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- In code read from its source, a class, a module, or a constant inside `ActiveSupport.on_load do ... end` gets a skeleton, as if written around the block, and Active Support's `delegate` defines its methods, public unless `private: true`, with the prefix the options give. On the same open source app this took the diagnostics from 234 to 195, with no new ones.
 - A constant made private with `private_constant` is declared in the skeleton, read from the file that defines it, since Ruby lists no private constant to the booted app. Its own class no longer draws `Cannot find the declaration of constant` for it. RBS has no private constant, so Steep also lets code outside read it.
 - A condition on a column takes a relation, as a subquery: `where(id: Membership.select(:room_id))` is no longer refused. `order` takes the table of the model or of an associated model with its columns' directions, as in `joins(:room).order(rooms: { updated_at: :desc })`.
 - A helper module that Rails mixes into the views of a controller or a mailer gets `ActionView::Base` as its self type and the route helpers, so `link_to`, `tag`, or `root_path` in a helper is no longer a missing method. On an open source chat app this took 95 of 592 diagnostics away.
