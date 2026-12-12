@@ -4,6 +4,8 @@
 
 - A condition on a column takes a relation, as a subquery: `where(id: Membership.select(:room_id))` is no longer refused. `order` takes the table of the model or of an associated model with its columns' directions, as in `joins(:room).order(rooms: { updated_at: :desc })`.
 - A helper module that Rails mixes into the views of a controller or a mailer gets `ActionView::Base` as its self type and the route helpers, so `link_to`, `tag`, or `root_path` in a helper is no longer a missing method. On an open source chat app this took 95 of 592 diagnostics away.
+- A model's record methods (columns, associations, enums, and the rest) are in an interface, `<Model>::_Record`, that the model includes. A concern that only one model includes takes that interface as its self type beside `ApplicationRecord`, so it can call the model's columns and associations. On the same app this took 48 more diagnostics away.
+- The facts format is 5, so railscan reads the app again once after the upgrade. `railscan check --frozen` asks for `railscan rbs` until then.
 - `init` runs `rbs collection install` with the app's own Gemfile, so the collection holds the app's gems even when railscan runs in another bundle.
 - `check`, `baseline`, and `unchecked` stop with a sentence when the RBS collection is not installed, rather than report every file as one the checker stopped on.
 - When two libraries declare one name, such as a gem whose own signatures declare `module Ractor`, railscan names both and how to leave the gem's out, rather than print a backtrace. A gem's signatures that the bundle railscan runs in cannot find are named with the advice to run railscan in the app's bundle.

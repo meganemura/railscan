@@ -168,7 +168,7 @@ module Railscan
       # models it is asked about, as their first record would.
       answers = Answers.new(JSON.parse(File.read(request, encoding: "UTF-8"))).read
       facts = {
-        railscan: 4,
+        railscan: 5,
         rails: Rails.version,
         inputs: inputs.to_h,
         route_helpers: route_helpers,

@@ -27,4 +27,6 @@ class Order < ApplicationRecord
     update!(note: [author, text].compact.join(": "))
     pinned
   end
+
+  include Printable
 end

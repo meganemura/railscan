@@ -309,6 +309,20 @@ module Railscan
       #: (String) -> bool
       def model?(name) = !@facts.model(name).nil?
 
+      # The interface of the record methods of the one model that includes
+      # the module named, and nothing else does; nil otherwise. A module
+      # cannot take the model itself as its self type, because RBS counts a
+      # self type among the module's ancestors, and the model's among the
+      # model's.
+      # @rbs name: String
+      #: (String) -> String?
+      def record_of(name)
+        includers = @facts.namespaces.select { _1.includes.include?(name) }
+        return nil unless includers.size == 1 && (includer = includers.first) && model?(includer.name)
+
+        Signatures.record_interface(includer.name)
+      end
+
       # Whether to say how Rails runs a test's blocks: when the libraries
       # declare the test case class and the app's code reopens it or
       # subclasses it.
@@ -418,7 +432,7 @@ module Railscan
           parent ? "#{head} < #{parent}" : head
         else
           self_type = @namespace.self_type && !@writer.declared.self_type?(@name) && known(@namespace.self_type.to_s, "self type")
-          self_type ? "#{head} : #{self_type}" : head
+          self_type ? "#{head} : #{[self_type, @writer.record_of(@name)].compact.join(", ")}" : head
         end
       end
 
@@ -838,6 +852,12 @@ module Railscan
       keywords
     end
 
+    # The interface that holds a model's record methods, which the model
+    # includes and a module only the model includes takes as a self type.
+    # @rbs model: String
+    #: (String) -> String
+    def self.record_interface(model) = "::#{model}::_Record"
+
     # The tables a query on the model can name: its own, and those of the
     # models it is associated with, which a join brings in.
     # @rbs model: Facts::Model
@@ -902,14 +922,23 @@ module Railscan
       def to_rbs
         model = [*attribute_methods, *alias_methods, *accessor_methods, *association_methods, *enum_methods, *macros, *query(:class), *query(:record),
                  *generated_methods]
+        # A record's public methods go in an interface the model includes,
+        # so a module that only the model includes can take them as its
+        # self. An interface holds no singleton or private method.
+        kept, record = model.compact.partition { _1.start_with?("def self.", "private ") }
+        interface = Signatures.record_interface(@model.name)
         sections = [
-          ["extend ::#{CLASS_METHODS}[#{@name}, #{@relation}, #{@key_reads}]", *@skeleton.mixins],
+          ["extend ::#{CLASS_METHODS}[#{@name}, #{@relation}, #{@key_reads}]", *@skeleton.mixins, "include #{interface}"],
           @skeleton.members,
-          model.compact
+          kept
         ].reject(&:empty?)
         <<~RBS
           #{@skeleton.header(superclass: @model.superclass)}
           #{sections.map { indent(_1) }.join("\n\n")}
+          end
+
+          interface #{interface}
+          #{indent(record)}
           end
 
           class #{@relation} < ::ActiveRecord::Relation

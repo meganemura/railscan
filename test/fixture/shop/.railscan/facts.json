@@ -1,8 +1,8 @@
 {
-  "railscan": 4,
+  "railscan": 5,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "d96f7dd1d35fffea9a1e6ec99f0aad97e7e3bc05850a50ce73f243b5fca95c53",
+    "digest": "0221c4fc8e59967c57a37db889d62bea64173ffd84d8ed0677b6f41ca9c86ce8",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -38,7 +38,8 @@
       "app/models/gift_coupon.rb": "68182905bb04d294a500c56d1a5f56b5420e93778bf374172ef488ddd9b51941",
       "app/models/line_item.rb": "e6af4ad2075304e09074fcd9982f9e9f469b18803a358358620f492ce53b42b7",
       "app/models/money.rb": "3a4b439ce3bfeee20211dc22ccc8883eb9131eaf921a314e14a1d7319808de99",
-      "app/models/order.rb": "502d0e4b05ebef4fb1d77d16c701c6fa91bde77ec280dda79285ec0aedd7150d",
+      "app/models/order.rb": "37871c1f59c79592a3b2b0e80c1ba2c5b55b41be05c3794e7a7acf49b9cadb03",
+      "app/models/order/printable.rb": "b7ddc912c08de76f5b991e48a191b3754924c49e9dccb8429096863a82047f64",
       "app/models/order_listing.rb": "8064e186ee58843f1be5667b1522c77b4c44a60bed22effdf59ceb9e40275a22",
       "app/models/parcel.rb": "68c6ec15df15a254e4bece5ff685cd8cfafdf7caf912faff110b91a0bd09e2fd",
       "app/models/report.rb": "c5ec4859faf16751a687a10016080507d950bb5a019f1c047bac5e2a10c4b1c0",
@@ -510,7 +511,9 @@
       "name": "Order",
       "kind": "class",
       "superclass": "ApplicationRecord",
-      "includes": [],
+      "includes": [
+        "Order::Printable"
+      ],
       "extends": [],
       "self_type": null,
       "constants": [],
@@ -555,6 +558,29 @@
       "self_type": null,
       "constants": [],
       "defined_methods": [],
+      "record": null,
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
+    },
+    {
+      "name": "Order::Printable",
+      "kind": "module",
+      "superclass": null,
+      "includes": [],
+      "extends": [
+        "ActiveSupport::Concern"
+      ],
+      "self_type": "ApplicationRecord",
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "heading",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
       "record": null,
       "url_helpers": null,
       "generated_methods": [],
@@ -2402,6 +2428,12 @@
         },
         {
           "name": "gift_wrap_will_change!",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "heading",
           "singleton": false,
           "visibility": "public",
           "parameters": []

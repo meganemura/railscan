@@ -21,7 +21,7 @@ module Railscan
 
   class Facts
     # The facts format. A change that an older railscan cannot read raises it.
-    FORMAT = 4 #: Integer
+    FORMAT = 5 #: Integer
 
     # The JSON is not facts this railscan can read.
     class Invalid < StandardError; end
