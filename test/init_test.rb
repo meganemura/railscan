@@ -9,8 +9,6 @@ require "stringio"
 # bundle and collection are installed; RAILSCAN_FIXTURE=required turns the
 # skip into a failure.
 class InitTest < Minitest::Test
-  # Each test waits on a process of its own in a folder of its own.
-  parallelize_me!
   # What railscan writes for itself or reads from the app, which a copy
   # that has not met railscan yet does not have.
   SET_UP = ["Steepfile", "config/railscan.rb", ".railscan", "sig/railscan"].freeze

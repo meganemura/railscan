@@ -5,8 +5,6 @@ require "test_helper"
 # exe/railscan in a copy of the shop whose committed facts are fresh, so no
 # command here boots the app.
 class CLITest < Minitest::Test
-  # Each test waits on a process of its own in a folder of its own.
-  parallelize_me!
   def in_copy
     Dir.mktmpdir { yield Shop.copy(_1) }
   end
@@ -161,7 +159,7 @@ class CLITest < Minitest::Test
       assert_equal [2, ""], [status, out]
       assert_equal "railscan: invalid option: --frozen\n#{Railscan::CLI::USAGE}", err
       assert_equal [2, "", Railscan::CLI::USAGE], Shop.railscan(dir, "lint")
-      assert_equal [2, "", Railscan::CLI::USAGE], Shop.railscan(dir)
+      assert_equal [2, "", Railscan::CLI::USAGE], Shop.exe(dir)
     end
   end
 end

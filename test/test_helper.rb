@@ -16,9 +16,7 @@ module Shop
   LIB = File.expand_path("../lib", __dir__)
   STUB = File.expand_path("support/rails.rbs", __dir__)
 
-  # The environment of a process outside railscan's bundle. Tests run side
-  # by side, so none may change this process's own environment for a while,
-  # as Bundler.with_unbundled_env does.
+  # The environment of a process outside railscan's bundle.
   UNBUNDLED = Bundler.unbundled_env.freeze
 
   # What railscan never copies: the database, logs, and the installed
@@ -80,18 +78,103 @@ module Shop
     FileUtils.rm_f(Dir[File.join(dir, "db/*.sqlite3*")])
     collection = File.join(DIR, ".gem_rbs_collection")
     File.symlink(collection, File.join(dir, ".gem_rbs_collection")) if File.directory?(collection)
-    load_schema(dir) if database
+    FileUtils.cp(@database ||= load_schema, File.join(dir, "db/development.sqlite3")) if database
     dir
   end
 
-  def self.load_schema(dir)
+  # A database with the shop's schema and no rows, which every copy that
+  # boots starts from: loading the schema boots the app, a second a copy.
+  def self.load_schema
+    dir = Dir.mktmpdir
+    at_exit { FileUtils.remove_entry(dir) }
+    copy(dir)
     output, status = Open3.capture2e(UNBUNDLED, RbConfig.ruby, "bin/rails", "db:schema:load", chdir: dir, unsetenv_others: true)
     raise "db:schema:load failed in #{dir}:\n#{output}" unless status.success?
+
+    File.join(dir, "db/development.sqlite3")
   end
 
-  # Runs exe/railscan in dir as a user would, in railscan's own bundle.
-  # Returns the exit status, stdout, and stderr.
+  # Runs the railscan command in dir, in railscan's own bundle. Returns the
+  # exit status, stdout, and stderr. The command runs in a fork of this
+  # process, which has railscan loaded: starting Ruby and loading it again
+  # took 0.6 s of each of the suite's 48 runs. Shop.exe runs the file a
+  # user runs.
   def self.railscan(dir, *args)
+    out, out_writer = IO.pipe
+    err, err_writer = IO.pipe
+    pid = fork do
+      out.close
+      err.close
+      $stdout.reopen(out_writer)
+      $stderr.reopen(err_writer)
+      Dir.chdir(dir)
+      status =
+        begin
+          Railscan::CLI.new.run(args)
+        rescue SystemExit => e
+          e.status
+        rescue Exception => e # rubocop:disable Lint/RescueException
+          $stderr.puts e.full_message(highlight: false)
+          1
+        end
+      $stdout.flush
+      $stderr.flush
+      # exit! leaves Minitest's at_exit run to the parent.
+      exit!(status)
+    end
+    out_writer.close
+    err_writer.close
+    texts = [out, err].map { |io| Thread.new { io.read.tap { io.close } } }.map(&:value)
+    [Process.wait2(pid).last.exitstatus, *texts]
+  end
+
+  # What `rbs validate` says against the app in dir, of the declarations
+  # its sig folder writes, read beside its RBS collection; empty when it
+  # says nothing. The command itself validates the collection's every
+  # declaration too, which took 18 s and says nothing of railscan.
+  def self.validation(dir)
+    require "rbs/cli"
+    options = RBS::CLI::LibraryOptions.new
+    options.config_path = Pathname(dir) + "rbs_collection.yaml"
+    options.dirs << File.join(dir, "sig")
+    env = RBS::Environment.from_loader(options.loader).resolve_type_names
+    sig = File.join(dir, "sig", "")
+    written = ->(decl) { decl.location&.buffer&.name.to_s.start_with?(sig) }
+    tables = {
+      class_decls: ->(entry) { entry.each_decl.any?(&written) },
+      class_alias_decls: ->(entry) { written.(entry.decl) },
+      interface_decls: ->(entry) { written.(entry.decl) },
+      constant_decls: ->(entry) { written.(entry.decl) },
+      global_decls: ->(entry) { written.(entry.decl) },
+      type_alias_decls: ->(entry) { written.(entry.decl) }
+    }
+    # The command walks its environment's tables and looks other entries
+    # up in them, so each table keeps every entry and walks the written.
+    narrowed = env.dup
+    tables.each do |name, written_entry|
+      table = env.public_send(name).dup
+      walked = table.select { |_, entry| written_entry.(entry) }
+      table.define_singleton_method(:each) { |&block| walked.each(&block) }
+      narrowed.define_singleton_method(name) { table }
+    end
+    command = RBS::CLI::Validate.allocate
+    said = StringIO.new
+    { env: narrowed, builder: RBS::DefinitionBuilder.new(env: env), validator: RBS::Validator.new(env: env),
+      errors: Said.new(said) }.each { |name, value| command.instance_variable_set(:"@#{name}", value) }
+    command.run
+    said.string
+  end
+
+  # Where the command's errors go: a text, not the logger all tests share.
+  class Said
+    def initialize(io) = @io = io
+    def add(error) = @io.puts(error.respond_to?(:detailed_message) ? error.detailed_message(highlight: false) : "#{error.message} (#{error.class})")
+    def try = yield
+    def finish = 0
+  end
+
+  # Runs exe/railscan itself in dir, as a user would.
+  def self.exe(dir, *args)
     out, err, status = Open3.capture3(RbConfig.ruby, "-I", LIB, EXE, *args, chdir: dir)
     [status.exitstatus, out, err]
   end

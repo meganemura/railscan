@@ -7,8 +7,6 @@ require "test_helper"
 # collection are installed; RAILSCAN_FIXTURE=required turns the skip into a
 # failure.
 class ShopTest < Minitest::Test
-  # Each test waits on a process of its own in a folder of its own.
-  parallelize_me!
   PLANTED = <<~RUBY
     # frozen_string_literal: true
 
@@ -60,8 +58,7 @@ class ShopTest < Minitest::Test
   def test_the_signatures_validate_against_the_collection
     Dir.mktmpdir do |dir|
       Shop.copy(dir)
-      out, status = Open3.capture2e(RbConfig.ruby, Gem.bin_path("rbs", "rbs"), "-I", "sig", "validate", chdir: dir)
-      assert status.success?, out
+      assert_equal "", Shop.validation(dir)
     end
   end
 

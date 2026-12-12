@@ -4,27 +4,69 @@
 # Runs the Minitest files given in this process, or every one under test/.
 # Other arguments go to Minitest, which reads ARGV at exit.
 #
-# With no file, each property file runs in a process of its own beside the
-# rest: a property test computes in Ruby, so a thread would only take turns
-# with the others.
+# With no file, the tests are dealt out to one process a processor
+# (RAILSCAN_TEST_PROCESSES sets how many): most tests compute in Ruby, where
+# threads only take turns. Each run keeps how long each test took in
+# tmp/test-times.json, and the next run deals the slow ones out first, so
+# the processes end together.
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__), File.expand_path("../test", __dir__)
-files, options = ARGV.partition { _1.end_with?(".rb") }
+require "json"
 
-if files.empty?
+TIMES = File.expand_path("../tmp/test-times.json", __dir__)
+files, options = ARGV.partition { _1.end_with?(".rb") }
+share = options.find { _1.start_with?("--share=") }
+options.delete(share)
+
+if files.empty? && !share
+  require "etc"
+  require "fileutils"
   require "open3"
   require "rbconfig"
 
-  all = Dir[File.expand_path("../test/**/*_test.rb", __dir__)].reject { _1.include?("/fixture/") }
-  properties, rest = all.partition { _1.include?("/hegel/") }
-  runs = [rest, *properties.map { [_1] }].reject(&:empty?).map do |group|
-    Thread.new { Open3.capture2e(RbConfig.ruby, __FILE__, *group, *options) }
+  count = Integer(ENV.fetch("RAILSCAN_TEST_PROCESSES", Etc.nprocessors))
+  runs = count.times.map do |index|
+    Thread.new { Open3.capture2e(RbConfig.ruby, __FILE__, "--share=#{index}/#{count}", *options) }
   end
   passed = runs.map(&:value).map do |output, status|
     print output
     status.success?
   end
+  parts = Dir["#{TIMES}.*"]
+  File.write(TIMES, JSON.pretty_generate(parts.map { JSON.parse(File.read(_1)) }.reduce({}, :merge).sort.to_h)) if passed.all?
+  FileUtils.rm_f(parts)
   exit passed.all?
 end
 
+files = Dir[File.expand_path("../test/**/*_test.rb", __dir__)].reject { _1.include?("/fixture/") } if files.empty?
 ARGV.replace(options)
 files.each { require File.expand_path(_1) }
+
+if share
+  index, count = share.delete_prefix("--share=").split("/").map { Integer(_1) }
+  known = File.file?(TIMES) ? JSON.parse(File.read(TIMES)) : {}
+  classes = Minitest::Runnable.runnables.select { _1 < Minitest::Test }
+  tests = classes.sort_by(&:name).flat_map { |runnable| runnable.methods_matching(/^test_/).sort.map { [runnable, _1] } }
+  # The slowest first, each to the process with the least to do so far. A
+  # test with no time yet counts as a second, and the order of the names
+  # settles a tie, so every process deals the same hands.
+  loads = Array.new(count, 0.0)
+  mine = Hash.new { |hash, runnable| hash[runnable] = [] }
+  tests.sort_by.with_index { |(runnable, name), place| [-known.fetch("#{runnable}##{name}", 1.0), place] }.each do |runnable, name|
+    lightest = loads.index(loads.min) or raise
+    loads[lightest] += known.fetch("#{runnable}##{name}", 1.0)
+    mine[runnable] << name if lightest == index
+  end
+  classes.each do |runnable|
+    kept = mine.fetch(runnable, [])
+    runnable.define_singleton_method(:runnable_methods) { super() & kept }
+  end
+
+  took = {}
+  Minitest::Test.prepend(Module.new do
+    define_method(:run) { super().tap { took["#{_1.klass}##{_1.name}"] = _1.time.round(2) } }
+  end)
+  Minitest.after_run do
+    FileUtils.mkdir_p(File.dirname(TIMES))
+    File.write("#{TIMES}.#{index}", JSON.generate(took))
+  end
+end

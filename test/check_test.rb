@@ -6,8 +6,6 @@ require "test_helper"
 # are right pass, and each planted mistake comes back once, in the model's
 # words. The Rails signatures are the stand-in, so this needs no app.
 class CheckTest < Minitest::Test
-  # Each test checks a folder of its own.
-  parallelize_me!
   PROBE_RBS = <<~RBS
     class Probe
       def run: (Customer customer, Order order) -> untyped
