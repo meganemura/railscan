@@ -53,7 +53,7 @@ class WorkspaceTest < Minitest::Test
       checked = Railscan::Project.open(dir).checked_files
       assert_equal %w[app/models/order.rb test/models/order_test.rb], checked & %w[app/models/order.rb test/models/order_test.rb]
       outlines = workspace.outlines(Shop.facts, checked)
-      assert_equal %w[ActiveSupport ActiveSupport::TestCase OrderTest ParcelLabel ReceiptFooter ReceiptPrinter ReceiptStamp], outlines.map(&:name).sort
+      assert_equal %w[ActiveSupport ActiveSupport::TestCase ErrorSummary OrderTest ParcelLabel ReceiptFooter ReceiptPrinter ReceiptStamp], outlines.map(&:name).sort
       label = outlines.find { _1.name == "ParcelLabel" }
       assert_equal [[], %w[PREFIX], []], [label.constants, label.private_constants, label.defined_methods]
       assert_nil workspace.stale_signature(Shop.facts, Shop.declarations, outlines)

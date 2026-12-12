@@ -42,6 +42,23 @@ class PatchedModuleTest < Minitest::Test
     assert_equal ["app/probe.rb:7:6: [error] Type `singleton(::ActiveRecord::Base)` does not have method `has_mny`"],
                  Probe.check(ruby, facts: facts, outlined: true).map(&:to_s)
   end
+
+  # Its included block runs on that class too.
+  def test_the_included_block_of_a_module_mixed_into_a_library_class_runs_on_it
+    facts = Shop.facts.with(patches: [*Shop.facts.patches, PATCH.with(extends: [])])
+    ruby = <<~RUBY
+      module Archivable
+        extend ActiveSupport::Concern
+
+        included do
+          has_many :archives
+          has_mny :archives
+        end
+      end
+    RUBY
+    assert_equal ["app/probe.rb:6:4: [error] Type `singleton(::ActiveRecord::Base)` does not have method `has_mny`"],
+                 Probe.check(ruby, facts: facts, outlined: true).map(&:to_s)
+  end
 end
 
 # Plain Steep on the class methods of a concern that several classes

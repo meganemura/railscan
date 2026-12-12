@@ -677,6 +677,7 @@ module Railscan
       def initialize(root, roots) #: void
         @files = roots.flat_map { |dir| Dir.glob("#{dir}/**/*.rb", base: root).filter_map { Reflect.real(File.join(root, _1)) } }.to_set #: Set[String]
         @dirs = roots.map { File.join(root, _1) } #: Array[String]
+        @root = root
         @real = {} #: Hash[String, String?]
         @classes = ObjectSpace.each_object(Class).to_a #: Array[untyped]
         routes = Rails.application.routes
@@ -712,7 +713,7 @@ module Railscan
         queue = read.flat_map { [_1[:superclass], *_1[:includes], *_1[:extends], _1[:self_type]] }.compact + named
         found = {} #: Hash[String, Hash[Symbol, untyped]]
         while (name = queue.shift)
-          next if own.include?(name) || declared.include?(name) || found.key?(name)
+          next if own.include?(name) || declared.include?(name) || found.key?(name) || app_module?(name, @dirs)
 
           mod = lookup(name) or next
           described = namespace(mod, outside: true)
@@ -726,7 +727,8 @@ module Railscan
 
       # The library classes the app's classes stand on, and the view its
       # helpers run in, each with the modules a gem mixes into it that no
-      # signature declares, such as a pagination gem's controller methods
+      # in ActionController::Base, and the library classes the app mixes a
+      # module of its own into: Ruby shows them among the class's own
       # in ActionController::Base: Ruby shows them among the class's own
       # mixins, and the library's signatures cannot know them.
       # @rbs read: Array[Hash[Symbol, untyped]]
@@ -742,6 +744,14 @@ module Railscan
             klass = klass.superclass
           end
         end
+        # A module of the app's own that the app mixes into a library class
+        # no class of the app stands on, as an initializer does with
+        # `ActiveStorage::Attachment.include M`.
+        mixed = @classes.select do |klass|
+          klass.name && declared.include?(klass.name) && !own.include?(klass.name) &&
+            direct(klass.ancestors.drop(1) - (klass.superclass&.ancestors || [])).any? { app_module?(_1) }
+        end
+        bases.concat(mixed.map(&:name))
         bases.uniq.sort.filter_map do |name|
           klass = lookup(name)
           next unless klass.is_a?(Class) && declared.include?(name)
@@ -753,11 +763,25 @@ module Railscan
           # declare. Reflect's own recorders are mixed in only while it reads
           # the app.
           root = "#{name.split("::").first}::"
-          skip = ->(mixin) { declared.include?(mixin) || mixin.start_with?(root, "Railscan::") }
+          skip = ->(mixin) { declared.include?(mixin) || (mixin.start_with?(root, "Railscan::") && !app_module?(mixin)) }
           includes = direct(klass.ancestors.drop(1) - (parent&.ancestors || [])).reject(&skip)
           extends = direct(klass.singleton_class.ancestors.drop(1) - (parent ? parent.singleton_class.ancestors : [])).reject(&skip)
           { name: name, includes: includes, extends: extends } unless includes.empty? && extends.empty?
         end
+      end
+
+      # Whether the module named is one the app's own files define, in one
+      # of dirs. A module in an autoloaded directory that Reflect does not
+      # read, as one the autoloaders ignore, is read from its source.
+      # @rbs name: String
+      # @rbs dirs: Array[String]
+      #: (String, ?Array[String]) -> bool
+      def app_module?(name, dirs = [@root])
+        file, = Object.const_source_location(name)
+        real = file && Reflect.real(file)
+        !real.nil? && dirs.any? { real.start_with?("#{_1}/") } && !real.start_with?("#{@root}/vendor/")
+      rescue NameError
+        false
       end
 
       # The name of the class or module a constant means where it is

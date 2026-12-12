@@ -119,6 +119,10 @@ module ActiveModel
     class String < Value
     end
   end
+
+  class Errors
+    def full_messages: () -> Array[String]
+  end
 end
 
 module ActiveRecord

@@ -855,14 +855,15 @@ module Railscan
 
       #: () -> Array[String]
       def included_hook
-        self_type = @namespace.self_type
-        return [] unless @namespace.kind == "module" && self_type && @writer.known?(self_type)
+        # The block runs on the class that includes the module, so a concern
+        # of one model calls that model's scopes and query methods there, and
+        # one the app mixes into a library class calls that class's.
+        base = @writer.sole_model(@name) || @writer.patched_into(@name) || @namespace.self_type
+        return [] unless @namespace.kind == "module" && base && @writer.known?(base)
         return [] unless @namespace.extends.include?("ActiveSupport::Concern") && !@writer.included_by_module?(@name)
         return [] if defines?(true, "included") || declared?(:singleton, "included")
 
-        # The block runs on the class that includes the module, so a concern
-        # of one model calls that model's scopes and query methods there.
-        ["def self.included: (?untyped base) ?{ () [self: singleton(::#{@writer.sole_model(@name) || self_type})] -> untyped } -> untyped"]
+        ["def self.included: (?untyped base) ?{ () [self: singleton(::#{base})] -> untyped } -> untyped"]
       end
 
       # Rails runs the `by:` and `with:` of rate_limit on the controller
