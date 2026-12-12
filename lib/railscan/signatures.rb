@@ -333,13 +333,19 @@ module Railscan
       # model's.
       # @rbs name: String
       #: (String) -> String?
-      def record_of(name)
+      def record_of(name) = sole_model(name)&.then { Signatures.record_interface(_1) }
+
+      # The one model that includes the module named, when nothing else
+      # does; nil otherwise.
+      # @rbs name: String
+      #: (String) -> String?
+      def sole_model(name)
         return nil if @outside.include?(name)
 
         includers = @facts.namespaces.select { _1.includes.include?(name) }
         return nil unless includers.size == 1 && (includer = includers.first) && model?(includer.name)
 
-        Signatures.record_interface(includer.name)
+        includer.name
       end
 
       # Whether to say how Rails runs a test's blocks: when the libraries
@@ -568,7 +574,9 @@ module Railscan
         return [] unless @namespace.extends.include?("ActiveSupport::Concern") && !@writer.included_by_module?(@name)
         return [] if defines?(true, "included") || declared?(:singleton, "included")
 
-        ["def self.included: (?untyped base) ?{ () [self: singleton(::#{self_type})] -> untyped } -> untyped"]
+        # The block runs on the class that includes the module, so a concern
+        # of one model calls that model's scopes and query methods there.
+        ["def self.included: (?untyped base) ?{ () [self: singleton(::#{@writer.sole_model(@name) || self_type})] -> untyped } -> untyped"]
       end
 
       # Rails defines a test's block as a method of the test and runs setup's
@@ -863,7 +871,8 @@ module Railscan
         next [attribute.name, "untyped"] unless (writes = attribute.writes)
 
         value = Signatures.optional(writes)
-        [attribute.name, "#{value} | ::Array[#{value}] | ::Range[#{value}] | ::ActiveRecord::Relation"]
+        # An array may hold ranges beside values, which Rails joins with OR.
+        [attribute.name, "#{value} | ::Array[#{value} | ::Range[#{value}]] | ::Range[#{value}] | ::ActiveRecord::Relation"]
       end
       model.associations.each do |association|
         next if keywords.key?(association.name)

@@ -202,6 +202,12 @@ module Railscan
       # : (String) -> String?
       def record_of: (String) -> String?
 
+      # The one model that includes the module named, when nothing else
+      # does; nil otherwise.
+      # @rbs name: String
+      # : (String) -> String?
+      def sole_model: (String) -> String?
+
       # Whether to say how Rails runs a test's blocks: when the libraries
       # declare the test case class and the app's code reopens it or
       # subclasses it.

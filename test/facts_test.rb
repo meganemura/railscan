@@ -27,7 +27,7 @@ class FactsTest < Minitest::Test
                   ["placed_at", "::ActiveSupport::TimeWithZone", "::ActiveSupport::TimeWithZone | ::Time"]],
                  order.attributes.values_at(0, 3, 5).map { [_1.name, _1.reads, _1.writes] }
     assert_equal [false, true], order.attributes.values_at(0, 5).map(&:null)
-    assert_equal ["placed"], order.scopes
+    assert_equal ["placed", "printable"], order.scopes
     assert_equal [%w[customer belongs_to Customer], %w[coupon belongs_to Coupon], %w[line_items has_many LineItem]],
                  order.associations.map { [_1.name, _1.macro, _1.model] }
     assert_equal "Coupon", Shop.facts.model("GiftCoupon")&.superclass
