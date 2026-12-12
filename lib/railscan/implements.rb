@@ -35,7 +35,7 @@ module Railscan
     # @rbs self_of: ^(String) -> String?
     #: (String, ^(String) -> bool, ?^(String) -> String?) -> String
     def self.annotate(text, known, self_of = ->(_) {})
-      return text unless text.include?(" do")
+      return text unless text.include?(" do") || text.include?("ClassMethods")
 
       result = Prism.parse(text)
       return text unless result.success?
@@ -45,7 +45,16 @@ module Railscan
       lines = text.lines
       notes = {} #: Hash[Integer, String]
       found.each do |each|
-        next unless known.call(each.name) && !notes.key?(each.line)
+        next unless known.call(each.name)
+
+        unless each.block
+          # A concern's own `module ClassMethods` is a module RBS knows, so
+          # a def that cannot take a note keeps the module as self.
+          selfish = self_of.call(each.name) or next
+          each.defs.each { notes[_1] ||= "@type self: #{selfish}" if _1 }
+          next
+        end
+        next if notes.key?(each.line)
 
         if each.run_elsewhere
           # Without its own self, a method would run on the module and
@@ -69,12 +78,14 @@ module Railscan
     # A block to annotate: the line it opens on, the module or class its
     # defs define, whether something other than that one runs them, and the
     # line of each def where it can take a note of its own, nil where it
-    # cannot.
+    # cannot. A concern's `module ClassMethods` is found too, as no block:
+    # it needs no `@implements`, only the self of its defs.
     Found = Data.define(
       :line, #: Integer
       :name, #: String
       :run_elsewhere, #: bool
-      :defs #: Array[Integer?]
+      :defs, #: Array[Integer?]
+      :block #: bool
     )
 
     # The associations whose block Active Record turns into a module the
@@ -94,6 +105,7 @@ module Railscan
         name = Implements.path(written)
         # `module ::Foo` starts again from the top.
         inner = written.is_a?(Prism::ConstantPathNode) && written.parent.nil? ? [name] : [*nesting, name]
+        class_methods(node, inner.join("::"), found) if name
         node.body&.then { walk(_1, inner.compact, found) } if name
         return
       when Prism::CallNode
@@ -131,7 +143,33 @@ module Railscan
       return unless rest.match?(/\A[ \t]*(\|[^|#\n]*\|)?[ \t]*\r?\n?\z/)
 
       defs = statements(block.body).grep(Prism::DefNode).map { note_line(_1) }
-      found << Found.new(line: opening.start_line, name: name, run_elsewhere: run_elsewhere, defs: defs)
+      found << Found.new(line: opening.start_line, name: name, run_elsewhere: run_elsewhere, defs: defs, block: true)
+    end
+
+    # The `module ClassMethods` of a module that extends
+    # ActiveSupport::Concern, which Ruby extends the including class with.
+    # @rbs node: Prism::ModuleNode | Prism::ClassNode
+    # @rbs name: String
+    # @rbs found: Array[Found]
+    #: (Prism::ModuleNode | Prism::ClassNode, String, Array[Found]) -> void
+    def self.class_methods(node, name, found)
+      body = statements(node.body)
+      return unless node.is_a?(Prism::ModuleNode) && body.any? { concern?(_1) }
+
+      body.each do |inner|
+        next unless inner.is_a?(Prism::ModuleNode) && inner.constant_path.is_a?(Prism::ConstantReadNode) && inner.constant_path.name == :ClassMethods
+
+        defs = statements(inner.body).grep(Prism::DefNode).map { note_line(_1) }
+        found << Found.new(line: inner.location.start_line, name: "#{name}::ClassMethods", run_elsewhere: true, defs: defs, block: false)
+      end
+    end
+
+    # Whether the statement is `extend ActiveSupport::Concern`.
+    # @rbs node: Prism::Node
+    #: (Prism::Node) -> bool
+    def self.concern?(node)
+      node.is_a?(Prism::CallNode) && node.receiver.nil? && node.name == :extend &&
+        node.arguments&.arguments&.map { path(_1) } == ["ActiveSupport::Concern"]
     end
 
     # @rbs body: Prism::Node?

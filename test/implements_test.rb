@@ -46,6 +46,51 @@ class ImplementsTest < Minitest::Test
     RUBY
   end
 
+  # A concern may write its class methods in a module of its own. RBS knows
+  # the module, so it needs no @implements, but its defs run on the class.
+  # A module that is not a concern is no promise of who extends it.
+  def test_a_concerns_own_class_methods_module_runs_on_its_class
+    assert_equal <<~RUBY, annotate(<<~RUBY)
+      module Printable
+        extend ActiveSupport::Concern
+
+        module ClassMethods
+          def printable_count # @type self: singleton(::Order)
+            printable.count
+          end
+
+          def short = printable.first
+        end
+      end
+
+      module Plain
+        module ClassMethods
+          def plain
+          end
+        end
+      end
+    RUBY
+      module Printable
+        extend ActiveSupport::Concern
+
+        module ClassMethods
+          def printable_count
+            printable.count
+          end
+
+          def short = printable.first
+        end
+      end
+
+      module Plain
+        module ClassMethods
+          def plain
+          end
+        end
+      end
+    RUBY
+  end
+
   def test_a_class_that_data_define_or_struct_new_makes_takes_the_defs_of_its_block
     assert_equal <<~RUBY, annotate(<<~RUBY)
       module Shop
