@@ -5,8 +5,6 @@ class ::Order < ::ApplicationRecord
   extend ::Order::Printable::ClassMethods
   include ::Order::_Record
 
-  def annotate: (untyped text, ?untyped author, ?pinned: untyped) ?{ (?) -> untyped } -> untyped
-
   def self.statuses: () -> ::ActiveSupport::HashWithIndifferentAccess[::String, untyped]
   def self.placed: (*untyped, **untyped) -> (::Order::ActiveRecord_Relation & ::Order::_Scope_placed)
   def self.printable: (*untyped, **untyped) -> ::Order::ActiveRecord_Relation
@@ -353,6 +351,9 @@ interface ::Order::_Record
   def toggle: (:id | :customer_id | :coupon_id | :status | :total | :placed_at | :note | :created_at | :updated_at | :gift_wrap | :remark | ::String attribute) -> ::Order
   def toggle!: (:id | :customer_id | :coupon_id | :status | :total | :placed_at | :note | :created_at | :updated_at | :gift_wrap | :remark | ::String attribute) -> bool
   def line_items_attributes=: (untyped attributes) ?{ (?) -> untyped } -> untyped
+  def annotate: (untyped text, ?untyped author, ?pinned: untyped) ?{ (?) -> untyped } -> untyped
+  def heading: () ?{ (?) -> untyped } -> untyped
+  def tally: () ?{ (?) -> untyped } -> untyped
 end
 
 class ::Order::ActiveRecord_Relation < ::ActiveRecord::Relation

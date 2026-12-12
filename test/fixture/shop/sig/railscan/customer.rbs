@@ -291,6 +291,7 @@ interface ::Customer::_Record
   def theme_change: () ?{ (?) -> untyped } -> untyped
   def theme_changed?: () ?{ (?) -> untyped } -> untyped
   def theme_was: () ?{ (?) -> untyped } -> untyped
+  def label: () ?{ (?) -> untyped } -> untyped
 end
 
 class ::Customer::ActiveRecord_Relation < ::ActiveRecord::Relation

@@ -686,6 +686,13 @@ module Railscan
       #: (String) -> bool
       def known?(name) = @writer.known?(name)
 
+      # Whether a signature outside railscan declares the instance method
+      # of the module named.
+      # @rbs owner: String
+      # @rbs name: String
+      #: (String, String) -> bool
+      def declared_on?(owner, name) = @writer.declared.member?(owner, :instance, name)
+
       private
 
       # The declaration line with nothing after the name. Every declaration
@@ -710,6 +717,7 @@ module Railscan
       # @rbs name: String
       #: (Symbol, String) -> bool
       def declared?(kind, name) = @writer.declared.member?(@name, kind, name)
+
 
       #: () -> Array[String]
       def constants
@@ -1163,11 +1171,16 @@ module Railscan
         kept, record = model.compact.partition { _1.start_with?("def self.", "private ") }
         # self.class in a module that takes the interface as its self is the
         # model, as Ruby says, not the ApplicationRecord beside it.
-        record.unshift("def class: () -> singleton(#{@name})")
+        # The public methods railscan writes untyped for the model go in the
+        # interface too, so a module of the model's can call them; RBS takes
+        # one in both the class and the interface for a second definition.
+        members, moved = @skeleton.members.partition { !_1.start_with?("def ") || _1.start_with?("def self.", "def initialize:") }
+        record.unshift("def class: () -> singleton(#{@name})") unless @skeleton.defines?(false, "class")
+        record.concat(moved).concat(module_methods(record))
         interface = Signatures.record_interface(@model.name)
         sections = [
           ["extend ::#{CLASS_METHODS}[#{@name}, #{@relation}, #{@key_reads}]", *@skeleton.mixins, "include #{interface}"],
-          @skeleton.members,
+          members,
           kept
         ].reject(&:empty?)
         <<~RBS
@@ -1200,6 +1213,25 @@ module Railscan
       end
 
       private
+
+      # The public instance methods of the app's modules the model includes
+      # that railscan writes untyped, so one module of the model's can call
+      # another's. The interface's copy stands for the module's on the
+      # model, so a method a signature types, or makes private, stays out.
+      # @rbs written: Array[String]
+      #: (Array[String]) -> Array[String]
+      def module_methods(written)
+        names = written.filter_map { _1[/\Adef ([^:]+):/, 1] }.to_set
+        own = @facts.namespace(@model.name) or return []
+        own.includes.filter_map { @facts.namespace(_1) }.select { _1.kind == "module" }.flat_map do |mod|
+          mod.defined_methods.filter_map do |method|
+            next if method.singleton || method.visibility != "public" || method.name.include?("`") || @skeleton.declared_on?(mod.name, method.name)
+
+            name = Signatures.method_name(method.name)
+            "def #{name}: #{Signatures.parameters(method.parameters)} #{BLOCK} -> untyped" if names.add?(name)
+          end
+        end
+      end
 
       # A scope's block extends the relation the scope returns. The module
       # it makes has no name, so an interface of the model's, by scope,

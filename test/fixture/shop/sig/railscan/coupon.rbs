@@ -204,6 +204,7 @@ interface ::Coupon::_Record
   def decrement: (:id | :code | :percent | :expires_on | :type | ::String attribute, ?untyped by) -> ::Coupon
   def toggle: (:id | :code | :percent | :expires_on | :type | ::String attribute) -> ::Coupon
   def toggle!: (:id | :code | :percent | :expires_on | :type | ::String attribute) -> bool
+  def label: () ?{ (?) -> untyped } -> untyped
 end
 
 class ::Coupon::ActiveRecord_Relation < ::ActiveRecord::Relation

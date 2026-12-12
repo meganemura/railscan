@@ -165,14 +165,20 @@ class SignaturesPropertyTest < Minitest::Test
   end
 
   # Each method a text declares, by its class or module, as often as it
-  # declares it.
-  def declared_methods(texts)
+  # declares it. A model declares its public methods in its _Record
+  # interface, which also copies its modules' for them to call; the facts
+  # say which of the interface's methods are the model's own.
+  def declared_methods(texts, facts = nil)
     texts.flat_map do |text|
       RBS::Parser.parse_signature(text)[2].flat_map do |decl|
-        next [] unless decl.is_a?(RBS::AST::Declarations::Class) || decl.is_a?(RBS::AST::Declarations::Module)
+        record = decl.is_a?(RBS::AST::Declarations::Interface) && decl.name.to_s.end_with?("::_Record")
+        next [] unless decl.is_a?(RBS::AST::Declarations::Class) || decl.is_a?(RBS::AST::Declarations::Module) || record
 
-        owner = decl.name.to_s.delete_prefix("::")
+        owner = decl.name.to_s.delete_prefix("::").delete_suffix("::_Record")
+        own = facts&.namespace(owner)&.defined_methods&.reject(&:singleton)&.map(&:name)
         decl.members.flat_map do |member|
+          next [] if record && !(member.is_a?(RBS::AST::Members::MethodDefinition) && own&.include?(member.name.to_s))
+
           case member
           when RBS::AST::Members::MethodDefinition
             (member.kind == :singleton_instance ? %i[instance singleton] : [member.kind]).map { [owner, _1, member.name.to_s] }
@@ -231,7 +237,7 @@ class SignaturesPropertyTest < Minitest::Test
     Hegel.test(**SETTINGS) do |tc|
       facts = draw_facts(tc)
       declared = draw_declared(tc, facts)
-      counts = declared_methods([*Railscan::Signatures.of(facts, declarations(declared)).values, app_text(declared)]).tally
+      counts = declared_methods([*Railscan::Signatures.of(facts, declarations(declared)).values, app_text(declared)], facts).tally
       facts.namespaces.each do |namespace|
         namespace.defined_methods.reject { _1.name.include?("`") }.each do |method|
           key = [namespace.name, method.singleton ? :singleton : :instance, method.name]
@@ -246,7 +252,7 @@ class SignaturesPropertyTest < Minitest::Test
   def test_no_method_is_declared_twice
     Hegel.test(**SETTINGS) do |tc|
       facts = draw_facts(tc)
-      counts = declared_methods(Railscan::Signatures.of(facts, declarations(draw_declared(tc, facts))).values).tally
+      counts = declared_methods(Railscan::Signatures.of(facts, declarations(draw_declared(tc, facts))).values, facts).tally
       assert_equal({}, counts.select { _2 > 1 })
     end
   end
@@ -262,8 +268,8 @@ class SignaturesPropertyTest < Minitest::Test
       index = tc.draw(integers(min_value: 0, max_value: declared.size - 1))
       removed = declared.fetch(index)
       kept = declared.reject.with_index { _2 == index }
-      before = declared_methods(Railscan::Signatures.of(facts, declarations(declared)).values)
-      after = declared_methods(Railscan::Signatures.of(facts, declarations(kept)).values)
+      before = declared_methods(Railscan::Signatures.of(facts, declarations(declared)).values, facts)
+      after = declared_methods(Railscan::Signatures.of(facts, declarations(kept)).values, facts)
       namespace, method = removed
       assert_equal [[namespace.name, method.singleton ? :singleton : :instance, method.name]], after - before
       assert_equal before.size + 1, after.size
