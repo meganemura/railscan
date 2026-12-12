@@ -184,7 +184,8 @@ module Railscan
     # declare the class or module named; and, by the module a block of
     # methods defines, the self that runs them: for a concern's
     # ClassMethods, the singleton of the one model that includes the
-    # concern, or else of its self type; for the module of an association's
+    # concern, or else of its self type; for any other module, the one
+    # model that includes it; for the module of an association's
     # block, the proxy of the one model its associations hold, which
     # extends it.
     # @rbs facts: Facts
@@ -200,6 +201,8 @@ module Railscan
           model = writer.sole_model(concern) || facts.namespace(concern)&.self_type
           next model && known.call(model) ? "singleton(::#{model})" : nil
         end
+        model = writer.sole_model(name)
+        next "::#{model}" if model && known.call(model)
 
         targets = facts.models.flat_map(&:associations).select { _1.extensions.include?(name) }.map(&:model).uniq
         target = targets.first

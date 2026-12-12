@@ -27,7 +27,8 @@ module Railscan
     # self_of gives, by the module a class_methods or an association block
     # defines its methods in, the type of what runs them: the singleton of
     # the class Ruby extends with the module, or the association's proxy,
-    # which extends it. Each method of the block that ends with `end` then
+    # which extends it, or the one model that includes a module. Each
+    # method of the block or module that ends with `end` then
     # says so in a `@type self` on its def line, since RBS gives a module
     # neither as its self.
     # @rbs text: String
@@ -35,7 +36,7 @@ module Railscan
     # @rbs self_of: ^(String) -> String?
     #: (String, ^(String) -> bool, ?^(String) -> String?) -> String
     def self.annotate(text, known, self_of = ->(_) {})
-      return text unless text.include?(" do") || text.include?("ClassMethods")
+      return text unless text.include?(" do") || text.include?("module ")
 
       result = Prism.parse(text)
       return text unless result.success?
@@ -105,7 +106,10 @@ module Railscan
         name = Implements.path(written)
         # `module ::Foo` starts again from the top.
         inner = written.is_a?(Prism::ConstantPathNode) && written.parent.nil? ? [name] : [*nesting, name]
-        class_methods(node, inner.join("::"), found) if name
+        if name
+          class_methods(node, inner.join("::"), found)
+          own_methods(node, inner.join("::"), found)
+        end
         node.body&.then { walk(_1, inner.compact, found) } if name
         return
       when Prism::CallNode
@@ -162,6 +166,22 @@ module Railscan
         defs = statements(inner.body).grep(Prism::DefNode).map { note_line(_1) }
         found << Found.new(line: inner.location.start_line, name: "#{name}::ClassMethods", run_elsewhere: true, defs: defs, block: false)
       end
+    end
+
+    # The instance methods a module defines in its own body, which run on
+    # whatever includes it. RBS gives a module no self but its self type, so
+    # a module that one class alone includes can say that class is its self,
+    # and reach the private methods the class has. A concern's ClassMethods
+    # runs on the class, and class_methods notes it.
+    # @rbs node: Prism::ModuleNode | Prism::ClassNode
+    # @rbs name: String
+    # @rbs found: Array[Found]
+    #: (Prism::ModuleNode | Prism::ClassNode, String, Array[Found]) -> void
+    def self.own_methods(node, name, found)
+      return unless node.is_a?(Prism::ModuleNode) && !name.end_with?("ClassMethods")
+
+      defs = statements(node.body).grep(Prism::DefNode).map { note_line(_1) }.compact
+      found << Found.new(line: node.location.start_line, name: name, run_elsewhere: true, defs: defs, block: false) unless defs.empty?
     end
 
     # Whether the statement is `extend ActiveSupport::Concern`.
