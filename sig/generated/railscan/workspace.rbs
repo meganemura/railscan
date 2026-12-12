@@ -156,7 +156,10 @@ module Railscan
     # : () -> void
     def remove_empty_directories: () -> void
 
-    # The app boots with its own bundle, not with the one railscan runs in.
+    # The app boots with its own bundle, not with the one railscan runs in:
+    # the environment from before Bundler, less the Gemfile it may name,
+    # since the app's bin/rails names its own. The rest of what the person
+    # set stays, such as BUNDLE_PATH, where the app's gems are.
     # @rbs [T] &block: () -> T
     # : [T] () { () -> T } -> T
     def unbundled: [T] () { () -> T } -> T

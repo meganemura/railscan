@@ -287,11 +287,20 @@ module Railscan
       end
     end
 
-    # The app boots with its own bundle, not with the one railscan runs in.
+    # The app boots with its own bundle, not with the one railscan runs in:
+    # the environment from before Bundler, less the Gemfile it may name,
+    # since the app's bin/rails names its own. The rest of what the person
+    # set stays, such as BUNDLE_PATH, where the app's gems are.
     # @rbs [T] &block: () -> T
     #: [T] () { () -> T } -> T
     def unbundled(&block)
-      defined?(Bundler) ? Bundler.with_unbundled_env(&block) : block.call
+      return block.call unless defined?(Bundler)
+
+      Bundler.with_original_env do
+        ENV.delete("BUNDLE_GEMFILE")
+        ENV.delete("BUNDLE_LOCKFILE")
+        block.call
+      end
     end
   end
 end
