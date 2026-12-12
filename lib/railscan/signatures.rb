@@ -712,7 +712,7 @@ module Railscan
 
     # @rbs lines: Array[String]
     #: (Array[String]) -> String
-    def self.indent(lines) = lines.join("\n").gsub(/^(?=.)/, "  ")
+    def self.indent(lines) = lines.join("\n").each_line.map { _1 == "\n" ? _1 : "  #{_1}" }.join
 
     # Shop::LineItem is written to shop/line_item.rbs.
     # @rbs name: String
@@ -886,6 +886,9 @@ module Railscan
         @key_writes = key&.writes || "untyped" #: String
         @written = Set.new #: Set[[String, bool, String]]
         @scope_interfaces = scope_interfaces #: Hash[String, String]
+        # Each receiver answers most entries, with the same overloads.
+        @overloads = {} #: Hash[Registry::Entry, Array[String]]
+        @overloads.compare_by_identity
       end
 
       #: () -> String
@@ -1221,7 +1224,11 @@ module Railscan
 
       # @rbs entry: Registry::Entry
       #: (Registry::Entry) -> Array[String]
-      def overloads(entry)
+      def overloads(entry) = @overloads[entry] ||= overloads_of(entry)
+
+      # @rbs entry: Registry::Entry
+      #: (Registry::Entry) -> Array[String]
+      def overloads_of(entry)
         returns = returns(entry.returns)
         written = case entry.kind
         when :conditions then ["(#{Signatures.keywords(Signatures.conditions(@model, @facts))})#{block(entry)} -> #{returns}"]

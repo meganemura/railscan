@@ -609,6 +609,10 @@ module Railscan
       # : (Registry::Entry) -> Array[String]
       def overloads: (Registry::Entry) -> Array[String]
 
+      # @rbs entry: Registry::Entry
+      # : (Registry::Entry) -> Array[String]
+      def overloads_of: (Registry::Entry) -> Array[String]
+
       # @rbs returns: Symbol
       # : (Symbol) -> String
       def returns: (Symbol) -> String
