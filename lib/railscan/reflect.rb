@@ -184,7 +184,7 @@ module Railscan
       helpers = namespaces.select { _1[:self_type] == Namespaces::VIEW }.to_set { _1[:name] }
       views = reader.views(helpers, namespaces.to_set { _1[:name] }, declared)
       facts = {
-        railscan: 14,
+        railscan: 15,
         rails: Rails.version,
         inputs: inputs.to_h,
         route_helpers: route_helpers,
@@ -670,6 +670,7 @@ module Railscan
         foreign_key: reflection.foreign_key.is_a?(Array) ? reflection.foreign_key.map(&:to_s) : reflection.foreign_key.to_s,
         optional: optional?(klass, reflection),
         scoped: !reflection.scope.nil?,
+        defaulted: reflection.options[:default].is_a?(Proc),
         collection: collection,
         ids: collection ? "#{name.singularize}_ids" : nil,
         extensions: extensions(reflection, untyped)

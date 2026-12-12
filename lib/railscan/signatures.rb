@@ -1696,12 +1696,14 @@ module Railscan
       # Rails signatures' macros take no block.
       #: () -> Array[String?]
       def macros
-        written = @model.associations.select { (_1.scoped && _1.model) || !_1.extensions.empty? }
+        written = @model.associations.select { (_1.scoped && _1.model) || !_1.extensions.empty? || _1.defaulted }
         written.group_by(&:macro).map do |macro, associations|
           overloads = associations.map do |association|
             scope = association.scoped && association.model ? "^() [self: ::#{association.model}::ActiveRecord_Relation] -> untyped" : "?untyped"
+            # Rails runs a belongs_to's default on the record, as instance_exec does.
+            default = association.defaulted ? "default: ^() [self: #{@name}] -> untyped, " : ""
             block = association.extensions.empty? ? "" : " ?{ () -> untyped }"
-            "(#{Signatures.symbol(association.name)}, #{scope}, **untyped)#{block} -> void"
+            "(#{Signatures.symbol(association.name)}, #{scope}, #{default}**untyped)#{block} -> void"
           end
           define(macro, [*overloads, "..."], singleton: true)
         end

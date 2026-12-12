@@ -388,6 +388,11 @@ railscan はコントローラごとに `rate_limit`、`protect_from_forgery`、
 `ApplicationController` の Concern のように、一つのコントローラだけが include する Concern は、`included` のブロックとメソッドをそのコントローラの上で動かします。
 これでそこに書いたラムダからも、コントローラと Concern の private メソッドを呼べます。
 
+**belongs_to の default。**
+Rails は `belongs_to :account, default: -> { board.account }` のラムダをレコードの上で動かします。
+railscan はモデルの `belongs_to` にその関連のオーバーロードを書き、`default:` のラムダの self をそのモデルにします。
+これで `board` はレコードの上で検査されます。
+
 **private な定数。**
 `private_constant` で private にした定数は、ふつうの定数として書きます。
 RBS には private な定数がないからです。

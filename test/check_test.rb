@@ -118,49 +118,49 @@ class CheckTest < Minitest::Test
     assert_equal ["app/probe.rb:8:9: [error] Type `::LineItem` does not have method `sumary`"], found
   end
 
-# A method the app defines on a library class, in a file no checked
-# path holds, is the class's own: a misspelling is still refused.
-def test_a_library_class_answers_a_method_the_app_defines_on_it
-  found = Probe.check(<<~PROBE, rbs: "class Probe\n  def run: (ActiveModel::Errors errors) -> untyped\nend\n").map(&:to_s)
-    class Probe
-      def run(errors)
-        errors.count_text
-        errors.count_txt
+  # A method the app defines on a library class, in a file no checked
+  # path holds, is the class's own: a misspelling is still refused.
+  def test_a_library_class_answers_a_method_the_app_defines_on_it
+    found = Probe.check(<<~PROBE, rbs: "class Probe\n  def run: (ActiveModel::Errors errors) -> untyped\nend\n").map(&:to_s)
+      class Probe
+        def run(errors)
+          errors.count_text
+          errors.count_txt
+        end
       end
-    end
-  PROBE
-  assert_equal ["app/probe.rb:4:11: [error] Type `::ActiveModel::Errors` does not have method `count_txt`"], found
-end
+    PROBE
+    assert_equal ["app/probe.rb:4:11: [error] Type `::ActiveModel::Errors` does not have method `count_txt`"], found
+  end
 
-# A method a library defines on its own class that the library's signature
-# leaves out, such as CurrentAttributes.set, is answered untyped.
-def test_a_library_class_answers_a_method_its_signature_leaves_out
-  rbs = "class Probe\n  def run: () -> untyped\nend\n\nclass Shift < ActiveSupport::CurrentAttributes\nend\n"
-  found = Probe.check(<<~PROBE, rbs: rbs).map(&:to_s)
-    class Probe
-      def run
-        Shift.set(user: nil) { 1 }
-        Shift.sett(user: nil)
+  # A method a library defines on its own class that the library's signature
+  # leaves out, such as CurrentAttributes.set, is answered untyped.
+  def test_a_library_class_answers_a_method_its_signature_leaves_out
+    rbs = "class Probe\n  def run: () -> untyped\nend\n\nclass Shift < ActiveSupport::CurrentAttributes\nend\n"
+    found = Probe.check(<<~PROBE, rbs: rbs).map(&:to_s)
+      class Probe
+        def run
+          Shift.set(user: nil) { 1 }
+          Shift.sett(user: nil)
+        end
       end
-    end
-  PROBE
-  assert_equal ["app/probe.rb:4:10: [error] Type `singleton(::Shift)` does not have method `sett`"], found
-end
+    PROBE
+    assert_equal ["app/probe.rb:4:10: [error] Type `singleton(::Shift)` does not have method `sett`"], found
+  end
 
-# A class method that a macro of a library defines on a model, such as
-# the reader and writer of thread_mattr_accessor, is answered untyped.
-def test_a_model_answers_the_class_methods_a_macro_defines
-  found = Probe.check(<<~PROBE, rbs: PROBE_RBS).map(&:to_s)
-    class Probe
-      def run(customer, order)
-        Coupon.issuing = false
-        Coupon.issuing
-        Coupon.isuing
+  # A class method that a macro of a library defines on a model, such as
+  # the reader and writer of thread_mattr_accessor, is answered untyped.
+  def test_a_model_answers_the_class_methods_a_macro_defines
+    found = Probe.check(<<~PROBE, rbs: PROBE_RBS).map(&:to_s)
+      class Probe
+        def run(customer, order)
+          Coupon.issuing = false
+          Coupon.issuing
+          Coupon.isuing
+        end
       end
-    end
-  PROBE
-  assert_equal ["app/probe.rb:5:11: [error] Type `singleton(::Coupon)` does not have method `isuing`"], found
-end
+    PROBE
+    assert_equal ["app/probe.rb:5:11: [error] Type `singleton(::Coupon)` does not have method `isuing`"], found
+  end
 
   # A scope's block extends the relation the scope returns, so that
   # relation answers the block's methods, through a proxy too.

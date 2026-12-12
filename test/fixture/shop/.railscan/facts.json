@@ -1,5 +1,5 @@
 {
-  "railscan": 14,
+  "railscan": 15,
   "rails": "8.1.4.1",
   "inputs": {
     "digest": "933c98c19d8a89cc92b97f4abb2e088ffbafb7f292bca9916a81075ece49acd8",
@@ -1604,6 +1604,7 @@
           "foreign_key": "commentable_id",
           "optional": false,
           "scoped": false,
+          "defaulted": false,
           "collection": false,
           "ids": null,
           "extensions": []
@@ -1722,6 +1723,7 @@
           "foreign_key": "coupon_id",
           "optional": false,
           "scoped": false,
+          "defaulted": false,
           "collection": true,
           "ids": "order_ids",
           "extensions": [
@@ -1968,6 +1970,7 @@
           "foreign_key": "customer_id",
           "optional": false,
           "scoped": true,
+          "defaulted": false,
           "collection": true,
           "ids": "order_ids",
           "extensions": [
@@ -1981,6 +1984,7 @@
           "foreign_key": "customer_id",
           "optional": true,
           "scoped": true,
+          "defaulted": false,
           "collection": false,
           "ids": null,
           "extensions": []
@@ -1992,6 +1996,7 @@
           "foreign_key": "order_id",
           "optional": false,
           "scoped": false,
+          "defaulted": false,
           "collection": true,
           "ids": "line_item_ids",
           "extensions": []
@@ -2003,6 +2008,7 @@
           "foreign_key": "commentable_id",
           "optional": false,
           "scoped": false,
+          "defaulted": false,
           "collection": true,
           "ids": "comment_ids",
           "extensions": []
@@ -2210,6 +2216,7 @@
           "foreign_key": "coupon_id",
           "optional": false,
           "scoped": false,
+          "defaulted": false,
           "collection": true,
           "ids": "order_ids",
           "extensions": [
@@ -2391,6 +2398,7 @@
           "foreign_key": "order_id",
           "optional": false,
           "scoped": false,
+          "defaulted": false,
           "collection": false,
           "ids": null,
           "extensions": []
@@ -4077,6 +4085,7 @@
           "foreign_key": "customer_id",
           "optional": false,
           "scoped": false,
+          "defaulted": false,
           "collection": false,
           "ids": null,
           "extensions": []
@@ -4088,6 +4097,7 @@
           "foreign_key": "coupon_id",
           "optional": true,
           "scoped": false,
+          "defaulted": false,
           "collection": false,
           "ids": null,
           "extensions": []
@@ -4099,6 +4109,7 @@
           "foreign_key": "order_id",
           "optional": false,
           "scoped": false,
+          "defaulted": false,
           "collection": true,
           "ids": "line_item_ids",
           "extensions": []

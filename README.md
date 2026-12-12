@@ -181,6 +181,8 @@ railscan writes one file per class or module, at the path of its name: `Payments
 
 **Private constants.** A constant made private with `private_constant` is written as a plain constant, because RBS has no private constant. Ruby does not list one to the booted app, so railscan reads it from the file that defines it. Code in its own class can then use it, and Steep also lets code outside read it, which Ruby refuses.
 
+**The default of a belongs_to.** Rails runs the lambda of `belongs_to :account, default: -> { board.account }` on the record. railscan gives the model's `belongs_to` an overload for that association whose `default:` lambda takes the model as self, so `board` is checked on the record.
+
 **What Steep cannot follow.** Some Ruby that the skeletons describe exactly still draws a diagnostic, because Steep reads it another way. Steep counts a method defined in a block that railscan does not mark, such as one in the block of a scope, or an endless `def` in `class_methods do ... end` or in the block of an association, as a method of the class around the block. It types a lambda in a class body, such as a scope's body or `rescue_from ..., with: -> { ... }`, with the class as self. It refuses a splat, such as `new(*values)` or `new(**hash)`, into required parameters. The example app shows three of these. The last two lines come from the block of a scope in `Order`:
 
 ```

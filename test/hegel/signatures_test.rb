@@ -33,7 +33,7 @@ class SignaturesPropertyTest < Minitest::Test
     macro = tc.draw(sampled_from(%w[belongs_to has_one has_many has_and_belongs_to_many]))
     collection = %w[has_many has_and_belongs_to_many].include?(macro)
     Railscan::Facts::Association.new(name: association_name, macro: macro, model: tc.draw(optional(sampled_from(models))),
-                                    foreign_key: "#{association_name}_id", optional: tc.draw(booleans), scoped: tc.draw(booleans),
+                                    foreign_key: "#{association_name}_id", optional: tc.draw(booleans), scoped: tc.draw(booleans), defaulted: false,
                                     collection: collection, ids: collection ? "#{association_name}_ids" : nil,
                                     extensions: collection ? tc.draw(arrays(sampled_from(["Quote", "Pricing::Rule", "Unknown::Ext"]), max_size: 2, unique: true)) : [])
   end

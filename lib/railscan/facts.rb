@@ -28,7 +28,7 @@ module Railscan
 
   class Facts
     # The facts format. A change that an older railscan cannot read raises it.
-    FORMAT = 14 #: Integer
+    FORMAT = 15 #: Integer
 
     # The JSON is not facts this railscan can read.
     class Invalid < StandardError; end
@@ -107,7 +107,8 @@ module Railscan
 
     # model is nil when railscan cannot name the model it holds; the model's
     # untyped list says why. ids is the ids reader of a collection.
-    # extensions are the modules its proxy extends, by name.
+    # extensions are the modules its proxy extends, by name. defaulted says
+    # a belongs_to takes a lambda as its default, which Rails runs on the record.
     Association = Data.define(
       :name, #: String
       :macro, #: String
@@ -115,6 +116,7 @@ module Railscan
       :foreign_key, #: String | Array[String]
       :optional, #: bool
       :scoped, #: bool
+      :defaulted, #: bool
       :collection, #: bool
       :ids, #: String?
       :extensions #: Array[String]
@@ -538,6 +540,7 @@ module Railscan
           foreign_key: self["foreign_key"].string_or_strings,
           optional: boolean("optional"),
           scoped: boolean("scoped"),
+          defaulted: boolean("defaulted"),
           collection: boolean("collection"),
           ids: optional("ids", String),
           extensions: each("extensions") { _1.as(String) }
