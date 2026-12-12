@@ -48,6 +48,7 @@
 - A method the app's own files define on a library class, such as `accessible_to?` that an initializer defines on `ActiveStorage::Blob` in `ActiveSupport.on_load`, is declared on that class, untyped, unless a signature declares it. `railscan untyped` lists each. On a third open source app this took the diagnostics from 327 to 316, with no new ones.
 - A library's model that a signature declares as a plain class, such as `ActiveStorage::Attachment` or `ActionText::RichText`, gets the signature of an app's model, less what that signature declares: `ActiveStorage::Attachment.where(...)` and a column the app adds to its table, such as `slug`, are found. On two open source apps this took the diagnostics from 316 to 301 and from 46 to 40, with no new ones.
 - A public method that a library defines on its own class, such as `ActiveSupport::CurrentAttributes.set`, is answered untyped when no signature declares it on the class, on a module or an interface the signature includes or extends, or on an ancestor. `railscan untyped` lists each class with how many methods it got. On three open source apps this took the diagnostics from 301 to 296, from 85 to 82, and from 40 to 39, with no new ones.
+- A model answers the class methods that a library's macro defines on it, such as the reader and writer of `thread_mattr_accessor :recording`, untyped, as a class that is not a model already did. On an open source app this took the diagnostics from 296 to 293.
 
 ## [0.2.0] - 2026-12-12
 

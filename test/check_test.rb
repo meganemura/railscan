@@ -147,6 +147,21 @@ def test_a_library_class_answers_a_method_its_signature_leaves_out
   assert_equal ["app/probe.rb:4:10: [error] Type `singleton(::Shift)` does not have method `sett`"], found
 end
 
+# A class method that a macro of a library defines on a model, such as
+# the reader and writer of thread_mattr_accessor, is answered untyped.
+def test_a_model_answers_the_class_methods_a_macro_defines
+  found = Probe.check(<<~PROBE, rbs: PROBE_RBS).map(&:to_s)
+    class Probe
+      def run(customer, order)
+        Coupon.issuing = false
+        Coupon.issuing
+        Coupon.isuing
+      end
+    end
+  PROBE
+  assert_equal ["app/probe.rb:5:11: [error] Type `singleton(::Coupon)` does not have method `isuing`"], found
+end
+
   # A scope's block extends the relation the scope returns, so that
   # relation answers the block's methods, through a proxy too.
   def test_a_scope_answers_its_extension_methods

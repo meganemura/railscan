@@ -235,6 +235,15 @@ module Railscan
     # : (untyped, Array[String]) -> Array[Hash[Symbol, untyped]]
     def self.model_generated: (untyped, Array[String]) -> Array[Hash[Symbol, untyped]]
 
+    # The class methods a macro of a library defines on the class itself,
+    # such as the reader and writer of thread_mattr_accessor, which its
+    # superclass does not answer. Signatures leaves out the ones a model's
+    # signature already writes, such as its scopes.
+    # @rbs klass: untyped
+    # @rbs dirs: Array[String]
+    # : (untyped, Array[String]) -> Array[Hash[Symbol, untyped]]
+    def self.generated_class_methods: (untyped, Array[String]) -> Array[Hash[Symbol, untyped]]
+
     # The instance methods Rails generates for the class, which no
     # signature of a library can know: those defined on the class itself or
     # in a module that is not a public constant, by a file outside the app's

@@ -31,11 +31,11 @@ class ::Coupon < ::ApplicationRecord
   def self.find_or_initialize_by: (?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?code: untyped, ?percent: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?expires_on: ::Date? | ::Array[::Date? | ::Range[::Date?]] | ::Set[::Date? | ::Range[::Date?]] | ::Range[::Date?] | ::ActiveRecord::Relation, ?type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?orders: untyped, ?coupons: untyped) ?{ (::Coupon) -> void } -> ::Coupon
   def self.create_with: (?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?code: untyped, ?percent: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?expires_on: ::Date? | ::Array[::Date? | ::Range[::Date?]] | ::Set[::Date? | ::Range[::Date?]] | ::Range[::Date?] | ::ActiveRecord::Relation, ?type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?orders: untyped, ?coupons: untyped) -> ::Coupon::ActiveRecord_Relation
                       | (nil) -> ::Coupon::ActiveRecord_Relation
-  def self.new: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) ?{ (::Coupon) -> void } -> ::Coupon
+  def self.new: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order], ?issuing: untyped) ?{ (::Coupon) -> void } -> ::Coupon
               | (::Hash[::String, untyped] attributes) ?{ (::Coupon) -> void } -> ::Coupon
-  def self.create: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) ?{ (::Coupon) -> void } -> ::Coupon
+  def self.create: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order], ?issuing: untyped) ?{ (::Coupon) -> void } -> ::Coupon
                  | (::Hash[::String, untyped] attributes) ?{ (::Coupon) -> void } -> ::Coupon
-  def self.create!: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) ?{ (::Coupon) -> void } -> ::Coupon
+  def self.create!: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order], ?issuing: untyped) ?{ (::Coupon) -> void } -> ::Coupon
                   | (::Hash[::String, untyped] attributes) ?{ (::Coupon) -> void } -> ::Coupon
   def self.order: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::t), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?code: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?percent: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?expires_on: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?coupons: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?orders: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Coupon::ActiveRecord_Relation
   def self.reorder: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::t), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?code: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?percent: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?expires_on: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?coupons: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?orders: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Coupon::ActiveRecord_Relation
@@ -81,6 +81,9 @@ class ::Coupon < ::ApplicationRecord
                | (::Array[::Integer] ids) -> ::Array[::Coupon]
                | (::Integer, ::Integer, *::Integer) -> ::Array[::Coupon]
                | () { (::Coupon) -> boolish } -> ::Coupon?
+  def self.issuing: () ?{ (?) -> untyped } -> untyped
+  def self.issuing=: (untyped obj) ?{ (?) -> untyped } -> untyped
+  def self.issuing_default_value: () ?{ (?) -> untyped } -> untyped
 end
 
 interface ::Coupon::_Record
@@ -189,11 +192,11 @@ interface ::Coupon::_Record
   def orders=: (::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) -> (::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order])
   def order_ids: () -> ::Array[::Order::Id]
   def order_ids=: (::Array[(::Order::Id | ::Integer | ::String)]) -> ::Array[(::Order::Id | ::Integer | ::String)]
-  def update: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) -> bool
+  def update: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order], ?issuing: untyped) -> bool
             | (::Hash[::String, untyped] attributes) -> bool
-  def update!: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) -> true
+  def update!: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order], ?issuing: untyped) -> true
              | (::Hash[::String, untyped] attributes) -> true
-  def assign_attributes: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) -> void
+  def assign_attributes: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order], ?issuing: untyped) -> void
                        | (::Hash[::String, untyped] attributes) -> void
   def update_columns: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?) -> bool
                     | (::Hash[::String, untyped] attributes) -> bool
@@ -204,6 +207,8 @@ interface ::Coupon::_Record
   def decrement: (:id | :code | :percent | :expires_on | :type | ::String attribute, ?untyped by) -> ::Coupon
   def toggle: (:id | :code | :percent | :expires_on | :type | ::String attribute) -> ::Coupon
   def toggle!: (:id | :code | :percent | :expires_on | :type | ::String attribute) -> bool
+  def issuing: () ?{ (?) -> untyped } -> untyped
+  def issuing=: (untyped obj) ?{ (?) -> untyped } -> untyped
   def label: () ?{ (?) -> untyped } -> untyped
 end
 
@@ -235,13 +240,13 @@ class ::Coupon::ActiveRecord_Relation < ::ActiveRecord::Relation
   def find_or_initialize_by: (?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?code: untyped, ?percent: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?expires_on: ::Date? | ::Array[::Date? | ::Range[::Date?]] | ::Set[::Date? | ::Range[::Date?]] | ::Range[::Date?] | ::ActiveRecord::Relation, ?type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?orders: untyped, ?coupons: untyped) ?{ (::Coupon) -> void } -> ::Coupon
   def create_with: (?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?code: untyped, ?percent: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?expires_on: ::Date? | ::Array[::Date? | ::Range[::Date?]] | ::Set[::Date? | ::Range[::Date?]] | ::Range[::Date?] | ::ActiveRecord::Relation, ?type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?orders: untyped, ?coupons: untyped) -> ::Coupon::ActiveRecord_Relation
                  | (nil) -> ::Coupon::ActiveRecord_Relation
-  def new: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) ?{ (::Coupon) -> void } -> ::Coupon
+  def new: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order], ?issuing: untyped) ?{ (::Coupon) -> void } -> ::Coupon
          | (::Hash[::String, untyped] attributes) ?{ (::Coupon) -> void } -> ::Coupon
-  def build: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) ?{ (::Coupon) -> void } -> ::Coupon
+  def build: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order], ?issuing: untyped) ?{ (::Coupon) -> void } -> ::Coupon
            | (::Hash[::String, untyped] attributes) ?{ (::Coupon) -> void } -> ::Coupon
-  def create: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) ?{ (::Coupon) -> void } -> ::Coupon
+  def create: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order], ?issuing: untyped) ?{ (::Coupon) -> void } -> ::Coupon
             | (::Hash[::String, untyped] attributes) ?{ (::Coupon) -> void } -> ::Coupon
-  def create!: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) ?{ (::Coupon) -> void } -> ::Coupon
+  def create!: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order], ?issuing: untyped) ?{ (::Coupon) -> void } -> ::Coupon
              | (::Hash[::String, untyped] attributes) ?{ (::Coupon) -> void } -> ::Coupon
   def order: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::t), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?code: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?percent: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?expires_on: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?coupons: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?orders: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Coupon::ActiveRecord_Relation
   def reorder: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::t), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?code: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?percent: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?expires_on: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?coupons: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?orders: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Coupon::ActiveRecord_Relation
@@ -287,6 +292,9 @@ class ::Coupon::ActiveRecord_Relation < ::ActiveRecord::Relation
           | (::Array[::Integer] ids) -> ::Array[::Coupon]
           | (::Integer, ::Integer, *::Integer) -> ::Array[::Coupon]
           | () { (::Coupon) -> boolish } -> ::Coupon?
+  def issuing: () ?{ (?) -> untyped } -> untyped
+  def issuing=: (untyped obj) ?{ (?) -> untyped } -> untyped
+  def issuing_default_value: () ?{ (?) -> untyped } -> untyped
   def label_prefix: () ?{ (?) -> untyped } -> untyped
 end
 
@@ -318,13 +326,13 @@ class ::Coupon::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Asso
   def find_or_initialize_by: (?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?code: untyped, ?percent: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?expires_on: ::Date? | ::Array[::Date? | ::Range[::Date?]] | ::Set[::Date? | ::Range[::Date?]] | ::Range[::Date?] | ::ActiveRecord::Relation, ?type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?orders: untyped, ?coupons: untyped) ?{ (::Coupon) -> void } -> ::Coupon
   def create_with: (?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?code: untyped, ?percent: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?expires_on: ::Date? | ::Array[::Date? | ::Range[::Date?]] | ::Set[::Date? | ::Range[::Date?]] | ::Range[::Date?] | ::ActiveRecord::Relation, ?type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?orders: untyped, ?coupons: untyped) -> ::Coupon::ActiveRecord_Relation
                  | (nil) -> ::Coupon::ActiveRecord_Relation
-  def new: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) ?{ (::Coupon) -> void } -> ::Coupon
+  def new: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order], ?issuing: untyped) ?{ (::Coupon) -> void } -> ::Coupon
          | (::Hash[::String, untyped] attributes) ?{ (::Coupon) -> void } -> ::Coupon
-  def build: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) ?{ (::Coupon) -> void } -> ::Coupon
+  def build: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order], ?issuing: untyped) ?{ (::Coupon) -> void } -> ::Coupon
            | (::Hash[::String, untyped] attributes) ?{ (::Coupon) -> void } -> ::Coupon
-  def create: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) ?{ (::Coupon) -> void } -> ::Coupon
+  def create: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order], ?issuing: untyped) ?{ (::Coupon) -> void } -> ::Coupon
             | (::Hash[::String, untyped] attributes) ?{ (::Coupon) -> void } -> ::Coupon
-  def create!: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) ?{ (::Coupon) -> void } -> ::Coupon
+  def create!: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order], ?issuing: untyped) ?{ (::Coupon) -> void } -> ::Coupon
              | (::Hash[::String, untyped] attributes) ?{ (::Coupon) -> void } -> ::Coupon
   def order: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::t), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?code: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?percent: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?expires_on: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?coupons: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?orders: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Coupon::ActiveRecord_Relation
   def reorder: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::t), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?code: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?percent: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?expires_on: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?coupons: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?orders: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Coupon::ActiveRecord_Relation
@@ -370,6 +378,9 @@ class ::Coupon::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Asso
           | (::Array[::Integer] ids) -> ::Array[::Coupon]
           | (::Integer, ::Integer, *::Integer) -> ::Array[::Coupon]
           | () { (::Coupon) -> boolish } -> ::Coupon?
+  def issuing: () ?{ (?) -> untyped } -> untyped
+  def issuing=: (untyped obj) ?{ (?) -> untyped } -> untyped
+  def issuing_default_value: () ?{ (?) -> untyped } -> untyped
   def label_prefix: () ?{ (?) -> untyped } -> untyped
   def reload: () -> self
   def replace: (::Array[::Coupon] | ::Coupon::ActiveRecord_Associations_CollectionProxy) -> self

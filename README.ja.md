@@ -426,7 +426,7 @@ app/models/order.rb:21:23: [error] Type `::Order` does not have method `order`
 | 関連の拡張(`extend:` かブロック) | 読み出しが、プロキシとそのモジュールをあわせた型を返します | 読み出しでは正確。`where` などでつないだリレーションはそのメソッドに答えないので、Steep はその呼び出しを拒みます |
 | enum | 述語、`!` の付いたメソッド、スコープと、カラムの値としてのラベル | 正確 |
 | スコープ | モデル、リレーション、プロキシのメソッドと、インターフェース `_Scope_<name>` を通したスコープのブロックのメソッド | 引数は untyped。スコープからつないだリレーションはブロックのメソッドに答えないので、Steep はその呼び出しを拒みます |
-| Rails が生成するメソッド(`has_secure_password`、`has_secure_token`、`accepts_nested_attributes_for`、`delegated_type`、ストアのアクセサ、添付) | Ruby が示す引数を持つ、それぞれのメソッド | 戻り値は untyped |
+| Rails が生成するメソッド(`has_secure_password`、`has_secure_token`、`accepts_nested_attributes_for`、`delegated_type`、ストアのアクセサ、添付、`thread_mattr_accessor` などのクラスメソッド) | Ruby が示す引数を持つ、それぞれのメソッド | 戻り値は untyped |
 | `delegate_missing_to` | 一つのモデルへの関連なら、そのモデルの public なメソッドのうち、レコード自身が答えないもの | 戻り値は untyped。ほかの行き先には何も宣言せず、`railscan untyped` が並べます |
 | リレーションやプロキシでの、モデルのクラスメソッド | アプリのファイルがモデルに与える public なクラスメソッドと、`has_secure_password` の `find_by_password_reset_token` のように Rails がそのモデルだけに定義するもの | untyped |
 | テーブルのないモデル | クエリのメソッド | untyped。`railscan untyped` が並べます |

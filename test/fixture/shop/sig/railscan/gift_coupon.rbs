@@ -284,6 +284,9 @@ class ::GiftCoupon::ActiveRecord_Relation < ::ActiveRecord::Relation
           | (::Array[::Integer] ids) -> ::Array[::GiftCoupon]
           | (::Integer, ::Integer, *::Integer) -> ::Array[::GiftCoupon]
           | () { (::GiftCoupon) -> boolish } -> ::GiftCoupon?
+  def issuing: () ?{ (?) -> untyped } -> untyped
+  def issuing=: (untyped obj) ?{ (?) -> untyped } -> untyped
+  def issuing_default_value: () ?{ (?) -> untyped } -> untyped
   def label_prefix: () ?{ (?) -> untyped } -> untyped
 end
 
@@ -367,6 +370,9 @@ class ::GiftCoupon::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::
           | (::Array[::Integer] ids) -> ::Array[::GiftCoupon]
           | (::Integer, ::Integer, *::Integer) -> ::Array[::GiftCoupon]
           | () { (::GiftCoupon) -> boolish } -> ::GiftCoupon?
+  def issuing: () ?{ (?) -> untyped } -> untyped
+  def issuing=: (untyped obj) ?{ (?) -> untyped } -> untyped
+  def issuing_default_value: () ?{ (?) -> untyped } -> untyped
   def label_prefix: () ?{ (?) -> untyped } -> untyped
   def reload: () -> self
   def replace: (::Array[::GiftCoupon] | ::GiftCoupon::ActiveRecord_Associations_CollectionProxy) -> self

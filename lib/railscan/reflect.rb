@@ -458,9 +458,27 @@ module Railscan
     #: (untyped, Array[String]) -> Array[Hash[Symbol, untyped]]
     def self.model_generated(klass, dirs)
       nested = klass.nested_attributes_options.keys.map { "#{_1}_attributes=" }
-      generated(klass, dirs) do |name, owner|
+      instance = generated(klass, dirs) do |name, owner|
         name.start_with?("autosave_associated_records_for_", "validate_associated_records_for_") ||
           (owner.name&.end_with?("::GeneratedAttributeMethods", "::GeneratedAssociationMethods") && !nested.include?(name))
+      end
+      instance + generated_class_methods(klass, dirs)
+    end
+
+    # The class methods a macro of a library defines on the class itself,
+    # such as the reader and writer of thread_mattr_accessor, which its
+    # superclass does not answer. Signatures leaves out the ones a model's
+    # signature already writes, such as its scopes.
+    # @rbs klass: untyped
+    # @rbs dirs: Array[String]
+    #: (untyped, Array[String]) -> Array[Hash[Symbol, untyped]]
+    def self.generated_class_methods(klass, dirs)
+      klass.singleton_class.public_instance_methods(false).sort.filter_map do |name|
+        method = klass.method(name)
+        # respond_to? on an abstract model loads its schema, which it has none of.
+        next if name.start_with?("_") || klass.superclass.singleton_class.method_defined?(name) || !outside?(method, dirs)
+
+        method_fact(name, true, "public", method)
       end
     end
 
@@ -1159,13 +1177,7 @@ module Railscan
         return [] unless mod.is_a?(Class) && !(defined?(ActiveRecord::Base) && mod < ActiveRecord::Base)
 
         instance = Reflect.generated(mod, @dirs) { |_, owner| @url_helpers.values.any? { _1 <= owner } }
-        singleton = mod.singleton_class.public_instance_methods(false).sort.filter_map do |name|
-          method = mod.method(name)
-          next if name.start_with?("_") || mod.superclass.respond_to?(name) || !Reflect.outside?(method, @dirs)
-
-          Reflect.method_fact(name, true, "public", method)
-        end
-        instance + singleton + forwarded(mod) + identifiers(mod)
+        instance + Reflect.generated_class_methods(mod, @dirs) + forwarded(mod) + identifiers(mod)
       end
 
       # Action Cable defines each identifier the connection declares with

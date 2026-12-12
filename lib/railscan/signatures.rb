@@ -1580,9 +1580,9 @@ module Railscan
       #: () -> Array[String?]
       def generated_methods
         @model.generated_methods.map do |method|
-          next if method.name.include?("`") || @written.include?([@model.name, false, method.name])
+          next if method.name.include?("`") || @written.include?([@model.name, method.singleton, method.name])
 
-          line = define(method.name, ["#{Signatures.parameters(method.parameters)} #{BLOCK} -> untyped"])
+          line = define(method.name, ["#{Signatures.parameters(method.parameters)} #{BLOCK} -> untyped"], singleton: method.singleton)
           line && method.visibility == "private" ? "private #{line}" : line
         end
       end
