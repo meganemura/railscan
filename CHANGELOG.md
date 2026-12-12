@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The gem's RBS manifest loads the signatures it references from `rbs`, `logger`, `prism`, `pathname`.
+
 - `Rails.application.routes.url_helpers.room_path(room)`, as a model or a job calls a route helper, is typed: the module Rails returns there answers each `_path` and `_url` helper with a String. This needs the Rails signatures of the RBS collection, which name that module. On the same app this took 6 more diagnostics away.
 - In code read from its source, a class, a module, or a constant inside `ActiveSupport.on_load do ... end` gets a skeleton, as if written around the block, and Active Support's `delegate` defines its methods, public unless `private: true`, with the prefix the options give. On the same open source app this took the diagnostics from 234 to 195, with no new ones.
 - A constant made private with `private_constant` is declared in the skeleton, read from the file that defines it, since Ruby lists no private constant to the booted app. Its own class no longer draws `Cannot find the declaration of constant` for it. RBS has no private constant, so Steep also lets code outside read it.
