@@ -151,6 +151,22 @@ module Railscan
     #: (Facts, Declarations, ?Array[Outline::Namespace]) -> Array[[String, Facts::Untyped]]
     def self.untyped(facts, declared, outlines = []) = Writer.new(facts, declared, outlines).untyped
 
+    # The standard libraries of RBS's that declare a class or module the
+    # app leans on and the signatures it reads do not declare: what the
+    # Steepfile should read, by the names its library takes.
+    # @rbs facts: Facts
+    # @rbs declared: Declarations
+    #: (Facts, Declarations) -> Array[String]
+    def self.standard_libraries(facts, declared)
+      (facts.outside || []).filter_map do |found|
+        library = found.library
+        next unless library && STANDARD_LIBRARIES.include?(library)
+        next if declared.declared?(found.namespace.name) || facts.namespace(found.namespace.name)
+
+        library
+      end.uniq.sort
+    end
+
     # Whether the signatures the app reads, railscan's own among them,
     # declare the class or module named; and, by the module a block of
     # methods defines, the self that runs them: for a concern's

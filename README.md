@@ -73,7 +73,7 @@ Run each command from the app's root.
   1. With no `Steepfile`, it writes one with a single target that reads `sig` and checks whichever of `app` and `lib` the app has. A Steepfile that is there is never changed: when it reads no signature in `sig/railscan`, init prints the line to add.
   2. With no `rbs_collection.yaml`, it writes the one `rbs collection init` writes. When the collection is not installed, it runs `rbs collection install` in the bundle railscan runs in, which is the app's own when the app's Gemfile names railscan. When the install fails, it prints the install's output and what to run by hand, and goes on.
   3. With no `config/railscan.rb`, it writes one with a commented-out `Railscan.attribute_type` line for each attribute type railscan does not know, so the app fills in two classes and uncomments it.
-  4. It writes the facts and the signatures, as `railscan rbs` does.
+  4. It writes the facts and the signatures, as `railscan rbs` does. When it wrote the Steepfile in step 1 and the app leans on a class of a standard library that RBS ships signatures for, such as `Net::HTTP`, it adds that library to the Steepfile, such as `library "net-http"`, and prints the line.
   5. With no `.railscan/baseline.json`, it writes one, as `railscan baseline` does, and prints the diagnostics railscan rewrote and the count. When there is one, it prints what `railscan check` would. When the collection is not installed or the Steepfile reads no signature in `sig/railscan`, it writes no baseline and says why.
 
   It ends with the files to commit, `.gem_rbs_collection/` for `.gitignore`, and the two commands that matter from there. It exits 1 when it could not write the baseline, and 0 otherwise.

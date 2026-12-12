@@ -38,11 +38,14 @@ module Railscan
     CHECKED = %w[app lib].freeze #: Array[String]
 
     # One target that reads every signature under sig/, railscan's
-    # included, and checks the given directories.
+    # included, and checks the given directories. It reads the standard
+    # libraries given, which RBS ships and the collection does not bring.
     # @rbs directories: Array[String]
-    #: (Array[String]) -> String
-    def self.steepfile(directories)
+    # @rbs libraries: Array[String]
+    #: (Array[String], ?Array[String]) -> String
+    def self.steepfile(directories, libraries = [])
       check = directories.empty? ? "" : "  check #{directories.map(&:inspect).join(", ")}\n"
+      library = libraries.empty? ? "" : "  library #{libraries.map(&:inspect).join(", ")}\n"
       <<~RUBY
         # frozen_string_literal: true
 
@@ -50,7 +53,7 @@ module Railscan
         # railscan writes. rbs_collection.yaml brings the gems' signatures.
         target :app do
           signature "sig"
-        #{check}end
+        #{library}#{check}end
       RUBY
     end
 

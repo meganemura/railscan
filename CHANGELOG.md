@@ -16,6 +16,7 @@
 - An Action Cable channel answers each identifier of the app's connection, such as `current_user` from `identified_by :current_user`, untyped. Action Cable defines those methods on a channel only when a client subscribes, so the booted app does not list them. On the same app this took the diagnostics from 174 to 167.
 - In the method of a concern that one model alone includes, `self.class` is that model, so `self.class.generate_token` calls the model's class methods and the concern's `ClassMethods`. On the same app this took the diagnostics from 167 to 163.
 - A method defined in the block of `has_many :items do` is checked as a method of the module Active Record makes of the block, run on the association's proxy, so `proxy_association`, `where`, and the block's other methods are found. On the same app this took the diagnostics from 163 to 156.
+- `init` adds the standard libraries the app leans on, such as `library "net-http", "ipaddr"`, to the Steepfile it writes, once it has read the app. A Steepfile the app already has is not changed. On the same app, a fresh `init` gave 132 diagnostics, not 156.
 - The facts format is 7, so railscan reads the app again once after the upgrade. `railscan check --frozen` asks for `railscan rbs` until then.
 - `init` runs `rbs collection install` with the app's own Gemfile, so the collection holds the app's gems even when railscan runs in another bundle.
 - `check`, `baseline`, and `unchecked` stop with a sentence when the RBS collection is not installed, rather than report every file as one the checker stopped on.

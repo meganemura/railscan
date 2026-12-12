@@ -90,6 +90,7 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
   3. `config/railscan.rb` が無ければ、railscan が知らない属性の型ごとに、コメントにした `Railscan.attribute_type` の行を持つファイルを書きます。
      アプリはクラスを二つ埋めて、コメントを外します。
   4. `railscan rbs` と同じように facts と RBS を書きます。
+     手順 1 で Steepfile を書いていて、アプリが `Net::HTTP` のような、RBS が署名を持つ標準ライブラリのクラスを使っていれば、そのライブラリを `library "net-http"` のように Steepfile に足し、その一行を出します。
   5. `.railscan/baseline.json` が無ければ、`railscan baseline` と同じように書き、railscan が言い直した診断と数を出します。
      すでにあれば、`railscan check` が出すものを出します。
      コレクションが入っていないか、Steepfile が `sig/railscan` の RBS を一つも読まないときは、ベースラインを書かずに、その理由を出します。

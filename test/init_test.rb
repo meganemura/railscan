@@ -31,6 +31,7 @@ class InitTest < Minitest::Test
         check "app", "lib"
       end
     RUBY
+    assert_includes Railscan::Init.steepfile(%w[app], %w[ipaddr net-http]), %(  signature "sig"\n  library "ipaddr", "net-http"\n  check "app"\nend\n)
     assert_equal <<~RUBY, Railscan::Init.steepfile([])
       # frozen_string_literal: true
 
@@ -52,6 +53,25 @@ class InitTest < Minitest::Test
       # For example:
       # Railscan.attribute_type "Money::Type", reads: Money, writes: [Money, Integer]
     RUBY
+  end
+
+  # The standard libraries the app leans on are known once the app is
+  # read, so a Steepfile init wrote then reads them, and no class of one
+  # is left untyped.
+  def test_a_steepfile_init_writes_reads_the_standard_libraries_the_app_leans_on
+    Shop.require!(self)
+    Dir.mktmpdir do |dir|
+      bare(dir)
+      File.write(File.join(dir, "app/services/carrier_link.rb"), "require \"net/http\"\n\nclass CarrierLink < Net::HTTP\nend\n")
+      status, out, = Shop.railscan(dir, "init")
+      assert_equal 0, status
+      assert_includes out, %(wrote Steepfile\nrbs_collection.yaml is already there\nwrote config/railscan.rb\nadded library "net-http" to Steepfile\n)
+      assert_equal Railscan::Init.steepfile(%w[app], %w[net-http]), File.read(File.join(dir, "Steepfile"))
+      assert_includes File.read(File.join(dir, "sig/railscan/carrier_link.rbs")), "class ::CarrierLink < ::Net::HTTP"
+      status, out, = Shop.railscan(dir, "untyped")
+      assert_equal 0, status
+      refute_includes out, "net-http"
+    end
   end
 
   def test_a_bare_app_gets_its_first_check_and_a_second_run_writes_nothing

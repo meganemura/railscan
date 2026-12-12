@@ -19,10 +19,12 @@ module Railscan
     CHECKED: Array[String]
 
     # One target that reads every signature under sig/, railscan's
-    # included, and checks the given directories.
+    # included, and checks the given directories. It reads the standard
+    # libraries given, which RBS ships and the collection does not bring.
     # @rbs directories: Array[String]
-    # : (Array[String]) -> String
-    def self.steepfile: (Array[String]) -> String
+    # @rbs libraries: Array[String]
+    # : (Array[String], ?Array[String]) -> String
+    def self.steepfile: (Array[String], ?Array[String]) -> String
 
     # A line, commented out, for each attribute type railscan does not
     # know, so the app fills in two classes and uncomments it.

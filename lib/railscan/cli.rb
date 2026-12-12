@@ -249,7 +249,8 @@ module Railscan
       end
 
       root = @workspace.root
-      wrote_steepfile = write_once(Init::STEEPFILE) { Init.steepfile(Init::CHECKED.select { File.directory?(File.join(root, _1)) }) }
+      checked = Init::CHECKED.select { File.directory?(File.join(root, _1)) }
+      wrote_steepfile = write_once(Init::STEEPFILE) { Init.steepfile(checked) }
       wrote_collection = write_once(Init::COLLECTION) { Init::COLLECTION_TEXT }
       # Steep reads which collection a target uses when it reads the
       # Steepfile, so the project is read after both are there.
@@ -277,6 +278,17 @@ module Railscan
         facts = @workspace.fresh_facts(declared, libraries: project.missing_collection.nil?, checked: project.checked_files)
       else
         @out.puts "#{Init::CONFIG} is already there"
+      end
+      # Which standard libraries the app leans on is known once the app is
+      # read. A Steepfile railscan wrote just now is railscan's to finish;
+      # one the app had stays as it is, and railscan untyped names them.
+      libraries = wrote_steepfile && missing.nil? ? Signatures.standard_libraries(facts, declared) : [] #: Array[String]
+      unless libraries.empty?
+        File.write(File.join(root, Init::STEEPFILE), Init.steepfile(checked, libraries))
+        @out.puts "added library #{libraries.map(&:inspect).join(", ")} to #{Init::STEEPFILE}"
+        project = Project.open(root)
+        declared = declarations(project)
+        facts = @workspace.fresh_facts(declared, libraries: true, checked: project.checked_files)
       end
       @out.puts(facts.to_json == before ? "#{Workspace::FACTS} is up to date" : "wrote #{Workspace::FACTS} (#{count(facts.models.size, "model")})")
       sources = outlines(project, facts)
