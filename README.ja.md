@@ -361,9 +361,11 @@ railscan は、ブロックが始まる行の行末にコメントを足して�
 Concern の `class_methods do` には `# @implements ::Concern::ClassMethods` を足し、その中の各メソッドの `def` の行に `# @type self: singleton(::Model)` を足します。
 このモデルは Concern を include する一つのモデル、なければ Concern の self 型で、メソッドはそのクラスの上で動きます。
 Concern が自分で書いた `module ClassMethods` には `@implements` は要らず、その中のメソッドに同じ `@type self` を足します。
-`ActiveSupport.on_load(:active_storage_blob) do` のブロックには、メソッドを定義するなら Rails がそれを動かしたクラスの `# @implements ::ActiveStorage::Blob` を、定義しないなら `# @type self: singleton(::ActiveStorage::Blob)` を足します。
-モデルや Concern の `included do` の中の `has_many :items do` のブロックには、Active Record がそのブロックから作るモジュールの `# @implements ::Model::ItemsAssociationExtension` を足し、その中の各メソッドの `def` の行に `# @type self: ::Item::ActiveRecord_Associations_CollectionProxy & ::Model::ItemsAssociationExtension` を足します。
-そのモジュールを extend する関連がすべて一つのモデルを持つとき、メソッドはそのモジュールを extend したプロキシの上で動くからです。
+`ActiveSupport.on_load(:active_storage_blob) do` のブロック内でメソッドを定義している場合は、Rails がブロックを実行したクラスを示す `# @implements ::ActiveStorage::Blob` を追加します。
+メソッドを定義していない場合は `# @type self: singleton(::ActiveStorage::Blob)` を追加します。
+モデル内や Concern の `included do` 内にある `has_many :items do` のブロックには、Active Record がそのブロックから生成するモジュールを示す `# @implements ::Model::ItemsAssociationExtension` を追加します。
+そのモジュールを extend するすべての関連が同じモデルを参照する場合は、各メソッドの `def` の行に `# @type self: ::Item::ActiveRecord_Associations_CollectionProxy & ::Model::ItemsAssociationExtension` を追加します。
+これは、モジュールを extend したプロキシがメソッド実行時の self になるためです。
 `before_action do`、`before_save do`、`rescue_from KeyError do`、`content_security_policy do |policy|` のように、Rails がインスタンスの上で動かすコールバックのブロックには、`# @type self: ::Klass` を足します。
 クラスの本体でも、Concern の `included do` の中でも同じです。
 Concern では、include するクラスが一つならそのクラス、そうでなければ `::ApplicationController & ::Concern` のように self 型と Concern を合わせた型にします。
