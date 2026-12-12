@@ -52,6 +52,18 @@ module Mail
   end
 end
 
+module ActionCable
+  module Channel
+    class Base
+    end
+  end
+
+  module Connection
+    class Base
+    end
+  end
+end
+
 module ActionDispatch
   module Routing
     module UrlFor

@@ -205,6 +205,8 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
 引数と戻り値はすべて `untyped` で、`initialize` は `void` を返し、どのメソッドも省略できるブロックを受け取ります。
 引数の数の違う呼び出し、メソッドが受け取らないキーワード、クラスが持たないメソッドはエラーになります。
 それ以外はエラーになりません。
+Action Cable のチャネルは、アプリのコネクションの識別子、たとえば `identified_by :current_user` の `current_user` にも untyped で答えます。
+Action Cable はクライアントが購読したときにはじめて、そのメソッドをチャネルに定義するからです。
 
 ```rbs
 # sig/railscan/shipping_quote.rbs

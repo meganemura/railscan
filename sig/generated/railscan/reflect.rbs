@@ -393,6 +393,13 @@ module Railscan
       # : (untyped) -> Array[Hash[Symbol, untyped]]
       def generated: (untyped) -> Array[Hash[Symbol, untyped]]
 
+      # Action Cable defines each identifier the connection declares with
+      # identified_by on every channel instance as it subscribes, so a
+      # channel answers current_user. Nothing defines it on the class.
+      # @rbs mod: untyped
+      # : (untyped) -> Array[Hash[Symbol, untyped]]
+      def identifiers: (untyped) -> Array[Hash[Symbol, untyped]]
+
       # @rbs mod: untyped
       # : (untyped) -> Array[Hash[Symbol, untyped]]
       def forwarded: (untyped) -> Array[Hash[Symbol, untyped]]

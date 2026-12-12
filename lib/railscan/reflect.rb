@@ -859,7 +859,25 @@ module Railscan
 
           Reflect.method_fact(name, true, "public", method)
         end
-        instance + singleton + forwarded(mod)
+        instance + singleton + forwarded(mod) + identifiers(mod)
+      end
+
+      # Action Cable defines each identifier the connection declares with
+      # identified_by on every channel instance as it subscribes, so a
+      # channel answers current_user. Nothing defines it on the class.
+      # @rbs mod: untyped
+      #: (untyped) -> Array[Hash[Symbol, untyped]]
+      def identifiers(mod)
+        return [] unless defined?(ActionCable::Channel::Base) && mod < ActionCable::Channel::Base
+
+        connection = ActionCable.server.config.connection_class&.call
+        return [] unless connection.respond_to?(:identifiers)
+
+        connection.identifiers.map(&:to_s).sort.reject { mod.method_defined?(_1) || mod.private_method_defined?(_1) }.map do |name|
+          { name: name, singleton: false, visibility: "public", parameters: [] }
+        end
+      rescue StandardError, ScriptError
+        []
       end
 
       # @rbs mod: untyped

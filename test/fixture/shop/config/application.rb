@@ -6,6 +6,7 @@ require "rails"
 require "active_model/railtie"
 require "active_record/railtie"
 require "action_mailer/railtie"
+require "action_cable/engine"
 
 Bundler.require(*Rails.groups)
 require_relative "../vendor/tracking/tracking"

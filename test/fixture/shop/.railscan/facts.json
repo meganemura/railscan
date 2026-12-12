@@ -2,7 +2,7 @@
   "railscan": 7,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "ce42e95c6ab4a0445609441279bb1d73bb8f69e263a3a9bb1643e2714437b3c8",
+    "digest": "b9256b0c102e95bd71b4e5c173b9f55875f76ee403f8ec45d5625707f517ee2f",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -13,6 +13,7 @@
       "config/application.rb",
       "config/routes.rb",
       "config/routes/**/*.rb",
+      "app/channels/**/*.rb",
       "app/helpers/**/*.rb",
       "app/mailers/**/*.rb",
       "app/models/**/*.rb",
@@ -25,6 +26,9 @@
     "files": {
       "Gemfile.lock": "2a7a037b0fb55f572c46e852fc6948490e8c57742229793b34f4eb927ff779d4",
       "Steepfile": "1a123d9b0c58f078d3926433723abb0c76232864f1c01a1f545638fc6d924739",
+      "app/channels/application_cable/channel.rb": "d4b6a7cbfcc12df0beaef86e4aaa0e9788aa6949c832985eedd518f03d72d72c",
+      "app/channels/application_cable/connection.rb": "dcea84ee636dad131e8418bd75bec7ad1f486203c5bd8f873e8a410ead4df846",
+      "app/channels/order_channel.rb": "106e859882581b56b88bc39d47ab8cc6dbb201b1b853480638a45405f1ef9c96",
       "app/helpers/receipts_helper.rb": "a82009537636be48c1cb41817521ade42a1d4ed0566ec92ee57e994d5cdb0737",
       "app/mailers/receipt_mailer.rb": "1a54eb1114eec213ae603d93e8ad0441b4f72df3de2d2cce30335d9da9ac42fb",
       "app/models/address.rb": "686b03f777826c4bd3cd08135ac58e4b1ab18fe6e3216c3120d85f23a935281b",
@@ -53,7 +57,7 @@
       "app/services/receipt_link.rb": "ab8c7a35d93a2f12b9930d0f482e0c689387fcc90a83b5e70bcd0ee5adaa8acc",
       "app/services/restock.rb": "2b34d0603b5c12255925f6bc8559f85574a270d6dda25d4c616082a92fa90253",
       "app/services/shipping_quote.rb": "4ebe866d3da02b3666a1c1bc8a170148fcd6f66273907c6cb4e4f83b348980e3",
-      "config/application.rb": "246c707520189734c1a4d58d6202e3f6a5c6d0298f063c2b4c30c8a5203c4b44",
+      "config/application.rb": "c889f163a7276a3de12060a13f06c255e66fda6eda2af7d851f18780829c5cf4",
       "config/railscan.rb": "0903d45c2499a41f25ce287f2b080ba25429b883a7e5d3e7ec222b3f1e9f99a3",
       "config/routes.rb": "e683c705530196e7522de90c1e9a04ec8802be050562172a9e14a41aa2887d1e",
       "db/schema.rb": "e1ead65c85037ab2fb7f63f02f493f350832a5318f07b2edb38debed0a0b0914",
@@ -98,6 +102,72 @@
       },
       "url_helpers": null,
       "generated_methods": [],
+      "mailer_actions": []
+    },
+    {
+      "name": "ApplicationCable",
+      "kind": "module",
+      "superclass": null,
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [],
+      "record": null,
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
+    },
+    {
+      "name": "ApplicationCable::Channel",
+      "kind": "class",
+      "superclass": "ActionCable::Channel::Base",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [],
+      "record": null,
+      "url_helpers": null,
+      "generated_methods": [
+        {
+          "name": "current_customer",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
+      "mailer_actions": []
+    },
+    {
+      "name": "ApplicationCable::Connection",
+      "kind": "class",
+      "superclass": "ActionCable::Connection::Base",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [],
+      "record": null,
+      "url_helpers": null,
+      "generated_methods": [
+        {
+          "name": "current_customer",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "current_customer=",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req"
+            ]
+          ]
+        }
+      ],
       "mailer_actions": []
     },
     {
@@ -616,6 +686,34 @@
       "record": null,
       "url_helpers": null,
       "generated_methods": [],
+      "mailer_actions": []
+    },
+    {
+      "name": "OrderChannel",
+      "kind": "class",
+      "superclass": "ApplicationCable::Channel",
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "subscribed",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
+      "record": null,
+      "url_helpers": null,
+      "generated_methods": [
+        {
+          "name": "current_customer",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
       "mailer_actions": []
     },
     {
