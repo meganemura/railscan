@@ -392,7 +392,7 @@ app/models/order.rb:21:23: [error] Type `::Order` does not have method `order`
 | `delegate_missing_to` | 一つのモデルへの関連なら、そのモデルの public なメソッドのうち、レコード自身が答えないもの | 戻り値は untyped。ほかの行き先には何も宣言せず、`railscan untyped` が並べます |
 | リレーションやプロキシでの、モデルのクラスメソッド | アプリのファイルがモデルに与える public なクラスメソッド | untyped |
 | テーブルの無いモデル | クエリのメソッド | untyped。`railscan untyped` が並べます |
-| ルートのヘルパー | Rails が取り込むところと、結合テストとシステムテストでの `_path` と `_url` のヘルパー | 戻り値は `String`、引数は untyped |
+| ルートのヘルパー | Rails が取り込むところ、`Rails.application.routes.url_helpers` そのもの、結合テストとシステムテストでの `_path` と `_url` のヘルパー | 戻り値は `String`、引数は untyped |
 | メーラー | クラスメソッドとしての各アクションと、`with` のあとの各アクション | 戻り値は配送と `Mail::Message` をあわせた型、引数は untyped |
 | `CurrentAttributes` | public なインスタンスメソッドを、クラスメソッドとして | untyped |
 | アプリのほかのクラスとモジュール | 骨組み(スーパークラス、混ぜ込むモジュール、定数、引数付きの各メソッド) | 形は正確で、型はすべて untyped |

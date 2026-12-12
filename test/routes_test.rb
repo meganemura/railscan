@@ -30,6 +30,15 @@ class RoutesTest < Minitest::Test
     RUBY
   end
 
+  def test_the_module_of_url_helpers_answers_each_helper_itself
+    assert_equal ["app/probe.rb:5:8: [error] Type `singleton(::ActionDispatch::Routing::RouteSet::RouteSet_AnonymousModule)` does not have method `ordr_path`"],
+      check(<<~RUBY)
+        helpers = Rails.application.routes.url_helpers
+        helpers.order_path(order).upcase + helpers.order_url(order)
+        helpers.ordr_path(order)
+      RUBY
+  end
+
   def test_a_mailer_has_only_the_url_helpers
     namespaces = Shop.facts.namespaces.map { _1.name == "ReceiptLink" ? _1.with(url_helpers: "urls") : _1 }
     assert_equal ["app/probe.rb:4:5: [error] Type `::ReceiptLink` does not have method `order_path`"],

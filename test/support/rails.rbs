@@ -56,6 +56,21 @@ module ActionDispatch
   module Routing
     module UrlFor
     end
+
+    class RouteSet
+      def url_helpers: (?bool supports_path) -> singleton(RouteSet_AnonymousModule)
+
+      module RouteSet_AnonymousModule
+      end
+    end
+  end
+end
+
+module Rails
+  def self.application: () -> Application
+
+  class Application
+    def routes: () -> ActionDispatch::Routing::RouteSet
   end
 end
 

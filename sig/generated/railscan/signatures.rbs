@@ -74,6 +74,11 @@ module Railscan
 
     ROUTE_HELPERS_PATH: String
 
+    # The module Rails.application.routes.url_helpers returns, as the Rails
+    # signatures name it. Rails defines every route helper on it as a
+    # method of the module itself, so app code calls them there.
+    URL_HELPERS_MODULE: String
+
     # The class whose test, setup, and teardown blocks Rails runs with the
     # test as self, and the parameters of each.
     TEST_CASE: String
@@ -255,6 +260,9 @@ module Railscan
       # the autoloaded files; it still gets its model signature.
       # : () -> Hash[String, String]
       def write: () -> Hash[String, String]
+
+      # : () -> String
+      def url_helpers_module: () -> String
 
       # Each route helper returns a String. Its arguments fill the route's
       # parts by position or by name, or come as a record or options, so

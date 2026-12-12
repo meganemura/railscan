@@ -113,6 +113,11 @@ module Railscan
     ROUTE_HELPERS = { "paths" => %w[_RoutePathHelpers _RouteUrlHelpers], "urls" => %w[_RouteUrlHelpers] }.freeze #: Hash[String, Array[String]]
     ROUTE_HELPERS_PATH = "_route_helpers.rbs" #: String
 
+    # The module Rails.application.routes.url_helpers returns, as the Rails
+    # signatures name it. Rails defines every route helper on it as a
+    # method of the module itself, so app code calls them there.
+    URL_HELPERS_MODULE = "ActionDispatch::Routing::RouteSet::RouteSet_AnonymousModule" #: String
+
     # The class whose test, setup, and teardown blocks Rails runs with the
     # test as self, and the parameters of each.
     TEST_CASE = "ActiveSupport::TestCase" #: String
@@ -425,8 +430,16 @@ module Railscan
           text = model ? Model.new(model, @facts, skeleton).to_rbs : skeleton.to_rbs
           (texts[Signatures.path_of(name)] ||= []) << text if text
         end
-        texts[ROUTE_HELPERS_PATH] = [route_helpers] if @facts.namespaces.any?(&:url_helpers)
+        helpers_module = @declared.declared?(URL_HELPERS_MODULE) && !@facts.route_helpers.empty?
+        if helpers_module || @facts.namespaces.any?(&:url_helpers)
+          texts[ROUTE_HELPERS_PATH] = helpers_module ? [route_helpers, url_helpers_module] : [route_helpers]
+        end
         texts.sort.to_h { |path, list| [path, "#{HEADER}#{list.join("\n")}"] }
+      end
+
+      #: () -> String
+      def url_helpers_module
+        "module ::#{URL_HELPERS_MODULE}\n#{ROUTE_HELPERS.fetch("paths").map { "  extend ::#{_1}\n" }.join}end\n"
       end
 
       # Each route helper returns a String. Its arguments fill the route's

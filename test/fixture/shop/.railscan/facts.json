@@ -2,7 +2,7 @@
   "railscan": 6,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "735360beafb561d5f567899d4a5ba961e4c886fe24c43e3b3169e17b9a3404a3",
+    "digest": "4d2aa6be922b5ade1d47d10586aac9c82c308e753741b639a4947aa75f1f2eb8",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -50,7 +50,7 @@
       "app/services/parcel_label.rb": "792664a30c0db89758b7e311f1f08efb0665d0ca8028a9e9e61d0330c7af3f1c",
       "app/services/payments/card_charge.rb": "5502852ab1cbf3173a2c84eb5727af8576488982de61551c0927f4db46d8de64",
       "app/services/payments/declined.rb": "bcc525ff9fdb4b40c13dfd84b1aca927c20e15efb35e9050b7c155add8cb12ea",
-      "app/services/receipt_link.rb": "9908ee1739cf565f650a21ab9ba882d21d841f5c7e615fd7ecc731f64f806143",
+      "app/services/receipt_link.rb": "ab8c7a35d93a2f12b9930d0f482e0c689387fcc90a83b5e70bcd0ee5adaa8acc",
       "app/services/restock.rb": "2b34d0603b5c12255925f6bc8559f85574a270d6dda25d4c616082a92fa90253",
       "app/services/shipping_quote.rb": "4ebe866d3da02b3666a1c1bc8a170148fcd6f66273907c6cb4e4f83b348980e3",
       "config/application.rb": "246c707520189734c1a4d58d6202e3f6a5c6d0298f063c2b4c30c8a5203c4b44",
@@ -792,6 +792,17 @@
           "singleton": false,
           "visibility": "public",
           "parameters": []
+        },
+        {
+          "name": "path_of",
+          "singleton": true,
+          "visibility": "public",
+          "parameters": [
+            [
+              "req",
+              "order"
+            ]
+          ]
         }
       ],
       "record": null,

@@ -209,7 +209,7 @@ Each row is one family of Rails features: what railscan writes for it, and what 
 | `delegate_missing_to` | for an association to one model, each public method of that model that the record does not answer itself | the returns are untyped. Any other target declares nothing, and `railscan untyped` lists it |
 | A model's class methods on a relation or a proxy | each public class method that the app's files give the model | untyped |
 | A model with no table | the query methods | untyped, and `railscan untyped` lists it |
-| Route helpers | each `_path` and `_url` helper, where Rails includes them, and in an integration test and a system test | the returns are `String`, the arguments untyped |
+| Route helpers | each `_path` and `_url` helper, where Rails includes them, on `Rails.application.routes.url_helpers` itself, and in an integration test and a system test | the returns are `String`, the arguments untyped |
 | Mailers | each action as a class method, and after `with` | the returns are the delivery together with `Mail::Message`, the arguments untyped |
 | `CurrentAttributes` | each public instance method as a class method | untyped |
 | The app's other classes and modules | a skeleton: the superclass, the mixins, the constants, and each method with its parameters | the shape is exact, every type untyped |

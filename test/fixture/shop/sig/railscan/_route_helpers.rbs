@@ -16,3 +16,8 @@ interface ::_RoutePathHelpers
   def rails_info_routes_path: (*untyped, **untyped) -> ::String
   def rails_mailers_path: (*untyped, **untyped) -> ::String
 end
+
+module ::ActionDispatch::Routing::RouteSet::RouteSet_AnonymousModule
+  extend ::_RoutePathHelpers
+  extend ::_RouteUrlHelpers
+end
