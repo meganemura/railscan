@@ -388,10 +388,10 @@ railscan はコントローラごとに `rate_limit`、`protect_from_forgery`、
 `ApplicationController` の Concern のように、一つのコントローラだけが include する Concern は、`included` のブロックとメソッドをそのコントローラの上で動かします。
 これでそこに書いたラムダからも、コントローラと Concern の private メソッドを呼べます。
 
-**belongs_to の default。**
-Rails は `belongs_to :account, default: -> { board.account }` のラムダをレコードの上で動かします。
-railscan はモデルの `belongs_to` にその関連のオーバーロードを書き、`default:` のラムダの self をそのモデルにします。
-これで `board` はレコードの上で検査されます。
+**belongs_to のデフォルト値**
+Rails は `belongs_to :account, default: -> { board.account }` のラムダを、レコードを self として実行します。
+railscan はモデルの `belongs_to` にその関連専用のオーバーロードを追加し、`default:` のラムダ内の self にモデルのインスタンス型を指定します。
+これにより、`board` はレコードに対するメソッド呼び出しとして検査されます。
 
 **private な定数。**
 `private_constant` で private にした定数は、ふつうの定数として書きます。
@@ -595,10 +595,10 @@ RBS が書けない名前のキーワードを持つメソッドは、どんな�
 
 railscan は `app/models` の下のモデルを読みます。
 抽象クラスは飛ばし、テーブルのないモデルにはクエリのメソッドを untyped で書きます。
-`ActiveStorage::Attachment` のように、アプリが読むシグネチャがふつうのクラスとして宣言しているライブラリのモデルも読みます。
-そのモデルにはアプリのモデルと同じシグネチャを、そのシグネチャが宣言しているものを除いて書きます。
-そのため、クエリのメソッドや、アプリがそのテーブルに足したカラムが見つかります。
-ライブラリのシグネチャがすでにそのモデルの `ActiveRecord_Relation` を書いている場合は、そのシグネチャに任せます。
+アプリが読み込むシグネチャで `ActiveStorage::Attachment` のようなライブラリのモデルが通常のクラスとして宣言されている場合、railscan はそのモデルも読み取ります。
+アプリのモデルと同じ方法でシグネチャを生成し、宣言済みの項目は除きます。
+これにより、クエリメソッドやアプリがそのテーブルに追加したカラムも型検査の対象になります。
+ただし、ライブラリのシグネチャにそのモデルの `ActiveRecord_Relation` がすでに定義されている場合は、ライブラリ側の型定義をそのまま使います。
 
 ## scarp で検査する
 
