@@ -2,7 +2,7 @@
   "railscan": 7,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "d22fa68662d4784fd1620e2b38fc18fa8a3646c2dc34870a3417901776141038",
+    "digest": "de5afb94448e263b4e3c10ae134f175f6657126bf2207ed1d705ee1338a343ef",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -35,7 +35,7 @@
       "app/models/application_record.rb": "4f269f401f3a48c1c49a7afee84a2f8bf38db23fc634aca0c0734a23c7dab60c",
       "app/models/comment.rb": "5c27333c15d47e8ad8eddc296f05956708fb0316e4d044963a02cb3729597a34",
       "app/models/concerns/labelled.rb": "927f49c795284f7006657202e87a8828c62852dfe7658dded386728d70aaef5c",
-      "app/models/coupon.rb": "c18bd019a5e40afbe416e832db4b8c7ab688cd2b99e254786df9b3936c3d1517",
+      "app/models/coupon.rb": "ba11ceb1f553a7d1d2d7fef9cfc8e4a63baa47eecdf91a281bf1fca8d2e7e984",
       "app/models/current.rb": "34c4ceb929eadbbf7872adbcc18015e81ae19e2715cfad62f8bdf394f18cbe7b",
       "app/models/customer.rb": "0e14a3dcbe1632e8010d111e908435ed0535b6b8062efd7baf33713cc4019b98",
       "app/models/dimensions.rb": "c15530447886d68a449eab54918ad263eecb9e3cf1f8405c9293bbb959157a0c",
@@ -274,6 +274,27 @@
       "self_type": null,
       "constants": [],
       "defined_methods": [],
+      "record": null,
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
+    },
+    {
+      "name": "Coupon::OrdersAssociationExtension",
+      "kind": "module",
+      "superclass": null,
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "paid_total",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
       "record": null,
       "url_helpers": null,
       "generated_methods": [],
@@ -1568,7 +1589,9 @@
           "scoped": false,
           "collection": true,
           "ids": "order_ids",
-          "extensions": []
+          "extensions": [
+            "Coupon::OrdersAssociationExtension"
+          ]
         }
       ],
       "enums": [],
@@ -1877,7 +1900,9 @@
           "scoped": false,
           "collection": true,
           "ids": "order_ids",
-          "extensions": []
+          "extensions": [
+            "Coupon::OrdersAssociationExtension"
+          ]
         }
       ],
       "enums": [],

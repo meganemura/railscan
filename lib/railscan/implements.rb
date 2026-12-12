@@ -7,8 +7,9 @@ module Railscan
   # Tells the type checker which class or module the defs of a block
   # define. Steep takes a def in a block as a method of the class or module
   # around the block, but Ruby defines it on the receiver of class_eval:
-  # the module ActiveSupport::Concern makes for `class_methods do`, or the
-  # class `X = Data.define(:a) do` makes. Steep reads `@implements` in a
+  # the module ActiveSupport::Concern makes for `class_methods do`, the
+  # module Active Record makes for the block of `has_many :items do`, or
+  # the class `X = Data.define(:a) do` makes. Steep reads `@implements` in a
   # block as that receiver, and scarp does as Steep does, so this writes
   # the annotation at the end of the line the block opens on, where it
   # moves no line and no column the checker reports. It writes one only
@@ -23,16 +24,17 @@ module Railscan
 
     # The text with the annotations added, or the same text when no block
     # needs one.
-    # class_of names the class whose singleton runs the methods of a
-    # class_methods block, given the concern: Ruby extends that class with
-    # the module the block defines them in. Each method of the block that
-    # ends with `end` then says so in a `@type self` on its def line; RBS
-    # gives a module no singleton type as its self.
+    # self_of gives, by the module a class_methods or an association block
+    # defines its methods in, the type of what runs them: the singleton of
+    # the class Ruby extends with the module, or the association's proxy,
+    # which extends it. Each method of the block that ends with `end` then
+    # says so in a `@type self` on its def line, since RBS gives a module
+    # neither as its self.
     # @rbs text: String
     # @rbs known: ^(String) -> bool
-    # @rbs class_of: ^(String) -> String?
+    # @rbs self_of: ^(String) -> String?
     #: (String, ^(String) -> bool, ?^(String) -> String?) -> String
-    def self.annotate(text, known, class_of = ->(_) {})
+    def self.annotate(text, known, self_of = ->(_) {})
       return text unless text.include?(" do")
 
       result = Prism.parse(text)
@@ -45,14 +47,14 @@ module Railscan
       found.each do |each|
         next unless known.call(each.name) && !notes.key?(each.line)
 
-        if (concern = each.concern)
-          # Without its own self, a class method would run on the module
-          # and refuse every call to the class, which is worse than what
-          # the checker says of the block as it is.
-          selfish = class_of.call(concern)
-          next unless selfish && known.call(selfish) && each.defs.none?(&:nil?)
+        if each.run_elsewhere
+          # Without its own self, a method would run on the module and
+          # refuse every call to the class or the proxy, which is worse
+          # than what the checker says of the block as it is.
+          selfish = self_of.call(each.name)
+          next unless selfish && each.defs.none?(&:nil?)
 
-          each.defs.each { notes[_1] ||= "@type self: singleton(::#{selfish})" if _1 }
+          each.defs.each { notes[_1] ||= "@type self: #{selfish}" if _1 }
         end
         notes[each.line] = "@implements ::#{each.name}"
       end
@@ -64,15 +66,20 @@ module Railscan
       lines.join
     end
 
-    # A block to annotate: the line it opens on, the class or module its
-    # defs define, the concern of a class_methods block, and the line of
-    # each def where it can take a note of its own, nil where it cannot.
+    # A block to annotate: the line it opens on, the module or class its
+    # defs define, whether something other than that one runs them, and the
+    # line of each def where it can take a note of its own, nil where it
+    # cannot.
     Found = Data.define(
       :line, #: Integer
       :name, #: String
-      :concern, #: String?
+      :run_elsewhere, #: bool
       :defs #: Array[Integer?]
     )
+
+    # The associations whose block Active Record turns into a module the
+    # association's proxy extends, named after the association.
+    EXTENDED = %i[has_many has_and_belongs_to_many].freeze #: Array[Symbol]
 
     # Each block that needs an annotation, as the line it opens on and the
     # class or module its defs define.
@@ -91,13 +98,18 @@ module Railscan
         return
       when Prism::CallNode
         if node.receiver.nil? && node.name == :class_methods && node.arguments.nil? && !nesting.empty?
-          concern = nesting.join("::")
-          block_of(node, "#{concern}::ClassMethods", concern, found)
+          block_of(node, "#{nesting.join("::")}::ClassMethods", true, found)
+        elsif node.receiver.nil? && EXTENDED.include?(node.name) && !nesting.empty? &&
+              (association = node.arguments&.arguments&.first).is_a?(Prism::SymbolNode)
+          # Active Record names the module with String#camelize, which an
+          # inflection rule can spell another way; known then refuses it.
+          extension = association.unescaped.split("_").map(&:capitalize).join
+          block_of(node, "#{nesting.join("::")}::#{extension}AssociationExtension", true, found)
         end
       when Prism::ConstantWriteNode
         value = node.value
         if value.is_a?(Prism::CallNode) && (receiver = value.receiver).is_a?(Prism::ConstantReadNode) && MAKERS[receiver.name.to_s] == value.name.to_s
-          block_of(value, [*nesting, node.name.to_s].join("::"), nil, found)
+          block_of(value, [*nesting, node.name.to_s].join("::"), false, found)
         end
       end
       node.compact_child_nodes.each { walk(_1, nesting, found) }
@@ -107,10 +119,10 @@ module Railscan
     # its parameters, and its body defines a method.
     # @rbs call: Prism::CallNode
     # @rbs name: String
-    # @rbs concern: String?
+    # @rbs run_elsewhere: bool
     # @rbs found: Array[Found]
-    #: (Prism::CallNode, String, String?, Array[Found]) -> void
-    def self.block_of(call, name, concern, found)
+    #: (Prism::CallNode, String, bool, Array[Found]) -> void
+    def self.block_of(call, name, run_elsewhere, found)
       block = call.block
       return unless block.is_a?(Prism::BlockNode) && block.opening == "do" && defines?(block.body)
 
@@ -119,7 +131,7 @@ module Railscan
       return unless rest.match?(/\A[ \t]*(\|[^|#\n]*\|)?[ \t]*\r?\n?\z/)
 
       defs = statements(block.body).grep(Prism::DefNode).map { note_line(_1) }
-      found << Found.new(line: opening.start_line, name: name, concern: concern, defs: defs)
+      found << Found.new(line: opening.start_line, name: name, run_elsewhere: run_elsewhere, defs: defs)
     end
 
     # @rbs body: Prism::Node?

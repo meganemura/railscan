@@ -152,8 +152,12 @@ module Railscan
     def self.untyped(facts, declared, outlines = []) = Writer.new(facts, declared, outlines).untyped
 
     # Whether the signatures the app reads, railscan's own among them,
-    # declare the class or module named; and the class a concern's class
-    # methods run on: the one model that includes it, or else its self type.
+    # declare the class or module named; and, by the module a block of
+    # methods defines, the self that runs them: for a concern's
+    # ClassMethods, the singleton of the one model that includes the
+    # concern, or else of its self type; for the module of an association's
+    # block, the proxy of the one model its associations hold, which
+    # extends it.
     # @rbs facts: Facts
     # @rbs declared: Declarations
     # @rbs outlines: Array[Outline::Namespace]
@@ -161,8 +165,20 @@ module Railscan
     def self.known(facts, declared, outlines)
       writer = Writer.new(facts, declared, outlines)
       known = ->(name) { writer.known?(name) || (!facts.model(name).nil? && name.match?(CONSTANT_PATH)) } #: ^(String) -> bool
-      class_of = ->(concern) { writer.sole_model(concern) || facts.namespace(concern)&.self_type } #: ^(String) -> String?
-      [known, class_of]
+      self_of = lambda do |name|
+        concern = name.delete_suffix("::ClassMethods")
+        if concern != name
+          model = writer.sole_model(concern) || facts.namespace(concern)&.self_type
+          next model && known.call(model) ? "singleton(::#{model})" : nil
+        end
+
+        targets = facts.models.flat_map(&:associations).select { _1.extensions.include?(name) }.map(&:model).uniq
+        target = targets.first
+        next unless targets.size == 1 && target && facts.model(target) && known.call(name)
+
+        "::#{target}::ActiveRecord_Associations_CollectionProxy & ::#{name}"
+      end #: ^(String) -> String?
+      [known, self_of]
     end
 
     # The facts with the classes and modules read from source added to

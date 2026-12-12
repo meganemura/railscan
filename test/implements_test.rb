@@ -10,7 +10,7 @@ require "railscan/implements"
 class ImplementsTest < Minitest::Test
   ALL = ->(_) { true }
 
-  def annotate(text, known: ALL, class_of: ->(_) { "Order" }) = Railscan::Implements.annotate(text, known, class_of)
+  def annotate(text, known: ALL, self_of: ->(_) { "singleton(::Order)" }) = Railscan::Implements.annotate(text, known, self_of)
 
   def test_a_concerns_class_methods_are_the_modules_and_run_on_its_class
     assert_equal <<~RUBY, annotate(<<~RUBY)
@@ -68,6 +68,35 @@ class ImplementsTest < Minitest::Test
     RUBY
   end
 
+  def test_the_methods_of_an_associations_block_are_its_modules_and_run_on_the_proxy
+    proxy = ->(name) { "::Order::ActiveRecord_Associations_CollectionProxy & ::#{name}" }
+    assert_equal <<~RUBY, annotate(<<~RUBY, self_of: proxy)
+      class Coupon < ApplicationRecord
+        has_many :gift_orders, -> { order(:id) } do # @implements ::Coupon::GiftOrdersAssociationExtension
+          def paid_total # @type self: ::Order::ActiveRecord_Associations_CollectionProxy & ::Coupon::GiftOrdersAssociationExtension
+            sum(:total)
+          end
+        end
+        has_one :order do
+          def total
+          end
+        end
+      end
+    RUBY
+      class Coupon < ApplicationRecord
+        has_many :gift_orders, -> { order(:id) } do
+          def paid_total
+            sum(:total)
+          end
+        end
+        has_one :order do
+          def total
+          end
+        end
+      end
+    RUBY
+  end
+
   # The checker stops on a name no signature declares, a comment there
   # already would swallow the note, and an endless def has no line inside
   # it to say its self on, so its block is left as it is.
@@ -79,7 +108,7 @@ class ImplementsTest < Minitest::Test
       "module Labelled\n  class_methods do\n    def prefix = name\n  end\nend\n",
       "module Labelled\n  class_methods do\n    def prefix\n    end\n  end\nend\n"
     ]
-    texts.each { assert_equal _1, annotate(_1, class_of: ->(_) {}) }
+    texts.each { assert_equal _1, annotate(_1, self_of: ->(_) {}) }
     assert_equal texts[1], annotate(texts[1])
     assert_equal "Point = Data.define(:x) do\n  def sum = x\nend\n", annotate("Point = Data.define(:x) do\n  def sum = x\nend\n", known: ->(_) { false })
   end

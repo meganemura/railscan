@@ -69,19 +69,19 @@ module Railscan
       @steep = Steep::Project.new(steepfile_path: Pathname(steepfile))
       Steep::Project::DSL.parse(@steep, File.read(steepfile, encoding: "UTF-8"), filename: steepfile)
       @known = ->(_) { false } #: ^(String) -> bool
-      @class_of = ->(_) {} #: ^(String) -> String?
+      @self_of = ->(_) {} #: ^(String) -> String?
     end
 
     # Names the classes and modules the signatures declare, so the checker
     # reads a def in a block that Ruby runs on one of them as that one's
     # (Implements). Until then it reads every file as it is.
-    # class_of names the class that a concern's class methods run on.
+    # self_of gives the self of the methods of such a block.
     # @rbs known: ^(String) -> bool
-    # @rbs class_of: ^(String) -> String?
+    # @rbs self_of: ^(String) -> String?
     #: (^(String) -> bool, ^(String) -> String?) -> void
-    def implementing(known, class_of)
+    def implementing(known, self_of)
       @known = known
-      @class_of = class_of
+      @self_of = self_of
     end
 
     # The text the checker reads for a Ruby file, a path from the root.
@@ -89,7 +89,7 @@ module Railscan
     #: (String) -> String
     def source(path)
       text = File.read(File.join(@root, path), encoding: "UTF-8")
-      path.end_with?(".rb") ? Implements.annotate(text, @known, @class_of) : text
+      path.end_with?(".rb") ? Implements.annotate(text, @known, @self_of) : text
     end
 
     # The project of the app at root, checked by scarp where its gem and

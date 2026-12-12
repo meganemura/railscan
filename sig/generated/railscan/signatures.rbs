@@ -114,8 +114,12 @@ module Railscan
     def self.untyped: (Facts, Declarations, ?Array[Outline::Namespace]) -> Array[[ String, Facts::Untyped ]]
 
     # Whether the signatures the app reads, railscan's own among them,
-    # declare the class or module named; and the class a concern's class
-    # methods run on: the one model that includes it, or else its self type.
+    # declare the class or module named; and, by the module a block of
+    # methods defines, the self that runs them: for a concern's
+    # ClassMethods, the singleton of the one model that includes the
+    # concern, or else of its self type; for the module of an association's
+    # block, the proxy of the one model its associations hold, which
+    # extends it.
     # @rbs facts: Facts
     # @rbs declared: Declarations
     # @rbs outlines: Array[Outline::Namespace]

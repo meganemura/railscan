@@ -348,7 +348,9 @@ railscan は、ブロックが始まる行の行末にコメントを足して�
 `X = Data.define(...) do`、`Struct.new`、`Class.new`、`Module.new` には `# @implements ::X` を足します。
 Concern の `class_methods do` には `# @implements ::Concern::ClassMethods` を足し、その中の各メソッドの `def` の行に `# @type self: singleton(::Model)` を足します。
 このモデルは Concern を include する一つのモデル、なければ Concern の self 型で、メソッドはそのクラスの上で動きます。
-署名が名前を宣言していないとき、行がすでにコメントで終わるとき、`class_methods` のメソッドに一行で書く `def` があるときは、ブロックをそのままにします。
+`has_many :items do` のブロックには、Active Record がそのブロックから作るモジュールの `# @implements ::Model::ItemsAssociationExtension` を足し、その中の各メソッドの `def` の行に `# @type self: ::Item::ActiveRecord_Associations_CollectionProxy & ::Model::ItemsAssociationExtension` を足します。
+そのモジュールを extend する関連がすべて一つのモデルを持つとき、メソッドはそのモジュールを extend したプロキシの上で動くからです。
+署名が名前を宣言していないとき、行がすでにコメントで終わるとき、`class_methods` や関連のブロックのメソッドに一行で書く `def` があるときは、ブロックをそのままにします。
 一行の `def` には、self を書ける自分の行が無いからです。
 Steep には railscan が渡すテキストを読ませます。
 scarp はファイルを読むので、アプリのファイルへのリンクと書き換えたファイルを置いた一時フォルダで動かします。
@@ -361,7 +363,7 @@ Ruby は起動したアプリに private な定数を一覧で見せないので
 
 **Steep が追えないもの。**
 骨組みが正確に書いた Ruby でも、Steep が別の読み方をするために診断が出るものがあります。
-Steep は、スコープや関連のブロックの中や、`class_methods do ... end` の中の一行の `def` のように、railscan が印を付けないブロックの中で定義したメソッドを、ブロックを囲むクラスのメソッドとして数えます。
+Steep は、スコープのブロックの中や、`class_methods do ... end` や関連のブロックの中の一行の `def` のように、railscan が印を付けないブロックの中で定義したメソッドを、ブロックを囲むクラスのメソッドとして数えます。
 スコープの本体や `rescue_from ..., with: -> { ... }` のように、クラスの本体に書いたラムダは、クラスを self として型を付けます。
 `new(*values)` や `new(**hash)` のような展開を、必須の引数に渡すことを拒みます。
 また、複数のモデルが include するモジュールのメソッドの中の `self.class` は self 型のクラス `ApplicationRecord` で、Concern の `ClassMethods` を extend していません。
