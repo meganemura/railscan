@@ -1,12 +1,13 @@
 # railscan
 
-railscan は、起動した Rails アプリのモデルを読み、すべてのカラムとすべての関連に名前のついた RBS を書き出します。
-その RBS があれば、ふつうの Steep が、カラム名の打ち間違い、関連名の打ち間違い、型の違う値、別のテーブルの id をエラーにします。
-`railscan check` は Steep を動かし、そのエラーをモデルの言葉で言い直します。
-railscan は、アプリが定義するほかのクラスとモジュールにも、形だけ正確で中身は untyped の骨組みを書きます。
-そのため、自前の RBS を持たないアプリを初めて検査しても、出てくるのは宣言の無いクラスではなく、動くはずのない呼び出しです。
+railscan は、起動済みの Rails アプリからモデルを読み取り、すべてのカラム名と関連名を含む RBS を生成します。
+この RBS を使うと、標準の Steep でカラム名や関連名の打ち間違い、型が合わない値、別のテーブルの ID の使用を検出できます。
+`railscan check` は Steep を実行し、各エラーをモデルで使われている用語で説明します。
 
-## はじめかた
+アプリで定義したその他のクラスやモジュールについても、構造を正確に反映し、型は untyped とした RBS のひな形を生成します。
+そのため、独自の RBS がないアプリでも、初回の検査からクラスの宣言漏れに煩わされず、実行できない呼び出しを見つけられます。
+
+## クイックスタート
 
 アプリの Gemfile に railscan を足します。
 
@@ -76,10 +77,10 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
 
 どのコマンドもアプリのルートで動かします。
 
-- `railscan init` は、何も無いアプリを最初の検査まで連れていきます。
-  どの段階も足りないものだけを作るので、二回目は何も書きません。
+- `railscan init` は、未設定のアプリで初回の検査に必要な準備をします。
+  各段階で不足しているものだけを作成するため、2 回目の実行では何も書き込みません。
   書いたもの、すでにあったものを、一つにつき一行で出します。
-  `bin/rails` の無いディレクトリでは何も書きません。
+  `bin/rails` のないディレクトリでは何も書きません。
   1. `Steepfile` が無ければ、`sig` を読み、`app` と `lib` のうちアプリにあるものを検査するターゲットを一つ持つ Steepfile を書きます。
      すでにある Steepfile は変えません。
      それが `sig/railscan` の RBS を一つも読まないときは、足す一行を出します。
@@ -139,7 +140,7 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
   構文として読めないファイル、Steep が途中でやめたファイル(`@type` の注釈が一つ間違っているだけで起きます)、Steep がエラーを起こしたノードがこれに当たります。
 - アプリ自身の RBS ファイルが言うことを、起動したアプリが否定するときは、ID が `Railscan::FalseSignature` のエラーとして、RBS に書かれた場所に出します。
   何と比べるかは、[アプリ自身の RBS の誤り](#アプリ自身の-rbs-の誤り)に書きます。
-  kind が無いので、railscan が言い直さなかったほかの診断と同じようにベースラインに入れられます。
+  kind がないので、railscan が言い直さなかったほかの診断と同じようにベースラインに入れられます。
   あとで RBS を直せば、ベースラインが古いと分かります。
   RBS ファイルのパスを渡すと、そのファイルの分だけを出します。
 - `--no-baseline` はすべての診断を出します。
@@ -168,7 +169,7 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
   受け手の型が、Steep の型でモデル、そのリレーション、その関連のプロキシなら、その呼び出しは検査されています。
   受け手の型が untyped なら、`path:line:column: METHOD is not checked: RECEIVER is untyped` の形で出します。
   構文と Steep から確かに言えるときは、受け手が何かを続けて書きます。
-  クラスが型を宣言していないインスタンス変数、型の無いメソッドか railscan の骨組みしか無いメソッドの引数、ローカル変数、メソッドが返したもの、のどれかです。
+  クラスが型を宣言していないインスタンス変数、型のないメソッドか railscan の骨組みしかないメソッドの引数、ローカル変数、メソッドが返したもの、のどれかです。
   ほかの型の受け手への呼び出しはモデルへのクエリではないので、出しません。
   untyped の受け手に続く呼び出しの連なりは、連なりの始まりまでたどります。
   stderr には、検査した数を `checked 10 of 12 query calls` のように出し、0 で終わります。
@@ -188,9 +189,9 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
   ```
 
   `LineItem` が `total` に答えるのは、自分が答えないものを `delegate_missing_to` で注文に渡すからです。
-  答えるモデルが無いか三つより多いとき、変数に二回以上代入するとき(代入し直す引数もそうです)、レコードが答えない `order` のようなクエリを変数に呼ぶときは、何も足しません。
+  答えるモデルがないか三つより多いとき、変数に二回以上代入するとき(代入し直す引数もそうです)、レコードが答えない `order` のようなクエリを変数に呼ぶときは、何も足しません。
   最後の場合、変数が持つのはクラスかリレーションだからです。
-  `save` のように Active Record がすべてのモデルに与えるメソッドは、どのモデルの facts にも無いので、それを呼ぶと何も言えなくなります。
+  `save` のように Active Record がすべてのモデルに与えるメソッドは、どのモデルの facts にもないので、それを呼ぶと何も言えなくなります。
   `delegate_missing_to` でポリモーフィックな関連に渡すか、自分の `method_missing` で、railscan が名前を言えないオブジェクトに知らないメソッドを渡すモデルも、facts が与えるものにしか答えません。
   これはモデルについての文で、型ではありません。
   値は同じ名前に答えるほかの何かかもしれず、railscan はこれから RBS を書きません。
@@ -228,7 +229,7 @@ end
 1 つのモデルだけが include するモジュールは、そのモデルの列や関連などレコードのメソッドに、モデルとほかのモジュールが定義し railscan が untyped で書く public なメソッドを加えたインターフェース `<Model>::_Record` も self 型に持ち、Concern からそれらを呼べます。
 そのモジュールの `included` ブロックはモデル自身を self として動くので、そこに書いた scope からモデルのクエリメソッドを呼べます。
 Rails がビューに混ぜ込むヘルパーのモジュールは、`ActionView::Base` を self 型に持ち、ルートのヘルパーを含みます。
-さらに、そのモジュールを混ぜ込むすべてのビューが持つ、アプリのほかのヘルパーのモジュールの public なメソッド、署名の無い gem のヘルパー(`turbo_frame_tag` など)のメソッド、`helper_method` のメソッドを、インターフェース `<Helper>::_View` として self 型に持ちます。
+さらに、そのモジュールを混ぜ込むすべてのビューが持つ、アプリのほかのヘルパーのモジュールの public なメソッド、署名のない gem のヘルパー(`turbo_frame_tag` など)のメソッド、`helper_method` のメソッドを、インターフェース `<Helper>::_View` として self 型に持ちます。
 そのため、ヘルパーからほかのヘルパーを呼べます。
 ディレクトリだけの名前空間はモジュールです。
 
@@ -237,9 +238,9 @@ Rails がビューに混ぜ込むヘルパーのモジュールは、`ActionView
 オートロードされるファイルは、どれも facts の入力です。
 テスト、イニシャライザ、アプリが自分で require するファイルはオートロードされないので、起動したアプリはそれらを railscan に見せません。
 
-**署名の無い gem のクラスとモジュール。**
+**署名のない gem のクラスとモジュール。**
 アプリのコードが、アプリの読む署名のどれも宣言していないクラスやモジュールを継承、include、extend しているときは、railscan はそれにも骨組みを書きます。
-たとえば RBS collection に署名が無い gem のクラスです。
+たとえば RBS collection に署名がない gem のクラスです。
 骨組みは起動したアプリから読み、そのクラスが定義するメソッドを Ruby が教える引数のまま持ち、署名が知っていればスーパークラスと mixin も持ちます。
 名前が解決できるように、それを中に持つクラスとモジュールにも同じことをします。
 `Resque.enqueue` や `rescue SQLite3::Exception` のように、コードが名前で直接使うものにも同じことをします。
@@ -303,7 +304,7 @@ test/models/order_test.rb:16:29: [error] Order has no column stauts. Did you mea
 ```
 
 **テストに残る診断。**
-アプリが読むどの RBS も宣言しないヘルパーの呼び出しは、メソッドが無いという診断になります。
+アプリが読むどの RBS も宣言しないヘルパーの呼び出しは、メソッドがないという診断になります。
 たとえば、システムテストの `visit` や `assert_text` は、その元のライブラリの RBS がコレクションに無ければそうなります。
 スーパークラスが `ActionDispatch::IntegrationTest` か `ActionDispatch::SystemTestCase` のテストは、Rails がそうするとおりに、ルートのヘルパーに答えます。
 どの RBS もスーパークラスを宣言しないテストのクラスは、スーパークラス無しで書くので、そのブロックはクラスを self として動きます。
@@ -355,7 +356,7 @@ Concern が自分で書いた `module ClassMethods` には `@implements` は要�
 `has_many :items do` のブロックには、Active Record がそのブロックから作るモジュールの `# @implements ::Model::ItemsAssociationExtension` を足し、その中の各メソッドの `def` の行に `# @type self: ::Item::ActiveRecord_Associations_CollectionProxy & ::Model::ItemsAssociationExtension` を足します。
 そのモジュールを extend する関連がすべて一つのモデルを持つとき、メソッドはそのモジュールを extend したプロキシの上で動くからです。
 署名が名前を宣言していないとき、行がすでにコメントで終わるとき、`class_methods` や関連のブロックのメソッドに一行で書く `def` があるときは、ブロックをそのままにします。
-一行の `def` には、self を書ける自分の行が無いからです。
+一行の `def` には、self を書ける自分の行がないからです。
 Steep には railscan が渡すテキストを読ませます。
 scarp はファイルを読むので、アプリのファイルへのリンクと書き換えたファイルを置いた一時フォルダで動かします。
 
@@ -368,7 +369,7 @@ railscan はコントローラごとに `rate_limit` を書き、そのラムダ
 
 **private な定数。**
 `private_constant` で private にした定数は、ふつうの定数として書きます。
-RBS には private な定数が無いからです。
+RBS には private な定数がないからです。
 Ruby は起動したアプリに private な定数を一覧で見せないので、railscan は定数を定義するファイルから読みます。
 これでそのクラスの中のコードは定数を使えますが、Ruby が拒む外からの読み出しも Steep は通します。
 
@@ -390,7 +391,7 @@ app/models/order.rb:21:8: [warning] Method `::Order#newest_first` is not declare
 app/models/order.rb:21:23: [error] Type `::Order` does not have method `order`
 ```
 
-## railscan が機能ごとにすること
+## 機能別の処理内容
 
 表の一行が Rails の機能の一つの系統で、railscan がそれに書くものと、untyped のまま残るものを示します。
 正確とは、Steep がまちがった呼び出しを拒み、正しい呼び出しを受け入れることです。
@@ -398,7 +399,7 @@ app/models/order.rb:21:23: [error] Type `::Order` does not have method `order`
 | 機能 | railscan が書くもの | 正確か untyped か |
 |---|---|---|
 | カラム | カラムごとの読み出し、書き込み、`x?`、変更追跡のメソッド | 正確。JSON やシリアライズしたカラムと、railscan の知らない型は、`config/railscan.rb` が宣言するまで untyped |
-| カラムの無い属性(`attribute`) | 同じメソッドと、`new`、`update`、`assign_attributes` のキーワード | 正確。クエリの条件には取りません |
+| カラムのない属性(`attribute`) | 同じメソッドと、`new`、`update`、`assign_attributes` のキーワード | 正確。クエリの条件には取りません |
 | `alias_attribute` | 別名でのカラムのメソッドと、すべての条件、代入、カラムのリテラルでの別名 | 正確 |
 | クエリの条件(`where`、`find_by`、`exists?`、`rewhere`、`destroy_by`、`where.not`) | カラムと別名ごとの、受け取る型付きのキーワード | 正確。生の SQL、入れ子の条件、文字列のキーは untyped |
 | カラム名(`order`、`pluck`、`pick`、`select`、`group`、`calculate`、`maximum`) | カラムと別名ごとのシンボル | 正確。文字列は検査しません |
@@ -410,18 +411,18 @@ app/models/order.rb:21:23: [error] Type `::Order` does not have method `order`
 | Rails が生成するメソッド(`has_secure_password`、`has_secure_token`、`accepts_nested_attributes_for`、`delegated_type`、ストアのアクセサ、添付) | Ruby が示す引数を持つ、それぞれのメソッド | 戻り値は untyped |
 | `delegate_missing_to` | 一つのモデルへの関連なら、そのモデルの public なメソッドのうち、レコード自身が答えないもの | 戻り値は untyped。ほかの行き先には何も宣言せず、`railscan untyped` が並べます |
 | リレーションやプロキシでの、モデルのクラスメソッド | アプリのファイルがモデルに与える public なクラスメソッドと、`has_secure_password` の `find_by_password_reset_token` のように Rails がそのモデルだけに定義するもの | untyped |
-| テーブルの無いモデル | クエリのメソッド | untyped。`railscan untyped` が並べます |
+| テーブルのないモデル | クエリのメソッド | untyped。`railscan untyped` が並べます |
 | ルートのヘルパー(含めるクラスがすべて持つモジュールでも) | Rails が取り込むところ、`Rails.application.routes.url_helpers` そのもの、結合テストとシステムテストでの `_path` と `_url` のヘルパー | 戻り値は `String`、引数は untyped |
 | `ActionController::Base` など、アプリが継承する Rails のクラスに gem が混ぜたモジュール | そのクラスへの include や extend と、署名が無ければモジュールの骨組み | モジュールのメソッドは untyped |
 | `config.app_version = ...` のような `Rails.application.config` の設定 | Rails の署名が宣言していなければ、`Rails::Application::Configuration` にそれぞれの読み書きのメソッド | untyped |
 | メーラー | クラスメソッドとしての各アクションと、`with` のあとの各アクション | 戻り値は配送と `Mail::Message` をあわせた型、引数は untyped |
 | `CurrentAttributes` | public なインスタンスメソッドを、クラスメソッドとして | untyped |
 | アプリのほかのクラスとモジュール | 骨組み(スーパークラス、混ぜ込むモジュール、定数、引数付きの各メソッド) | 形は正確で、型はすべて untyped |
-| `record[:name]` と `read_attribute` | Rails の RBS にあるもののほかは何も書きません | untyped。独自の `select` で読んだレコードは、スキーマに無い名前にも答えるからです |
+| `record[:name]` と `read_attribute` | Rails の RBS にあるもののほかは何も書きません | untyped。独自の `select` で読んだレコードは、スキーマにない名前にも答えるからです |
 | Steepfile が検査し、オートローダーが読まないコード(テストなど) | ソースから読んだ骨組みと、テストを self とする `test`、`setup`、`teardown` のブロック | ソースで決まるところは形が正確で、型はすべて untyped |
 | イニシャライザと、Steepfile が検査しない、アプリが自分で require するファイル | 何も書きません | 読みません |
 
-## railscan が言い直すもの
+## railscan が説明を補うエラー
 
 `railscan check` が診断を言い直すのは、Steep がクエリのメソッド(`where`、`find_by`、`order`、`pluck`、`includes`、`update!`、`create!` ほか、`lib/railscan/registry.rb` にあるもの)の呼び出しを拒み、その理由を facts で説明できるときです。
 
@@ -465,13 +466,13 @@ railscan が出すのは次のものです。
   最初に宣言された場所に一度だけ出し、その中身については何も出しません。
 - アプリではモジュールのクラス、アプリではクラスのモジュール。
 - アプリの、名前のあるいちばん近いスーパークラスと違うスーパークラス。
-  `Data.define` が作るクラスのような名前の無いクラスは、RBS には書けないからです。
-- RBS が include や prepend するのに、クラスやモジュールの祖先に無いモジュールと、extend するのに、特異クラスの祖先に無いモジュール。
+  `Data.define` が作るクラスのような名前のないクラスは、RBS には書けないからです。
+- RBS が include や prepend するのに、クラスやモジュールの祖先にないモジュールと、extend するのに、特異クラスの祖先にないモジュール。
 - クラスやモジュールが、自分でも、`Object` より下の祖先でも定義しない定数。
 - アプリがインスタンス側か特異側のどちらか、宣言された側に持たないメソッド。
 - RBS では public なのにアプリでは private か protected のメソッドと、RBS では private なのにアプリでは public のメソッド。
 - メソッドが受け取らない呼び出しを許すオーバーロード。
-  メソッドが求めるより少ない位置引数、受け取るより多い位置引数、メソッドに無い可変長引数、受け取らないキーワード、必須なのに省略できるキーワード、メソッドに無いキーワードの可変長引数のどれかです。
+  メソッドが求めるより少ない位置引数、受け取るより多い位置引数、メソッドにない可変長引数、受け取らないキーワード、必須なのに省略できるキーワード、メソッドにないキーワードの可変長引数のどれかです。
   キーワードを一つも受け取らないメソッドに渡したキーワードは、位置引数一つとして届くので、そのように数えます。
   `new` は `initialize` と比べます。
 
@@ -484,7 +485,7 @@ railscan が出すのは次のものです。
 - アプリの中で何も include も extend もせず、継承もしていないモジュールのインスタンスメソッド。
   そのメソッドは、include する側から来ることがあるからです。
 - RBS では private、アプリでは protected のメソッド。
-  RBS には protected が無いからです。
+  RBS には protected がないからです。
 - 読み込むときにエラーになったクラスやモジュール。
 - Steepfile が検査し、オートローダーが読まないコード、たとえばテストが定義するクラスやモジュール。
   アプリはそのコード無しで起動するからです。
@@ -537,7 +538,7 @@ Railscan.attribute_type "Money::Type", reads: Money, writes: [Money, Integer]
   形が宣言されていないからです。
 - railscan の知らない属性の型。
   アプリ自身の型やアダプタの型がそうで、`config/railscan.rb` で宣言するまで untyped です。
-- テーブルの無いモデル。
+- テーブルのないモデル。
   クラスはクエリのメソッドに untyped で答え、レコードはどのカラムにも答えません。
 - `delegate_missing_to` の行き先のうち、一つのモデルへの関連でないもの。
   モデルはそこへ渡すメソッドを一つも宣言しないので、RBS ファイルが宣言するまで、その呼び出しはエラーになります。
@@ -546,8 +547,8 @@ Railscan.attribute_type "Money::Type", reads: Money, writes: [Money, Integer]
 - ストアのキーと、Active Storage の添付。
   そのメソッドは `untyped` を受け取って返す形で書きます。
 - ポリモーフィックな関連と、railscan が読まないモデルへの関連。
-  抽象クラス、テーブルの無いモデル、Active Storage の添付のように `app/models` の外にあるモデルがそうです。
-- 複合主キーと、主キーの無いテーブル。
+  抽象クラス、テーブルのないモデル、Active Storage の添付のように `app/models` の外にあるモデルがそうです。
+- 複合主キーと、主キーのないテーブル。
 - railscan が enum のオプションを読む前に読み込まれたモデルの enum。
   イニシャライザから読み込んだときがそうです。
 - `first name` のように、RBS がキーワードとして書けない名前のカラム。
@@ -570,7 +571,7 @@ RBS が書けない名前のキーワードを持つメソッドは、どんな�
 `build_x` と `create_x` の属性、スコープの引数、関連やテーブルにかける入れ子の条件、生の SQL、`group`、`sum`、`average` の結果、二つ以上のカラムの `pluck`、enum の対応表の値です。
 
 railscan は `app/models` の下のモデルを読みます。
-抽象クラスは飛ばし、テーブルの無いモデルにはクエリのメソッドを untyped で書きます。
+抽象クラスは飛ばし、テーブルのないモデルにはクエリのメソッドを untyped で書きます。
 
 ## scarp で検査する
 
@@ -588,7 +589,7 @@ end
 ```
 
 scarp のバイナリがあるのは、Apple シリコンの macOS と、glibc の Linux です。
-ほかのプラットフォームや、gem が無いときは、railscan は Steep で検査します。
+ほかのプラットフォームや、gem がないときは、railscan は Steep で検査します。
 Steep は railscan の依存のままです。
 `RAILSCAN_CHECKER=steep` は、何が入っていても Steep で検査します。
 `RAILSCAN_CHECKER=scarp` は、scarp が動かないときに止まります。
@@ -607,7 +608,7 @@ Reflect は、アプリ自身の RBS ファイルが宣言するクラス、メ�
 railscan はその名前を、ただの名前を並べたファイルにして渡します。
 `lib/railscan/false_signatures.rb` が、それらのファイルの宣言とアプリの答えを比べます。
 
-## 動く環境
+## 動作環境
 
 Ruby 3.3 以上と Steep 2.1 で動きます。
 Rails 8.1.4.1 と SQLite で試しています。
