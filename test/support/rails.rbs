@@ -44,11 +44,25 @@ end
 module ActionController
   class Base
     extend RateLimiting::ClassMethods
+    extend RequestForgeryProtection::ClassMethods
+    extend ContentSecurityPolicy::ClassMethods
   end
 
   module RateLimiting
     module ClassMethods
       def rate_limit: (to: untyped, within: untyped, ?by: untyped, ?with: untyped, ?store: untyped, ?name: untyped, ?scope: untyped, **untyped options) -> untyped
+    end
+  end
+
+  module RequestForgeryProtection
+    module ClassMethods
+      def protect_from_forgery: (?::Hash[untyped, untyped] options) -> untyped
+    end
+  end
+
+  module ContentSecurityPolicy
+    module ClassMethods
+      def content_security_policy: (?bool enabled, **untyped options) ?{ (untyped) -> untyped } -> untyped
     end
   end
 end

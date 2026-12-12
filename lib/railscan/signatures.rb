@@ -103,10 +103,21 @@ module Railscan
     # them for any model.
     CLASS_METHODS = "ActiveRecord::Base::ClassMethods" #: String
 
-    # The classes of Rails a controller descends from, and the method
-    # rate_limit, as the Rails signatures declare it.
+    # The classes of Rails a controller descends from.
     CONTROLLERS = %w[ActionController::Base ActionController::API].freeze #: Array[String]
-    RATE_LIMIT = ["ActionController::RateLimiting::ClassMethods", :instance, "rate_limit"].freeze #: [String, Symbol, String]
+
+    # The class macros of a controller whose lambdas Rails runs on the
+    # controller that takes the request: the module the Rails signatures
+    # declare each in, its name, the options that take a lambda, the
+    # parameters before and after those, and the block, which runs there
+    # too. SELF stands for the controller.
+    CONTROLLER_MACROS = [
+      ["ActionController::RateLimiting::ClassMethods", "rate_limit", %w[by with], "to: untyped, within: untyped",
+       "?store: untyped, ?name: untyped, ?scope: untyped, **untyped options", ""],
+      ["ActionController::RequestForgeryProtection::ClassMethods", "protect_from_forgery", %w[if unless], "", "**untyped options", ""],
+      ["ActionController::ContentSecurityPolicy::ClassMethods", "content_security_policy", %w[if unless], "?bool enabled",
+       "**untyped options", " ?{ (untyped policy) [self: SELF] -> untyped }"]
+    ].freeze #: Array[[String, String, Array[String], String, String, String]]
 
     # What a mailer's action returns when the class is called. The delivery
     # is a Delegator: it hands each method it does not define to the mail
@@ -199,7 +210,7 @@ module Railscan
       self_of = lambda do |name|
         concern = name.delete_suffix("::ClassMethods")
         if concern != name
-          model = writer.sole_model(concern) || writer.patched_into(name, :extends)
+          model = writer.sole_class(concern) || writer.patched_into(name, :extends)
           next known.call(model) ? "singleton(::#{model})" : nil if model
 
           # The self type does not extend the module, as each class that
@@ -207,7 +218,7 @@ module Railscan
           base = facts.namespace(concern)&.self_type
           next base && known.call(base) && known.call(name) ? "singleton(::#{base}) & ::#{name}" : nil
         end
-        model = writer.sole_model(name) || writer.patched_into(name)
+        model = writer.sole_class(name) || writer.patched_into(name)
         next "::#{model}" if model && known.call(model)
 
         targets = facts.models.flat_map(&:associations).select { _1.extensions.include?(name) }.map(&:model).uniq
@@ -222,7 +233,7 @@ module Railscan
       instance_of = lambda do |name|
         next "::#{name}" if (facts.model(name) || facts.namespace(name)&.kind == "class") && known.call(name)
 
-        model = writer.sole_model(name) || writer.patched_into(name)
+        model = writer.sole_class(name) || writer.patched_into(name)
         next known.call(model) ? "::#{model}" : nil if model
 
         base = facts.namespace(name)&.self_type
@@ -544,6 +555,21 @@ module Railscan
         includer.name
       end
 
+      # The one class that includes the module named, a model or not, when
+      # nothing else does; nil otherwise. The module's methods and blocks
+      # run on it, so a controller concern of ApplicationController reaches
+      # the controller's private methods.
+      # @rbs name: String
+      #: (String) -> String?
+      def sole_class(name)
+        return nil if @outside.include?(name)
+
+        includers = @facts.namespaces.select { _1.includes.include?(name) }
+        return nil unless includers.size == 1 && (includer = includers.first) && includer.kind == "class"
+
+        includer.name
+      end
+
       # The one library class that the app mixes the module named into, such
       # as ActiveRecord::Base for a concern an initializer includes there, when
       # no class or module of the app's includes it; nil otherwise.
@@ -762,7 +788,7 @@ module Railscan
       end
 
       #: () -> Array[String]
-      def members = [*constants, *included_hook, *class_of_includers, *test_blocks, *rate_limit, *record_methods, *defined_methods, *generated_methods, *mailer_actions]
+      def members = [*constants, *included_hook, *class_of_includers, *test_blocks, *controller_macros, *record_methods, *defined_methods, *generated_methods, *mailer_actions]
 
       # Whether a signature outside railscan declares the member of the
       # class or module named.
@@ -858,7 +884,7 @@ module Railscan
         # The block runs on the class that includes the module, so a concern
         # of one model calls that model's scopes and query methods there, and
         # one the app mixes into a library class calls that class's.
-        base = @writer.sole_model(@name) || @writer.patched_into(@name) || @namespace.self_type
+        base = @writer.sole_class(@name) || @writer.patched_into(@name) || @namespace.self_type
         return [] unless @namespace.kind == "module" && base && @writer.known?(base)
         return [] unless @namespace.extends.include?("ActiveSupport::Concern") && !@writer.included_by_module?(@name)
         return [] if defines?(true, "included") || declared?(:singleton, "included")
@@ -866,23 +892,29 @@ module Railscan
         ["def self.included: (?untyped base) ?{ () [self: singleton(::#{base})] -> untyped } -> untyped"]
       end
 
-      # Rails runs the `by:` and `with:` of rate_limit on the controller
-      # that takes the request, as instance_exec does, but the Rails
-      # signatures take both untyped, which leaves a lambda's self the
-      # class and refuses every call in it. A lambda that says its self is
-      # checked on the controller; a Symbol, which instance_exec also takes,
-      # is its own overload, so a lambda that does not check is refused
-      # rather than taken by the other.
+      # Rails runs the lambdas of rate_limit's `by:` and `with:`, and of the
+      # `if:` and `unless:` of protect_from_forgery and
+      # content_security_policy, on the controller that takes the request,
+      # as instance_exec does, but the Rails signatures take them untyped,
+      # which leaves a lambda's self the class and refuses every call in it.
+      # A lambda that says its self is checked on the controller; a Symbol,
+      # which Rails also takes, is its own overload, so a lambda that does
+      # not check is refused rather than taken by the other.
       #: () -> Array[String]
-      def rate_limit
-        return [] unless @namespace.kind == "class" && @writer.controller?(@name) && @writer.declared.member?(*RATE_LIMIT)
-        return [] if defines?(true, "rate_limit") || declared?(:singleton, "rate_limit")
+      def controller_macros
+        return [] unless @namespace.kind == "class" && @writer.controller?(@name)
 
         callback = "^() [self: ::#{@name}] -> untyped"
-        shapes = [callback, "Symbol"].product([callback, "Symbol"]).map do |by, with|
-          "(to: untyped, within: untyped, ?by: #{by}, ?with: #{with}, ?store: untyped, ?name: untyped, ?scope: untyped, **untyped options) -> untyped"
+        CONTROLLER_MACROS.filter_map do |owner, name, options, before, after, block|
+          next unless @writer.declared.member?(owner, :instance, name)
+          next if defines?(true, name) || declared?(:singleton, name)
+
+          shapes = [callback, "Symbol"].product([callback, "Symbol"]).map do |first, second|
+            parameters = [before, "?#{options[0]}: #{first}", "?#{options[1]}: #{second}", after].reject(&:empty?).join(", ")
+            "(#{parameters})#{block.sub("SELF", "::#{@name}")} -> untyped"
+          end
+          "def self.#{name}: #{shapes.join("\n#{" " * (name.size + 9)}| ")}"
         end
-        ["def self.rate_limit: #{shapes.join("\n                   | ")}"]
       end
 
       # Rails defines a test's block as a method of the test and runs setup's

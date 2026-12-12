@@ -372,12 +372,14 @@ Concern では、include するクラスが一つならそのクラス、そう�
 Steep には railscan が渡すテキストを読ませます。
 scarp はファイルを読むので、アプリのファイルへのリンクと書き換えたファイルを置いた一時フォルダで動かします。
 
-**rate_limit のラムダ。**
-Rails は `rate_limit` の `by:` と `with:` のラムダを、リクエストを受けたコントローラの上で動かします。
-しかし Rails の署名はどちらも untyped で受けるので、ラムダの self はクラスのままです。
-railscan はコントローラごとに `rate_limit` を書き、そのラムダの self をそのコントローラにします。
+**コントローラのマクロのラムダ。**
+Rails は `rate_limit` の `by:` と `with:`、`protect_from_forgery` と `content_security_policy` の `if:` と `unless:` のラムダを、リクエストを受けたコントローラの上で動かします。
+しかし Rails の署名はどれも untyped で受けるので、ラムダの self はクラスのままです。
+railscan はコントローラごとに `rate_limit`、`protect_from_forgery`、`content_security_policy` を書き、そのラムダの self をそのコントローラにします。
 これで `with: -> { redirect_to root_path }` はコントローラの上で検査されます。
 代わりに Symbol を渡す形は別のオーバーロードにします。
+`ApplicationController` の Concern のように、一つのコントローラだけが include する Concern は、`included` のブロックとメソッドをそのコントローラの上で動かします。
+これでそこに書いたラムダからも、コントローラと Concern の private メソッドを呼べます。
 
 **private な定数。**
 `private_constant` で private にした定数は、ふつうの定数として書きます。

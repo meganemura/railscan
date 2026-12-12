@@ -2,8 +2,9 @@
 
 require "test_helper"
 
-# Plain Steep on the lambdas of rate_limit: Rails runs them on the
-# controller that takes the request, so a call in one is checked on it.
+# Plain Steep on the lambdas of rate_limit, protect_from_forgery, and
+# content_security_policy: Rails runs them on the controller that takes the
+# request, so a call in one is checked on it.
 class RateLimitTest < Minitest::Test
   CONTROLLERS = [
     Railscan::Facts::Namespace.new(
@@ -35,5 +36,36 @@ class RateLimitTest < Minitest::Test
     RUBY
     assert_equal ["app/probe.rb:6:43: [error] Type `::OrdersController` does not have method `too_mny`"],
                  Probe.check(ruby, facts: facts).map(&:to_s)
+  end
+
+  # A concern of one controller runs its included block on it, so the
+  # lambdas there reach the controller's private methods too.
+  def test_the_lambdas_of_protect_from_forgery_and_content_security_policy_run_on_the_controller
+    concern = Railscan::Facts::Namespace.new(
+      name: "Guarded", kind: "module", superclass: nil, includes: [], extends: ["ActiveSupport::Concern"], self_type: "ActionController::Base",
+      constants: [], defined_methods: [Railscan::Facts::Method.new(name: "api?", singleton: false, visibility: "private", parameters: [])],
+      record: nil, url_helpers: nil, generated_methods: [], mailer_actions: []
+    )
+    controllers = CONTROLLERS.map { _1.name == "OrdersController" ? _1.with(includes: ["Guarded"]) : _1 }
+    facts = Shop.facts.with(namespaces: (Shop.facts.namespaces + controllers + [concern]).sort_by(&:name))
+    ruby = <<~RUBY
+      module Guarded
+        extend ActiveSupport::Concern
+
+        included do
+          protect_from_forgery with: :exception, unless: -> { api? }
+          protect_from_forgery with: :exception, if: -> { ap? }
+          content_security_policy if: -> { too_many } do |policy|
+            policy.to_s
+          end
+        end
+
+        private
+
+        def api? = false
+      end
+    RUBY
+    assert_equal ["app/probe.rb:6:52: [error] Type `::OrdersController` does not have method `ap?`"],
+                 Probe.check(ruby, facts: facts, outlined: true).map(&:to_s)
   end
 end
