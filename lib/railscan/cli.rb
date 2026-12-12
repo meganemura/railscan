@@ -280,6 +280,8 @@ module Railscan
       @out.puts(facts.to_json == before ? "#{Workspace::FACTS} is up to date" : "wrote #{Workspace::FACTS} (#{count(facts.models.size, "model")})")
       sources = outlines(project, facts)
       touched = @workspace.write_signatures(facts, declared, sources)
+      known, class_of = Signatures.known(facts, declared, sources)
+      project.implementing(known, class_of)
       denied = denied_claims(declared, facts, sources)
       written = touched.count { File.file?(File.join(root, _1)) }
       removed = touched.size - written
@@ -412,6 +414,8 @@ module Railscan
       else
         @workspace.write_signatures(facts, declared, sources)
       end
+      known, class_of = Signatures.known(facts, declared, sources)
+      project.implementing(known, class_of)
       [project, facts, denied_claims(declared, facts, sources)]
     end
 

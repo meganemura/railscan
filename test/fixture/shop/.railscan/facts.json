@@ -2,7 +2,7 @@
   "railscan": 6,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "82020f67c5ea01e6baf5db95c60089afa14e786462fbefe4486e57846218580b",
+    "digest": "5c2c0eee652d6e5d0524f8e4228a337d02baeef4e4e77428ba6b5fa467b19adb",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -34,12 +34,12 @@
       "app/models/coupon.rb": "c18bd019a5e40afbe416e832db4b8c7ab688cd2b99e254786df9b3936c3d1517",
       "app/models/current.rb": "34c4ceb929eadbbf7872adbcc18015e81ae19e2715cfad62f8bdf394f18cbe7b",
       "app/models/customer.rb": "0e14a3dcbe1632e8010d111e908435ed0535b6b8062efd7baf33713cc4019b98",
-      "app/models/dimensions.rb": "655ef3a9fb398a344f7d66b0e4e11c6c3c213e0039028fdac158ae7def2adc6c",
+      "app/models/dimensions.rb": "c15530447886d68a449eab54918ad263eecb9e3cf1f8405c9293bbb959157a0c",
       "app/models/gift_coupon.rb": "68182905bb04d294a500c56d1a5f56b5420e93778bf374172ef488ddd9b51941",
       "app/models/line_item.rb": "e6af4ad2075304e09074fcd9982f9e9f469b18803a358358620f492ce53b42b7",
       "app/models/money.rb": "3a4b439ce3bfeee20211dc22ccc8883eb9131eaf921a314e14a1d7319808de99",
       "app/models/order.rb": "37871c1f59c79592a3b2b0e80c1ba2c5b55b41be05c3794e7a7acf49b9cadb03",
-      "app/models/order/printable.rb": "b914c02db135af54e22d8cfaec6a222f718272831e61e8bfb945608a073efcef",
+      "app/models/order/printable.rb": "431eed05a6f0675609ca8cfe736da78fc4c160ad9d391bdc725e71d167a61d31",
       "app/models/order_listing.rb": "8064e186ee58843f1be5667b1522c77b4c44a60bed22effdf59ceb9e40275a22",
       "app/models/parcel.rb": "68c6ec15df15a254e4bece5ff685cd8cfafdf7caf912faff110b91a0bd09e2fd",
       "app/models/report.rb": "c5ec4859faf16751a687a10016080507d950bb5a019f1c047bac5e2a10c4b1c0",
@@ -316,7 +316,14 @@
       "extends": [],
       "self_type": null,
       "constants": [],
-      "defined_methods": [],
+      "defined_methods": [
+        {
+          "name": "sides",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
       "record": {
         "kind": "struct",
         "fields": [
@@ -516,7 +523,9 @@
       "includes": [
         "Order::Printable"
       ],
-      "extends": [],
+      "extends": [
+        "Order::Printable::ClassMethods"
+      ],
       "self_type": null,
       "constants": [],
       "defined_methods": [
@@ -578,6 +587,27 @@
       "defined_methods": [
         {
           "name": "heading",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
+      "record": null,
+      "url_helpers": null,
+      "generated_methods": [],
+      "mailer_actions": []
+    },
+    {
+      "name": "Order::Printable::ClassMethods",
+      "kind": "module",
+      "superclass": null,
+      "includes": [],
+      "extends": [],
+      "self_type": null,
+      "constants": [],
+      "defined_methods": [
+        {
+          "name": "printable_count",
           "singleton": false,
           "visibility": "public",
           "parameters": []
@@ -3566,8 +3596,22 @@
           ]
         }
       ],
-      "relation_methods": [],
-      "proxy_methods": [],
+      "relation_methods": [
+        {
+          "name": "printable_count",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
+      "proxy_methods": [
+        {
+          "name": "printable_count",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
+      ],
       "generated_methods": [
         {
           "name": "line_items_attributes=",

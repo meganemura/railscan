@@ -51,6 +51,20 @@ module Railscan
     # @rbs root: String
     def initialize: (String root) -> void
 
+    # Names the classes and modules the signatures declare, so the checker
+    # reads a def in a block that Ruby runs on one of them as that one's
+    # (Implements). Until then it reads every file as it is.
+    # class_of names the class that a concern's class methods run on.
+    # @rbs known: ^(String) -> bool
+    # @rbs class_of: ^(String) -> String?
+    # : (^(String) -> bool, ^(String) -> String?) -> void
+    def implementing: (^(String) -> bool, ^(String) -> String?) -> void
+
+    # The text the checker reads for a Ruby file, a path from the root.
+    # @rbs path: String
+    # : (String) -> String
+    def source: (String) -> String
+
     # The project of the app at root, checked by scarp where its gem and
     # its binary are there, and by Steep anywhere else.
     # @rbs root: String

@@ -2,6 +2,7 @@
 # rbs_inline: enabled
 
 require "steep"
+require_relative "implements"
 require_relative "diagnosis"
 require_relative "registry"
 require_relative "signatures"
@@ -67,6 +68,28 @@ module Railscan
       Steep.logger.level = ::Logger::FATAL
       @steep = Steep::Project.new(steepfile_path: Pathname(steepfile))
       Steep::Project::DSL.parse(@steep, File.read(steepfile, encoding: "UTF-8"), filename: steepfile)
+      @known = ->(_) { false } #: ^(String) -> bool
+      @class_of = ->(_) {} #: ^(String) -> String?
+    end
+
+    # Names the classes and modules the signatures declare, so the checker
+    # reads a def in a block that Ruby runs on one of them as that one's
+    # (Implements). Until then it reads every file as it is.
+    # class_of names the class that a concern's class methods run on.
+    # @rbs known: ^(String) -> bool
+    # @rbs class_of: ^(String) -> String?
+    #: (^(String) -> bool, ^(String) -> String?) -> void
+    def implementing(known, class_of)
+      @known = known
+      @class_of = class_of
+    end
+
+    # The text the checker reads for a Ruby file, a path from the root.
+    # @rbs path: String
+    #: (String) -> String
+    def source(path)
+      text = File.read(File.join(@root, path), encoding: "UTF-8")
+      path.end_with?(".rb") ? Implements.annotate(text, @known, @class_of) : text
     end
 
     # The project of the app at root, checked by scarp where its gem and
@@ -496,7 +519,7 @@ module Railscan
         path = Pathname(file)
         next unless @steep.targets.any? { _1.possible_source_file?(path) || _1.possible_signature_file?(path) }
 
-        changes[path] = [Steep::Services::ContentChange.string(File.read(File.join(@root, file), encoding: "UTF-8"))]
+        changes[path] = [Steep::Services::ContentChange.string(source(file))]
       end
       service.update(changes: changes)
       changes

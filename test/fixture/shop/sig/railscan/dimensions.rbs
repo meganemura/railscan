@@ -8,4 +8,5 @@ class ::Dimensions < ::Struct[untyped]
               | (?width: untyped, ?height: untyped) ?{ (?) -> untyped } -> instance
   def self.`[]`: (?untyped width, ?untyped height) ?{ (?) -> untyped } -> instance
                | (?width: untyped, ?height: untyped) ?{ (?) -> untyped } -> instance
+  def sides: () ?{ (?) -> untyped } -> untyped
 end

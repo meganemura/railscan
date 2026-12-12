@@ -1,0 +1,91 @@
+# Generated from lib/railscan/implements.rb with RBS::Inline
+
+module Railscan
+  # Tells the type checker which class or module the defs of a block
+  # define. Steep takes a def in a block as a method of the class or module
+  # around the block, but Ruby defines it on the receiver of class_eval:
+  # the module ActiveSupport::Concern makes for `class_methods do`, or the
+  # class `X = Data.define(:a) do` makes. Steep reads `@implements` in a
+  # block as that receiver, and scarp does as Steep does, so this writes
+  # the annotation at the end of the line the block opens on, where it
+  # moves no line and no column the checker reports. It writes one only
+  # for a block that defines a method, for a name known says a signature
+  # declares, since the checker stops on a name it cannot find, and only on
+  # a line with nothing after `do` but the block's parameters. It is pure:
+  # a Ruby text in, the text to check out. It knows Prism and nothing of
+  # Steep, Rails, or files.
+  module Implements
+    # The calls whose block Ruby runs on the class or module they make.
+    MAKERS: Hash[String, String]
+
+    # The text with the annotations added, or the same text when no block
+    # needs one.
+    # class_of names the class whose singleton runs the methods of a
+    # class_methods block, given the concern: Ruby extends that class with
+    # the module the block defines them in. Each method of the block that
+    # ends with `end` then says so in a `@type self` on its def line; RBS
+    # gives a module no singleton type as its self.
+    # @rbs text: String
+    # @rbs known: ^(String) -> bool
+    # @rbs class_of: ^(String) -> String?
+    # : (String, ^(String) -> bool, ?^(String) -> String?) -> String
+    def self.annotate: (String, ^(String) -> bool, ?^(String) -> String?) -> String
+
+    # A block to annotate: the line it opens on, the class or module its
+    # defs define, the concern of a class_methods block, and the line of
+    # each def where it can take a note of its own, nil where it cannot.
+    class Found < Data
+      attr_reader line(): Integer
+
+      attr_reader name(): String
+
+      attr_reader concern(): String?
+
+      attr_reader defs(): Array[Integer?]
+
+      def self.new: (Integer line, String name, String? concern, Array[Integer?] defs) -> instance
+                  | (line: Integer, name: String, concern: String?, defs: Array[Integer?]) -> instance
+
+      def self.members: () -> [ :line, :name, :concern, :defs ]
+
+      def members: () -> [ :line, :name, :concern, :defs ]
+    end
+
+    # Each block that needs an annotation, as the line it opens on and the
+    # class or module its defs define.
+    # @rbs node: Prism::Node
+    # @rbs nesting: Array[String]
+    # @rbs found: Array[Found]
+    # : (Prism::Node, Array[String], Array[Found]) -> void
+    def self.walk: (Prism::Node, Array[String], Array[Found]) -> void
+
+    # The block of the call, when it opens with `do` on a line that ends with
+    # its parameters, and its body defines a method.
+    # @rbs call: Prism::CallNode
+    # @rbs name: String
+    # @rbs concern: String?
+    # @rbs found: Array[Found]
+    # : (Prism::CallNode, String, String?, Array[Found]) -> void
+    def self.block_of: (Prism::CallNode, String, String?, Array[Found]) -> void
+
+    # @rbs body: Prism::Node?
+    # : (Prism::Node?) -> Array[Prism::Node]
+    def self.statements: (Prism::Node?) -> Array[Prism::Node]
+
+    # The line of a def that ends with `end`, when nothing follows its
+    # parameters there: a note in a comment there is inside the method.
+    # @rbs node: Prism::Node
+    # : (Prism::Node) -> Integer?
+    def self.note_line: (Prism::Node) -> Integer?
+
+    # @rbs body: Prism::Node?
+    # : (Prism::Node?) -> bool
+    def self.defines?: (Prism::Node?) -> bool
+
+    # A constant path as written, nil for one that starts from an
+    # expression, which no text alone can name.
+    # @rbs node: Prism::Node
+    # : (Prism::Node) -> String?
+    def self.path: (Prism::Node) -> String?
+  end
+end

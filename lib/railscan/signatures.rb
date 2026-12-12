@@ -146,6 +146,20 @@ module Railscan
     #: (Facts, Declarations, ?Array[Outline::Namespace]) -> Array[[String, Facts::Untyped]]
     def self.untyped(facts, declared, outlines = []) = Writer.new(facts, declared, outlines).untyped
 
+    # Whether the signatures the app reads, railscan's own among them,
+    # declare the class or module named; and the class a concern's class
+    # methods run on: the one model that includes it, or else its self type.
+    # @rbs facts: Facts
+    # @rbs declared: Declarations
+    # @rbs outlines: Array[Outline::Namespace]
+    #: (Facts, Declarations, Array[Outline::Namespace]) -> [^(String) -> bool, ^(String) -> String?]
+    def self.known(facts, declared, outlines)
+      writer = Writer.new(facts, declared, outlines)
+      known = ->(name) { writer.known?(name) || (!facts.model(name).nil? && name.match?(CONSTANT_PATH)) } #: ^(String) -> bool
+      class_of = ->(concern) { writer.sole_model(concern) || facts.namespace(concern)&.self_type } #: ^(String) -> String?
+      [known, class_of]
+    end
+
     # The facts with the classes and modules read from source added to
     # their namespaces, each written name resolved first. A class or module
     # the facts already hold keeps the shape Reflect read, which Ruby itself

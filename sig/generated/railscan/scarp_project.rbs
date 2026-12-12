@@ -42,6 +42,27 @@ module Railscan
     # : () -> Hash[String, Hash[String, untyped]]
     def check: () -> Hash[String, Hash[String, untyped]]
 
+    # Yields the folder scarp checks: the app's root, or, when the checker
+    # is to read some Ruby files other than they are on disk, a folder in
+    # its place that links to everything in the root but those files, which
+    # it holds as the checker is to read them. scarp reads files from disk
+    # only, and reports them by their paths from the folder, which are the
+    # same in both.
+    # @rbs &block: (String) -> [String, String, Process::Status]
+    # : () { (String) -> [String, String, Process::Status] } -> [String, String, Process::Status]
+    def in_checked_root: () { (String) -> [ String, String, Process::Status ] } -> [ String, String, Process::Status ]
+
+    # @rbs path: String
+    # : (String) -> Array[String]
+    def ancestors: (String) -> Array[String]
+
+    # @rbs dir: String
+    # @rbs relative: String
+    # @rbs changed: Hash[String, String]
+    # @rbs folders: Set[String]
+    # : (String, String, Hash[String, String], Set[String]) -> void
+    def mirror: (String, String, Hash[String, String], Set[String]) -> void
+
     # The parser's tree of a file and each node's parent, read once a check.
     # @rbs path: String
     # : (String) -> [untyped, Hash[untyped, untyped]]

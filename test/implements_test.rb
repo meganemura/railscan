@@ -1,0 +1,94 @@
+# frozen_string_literal: true
+
+require "test_helper"
+require "railscan/implements"
+
+# What Implements adds to a Ruby text for the checker: `@implements` on
+# the line a block opens on, where Ruby runs the block on a class or module
+# that its defs define, and `@type self` on each def of a concern's class
+# methods. It moves no line and no column.
+class ImplementsTest < Minitest::Test
+  ALL = ->(_) { true }
+
+  def annotate(text, known: ALL, class_of: ->(_) { "Order" }) = Railscan::Implements.annotate(text, known, class_of)
+
+  def test_a_concerns_class_methods_are_the_modules_and_run_on_its_class
+    assert_equal <<~RUBY, annotate(<<~RUBY)
+      module Shop
+        module Printable
+          class_methods do # @implements ::Shop::Printable::ClassMethods
+            def printable_count(scope = nil) # @type self: singleton(::Order)
+              printable.count
+            end
+
+            private
+
+            def hidden # @type self: singleton(::Order)
+            end
+          end
+        end
+      end
+    RUBY
+      module Shop
+        module Printable
+          class_methods do
+            def printable_count(scope = nil)
+              printable.count
+            end
+
+            private
+
+            def hidden
+            end
+          end
+        end
+      end
+    RUBY
+  end
+
+  def test_a_class_that_data_define_or_struct_new_makes_takes_the_defs_of_its_block
+    assert_equal <<~RUBY, annotate(<<~RUBY)
+      module Shop
+        Point = Data.define(:x, :y) do |klass| # @implements ::Shop::Point
+          def sum = x + y
+        end
+      end
+      Size = Struct.new(:width) do # @implements ::Size
+        def double = width * 2
+      end
+    RUBY
+      module Shop
+        Point = Data.define(:x, :y) do |klass|
+          def sum = x + y
+        end
+      end
+      Size = Struct.new(:width) do
+        def double = width * 2
+      end
+    RUBY
+  end
+
+  # The checker stops on a name no signature declares, a comment there
+  # already would swallow the note, and an endless def has no line inside
+  # it to say its self on, so its block is left as it is.
+  def test_a_block_it_cannot_note_whole_is_left_as_it_is
+    texts = [
+      "Empty = Data.define(:a) do\nend\n",
+      "Point = Data.define(:x) do # a point\n  def sum = x\nend\n",
+      "Point = Data.define(:x) { def sum = x }\n",
+      "module Labelled\n  class_methods do\n    def prefix = name\n  end\nend\n",
+      "module Labelled\n  class_methods do\n    def prefix\n    end\n  end\nend\n"
+    ]
+    texts.each { assert_equal _1, annotate(_1, class_of: ->(_) {}) }
+    assert_equal texts[1], annotate(texts[1])
+    assert_equal "Point = Data.define(:x) do\n  def sum = x\nend\n", annotate("Point = Data.define(:x) do\n  def sum = x\nend\n", known: ->(_) { false })
+  end
+
+  def test_the_shop_reads_with_its_class_methods_and_its_struct_noted
+    printable = File.read(File.join(Shop::DIR, "app/models/order/printable.rb"))
+    noted = annotate(printable)
+    assert_includes noted, "  class_methods do # @implements ::Order::Printable::ClassMethods\n"
+    assert_includes noted, "    def printable_count # @type self: singleton(::Order)\n"
+    assert_equal printable.lines.size, noted.lines.size
+  end
+end

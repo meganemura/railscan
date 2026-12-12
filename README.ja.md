@@ -330,9 +330,23 @@ railscan はクラスやモジュールごとに、名前に対応するパス�
 `Payments::CardCharge` は `sig/railscan/payments/card_charge.rbs` になり、モデルの骨組みはモデルのファイルに入ります。
 こうすると、一つのクラスの変更は一つのファイルの変更になり、無くなったクラスのファイルはいっしょに消えます。
 
+**ブロックの中で定義したメソッド。**
+Steep はブロックの中で定義したメソッドを、ブロックを囲むクラスのメソッドとして数えます。
+けれども Ruby は、そのブロックを動かすクラスやモジュールにメソッドを定義します。
+railscan は、ブロックが始まる行の行末にコメントを足して、検査器にそれがどれかを伝えます。
+コメントを足すのは検査器に渡すテキストだけで、アプリのファイルは変えません。
+行末に足すだけなので、行と列は動きません。
+`X = Data.define(...) do`、`Struct.new`、`Class.new`、`Module.new` には `# @implements ::X` を足します。
+Concern の `class_methods do` には `# @implements ::Concern::ClassMethods` を足し、その中の各メソッドの `def` の行に `# @type self: singleton(::Model)` を足します。
+このモデルは Concern を include する一つのモデル、なければ Concern の self 型で、メソッドはそのクラスの上で動きます。
+署名が名前を宣言していないとき、行がすでにコメントで終わるとき、`class_methods` のメソッドに一行で書く `def` があるときは、ブロックをそのままにします。
+一行の `def` には、self を書ける自分の行が無いからです。
+Steep には railscan が渡すテキストを読ませます。
+scarp はファイルを読むので、アプリのファイルへのリンクと書き換えたファイルを置いた一時フォルダで動かします。
+
 **Steep が追えないもの。**
 骨組みが正確に書いた Ruby でも、Steep が別の読み方をするために診断が出るものがあります。
-Steep は、`Data.define do ... end`、Concern の `class_methods do ... end`、スコープや関連のブロックのようなブロックの中で定義したメソッドを、ブロックを囲むクラスのメソッドとして数えます。
+Steep は、スコープや関連のブロックの中や、`class_methods do ... end` の中の一行の `def` のように、railscan が印を付けないブロックの中で定義したメソッドを、ブロックを囲むクラスのメソッドとして数えます。
 スコープの本体や `rescue_from ..., with: -> { ... }` のように、クラスの本体に書いたラムダは、クラスを self として型を付けます。
 `new(*values)` や `new(**hash)` のような展開を、必須の引数に渡すことを拒みます。
 また、モジュールのメソッドの中の `self.class` は self 型のクラスで、Concern の `ClassMethods` を extend していません。

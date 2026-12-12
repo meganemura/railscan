@@ -3,7 +3,9 @@
 
 require "json"
 require "open3"
+require "set"
 require "tempfile"
+require "tmpdir"
 require_relative "project"
 
 module Railscan
@@ -82,7 +84,7 @@ module Railscan
       @trees = {} #: Hash[String, [untyped, Hash[untyped, untyped]]]
       document = Tempfile.create(["railscan", ".json"]) do |output|
         output.close
-        _, err, status = Open3.capture3(Scarp.command_env, Scarp.executable, "check", "--format=json", "--calls", "--output=#{output.path}", chdir: @root)
+        _, err, status = in_checked_root { |dir| Open3.capture3(Scarp.command_env, Scarp.executable, "check", "--format=json", "--calls", "--output=#{output.path}", chdir: dir) }
         unless [0, 1].include?(status.exitstatus)
           # scarp names a duplicated declaration in its own words; Steep's
           # loader names the libraries, as the Steep project says them.
@@ -94,6 +96,57 @@ module Railscan
         JSON.parse(File.read(output.path, encoding: "UTF-8"))
       end
       @files = document.fetch("files").to_h { [_1.fetch("path"), _1] } #: Hash[String, Hash[String, untyped]]
+    end
+
+    # Yields the folder scarp checks: the app's root, or, when the checker
+    # is to read some Ruby files other than they are on disk, a folder in
+    # its place that links to everything in the root but those files, which
+    # it holds as the checker is to read them. scarp reads files from disk
+    # only, and reports them by their paths from the folder, which are the
+    # same in both.
+    # @rbs &block: (String) -> [String, String, Process::Status]
+    #: () { (String) -> [String, String, Process::Status] } -> [String, String, Process::Status]
+    def in_checked_root(&block)
+      changed = {} #: Hash[String, String]
+      Dir.glob("**/*.rb", base: @root).each do |file|
+        next unless @steep.targets.any? { _1.possible_source_file?(Pathname(file)) }
+
+        text = source(file)
+        changed[file] = text unless text == File.read(File.join(@root, file), encoding: "UTF-8")
+      end
+      return yield @root if changed.empty?
+
+      Dir.mktmpdir("railscan-scarp") do |dir|
+        mirror(dir, "", changed, changed.keys.flat_map { |path| ancestors(path) }.to_set)
+        yield dir
+      end
+    end
+
+    # @rbs path: String
+    #: (String) -> Array[String]
+    def ancestors(path)
+      parts = path.split("/")
+      (1...parts.size).map { parts.take(_1).join("/") }
+    end
+
+    # @rbs dir: String
+    # @rbs relative: String
+    # @rbs changed: Hash[String, String]
+    # @rbs folders: Set[String]
+    #: (String, String, Hash[String, String], Set[String]) -> void
+    def mirror(dir, relative, changed, folders)
+      Dir.children(File.join(@root, relative)).each do |entry|
+        path = relative.empty? ? entry : "#{relative}/#{entry}"
+        target = File.join(dir, path)
+        if (text = changed[path])
+          File.write(target, text)
+        elsif folders.include?(path)
+          Dir.mkdir(target)
+          mirror(dir, path, changed, folders)
+        else
+          File.symlink(File.join(@root, path), target)
+        end
+      end
     end
 
     # The parser's tree of a file and each node's parent, read once a check.
