@@ -136,6 +136,13 @@ module Railscan
     # : () -> Array[String]
     def self.route_helpers: () -> Array[String]
 
+    # Loads every class the app's autoloaders know, or, where one of the
+    # gems' classes cannot load, the app's own.
+    # @rbs root: String
+    # @rbs roots: Array[String]
+    # : (String, Array[String]) -> void
+    def self.eager_load: (String, Array[String]) -> void
+
     # The directories, relative to the root, that the app's autoloaders load
     # the app's own code from: those inside the root, except vendor/ and the
     # directories gems are installed in, so a vendored or bundled gem's app/
@@ -402,6 +409,14 @@ module Railscan
       # @rbs mod: untyped
       # : (untyped) -> Array[untyped]
       def nested: (untyped) -> Array[untyped]
+
+      # The constants of the module with their values, sorted by name,
+      # leaving out each one that cannot load: a gem's autoload under a
+      # namespace the app opens can require a library the bundle does not
+      # hold, and such a constant is the gem's, not the app's.
+      # @rbs mod: untyped
+      # : (untyped) -> Array[[Symbol, untyped]]
+      def loadable: (untyped) -> Array[[ Symbol, untyped ]]
 
       # The value when it is a class or module whose name is the path: not an
       # alias of one named elsewhere.

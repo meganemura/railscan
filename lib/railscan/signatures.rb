@@ -219,7 +219,7 @@ module Railscan
           next base && known.call(base) && known.call(name) ? "singleton(::#{base}) & ::#{name}" : nil
         end
         model = writer.sole_class(name) || writer.patched_into(name)
-        next "::#{model}" if model && known.call(model)
+        next writer.instance(model) if model && known.call(model)
 
         targets = facts.models.flat_map(&:associations).select { _1.extensions.include?(name) }.map(&:model).uniq
         target = targets.first
@@ -231,10 +231,10 @@ module Railscan
       # concern's included block, the one model or library class that takes
       # the concern, or else its self type joined with the concern.
       instance_of = lambda do |name|
-        next "::#{name}" if (facts.model(name) || facts.namespace(name)&.kind == "class") && known.call(name)
+        next writer.instance(name) if (facts.model(name) || facts.namespace(name)&.kind == "class") && known.call(name)
 
         model = writer.sole_class(name) || writer.patched_into(name)
-        next known.call(model) ? "::#{model}" : nil if model
+        next known.call(model) ? writer.instance(model) : nil if model
 
         base = facts.namespace(name)&.self_type
         base && known.call(base) && known.call(name) ? "::#{base} & ::#{name}" : nil
@@ -682,7 +682,9 @@ module Railscan
         mixable = ->(name) { known?(name) && @declared.type_params(name).empty? }
         lines = patch.includes.select(&mixable).map { "include ::#{_1}" } + patch.extends.select(&mixable).map { "extend ::#{_1}" } +
                 patch.prepends.select(&mixable).map { "prepend ::#{_1}" }
-        lines.empty? ? nil : "class ::#{patch.name}\n#{Signatures.indent(lines)}\nend\n"
+        # Every declaration of a class gives the same type parameters.
+        params = @declared.type_params(patch.name)
+        lines.empty? ? nil : "class ::#{patch.name}#{"[#{params.join(", ")}]" unless params.empty?}\n#{Signatures.indent(lines)}\nend\n"
       end
 
       # @rbs name: String

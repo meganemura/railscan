@@ -2,7 +2,7 @@
   "railscan": 11,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "d3612f969113db9f69f922ec90fb9b7f4baacc56b277b12b06949f66b0677f54",
+    "digest": "394b231ce02728e0683aa0186eee944f832f7a9d0081f9377bda22b25f903aed",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -53,6 +53,7 @@
       "app/models/upcase_string.rb": "95b68ad040f65713edd77dcaa30114ba8bec5f3ec7ce0a7297ab91811faff284",
       "app/services/checkout.rb": "648fd639054a7f2716fc5484d618a8424720e42ba3a62badb46d78304f7cff2e",
       "app/services/overrides/error_summary_override.rb": "96a874ecfbba04378adbdab796e3fe56b4d86cfb772a2eec4a9b680e62cd9b02",
+      "app/services/overrides/list_sentence_override.rb": "e975b9aec1faab45587fd7ffec9c43bde74e746a8b3a5736378f17fbabbfadc6",
       "app/services/overrides/receipt_footer_override.rb": "3f583f68ac89a25ee391ec5e1f4273b73c3f26e39a82ac38094f0553c9f400bf",
       "app/services/parcel_label.rb": "272abb8f1d3a2aad764dba21a2adabf3a7a9f444b66f443f3534ea767f134d96",
       "app/services/payments/card_charge.rb": "5502852ab1cbf3173a2c84eb5727af8576488982de61551c0927f4db46d8de64",
@@ -4301,6 +4302,7 @@
   ],
   "unloaded": [
     "app/services/overrides/error_summary_override.rb",
+    "app/services/overrides/list_sentence_override.rb",
     "app/services/overrides/receipt_footer_override.rb"
   ],
   "outside": [
@@ -4539,6 +4541,14 @@
       "extends": [
         "Tracking::Lookup"
       ],
+      "prepends": []
+    },
+    {
+      "name": "Array",
+      "includes": [
+        "ListSentence"
+      ],
+      "extends": [],
       "prepends": []
     }
   ],

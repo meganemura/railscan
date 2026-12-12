@@ -41,7 +41,7 @@ class FactsTest < Minitest::Test
                     Order::Printable::ClassMethods OrderChannel OrderListing OrderMention Parcel ParcelLabel
                     Payments Payments::CardCharge Payments::Declined ReceiptLink ReceiptMailer ReceiptMailer::HelperMethods ReceiptsHelper Report Restock ShippingQuote TypedId TypedId::Type UpcaseString],
                  Shop.facts.namespaces.map(&:name)
-    assert_equal ["app/services/overrides/error_summary_override.rb", "app/services/overrides/receipt_footer_override.rb"], Shop.facts.unloaded
+    assert_equal ["app/services/overrides/error_summary_override.rb", "app/services/overrides/list_sentence_override.rb", "app/services/overrides/receipt_footer_override.rb"], Shop.facts.unloaded
     assert_equal({ "name" => "ActiveModel::Errors", "includes" => ["ErrorSummary"], "extends" => [], "prepends" => ["DistinctMessages"] }, Shop.facts.patches.find { _1.name == "ActiveModel::Errors" }&.to_h&.transform_keys(&:to_s))
     helper = Shop.facts.namespace("ReceiptsHelper") or flunk
     assert_equal ["ActionView::Base", "paths"], [helper.self_type, helper.url_helpers]

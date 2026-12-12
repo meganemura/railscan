@@ -156,7 +156,7 @@ module Railscan
       Module.prepend(MissingRecorder)
       config = File.join(root, "config/railscan.rb")
       load config if File.file?(config)
-      Rails.application.eager_load!
+      eager_load(root, roots)
 
       own = ActiveRecord::Base.descendants.select { own?(_1, root) }.sort_by(&:name)
       models, tableless = own.reject(&:abstract_class?).partition(&:table_exists?)
@@ -228,6 +228,26 @@ module Railscan
       app = Rails.application
       app.respond_to?(:reload_routes_unless_loaded) ? app.reload_routes_unless_loaded : app.reload_routes!
       app.routes.named_routes.helper_names.map(&:to_s).uniq.sort
+    end
+
+    # Loads every class the app's autoloaders know, or, where one of the
+    # gems' classes cannot load, the app's own.
+    # @rbs root: String
+    # @rbs roots: Array[String]
+    #: (String, Array[String]) -> void
+    def self.eager_load(root, roots)
+      Rails.application.eager_load!
+    rescue StandardError, ScriptError => e
+      # A gem's class can need what only another environment configures,
+      # such as a database the development environment does not name, and
+      # Rails stops at the first such class. The app's own classes are what
+      # railscan reads, so it loads those and leaves the rest to load when
+      # asked for.
+      warn "railscan: loading every class stopped at #{e.class}: #{e.message.lines.first&.strip}; railscan loads the app's own directories"
+      dirs = roots.map { File.join(root, _1) }
+      Rails.autoloaders.each do |loader|
+        loader.dirs.filter_map { real(_1) }.select { dirs.include?(_1) }.each { loader.eager_load_dir(_1) }
+      end
     end
 
     # The directories, relative to the root, that the app's autoloaders load
@@ -371,7 +391,10 @@ module Railscan
       *path, last = mod.name.split("::")
       parent = path.empty? ? Object : Object.const_get(path.join("::"))
       parent.constants(false).include?(last.to_sym) && parent.const_get(last, false).equal?(mod)
-    rescue NameError
+    rescue StandardError, ScriptError
+      # A class that failed to load part way, as a gem's can in an
+      # environment that lacks its database, loads again when asked for, and
+      # fails again.
       false
     end
 
@@ -747,11 +770,12 @@ module Railscan
         # A module of the app's own that the app mixes into a library class
         # no class of the app stands on, as an initializer does with
         # `ActiveStorage::Attachment.include M`.
-        mixed = @classes.select do |klass|
-          klass.name && declared.include?(klass.name) && !own.include?(klass.name) &&
-            direct(own_mixins(klass)).any? { app_module?(_1) }
+        # A class can answer `name` itself, so Module#name gives its name.
+        mixed = @classes.filter_map do |klass|
+          name = MODULE_NAME.bind_call(klass)
+          name if name && declared.include?(name) && !own.include?(name) && direct(own_mixins(klass)).any? { app_module?(_1) }
         end
-        bases.concat(mixed.map(&:name))
+        bases.concat(mixed)
         bases.uniq.sort.filter_map do |name|
           klass = lookup(name)
           next unless klass.is_a?(Class) && declared.include?(name)
@@ -879,7 +903,21 @@ module Railscan
       # @rbs mod: untyped
       #: (untyped) -> Array[untyped]
       def nested(mod)
-        mod.constants(false).sort.filter_map { named(mod.const_get(_1, false), "#{mod.name}::#{_1}") }
+        loadable(mod).filter_map { |name, value| named(value, "#{mod.name}::#{name}") }
+      end
+
+      # The constants of the module with their values, sorted by name,
+      # leaving out each one that cannot load: a gem's autoload under a
+      # namespace the app opens can require a library the bundle does not
+      # hold, and such a constant is the gem's, not the app's.
+      # @rbs mod: untyped
+      #: (untyped) -> Array[[Symbol, untyped]]
+      def loadable(mod)
+        mod.constants(false).sort.filter_map do |name|
+          [name, mod.const_get(name, false)]
+        rescue StandardError, ScriptError
+          nil
+        end
       end
 
       # The value when it is a class or module whose name is the path: not an
@@ -940,7 +978,7 @@ module Railscan
           includes: direct(mod.ancestors.drop_while { !_1.equal?(mod) }.drop(1) - (stop&.ancestors || [])),
           extends: direct(mod.singleton_class.ancestors.drop(1) - (klass ? stop.singleton_class : Module).ancestors),
           self_type: self_type,
-          constants: mod.constants(false).reject { named(mod.const_get(_1, false), "#{mod.name}::#{_1}") }.map(&:to_s).sort,
+          constants: loadable(mod).reject { |name, value| named(value, "#{mod.name}::#{name}") }.map { _1.first.to_s },
           defined_methods: defined_methods(chain, anywhere: outside),
           record: record(mod),
           url_helpers: outside ? nil : @url_helpers.find { |_, helpers| mod.include?(helpers) }&.first || view,
@@ -1077,7 +1115,9 @@ module Railscan
         # Rails mixes the app's helpers into every view through a module,
         # never into a class of the app's, so a view is their self.
         return VIEW if holders.empty? && helper?(mod)
-        return nil if holders.empty? || holders.any?(&:singleton_class?)
+        # A helper that a class includes too runs in a view and in that
+        # class, which share no class but Object.
+        return nil if holders.empty? || holders.any?(&:singleton_class?) || helper?(mod)
 
         common = holders.first
         common = common.superclass until common.nil? || holders.all? { _1 <= common }
