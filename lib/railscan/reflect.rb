@@ -727,9 +727,9 @@ module Railscan
 
       # The library classes the app's classes stand on, and the view its
       # helpers run in, each with the modules a gem mixes into it that no
+      # signature declares, such as a pagination gem's controller methods
       # in ActionController::Base, and the library classes the app mixes a
       # module of its own into: Ruby shows them among the class's own
-      # in ActionController::Base: Ruby shows them among the class's own
       # mixins, and the library's signatures cannot know them.
       # @rbs read: Array[Hash[Symbol, untyped]]
       # @rbs declared: Set[String]
