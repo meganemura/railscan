@@ -685,10 +685,30 @@ module Railscan
 
         mixable = ->(name) { known?(name) && @declared.type_params(name).empty? }
         lines = patch.includes.select(&mixable).map { "include ::#{_1}" } + patch.extends.select(&mixable).map { "extend ::#{_1}" } +
-                patch.prepends.select(&mixable).map { "prepend ::#{_1}" }
+                patch.prepends.select(&mixable).map { "prepend ::#{_1}" } + patched_methods(patch)
         # Every declaration of a class gives the same type parameters.
         params = @declared.type_params(patch.name)
         lines.empty? ? nil : "class ::#{patch.name}#{"[#{params.join(", ")}]" unless params.empty?}\n#{Signatures.indent(lines)}\nend\n"
+      end
+
+      # The methods the app's own files define on a library class, untyped,
+      # leaving out each one the signatures declare.
+      # @rbs patch: Facts::Patch
+      #: (Facts::Patch) -> Array[String]
+      def patched_methods(patch)
+        outlined = @facts.namespace(patch.name)
+        patch.defined_methods.filter_map do |method|
+          next if @declared.member?(patch.name, method.singleton ? :singleton : :instance, method.name)
+          # A method in a file the autoloaders skip is in its outline's skeleton already.
+          next if outlined&.defined_methods&.any? { _1.name == method.name && _1.singleton == method.singleton }
+
+          next if method.name.include?("`")
+
+          name = Signatures.method_name(method.name)
+          leave(patch.name, "method #{method.name}", "the app defines it on a library class, and railscan writes what the app defines untyped")
+          visibility = method.visibility == "private" ? "private " : ""
+          "#{visibility}def #{"self." if method.singleton}#{name}: #{Signatures.parameters(method.parameters)} #{BLOCK} -> untyped"
+        end
       end
 
       # @rbs name: String

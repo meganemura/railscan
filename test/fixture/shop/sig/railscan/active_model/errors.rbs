@@ -2,4 +2,5 @@
 class ::ActiveModel::Errors
   include ::ErrorSummary
   prepend ::DistinctMessages
+  def count_text: () ?{ (?) -> untyped } -> untyped
 end

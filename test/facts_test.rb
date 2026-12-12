@@ -42,7 +42,7 @@ class FactsTest < Minitest::Test
                     Payments Payments::CardCharge Payments::Declined ReceiptLink ReceiptMailer ReceiptMailer::HelperMethods ReceiptsHelper Report Restock ShippingQuote TypedId TypedId::Type UpcaseString],
                  Shop.facts.namespaces.map(&:name)
     assert_equal ["app/services/overrides/error_summary_override.rb", "app/services/overrides/list_sentence_override.rb", "app/services/overrides/receipt_footer_override.rb"], Shop.facts.unloaded
-    assert_equal({ "name" => "ActiveModel::Errors", "includes" => ["ErrorSummary"], "extends" => [], "prepends" => ["DistinctMessages"] }, Shop.facts.patches.find { _1.name == "ActiveModel::Errors" }&.to_h&.transform_keys(&:to_s))
+    assert_equal({ "name" => "ActiveModel::Errors", "includes" => ["ErrorSummary"], "extends" => [], "prepends" => ["DistinctMessages"], "defined_methods" => [Railscan::Facts::Method.new(name: "count_text", singleton: false, visibility: "public", parameters: [])] }, Shop.facts.patches.find { _1.name == "ActiveModel::Errors" }&.to_h&.transform_keys(&:to_s))
     helper = Shop.facts.namespace("ReceiptsHelper") or flunk
     assert_equal ["ActionView::Base", "paths"], [helper.self_type, helper.url_helpers]
     payments = Shop.facts.namespace("Payments") or flunk
@@ -140,7 +140,7 @@ class FactsTest < Minitest::Test
   end
 
   def test_a_fact_railscan_cannot_use_is_refused_with_its_place
-    assert_equal "facts.railscan: format 1, but this railscan reads format 12", refusal { _1["railscan"] = 1 }
+    assert_equal "facts.railscan: format 1, but this railscan reads format 13", refusal { _1["railscan"] = 1 }
     assert_equal %(facts.namespaces[35].defined_methods[1].parameters[0][0]: "block!" is not a parameter kind),
                  refusal { _1["namespaces"][35]["defined_methods"][1]["parameters"][0] = ["block!", "x"] }
     assert_equal %(facts.namespaces[0].kind: expected one of class, module, got "struct"),

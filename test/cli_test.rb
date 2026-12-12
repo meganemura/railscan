@@ -84,7 +84,7 @@ class CLITest < Minitest::Test
   def test_check_frozen_fails_on_facts_it_cannot_read
     in_copy do |dir|
       File.write(File.join(dir, ".railscan/facts.json"), %({"railscan": 0}))
-      assert_equal [2, "", "railscan: .railscan/facts.json cannot be read (facts.railscan: format 0, but this railscan reads format 12); run railscan rbs\n"],
+      assert_equal [2, "", "railscan: .railscan/facts.json cannot be read (facts.railscan: format 0, but this railscan reads format 13); run railscan rbs\n"],
                    Shop.railscan(dir, "check", "--frozen")
     end
   end
@@ -119,6 +119,7 @@ class CLITest < Minitest::Test
       assert_equal <<~TEXT, out
         ActionMailer::Base::HelperMethods methods: the signatures the app reads do not declare ActionMailer::Base::HelperMethods, so railscan writes its methods untyped, as the booted app reports them (it comes from actionpack)
           fix: add a signature for it: a gem's from gem_rbs_collection, or the app's own under sig/
+        ActiveModel::Errors method count_text: the app defines it on a library class, and railscan writes what the app defines untyped
         Comment association commentable: a polymorphic association can hold a record of any model
         Comment delegate_missing_to commentable: the target is not an association to one model, so railscan cannot know the methods the model hands it, and a call to one is an error
           fix: declare the methods Comment hands to commentable in a signature file under sig/
@@ -150,8 +151,8 @@ class CLITest < Minitest::Test
       _, out, = Shop.railscan(dir, "untyped", "--json")
       assert_equal({ "owner" => "Comment", "subject" => "association commentable",
                      "reason" => "a polymorphic association can hold a record of any model", "fix" => nil },
-                   JSON.parse(out.lines.fetch(1)))
-      assert_equal 14, out.lines.size
+                   JSON.parse(out.lines.fetch(2)))
+      assert_equal 15, out.lines.size
     end
   end
 

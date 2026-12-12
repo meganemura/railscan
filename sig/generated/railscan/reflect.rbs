@@ -364,6 +364,14 @@ module Railscan
       # : (Array[Hash[Symbol, untyped]], Set[String]) -> Array[Hash[Symbol, untyped]]
       def patches: (Array[Hash[Symbol, untyped]], Set[String]) -> Array[Hash[Symbol, untyped]]
 
+      # The methods the app's own files define on a library class, as an
+      # initializer does in `ActiveSupport.on_load(:active_storage_blob) do`
+      # or a file in lib/ that reopens the class: the library's signatures
+      # cannot know them.
+      # @rbs klass: untyped
+      # : (untyped) -> Array[Hash[Symbol, untyped]]
+      def app_methods: (untyped) -> Array[Hash[Symbol, untyped]]
+
       # The modules a class mixes in itself: Ruby puts the ones it prepends
       # before it among its ancestors, and the ones it includes after it.
       # @rbs klass: untyped
@@ -381,6 +389,13 @@ module Railscan
       # @rbs dirs: Array[String]
       # : (String, ?Array[String]) -> bool
       def app_module?: (String, ?Array[String]) -> bool
+
+      # Whether the file is one of the app's own, in one of dirs, outside
+      # vendor/.
+      # @rbs file: String
+      # @rbs dirs: Array[String]
+      # : (String, ?Array[String]) -> bool
+      def app_file?: (String, ?Array[String]) -> bool
 
       # The name of the class or module a constant means where it is
       # written, as Ruby looks it up: in the classes and modules around it,

@@ -373,7 +373,8 @@ module Railscan
 
     # A class of a library the app stands on, with the modules a gem mixes
     # into it, by name, that no signature declares: the ones it includes,
-    # extends, and prepends.
+    # extends, and prepends; and the methods the app's own files define on
+    # it.
     class Patch < Data
       attr_reader name(): String
 
@@ -383,12 +384,14 @@ module Railscan
 
       attr_reader prepends(): Array[String]
 
-      def self.new: (String name, Array[String] includes, Array[String] extends, Array[String] prepends) -> instance
-                  | (name: String, includes: Array[String], extends: Array[String], prepends: Array[String]) -> instance
+      attr_reader defined_methods(): Array[Method]
 
-      def self.members: () -> [ :name, :includes, :extends, :prepends ]
+      def self.new: (String name, Array[String] includes, Array[String] extends, Array[String] prepends, Array[Method] defined_methods) -> instance
+                  | (name: String, includes: Array[String], extends: Array[String], prepends: Array[String], defined_methods: Array[Method]) -> instance
 
-      def members: () -> [ :name, :includes, :extends, :prepends ]
+      def self.members: () -> [ :name, :includes, :extends, :prepends, :defined_methods ]
+
+      def members: () -> [ :name, :includes, :extends, :prepends, :defined_methods ]
     end
 
     # What the views of a controller or a mailer answer besides ActionView::Base:

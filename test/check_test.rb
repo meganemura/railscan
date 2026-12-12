@@ -118,6 +118,20 @@ class CheckTest < Minitest::Test
     assert_equal ["app/probe.rb:8:9: [error] Type `::LineItem` does not have method `sumary`"], found
   end
 
+# A method the app defines on a library class, in a file no checked
+# path holds, is the class's own: a misspelling is still refused.
+def test_a_library_class_answers_a_method_the_app_defines_on_it
+  found = Probe.check(<<~PROBE, rbs: "class Probe\n  def run: (ActiveModel::Errors errors) -> untyped\nend\n").map(&:to_s)
+    class Probe
+      def run(errors)
+        errors.count_text
+        errors.count_txt
+      end
+    end
+  PROBE
+  assert_equal ["app/probe.rb:4:11: [error] Type `::ActiveModel::Errors` does not have method `count_txt`"], found
+end
+
   # A scope's block extends the relation the scope returns, so that
   # relation answers the block's methods, through a proxy too.
   def test_a_scope_answers_its_extension_methods

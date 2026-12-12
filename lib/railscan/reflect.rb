@@ -177,7 +177,7 @@ module Railscan
       helpers = namespaces.select { _1[:self_type] == Namespaces::VIEW }.to_set { _1[:name] }
       views = reader.views(helpers, namespaces.to_set { _1[:name] }, declared)
       facts = {
-        railscan: 12,
+        railscan: 13,
         rails: Rails.version,
         inputs: inputs.to_h,
         route_helpers: route_helpers,
@@ -787,7 +787,9 @@ module Railscan
         # A class can answer `name` itself, so Module#name gives its name.
         mixed = @classes.filter_map do |klass|
           name = MODULE_NAME.bind_call(klass)
-          name if name && declared.include?(name) && !own.include?(name) && direct(own_mixins(klass)).any? { app_module?(_1) }
+          next unless name && declared.include?(name) && !own.include?(name)
+
+          name if direct(own_mixins(klass)).any? { app_module?(_1) } || !app_methods(klass).empty?
         end
         bases.concat(mixed)
         bases.uniq.sort.filter_map do |name|
@@ -805,7 +807,33 @@ module Railscan
           includes = direct(klass.ancestors.drop(1) - (parent&.ancestors || [])).reject(&skip)
           extends = direct(klass.singleton_class.ancestors.drop(1) - (parent ? parent.singleton_class.ancestors : [])).reject(&skip)
           prepends = direct(prepended(klass)).reject(&skip)
-          { name: name, includes: includes, extends: extends, prepends: prepends } unless [includes, extends, prepends].all?(&:empty?)
+          methods = app_methods(klass)
+          next if [includes, extends, prepends, methods].all?(&:empty?)
+
+          { name: name, includes: includes, extends: extends, prepends: prepends, methods: methods }
+        end
+      end
+
+      # The methods the app's own files define on a library class, as an
+      # initializer does in `ActiveSupport.on_load(:active_storage_blob) do`
+      # or a file in lib/ that reopens the class: the library's signatures
+      # cannot know them.
+      # @rbs klass: untyped
+      #: (untyped) -> Array[Hash[Symbol, untyped]]
+      def app_methods(klass)
+        [[klass, false], [klass.singleton_class, true]].flat_map do |owner, singleton|
+          names = owner.public_instance_methods(false) + owner.protected_instance_methods(false) + owner.private_instance_methods(false)
+          names.sort.filter_map do |name|
+            method = owner.instance_method(name)
+            # A prepended module's methods are listed as the class's own.
+            next unless method.owner.equal?(owner)
+
+            file, = method.source_location
+            next unless file && app_file?(file)
+
+            visibility = owner.private_method_defined?(name) ? :private : owner.protected_method_defined?(name) ? :protected : :public
+            Reflect.method_fact(name, singleton, visibility, method)
+          end
         end
       end
 
@@ -829,10 +857,19 @@ module Railscan
       #: (String, ?Array[String]) -> bool
       def app_module?(name, dirs = [@root])
         file, = Object.const_source_location(name)
-        real = file && Reflect.real(file)
-        !real.nil? && dirs.any? { real.start_with?("#{_1}/") } && !real.start_with?("#{@root}/vendor/")
+        !file.nil? && app_file?(file, dirs)
       rescue NameError
         false
+      end
+
+      # Whether the file is one of the app's own, in one of dirs, outside
+      # vendor/.
+      # @rbs file: String
+      # @rbs dirs: Array[String]
+      #: (String, ?Array[String]) -> bool
+      def app_file?(file, dirs = [@root])
+        real = real(file)
+        !real.nil? && dirs.any? { real.start_with?("#{_1}/") } && !real.start_with?("#{@root}/vendor/")
       end
 
       # The name of the class or module a constant means where it is

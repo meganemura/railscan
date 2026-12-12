@@ -378,6 +378,12 @@ module Railscan
       # : (Facts::Patch) -> String?
       def patched: (Facts::Patch) -> String?
 
+      # The methods the app's own files define on a library class, untyped,
+      # leaving out each one the signatures declare.
+      # @rbs patch: Facts::Patch
+      # : (Facts::Patch) -> Array[String]
+      def patched_methods: (Facts::Patch) -> Array[String]
+
       # @rbs name: String
       # : (String) -> bool
       def configured?: (String) -> bool

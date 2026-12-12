@@ -1,5 +1,5 @@
 {
-  "railscan": 12,
+  "railscan": 13,
   "rails": "8.1.4.1",
   "inputs": {
     "digest": "394b231ce02728e0683aa0186eee944f832f7a9d0081f9377bda22b25f903aed",
@@ -4533,6 +4533,14 @@
       "extends": [],
       "prepends": [
         "DistinctMessages"
+      ],
+      "methods": [
+        {
+          "name": "count_text",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        }
       ]
     },
     {
@@ -4541,7 +4549,8 @@
       "extends": [
         "Tracking::Lookup"
       ],
-      "prepends": []
+      "prepends": [],
+      "methods": []
     },
     {
       "name": "Array",
@@ -4549,7 +4558,8 @@
         "ListSentence"
       ],
       "extends": [],
-      "prepends": []
+      "prepends": [],
+      "methods": []
     }
   ],
   "config_options": [
