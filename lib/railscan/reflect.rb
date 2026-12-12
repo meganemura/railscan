@@ -308,7 +308,10 @@ module Railscan
     # The public class methods the app's own files give the model, its
     # superclasses, and the modules it extends, that a relation of the given
     # class answers by calling the model's: Active Record hands a relation
-    # any method the model answers and the relation does not define.
+    # any method the model answers and the relation does not define. So
+    # are the ones Rails defines on the model's own class for a macro, such
+    # as find_by_password_reset_token for has_secure_password, which no
+    # library signature can know; one every model answers is the libraries'.
     # @rbs klass: untyped
     # @rbs dirs: Array[String]
     # @rbs relation: untyped
@@ -320,10 +323,24 @@ module Railscan
         method = klass.method(name)
         file = method.source_location&.first
         real = file && real(file)
-        next unless real && dirs.any? { real.start_with?("#{_1}/") }
+        next unless real
+        next unless dirs.any? { real.start_with?("#{_1}/") } || macro?(klass, name, method)
 
         method_fact(name, false, "public", method)
       end
+    end
+
+    # Whether Rails defined the class method on the model or a superclass
+    # of the app's, rather than on Active Record for every model.
+    # @rbs klass: untyped
+    # @rbs name: Symbol
+    # @rbs method: untyped
+    #: (untyped, Symbol, untyped) -> bool
+    def self.macro?(klass, name, method)
+      return false if name.start_with?("_") || ActiveRecord::Base.respond_to?(name, true)
+
+      owner = method.owner
+      owner.singleton_class? && klass.ancestors.any? { _1.singleton_class.equal?(owner) && !_1.equal?(ActiveRecord::Base) }
     end
 
     # Whether the module is a public constant under its own name: one only

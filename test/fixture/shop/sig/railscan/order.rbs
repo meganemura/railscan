@@ -456,6 +456,7 @@ class ::Order::ActiveRecord_Relation < ::ActiveRecord::Relation
           | ((::Order::Id | ::Integer | ::String), (::Order::Id | ::Integer | ::String), *(::Order::Id | ::Integer | ::String)) -> ::Array[::Order]
           | () { (::Order) -> boolish } -> ::Order?
   def printable_count: () ?{ (?) -> untyped } -> untyped
+  def statuses: () ?{ (?) -> untyped } -> untyped
 end
 
 class ::Order::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Associations::CollectionProxy
@@ -559,6 +560,7 @@ class ::Order::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Assoc
           | ((::Order::Id | ::Integer | ::String), (::Order::Id | ::Integer | ::String), *(::Order::Id | ::Integer | ::String)) -> ::Array[::Order]
           | () { (::Order) -> boolish } -> ::Order?
   def printable_count: () ?{ (?) -> untyped } -> untyped
+  def statuses: () ?{ (?) -> untyped } -> untyped
   def reload: () -> self
   def replace: (::Array[::Order] | ::Order::ActiveRecord_Associations_CollectionProxy) -> self
   def delete: (*(::Order | (::Order::Id | ::Integer | ::String))) -> ::Array[::Order]

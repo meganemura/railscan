@@ -256,6 +256,7 @@ class CheckTest < Minitest::Test
           order.paid?
           order.paid!
           Order.statuses
+          Order.placed.statuses
           order.line_items.build(sku: "a", quantity: 1, unit_price: Money.new(1))
           order.update(note: nil)
           order.assign_attributes(total: 5)

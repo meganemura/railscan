@@ -18,6 +18,7 @@
 - A method defined in the block of `has_many :items do` is checked as a method of the module Active Record makes of the block, run on the association's proxy, so `proxy_association`, `where`, and the block's other methods are found. On the same app this took the diagnostics from 163 to 156.
 - `init` adds the standard libraries the app leans on, such as `library "net-http", "ipaddr"`, to the Steepfile it writes, once it has read the app. A Steepfile the app already has is not changed. On the same app, a fresh `init` gave 132 diagnostics, not 156.
 - A helper module can call the app's other helpers and the controller's `helper_method` methods: its self type holds an interface, `<Helper>::_View`, with what every view it is mixed into answers. On the same app this took the diagnostics from 132 to 125.
+- A relation and an association proxy answer the class methods Rails defines for one model, such as `find_by_password_reset_token` for `has_secure_password`, untyped, as the model hands them on. On the same app this took the diagnostics from 125 to 123.
 - The facts format is 8, so railscan reads the app again once after the upgrade. `railscan check --frozen` asks for `railscan rbs` until then.
 - `init` runs `rbs collection install` with the app's own Gemfile, so the collection holds the app's gems even when railscan runs in another bundle.
 - `check`, `baseline`, and `unchecked` stop with a sentence when the RBS collection is not installed, rather than report every file as one the checker stopped on.

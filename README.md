@@ -207,7 +207,7 @@ Each row is one family of Rails features: what railscan writes for it, and what 
 | Scopes | a class method of the model, its relation, and its proxy, and the methods of a scope's block through the interface `_Scope_<name>` | the arguments are untyped. A relation chained from the scope does not answer the block's methods, so Steep refuses that call |
 | Methods Rails generates (`has_secure_password`, `has_secure_token`, `accepts_nested_attributes_for`, `delegated_type`, store accessors, attachments) | each method with the parameters Ruby reports | the returns are untyped |
 | `delegate_missing_to` | for an association to one model, each public method of that model that the record does not answer itself | the returns are untyped. Any other target declares nothing, and `railscan untyped` lists it |
-| A model's class methods on a relation or a proxy | each public class method that the app's files give the model | untyped |
+| A model's class methods on a relation or a proxy | each public class method that the app's files give the model, and each one Rails defines for this model alone, such as `find_by_password_reset_token` for `has_secure_password` | untyped |
 | A model with no table | the query methods | untyped, and `railscan untyped` lists it |
 | Route helpers | each `_path` and `_url` helper, where Rails includes them, on `Rails.application.routes.url_helpers` itself, and in an integration test and a system test | the returns are `String`, the arguments untyped |
 | Mailers | each action as a class method, and after `with` | the returns are the delivery together with `Mail::Message`, the arguments untyped |

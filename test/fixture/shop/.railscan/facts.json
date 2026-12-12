@@ -1670,6 +1670,21 @@
           "singleton": false,
           "visibility": "public",
           "parameters": []
+        },
+        {
+          "name": "newest_first",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
         }
       ],
       "proxy_methods": [
@@ -1678,6 +1693,21 @@
           "singleton": false,
           "visibility": "public",
           "parameters": []
+        },
+        {
+          "name": "newest_first",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
         }
       ],
       "generated_methods": [],
@@ -1817,6 +1847,21 @@
           "singleton": false,
           "visibility": "public",
           "parameters": []
+        },
+        {
+          "name": "newest_first",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
         }
       ],
       "proxy_methods": [
@@ -1825,6 +1870,21 @@
           "singleton": false,
           "visibility": "public",
           "parameters": []
+        },
+        {
+          "name": "newest_first",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
         }
       ],
       "generated_methods": [
@@ -1981,6 +2041,21 @@
           "singleton": false,
           "visibility": "public",
           "parameters": []
+        },
+        {
+          "name": "newest_first",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
         }
       ],
       "proxy_methods": [
@@ -1989,6 +2064,21 @@
           "singleton": false,
           "visibility": "public",
           "parameters": []
+        },
+        {
+          "name": "newest_first",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
         }
       ],
       "generated_methods": [],
@@ -3815,7 +3905,133 @@
       ],
       "relation_methods": [
         {
+          "name": "not_paid",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
+        },
+        {
+          "name": "not_pending",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
+        },
+        {
+          "name": "not_shipped",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
+        },
+        {
+          "name": "paid",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
+        },
+        {
+          "name": "pending",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
+        },
+        {
+          "name": "placed",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
+        },
+        {
+          "name": "printable",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
+        },
+        {
           "name": "printable_count",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "shipped",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
+        },
+        {
+          "name": "statuses",
           "singleton": false,
           "visibility": "public",
           "parameters": []
@@ -3823,7 +4039,133 @@
       ],
       "proxy_methods": [
         {
+          "name": "not_paid",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
+        },
+        {
+          "name": "not_pending",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
+        },
+        {
+          "name": "not_shipped",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
+        },
+        {
+          "name": "paid",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
+        },
+        {
+          "name": "pending",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
+        },
+        {
+          "name": "placed",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
+        },
+        {
+          "name": "printable",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
+        },
+        {
           "name": "printable_count",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "shipped",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": [
+            [
+              "rest",
+              "args"
+            ],
+            [
+              "keyrest",
+              "**"
+            ]
+          ]
+        },
+        {
+          "name": "statuses",
           "singleton": false,
           "visibility": "public",
           "parameters": []

@@ -167,12 +167,23 @@ module Railscan
     # The public class methods the app's own files give the model, its
     # superclasses, and the modules it extends, that a relation of the given
     # class answers by calling the model's: Active Record hands a relation
-    # any method the model answers and the relation does not define.
+    # any method the model answers and the relation does not define. So
+    # are the ones Rails defines on the model's own class for a macro, such
+    # as find_by_password_reset_token for has_secure_password, which no
+    # library signature can know; one every model answers is the libraries'.
     # @rbs klass: untyped
     # @rbs dirs: Array[String]
     # @rbs relation: untyped
     # : (untyped, Array[String], untyped) -> Array[Hash[Symbol, untyped]]
     def self.delegated: (untyped, Array[String], untyped) -> Array[Hash[Symbol, untyped]]
+
+    # Whether Rails defined the class method on the model or a superclass
+    # of the app's, rather than on Active Record for every model.
+    # @rbs klass: untyped
+    # @rbs name: Symbol
+    # @rbs method: untyped
+    # : (untyped, Symbol, untyped) -> bool
+    def self.macro?: (untyped, Symbol, untyped) -> bool
 
     # Whether the module is a public constant under its own name: one only
     # Rails can name, such as a model's generated attribute methods, is a
