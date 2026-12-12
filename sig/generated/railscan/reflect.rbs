@@ -114,6 +114,14 @@ module Railscan
     # : (String, String) -> void
     def self.write: (String, String) -> void
 
+    # The files under the autoloaded directories that the autoloaders
+    # ignore, such as lib/ext with `autoload_lib(ignore: ...)`. The app
+    # requires them itself, if at all, so railscan reads them as source.
+    # @rbs root: String
+    # @rbs inputs: Inputs
+    # : (String, Inputs) -> Array[String]
+    def self.unloaded: (String, Inputs) -> Array[String]
+
     # The _path and _url helpers of the app's routes: one of each for every
     # named route, and the ones `direct` defines. Rails loads the routes on
     # first use, so they are loaded here first.

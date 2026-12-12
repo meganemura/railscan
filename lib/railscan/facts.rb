@@ -16,6 +16,7 @@ module Railscan
     :namespaces, #: Array[Facts::Namespace]
     :models, #: Array[Facts::Model]
     :tableless, #: Array[Facts::Tableless]
+    :unloaded, #: Array[String]
     :answers #: Array[Facts::Answer]
   )
 
@@ -264,6 +265,7 @@ module Railscan
           )
         end,
         tableless: tableless.map(&:to_h),
+        unloaded: unloaded,
         answers: answers.map(&:to_json_value)
       }
     end
@@ -313,6 +315,7 @@ module Railscan
           namespaces: each("namespaces") { _1.namespace },
           models: each("models") { _1.model },
           tableless: each("tableless") { Tableless.new(name: _1.fetch("name", String), table: _1.fetch("table", String)) },
+          unloaded: each("unloaded") { _1.as(String) },
           answers: each("answers") { _1.answer }
         )
       end

@@ -2,7 +2,7 @@
   "railscan": 5,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "0221c4fc8e59967c57a37db889d62bea64173ffd84d8ed0677b6f41ca9c86ce8",
+    "digest": "989c26c0df01eb35baab13903a9b510af6df781b52a6c71d636bc7799e2953a6",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -46,12 +46,13 @@
       "app/models/typed_id.rb": "0ea523f0874b33bcc75dcfb70d0fe7996e23454c46df7ed146285706a34b99e9",
       "app/models/upcase_string.rb": "95b68ad040f65713edd77dcaa30114ba8bec5f3ec7ce0a7297ab91811faff284",
       "app/services/checkout.rb": "648fd639054a7f2716fc5484d618a8424720e42ba3a62badb46d78304f7cff2e",
+      "app/services/overrides/receipt_footer_override.rb": "9edb1aab1e6acefcdfd3fb30afa031397aa3bd6e9fc182fa2514c85ae653461d",
       "app/services/payments/card_charge.rb": "5502852ab1cbf3173a2c84eb5727af8576488982de61551c0927f4db46d8de64",
       "app/services/payments/declined.rb": "bcc525ff9fdb4b40c13dfd84b1aca927c20e15efb35e9050b7c155add8cb12ea",
       "app/services/receipt_link.rb": "9908ee1739cf565f650a21ab9ba882d21d841f5c7e615fd7ecc731f64f806143",
       "app/services/restock.rb": "2b34d0603b5c12255925f6bc8559f85574a270d6dda25d4c616082a92fa90253",
       "app/services/shipping_quote.rb": "4ebe866d3da02b3666a1c1bc8a170148fcd6f66273907c6cb4e4f83b348980e3",
-      "config/application.rb": "ca6fda61b169704db6fe6034d6ac7811232b0f5b8a144c1776c0f946bd55928c",
+      "config/application.rb": "b4b156eda64d77f1ca51c2a91167679ed17573eee4910db15f4fee580fec328f",
       "config/railscan.rb": "0903d45c2499a41f25ce287f2b080ba25429b883a7e5d3e7ec222b3f1e9f99a3",
       "config/routes.rb": "e683c705530196e7522de90c1e9a04ec8802be050562172a9e14a41aa2887d1e",
       "db/schema.rb": "e1ead65c85037ab2fb7f63f02f493f350832a5318f07b2edb38debed0a0b0914",
@@ -3600,6 +3601,9 @@
       "name": "Report",
       "table": "reports"
     }
+  ],
+  "unloaded": [
+    "app/services/overrides/receipt_footer_override.rb"
   ],
   "answers": [
     {

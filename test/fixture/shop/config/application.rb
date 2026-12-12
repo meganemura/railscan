@@ -15,5 +15,11 @@ module Shop
     config.eager_load = false
     config.logger = Logger.new(nil)
     config.active_record.logger = nil
+
+    overrides = "#{root}/app/services/overrides"
+    Rails.autoloaders.main.ignore(overrides)
+    config.to_prepare do
+      Dir.glob("#{overrides}/**/*_override.rb").sort.each { load _1 }
+    end
   end
 end

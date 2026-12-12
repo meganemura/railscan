@@ -175,9 +175,23 @@ module Railscan
         namespaces: namespaces,
         models: read.map(&:last),
         tableless: tableless.map { { name: _1.name, table: _1.table_name } },
+        unloaded: unloaded(root, inputs),
         answers: answers
       }
       File.write(path, JSON.generate(facts))
+    end
+
+    # The files under the autoloaded directories that the autoloaders
+    # ignore, such as lib/ext with `autoload_lib(ignore: ...)`. The app
+    # requires them itself, if at all, so railscan reads them as source.
+    # @rbs root: String
+    # @rbs inputs: Inputs
+    #: (String, Inputs) -> Array[String]
+    def self.unloaded(root, inputs)
+      expected = Rails.autoloaders.flat_map { _1.all_expected_cpaths.keys }.filter_map { real(_1) }.to_set
+      inputs.files.keys.select do |path|
+        path.end_with?(".rb") && inputs.autoloaded?(path) && !expected.include?(File.join(root, path))
+      end
     end
 
     # The _path and _url helpers of the app's routes: one of each for every

@@ -42,8 +42,9 @@ class WorkspaceTest < Minitest::Test
   end
 
   # The shop's Steepfile checks its tests, which the autoloaders never
-  # load, so railscan reads them from source on every run, and a changed
-  # test makes its signature stale without a new read of the app.
+  # load, and its overrides, which they ignore, so railscan reads them from
+  # source on every run, and a changed test makes its signature stale
+  # without a new read of the app.
   def test_the_checked_code_the_autoloaders_do_not_load_is_read_from_its_source
     Dir.mktmpdir do |dir|
       Shop.copy(dir)
@@ -51,7 +52,7 @@ class WorkspaceTest < Minitest::Test
       checked = Railscan::Project.open(dir).checked_files
       assert_equal %w[app/models/order.rb test/models/order_test.rb], checked & %w[app/models/order.rb test/models/order_test.rb]
       outlines = workspace.outlines(Shop.facts, checked)
-      assert_equal %w[ActiveSupport ActiveSupport::TestCase OrderTest ReceiptPrinter], outlines.map(&:name).sort
+      assert_equal %w[ActiveSupport ActiveSupport::TestCase OrderTest ReceiptFooter ReceiptPrinter], outlines.map(&:name).sort
       assert_nil workspace.stale_signature(Shop.facts, Shop.declarations, outlines)
 
       printer = File.join(dir, "test/support/receipt_printer.rb")

@@ -17,14 +17,16 @@ module Railscan
 
     attr_reader tableless(): Array[Facts::Tableless]
 
+    attr_reader unloaded(): Array[String]
+
     attr_reader answers(): Array[Facts::Answer]
 
-    def self.new: (String rails, Inputs inputs, Array[String] route_helpers, Array[Facts::Namespace] namespaces, Array[Facts::Model] models, Array[Facts::Tableless] tableless, Array[Facts::Answer] answers) -> instance
-                | (rails: String, inputs: Inputs, route_helpers: Array[String], namespaces: Array[Facts::Namespace], models: Array[Facts::Model], tableless: Array[Facts::Tableless], answers: Array[Facts::Answer]) -> instance
+    def self.new: (String rails, Inputs inputs, Array[String] route_helpers, Array[Facts::Namespace] namespaces, Array[Facts::Model] models, Array[Facts::Tableless] tableless, Array[String] unloaded, Array[Facts::Answer] answers) -> instance
+                | (rails: String, inputs: Inputs, route_helpers: Array[String], namespaces: Array[Facts::Namespace], models: Array[Facts::Model], tableless: Array[Facts::Tableless], unloaded: Array[String], answers: Array[Facts::Answer]) -> instance
 
-    def self.members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :answers ]
+    def self.members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :answers ]
 
-    def members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :answers ]
+    def members: () -> [ :rails, :inputs, :route_helpers, :namespaces, :models, :tableless, :unloaded, :answers ]
   end
 
   class Facts

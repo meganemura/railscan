@@ -161,7 +161,7 @@ module Railscan
     # @rbs checked: Array[String]
     #: (Facts, Array[String]) -> Array[Outline::Namespace]
     def outlines(facts, checked)
-      checked.reject { facts.inputs.autoloaded?(_1) }.sort.flat_map do |path|
+      checked.reject { facts.inputs.autoloaded?(_1) && !facts.unloaded.include?(_1) }.sort.flat_map do |path|
         Outline.of(File.read(File.join(@root, path), encoding: "UTF-8"))
       end
     end

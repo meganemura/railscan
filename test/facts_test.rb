@@ -40,6 +40,7 @@ class FactsTest < Minitest::Test
                     Labelled::ClassMethods LineItem Money Money::Type Order Order::Id Order::Printable OrderListing Parcel Payments Payments::CardCharge
                     Payments::Declined ReceiptLink ReceiptMailer ReceiptMailer::HelperMethods ReceiptsHelper Report Restock ShippingQuote TypedId TypedId::Type UpcaseString],
                  Shop.facts.namespaces.map(&:name)
+    assert_equal ["app/services/overrides/receipt_footer_override.rb"], Shop.facts.unloaded
     helper = Shop.facts.namespace("ReceiptsHelper") or flunk
     assert_equal ["ActionView::Base", "paths"], [helper.self_type, helper.url_helpers]
     payments = Shop.facts.namespace("Payments") or flunk
