@@ -31,3 +31,12 @@ module ActionMailer
   class Base
   end
 end
+
+module ActionCable
+  def self.server: () -> untyped
+
+  module Channel
+    class Base
+    end
+  end
+end

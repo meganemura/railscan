@@ -874,7 +874,8 @@ module Railscan
         return [] unless connection.respond_to?(:identifiers)
 
         connection.identifiers.map(&:to_s).sort.reject { mod.method_defined?(_1) || mod.private_method_defined?(_1) }.map do |name|
-          { name: name, singleton: false, visibility: "public", parameters: [] }
+          parameters = [] #: Array[untyped]
+          { name: name, singleton: false, visibility: "public", parameters: parameters }
         end
       rescue StandardError, ScriptError
         []
