@@ -1000,6 +1000,9 @@ module Railscan
         # so a module that only the model includes can take them as its
         # self. An interface holds no singleton or private method.
         kept, record = model.compact.partition { _1.start_with?("def self.", "private ") }
+        # self.class in a module that takes the interface as its self is the
+        # model, as Ruby says, not the ApplicationRecord beside it.
+        record.unshift("def class: () -> singleton(#{@name})")
         interface = Signatures.record_interface(@model.name)
         sections = [
           ["extend ::#{CLASS_METHODS}[#{@name}, #{@relation}, #{@key_reads}]", *@skeleton.mixins, "include #{interface}"],

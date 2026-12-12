@@ -84,6 +84,7 @@ class ::LineItem < ::ApplicationRecord
 end
 
 interface ::LineItem::_Record
+  def class: () -> singleton(::LineItem)
   def id: () -> ::Integer
   def id=: (::Integer) -> ::Integer
   def id?: () -> bool
@@ -428,6 +429,7 @@ interface ::LineItem::_Record
   def status_was: () ?{ (?) -> untyped } -> untyped
   def status_will_change!: () ?{ (?) -> untyped } -> untyped
   def summary: () ?{ (?) -> untyped } -> untyped
+  def tally: () ?{ (?) -> untyped } -> untyped
   def total: () ?{ (?) -> untyped } -> untyped
   def total=: (untyped value) ?{ (?) -> untyped } -> untyped
   def total?: () ?{ (?) -> untyped } -> untyped

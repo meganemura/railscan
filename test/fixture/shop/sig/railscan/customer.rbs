@@ -87,6 +87,7 @@ class ::Customer < ::ApplicationRecord
 end
 
 interface ::Customer::_Record
+  def class: () -> singleton(::Customer)
   def id: () -> ::Customer::Id
   def id=: ((::Customer::Id | ::Integer | ::String)) -> (::Customer::Id | ::Integer | ::String)
   def id?: () -> bool

@@ -105,6 +105,7 @@ class ::Order < ::ApplicationRecord
 end
 
 interface ::Order::_Record
+  def class: () -> singleton(::Order)
   def id: () -> ::Order::Id
   def id=: ((::Order::Id | ::Integer | ::String)) -> (::Order::Id | ::Integer | ::String)
   def id?: () -> bool

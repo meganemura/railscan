@@ -4,4 +4,5 @@ module ::Order::Printable : ::ApplicationRecord, ::Order::_Record
 
   def self.included: (?untyped base) ?{ () [self: singleton(::Order)] -> untyped } -> untyped
   def heading: () ?{ (?) -> untyped } -> untyped
+  def tally: () ?{ (?) -> untyped } -> untyped
 end

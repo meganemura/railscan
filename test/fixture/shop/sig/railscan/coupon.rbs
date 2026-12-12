@@ -82,6 +82,7 @@ class ::Coupon < ::ApplicationRecord
 end
 
 interface ::Coupon::_Record
+  def class: () -> singleton(::Coupon)
   def id: () -> ::Integer
   def id=: (::Integer) -> ::Integer
   def id?: () -> bool

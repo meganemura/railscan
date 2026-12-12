@@ -364,7 +364,8 @@ Ruby は起動したアプリに private な定数を一覧で見せないので
 Steep は、スコープや関連のブロックの中や、`class_methods do ... end` の中の一行の `def` のように、railscan が印を付けないブロックの中で定義したメソッドを、ブロックを囲むクラスのメソッドとして数えます。
 スコープの本体や `rescue_from ..., with: -> { ... }` のように、クラスの本体に書いたラムダは、クラスを self として型を付けます。
 `new(*values)` や `new(**hash)` のような展開を、必須の引数に渡すことを拒みます。
-また、モジュールのメソッドの中の `self.class` は self 型のクラスで、Concern の `ClassMethods` を extend していません。
+また、複数のモデルが include するモジュールのメソッドの中の `self.class` は self 型のクラス `ApplicationRecord` で、Concern の `ClassMethods` を extend していません。
+一つのモデルだけが include するモジュールなら、それはそのモデルです。
 例のアプリでは、このうち三つが出ます。
 最後の二行は、`Order` のスコープのブロックから出ます。
 

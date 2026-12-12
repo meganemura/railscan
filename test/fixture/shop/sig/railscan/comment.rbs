@@ -76,6 +76,7 @@ class ::Comment < ::ApplicationRecord
 end
 
 interface ::Comment::_Record
+  def class: () -> singleton(::Comment)
   def id: () -> ::Integer
   def id=: (::Integer) -> ::Integer
   def id?: () -> bool

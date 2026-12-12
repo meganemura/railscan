@@ -80,6 +80,7 @@ class ::GiftCoupon < ::Coupon
 end
 
 interface ::GiftCoupon::_Record
+  def class: () -> singleton(::GiftCoupon)
   def id: () -> ::Integer
   def id=: (::Integer) -> ::Integer
   def id?: () -> bool

@@ -2,7 +2,7 @@
   "railscan": 7,
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "b9256b0c102e95bd71b4e5c173b9f55875f76ee403f8ec45d5625707f517ee2f",
+    "digest": "d22fa68662d4784fd1620e2b38fc18fa8a3646c2dc34870a3417901776141038",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -43,7 +43,7 @@
       "app/models/line_item.rb": "e6af4ad2075304e09074fcd9982f9e9f469b18803a358358620f492ce53b42b7",
       "app/models/money.rb": "3a4b439ce3bfeee20211dc22ccc8883eb9131eaf921a314e14a1d7319808de99",
       "app/models/order.rb": "37871c1f59c79592a3b2b0e80c1ba2c5b55b41be05c3794e7a7acf49b9cadb03",
-      "app/models/order/printable.rb": "431eed05a6f0675609ca8cfe736da78fc4c160ad9d391bdc725e71d167a61d31",
+      "app/models/order/printable.rb": "ce36a10ce0a458ce599e7685941eff5803be217f76bc03dd25c7fff947011897",
       "app/models/order_listing.rb": "8064e186ee58843f1be5667b1522c77b4c44a60bed22effdf59ceb9e40275a22",
       "app/models/parcel.rb": "68c6ec15df15a254e4bece5ff685cd8cfafdf7caf912faff110b91a0bd09e2fd",
       "app/models/report.rb": "c5ec4859faf16751a687a10016080507d950bb5a019f1c047bac5e2a10c4b1c0",
@@ -657,6 +657,12 @@
       "defined_methods": [
         {
           "name": "heading",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "tally",
           "singleton": false,
           "visibility": "public",
           "parameters": []
@@ -3343,6 +3349,12 @@
         },
         {
           "name": "summary",
+          "singleton": false,
+          "visibility": "public",
+          "parameters": []
+        },
+        {
+          "name": "tally",
           "singleton": false,
           "visibility": "public",
           "parameters": []
