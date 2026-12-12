@@ -91,7 +91,7 @@ app/services/checkout.rb:17:37: [error] Order has no column staus. Did you mean 
   3. `config/railscan.rb` が無ければ、railscan が知らない属性の型ごとに、コメントにした `Railscan.attribute_type` の行を持つファイルを書きます。
      アプリはクラスを二つ埋めて、コメントを外します。
   4. `railscan rbs` と同じように facts と RBS を書きます。
-     手順 1 で Steepfile を書いていて、アプリが `Net::HTTP` のような、RBS が署名を持つ標準ライブラリのクラスを使っていれば、そのライブラリを `library "net-http"` のように Steepfile に足し、その一行を出します。
+     手順 1 で Steepfile を書いていて、アプリが `Net::HTTP` のような、RBS がシグネチャを持つ標準ライブラリのクラスを使っていれば、そのライブラリを `library "net-http"` のように Steepfile に足し、その一行を出します。
   5. `.railscan/baseline.json` が無ければ、`railscan baseline` と同じように書き、railscan が言い直した診断と数を出します。
      すでにあれば、`railscan check` が出すものを出します。
      コレクションが入っていないか、Steepfile が `sig/railscan` の RBS を一つも読まないときは、ベースラインを書かずに、その理由を出します。
@@ -234,12 +234,12 @@ Concern からこれらのメソッドを呼び出せます。
 複数のモデルだけが include するモジュールでは、すべてのモデルで定義が一致するレコードのメソッド（共通の関連など）を `<Module>::_Shared` にまとめ、self 型に加えます。
 そのモジュールの `self.class` は、モジュール自身のクラスメソッドにも答えます。
 `ActiveSupport.on_load(:active_record) { include M }` や `ActiveStorage::Attachment.include M`、`prepend` のように、アプリがライブラリ内の 1 つのクラスにモジュールを組み込む場合、そのモジュールのメソッドと `included` のブロックは組み込み先のクラスを self として実行されます。
-`ActiveSupport.on_load(:active_storage_blob) do def accessible_to?(user)` のように、アプリのファイルがライブラリのクラスにメソッドを定義した場合、署名がなければそのクラスのメソッドとして untyped で宣言します。
-Active Support が `ActiveSupport::CurrentAttributes` に定義する `set` のように、ライブラリが自分のクラスに定義する public メソッドも、署名がそのクラスにも、署名が include や extend するモジュールやインターフェースにも、クラスの祖先にも宣言していなければ、untyped で宣言します。
+`ActiveSupport.on_load(:active_storage_blob) do def accessible_to?(user)` のように、アプリのファイルがライブラリのクラスにメソッドを定義した場合、シグネチャがなければそのクラスのメソッドとして untyped で宣言します。
+Active Support が `ActiveSupport::CurrentAttributes` に定義する `set` のように、ライブラリが自分のクラスに定義する public メソッドも、シグネチャがそのクラスにも、シグネチャが include や extend するモジュールやインターフェースにも、クラスの祖先にも宣言していなければ、untyped で宣言します。
 C で書いたメソッド、標準ライブラリのメソッド、`new` は RBS に任せます。
 `railscan untyped` は、クラスごとにいくつのメソッドを足したかを出します。
 Rails がビューに混ぜ込むヘルパーのモジュールは、`ActionView::Base` を self 型に持ち、ルートのヘルパーを含みます。
-さらに、そのモジュールを混ぜ込むすべてのビューが持つ、アプリのほかのヘルパーのモジュールの public なメソッド、署名のない gem のヘルパー(`turbo_frame_tag` など)のメソッド、`helper_method` のメソッドを、インターフェース `<Helper>::_View` として self 型に持ちます。
+さらに、そのモジュールを混ぜ込むすべてのビューが持つ、アプリのほかのヘルパーのモジュールの public なメソッド、シグネチャのない gem のヘルパー(`turbo_frame_tag` など)のメソッド、`helper_method` のメソッドを、インターフェース `<Helper>::_View` として self 型に持ちます。
 そのため、ヘルパーからほかのヘルパーを呼べます。
 ディレクトリだけの名前空間はモジュールです。
 
@@ -248,18 +248,18 @@ Rails がビューに混ぜ込むヘルパーのモジュールは、`ActionView
 オートロードされるファイルは、どれも facts の入力です。
 テスト、イニシャライザ、アプリが自分で require するファイルはオートロードされないので、起動したアプリはそれらを railscan に見せません。
 
-**署名のない gem のクラスとモジュール。**
-アプリのコードが、アプリの読む署名のどれも宣言していないクラスやモジュールを継承、include、extend しているときは、railscan はそれにも骨組みを書きます。
-たとえば RBS collection に署名がない gem のクラスです。
-骨組みは起動したアプリから読み、そのクラスが定義するメソッドを Ruby が教える引数のまま持ち、署名が知っていればスーパークラスと mixin も持ちます。
+**シグネチャのない gem のクラスとモジュール。**
+アプリのコードが、アプリの読むシグネチャのどれも宣言していないクラスやモジュールを継承、include、extend しているときは、railscan はそれにも骨組みを書きます。
+たとえば RBS collection にシグネチャがない gem のクラスです。
+骨組みは起動したアプリから読み、そのクラスが定義するメソッドを Ruby が教える引数のまま持ち、シグネチャが知っていればスーパークラスと mixin も持ちます。
 名前が解決できるように、それを中に持つクラスとモジュールにも同じことをします。
 `Resque.enqueue` や `rescue SQLite3::Exception` のように、コードが名前で直接使うものにも同じことをします。
 railscan は、検査するファイルが使う定数のうち、railscan が読むものでは定義されていないものを集め、それぞれが書いた場所で何を指すかを、Ruby が探すのと同じやり方で起動したアプリに聞きます。
 `railscan untyped` は、それぞれを元の gem の名前と一緒に出します。
-`Net::HTTP` のように RBS が署名を持つ標準ライブラリのクラスには骨組みを書かず、`railscan untyped` が Steepfile に `library "net-http"` を足すように言います。
+`Net::HTTP` のように RBS がシグネチャを持つ標準ライブラリのクラスには骨組みを書かず、`railscan untyped` が Steepfile に `library "net-http"` を足すように言います。
 検査するファイルが、まだアプリに聞いていない定数を使い始めると、たとえばテストが新しい gem を使い始めると、railscan はアプリを読み直します。
 railscan がこれを読むのは RBS collection が入ってからです。
-入る前は、どのクラスに署名があるかが分からないからです。
+入る前は、どのクラスにシグネチャがあるかが分からないからです。
 
 **オートローダーが読まないテストなどのコード。**
 Steepfile が検査し、オートローダーが読まない Ruby ファイル、たとえばテストにも、ソースから読んだ骨組みが付きます。
@@ -374,14 +374,14 @@ Concern が自分で書いた `module ClassMethods` には `@implements` は要�
 クラスの本体でも、Concern の `included do` の中でも同じです。
 Concern では、include するクラスが一つならそのクラス、そうでなければ `::ApplicationController & ::Concern` のように self 型と Concern を合わせた型にします。
 これでブロックから Concern の private メソッドを呼べます。
-署名が名前を宣言していないとき、行がすでにコメントで終わるとき、`class_methods` や関連のブロックのメソッドに一行で書く `def` があるときは、ブロックをそのままにします。
+シグネチャが名前を宣言していないとき、行がすでにコメントで終わるとき、`class_methods` や関連のブロックのメソッドに一行で書く `def` があるときは、ブロックをそのままにします。
 一行の `def` には、self を書ける自分の行がないからです。
 Steep には railscan が渡すテキストを読ませます。
 scarp はファイルを読むので、アプリのファイルへのリンクと書き換えたファイルを置いた一時フォルダで動かします。
 
 **コントローラのマクロのラムダ。**
 Rails は `rate_limit` の `by:` と `with:`、`protect_from_forgery` と `content_security_policy` の `if:` と `unless:` のラムダを、リクエストを受けたコントローラの上で動かします。
-しかし Rails の署名はどれも untyped で受けるので、ラムダの self はクラスのままです。
+しかし Rails のシグネチャはどれも untyped で受けるので、ラムダの self はクラスのままです。
 railscan はコントローラごとに `rate_limit`、`protect_from_forgery`、`content_security_policy` を書き、そのラムダの self をそのコントローラにします。
 これで `with: -> { redirect_to root_path }` はコントローラの上で検査されます。
 代わりに Symbol を渡す形は別のオーバーロードにします。
@@ -431,8 +431,8 @@ app/models/order.rb:21:23: [error] Type `::Order` does not have method `order`
 | リレーションやプロキシでの、モデルのクラスメソッド | アプリのファイルがモデルに与える public なクラスメソッドと、`has_secure_password` の `find_by_password_reset_token` のように Rails がそのモデルだけに定義するもの | untyped |
 | テーブルのないモデル | クエリのメソッド | untyped。`railscan untyped` が並べます |
 | ルートのヘルパー(含めるクラスがすべて持つモジュールでも) | Rails が取り込むところ、`Rails.application.routes.url_helpers` そのもの、結合テストとシステムテストでの `_path` と `_url` のヘルパー | 戻り値は `String`、引数は untyped |
-| `ActionController::Base` など、アプリが継承する Rails のクラスに gem が混ぜたモジュール | そのクラスへの include や extend と、署名が無ければモジュールの骨組み | モジュールのメソッドは untyped |
-| `config.app_version = ...` のような `Rails.application.config` の設定 | Rails の署名が宣言していなければ、`Rails::Application::Configuration` にそれぞれの読み書きのメソッド | untyped |
+| `ActionController::Base` など、アプリが継承する Rails のクラスに gem が混ぜたモジュール | そのクラスへの include や extend と、シグネチャが無ければモジュールの骨組み | モジュールのメソッドは untyped |
+| `config.app_version = ...` のような `Rails.application.config` の設定 | Rails のシグネチャが宣言していなければ、`Rails::Application::Configuration` にそれぞれの読み書きのメソッド | untyped |
 | メーラー | クラスメソッドとしての各アクションと、`with` のあとの各アクション | 戻り値は配送と `Mail::Message` をあわせた型、引数は untyped |
 | `CurrentAttributes` | public なインスタンスメソッドを、クラスメソッドとして | untyped |
 | アプリのほかのクラスとモジュール | 骨組み(スーパークラス、混ぜ込むモジュール、定数、引数付きの各メソッド) | 形は正確で、型はすべて untyped |
@@ -565,7 +565,7 @@ Railscan.attribute_type "Money::Type", reads: Money, writes: [Money, Integer]
 - ストアのキーと、Active Storage の添付。
   そのメソッドは `untyped` を受け取って返す形で書きます。
 - ポリモーフィックな関連と、railscan が読まないモデルへの関連。
-  抽象クラス、テーブルのないモデル、`app/models` の外にあり、アプリが読むどの署名も宣言していないモデルがそうです。
+  抽象クラス、テーブルのないモデル、`app/models` の外にあり、アプリが読むどのシグネチャも宣言していないモデルがそうです。
 - 複合主キーと、主キーのないテーブル。
 - railscan が enum のオプションを読む前に読み込まれたモデルの enum。
   イニシャライザから読み込んだときがそうです。
@@ -590,10 +590,10 @@ RBS が書けない名前のキーワードを持つメソッドは、どんな�
 
 railscan は `app/models` の下のモデルを読みます。
 抽象クラスは飛ばし、テーブルのないモデルにはクエリのメソッドを untyped で書きます。
-`ActiveStorage::Attachment` のように、アプリが読む署名がふつうのクラスとして宣言しているライブラリのモデルも読みます。
-そのモデルにはアプリのモデルと同じ署名を、その署名が宣言しているものを除いて書きます。
+`ActiveStorage::Attachment` のように、アプリが読むシグネチャがふつうのクラスとして宣言しているライブラリのモデルも読みます。
+そのモデルにはアプリのモデルと同じシグネチャを、そのシグネチャが宣言しているものを除いて書きます。
 そのため、クエリのメソッドや、アプリがそのテーブルに足したカラムが見つかります。
-ライブラリの署名がすでにそのモデルの `ActiveRecord_Relation` を書いている場合は、その署名に任せます。
+ライブラリのシグネチャがすでにそのモデルの `ActiveRecord_Relation` を書いている場合は、そのシグネチャに任せます。
 
 ## scarp で検査する
 
