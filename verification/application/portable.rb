@@ -50,7 +50,6 @@ require_relative "../testing/portable_assertion_calls"
 require_relative "../queries/portable_transaction"
 require_relative "../testing/portable_cable_assertions"
 require_relative "../models/portable_global_id"
-require_relative "../models/portable_reader_expressions"
 require_relative "portable_standard_libraries"
 require_relative "../signatures/candidates"
 require_relative "../../lib/sigfactory/scarp_project"
@@ -574,11 +573,6 @@ module Portable
       File.write("#{output}/GlobalIDChecks.lean", certificate)
     end
     application, = contracts.stage("global_id", application, nil) { nil }
-    application, report[:reader_expressions] = PortableReaderExpressions.render(application, files, report.fetch(:models),
-      "#{output}/reader_expression_observations.json", File.binread("#{root}/Gemfile.lock"), cache)
-    if (certificate = report[:reader_expressions].delete(:certificate))
-      File.write("#{output}/ReaderExpressionChecks.lean", certificate)
-    end
     application, report[:library_references] = PortableLibrarySurface.declare(application, output)
     gem_observations = File.file?("#{output}/gem_constant_observations.json") ? JSON.parse(File.binread("#{output}/gem_constant_observations.json")) : {}
     gem_classes = gem_observations["unresolved"] ? [] : gem_observations.fetch("constants", {}).filter_map { |name, row| name if row["kind"] == "class" }
