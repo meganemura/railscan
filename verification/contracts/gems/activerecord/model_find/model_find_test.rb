@@ -46,9 +46,10 @@ class ModelFindTest < Minitest::Test
   end
 
   def test_the_signatures_so_far_say_which_aliases_and_finds_there_are
-    aliases, finders = FIND.declared("#{ALIASES}class ::Parcel\n  def self.find: (::Integer) -> ::Parcel\nend\nclass ::Order\n  def find: () -> nil\nend\n")
-    assert_equal ["::ActionController::scalar_parameter", "::ActionController::parameter_value"], aliases
-    assert_equal ["Parcel"], finders
+    written = Contracts::Written.new("#{ALIASES}class ::Parcel\n  def self.find: (::Integer) -> ::Parcel\nend\nclass ::Order\n  def find: () -> nil\nend\n")
+    assert written.alias?("::ActionController::scalar_parameter")
+    refute written.alias?("::ActionController::other")
+    assert_equal ["Parcel"], written.declaring(:find, :singleton)
   end
 
   def test_a_model_is_left_for_a_reason
