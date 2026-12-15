@@ -30,6 +30,12 @@ if [[ $target == codetriage ]]; then
   bin/rails db:create db:schema:load > /dev/null
 fi
 bundle exec sigfactory init > /dev/null
+# A measuring branch widens what the Steepfile checks: the lines in
+# widen/<target> go into the one target, before its end.
+if [[ -f $here/widen/$target ]]; then
+  ruby -e 'text = File.read("Steepfile"); at = text.rindex("end"); File.write("Steepfile", text[0...at] + File.read(ARGV[0]) + text[at..])' "$here/widen/$target"
+  cat Steepfile
+fi
 # own_results.rb and renamable.rb run the scarp binary itself, which needs
 # the rbs gem it was built with. <new folder>.env puts both where they look.
 # It names the binary's own folder: the gem's exe/scarp is a Ruby script
