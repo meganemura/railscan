@@ -146,7 +146,7 @@ module Sigfactory
       begin
         libraries = ({ asked: Signatures::STANDARD_LIBRARIES.sort, read: read.sort } if declared)
         bodies = Contracts.asked(@contracts).map(&:to_h)
-        typed = Contracts.typed(@contracts).map { |owner, name| { owner: owner, name: name } }
+        typed = Contracts.typed(@contracts).map { |owner, name, expands| { owner: owner, name: name, expands: expands }.compact }
         File.write(request, JSON.generate({ answers: claims.request.transform_values(&:to_h), declared: declared, referenced: referenced&.map(&:to_h), libraries: libraries,
                                             bodies: (bodies unless bodies.empty?), typed_methods: (typed unless typed.empty?) }),
                    encoding: "UTF-8")
@@ -208,7 +208,7 @@ module Sigfactory
       unasked = referenced && (asked.nil? || !(referenced - asked).empty?)
       known = current&.libraries
       unread = libraries && (known.nil? || known.read != (known.loaded & reading) || !(Signatures::STANDARD_LIBRARIES - known.asked).empty?)
-      return reflect(claims, names, referenced, reading) if current.nil? || other_ruby?(current) || (libraries && current.outside.nil?) || unasked || unread || claims.unanswered(current.answers) || Contracts.unanswered?(@contracts, current.bodies, current.typed_methods)
+      return reflect(claims, names, referenced, reading) if current.nil? || other_ruby?(current) || (libraries && current.outside.nil?) || unasked || unread || claims.unanswered(current.answers) || Contracts.unanswered?(@contracts, current.bodies, current.typed_methods, current.expansions)
 
       inputs = current.inputs.reread(@root)
       changes = inputs.changes_since(current.inputs)
@@ -308,12 +308,15 @@ module Sigfactory
     # The instance variables that a contract's reader reads and a checked
     # file writes, and the library's public writers of them that a checked
     # file calls, each with the first such file, from the root. Read on
-    # every run, as the outlines are.
+    # every run, as the outlines are. So are the variables a method that
+    # a library made for a value of the app keeps its value in, which the
+    # facts' values name.
     # @rbs checked: Array[String]
-    #: (Array[String]) -> Hash[String, String]
-    def written_variables(checked)
-      typed = @contracts.flat_map(&:typed)
-      names = typed.filter_map(&:reads).uniq
+    # @rbs facts: Facts?
+    #: (Array[String], ?Facts?) -> Hash[String, String]
+    def written_variables(checked, facts = nil)
+      typed = Contracts.expand(@contracts, facts&.expansions).flat_map(&:typed)
+      names = (typed.filter_map(&:reads) + typed.filter_map(&:memo)).uniq
       writers = typed.flat_map(&:writers).uniq
       return {} if names.empty? && writers.empty?
 
@@ -419,7 +422,7 @@ module Sigfactory
     def settle(project, facts, declared, outlines, settled: [])
       checked = project.checked_files.select { _1.end_with?(".rb") }
       key = results_key(facts, checked)
-      writes = written_variables(project.checked_files)
+      writes = written_variables(project.checked_files, facts)
       if (kept = decisions(key))
         return Settled.new(decisions: kept, rounds: 0, touched: write_signatures(facts, declared, outlines, kept, written: writes), bounded: false)
       end

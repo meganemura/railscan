@@ -672,7 +672,9 @@ module Sigfactory
         end
         @written = written
         @assumed = []
-        @contracted = contracted(Contracts.standing(contracts, merged.bodies), merged.typed_methods)
+        # A template is filled with the values the booted app gave, so a
+        # method a library made for each of them is one member of its own.
+        @contracted = contracted(Contracts.standing(Contracts.expand(contracts, merged.expansions), merged.bodies), merged.typed_methods)
         @results = decisions.methods.to_h { [[_1.owner, _1.singleton, _1.name], _1] } #: Hash[[String, bool, String], Results::Decision]
         @variables = decisions.variables.group_by(&:owner) #: Hash[String, Array[Results::Variable]]
         decisions.methods.each do |decision|
@@ -1270,6 +1272,12 @@ module Sigfactory
           return ["sigfactory has a type for it as a reader of #{member.reads}, and a file of the app writes #{member.reads} (#{path}), so it stays untyped",
                   "leave #{member.reads} to #{member.gem}, or declare #{member.name} on the app's class in the app's own signature files if you know its type there"]
         end
+        # A method that keeps its value in a variable gives what was put
+        # there first: a write of the app's can put any value.
+        if member.memo && (path = @written[member.memo])
+          return ["sigfactory has a type for it, and it keeps its value in #{member.memo}, which a file of the app writes (#{path}), so it stays untyped",
+                  "leave #{member.memo} to #{member.gem}, or declare #{member.name} on the app's class in the app's own signature files if you know its type there"]
+        end
         # A variable name starts with @, so a writer's name never meets one.
         if (writer = member.writers.find { @written.key?(_1) })
           return ["sigfactory has a type for it as a reader of #{member.reads}, and a file of the app calls #{writer} (#{@written.fetch(writer)}), " \
@@ -1314,6 +1322,8 @@ module Sigfactory
           return "it reads #{answer.reads}, not #{member.reads}" unless answer.reads == member.reads
         elsif answer.reads
           return "it is an attribute reader of #{answer.reads}, not the method sigfactory checked"
+        elsif (generator = member.generator)
+          return "it is not made by #{generator.sub(/@\d+\z/, "")} of #{member.gem}/#{member.path}, which the type was checked for" unless answer.defined_as == "generated" && answer.defined_by == generator
         elsif member.defined_by
           return "it is defined by another line of #{member.gem}/#{member.path} than the one sigfactory checked" unless answer.defined_as == "statement" && answer.defined_by == member.defined_by
         else

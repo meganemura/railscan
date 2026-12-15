@@ -1,5 +1,5 @@
 {
-  "sigfactory": 34,
+  "sigfactory": 35,
   "ruby": "4.0",
   "rails": "8.1.4.1",
   "inputs": {
@@ -72179,6 +72179,8 @@
           "DECLARED",
           "ENUM_OPTIONS",
           "ENUM_TYPE",
+          "EXPANSIONS",
+          "EXPANSION_FORMS",
           "IN_ZONE",
           "KEYWORD",
           "MISSING_TARGETS",
@@ -72501,6 +72503,17 @@
             ]
           },
           {
+            "name": "expansions",
+            "singleton": true,
+            "visibility": "public",
+            "parameters": [
+              [
+                "req",
+                "request"
+              ]
+            ]
+          },
+          {
             "name": "extensions",
             "singleton": true,
             "visibility": "public",
@@ -72512,6 +72525,21 @@
               [
                 "req",
                 "untyped"
+              ]
+            ]
+          },
+          {
+            "name": "filled",
+            "singleton": true,
+            "visibility": "public",
+            "parameters": [
+              [
+                "req",
+                "request"
+              ],
+              [
+                "req",
+                "expansions"
               ]
             ]
           },
@@ -74266,8 +74294,8 @@
       "state": "defined",
       "gem": "activesupport",
       "path": "lib/active_support/core_ext/module/attr_internal.rb",
-      "defined_as": "unread",
-      "defined_by": null,
+      "defined_as": "generated",
+      "defined_by": "Module#attr_internal_define@0",
       "reads": "@_request",
       "ahead": [
         {
@@ -74363,6 +74391,7 @@
       "ahead": []
     }
   ],
+  "expansions": null,
   "patches": [
     {
       "name": "Array",

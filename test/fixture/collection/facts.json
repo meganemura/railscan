@@ -1,5 +1,5 @@
 {
-  "sigfactory": 34,
+  "sigfactory": 35,
   "ruby": "4.0",
   "rails": "8.1.4.1",
   "inputs": {
@@ -6410,8 +6410,8 @@
       "state": "defined",
       "gem": "activesupport",
       "path": "lib/active_support/core_ext/module/attr_internal.rb",
-      "defined_as": "unread",
-      "defined_by": null,
+      "defined_as": "generated",
+      "defined_by": "Module#attr_internal_define@0",
       "reads": "@_request",
       "ahead": []
     },
@@ -6482,6 +6482,7 @@
       "ahead": []
     }
   ],
+  "expansions": null,
   "patches": [
     {
       "name": "AbstractController::Base",

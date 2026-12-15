@@ -167,7 +167,7 @@ module Contracts
       raise Refused, "#{folder.name} gives #{method}, which #{path} defines with no def: name the statement that defines it with defined_by: and shape:, or the variable an attribute reader reads with reads:" unless body
 
       Sigfactory::Contracts::Member.new(owner:, name:, gem:, path:, shape: Sigfactory::Signatures.parameters(written.parameters), type: row.fetch(:type),
-                                        defined_by: nil, statement: nil, reads: nil, writers: [])
+                                        defined_by: nil, statement: nil, reads: nil, writers: [], generator: nil, expands: nil, memo: nil)
     end
 
     # The calls whose methods Ruby says are defined on one shared line of
@@ -208,7 +208,7 @@ module Contracts
                        "which does not say which variable it reads: name the variable with reads:, and the app answers which one its reader reads"
       end
       Sigfactory::Contracts::Member.new(owner:, name:, gem:, path:, shape: row.fetch(:shape), type: row.fetch(:type),
-                                        defined_by: Sigfactory::TreeDigest.of(node, encoding), statement: text, reads: nil, writers: [])
+                                        defined_by: Sigfactory::TreeDigest.of(node, encoding), statement: text, reads: nil, writers: [], generator: nil, expands: nil, memo: nil)
     end
 
     # The calls that make Ruby's own attribute readers.
@@ -248,7 +248,7 @@ module Contracts
                        "and writers: names #{named.empty? ? "none" : named.join(', ')}: name each public writer in writers:, so the gem withholds the type where the app calls one"
       end
       Sigfactory::Contracts::Member.new(owner:, name:, gem:, path:, shape: "()", type: row.fetch(:type), defined_by: nil, statement: nil, reads: row.fetch(:reads),
-                                        writers: named)
+                                        writers: named, generator: nil, expands: nil, memo: nil)
     end
 
     # Each def of the contract's gems in the shop's lock that writes the

@@ -103,9 +103,9 @@ class BootedContractsTest < Minitest::Test
     C::Contract.new(
       name: "mailers",
       premises: [premise("actionpack", PATHS, path, [digest.("actionpack", PATHS, path)]), premise("actionmailer", MAILER, mail, [digest.("actionmailer", MAILER, mail)])],
-      typed: [C::Member.new(owner: "AbstractController::Base", name: "controller_path", gem: "actionpack", path: PATHS, shape: "()", type: "() -> ::String", defined_by: nil, statement: nil, reads: nil, writers: []),
+      typed: [C::Member.new(owner: "AbstractController::Base", name: "controller_path", gem: "actionpack", path: PATHS, shape: "()", type: "() -> ::String", defined_by: nil, statement: nil, reads: nil, writers: [], generator: nil, expands: nil, memo: nil),
               C::Member.new(owner: "ActionMailer::Base", name: "mail", gem: "actionmailer", path: MAILER, shape: "(?untyped headers)",
-                            type: "(?untyped headers) ?{ (untyped) -> untyped } -> ::Mail::Message", defined_by: nil, statement: nil, reads: nil, writers: [])],
+                            type: "(?untyped headers) ?{ (untyped) -> untyped } -> ::Mail::Message", defined_by: nil, statement: nil, reads: nil, writers: [], generator: nil, expands: nil, memo: nil)],
       assumed: []
     )
   end
@@ -166,7 +166,7 @@ class BootedContractsTest < Minitest::Test
         digest = Sigfactory::Bodies.of(File.read(shop_file(dir, "actionpack", path))).find { _1.key == key }.digest
         premises << premise("actionpack", path, key, [digest])
         member = C::Member.new(owner: owner, name: "redirect_to", gem: "actionpack", path: path, shape: shape,
-                               type: type, defined_by: nil, statement: nil, reads: nil, writers: [])
+                               type: type, defined_by: nil, statement: nil, reads: nil, writers: [], generator: nil, expands: nil, memo: nil)
         C::Contract.new(name: part, premises: premises.dup, typed: [member], assumed: [])
       end
       status, _, err = Shop.sigfactory(dir, "rbs", contracts: contracts)
@@ -366,7 +366,7 @@ class BootedContractsTest < Minitest::Test
   def test_the_shops_facts_answer_for_the_shipped_contracts
     asked = C.asked(C.shipped).flat_map { |each| each.keys.map { [each.gem, each.path, _1] } }
     assert_equal asked.sort, Shop.facts.bodies.map { [_1.gem, _1.path, _1.key] }.sort
-    assert_equal C.typed(C.shipped), Shop.facts.typed_methods.map { [_1.owner, _1.name] }.sort
+    assert_equal C.typed(C.shipped).map { _1.take(2) }, Shop.facts.typed_methods.map { [_1.owner, _1.name] }.sort
     assert_equal Sigfactory::Facts::FORMAT, JSON.parse(File.read(File.join(Shop::DIR, Sigfactory::Workspace::FACTS))).fetch("sigfactory")
   end
 
@@ -385,7 +385,7 @@ class BootedContractsTest < Minitest::Test
     body = Sigfactory::Bodies.of(File.read(shop_file(dir, "actionpack", PATHS))).find { _1.key == path }.digest
     C::Contract.new(name: "headers", premises: [premise("actionpack", PATHS, path, [body])],
                     typed: [C::Member.new(owner: "ActionController::Metal", name: "headers", gem: "actionpack", path: METAL, shape: shape, type: "#{shape} -> ::Hash[untyped, untyped]",
-                                          defined_by: Sigfactory::TreeDigest.of(node, result.source.encoding), statement: HEADERS, reads: nil, writers: [])], assumed: [])
+                                          defined_by: Sigfactory::TreeDigest.of(node, result.source.encoding), statement: HEADERS, reads: nil, writers: [], generator: nil, expands: nil, memo: nil)], assumed: [])
   end
 
   def test_a_method_a_delegate_line_defines_is_typed_while_that_line_defines_it
@@ -429,7 +429,7 @@ class BootedContractsTest < Minitest::Test
     body = Sigfactory::Bodies.of(File.read(shop_file(dir, "actionpack", PATHS))).find { _1.key == path }.digest
     [C::Contract.new(name: "action names", premises: [premise("actionpack", PATHS, path, [body])],
                      typed: [C::Member.new(owner: "AbstractController::Base", name: "action_name", gem: "actionpack", path: PATHS, shape: "()", type: "() -> ::String",
-                                           defined_by: nil, statement: nil, reads: "@_action_name", writers: [])],
+                                           defined_by: nil, statement: nil, reads: "@_action_name", writers: [], generator: nil, expands: nil, memo: nil)],
                      assumed: ["the controller runs inside a request that dispatch set"])]
   end
 

@@ -89,10 +89,12 @@ module Sigfactory
     def outlines: (Project, Facts) -> Array[Outline::Namespace]
 
     # The variables that a contract's reader reads and the checked code
-    # writes, each with a file that writes it.
+    # writes, each with a file that writes it. The facts name the
+    # variables of a method a library made for one of the app's values.
     # @rbs project: Project
-    # : (Project) -> Hash[String, String]
-    def written: (Project) -> Hash[String, String]
+    # @rbs facts: Facts
+    # : (Project, Facts) -> Hash[String, String]
+    def written: (Project, Facts) -> Hash[String, String]
 
     # Type checks the app and prints what the shelf does not hold. With
     # paths, the shelf is judged for those files only: the run cannot know
