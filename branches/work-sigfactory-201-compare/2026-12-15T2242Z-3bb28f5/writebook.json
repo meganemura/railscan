@@ -1,17 +1,17 @@
 {
   "target": "writebook",
-  "sigfactory": "7cdc81565014b0f6c684ad4cd7111826723f3a44",
+  "sigfactory": "3bb28f58fbbc4028e13bdd4c88e07aadf40e3ffb",
   "target_commit": "45422f2d243e364d9ec69baae28eafca5f330164",
-  "started": "2026-12-15T20:05:28Z",
+  "started": "2026-12-15T22:30:41Z",
   "status": 1,
   "stages": [
     [
       "prepare static copy",
-      0.115
+      0.105
     ],
     [
       "prepare archives",
-      0.241
+      0.285
     ],
     [
       "prepare booted copy",
@@ -23,115 +23,123 @@
     ],
     [
       "reached and inventory",
-      11.884
+      11.612
     ],
     [
       "conformance action_callbacks",
-      42.42
+      43.94
     ],
     [
       "conformance actions",
-      23.763
+      27.6
     ],
     [
       "conformance application_surface",
-      5.068
+      5.077
     ],
     [
       "conformance assertion_calls",
-      4.136
+      4.992
     ],
     [
       "conformance assertions",
-      7.388
+      7.975
     ],
     [
       "conformance association_extensions",
-      7.859
+      7.928
     ],
     [
       "conformance association_macros",
-      6.8
+      6.799
     ],
     [
       "conformance attribute_aliases",
-      7.545
+      8.137
     ],
     [
       "conformance attribute_index",
-      7.039
+      8.498
     ],
     [
       "conformance cable_assertions",
-      2.266
+      2.361
     ],
     [
       "conformance capybara",
-      3.798
+      3.998
     ],
     [
       "conformance collection_counts",
-      7.7
+      8.559
     ],
     [
       "conformance column_plucks",
-      7.61
+      8.204
     ],
     [
       "conformance column_predicates",
-      7.36
+      8.336
     ],
     [
       "conformance column_writers",
-      7.764
+      9.011
     ],
     [
       "conformance concerns",
-      8.31
+      8.993
     ],
     [
       "conformance constants",
-      1.758
+      2.452
     ],
     [
       "conformance construction",
-      7.55
+      8.036
     ],
     [
       "conformance controller_responses",
-      6.084
+      6.53
     ],
     [
       "conformance controller_tests",
-      7.354
+      8.185
     ],
     [
       "conformance cookie_writers",
-      5.522
+      5.912
     ],
     [
       "conformance cookies",
-      5.846
+      6.197
     ],
     [
       "conformance cop_base",
-      4.128
+      4.39
     ],
     [
       "conformance core_ext",
-      2.26
+      2.298
+    ],
+    [
+      "conformance data_members",
+      1.276
+    ],
+    [
+      "conformance delegated_types",
+      9.453
     ],
     [
       "conformance duration",
-      3.014
+      3.199
     ],
     [
       "conformance effects",
-      3.599
+      4.579
     ],
     [
       "conformance enum_members",
-      7.715
+      8.409
     ],
     [
       "conformance extended_collections",
@@ -139,39 +147,43 @@
     ],
     [
       "conformance flash_and_session",
-      5.303
+      5.471
     ],
     [
       "conformance flow",
-      7.602
+      8.466
     ],
     [
       "conformance global_id",
-      3.485
+      3.765
+    ],
+    [
+      "conformance integer_keys",
+      5.691
     ],
     [
       "conformance integration",
-      4.51
+      4.671
     ],
     [
       "conformance joined_relations",
-      8.119
+      8.686
     ],
     [
       "conformance mailbox_mail",
-      3.757
+      4.079
     ],
     [
       "conformance missing_delegation",
-      6.631
+      7.19
     ],
     [
       "conformance model_errors",
-      7.209
+      8.081
     ],
     [
       "conformance money",
-      7.503
+      8.531
     ],
     [
       "conformance named_scopes",
@@ -179,31 +191,31 @@
     ],
     [
       "conformance numeric_parsers",
-      1.658
+      2.413
     ],
     [
       "conformance objects",
-      1.684
+      2.451
     ],
     [
       "conformance order_columns",
-      8.181
+      9.861
     ],
     [
       "conformance perform_all_later",
-      4.292
+      4.561
     ],
     [
       "conformance plucked_columns",
-      8.099
+      9.441
     ],
     [
       "conformance polymorphic_associations",
-      5.024
+      5.399
     ],
     [
       "conformance postgres_timestamps",
-      2.295
+      2.432
     ],
     [
       "conformance predicates",
@@ -211,83 +223,83 @@
     ],
     [
       "conformance primary_abstract_class",
-      6.219
+      6.943
     ],
     [
       "conformance query_conditions",
-      7.859
+      8.746
     ],
     [
       "conformance reader_expressions",
-      2.94
+      3.222
     ],
     [
       "conformance record_callbacks",
-      7.182
+      7.797
     ],
     [
       "conformance redirect_assertions",
-      5.882
+      6.169
     ],
     [
       "conformance redirects",
-      5.273
+      5.518
     ],
     [
       "conformance relation_class_methods",
-      7.206
+      8.912
     ],
     [
       "conformance relation_iteration",
-      7.515
+      8.257
     ],
     [
       "conformance request_and_response",
-      6.492
+      6.771
     ],
     [
       "conformance route_parameters",
-      10.348
+      10.657
     ],
     [
       "conformance routes",
-      12.523
+      14.421
     ],
     [
       "conformance saved_belongs_to_readers",
-      5.23
+      5.569
     ],
     [
       "conformance saved_column_readers",
-      7.583
+      8.347
     ],
     [
       "conformance scalars",
-      7.291
+      8.99
     ],
     [
       "conformance selected_columns",
-      5.255
+      5.658
     ],
     [
       "conformance singular_associations",
-      7.469
+      8.519
     ],
     [
       "conformance sqlite_datetimes",
-      7.275
+      8.02
     ],
     [
       "conformance strong_parameters",
-      6.329
+      7.5
     ],
     [
       "conformance subqueries",
-      5.071
+      5.65
     ],
     [
       "conformance through_associations",
-      7.52
+      8.619
     ],
     [
       "conformance through_collections",
@@ -295,55 +307,51 @@
     ],
     [
       "conformance transaction",
-      5.121
+      5.708
     ],
     [
       "conformance turbo_test_helper",
-      12.471
+      14.327
     ],
     [
       "conformance typed_ids",
-      7.514
+      8.448
     ],
     [
       "conformance unsaved_callbacks",
-      7.652
+      8.254
     ],
     [
       "conformance updates",
-      8.517
+      8.656
     ],
     [
       "conformance validations",
-      7.885
+      8.457
     ],
     [
       "conformance virtual_attributes",
-      7.867
+      8.812
     ],
     [
       "conformance model queries",
-      8.602
+      9.147
     ],
     [
       "conformance writers",
-      8.059
+      9.077
     ],
     [
       "conformance gem constants",
-      3.902
+      4.165
     ],
     [
       "conformance library surface",
-      4.993
+      4.979
     ]
   ],
   "conformances_reused": 0,
   "log": [
-    "conformance cache: not kept: strong_parameters_conformance loaded gems the lock does not hold: /opt/hostedtoolcache/Ruby/3.4.10/x64/lib/ruby/gems/3.4.0/gems/bundler-4.0.18/",
-    "conformance cache: not kept: subqueries_conformance loaded gems the lock does not hold: /opt/hostedtoolcache/Ruby/3.4.10/x64/lib/ruby/gems/3.4.0/gems/bundler-4.0.18/",
-    "conformance cache: not kept: through_associations_conformance loaded gems the lock does not hold: /opt/hostedtoolcache/Ruby/3.4.10/x64/lib/ruby/gems/3.4.0/gems/bundler-4.0.18/",
-    "conformance cache: not kept: transaction_conformance loaded gems the lock does not hold: /opt/hostedtoolcache/Ruby/3.4.10/x64/lib/ruby/gems/3.4.0/gems/bundler-4.0.18/",
     "conformance cache: not kept: /home/runner/work/sigfactory/sigfactory/verification/contracts/gems/turbo-rails/turbo_test_helper/turbo_test_helper_conformance.rb:29 loads a file",
     "conformance cache: not kept: typed_ids_conformance loaded gems the lock does not hold: /opt/hostedtoolcache/Ruby/3.4.10/x64/lib/ruby/gems/3.4.0/gems/bundler-4.0.18/",
     "conformance cache: not kept: unsaved_callbacks_conformance loaded gems the lock does not hold: /opt/hostedtoolcache/Ruby/3.4.10/x64/lib/ruby/gems/3.4.0/gems/bundler-4.0.18/",
@@ -353,30 +361,34 @@
     "conformance cache: not kept: model_query_conformance loaded gems the lock does not hold: /opt/hostedtoolcache/Ruby/3.4.10/x64/lib/ruby/gems/3.4.0/gems/bundler-4.0.18/",
     "conformance cache: not kept: gem_constant_conformance loaded gems the lock does not hold: /opt/hostedtoolcache/Ruby/3.4.10/x64/lib/ruby/gems/3.4.0/gems/bundler-4.0.18/",
     "conformance cache: not kept: library_surface_conformance: it reads the app folder it takes",
-    "premise stopped: cop_base_conformance: activesupport lib/active_support/core_ext/object/blank.rb String#blank?@0: defined again at /home/runner/sigfactory-targets/writebook/bundle/ruby/3.4.0/gems/rubocop-1.88.1/lib/rubocop/core_ext/string.rb:15",
-    "1 methods the conformances stood on are not covered",
-    "run evidence: 74 conformances; active 13831, displaced 1, unreached 2590, unlisted 136, inactive 0, absent 14136, unsettled 386",
+    "premise stopped: actions_conformance: actionpack lib/abstract_controller/rendering.rb AbstractController::Rendering#render@0: ran with a body that is not on the list",
+    "premise stopped: route_parameters_conformance: actionpack lib/abstract_controller/rendering.rb AbstractController::Rendering#render@0: ran with a body that is not on the list",
+    "premise stopped: strong_parameters_conformance: actionpack lib/abstract_controller/rendering.rb AbstractController::Rendering#render@0: ran with a body that is not on the list",
+    "3 methods the conformances stood on are not covered",
+    "run evidence: 77 conformances; active 15146, displaced 0, unreached 3388, unlisted 404, inactive 0, absent 16144, unsettled 415",
     "observed: actionpack lib/action_dispatch/http/response.rb ActionDispatch::Response#initialize@0 (1e3491cfc282) stands on a conformance alone: contracts/gems/actionpack/request_and_response/request_and_response.rb by request_and_response_conformance",
     "observed: activemodel lib/active_model/type/integer.rb ActiveModel::Type::Integer#cast_value@0 (c38718e8109f) stands on a conformance alone: contracts/gems/activerecord/virtual_attributes/virtual_attributes.rb by virtual_attributes_conformance",
+    "observed: activerecord lib/active_record/delegated_type.rb ActiveRecord::DelegatedType#define_delegated_type_methods@0 (d384dd1ea3c0) stands on a conformance alone: contracts/gems/activerecord/delegated_types/delegated_types.rb by delegated_types_conformance",
     "observed: activerecord lib/active_record/relation/calculations.rb ActiveRecord::Calculations#type_cast_pluck_values@0 (852aedbf9dfd) stands on a conformance alone: contracts/gems/activerecord/plucked_columns/plucked_columns.rb by plucked_columns_conformance",
-    "exit 1: sigfactory 7cdc815, writebook 45422f2d"
+    "observed: activerecord lib/active_record/relation/delegation.rb ActiveRecord::Delegation::GeneratedRelationMethods#generate_method@0 (c2bff0f7f5fe) stands on a conformance alone: contracts/gems/activerecord/relation_class_methods/relation_class_methods.rb by relation_class_methods_conformance",
+    "exit 1: sigfactory 3bb28f5, writebook 45422f2d"
   ],
   "comparison": {
     "shipped-on": {
       "asked": 542,
-      "renamable": 182,
+      "renamable": 183,
       "renamable_with_other_assumptions": 76,
-      "refused": 284,
+      "refused": 283,
       "tydy_failed": 0,
       "groups": {
-        "no_type": 118,
-        "unchecked": 154,
+        "no_type": 114,
+        "unchecked": 157,
         "interface": 8,
         "fixed": 3,
         "other": 1
       },
       "fixed_names": 56,
-      "free_renamable": 258,
+      "free_renamable": 259,
       "template_lines": 621,
       "unchecked_folders": {
         "test/channels": 3,
@@ -400,7 +412,7 @@
         "test": 1
       },
       "interfaces": {
-        "::Book::_Record": 11,
+        "::Book::_Record": 12,
         "::Oauth::DeviceGrant::_Record": 11,
         "::Oauth::AuthorizationCode::_Record": 8,
         "::Leafable::_Shared": 6,
@@ -416,11 +428,6 @@
           "unlocks": 3,
           "blocks": 3,
           "sites": 6
-        },
-        "instance variable @grant of ::Oauth::DeviceVerificationsController": {
-          "unlocks": 2,
-          "blocks": 2,
-          "sites": 2
         },
         "instance variable @book of ::BooksController": {
           "unlocks": 1,
@@ -456,13 +463,18 @@
           "unlocks": 1,
           "blocks": 1,
           "sites": 1
+        },
+        "instance variable @user of ::Users::ApiTokensController": {
+          "unlocks": 0,
+          "blocks": 15,
+          "sites": 15
         }
       },
       "refused_by_reason": {
-        "the receiver is untyped, so the call may reach _": 104,
         "a template names _, and the type checker does not read templates": 100,
-        "the call goes through the interface _, and an object of _ may stand behind it": 40,
-        "the type checker could not resolve the call (_) on _": 21,
+        "the receiver is untyped, so the call may reach _": 99,
+        "the call goes through the interface _, and an object of _ may stand behind it": 41,
+        "the type checker could not resolve the call (_) on _": 22,
         "a call of create in a file the type checker did not read": 17,
         "the string \"create\" in a file the type checker did not read": 17,
         "the symbol :create in a file the type checker did not read": 17,
@@ -636,8 +648,8 @@
           "lines": 102,
           "groups": 0
         },
-        "removed": 4,
-        "added": 9
+        "removed": 3,
+        "added": 8
       },
       "parameters": {
         "typed": 0,
@@ -694,7 +706,8 @@
               "name": "@book",
               "type": "(::Book & ::Book::_Unsaved)",
               "within": "new",
-              "singleton": false
+              "singleton": false,
+              "built": false
             },
             {
               "path": "app/controllers/books_controller.rb",
@@ -703,7 +716,8 @@
               "name": "@book",
               "type": "untyped",
               "within": "set_book",
-              "singleton": false
+              "singleton": false,
+              "built": false
             }
           ],
           "unsettled_read": {
@@ -760,7 +774,7 @@
             "owner": "::UsersController",
             "name": "@user",
             "type": null,
-            "reason": "the value written at app/controllers/users_controller.rb:18 is untyped, so sigfactory leaves it untyped"
+            "reason": "the value written at app/controllers/users_controller.rb:49 is untyped, so sigfactory leaves it untyped"
           },
           "writes": [
             {
@@ -770,16 +784,18 @@
               "name": "@user",
               "type": "(::User & ::User::_Unsaved)",
               "within": "new",
-              "singleton": false
+              "singleton": false,
+              "built": false
             },
             {
               "path": "app/controllers/users_controller.rb",
               "line": 18,
               "owner": "::UsersController",
               "name": "@user",
-              "type": "untyped",
+              "type": "::User",
               "within": "create",
-              "singleton": false
+              "singleton": false,
+              "built": false
             },
             {
               "path": "app/controllers/users_controller.rb",
@@ -788,7 +804,8 @@
               "name": "@user",
               "type": "untyped",
               "within": "set_user",
-              "singleton": false
+              "singleton": false,
+              "built": false
             }
           ],
           "unsettled_read": {
@@ -846,7 +863,8 @@
               "name": "@leaf",
               "type": "untyped",
               "within": "create",
-              "singleton": false
+              "singleton": false,
+              "built": false
             }
           ],
           "unsettled_read": {
@@ -880,7 +898,8 @@
               "name": "@client",
               "type": "untyped",
               "within": "set_client",
-              "singleton": false
+              "singleton": false,
+              "built": false
             }
           ],
           "unsettled_read": null
@@ -907,7 +926,8 @@
               "name": "@book",
               "type": "untyped",
               "within": "set_record",
-              "singleton": false
+              "singleton": false,
+              "built": false
             },
             {
               "path": "app/controllers/action_text/markdown/uploads_controller.rb",
@@ -916,7 +936,8 @@
               "name": "@book",
               "type": "untyped",
               "within": "set_attachment",
-              "singleton": false
+              "singleton": false,
+              "built": false
             }
           ],
           "unsettled_read": {
@@ -949,7 +970,8 @@
               "name": "@record",
               "type": "untyped",
               "within": "set_record",
-              "singleton": false
+              "singleton": false,
+              "built": false
             }
           ],
           "unsettled_read": null
@@ -988,7 +1010,8 @@
               "name": "@client",
               "type": "untyped",
               "within": "set_client",
-              "singleton": false
+              "singleton": false,
+              "built": false
             }
           ],
           "unsettled_read": {
@@ -998,68 +1021,6 @@
             "line": 100,
             "reason": "::Oauth::AuthorizationsController#refuse_authorization_request is called before a write, or nothing in the class calls it"
           }
-        },
-        {
-          "owner": "Oauth::DeviceVerificationsController",
-          "name": "@grant",
-          "blocked": 2,
-          "methods": [
-            "::Oauth::DeviceGrant#approve!",
-            "::Oauth::DeviceGrant#deny!"
-          ],
-          "decision": {
-            "owner": "::Oauth::DeviceVerificationsController",
-            "name": "@grant",
-            "type": null,
-            "reason": "the value written at app/controllers/oauth/device_verifications_controller.rb:15 is untyped, so sigfactory leaves it untyped"
-          },
-          "writes": [
-            {
-              "path": "app/controllers/oauth/device_verifications_controller.rb",
-              "line": 15,
-              "owner": "::Oauth::DeviceVerificationsController",
-              "name": "@grant",
-              "type": "untyped",
-              "within": "show",
-              "singleton": false
-            },
-            {
-              "path": "app/controllers/oauth/device_verifications_controller.rb",
-              "line": 60,
-              "owner": "::Oauth::DeviceVerificationsController",
-              "name": "@grant",
-              "type": "untyped",
-              "within": "set_grant",
-              "singleton": false
-            }
-          ],
-          "unsettled_read": null
-        },
-        {
-          "owner": "Accounts::OutsideAppsController",
-          "name": "@clients",
-          "blocked": 1,
-          "methods": [
-            "::Oauth::Client.connected_user_counts"
-          ],
-          "decision": {
-            "owner": "::Accounts::OutsideAppsController",
-            "name": "@clients",
-            "type": null,
-            "reason": "the value written at app/controllers/accounts/outside_apps_controller.rb:5 is untyped, so sigfactory leaves it untyped"
-          },
-          "writes": [
-            {
-              "path": "app/controllers/accounts/outside_apps_controller.rb",
-              "line": 5,
-              "owner": "::Accounts::OutsideAppsController",
-              "name": "@clients",
-              "type": "untyped",
-              "within": "index",
-              "singleton": false
-            }
-          ],
-          "unsettled_read": null
         },
         {
           "owner": "Books::BookmarksController",
@@ -1089,6 +1050,28 @@
           "blocked": 1,
           "methods": [
             "::Books::Leaves::MovesController#leaves"
+          ],
+          "decision": null,
+          "writes": [],
+          "unsettled_read": null
+        },
+        {
+          "owner": "LeafablesController",
+          "name": "@book",
+          "blocked": 1,
+          "methods": [
+            "::Book#press"
+          ],
+          "decision": null,
+          "writes": [],
+          "unsettled_read": null
+        },
+        {
+          "owner": "Pages::EditsController",
+          "name": "@leaf",
+          "blocked": 1,
+          "methods": [
+            "::Book::Accessable#editable?"
           ],
           "decision": null,
           "writes": [],
@@ -1364,19 +1347,19 @@
     },
     "bare-on": {
       "asked": 542,
-      "renamable": 182,
+      "renamable": 183,
       "renamable_with_other_assumptions": 76,
-      "refused": 284,
+      "refused": 283,
       "tydy_failed": 0,
       "groups": {
-        "no_type": 118,
-        "unchecked": 154,
+        "no_type": 114,
+        "unchecked": 157,
         "interface": 8,
         "fixed": 3,
         "other": 1
       },
       "fixed_names": 56,
-      "free_renamable": 258,
+      "free_renamable": 259,
       "template_lines": 621,
       "unchecked_folders": {
         "test/channels": 3,
@@ -1400,7 +1383,7 @@
         "test": 1
       },
       "interfaces": {
-        "::Book::_Record": 11,
+        "::Book::_Record": 12,
         "::Oauth::DeviceGrant::_Record": 11,
         "::Oauth::AuthorizationCode::_Record": 8,
         "::Leafable::_Shared": 6,
@@ -1416,11 +1399,6 @@
           "unlocks": 3,
           "blocks": 3,
           "sites": 6
-        },
-        "instance variable @grant of ::Oauth::DeviceVerificationsController": {
-          "unlocks": 2,
-          "blocks": 2,
-          "sites": 2
         },
         "instance variable @book of ::BooksController": {
           "unlocks": 1,
@@ -1456,13 +1434,18 @@
           "unlocks": 1,
           "blocks": 1,
           "sites": 1
+        },
+        "instance variable @user of ::Users::ApiTokensController": {
+          "unlocks": 0,
+          "blocks": 15,
+          "sites": 15
         }
       },
       "refused_by_reason": {
-        "the receiver is untyped, so the call may reach _": 104,
         "a template names _, and the type checker does not read templates": 100,
-        "the call goes through the interface _, and an object of _ may stand behind it": 40,
-        "the type checker could not resolve the call (_) on _": 21,
+        "the receiver is untyped, so the call may reach _": 99,
+        "the call goes through the interface _, and an object of _ may stand behind it": 41,
+        "the type checker could not resolve the call (_) on _": 22,
         "a call of create in a file the type checker did not read": 17,
         "the string \"create\" in a file the type checker did not read": 17,
         "the symbol :create in a file the type checker did not read": 17,
@@ -1628,6 +1611,11 @@
         "the symbol :url in a file the type checker did not read": 1
       },
       "interface_matches": [
+        [
+          "app/controllers/concerns/active_storage_authorization.rb",
+          19,
+          "::Book::_Record#accessable?"
+        ],
         [
           "app/controllers/oauth/tokens_controller.rb",
           51,
@@ -1944,5 +1932,5 @@
       }
     }
   },
-  "ref": "7cdc81565014b0f6c684ad4cd7111826723f3a44"
+  "ref": "work/sigfactory-201-compare"
 }
