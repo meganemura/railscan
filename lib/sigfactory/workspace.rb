@@ -297,6 +297,22 @@ module Sigfactory
       tags.empty? ? found : [*found, tag_builder(tags.uniq.sort)]
     end
 
+    # The instance variables that a contract's reader reads and a checked
+    # file writes, each with the first such file, from the root. Read on
+    # every run, as the outlines are.
+    # @rbs checked: Array[String]
+    #: (Array[String]) -> Hash[String, String]
+    def written(checked)
+      names = @contracts.flat_map(&:typed).filter_map(&:reads).uniq
+      return {} if names.empty?
+
+      found = {} #: Hash[String, String]
+      checked.sort.each do |path|
+        Outline.writes(File.read(File.join(@root, path), encoding: "UTF-8"), names).each { found[_1] ||= path }
+      end
+      found
+    end
+
     # The tag builder as the checked code calls it: an element method for
     # each name, which the skeleton leaves out where a signature declares
     # it. Rails answers each with tag_string(name, content, **options).
@@ -322,9 +338,10 @@ module Sigfactory
     # @rbs facts: Facts
     # @rbs declared: Declarations
     # @rbs outlines: Array[Outline::Namespace]
-    #: (Facts, Declarations, ?Array[Outline::Namespace]) -> Array[String]
-    def write_signatures(facts, declared, outlines = [])
-      wanted = Signatures.of(facts, declared, outlines, @contracts).transform_keys { File.join(SIGNATURES, _1) }
+    # @rbs written: Hash[String, String]
+    #: (Facts, Declarations, ?Array[Outline::Namespace], ?written: Hash[String, String]) -> Array[String]
+    def write_signatures(facts, declared, outlines = [], written: {})
+      wanted = Signatures.of(facts, declared, outlines, @contracts, written:).transform_keys { File.join(SIGNATURES, _1) }
       touched = [] #: Array[String]
       wanted.each do |path, text|
         full = File.join(@root, path)
@@ -347,9 +364,10 @@ module Sigfactory
     # @rbs facts: Facts
     # @rbs declared: Declarations
     # @rbs outlines: Array[Outline::Namespace]
-    #: (Facts, Declarations, ?Array[Outline::Namespace]) -> String?
-    def stale_signature(facts, declared, outlines = [])
-      wanted = Signatures.of(facts, declared, outlines, @contracts).transform_keys { File.join(SIGNATURES, _1) }
+    # @rbs written: Hash[String, String]
+    #: (Facts, Declarations, ?Array[Outline::Namespace], ?written: Hash[String, String]) -> String?
+    def stale_signature(facts, declared, outlines = [], written: {})
+      wanted = Signatures.of(facts, declared, outlines, @contracts, written:).transform_keys { File.join(SIGNATURES, _1) }
       (wanted.keys | written_signatures).sort.find do |path|
         full = File.join(@root, path)
         !File.file?(full) || File.read(full, encoding: "UTF-8") != wanted[path]

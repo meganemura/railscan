@@ -138,7 +138,7 @@ module Sigfactory
     def rbs
       project = Project.open(@workspace.root)
       declared, facts = declared_facts(project)
-      @workspace.write_signatures(facts, declared, outlines(project, facts)).each do |path|
+      @workspace.write_signatures(facts, declared, outlines(project, facts), written: written(project)).each do |path|
         @out.puts "#{File.file?(File.join(@workspace.root, path)) ? "wrote" : "removed"} #{path}"
       end
       0
@@ -204,6 +204,12 @@ module Sigfactory
     # @rbs facts: Facts
     #: (Project, Facts) -> Array[Outline::Namespace]
     def outlines(project, facts) = @workspace.outlines(facts, project.checked_files)
+
+    # The variables that a contract's reader reads and the checked code
+    # writes, each with a file that writes it.
+    # @rbs project: Project
+    #: (Project) -> Hash[String, String]
+    def written(project) = @workspace.written(project.checked_files)
 
     # Type checks the app and prints what the shelf does not hold. With
     # paths, the shelf is judged for those files only: the run cannot know
@@ -343,7 +349,7 @@ module Sigfactory
       declared, facts = declared_facts(project)
       @out.puts(facts.to_json == before ? "#{Workspace::FACTS} is up to date" : "wrote #{Workspace::FACTS} (#{count(facts.models.size, "model")})")
       sources = outlines(project, facts)
-      touched = @workspace.write_signatures(facts, declared, sources)
+      touched = @workspace.write_signatures(facts, declared, sources, written: written(project))
       known, self_of, instance_of = Signatures.known(facts, declared, sources)
       project.implementing(known, self_of, instance_of)
       unsaved = unsaved_code(project, facts)
@@ -420,19 +426,24 @@ module Sigfactory
     end
 
     # What a check let pass on something it took for granted and cannot
-    # show, each as the check would print it without that. Today that is
-    # one thing: a read in a method of a model that the check took to run
-    # on a saved record. Nothing fails on these: any method can be called
-    # on a record from `new`, and most never are.
+    # show. First what the contracts sigfactory ships take for granted,
+    # each with a method whose type the app gets from one, such as that a
+    # controller runs inside a request. Then each read in a method of a
+    # model that the check took to run on a saved record, as the check
+    # would print it without that. Nothing fails on these: any method can
+    # be called on a record from `new`, and most never are.
     # @rbs paths: Array[String]
     # @rbs json: bool
     #: (Array[String], json: bool) -> Integer
     def assumed(paths, json:)
       prepared = prepare(frozen: false) or return 2
-      project, facts, _, unsaved = prepared
+      project, facts, _, unsaved, declared, sources = prepared
+      contracts = Signatures.assumed(facts, declared, sources, @workspace.contracts, written: written(project))
+      contracts.each { |method, sentence| @out.puts(json ? JSON.generate({ method: method, assumed: sentence }) : "#{method}: #{sentence}") }
       wanted = paths.map { @workspace.relative(_1) }
       taken = taken_as_saved(project, facts, unsaved, wanted, project.diagnostics(wanted).map(&:first))
       taken.each { @out.puts(json ? JSON.generate(_1.to_h) : "#{_1.path}:#{_1.line}:#{_1.column}: #{_1.message}") }
+      @err.puts "#{count(contracts.size, "assumption")} of the types sigfactory ships" unless contracts.empty?
       @err.puts "#{count(taken.size, "read")} taken as #{taken.size == 1 ? "a read" : "reads"} of a saved record"
       0
     end
@@ -445,7 +456,7 @@ module Sigfactory
     # app's, with the signatures brought up to date. nil when frozen and
     # the committed files are stale.
     # @rbs frozen: bool
-    #: (frozen: bool) -> [Project, Facts, Array[Diagnostic], Array[Unsaved::Note]]?
+    #: (frozen: bool) -> [Project, Facts, Array[Diagnostic], Array[Unsaved::Note], Declarations, Array[Outline::Namespace]]?
     def prepare(frozen:)
       project = Project.open(@workspace.root)
       # Without the collection no Rails signature loads, and the checker
@@ -467,16 +478,16 @@ module Sigfactory
 
       sources = outlines(project, facts)
       if frozen
-        if (stale = @workspace.stale_signature(facts, declared, sources))
+        if (stale = @workspace.stale_signature(facts, declared, sources, written: written(project)))
           @err.puts "sigfactory: #{stale} does not match #{Workspace::FACTS}; run sigfactory rbs"
           return nil
         end
       else
-        @workspace.write_signatures(facts, declared, sources)
+        @workspace.write_signatures(facts, declared, sources, written: written(project))
       end
       known, self_of, instance_of = Signatures.known(facts, declared, sources)
       project.implementing(known, self_of, instance_of)
-      [project, facts, denied_claims(declared, facts, sources), unsaved_code(project, facts)]
+      [project, facts, denied_claims(declared, facts, sources), unsaved_code(project, facts), declared, sources]
     end
 
     # The defs and blocks of the checked code that run before a model's row
@@ -673,7 +684,7 @@ module Sigfactory
       project = Project.open(@workspace.root)
       declared, facts = declared_facts(project)
       owned = facts.models.flat_map { |model| model.untyped.map { [model.name, _1] } } #: Array[[String, Facts::Untyped]]
-      entries = owned + Signatures.untyped(facts, declared, outlines(project, facts), @workspace.contracts)
+      entries = owned + Signatures.untyped(facts, declared, outlines(project, facts), @workspace.contracts, written: written(project))
       entries.each_with_index.sort_by { |(owner, _), index| [owner, index] }.each do |(owner, entry), _|
         if json
           @out.puts JSON.generate({ owner: owner, subject: entry.subject, reason: entry.reason, fix: entry.fix })
