@@ -1278,6 +1278,20 @@ module Sigfactory
         end
       end
 
+      # The classes whose objects stand behind the module's shared
+      # interface: the models the booted app answers include or prepend it.
+      # Nil when another can: a library class the app mixes it into, whose
+      # objects the facts do not list. A subclass of one stands behind it
+      # too, which the annotation's readers take from the RBS.
+      # @rbs name: String
+      #: (String) -> Array[String]?
+      def shared_implementers(name)
+        return nil if shared_of(name).nil?
+        return nil if @facts.patches.any? { _1.includes.include?(name) || _1.prepends.include?(name) }
+
+        @facts.namespaces.select { _1.mixes_in?(name) }.map { "::#{_1.name}" }.sort
+      end
+
       # The one model that includes the module named, when nothing else
       # does; nil otherwise.
       # @rbs name: String
@@ -2541,7 +2555,9 @@ module Sigfactory
       #: (String) -> String
       def shared_interface(line)
         shared = @writer.shared_of(@name)
-        shared && line.include?(shared) ? "\ninterface #{shared}\n#{Signatures.indent(@writer.shared_methods(@name))}\nend\n" : ""
+        return "" unless shared && line.include?(shared)
+
+        "\n#{Signatures.implemented_by(@writer.shared_implementers(@name))}interface #{shared}\n#{Signatures.indent(@writer.shared_methods(@name))}\nend\n"
       end
 
       #: () -> Array[String]
@@ -2858,6 +2874,18 @@ module Sigfactory
     #: (String) -> String
     def self.unsaved_interface(model) = "::#{model}::_Unsaved"
 
+    # The annotation that names every class whose objects can stand behind
+    # an interface sigfactory writes, so a tool that follows a call through
+    # the interface, such as a rename, knows the methods it can reach. An
+    # interface is structural, and without the list any object with the
+    # name may be the receiver. A subclass of a listed class stands behind
+    # it too. The list is exact or absent: nil writes none.
+    # @rbs classes: Array[String]?
+    #: (Array[String]?) -> String
+    def self.implemented_by(classes)
+      classes.nil? || classes.empty? ? "" : "%a{implemented_by: #{classes.join(", ")}}\n"
+    end
+
     # The type of a record of the model whose row may not be written yet.
     # @rbs model: String
     #: (String) -> String
@@ -3026,7 +3054,7 @@ module Sigfactory
           #{sections.map { indent(_1) }.join("\n\n")}
           end
 
-          #{"interface #{interface}\n#{indent(shared)}\nend\n\n" if host}interface #{Signatures.unsaved_interface(@model.name)}
+          #{"interface #{interface}\n#{indent(shared)}\nend\n\n" if host}#{Signatures.implemented_by(["::#{@model.name}"])}interface #{Signatures.unsaved_interface(@model.name)}
           #{indent(unsaved)}
           end
 
