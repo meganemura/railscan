@@ -116,6 +116,9 @@ module Contracts
     # narrow it after `if current_user` or `user_signed_in?`, and does not
     # know that `authenticate_user!` stops an action first, so most calls
     # on it would be refused although they never see nil.
+    gives "Devise::Controllers::Helpers#current_%{scope}", CURRENT,
+      by: [GENERATOR, "Devise.add_mapping", "Warden::Proxy#authenticate"], generator: GENERATOR, expands: "devise_mappings",
+      defined_by: 'def current_#{mapping}', shape: "()", keeps: "@current_%{scope}"
     gives "Devise::Controllers::Helpers#%{scope}_signed_in?", SIGNED_IN,
       by: [GENERATOR], generator: GENERATOR, expands: "devise_mappings", defined_by: 'def #{mapping}_signed_in?', shape: "()"
 
