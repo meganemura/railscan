@@ -2,7 +2,6 @@
 # rbs_inline: enabled
 
 require "json"
-require "ripper"
 require_relative "inputs"
 
 # Reads the facts of a booted Rails app: its models, each attribute's Ruby
@@ -50,28 +49,6 @@ module Sigfactory
 
   #: () -> bool
   def self.types_from_bodies = @types_from_bodies
-
-  # @rbs!
-  #   self.@check_templates: bool
-
-  @check_templates = false
-
-  # Whether the checker reads the app's templates, each as a method of the
-  # view of its controller or mailer, and sigfactory check prints what it
-  # finds there. config/sigfactory.rb turns it on:
-  #
-  #   Sigfactory.check_templates = true
-  #
-  # @rbs on: bool
-  #: (bool) -> void
-  def self.check_templates=(on)
-    raise ArgumentError, "config/sigfactory.rb: check_templates takes true or false, not #{on.inspect}" unless on == true || on == false
-
-    @check_templates = on
-  end
-
-  #: () -> bool
-  def self.check_templates = @check_templates
 
   module Reflect
     # Each type class Rails ships, by exact class name, to what a read returns
@@ -244,7 +221,7 @@ module Sigfactory
       helpers = namespaces.select { _1[:self_type] == Namespaces::VIEW }.to_set { _1[:name] }
       view_classes = reader.views(helpers, namespaces.to_set { _1[:name] }, declared)
       facts = {
-        sigfactory: 34,
+        sigfactory: 32,
         ruby: Inputs::RUBY,
         rails: Rails.version,
         inputs: inputs.to_h,
@@ -268,8 +245,7 @@ module Sigfactory
         controllers: controllers(root),
         templates: templates(root, views),
         answers: answers,
-        types_from_bodies: Sigfactory.types_from_bodies,
-        check_templates: Sigfactory.check_templates
+        types_from_bodies: Sigfactory.types_from_bodies
       }
       # After every other fact is read: asking an owner for a method can
       # load the owner, and the rest describes the app as it was booted.
@@ -660,7 +636,6 @@ module Sigfactory
 
       parser = ActionView::Resolver::PathParser.new
       owners = owners_by_path(root)
-      contexts = view_contexts(owners)
       dirs.flat_map do |dir|
         Dir.glob("**/*", base: File.join(root, dir)).sort.filter_map do |inside|
           file = File.join(root, dir, inside)
@@ -668,7 +643,7 @@ module Sigfactory
 
           parsed = parser.parse(inside)
           handler_name = parsed.details.handler or next
-          template_fact(file, "#{dir}/#{inside}", parsed, handler_name, owners, contexts)
+          template_fact(file, "#{dir}/#{inside}", parsed, handler_name, owners)
         end
       end
     end
@@ -679,12 +654,11 @@ module Sigfactory
     # @rbs parsed: untyped
     # @rbs handler_name: Symbol
     # @rbs owners: Hash[String, String]
-    # @rbs contexts: Hash[String, untyped]
-    #: (String, String, untyped, Symbol, Hash[String, String], Hash[String, untyped]) -> Hash[Symbol, untyped]
-    def self.template_fact(file, path, parsed, handler_name, owners, contexts)
+    #: (String, String, untyped, Symbol, Hash[String, String]) -> Hash[Symbol, untyped]
+    def self.template_fact(file, path, parsed, handler_name, owners)
       prefix = parsed.path.prefix
       owner = prefix == "layouts" ? owners[parsed.path.name] : owners[prefix]
-      fact = { path:, handler: handler_name.to_s, format: parsed.details.format&.to_s, owner:, locals: nil, undeclared_locals: nil, code: nil, unread: nil } #: Hash[Symbol, untyped]
+      fact = { path:, handler: handler_name.to_s, format: parsed.details.format&.to_s, owner:, locals: nil, code: nil, unread: nil } #: Hash[Symbol, untyped]
       source = File.binread(file).force_encoding(Encoding::UTF_8)
       return fact.merge(unread: "it is not UTF-8") unless source.valid_encoding?
 
@@ -692,55 +666,10 @@ module Sigfactory
       begin
         handler = ActionView::Template.handler_for_extension(handler_name)
         template = ActionView::Template.new(source.dup, file, handler, locals: [], format: parsed.details.format, variant: parsed.details.variant, virtual_path: parsed.path.virtual)
-        code = handler.call(template, source.dup).to_s
-        partial = parsed.path.respond_to?(:partial?) && parsed.path.partial?
-        fact.merge(code:, undeclared_locals: partial && fact[:locals].nil? ? undeclared_locals(code, owner, contexts) : nil)
+        fact.merge(code: handler.call(template, source.dup).to_s)
       rescue StandardError, ScriptError => e
         fact.merge(unread: "its handler (#{handler_name}) raised #{e.class}: #{e.message.lines.first.to_s.strip}")
       end
-    end
-
-    # The bare names a partial with no strict locals reads that its view
-    # does not answer: Action View makes each local a render passes a
-    # local variable of the compiled method, so such a name is a local and
-    # not a call. The view of a partial no one owns is any owner's. Where
-    # no view is known, every bare name stays a call.
-    # @rbs code: String
-    # @rbs owner: String?
-    # @rbs contexts: Hash[String, untyped]
-    #: (String, String?, Hash[String, untyped]) -> Array[String]
-    def self.undeclared_locals(code, owner, contexts)
-      views = owner ? [contexts[owner]].compact : contexts.values
-      return [] if views.empty?
-
-      bare_names(Ripper.sexp(code)).uniq.reject { |name| views.any? { _1.method_defined?(name) || _1.private_method_defined?(name) } }.sort
-    end
-
-    # The names in a Ripper tree that are written bare, with no receiver,
-    # no arguments, and no parentheses, as a local variable is read.
-    # @rbs node: untyped
-    # @rbs found: Array[String]
-    #: (untyped, ?Array[String]) -> Array[String]
-    def self.bare_names(node, found = [])
-      return found unless node.is_a?(Array)
-
-      found << node[1][1] if node[0] == :vcall && node[1].is_a?(Array) && node[1][0] == :@ident
-      node.each { bare_names(_1, found) }
-      found
-    end
-
-    # The class each controller and mailer renders its views in, by the
-    # owner's name: the class Action View builds once from the helpers, and
-    # no instance of it.
-    # @rbs owners: Hash[String, String]
-    #: (Hash[String, String]) -> Hash[String, untyped]
-    def self.view_contexts(owners)
-      owners.values.filter_map do |name|
-        klass = Object.const_get(name.delete_prefix("::"))
-        [name, klass.view_context_class] if klass.respond_to?(:view_context_class)
-      rescue StandardError, ScriptError
-        nil
-      end.to_h
     end
 
     # The app's controllers and mailers by their controller_path, the

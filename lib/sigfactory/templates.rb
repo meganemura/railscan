@@ -50,7 +50,7 @@ module Sigfactory
     def self.read(facts)
       facts.templates.filter_map do |template|
         code = template.code or next
-        header = "class #{view_class(template.owner, facts.views)}; def #{METHOD}(#{parameters(template.locals)}); #{undeclared(template.undeclared_locals)}"
+        header = "class #{view_class(template.owner, facts.views)}; def #{METHOD}(#{parameters(template.locals)}); "
         Read.new(path: template.path, checked: "#{template.path}.rb", text: "#{header}#{code}\nend; end\n", lines: [code.lines.size, 1].max)
       end
     end
@@ -65,39 +65,6 @@ module Sigfactory
       return "local_assigns, output_buffer, &_" if named.nil? || named.empty?
 
       named.include?("&") ? "local_assigns, output_buffer, #{named}" : "local_assigns, output_buffer, #{named}, &_"
-    end
-
-    # The locals of a partial with no strict locals, as Action View makes
-    # them from what a render passes: each read from local_assigns, which
-    # no signature types, so each is untyped.
-    # @rbs names: Array[String]?
-    #: (Array[String]?) -> String
-    def self.undeclared(names)
-      (names || []).map { "#{_1} = local_assigns[:#{_1}]; " }.join
-    end
-
-    # What a diagnostic in a template says when its line is not the
-    # template's: a handler can write code of its own for one element and
-    # put it on a later line, as Slim does when it merges attributes.
-    MOVED = "The template's handler wrote this code; its line in the template is not known." #: String
-
-    # Whose the code is at a place the checker gave in the text it read, by
-    # the name that starts there: the template's on that line (:line) when
-    # the same line of the template writes the name, the template's on some
-    # other line (:file) when another line does, and the handler's own
-    # (:handler), such as its output buffer, when the template never writes
-    # it. A handler keeps the line of the code a template writes.
-    # @rbs read: Read
-    # @rbs source: String
-    # @rbs line: Integer
-    # @rbs column: Integer
-    #: (Read, String, Integer, Integer) -> (:line | :file | :handler)
-    def self.written(read, source, line, column)
-      name = read.text.lines[line - 1]&.[](column..)&.[](/\A[@$]*[A-Za-z_][A-Za-z0-9_]*[?!]?/) or return :handler
-      word = /(?<![A-Za-z0-9_@$])#{Regexp.escape(name)}(?![A-Za-z0-9_])/
-      return :line if source.lines[line - 1]&.match?(word)
-
-      source.match?(word) ? :file : :handler
     end
 
     # The template's own place for a place the checker gave in the text it

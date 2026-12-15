@@ -4,7 +4,6 @@
 require "json"
 require "optparse"
 require_relative "assigned"
-require_relative "guarded"
 require_relative "init"
 require_relative "workspace"
 require_relative "project"
@@ -173,9 +172,7 @@ module Sigfactory
       unless done.rounds.zero?
         methods = done.decisions.methods.count(&:type)
         variables = done.decisions.variables.count(&:type)
-        parameters = done.decisions.parameters.count(&:type)
-        said << "typed #{count(methods, "method")} and #{count(variables, "instance variable")} from their bodies, " \
-                "and #{count(parameters, "parameter")} from their calls, in #{count(done.rounds, "round")}"
+        said << "typed #{count(methods, "method")} and #{count(variables, "instance variable")} from their bodies in #{count(done.rounds, "round")}"
         said << "the types still changed after #{Workspace::ROUNDS} rounds; the ones that changed in the last round stay untyped" if done.bounded
       end
       [done.touched, done.decisions, said]
@@ -526,35 +523,11 @@ module Sigfactory
           return nil
         end
       else
-        _, decisions, = write_signatures(project, facts, declared, sources)
+        write_signatures(project, facts, declared, sources)
       end
       known, self_of, instance_of = Signatures.known(facts, declared, sources)
       project.implementing(known, self_of, instance_of)
-      # config/sigfactory.rb turns the templates on; until then the checker
-      # reads none of them, and a check prints what it printed before.
-      project.templating(Templates.read(facts)) if facts.check_templates
-      unsaved = unsaved_code(project, facts)
-      held_code(project, facts, decisions, unsaved)
-      [project, facts, denied_claims(declared, facts, sources), unsaved, declared, sources]
-    end
-
-    # The defs that read an instance variable only where it holds a value,
-    # where types from bodies gave it a type with nil. The project gets a
-    # note there with the type without nil: the checker narrows no
-    # instance variable, so a guarded read would be flagged as a read of
-    # nil. A def where a note cannot go keeps the type with nil.
-    # @rbs project: Project
-    # @rbs facts: Facts
-    # @rbs decisions: Results::Decisions
-    # @rbs unsaved: Array[Unsaved::Note]
-    #: (Project, Facts, Results::Decisions, Array[Unsaved::Note]) -> void
-    def held_code(project, facts, decisions, unsaved)
-      variables = decisions.variables.filter_map { |variable| (type = variable.type) && [variable.owner, variable.name, type] } #: Array[[String, String, String]]
-      return if variables.empty?
-
-      taken = unsaved.group_by(&:path).transform_values { |rows| rows.to_set(&:line) } #: Hash[String, Set[Integer]]
-      notes = Guarded.notes(ruby_texts(project), facts.controllers, variables, taken: taken)
-      project.held_at(notes.group_by(&:path).transform_values { |rows| rows.to_h { [_1.line, [_1.name, _1.type]] } })
+      [project, facts, denied_claims(declared, facts, sources), unsaved_code(project, facts), declared, sources]
     end
 
     # The defs and blocks of the checked code that run before a model's row
@@ -754,11 +727,7 @@ module Sigfactory
       decisions = Results::NONE
       _, decisions, = write_signatures(project, facts, declared, sources) if facts.types_from_bodies
       owned = facts.models.flat_map { |model| model.untyped.map { [model.name, _1] } } #: Array[[String, Facts::Untyped]]
-      unread = facts.templates.filter_map do |template|
-        reason = template.unread or next
-        [template.path, Facts::Untyped.new(subject: "template", reason: "#{reason}, so the checker does not read it", fix: nil)]
-      end #: Array[[String, Facts::Untyped]]
-      entries = owned + unread + Signatures.untyped(facts, declared, sources, @workspace.contracts, decisions, written: written(project))
+      entries = owned + Signatures.untyped(facts, declared, sources, @workspace.contracts, decisions, written: written(project))
       entries.each_with_index.sort_by { |(owner, _), index| [owner, index] }.each do |(owner, entry), _|
         if json
           @out.puts JSON.generate({ owner: owner, subject: entry.subject, reason: entry.reason, fix: entry.fix })
