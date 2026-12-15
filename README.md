@@ -6,6 +6,7 @@ Each cell is the errors of the last stage and the untyped calls, then what the g
 
 | Run | sigfactory | codetriage | lobsters | writebook |
 | --- | --- | --- | --- | --- |
+| 2026-12-15T1648Z-79d88ae | 79d88ae | 94 errors, 1279 untyped; gem 66 lines, 841 untyped, methods 72/318, ivars 39/123; renamable 165/318 | 242 errors, 3669 untyped; gem 345 lines, 4010 untyped, methods 164/778, ivars 97/225; renamable 525/776 | failed (exit 1) |
 | 2026-12-15T1607Z-6328f51 | 6328f51 | 94 errors, 1279 untyped; gem 66 lines, 849 untyped, methods 71/318, ivars 39/123; renamable 165/318 | 242 errors, 3669 untyped; gem 345 lines, 4041 untyped, methods 164/778, ivars 97/225; renamable 525/776 | failed (exit 1) |
 | 2026-12-15T1508Z-13c1942 | 13c1942 | 78 errors, 1299 untyped; gem 66 lines, 849 untyped, methods 71/318, ivars 39/123; renamable 165/318 | 240 errors, 3709 untyped; gem 345 lines, 4041 untyped, methods 164/778, ivars 97/225; renamable 522/776 |  |
 | 2026-12-15T1414Z-43e15ac | 43e15ac | 78 errors, 1299 untyped; gem failed (exit 1); renamable failed (exit 1) | 240 errors, 3709 untyped; gem failed (exit 1); renamable failed (exit 1) |  |

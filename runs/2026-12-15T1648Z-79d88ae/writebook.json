@@ -1,0 +1,29 @@
+{
+  "target": "writebook",
+  "sigfactory": "79d88ae2c2e24677b2aee8023aebc46041f49eba",
+  "target_commit": "45422f2d243e364d9ec69baae28eafca5f330164",
+  "started": "2026-12-15T16:09:16Z",
+  "status": 1,
+  "log": [
+    "warning: could not canonicalize path: '/home/runner/.elan/toolchains'",
+    "warning: could not canonicalize path: '/home/runner/.elan/toolchains'",
+    "info: downloading https://releases.lean-lang.org/lean4/v4.36.0/lean-4.36.0-linux.tar.zst",
+    "info: installing /home/runner/.elan/toolchains/leanprover--lean4---v4.36.0",
+    "Test is missing assertions: `test_records_a_visit` /home/runner/work/sigfactory/sigfactory/verification/contracts/gems/activesupport/assertions/assertions_conformance.rb:117",
+    "/home/runner/sigfactory-targets/writebook/bundle/ruby/3.4.0/gems/mini_magick-4.13.2/lib/mini_magick/shell.rb:2: warning: benchmark was loaded from the standard library, but will no longer be part of the default gems starting from Ruby 4.0.0.",
+    "You can add benchmark to your Gemfile or gemspec to silence this warning.",
+    "DEPRECATION WARNING: `config.active_support.to_time_preserves_timezone` is deprecated and will be removed in Rails 8.2 (called from block in TSort.tsort_each at /home/runner/sigfactory-targets/writebook/bundle/ruby/3.4.0/gems/tsort-0.2.0/lib/tsort.rb:231)",
+    "/home/runner/sigfactory-targets/writebook/bundle/ruby/3.4.0/gems/mini_magick-4.13.2/lib/mini_magick/shell.rb:2: warning: benchmark was loaded from the standard library, but will no longer be part of the default gems starting from Ruby 4.0.0.",
+    "You can add benchmark to your Gemfile or gemspec to silence this warning.",
+    "DEPRECATION WARNING: `config.active_support.to_time_preserves_timezone` is deprecated and will be removed in Rails 8.2 (called from block in TSort.tsort_each at /home/runner/sigfactory-targets/writebook/bundle/ruby/3.4.0/gems/tsort-0.2.0/lib/tsort.rb:231)",
+    "premise stopped: route_parameters_conformance: activesupport lib/active_support/core_ext/time/calculations.rb Time#minus_with_coercion@0: ran with a body that is not on the list",
+    "premise stopped: routes_conformance: activesupport lib/active_support/core_ext/time/calculations.rb Time#minus_with_coercion@0: ran with a body that is not on the list",
+    "premise stopped: writer_conformance: activesupport lib/active_support/core_ext/time/calculations.rb Time#minus_with_coercion@0: ran with a body that is not on the list",
+    "3 methods the conformances stood on are not covered",
+    "run evidence: 66 conformances; active 11939, displaced 0, unreached 1980, unlisted 176, inactive 0, absent 11920, unsettled 319",
+    "observed: actionpack lib/action_dispatch/http/response.rb ActionDispatch::Response#initialize@0 (1e3491cfc282) stands on a conformance alone: contracts/gems/actionpack/request_and_response/request_and_response.rb by request_and_response_conformance",
+    "observed: activemodel lib/active_model/type/integer.rb ActiveModel::Type::Integer#cast_value@0 (c38718e8109f) stands on a conformance alone: contracts/gems/activerecord/virtual_attributes/virtual_attributes.rb by virtual_attributes_conformance",
+    "observed: activerecord lib/active_record/relation/calculations.rb ActiveRecord::Calculations#type_cast_pluck_values@0 (852aedbf9dfd) stands on a conformance alone: contracts/gems/activerecord/plucked_columns/plucked_columns.rb by plucked_columns_conformance",
+    "exit 1: sigfactory 79d88ae, writebook 45422f2d"
+  ]
+}
