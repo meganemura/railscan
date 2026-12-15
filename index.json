@@ -1,5 +1,40 @@
 [
   {
+    "run": "2026-12-15T2156Z-cb734bb",
+    "sigfactory": "cb734bb2f9d2e4d61459f245ce2704e866888e39",
+    "targets": {
+      "codetriage": {
+        "target_commit": "b1041cb92c9dba6f7fc07f15d1bd1b6a8f429d80",
+        "status": 0,
+        "stage": "with_candidates",
+        "errors": 112,
+        "untyped_calls": 1257,
+        "gem": {
+          "status": 0,
+          "check_lines": 70,
+          "untyped_calls": 820,
+          "own_results": {
+            "methods": 318,
+            "methods_typed": 102,
+            "ivars": 123,
+            "ivars_typed": 39,
+            "untyped_calls": 753,
+            "check_lines": 66
+          }
+        },
+        "renamable": {
+          "status": 0,
+          "asked": 318,
+          "renamable": 89,
+          "renamable_with_other_assumptions": 14,
+          "fixed_names": 77,
+          "free_renamable": 102,
+          "template_lines": 555
+        }
+      }
+    }
+  },
+  {
     "run": "2026-12-15T2038Z-f0c5128",
     "sigfactory": "f0c512833a790dd226dd2dd606b601f54effd5fc",
     "targets": {
