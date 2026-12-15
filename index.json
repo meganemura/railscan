@@ -1,5 +1,122 @@
 [
   {
+    "run": "2026-12-15T2038Z-f0c5128",
+    "sigfactory": "f0c512833a790dd226dd2dd606b601f54effd5fc",
+    "targets": {
+      "codetriage": {
+        "target_commit": "b1041cb92c9dba6f7fc07f15d1bd1b6a8f429d80",
+        "status": 0,
+        "stage": "with_candidates",
+        "errors": 112,
+        "untyped_calls": 1257,
+        "gem": {
+          "status": 0,
+          "check_lines": 72,
+          "untyped_calls": 822,
+          "own_results": {
+            "methods": 318,
+            "methods_typed": 102,
+            "ivars": 123,
+            "ivars_typed": 39,
+            "untyped_calls": 755,
+            "check_lines": 68
+          }
+        },
+        "renamable": {
+          "status": 0,
+          "asked": 318,
+          "renamable": 89,
+          "renamable_with_other_assumptions": 14,
+          "fixed_names": 77,
+          "free_renamable": 102,
+          "template_lines": 555
+        },
+        "templates": {
+          "asked": 318,
+          "renamable": 88,
+          "renamable_with_other_assumptions": 14,
+          "template_lines": 555,
+          "checked_templates": 46,
+          "compiled_templates": 46
+        }
+      },
+      "lobsters": {
+        "target_commit": "264d5897677300c3bea944ac4e6aa5fa54bf1d62",
+        "status": 0,
+        "stage": "with_candidates",
+        "errors": 212,
+        "untyped_calls": 3659,
+        "gem": {
+          "status": 0,
+          "check_lines": 335,
+          "untyped_calls": 3691,
+          "own_results": {
+            "methods": 778,
+            "methods_typed": 295,
+            "ivars": 225,
+            "ivars_typed": 104,
+            "untyped_calls": 3565,
+            "check_lines": 645
+          }
+        },
+        "renamable": {
+          "status": 0,
+          "asked": 776,
+          "renamable": 170,
+          "renamable_with_other_assumptions": 103,
+          "fixed_names": 210,
+          "free_renamable": 259,
+          "template_lines": 2782
+        },
+        "templates": {
+          "asked": 776,
+          "renamable": 170,
+          "renamable_with_other_assumptions": 103,
+          "template_lines": 2782,
+          "checked_templates": 133,
+          "compiled_templates": 133
+        }
+      },
+      "writebook": {
+        "target_commit": "45422f2d243e364d9ec69baae28eafca5f330164",
+        "status": 0,
+        "stage": "with_candidates",
+        "errors": 253,
+        "untyped_calls": 2713,
+        "gem": {
+          "status": 0,
+          "check_lines": 102,
+          "untyped_calls": 1132,
+          "own_results": {
+            "methods": 540,
+            "methods_typed": 201,
+            "ivars": 60,
+            "ivars_typed": 13,
+            "untyped_calls": 1048,
+            "check_lines": 117
+          }
+        },
+        "renamable": {
+          "status": 0,
+          "asked": 542,
+          "renamable": 178,
+          "renamable_with_other_assumptions": 76,
+          "fixed_names": 56,
+          "free_renamable": 254,
+          "template_lines": 621
+        },
+        "templates": {
+          "asked": 542,
+          "renamable": 178,
+          "renamable_with_other_assumptions": 76,
+          "template_lines": 621,
+          "checked_templates": 100,
+          "compiled_templates": 100
+        }
+      }
+    }
+  },
+  {
     "run": "2026-12-15T2009Z-7cdc815",
     "sigfactory": "7cdc81565014b0f6c684ad4cd7111826723f3a44",
     "targets": {
