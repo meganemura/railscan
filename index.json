@@ -1,5 +1,98 @@
 [
   {
+    "run": "2026-12-15T1834Z-a571863",
+    "sigfactory": "a571863fe2ee54ec90b679cf9fceda7972db4856",
+    "targets": {
+      "codetriage": {
+        "target_commit": "b1041cb92c9dba6f7fc07f15d1bd1b6a8f429d80",
+        "status": 0,
+        "stage": "with_candidates",
+        "errors": 94,
+        "untyped_calls": 1279,
+        "gem": {
+          "status": 0,
+          "check_lines": 72,
+          "untyped_calls": 823,
+          "own_results": {
+            "methods": 318,
+            "methods_typed": 72,
+            "ivars": 123,
+            "ivars_typed": 39,
+            "untyped_calls": 774,
+            "check_lines": 67
+          }
+        },
+        "renamable": {
+          "status": 0,
+          "asked": 318,
+          "renamable": 80,
+          "renamable_with_other_assumptions": 13,
+          "fixed_names": 77,
+          "free_renamable": 92,
+          "template_lines": 555
+        }
+      },
+      "lobsters": {
+        "target_commit": "264d5897677300c3bea944ac4e6aa5fa54bf1d62",
+        "status": 0,
+        "stage": "with_candidates",
+        "errors": 242,
+        "untyped_calls": 3669,
+        "gem": {
+          "status": 0,
+          "check_lines": 348,
+          "untyped_calls": 3768,
+          "own_results": {
+            "methods": 778,
+            "methods_typed": 167,
+            "ivars": 225,
+            "ivars_typed": 109,
+            "untyped_calls": 3660,
+            "check_lines": 678
+          }
+        },
+        "renamable": {
+          "status": 0,
+          "asked": 776,
+          "renamable": 144,
+          "renamable_with_other_assumptions": 98,
+          "fixed_names": 210,
+          "free_renamable": 228,
+          "template_lines": 2782
+        }
+      },
+      "writebook": {
+        "target_commit": "45422f2d243e364d9ec69baae28eafca5f330164",
+        "status": 0,
+        "stage": "with_candidates",
+        "errors": 254,
+        "untyped_calls": 2713,
+        "gem": {
+          "status": 0,
+          "check_lines": 102,
+          "untyped_calls": 1135,
+          "own_results": {
+            "methods": 540,
+            "methods_typed": 175,
+            "ivars": 60,
+            "ivars_typed": 14,
+            "untyped_calls": 1053,
+            "check_lines": 120
+          }
+        },
+        "renamable": {
+          "status": 0,
+          "asked": 542,
+          "renamable": 178,
+          "renamable_with_other_assumptions": 76,
+          "fixed_names": 56,
+          "free_renamable": 254,
+          "template_lines": 621
+        }
+      }
+    }
+  },
+  {
     "run": "2026-12-15T1811Z-c10c348",
     "sigfactory": "c10c3488b617a5f13ceba66eafdc35a88b42a993",
     "targets": {
