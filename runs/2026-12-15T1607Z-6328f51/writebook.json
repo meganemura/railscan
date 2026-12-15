@@ -1,0 +1,29 @@
+{
+  "target": "writebook",
+  "sigfactory": "6328f5110b78cda1173dfd7dcffad7ca3bc6e62b",
+  "target_commit": "45422f2d243e364d9ec69baae28eafca5f330164",
+  "started": "2026-12-15T15:35:37Z",
+  "status": 1,
+  "log": [
+    "DEPRECATION WARNING: `config.active_support.to_time_preserves_timezone` is deprecated and will be removed in Rails 8.2 (called from block in TSort.tsort_each at /home/runner/sigfactory-targets/writebook/bundle/ruby/3.4.0/gems/tsort-0.2.0/lib/tsort.rb:231)",
+    "Building native extensions. This could take a while...",
+    "Building native extensions. This could take a while...",
+    "Building native extensions. This could take a while...",
+    "Building native extensions. This could take a while...",
+    "Building native extensions. This could take a while...",
+    "Building native extensions. This could take a while...",
+    "Building native extensions. This could take a while...",
+    "Building native extensions. This could take a while...",
+    "Building native extensions. This could take a while...",
+    "Building native extensions. This could take a while...",
+    "premise stopped: route_parameters_conformance: activesupport lib/active_support/core_ext/time/calculations.rb Time#minus_with_coercion@0: ran with a body that is not on the list",
+    "premise stopped: routes_conformance: activesupport lib/active_support/core_ext/time/calculations.rb Time#minus_with_coercion@0: ran with a body that is not on the list",
+    "premise stopped: writer_conformance: activesupport lib/active_support/core_ext/time/calculations.rb Time#minus_with_coercion@0: ran with a body that is not on the list",
+    "3 methods the conformances stood on are not covered",
+    "run evidence: 66 conformances; active 11927, displaced 0, unreached 1980, unlisted 176, inactive 0, absent 11866, unsettled 319",
+    "observed: actionpack lib/action_dispatch/http/response.rb ActionDispatch::Response#initialize@0 (1e3491cfc282) stands on a conformance alone: contracts/gems/actionpack/request_and_response/request_and_response.rb by request_and_response_conformance",
+    "observed: activemodel lib/active_model/type/integer.rb ActiveModel::Type::Integer#cast_value@0 (c38718e8109f) stands on a conformance alone: contracts/gems/activerecord/virtual_attributes/virtual_attributes.rb by virtual_attributes_conformance",
+    "observed: activerecord lib/active_record/relation/calculations.rb ActiveRecord::Calculations#type_cast_pluck_values@0 (852aedbf9dfd) stands on a conformance alone: contracts/gems/activerecord/plucked_columns/plucked_columns.rb by plucked_columns_conformance",
+    "exit 1: sigfactory 6328f51, writebook 45422f2d"
+  ]
+}
