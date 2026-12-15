@@ -1,0 +1,580 @@
+{
+  "target": "codetriage",
+  "sigfactory": "43e15ace56c3a1f375ef1c6944ae806cf70beed5",
+  "target_commit": "b1041cb92c9dba6f7fc07f15d1bd1b6a8f429d80",
+  "started": "2026-12-15T14:00:34Z",
+  "status": 0,
+  "gem": {
+    "status": 1,
+    "log": [
+      "DEPRECATION WARNING: `config.active_support.to_time_preserves_timezone` is deprecated and will be removed in Rails 8.2 (called from <main> at /home/runner/work/_temp/app/config/initializers/new_framework_defaults.rb:18)",
+      "0 diagnostics (871 in the baseline)",
+      "verification/targets/own_results.rb:158:in 'IO.read': No such file or directory @ rb_sysopen - /home/runner/work/_temp/own/calls-before.json (Errno::ENOENT)",
+      "\tfrom verification/targets/own_results.rb:158:in 'OwnResults.scarp'",
+      "\tfrom verification/targets/own_results.rb:302:in 'OwnResults.run'",
+      "\tfrom verification/targets/own_results.rb:563:in '<main>'"
+    ]
+  },
+  "renamable": {
+    "status": 1,
+    "log": [
+      "scarp check failed in /home/runner/work/_temp/out/checked"
+    ]
+  },
+  "stage": "with_candidates",
+  "errors": 78,
+  "errors_by_id": {
+    "Ruby::ArgumentTypeMismatch": 4,
+    "Ruby::NoMethod": 67,
+    "Ruby::UnresolvedOverloading": 7
+  },
+  "untyped_calls": 1299,
+  "lines": [
+    {
+      "path": "app/controllers/application_controller.rb",
+      "line": 33,
+      "column": 38,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::ApplicationController` does not have method `stored_location_for`"
+    },
+    {
+      "path": "app/controllers/doc_methods_controller.rb",
+      "line": 5,
+      "column": 11,
+      "id": "Ruby::UnresolvedOverloading",
+      "message": "Cannot find compatible overloading of method `where` of type `singleton(::DocMethod)`"
+    },
+    {
+      "path": "app/controllers/doc_methods_controller.rb",
+      "line": 20,
+      "column": 10,
+      "id": "Ruby::UnresolvedOverloading",
+      "message": "Cannot find compatible overloading of method `where` of type `singleton(::RepoSubscription)`"
+    },
+    {
+      "path": "app/controllers/doc_methods_controller.rb",
+      "line": 38,
+      "column": 36,
+      "id": "Ruby::ArgumentTypeMismatch",
+      "message": "Cannot pass a value of type `{ ?:repo => (::Repo | nil | ::Array[(::Repo | nil)] | ::Set[(::Repo | nil)] | ::ActiveRecord::_Subquery), ?:user_id => ::String }` as an argument of type `::RepoSubscription::query_attributes`"
+    },
+    {
+      "path": "app/controllers/issue_assignments_controller.rb",
+      "line": 19,
+      "column": 6,
+      "id": "Ruby::UnresolvedOverloading",
+      "message": "Cannot find compatible overloading of method `redirect_to` of type `::IssueAssignmentsController`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 10,
+      "column": 12,
+      "id": "Ruby::UnresolvedOverloading",
+      "message": "Cannot find compatible overloading of method `new` of type `singleton(::Repo)`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 42,
+      "column": 40,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | ::Symbol | ::Numeric | ::Date | ::Time | ::StringIO | ::IO | ::ActionDispatch::Http::UploadedFile | ::Rack::Test::UploadedFile | bool | ::ActionController::Parameters | ::Array[::Object] | nil)` does not have method `[]`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 42,
+      "column": 62,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | ::Symbol | ::Numeric | ::Date | ::Time | ::StringIO | ::IO | ::ActionDispatch::Http::UploadedFile | ::Rack::Test::UploadedFile | bool | ::ActionController::Parameters | ::Array[::Object] | nil)` does not have method `[]`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 70,
+      "column": 12,
+      "id": "Ruby::UnresolvedOverloading",
+      "message": "Cannot find compatible overloading of method `new` of type `singleton(::Repo)`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 122,
+      "column": 17,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | ::Symbol | ::Numeric | ::Date | ::Time | ::StringIO | ::IO | ::ActionDispatch::Http::UploadedFile | ::Rack::Test::UploadedFile | bool | ::ActionController::Parameters | ::Array[::Object] | nil)` does not have method `gsub!`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 123,
+      "column": 17,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | ::Symbol | ::Numeric | ::Date | ::Time | ::StringIO | ::IO | ::ActionDispatch::Http::UploadedFile | ::Rack::Test::UploadedFile | bool | ::ActionController::Parameters | ::Array[::Object] | nil)` does not have method `gsub!`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 125,
+      "column": 29,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | ::Symbol | ::Numeric | ::Date | ::Time | ::StringIO | ::IO | ::ActionDispatch::Http::UploadedFile | ::Rack::Test::UploadedFile | bool | ::ActionController::Parameters | ::Array[::Object] | nil)` does not have method `split`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 126,
+      "column": 25,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | ::Symbol | ::Numeric | ::Date | ::Time | ::StringIO | ::IO | ::ActionDispatch::Http::UploadedFile | ::Rack::Test::UploadedFile | bool | ::ActionController::Parameters | ::Array[::Object] | nil)` does not have method `[]=`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 127,
+      "column": 30,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | ::Symbol | ::Numeric | ::Date | ::Time | ::StringIO | ::IO | ::ActionDispatch::Http::UploadedFile | ::Rack::Test::UploadedFile | bool | ::ActionController::Parameters | ::Array[::Object] | nil)` does not have method `[]=`"
+    },
+    {
+      "path": "app/controllers/topics_controller.rb",
+      "line": 14,
+      "column": 43,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Label | nil)` does not have method `id`"
+    },
+    {
+      "path": "app/controllers/users/after_signup_controller.rb",
+      "line": 8,
+      "column": 2,
+      "id": "Ruby::NoMethod",
+      "message": "Type `singleton(::Users::AfterSignupController)` does not have method `steps`"
+    },
+    {
+      "path": "app/controllers/users/after_signup_controller.rb",
+      "line": 12,
+      "column": 4,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::Users::AfterSignupController` does not have method `render_wizard`"
+    },
+    {
+      "path": "app/controllers/users/after_signup_controller.rb",
+      "line": 18,
+      "column": 4,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::Users::AfterSignupController` does not have method `render_wizard`"
+    },
+    {
+      "path": "app/controllers/users_controller.rb",
+      "line": 16,
+      "column": 32,
+      "id": "Ruby::ArgumentTypeMismatch",
+      "message": "Cannot pass a value of type `::ActionController::parameter_value` as an argument of type `(::String | ::Integer | ::ActionDispatch::Routing::_PathParameter)`"
+    },
+    {
+      "path": "app/helpers/repos_helper.rb",
+      "line": 5,
+      "column": 11,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::ActionView::Base & ::ReposHelper)` does not have method `user_signed_in?`"
+    },
+    {
+      "path": "app/models/doc_method.rb",
+      "line": 26,
+      "column": 23,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `zero?`"
+    },
+    {
+      "path": "app/models/doc_method.rb",
+      "line": 35,
+      "column": 67,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `name`"
+    },
+    {
+      "path": "app/models/doc_method.rb",
+      "line": 41,
+      "column": 39,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `github_url`"
+    },
+    {
+      "path": "app/models/doc_method.rb",
+      "line": 41,
+      "column": 56,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `commit_sha`"
+    },
+    {
+      "path": "app/models/email_rate_limit.rb",
+      "line": 40,
+      "column": 29,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::EmailRateLimit` does not have method `frequency`"
+    },
+    {
+      "path": "app/models/issue.rb",
+      "line": 60,
+      "column": 9,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `name`"
+    },
+    {
+      "path": "app/models/issue.rb",
+      "line": 64,
+      "column": 9,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `user_name`"
+    },
+    {
+      "path": "app/models/issue.rb",
+      "line": 68,
+      "column": 37,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `user_name`"
+    },
+    {
+      "path": "app/models/issue.rb",
+      "line": 68,
+      "column": 55,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `name`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 35,
+      "column": 48,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | nil)` does not have method `downcase`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 65,
+      "column": 119,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `zero?`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 184,
+      "column": 36,
+      "id": "Ruby::ArgumentTypeMismatch",
+      "message": "Cannot pass a value of type `(::String | nil)` as an argument of type `::path`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 217,
+      "column": 23,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::Repo` does not have method `path`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 233,
+      "column": 9,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | nil)` does not have method `downcase!`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 234,
+      "column": 14,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | nil)` does not have method `downcase!`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 239,
+      "column": 44,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | nil)` does not have method `split`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 246,
+      "column": 9,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | nil)` does not have method `strip!`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 247,
+      "column": 14,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | nil)` does not have method `strip!`"
+    },
+    {
+      "path": "app/models/repo_subscription.rb",
+      "line": 21,
+      "column": 50,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `zero?`"
+    },
+    {
+      "path": "app/models/repo_subscription.rb",
+      "line": 23,
+      "column": 53,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `zero?`"
+    },
+    {
+      "path": "app/models/repo_subscription.rb",
+      "line": 34,
+      "column": 17,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Time | ::ActiveSupport::TimeWithZone | ::Float | nil)` does not have method `<`"
+    },
+    {
+      "path": "app/models/repo_subscription.rb",
+      "line": 42,
+      "column": 16,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `methods_with_docs`"
+    },
+    {
+      "path": "app/models/repo_subscription.rb",
+      "line": 55,
+      "column": 16,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `methods_missing_docs`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 7,
+      "column": 2,
+      "id": "Ruby::NoMethod",
+      "message": "Type `singleton(::User)` does not have method `devise`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 44,
+      "column": 39,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `<=`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 45,
+      "column": 27,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `-`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 58,
+      "column": 29,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `-`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 64,
+      "column": 37,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `zero?`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 128,
+      "column": 4,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::User` does not have method `background_inactive_email`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 132,
+      "column": 29,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | nil)` does not have method `downcase`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 175,
+      "column": 7,
+      "id": "Ruby::UnresolvedOverloading",
+      "message": "Cannot find compatible overloading of method `-` of type `::Time`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 183,
+      "column": 7,
+      "id": "Ruby::UnresolvedOverloading",
+      "message": "Cannot find compatible overloading of method `-` of type `::Time`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 206,
+      "column": 50,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `active?`"
+    },
+    {
+      "path": "lib/docs_doctor/loader.rb",
+      "line": 31,
+      "column": 13,
+      "id": "Ruby::NoMethod",
+      "message": "Type `singleton(::Ruby)` does not have method `new`"
+    },
+    {
+      "path": "lib/docs_doctor/loader.rb",
+      "line": 44,
+      "column": 19,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::DocsDoctor::Loader` does not have method `extension`"
+    },
+    {
+      "path": "lib/docs_doctor/parsers/ruby/yard.rb",
+      "line": 64,
+      "column": 105,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::YARD::CodeObjects::MethodObject` does not have method `is_constructor?`"
+    },
+    {
+      "path": "lib/docs_doctor/parsers/ruby/yard.rb",
+      "line": 137,
+      "column": 16,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Process::Status | nil)` does not have method `success?`"
+    },
+    {
+      "path": "lib/docs_doctor/task.rb",
+      "line": 3,
+      "column": 0,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::Object` does not have method `namespace`"
+    },
+    {
+      "path": "lib/docs_doctor/task.rb",
+      "line": 4,
+      "column": 2,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::Object` does not have method `task`"
+    },
+    {
+      "path": "test/functional/issue_assignments_controller_test.rb",
+      "line": 17,
+      "column": 49,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `full_name`"
+    },
+    {
+      "path": "test/functional/issue_assignments_controller_test.rb",
+      "line": 26,
+      "column": 42,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Issue | nil)` does not have method `html_url`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 21,
+      "column": 47,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 30,
+      "column": 47,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 48,
+      "column": 22,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 55,
+      "column": 18,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `times`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 60,
+      "column": 24,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 69,
+      "column": 20,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 82,
+      "column": 16,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `times`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 91,
+      "column": 49,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 97,
+      "column": 20,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/test_helper.rb",
+      "line": 93,
+      "column": 50,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Process::Status | nil)` does not have method `success?`"
+    },
+    {
+      "path": "test/unit/issue_assignment_test.rb",
+      "line": 32,
+      "column": 17,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `issues`"
+    },
+    {
+      "path": "test/unit/mail_builder/grouped_issues_docs_test.rb",
+      "line": 9,
+      "column": 44,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::RepoSubscription | nil)` does not have method `user`"
+    },
+    {
+      "path": "test/unit/mail_builder/grouped_issues_docs_test.rb",
+      "line": 54,
+      "column": 40,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::RepoSubscription | nil)` does not have method `user`"
+    },
+    {
+      "path": "test/unit/mail_builder/grouped_issues_docs_test.rb",
+      "line": 80,
+      "column": 20,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/unit/mail_builder/grouped_issues_docs_test.rb",
+      "line": 105,
+      "column": 20,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/unit/mail_builder/grouped_issues_docs_test.rb",
+      "line": 133,
+      "column": 20,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/unit/repo_test.rb",
+      "line": 132,
+      "column": 22,
+      "id": "Ruby::ArgumentTypeMismatch",
+      "message": "Cannot pass a value of type `nil` as an argument of type `(::path | ::io)`"
+    }
+  ]
+}
