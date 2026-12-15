@@ -1,5 +1,71 @@
 [
   {
+    "run": "2026-12-15T1720Z-fa64fb7",
+    "sigfactory": "fa64fb784d25ee24ecd93aabd7cf01dd1463adc7",
+    "targets": {
+      "codetriage": {
+        "target_commit": "b1041cb92c9dba6f7fc07f15d1bd1b6a8f429d80",
+        "status": 0,
+        "stage": "with_candidates",
+        "errors": 94,
+        "untyped_calls": 1279,
+        "gem": {
+          "status": 0,
+          "check_lines": 66,
+          "untyped_calls": 829,
+          "own_results": {
+            "methods": 318,
+            "methods_typed": 72,
+            "ivars": 123,
+            "ivars_typed": 39,
+            "untyped_calls": 780,
+            "check_lines": 61
+          }
+        },
+        "renamable": {
+          "status": 0,
+          "asked": 318,
+          "renamable": 128,
+          "renamable_with_other_assumptions": 37,
+          "refused": 153,
+          "tydy_failed": 0
+        }
+      },
+      "lobsters": {
+        "target_commit": "264d5897677300c3bea944ac4e6aa5fa54bf1d62",
+        "status": 0,
+        "stage": "with_candidates",
+        "errors": 242,
+        "untyped_calls": 3669,
+        "gem": {
+          "status": 0,
+          "check_lines": 345,
+          "untyped_calls": 3847,
+          "own_results": {
+            "methods": 778,
+            "methods_typed": 164,
+            "ivars": 225,
+            "ivars_typed": 97,
+            "untyped_calls": 3772,
+            "check_lines": 476
+          }
+        },
+        "renamable": {
+          "status": 0,
+          "asked": 776,
+          "renamable": 314,
+          "renamable_with_other_assumptions": 211,
+          "refused": 251,
+          "tydy_failed": 0
+        }
+      },
+      "writebook": {
+        "target_commit": "45422f2d243e364d9ec69baae28eafca5f330164",
+        "status": 1
+      }
+    }
+  },
+  {
     "run": "2026-12-15T1648Z-79d88ae",
     "sigfactory": "79d88ae2c2e24677b2aee8023aebc46041f49eba",
     "targets": {
