@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: targets
+  group: targets-measure-${{ github.ref }}
   cancel-in-progress: false
 
 # Actions are pinned to a commit. A tag can be moved to another commit.
@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [codetriage, lobsters, writebook]
+        target: [codetriage, lobsters]
     # CodeTriage's datetime conformance makes and drops a table of its own
     # in Postgres. The user and password are this service's, which lives
     # only as long as the job.
@@ -129,37 +129,13 @@ jobs:
           path: ${{ runner.temp }}/numbers/${{ matrix.target }}.json
           retention-days: 30
 
-  keep:
-    needs: measure
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    permissions:
-      # Commits to the targets branch.
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1.321.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && matrix.mode == 'shipped-off'
         with:
-          ruby-version: "3.4"
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: numbers-*
-          path: ${{ runner.temp }}/numbers
-          merge-multiple: true
-      - name: Keep the run on the targets branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git fetch origin targets; then
-            git worktree add "$RUNNER_TEMP/kept" FETCH_HEAD
-          else
-            git worktree add --detach "$RUNNER_TEMP/kept"
-            git -C "$RUNNER_TEMP/kept" checkout --orphan targets
-            git -C "$RUNNER_TEMP/kept" rm -rfq .
-          fi
-          run="$(date -u +%Y-%m-%dT%H%MZ)-${GITHUB_SHA::7}"
-          ruby verification/targets/keep_runs.rb "$RUNNER_TEMP/kept" "$run" "$RUNNER_TEMP"/numbers/*.json
-          git -C "$RUNNER_TEMP/kept" add -A
-          git -C "$RUNNER_TEMP/kept" commit -qm "Keep the targets' numbers of $run"
-          git -C "$RUNNER_TEMP/kept" push origin HEAD:targets
-          cat "$RUNNER_TEMP/kept/README.md" >> "$GITHUB_STEP_SUMMARY"
+          name: renamable-${{ matrix.target }}
+          path: |
+            ${{ runner.temp }}/renamable/summary.json
+            ${{ runner.temp }}/renamable/blockers.jsonl
+            ${{ runner.temp }}/renamable/methods.json
+            ${{ runner.temp }}/renamable/refs
+          retention-days: 7
