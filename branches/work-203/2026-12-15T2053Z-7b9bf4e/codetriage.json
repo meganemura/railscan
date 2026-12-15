@@ -1,0 +1,2435 @@
+{
+  "target": "codetriage",
+  "sigfactory": "7b9bf4e60904ee608edef57609fe859a5d18c7b1",
+  "target_commit": "b1041cb92c9dba6f7fc07f15d1bd1b6a8f429d80",
+  "started": "2026-12-15T20:41:09Z",
+  "status": 0,
+  "stages": [
+    [
+      "prepare static copy",
+      0.105
+    ],
+    [
+      "prepare archives",
+      0.27
+    ],
+    [
+      "prepare booted copy",
+      0.003
+    ],
+    [
+      "prepare shop bundle",
+      0.003
+    ],
+    [
+      "reached and inventory",
+      12.921
+    ],
+    [
+      "conformance action_callbacks",
+      33.212
+    ],
+    [
+      "conformance actions",
+      26.8
+    ],
+    [
+      "conformance application_surface",
+      5.169
+    ],
+    [
+      "conformance assertion_calls",
+      4.431
+    ],
+    [
+      "conformance assertions",
+      8.166
+    ],
+    [
+      "conformance association_extensions",
+      6.59
+    ],
+    [
+      "conformance association_macros",
+      5.604
+    ],
+    [
+      "conformance attribute_aliases",
+      5.88
+    ],
+    [
+      "conformance attribute_index",
+      9.032
+    ],
+    [
+      "conformance cable_assertions",
+      36.438
+    ],
+    [
+      "conformance capybara",
+      4.154
+    ],
+    [
+      "conformance collection_counts",
+      6.784
+    ],
+    [
+      "conformance column_plucks",
+      6.994
+    ],
+    [
+      "conformance column_predicates",
+      7.719
+    ],
+    [
+      "conformance column_writers",
+      8.228
+    ],
+    [
+      "conformance concerns",
+      7.92
+    ],
+    [
+      "conformance constants",
+      2.6
+    ],
+    [
+      "conformance construction",
+      7.024
+    ],
+    [
+      "conformance controller_responses",
+      5.831
+    ],
+    [
+      "conformance controller_tests",
+      7.361
+    ],
+    [
+      "conformance cookie_writers",
+      5.238
+    ],
+    [
+      "conformance cookies",
+      5.596
+    ],
+    [
+      "conformance cop_base",
+      4.512
+    ],
+    [
+      "conformance core_ext",
+      3.326
+    ],
+    [
+      "conformance data_members",
+      1.429
+    ],
+    [
+      "conformance devise",
+      4.159
+    ],
+    [
+      "conformance devise_controllers",
+      16.364
+    ],
+    [
+      "conformance duration",
+      3.167
+    ],
+    [
+      "conformance effects",
+      4.436
+    ],
+    [
+      "conformance enum_members",
+      7.283
+    ],
+    [
+      "conformance extended_collections",
+      0.0
+    ],
+    [
+      "conformance flash_and_session",
+      5.671
+    ],
+    [
+      "conformance flow",
+      7.244
+    ],
+    [
+      "conformance global_id",
+      27.599
+    ],
+    [
+      "conformance integration",
+      4.714
+    ],
+    [
+      "conformance joined_relations",
+      7.519
+    ],
+    [
+      "conformance mailbox_mail",
+      8.013
+    ],
+    [
+      "conformance missing_delegation",
+      6.162
+    ],
+    [
+      "conformance model_errors",
+      7.04
+    ],
+    [
+      "conformance money",
+      7.331
+    ],
+    [
+      "conformance named_scopes",
+      0.0
+    ],
+    [
+      "conformance numeric_parsers",
+      2.467
+    ],
+    [
+      "conformance objects",
+      2.545
+    ],
+    [
+      "conformance order_columns",
+      8.909
+    ],
+    [
+      "conformance perform_all_later",
+      4.286
+    ],
+    [
+      "conformance plucked_columns",
+      7.596
+    ],
+    [
+      "conformance polymorphic_associations",
+      7.056
+    ],
+    [
+      "conformance postgres_timestamps",
+      5.535
+    ],
+    [
+      "conformance predicates",
+      0.0
+    ],
+    [
+      "conformance primary_abstract_class",
+      6.171
+    ],
+    [
+      "conformance query_conditions",
+      7.422
+    ],
+    [
+      "conformance reader_expressions",
+      3.154
+    ],
+    [
+      "conformance record_callbacks",
+      6.761
+    ],
+    [
+      "conformance redirect_assertions",
+      5.757
+    ],
+    [
+      "conformance redirects",
+      5.584
+    ],
+    [
+      "conformance relation_class_methods",
+      6.818
+    ],
+    [
+      "conformance relation_iteration",
+      7.023
+    ],
+    [
+      "conformance request_and_response",
+      5.469
+    ],
+    [
+      "conformance route_parameters",
+      13.84
+    ],
+    [
+      "conformance routes",
+      14.86
+    ],
+    [
+      "conformance saved_belongs_to_readers",
+      7.267
+    ],
+    [
+      "conformance saved_column_readers",
+      7.23
+    ],
+    [
+      "conformance scalars",
+      8.082
+    ],
+    [
+      "conformance selected_columns",
+      7.132
+    ],
+    [
+      "conformance singular_associations",
+      7.058
+    ],
+    [
+      "conformance sqlite_datetimes",
+      6.829
+    ],
+    [
+      "conformance strong_parameters",
+      6.492
+    ],
+    [
+      "conformance subqueries",
+      7.123
+    ],
+    [
+      "conformance through_associations",
+      7.198
+    ],
+    [
+      "conformance through_collections",
+      0.0
+    ],
+    [
+      "conformance transaction",
+      5.093
+    ],
+    [
+      "conformance typed_ids",
+      7.149
+    ],
+    [
+      "conformance unsaved_callbacks",
+      6.803
+    ],
+    [
+      "conformance updates",
+      7.518
+    ],
+    [
+      "conformance validations",
+      7.251
+    ],
+    [
+      "conformance virtual_attributes",
+      6.798
+    ],
+    [
+      "conformance model queries",
+      8.079
+    ],
+    [
+      "conformance writers",
+      10.261
+    ],
+    [
+      "conformance gem constants",
+      6.726
+    ],
+    [
+      "conformance library surface",
+      6.953
+    ],
+    [
+      "evidence check",
+      0.5
+    ],
+    [
+      "signatures",
+      76.574
+    ],
+    [
+      "validate",
+      10.045
+    ],
+    [
+      "lean gem constants",
+      0.428
+    ],
+    [
+      "validate contracts",
+      47.07
+    ],
+    [
+      "certificate action_callbacks",
+      1.34
+    ],
+    [
+      "certificate actions",
+      0.594
+    ],
+    [
+      "certificate application_surface",
+      5.903
+    ],
+    [
+      "certificate assertion_calls",
+      1.52
+    ],
+    [
+      "certificate assertions",
+      1.538
+    ],
+    [
+      "certificate association_extensions",
+      0.637
+    ],
+    [
+      "certificate association_macros",
+      2.377
+    ],
+    [
+      "certificate attribute_aliases",
+      2.227
+    ],
+    [
+      "certificate attribute_index",
+      4.11
+    ],
+    [
+      "certificate cable_assertions",
+      1.509
+    ],
+    [
+      "certificate capybara",
+      3.682
+    ],
+    [
+      "certificate collection_counts",
+      2.001
+    ],
+    [
+      "certificate column_plucks",
+      10.494
+    ],
+    [
+      "certificate column_predicates",
+      11.907
+    ],
+    [
+      "certificate column_writers",
+      8.461
+    ],
+    [
+      "certificate concerns",
+      1.09
+    ],
+    [
+      "certificate constants",
+      0.614
+    ],
+    [
+      "certificate construction",
+      2.04
+    ],
+    [
+      "certificate controller_responses",
+      1.664
+    ],
+    [
+      "certificate controller_tests",
+      1.716
+    ],
+    [
+      "certificate cookie_writers",
+      1.624
+    ],
+    [
+      "certificate cookies",
+      1.981
+    ],
+    [
+      "certificate cop_base",
+      1.882
+    ],
+    [
+      "certificate core_ext",
+      1.835
+    ],
+    [
+      "certificate data_members",
+      1.076
+    ],
+    [
+      "certificate devise",
+      2.429
+    ],
+    [
+      "certificate devise_controllers",
+      1.479
+    ],
+    [
+      "certificate duration",
+      1.938
+    ],
+    [
+      "certificate effects",
+      0.59
+    ],
+    [
+      "certificate enum_members",
+      0.608
+    ],
+    [
+      "certificate extended_collections",
+      0.601
+    ],
+    [
+      "certificate flash_and_session",
+      0.634
+    ],
+    [
+      "certificate flow",
+      4.295
+    ],
+    [
+      "certificate global_id",
+      8.887
+    ],
+    [
+      "certificate integration",
+      2.864
+    ],
+    [
+      "certificate joined_relations",
+      5.624
+    ],
+    [
+      "certificate mailbox_mail",
+      1.021
+    ],
+    [
+      "certificate missing_delegation",
+      0.664
+    ],
+    [
+      "certificate model_errors",
+      0.749
+    ],
+    [
+      "certificate money",
+      0.58
+    ],
+    [
+      "certificate named_scopes",
+      2.305
+    ],
+    [
+      "certificate numeric_parsers",
+      0.556
+    ],
+    [
+      "certificate objects",
+      0.582
+    ],
+    [
+      "certificate order_columns",
+      4.642
+    ],
+    [
+      "certificate perform_all_later",
+      1.977
+    ],
+    [
+      "certificate plucked_columns",
+      0.643
+    ],
+    [
+      "certificate polymorphic_associations",
+      0.679
+    ],
+    [
+      "certificate postgres_timestamps",
+      1.476
+    ],
+    [
+      "certificate predicates",
+      0.636
+    ],
+    [
+      "certificate primary_abstract_class",
+      1.923
+    ],
+    [
+      "certificate query_conditions",
+      7.263
+    ],
+    [
+      "certificate reader_expressions",
+      2.01
+    ],
+    [
+      "certificate record_callbacks",
+      0.568
+    ],
+    [
+      "certificate redirect_assertions",
+      1.615
+    ],
+    [
+      "certificate redirects",
+      4.109
+    ],
+    [
+      "certificate relation_class_methods",
+      0.638
+    ],
+    [
+      "certificate relation_iteration",
+      2.296
+    ],
+    [
+      "certificate request_and_response",
+      0.682
+    ],
+    [
+      "certificate route_parameters",
+      1.814
+    ],
+    [
+      "certificate routes",
+      1.643
+    ],
+    [
+      "certificate saved_belongs_to_readers",
+      0.619
+    ],
+    [
+      "certificate saved_column_readers",
+      2.786
+    ],
+    [
+      "certificate scalars",
+      1.565
+    ],
+    [
+      "certificate selected_columns",
+      6.178
+    ],
+    [
+      "certificate singular_associations",
+      0.59
+    ],
+    [
+      "certificate sqlite_datetimes",
+      0.592
+    ],
+    [
+      "certificate strong_parameters",
+      1.731
+    ],
+    [
+      "certificate subqueries",
+      3.846
+    ],
+    [
+      "certificate through_associations",
+      1.597
+    ],
+    [
+      "certificate through_collections",
+      2.608
+    ],
+    [
+      "certificate transaction",
+      1.865
+    ],
+    [
+      "certificate typed_ids",
+      0.616
+    ],
+    [
+      "certificate unsaved_callbacks",
+      0.618
+    ],
+    [
+      "certificate updates",
+      1.85
+    ],
+    [
+      "certificate validations",
+      1.04
+    ],
+    [
+      "certificate virtual_attributes",
+      0.447
+    ],
+    [
+      "certificate skeleton",
+      1.922
+    ],
+    [
+      "certificate model queries",
+      1.374
+    ],
+    [
+      "evidence check again",
+      0.523
+    ]
+  ],
+  "conformances_reused": 0,
+  "gem": {
+    "status": 0,
+    "check_lines": 72,
+    "check_lines_by_id": {
+      "Ruby::ArgumentTypeMismatch": 1,
+      "Ruby::NoMethod": 46,
+      "Ruby::UnannotatedEmptyCollection": 22,
+      "Ruby::UnknownConstant": 2,
+      "Ruby::UnresolvedOverloading": 1
+    },
+    "untyped_calls": 822,
+    "untyped_roots": {
+      "nodes": {
+        "ivar": 149,
+        "lvar": 339,
+        "send": 193,
+        "int": 4,
+        "begin": 17,
+        "const": 52,
+        "yield": 1,
+        "(none)": 11,
+        "self": 4,
+        "if": 1,
+        "cvar": 1
+      },
+      "sends": {
+        "::Devise::Controllers::Helpers#current_user": 31,
+        "::GitHubAuthenticator#auth": 14,
+        "::ActionController::StrongParameters#params": 13,
+        "::ActionController::Metal#request": 9,
+        "::PagesController#valid_params": 8,
+        "::GithubFetcher::Resource#response": 6,
+        "::Repo#fetcher": 6,
+        "::GithubFetcher::Resource#as_json": 5,
+        "::Random::CachedIdQuery#query": 5,
+        "::Repo#fetcher_json": 5,
+        "::GithubFetcher::Resource#status": 4,
+        "::TopicsController#valid_params": 4,
+        "::ActionController::Metal#response": 3,
+        "::PopulateIssuesJob#repo": 3,
+        "::RepoLabelAssigner#repo": 3,
+        "::User#favorite_languages": 3,
+        "::User#repos_fetcher": 3,
+        "::BadgesController#permitted": 2,
+        "::BadgesController#width_of": 2,
+        "::DependencyParser::PHP::Parse#errors": 2,
+        "::DependencyParser::Ruby::Parse#errors": 2,
+        "::DocMailerMaker#mail": 2,
+        "::DocMailerMaker#read_docs": 2,
+        "::DocMailerMaker#write_docs": 2,
+        "::DocMethod#raw_file": 2,
+        "::DocsDoctor::Loader#name": 2,
+        "::DocsDoctor::Loader#version": 2,
+        "::Repo#class_for_doc_language": 2,
+        "::Repo#issues_fetcher": 2,
+        "::RepoLabelAssigner#github_bub_response": 2,
+        "::RepoSubscription#last_sent_at": 2,
+        "::RepoSubscriptionsController#repo_subscription_params": 2,
+        "::User#fetcher": 2,
+        "::ActionController::Base#flash": 1,
+        "::ActionView::Helpers::ControllerHelper#request": 1,
+        "::ActiveJob::Base#logger": 1,
+        "::DependencyParser::Ruby::Parse#fetcher": 1,
+        "::DocMailerMaker#any?": 1,
+        "::DocMailerMaker#subs": 1,
+        "::DocsDoctor::Loader#constant": 1,
+        "::DocsDoctor::Loader#lang": 1,
+        "::DocsDoctor::Parsers::Ruby::Yard#root_path": 1,
+        "::EmailRateLimit#now?": 1,
+        "::GitHubAuthenticator#auth_email": 1,
+        "::GitHubAuthenticator#github_params": 1,
+        "::GitHubAuthenticator#user_params": 1,
+        "::GithubFetcher::Resource#null_response_body": 1,
+        "::GithubFetcher::Resource#options": 1,
+        "::GithubFetcher::Resource#success?": 1,
+        "::Issue#commenting_users": 1,
+        "::IssueAssigner#subscriptions": 1,
+        "::MailBuilder::GroupedIssuesDocs#any_docs": 1,
+        "::MailBuilder::GroupedIssuesDocs#any_issues": 1,
+        "::MailBuilder::GroupedIssuesDocs#assignments": 1,
+        "::MailBuilder::GroupedIssuesDocs#read_docs": 1,
+        "::MailBuilder::GroupedIssuesDocs#write_docs": 1,
+        "::Repo#commit_sha_fetcher": 1,
+        "::Repo#docs_subscriber_count": 1,
+        "::RepoLabelAssigner#remote_labels": 1,
+        "::RepoSubscription#ready_for_next?": 1,
+        "::ReposController#repo_params": 1,
+        "::SendDailyTriageEmailJob#email_decider": 1,
+        "::SendSingleTriageEmailJob#assignment": 1,
+        "::User#effective_streak_count": 1,
+        "::User#github_json": 1,
+        "::User#issue_assigner": 1,
+        "::User#last_clicked_at": 1,
+        "::User#sub_from_repo": 1,
+        "::User#subscribed_to?": 1
+      }
+    },
+    "lines": [
+      {
+        "path": "app/controllers/badges_controller.rb",
+        "line": 12,
+        "column": 19,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `subscribers_count`"
+      },
+      {
+        "path": "app/controllers/badges_controller.rb",
+        "line": 13,
+        "column": 74,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `color`"
+      },
+      {
+        "path": "app/controllers/doc_methods_controller.rb",
+        "line": 21,
+        "column": 86,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::RepoSubscription | nil)` does not have method `id`"
+      },
+      {
+        "path": "app/controllers/doc_methods_controller.rb",
+        "line": 24,
+        "column": 17,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::DocAssignment | nil)` does not have method `user`"
+      },
+      {
+        "path": "app/controllers/doc_methods_controller.rb",
+        "line": 25,
+        "column": 17,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::DocAssignment | nil)` does not have method `update`"
+      },
+      {
+        "path": "app/controllers/doc_methods_controller.rb",
+        "line": 26,
+        "column": 17,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::DocAssignment | nil)` does not have method `user`"
+      },
+      {
+        "path": "app/controllers/doc_methods_controller.rb",
+        "line": 51,
+        "column": 48,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(nil | ::DocMethod)` does not have method `to_github`"
+      },
+      {
+        "path": "app/controllers/issue_assignments_controller.rb",
+        "line": 14,
+        "column": 22,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::User | nil)` does not have method `record_click!`"
+      },
+      {
+        "path": "app/controllers/issue_assignments_controller.rb",
+        "line": 16,
+        "column": 22,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::User | nil)` does not have method `update`"
+      },
+      {
+        "path": "app/controllers/issue_assignments_controller.rb",
+        "line": 17,
+        "column": 35,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Issue | nil)` does not have method `html_url`"
+      },
+      {
+        "path": "app/controllers/pages_controller.rb",
+        "line": 7,
+        "column": 40,
+        "severity": "warning",
+        "id": "Ruby::UnknownConstant",
+        "message": "Cannot find the declaration of constant: `COVID_REPOS`"
+      },
+      {
+        "path": "app/controllers/topics_controller.rb",
+        "line": 14,
+        "column": 43,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Label | nil)` does not have method `id`"
+      },
+      {
+        "path": "app/controllers/users_controller.rb",
+        "line": 37,
+        "column": 37,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/controllers/users_controller.rb",
+        "line": 89,
+        "column": 26,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/helpers/repos_helper.rb",
+        "line": 5,
+        "column": 11,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Object & ::ActionView::Base & ::ReposHelper::_View & ::ReposHelper)` does not have method `user_signed_in?`"
+      },
+      {
+        "path": "app/jobs/populate_issues_job.rb",
+        "line": 48,
+        "column": 26,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/mailers/user_mailer.rb",
+        "line": 26,
+        "column": 37,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Integer | nil)` does not have method `+`"
+      },
+      {
+        "path": "app/models/doc_mailer_maker.rb",
+        "line": 18,
+        "column": 18,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/models/doc_mailer_maker.rb",
+        "line": 19,
+        "column": 17,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/models/doc_method.rb",
+        "line": 35,
+        "column": 67,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `name`"
+      },
+      {
+        "path": "app/models/doc_method.rb",
+        "line": 41,
+        "column": 39,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `github_url`"
+      },
+      {
+        "path": "app/models/doc_method.rb",
+        "line": 41,
+        "column": 56,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `commit_sha`"
+      },
+      {
+        "path": "app/models/email_rate_limit.rb",
+        "line": 40,
+        "column": 29,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `::EmailRateLimit` does not have method `frequency`"
+      },
+      {
+        "path": "app/models/github_fetcher/email.rb",
+        "line": 13,
+        "column": 7,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty hash doesn't have type annotation"
+      },
+      {
+        "path": "app/models/github_fetcher/repo.rb",
+        "line": 46,
+        "column": 20,
+        "severity": "error",
+        "id": "Ruby::UnresolvedOverloading",
+        "message": "Cannot find compatible overloading of method `capture2e` of type `singleton(::Open3)`"
+      },
+      {
+        "path": "app/models/issue.rb",
+        "line": 60,
+        "column": 9,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `name`"
+      },
+      {
+        "path": "app/models/issue.rb",
+        "line": 64,
+        "column": 9,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `user_name`"
+      },
+      {
+        "path": "app/models/issue.rb",
+        "line": 68,
+        "column": 37,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `user_name`"
+      },
+      {
+        "path": "app/models/issue.rb",
+        "line": 68,
+        "column": 55,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `name`"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 55,
+        "column": 20,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty hash doesn't have type annotation"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 56,
+        "column": 24,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty hash doesn't have type annotation"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 57,
+        "column": 27,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty hash doesn't have type annotation"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 105,
+        "column": 32,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty hash doesn't have type annotation"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 107,
+        "column": 46,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 108,
+        "column": 44,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 109,
+        "column": 45,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 120,
+        "column": 19,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 121,
+        "column": 18,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/models/repo.rb",
+        "line": 35,
+        "column": 48,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::String | nil)` does not have method `downcase`"
+      },
+      {
+        "path": "app/models/repo.rb",
+        "line": 65,
+        "column": 119,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Integer | nil)` does not have method `zero?`"
+      },
+      {
+        "path": "app/models/repo.rb",
+        "line": 184,
+        "column": 36,
+        "severity": "error",
+        "id": "Ruby::ArgumentTypeMismatch",
+        "message": "Cannot pass a value of type `(::String | nil)` as an argument of type `::path`"
+      },
+      {
+        "path": "app/models/repo.rb",
+        "line": 217,
+        "column": 23,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `::Repo` does not have method `path`"
+      },
+      {
+        "path": "app/models/repo.rb",
+        "line": 233,
+        "column": 9,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::String | nil)` does not have method `downcase!`"
+      },
+      {
+        "path": "app/models/repo.rb",
+        "line": 234,
+        "column": 14,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::String | nil)` does not have method `downcase!`"
+      },
+      {
+        "path": "app/models/repo.rb",
+        "line": 239,
+        "column": 44,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::String | nil)` does not have method `split`"
+      },
+      {
+        "path": "app/models/repo.rb",
+        "line": 246,
+        "column": 9,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::String | nil)` does not have method `strip!`"
+      },
+      {
+        "path": "app/models/repo.rb",
+        "line": 247,
+        "column": 14,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::String | nil)` does not have method `strip!`"
+      },
+      {
+        "path": "app/models/repo_subscription.rb",
+        "line": 21,
+        "column": 50,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Integer | nil)` does not have method `zero?`"
+      },
+      {
+        "path": "app/models/repo_subscription.rb",
+        "line": 23,
+        "column": 53,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Integer | nil)` does not have method `zero?`"
+      },
+      {
+        "path": "app/models/repo_subscription.rb",
+        "line": 42,
+        "column": 16,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `methods_with_docs`"
+      },
+      {
+        "path": "app/models/repo_subscription.rb",
+        "line": 55,
+        "column": 16,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `methods_missing_docs`"
+      },
+      {
+        "path": "app/models/user.rb",
+        "line": 44,
+        "column": 39,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Integer | nil)` does not have method `<=`"
+      },
+      {
+        "path": "app/models/user.rb",
+        "line": 45,
+        "column": 27,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Integer | nil)` does not have method `-`"
+      },
+      {
+        "path": "app/models/user.rb",
+        "line": 58,
+        "column": 29,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Integer | nil)` does not have method `-`"
+      },
+      {
+        "path": "app/models/user.rb",
+        "line": 64,
+        "column": 37,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Integer | nil)` does not have method `zero?`"
+      },
+      {
+        "path": "app/models/user.rb",
+        "line": 128,
+        "column": 4,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `::User` does not have method `background_inactive_email`"
+      },
+      {
+        "path": "app/models/user.rb",
+        "line": 132,
+        "column": 29,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::String | nil)` does not have method `downcase`"
+      },
+      {
+        "path": "app/models/user.rb",
+        "line": 206,
+        "column": 50,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `active?`"
+      },
+      {
+        "path": "lib/dependency_parser/php/parse.rb",
+        "line": 12,
+        "column": 18,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "lib/dependency_parser/php/parse.rb",
+        "line": 13,
+        "column": 18,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "lib/dependency_parser/ruby/parse.rb",
+        "line": 13,
+        "column": 18,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "lib/dependency_parser/ruby/parse.rb",
+        "line": 14,
+        "column": 18,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "lib/docs_doctor/loader.rb",
+        "line": 31,
+        "column": 13,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `singleton(::Ruby)` does not have method `new`"
+      },
+      {
+        "path": "lib/docs_doctor/loader.rb",
+        "line": 44,
+        "column": 19,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `::DocsDoctor::Loader` does not have method `extension`"
+      },
+      {
+        "path": "lib/docs_doctor/parsers/ruby/yard.rb",
+        "line": 28,
+        "column": 26,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "lib/docs_doctor/parsers/ruby/yard.rb",
+        "line": 29,
+        "column": 23,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "lib/docs_doctor/parsers/ruby/yard.rb",
+        "line": 45,
+        "column": 39,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "lib/docs_doctor/parsers/ruby/yard.rb",
+        "line": 64,
+        "column": 105,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `::YARD::CodeObjects::MethodObject` does not have method `is_constructor?`"
+      },
+      {
+        "path": "lib/docs_doctor/parsers/ruby/yard.rb",
+        "line": 137,
+        "column": 16,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Process::Status | nil)` does not have method `success?`"
+      },
+      {
+        "path": "lib/docs_doctor/task.rb",
+        "line": 3,
+        "column": 0,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `::Object` does not have method `namespace`"
+      },
+      {
+        "path": "lib/docs_doctor/task.rb",
+        "line": 4,
+        "column": 2,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `::Object` does not have method `task`"
+      },
+      {
+        "path": "lib/docs_doctor/task.rb",
+        "line": 5,
+        "column": 25,
+        "severity": "warning",
+        "id": "Ruby::UnknownConstant",
+        "message": "Cannot find the declaration of constant: `Runner`"
+      }
+    ],
+    "own_results": {
+      "methods": 318,
+      "methods_typed": 102,
+      "ivars": 123,
+      "ivars_typed": 39,
+      "untyped_calls": 755,
+      "check_lines": 68
+    }
+  },
+  "renamable": {
+    "status": 0,
+    "asked": 318,
+    "renamable": 89,
+    "renamable_with_other_assumptions": 14,
+    "refused": 215,
+    "tydy_failed": 0,
+    "groups": {
+      "no_type": 90,
+      "unchecked": 114,
+      "interface": 0,
+      "fixed": 7,
+      "other": 4
+    },
+    "fixed_names": 77,
+    "free_renamable": 102,
+    "template_lines": 555,
+    "unchecked_folders": {
+      "config": 32,
+      "test/functional": 36,
+      "test/integration": 15,
+      "app/views": 99,
+      "perf_scripts": 6,
+      "test/mailers": 18,
+      "test/unit": 81,
+      "db/migrate": 14,
+      "db": 18,
+      ".": 8,
+      "bin": 1,
+      "config/environments": 1,
+      "config/initializers": 32,
+      "lib/tasks": 16,
+      "test/dependency_parsers": 10,
+      "test/emails": 10,
+      "test/jobs": 23,
+      "app/assets": 3,
+      "test": 6,
+      "test/helpers": 3
+    },
+    "interfaces": {
+      "::_RoutePathHelpers": 2
+    },
+    "sources": {
+      "block parameter of ::DocMailerMaker#subs": {
+        "unlocks": 2,
+        "blocks": 4,
+        "sites": 6
+      },
+      "parameter user of ::SendDailyTriageEmailJob#skip_daily_email?": {
+        "unlocks": 1,
+        "blocks": 3,
+        "sites": 4
+      },
+      "app method ::DependencyParser::Ruby::Parse#fetcher returns untyped": {
+        "unlocks": 1,
+        "blocks": 2,
+        "sites": 2
+      },
+      "app method ::SendDailyTriageEmailJob#email_decider returns untyped": {
+        "unlocks": 1,
+        "blocks": 2,
+        "sites": 2
+      },
+      "constant DocsDoctor::Runner": {
+        "unlocks": 1,
+        "blocks": 2,
+        "sites": 2
+      },
+      "block parameter of ::DocMailerMaker.new": {
+        "unlocks": 1,
+        "blocks": 1,
+        "sites": 1
+      },
+      "parameter user of ::SubscribeUserToDocs#perform": {
+        "unlocks": 1,
+        "blocks": 1,
+        "sites": 1
+      },
+      "app method ::PopulateIssuesJob#repo returns untyped": {
+        "unlocks": 0,
+        "blocks": 18,
+        "sites": 20
+      },
+      "library method ::Devise::Controllers::Helpers#current_user returns untyped": {
+        "unlocks": 0,
+        "blocks": 15,
+        "sites": 17
+      },
+      "app method ::Repo#fetcher returns untyped": {
+        "unlocks": 0,
+        "blocks": 8,
+        "sites": 8
+      }
+    },
+    "refused_by_reason": {
+      "a template names _, and the type checker does not read templates": 99,
+      "the receiver is untyped, so the call may reach _": 82,
+      "the gem _ looks up _ by name, and may call it on the project's objects as a hook": 31,
+      "_ is a constructor called through .new, which tydy does not change": 23,
+      "def initialize in a file the type checker did not read": 23,
+      "_(:_) names the method by a literal": 21,
+      "the type checker could not resolve the call (_) on _": 19,
+      "the string \"show\" in a file the type checker did not read": 9,
+      "the symbol :show in a file the type checker did not read": 9,
+      "a call of perform in a file the type checker did not read": 8,
+      "the RBS declares _ and no def in the project makes it, so a library may pass it to the instance method": 6,
+      "_ may inherit from _ but is missing from its RBS descendants": 4,
+      "a call of call in a file the type checker did not read": 4,
+      "a call of fetcher in a file the type checker did not read": 4,
+      "def call in a file the type checker did not read": 4,
+      "def fetcher in a file the type checker did not read": 4,
+      "the symbol :update in a file the type checker did not read": 4,
+      "a call of create in a file the type checker did not read": 3,
+      "a call of error? in a file the type checker did not read": 3,
+      "a call of success? in a file the type checker did not read": 3,
+      "the symbol :create in a file the type checker did not read": 3,
+      "the symbol :error? in a file the type checker did not read": 3,
+      "&:_ calls the method by name": 2,
+      "_ is declared by a library, which tydy does not change": 2,
+      "a call of authenticate in a file the type checker did not read": 2,
+      "a call of direct in a file the type checker did not read": 2,
+      "a call of each in a file the type checker did not read": 2,
+      "a call of github_url in a file the type checker did not read": 2,
+      "a call of inactive in a file the type checker did not read": 2,
+      "a call of index in a file the type checker did not read": 2,
+      "a call of read_docs in a file the type checker did not read": 2,
+      "a call of write_docs in a file the type checker did not read": 2,
+      "the call goes through the interface _, and an object of _ may stand behind it": 2,
+      "the call reaches _ and also _": 2,
+      "the string \"index\" in a file the type checker did not read": 2,
+      "the symbol :destroy in a file the type checker did not read": 2,
+      "the symbol :edit in a file the type checker did not read": 2,
+      "the symbol :index in a file the type checker did not read": 2,
+      "the symbol :read_docs in a file the type checker did not read": 2,
+      "the symbol :write_docs in a file the type checker did not read": 2,
+      "a call of able_to_edit_repo? in a file the type checker did not read": 1,
+      "a call of account_delete_token in a file the type checker did not read": 1,
+      "a call of account_delete_token= in a file the type checker did not read": 1,
+      "a call of active in a file the type checker did not read": 1,
+      "a call of all_languages in a file the type checker did not read": 1,
+      "a call of any? in a file the type checker did not read": 1,
+      "a call of as_json in a file the type checker did not read": 1,
+      "a call of assign! in a file the type checker did not read": 1,
+      "a call of assignments in a file the type checker did not read": 1,
+      "a call of bad_token? in a file the type checker did not read": 1,
+      "a call of branchname in a file the type checker did not read": 1,
+      "a call of cleanup in a file the type checker did not read": 1,
+      "a call of clone in a file the type checker did not read": 1,
+      "a call of commenters in a file the type checker did not read": 1,
+      "a call of commenting_users in a file the type checker did not read": 1,
+      "a call of comments_fetcher in a file the type checker did not read": 1,
+      "a call of commit_sha in a file the type checker did not read": 1,
+      "a call of commit_sha_fetcher in a file the type checker did not read": 1,
+      "a call of count in a file the type checker did not read": 1,
+      "a call of create_and_associate_labels! in a file the type checker did not read": 1,
+      "a call of daily_docs in a file the type checker did not read": 1,
+      "a call of default_branch in a file the type checker did not read": 1,
+      "a call of deliver_later in a file the type checker did not read": 1,
+      "a call of doc_methods in a file the type checker did not read": 1,
+      "a call of effective_streak_count in a file the type checker did not read": 1,
+      "a call of empty? in a file the type checker did not read": 1,
+      "a call of exists_with_name? in a file the type checker did not read": 1,
+      "a call of fast_rand in a file the type checker did not read": 1,
+      "a call of favorite_language? in a file the type checker did not read": 1,
+      "a call of flash_class in a file the type checker did not read": 1,
+      "a call of force_issues_count_sync! in a file the type checker did not read": 1,
+      "a call of github in a file the type checker did not read": 1,
+      "a call of has_favorite_languages? in a file the type checker did not read": 1,
+      "a call of in_fork in a file the type checker did not read": 1,
+      "a call of invalid_token in a file the type checker did not read": 1,
+      "a call of issue_assignments_to_deliver in a file the type checker did not read": 1,
+      "a call of issues_fetcher in a file the type checker did not read": 1,
+      "a call of last_page? in a file the type checker did not read": 1,
+      "a call of list in a file the type checker did not read": 1,
+      "a call of missing_docs in a file the type checker did not read": 1,
+      "a call of new in a file the type checker did not read": 1,
+      "a call of now? in a file the type checker did not read": 1,
+      "a call of open_issues in a file the type checker did not read": 1,
+      "a call of own_repos_json in a file the type checker did not read": 1,
+      "a call of owner_name in a file the type checker did not read": 1,
+      "a call of page in a file the type checker did not read": 1,
+      "a call of page= in a file the type checker did not read": 1,
+      "a call of path in a file the type checker did not read": 1,
+      "a call of poke_inactive in a file the type checker did not read": 1,
+      "a call of populate_docs! in a file the type checker did not read": 1,
+      "a call of process in a file the type checker did not read": 1,
+      "a call of public_url in a file the type checker did not read": 1,
+      "a call of queue_mark_old_as_closed! in a file the type checker did not read": 1,
+      "a call of record_click! in a file the type checker did not read": 1,
+      "a call of repo in a file the type checker did not read": 1,
+      "a call of repo= in a file the type checker did not read": 1,
+      "a call of repo_name in a file the type checker did not read": 1,
+      "a call of repo_name= in a file the type checker did not read": 1,
+      "a call of repo_path in a file the type checker did not read": 1,
+      "a call of repos_fetcher in a file the type checker did not read": 1,
+      "a call of repos_needing_help_for_user in a file the type checker did not read": 1,
+      "a call of response in a file the type checker did not read": 1,
+      "a call of root_path in a file the type checker did not read": 1,
+      "a call of safe_clone_url? in a file the type checker did not read": 1,
+      "a call of search_by in a file the type checker did not read": 1,
+      "a call of send_daily_triage in a file the type checker did not read": 1,
+      "a call of send_triage in a file the type checker did not read": 1,
+      "a call of size in a file the type checker did not read": 1,
+      "a call of skip? in a file the type checker did not read": 1,
+      "a call of spam in a file the type checker did not read": 1,
+      "a call of star_svg in a file the type checker did not read": 1,
+      "a call of starred_repos_json in a file the type checker did not read": 1,
+      "a call of store in a file the type checker did not read": 1,
+      "a call of subscribed_repos_json in a file the type checker did not read": 1,
+      "a call of update_from_github in a file the type checker did not read": 1,
+      "a call of update_repo_info! in a file the type checker did not read": 1,
+      "a call of valid? in a file the type checker did not read": 1,
+      "a call of valid_email? in a file the type checker did not read": 1,
+      "a call of valid_for_user? in a file the type checker did not read": 1,
+      "a call of warning_svg in a file the type checker did not read": 1,
+      "a call of with_docs in a file the type checker did not read": 1,
+      "a call of with_repo_subscriptions in a file the type checker did not read": 1,
+      "a call of without_user_subscriptions in a file the type checker did not read": 1,
+      "attr_ :_ declares more than _": 1,
+      "def comments_fetcher in a file the type checker did not read": 1,
+      "def daily_docs in a file the type checker did not read": 1,
+      "def invalid_token in a file the type checker did not read": 1,
+      "def poke_inactive in a file the type checker did not read": 1,
+      "def send_triage in a file the type checker did not read": 1,
+      "the string \"account_delete_token\" in a file the type checker did not read": 1,
+      "the string \"active\" in a file the type checker did not read": 1,
+      "the string \"clone\" in a file the type checker did not read": 1,
+      "the string \"closed\" in a file the type checker did not read": 1,
+      "the string \"commit_sha\" in a file the type checker did not read": 1,
+      "the string \"doc_methods\" in a file the type checker did not read": 1,
+      "the string \"file\" in a file the type checker did not read": 1,
+      "the string \"github\" in a file the type checker did not read": 1,
+      "the string \"mail\" in a file the type checker did not read": 1,
+      "the string \"open_issues\" in a file the type checker did not read": 1,
+      "the string \"path\" in a file the type checker did not read": 1,
+      "the string \"privacy\" in a file the type checker did not read": 1,
+      "the string \"public_url\" in a file the type checker did not read": 1,
+      "the string \"repo\" in a file the type checker did not read": 1,
+      "the string \"repo_name\" in a file the type checker did not read": 1,
+      "the string \"star_svg\" in a file the type checker did not read": 1,
+      "the string \"support\" in a file the type checker did not read": 1,
+      "the string \"valid_for_user?\" in a file the type checker did not read": 1,
+      "the string \"warning_svg\" in a file the type checker did not read": 1,
+      "the string \"what\" in a file the type checker did not read": 1,
+      "the symbol :account_delete_token in a file the type checker did not read": 1,
+      "the symbol :assign! in a file the type checker did not read": 1,
+      "the symbol :click_issue_redirect in a file the type checker did not read": 1,
+      "the symbol :click_method_redirect in a file the type checker did not read": 1,
+      "the symbol :clone in a file the type checker did not read": 1,
+      "the symbol :commit_sha in a file the type checker did not read": 1,
+      "the symbol :default_branch in a file the type checker did not read": 1,
+      "the symbol :doc_methods in a file the type checker did not read": 1,
+      "the symbol :file in a file the type checker did not read": 1,
+      "the symbol :github in a file the type checker did not read": 1,
+      "the symbol :last_page? in a file the type checker did not read": 1,
+      "the symbol :list in a file the type checker did not read": 1,
+      "the symbol :new in a file the type checker did not read": 1,
+      "the symbol :not_found? in a file the type checker did not read": 1,
+      "the symbol :owner_name in a file the type checker did not read": 1,
+      "the symbol :page in a file the type checker did not read": 1,
+      "the symbol :path in a file the type checker did not read": 1,
+      "the symbol :poke_inactive in a file the type checker did not read": 1,
+      "the symbol :repo in a file the type checker did not read": 1,
+      "the symbol :repo_name in a file the type checker did not read": 1,
+      "the symbol :status in a file the type checker did not read": 1,
+      "the symbol :token_delete in a file the type checker did not read": 1,
+      "the symbol :token_destroy in a file the type checker did not read": 1
+    },
+    "seconds": 26
+  },
+  "stage": "with_candidates",
+  "errors": 112,
+  "errors_by_id": {
+    "Ruby::ArgumentTypeMismatch": 8,
+    "Ruby::NoMethod": 97,
+    "Ruby::UnresolvedOverloading": 7
+  },
+  "untyped_calls": 1257,
+  "lines": [
+    {
+      "path": "app/controllers/application_controller.rb",
+      "line": 16,
+      "column": 42,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `email`"
+    },
+    {
+      "path": "app/controllers/application_controller.rb",
+      "line": 16,
+      "column": 66,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "app/controllers/application_controller.rb",
+      "line": 16,
+      "column": 93,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `github`"
+    },
+    {
+      "path": "app/controllers/application_controller.rb",
+      "line": 33,
+      "column": 38,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::ApplicationController` does not have method `stored_location_for`"
+    },
+    {
+      "path": "app/controllers/badges_controller.rb",
+      "line": 12,
+      "column": 19,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `subscribers_count`"
+    },
+    {
+      "path": "app/controllers/badges_controller.rb",
+      "line": 13,
+      "column": 74,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `color`"
+    },
+    {
+      "path": "app/controllers/doc_methods_controller.rb",
+      "line": 5,
+      "column": 11,
+      "id": "Ruby::UnresolvedOverloading",
+      "message": "Cannot find compatible overloading of method `where` of type `singleton(::DocMethod)`"
+    },
+    {
+      "path": "app/controllers/doc_methods_controller.rb",
+      "line": 11,
+      "column": 53,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `github`"
+    },
+    {
+      "path": "app/controllers/doc_methods_controller.rb",
+      "line": 20,
+      "column": 10,
+      "id": "Ruby::UnresolvedOverloading",
+      "message": "Cannot find compatible overloading of method `where` of type `singleton(::RepoSubscription)`"
+    },
+    {
+      "path": "app/controllers/doc_methods_controller.rb",
+      "line": 24,
+      "column": 17,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::DocAssignment | nil)` does not have method `user`"
+    },
+    {
+      "path": "app/controllers/doc_methods_controller.rb",
+      "line": 25,
+      "column": 17,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::DocAssignment | nil)` does not have method `update`"
+    },
+    {
+      "path": "app/controllers/doc_methods_controller.rb",
+      "line": 26,
+      "column": 17,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::DocAssignment | nil)` does not have method `user`"
+    },
+    {
+      "path": "app/controllers/doc_methods_controller.rb",
+      "line": 38,
+      "column": 36,
+      "id": "Ruby::ArgumentTypeMismatch",
+      "message": "Cannot pass a value of type `{ ?:repo => (::Repo | nil | ::Array[(::Repo | nil)] | ::Set[(::Repo | nil)] | ::ActiveRecord::_Subquery), ?:user_id => ::String }` as an argument of type `::RepoSubscription::query_attributes`"
+    },
+    {
+      "path": "app/controllers/issue_assignments_controller.rb",
+      "line": 5,
+      "column": 28,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `repo_subscriptions`"
+    },
+    {
+      "path": "app/controllers/issue_assignments_controller.rb",
+      "line": 19,
+      "column": 6,
+      "id": "Ruby::UnresolvedOverloading",
+      "message": "Cannot find compatible overloading of method `redirect_to` of type `::IssueAssignmentsController`"
+    },
+    {
+      "path": "app/controllers/pages_controller.rb",
+      "line": 38,
+      "column": 60,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "app/controllers/pages_controller.rb",
+      "line": 42,
+      "column": 33,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `repo_subscriptions`"
+    },
+    {
+      "path": "app/controllers/repo_subscriptions_controller.rb",
+      "line": 18,
+      "column": 29,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `repo_subscriptions`"
+    },
+    {
+      "path": "app/controllers/repo_subscriptions_controller.rb",
+      "line": 35,
+      "column": 28,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `repo_subscriptions`"
+    },
+    {
+      "path": "app/controllers/repo_subscriptions_controller.rb",
+      "line": 36,
+      "column": 30,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `repo_subscriptions`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 10,
+      "column": 12,
+      "id": "Ruby::UnresolvedOverloading",
+      "message": "Cannot find compatible overloading of method `new` of type `singleton(::Repo)`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 27,
+      "column": 29,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `repo_subscriptions_for`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 42,
+      "column": 40,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | ::Symbol | ::Numeric | ::Date | ::Time | ::StringIO | ::IO | ::ActionDispatch::Http::UploadedFile | ::Rack::Test::UploadedFile | bool | ::ActionController::Parameters | ::Array[::Object] | nil)` does not have method `[]`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 42,
+      "column": 62,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | ::Symbol | ::Numeric | ::Date | ::Time | ::StringIO | ::IO | ::ActionDispatch::Http::UploadedFile | ::Rack::Test::UploadedFile | bool | ::ActionController::Parameters | ::Array[::Object] | nil)` does not have method `[]`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 45,
+      "column": 31,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `repo_subscriptions`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 50,
+      "column": 32,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `own_repos_json`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 57,
+      "column": 83,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `able_to_edit_repo?`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 70,
+      "column": 12,
+      "id": "Ruby::UnresolvedOverloading",
+      "message": "Cannot find compatible overloading of method `new` of type `singleton(::Repo)`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 74,
+      "column": 52,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `own_repos_json`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 76,
+      "column": 54,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `starred_repos_json`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 78,
+      "column": 60,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `subscribed_repos_json`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 122,
+      "column": 17,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | ::Symbol | ::Numeric | ::Date | ::Time | ::StringIO | ::IO | ::ActionDispatch::Http::UploadedFile | ::Rack::Test::UploadedFile | bool | ::ActionController::Parameters | ::Array[::Object] | nil)` does not have method `gsub!`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 123,
+      "column": 17,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | ::Symbol | ::Numeric | ::Date | ::Time | ::StringIO | ::IO | ::ActionDispatch::Http::UploadedFile | ::Rack::Test::UploadedFile | bool | ::ActionController::Parameters | ::Array[::Object] | nil)` does not have method `gsub!`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 125,
+      "column": 29,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | ::Symbol | ::Numeric | ::Date | ::Time | ::StringIO | ::IO | ::ActionDispatch::Http::UploadedFile | ::Rack::Test::UploadedFile | bool | ::ActionController::Parameters | ::Array[::Object] | nil)` does not have method `split`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 126,
+      "column": 25,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | ::Symbol | ::Numeric | ::Date | ::Time | ::StringIO | ::IO | ::ActionDispatch::Http::UploadedFile | ::Rack::Test::UploadedFile | bool | ::ActionController::Parameters | ::Array[::Object] | nil)` does not have method `[]=`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 127,
+      "column": 30,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | ::Symbol | ::Numeric | ::Date | ::Time | ::StringIO | ::IO | ::ActionDispatch::Http::UploadedFile | ::Rack::Test::UploadedFile | bool | ::ActionController::Parameters | ::Array[::Object] | nil)` does not have method `[]=`"
+    },
+    {
+      "path": "app/controllers/repos_controller.rb",
+      "line": 135,
+      "column": 51,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "app/controllers/topics_controller.rb",
+      "line": 14,
+      "column": 43,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Label | nil)` does not have method `id`"
+    },
+    {
+      "path": "app/controllers/users/after_signup_controller.rb",
+      "line": 8,
+      "column": 2,
+      "id": "Ruby::NoMethod",
+      "message": "Type `singleton(::Users::AfterSignupController)` does not have method `steps`"
+    },
+    {
+      "path": "app/controllers/users/after_signup_controller.rb",
+      "line": 12,
+      "column": 4,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::Users::AfterSignupController` does not have method `render_wizard`"
+    },
+    {
+      "path": "app/controllers/users/after_signup_controller.rb",
+      "line": 18,
+      "column": 4,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::Users::AfterSignupController` does not have method `render_wizard`"
+    },
+    {
+      "path": "app/controllers/users_controller.rb",
+      "line": 16,
+      "column": 32,
+      "id": "Ruby::ArgumentTypeMismatch",
+      "message": "Cannot pass a value of type `::ActionController::parameter_value` as an argument of type `(::String | ::Integer | ::ActionDispatch::Routing::_PathParameter)`"
+    },
+    {
+      "path": "app/helpers/repos_helper.rb",
+      "line": 5,
+      "column": 11,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::ActionView::Base & ::ReposHelper)` does not have method `user_signed_in?`"
+    },
+    {
+      "path": "app/models/doc_method.rb",
+      "line": 26,
+      "column": 23,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `zero?`"
+    },
+    {
+      "path": "app/models/doc_method.rb",
+      "line": 35,
+      "column": 67,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `name`"
+    },
+    {
+      "path": "app/models/doc_method.rb",
+      "line": 41,
+      "column": 39,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `github_url`"
+    },
+    {
+      "path": "app/models/doc_method.rb",
+      "line": 41,
+      "column": 56,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `commit_sha`"
+    },
+    {
+      "path": "app/models/email_rate_limit.rb",
+      "line": 40,
+      "column": 29,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::EmailRateLimit` does not have method `frequency`"
+    },
+    {
+      "path": "app/models/issue.rb",
+      "line": 60,
+      "column": 9,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `name`"
+    },
+    {
+      "path": "app/models/issue.rb",
+      "line": 64,
+      "column": 9,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `user_name`"
+    },
+    {
+      "path": "app/models/issue.rb",
+      "line": 68,
+      "column": 37,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `user_name`"
+    },
+    {
+      "path": "app/models/issue.rb",
+      "line": 68,
+      "column": 55,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `name`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 35,
+      "column": 48,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | nil)` does not have method `downcase`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 65,
+      "column": 119,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `zero?`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 184,
+      "column": 36,
+      "id": "Ruby::ArgumentTypeMismatch",
+      "message": "Cannot pass a value of type `(::String | nil)` as an argument of type `::path`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 217,
+      "column": 23,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::Repo` does not have method `path`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 233,
+      "column": 9,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | nil)` does not have method `downcase!`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 234,
+      "column": 14,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | nil)` does not have method `downcase!`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 239,
+      "column": 44,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | nil)` does not have method `split`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 246,
+      "column": 9,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | nil)` does not have method `strip!`"
+    },
+    {
+      "path": "app/models/repo.rb",
+      "line": 247,
+      "column": 14,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | nil)` does not have method `strip!`"
+    },
+    {
+      "path": "app/models/repo_subscription.rb",
+      "line": 21,
+      "column": 50,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `zero?`"
+    },
+    {
+      "path": "app/models/repo_subscription.rb",
+      "line": 23,
+      "column": 53,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `zero?`"
+    },
+    {
+      "path": "app/models/repo_subscription.rb",
+      "line": 34,
+      "column": 17,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Time | ::ActiveSupport::TimeWithZone | ::Float | nil)` does not have method `<`"
+    },
+    {
+      "path": "app/models/repo_subscription.rb",
+      "line": 42,
+      "column": 16,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `methods_with_docs`"
+    },
+    {
+      "path": "app/models/repo_subscription.rb",
+      "line": 55,
+      "column": 16,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `methods_missing_docs`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 7,
+      "column": 2,
+      "id": "Ruby::NoMethod",
+      "message": "Type `singleton(::User)` does not have method `devise`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 44,
+      "column": 39,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `<=`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 45,
+      "column": 27,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `-`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 58,
+      "column": 29,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `-`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 64,
+      "column": 37,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `zero?`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 128,
+      "column": 4,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::User` does not have method `background_inactive_email`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 132,
+      "column": 29,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::String | nil)` does not have method `downcase`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 175,
+      "column": 7,
+      "id": "Ruby::UnresolvedOverloading",
+      "message": "Cannot find compatible overloading of method `-` of type `::Time`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 183,
+      "column": 7,
+      "id": "Ruby::UnresolvedOverloading",
+      "message": "Cannot find compatible overloading of method `-` of type `::Time`"
+    },
+    {
+      "path": "app/models/user.rb",
+      "line": 206,
+      "column": 50,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `active?`"
+    },
+    {
+      "path": "lib/docs_doctor/loader.rb",
+      "line": 31,
+      "column": 13,
+      "id": "Ruby::NoMethod",
+      "message": "Type `singleton(::Ruby)` does not have method `new`"
+    },
+    {
+      "path": "lib/docs_doctor/loader.rb",
+      "line": 44,
+      "column": 19,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::DocsDoctor::Loader` does not have method `extension`"
+    },
+    {
+      "path": "lib/docs_doctor/parsers/ruby/yard.rb",
+      "line": 64,
+      "column": 105,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::YARD::CodeObjects::MethodObject` does not have method `is_constructor?`"
+    },
+    {
+      "path": "lib/docs_doctor/parsers/ruby/yard.rb",
+      "line": 137,
+      "column": 16,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Process::Status | nil)` does not have method `success?`"
+    },
+    {
+      "path": "lib/docs_doctor/task.rb",
+      "line": 3,
+      "column": 0,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::Object` does not have method `namespace`"
+    },
+    {
+      "path": "lib/docs_doctor/task.rb",
+      "line": 4,
+      "column": 2,
+      "id": "Ruby::NoMethod",
+      "message": "Type `::Object` does not have method `task`"
+    },
+    {
+      "path": "test/functional/issue_assignments_controller_test.rb",
+      "line": 17,
+      "column": 49,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `full_name`"
+    },
+    {
+      "path": "test/functional/issue_assignments_controller_test.rb",
+      "line": 26,
+      "column": 42,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Issue | nil)` does not have method `html_url`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 20,
+      "column": 53,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 21,
+      "column": 47,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 21,
+      "column": 65,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 29,
+      "column": 53,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 30,
+      "column": 47,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 30,
+      "column": 65,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 39,
+      "column": 77,
+      "id": "Ruby::ArgumentTypeMismatch",
+      "message": "Cannot pass a value of type `(::Integer | nil)` as an argument of type `::Integer`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 40,
+      "column": 76,
+      "id": "Ruby::ArgumentTypeMismatch",
+      "message": "Cannot pass a value of type `(::Integer | nil)` as an argument of type `::Integer`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 48,
+      "column": 22,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 55,
+      "column": 18,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `times`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 60,
+      "column": 24,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 69,
+      "column": 20,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 82,
+      "column": 16,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Integer | nil)` does not have method `times`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 91,
+      "column": 49,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 91,
+      "column": 73,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 97,
+      "column": 20,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 115,
+      "column": 61,
+      "id": "Ruby::ArgumentTypeMismatch",
+      "message": "Cannot pass a value of type `(::Integer | nil)` as an argument of type `::Integer`"
+    },
+    {
+      "path": "test/mailers/previews/user_preview.rb",
+      "line": 116,
+      "column": 60,
+      "id": "Ruby::ArgumentTypeMismatch",
+      "message": "Cannot pass a value of type `(::Integer | nil)` as an argument of type `::Integer`"
+    },
+    {
+      "path": "test/test_helper.rb",
+      "line": 93,
+      "column": 50,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Process::Status | nil)` does not have method `success?`"
+    },
+    {
+      "path": "test/unit/issue_assignment_test.rb",
+      "line": 32,
+      "column": 17,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `issues`"
+    },
+    {
+      "path": "test/unit/issue_assignment_test.rb",
+      "line": 61,
+      "column": 54,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/unit/issue_assignment_test.rb",
+      "line": 66,
+      "column": 9,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::Repo | nil)` does not have method `issues`"
+    },
+    {
+      "path": "test/unit/mail_builder/grouped_issues_docs_test.rb",
+      "line": 9,
+      "column": 44,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::RepoSubscription | nil)` does not have method `user`"
+    },
+    {
+      "path": "test/unit/mail_builder/grouped_issues_docs_test.rb",
+      "line": 54,
+      "column": 40,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::RepoSubscription | nil)` does not have method `user`"
+    },
+    {
+      "path": "test/unit/mail_builder/grouped_issues_docs_test.rb",
+      "line": 80,
+      "column": 20,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/unit/mail_builder/grouped_issues_docs_test.rb",
+      "line": 105,
+      "column": 20,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/unit/mail_builder/grouped_issues_docs_test.rb",
+      "line": 133,
+      "column": 20,
+      "id": "Ruby::NoMethod",
+      "message": "Type `(::User | nil)` does not have method `id`"
+    },
+    {
+      "path": "test/unit/repo_test.rb",
+      "line": 132,
+      "column": 22,
+      "id": "Ruby::ArgumentTypeMismatch",
+      "message": "Cannot pass a value of type `nil` as an argument of type `(::path | ::io)`"
+    }
+  ],
+  "ref": "work/203"
+}
