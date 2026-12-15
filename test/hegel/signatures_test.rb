@@ -313,6 +313,36 @@ class SignaturesPropertyTest < Minitest::Test
     end
   end
 
+  # The readers of an interface, each with the type it returns. An alias
+  # reads what its target reads.
+  def readers(interface)
+    defined = interface.members.grep(RBS::AST::Members::MethodDefinition).to_h { [_1.name, _1.overloads.fetch(0).method_type.type.return_type] }
+    aliases = interface.members.grep(RBS::AST::Members::Alias).to_h { [_1.new_name, defined[_1.old_name]] }
+    defined.merge(aliases.compact)
+  end
+
+  # A record that may not be saved differs from a saved one only where a
+  # reader gains nil: every reader of the _Unsaved interface is a reader of
+  # the model with the same type and no nil. So a saved record goes
+  # wherever the other is asked for, and the reverse.
+  def test_a_record_that_may_not_be_saved_differs_from_a_saved_one_by_nil_alone
+    Hegel.test(**SETTINGS) do |tc|
+      facts = draw_facts(tc)
+      signatures = Sigfactory::Signatures.of(facts, declarations(draw_declared(tc, facts)))
+      facts.models.each do |model|
+        decls = RBS::Parser.parse_signature(signatures.fetch(Sigfactory::Signatures.path_of(model.name)))[2]
+        record, unsaved = %w[_Record _Unsaved].map { |name| decls.find { _1.name.to_s == "::#{model.name}::#{name}" } }
+        saved = readers(record)
+        readers(unsaved).each do |name, type|
+          assert_kind_of RBS::Types::Optional, type, "#{model.name}##{name}"
+          assert_equal saved.fetch(name), type.type, "#{model.name}##{name}"
+        end
+        columns = model.attributes.reject { _1.null || _1.reads.nil? }.map { _1.name.to_sym }
+        assert_empty readers(unsaved).keys - columns - model.aliases.keys.map(&:to_sym), model.name
+      end
+    end
+  end
+
   # Whatever parameters Ruby reports, a method that takes typed options is
   # written as one RBS can read: each option is a keyword of that type,
   # any other keyword is taken, and the positionals are the ones the
