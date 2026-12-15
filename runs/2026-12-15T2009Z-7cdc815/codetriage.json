@@ -1,0 +1,52 @@
+{
+  "target": "codetriage",
+  "sigfactory": "7cdc81565014b0f6c684ad4cd7111826723f3a44",
+  "target_commit": "b1041cb92c9dba6f7fc07f15d1bd1b6a8f429d80",
+  "started": "2026-12-15T20:05:19Z",
+  "status": 1,
+  "stages": [
+    [
+      "prepare static copy",
+      0.133
+    ],
+    [
+      "prepare archives",
+      0.34
+    ],
+    [
+      "prepare booted copy",
+      0.004
+    ],
+    [
+      "prepare shop bundle",
+      0.004
+    ],
+    [
+      "reached and inventory",
+      16.466
+    ]
+  ],
+  "conformances_reused": 0,
+  "log": [
+    "\tfrom /home/runner/sigfactory-targets/codetriage/cache/.installed/fa779b2b8f32c848a0ead60facf27c95d83c327211cb2a232cec171116beab6d/gems/actionmailbox-8.1.4.1/app/models/action_mailbox/record.rb:4:in '<module:ActionMailbox>'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/cache/.installed/fa779b2b8f32c848a0ead60facf27c95d83c327211cb2a232cec171116beab6d/gems/actionmailbox-8.1.4.1/app/models/action_mailbox/record.rb:3:in '<top (required)>'",
+    "\tfrom <internal:/opt/hostedtoolcache/Ruby/3.4.10/x64/lib/ruby/3.4.0/rubygems/core_ext/kernel_require.rb>:136:in 'Kernel#require'",
+    "\tfrom <internal:/opt/hostedtoolcache/Ruby/3.4.10/x64/lib/ruby/3.4.0/rubygems/core_ext/kernel_require.rb>:136:in 'Kernel#require'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/zeitwerk-2.8.3/lib/zeitwerk/core_ext/kernel.rb:26:in 'Kernel#require'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/cache/.installed/fa779b2b8f32c848a0ead60facf27c95d83c327211cb2a232cec171116beab6d/gems/actionmailbox-8.1.4.1/app/models/action_mailbox/inbound_email.rb:27:in '<module:ActionMailbox>'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/cache/.installed/fa779b2b8f32c848a0ead60facf27c95d83c327211cb2a232cec171116beab6d/gems/actionmailbox-8.1.4.1/app/models/action_mailbox/inbound_email.rb:5:in '<top (required)>'",
+    "\tfrom <internal:/opt/hostedtoolcache/Ruby/3.4.10/x64/lib/ruby/3.4.0/rubygems/core_ext/kernel_require.rb>:136:in 'Kernel#require'",
+    "\tfrom <internal:/opt/hostedtoolcache/Ruby/3.4.10/x64/lib/ruby/3.4.0/rubygems/core_ext/kernel_require.rb>:136:in 'Kernel#require'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/zeitwerk-2.8.3/lib/zeitwerk/core_ext/kernel.rb:26:in 'Kernel#require'",
+    "\tfrom /home/runner/work/sigfactory/sigfactory/verification/contracts/gems/actionmailbox/mailbox_mail/mailbox_mail_conformance.rb:56:in 'block (2 levels) in <main>'",
+    "\tfrom /opt/hostedtoolcache/Ruby/3.4.10/x64/lib/ruby/3.4.0/tmpdir.rb:105:in 'Dir.mktmpdir'",
+    "\tfrom /home/runner/work/sigfactory/sigfactory/verification/contracts/gems/actionmailbox/mailbox_mail/mailbox_mail_conformance.rb:41:in 'block in <main>'",
+    "\tfrom /home/runner/work/sigfactory/sigfactory/verification/contracts/conformance.rb:132:in 'Contracts::Conformance.run'",
+    "\tfrom /home/runner/work/sigfactory/sigfactory/verification/contracts/gems/actionmailbox/mailbox_mail/mailbox_mail_conformance.rb:28:in '<main>'",
+    "/home/runner/work/sigfactory/sigfactory/verification/contracts/conformance.rb:227:in 'Contracts::Conformance::Archives.child': mailbox_mail: the conformance on the locked archives failed (RuntimeError)",
+    "\tfrom /home/runner/work/sigfactory/sigfactory/verification/contracts/conformance.rb:122:in 'Contracts::Conformance.run'",
+    "\tfrom /home/runner/work/sigfactory/sigfactory/verification/contracts/gems/actionmailbox/mailbox_mail/mailbox_mail_conformance.rb:28:in '<main>'",
+    "the step conformance mailbox_mail failed",
+    "exit 1: sigfactory 7cdc815, codetriage b1041cb9"
+  ]
+}
