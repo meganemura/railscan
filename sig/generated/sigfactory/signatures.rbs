@@ -775,11 +775,10 @@ module Sigfactory
       # : (String) -> Array[String]
       def shared_methods: (String) -> Array[String]
 
-      # The classes whose objects stand behind the module's shared
-      # interface: the models the booted app answers include or prepend it.
-      # Nil when another can: a library class the app mixes it into, whose
-      # objects the facts do not list. A subclass of one stands behind it
-      # too, which the annotation's readers take from the RBS.
+      # The models a module that several models alone include runs on: the
+      # ones the booted app answers include or prepend it. Nil when another
+      # object can: one of a library class the app mixes it into, which the
+      # facts do not list.
       # @rbs name: String
       # : (String) -> Array[String]?
       def shared_implementers: (String) -> Array[String]?

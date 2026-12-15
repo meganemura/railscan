@@ -426,6 +426,13 @@ module Sigfactory
         model = writer.sole_class(name) || writer.patched_into(name)
         next writer.instance(model) if model && known.call(model)
 
+        # A module that several models alone include runs on one of them.
+        # As the union of those models, a call on self reaches each model's
+        # own method, which a refactoring tool can follow, where the shared
+        # interface the module takes as self is structural.
+        models = writer.shared_implementers(name)
+        next models.join(" | ") if models && models.all? { known.call(_1.delete_prefix("::")) }
+
         # A module the app extends one library class with, as with
         # `ActiveRecord::Base.singleton_class.prepend M`, runs on the class.
         extended = writer.patched_into(name, :extends)
@@ -1278,11 +1285,10 @@ module Sigfactory
         end
       end
 
-      # The classes whose objects stand behind the module's shared
-      # interface: the models the booted app answers include or prepend it.
-      # Nil when another can: a library class the app mixes it into, whose
-      # objects the facts do not list. A subclass of one stands behind it
-      # too, which the annotation's readers take from the RBS.
+      # The models a module that several models alone include runs on: the
+      # ones the booted app answers include or prepend it. Nil when another
+      # object can: one of a library class the app mixes it into, which the
+      # facts do not list.
       # @rbs name: String
       #: (String) -> Array[String]?
       def shared_implementers(name)
@@ -2555,9 +2561,7 @@ module Sigfactory
       #: (String) -> String
       def shared_interface(line)
         shared = @writer.shared_of(@name)
-        return "" unless shared && line.include?(shared)
-
-        "\n#{Signatures.implemented_by(@writer.shared_implementers(@name))}interface #{shared}\n#{Signatures.indent(@writer.shared_methods(@name))}\nend\n"
+        shared && line.include?(shared) ? "\ninterface #{shared}\n#{Signatures.indent(@writer.shared_methods(@name))}\nend\n" : ""
       end
 
       #: () -> Array[String]

@@ -150,7 +150,6 @@ class SignaturesTest < Minitest::Test
         def label: () ?{ (?) -> untyped } -> untyped
       end
 
-      %a{implemented_by: ::Coupon, ::Customer}
       interface ::Labelled::_Shared
         def clear_id_change: () -> void
         def id?: () -> bool
@@ -164,17 +163,6 @@ class SignaturesTest < Minitest::Test
       end
     RBS
     assert_includes written.fetch("customer.rbs"), "  include ::Labelled\n  extend ::Labelled::ClassMethods\n"
-  end
-
-  # A library class the app mixes the module into is one more kind of
-  # object that can stand behind the shared interface, and the facts list
-  # none of its objects, so the list would not be whole: none is written.
-  def test_a_shared_interface_names_no_classes_when_a_library_class_mixes_the_module_in
-    patch = Shop.facts.patches.first.with(includes: [*Shop.facts.patches.first.includes, "Labelled"])
-    facts = Shop.facts.with(patches: [patch, *Shop.facts.patches.drop(1)])
-    labelled = Sigfactory::Signatures.of(facts, Shop.declarations, Shop.outlines).fetch("labelled.rbs")
-    assert_includes labelled, "end\n\ninterface ::Labelled::_Shared\n"
-    refute_includes labelled, "implemented_by"
   end
 
   def test_a_superclass_generic_in_rbs_takes_untyped_parameters

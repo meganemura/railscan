@@ -53,13 +53,12 @@ end
   複数のモデルだけから `include` されるモジュールでは、すべてのモデルで定義が一致するレコードメソッド（共通の関連など）を `<Module>::_Shared` にまとめて self 型に加え、`self.class` でもクラスメソッドを呼べるようにします。
 - **interface の後ろに立つクラス**
   interface は構造的な型なので、interface を通る呼び出しをたどる道具(名前の変更など)は、そのメソッドを持つどのオブジェクトもレシーバーになりうると考えるしかありません。
-  そこで sigfactory は、interface に `%a{implemented_by: ::Coupon, ::Customer}` という注釈を付けて、クラスを書き出します。
+  `<Module>::_Shared` を持つモジュールは、それを `include` したモデルのどれかの上で動きます。
+  起動したアプリが、そのモデルだけがモジュールを組み込んでいると答えたときは、`sigfactory check` がモジュールの各 def の self をそれらのユニオンとして読みます(def の行の末尾に `# @type self: ::Coupon | ::Customer` を足すので、行はずれません)。
+  そこでの呼び出しは、各モデル自身のメソッドに届きます。
+  行を保存する前のレコードの型 `<Model>::_Unsaved` には自分のクラスがないので、後ろに立つクラスを `%a{implemented_by: ::Order}` という注釈で書き出します。
   レシーバーはどれも、書き出したクラスかそのサブクラスのオブジェクトです。
-  `<Module>::_Shared` には、起動したアプリがそのモジュールを `include` または `prepend` していると答えたモデルを書き出します。
-  行を保存する前のレコードの型 `<Model>::_Unsaved` には、そのモデルを書き出します。
-  一覧は正確なときだけ書きます。
-  ライブラリのクラスにもそのモジュールが組み込まれているときは、そのオブジェクトが facts にないので、注釈を書きません。
-  注釈は型を何も変えません。
+  どちらも、保存済みのレコードやモデル自身のコードの検査は変えません。
 - **ライブラリクラスへのミックスイン**
   `ActiveSupport.on_load(:active_record) { include M }` や `ActiveStorage::Attachment.include M`、`prepend` のように、アプリがライブラリの 1 つのクラスに組み込むモジュールでは、メソッドと `included` ブロックが組み込み先のクラスを self として検査されます。
   `ActiveRecord::Base.singleton_class.prepend M` のように 1 つのクラスを `extend` するモジュールでは、メソッドがそのクラス自身を self とします。

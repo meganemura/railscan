@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- `<Module>::_Shared` and `<Model>::_Unsaved` now carry an annotation that lists every class whose objects can stand behind them, as `%a{implemented_by: ::Coupon, ::Customer}`, so a tool that follows a call through the interface, such as a rename, knows which methods it can reach. It is written only where the list is exact, and it changes no type.
+- The defs of a module that several models alone include are now checked with self as the union of those models, so a call there reaches each model's own method. `<Model>::_Unsaved` now carries `%a{implemented_by: ::Model}`, which names the class behind it. Both let a tool that follows a call, such as a rename, see which methods it can reach.
 
 - `Rails.configuration` and `Rails.application.config` are now `Rails::Application::Configuration`, where no signature the app reads declares them, so a misspelled option is refused. They were untyped. `Rails::Application::Configuration` and the classes it inherits from get untyped skeletons with the methods the booted app reports, and each option the app sets, such as `config.receipt_host = ...`, gets an untyped reader and writer, since Rails answers it by method_missing. The types stand on the bodies of `Rails.configuration`, `Rails.application`, and `Rails::Application#config` that sigfactory checked, and `config` stays untyped where a file of the app's checked code calls `config=` or writes `@config` on an object that may be the application.
 
