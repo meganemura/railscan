@@ -1,0 +1,53 @@
+{
+  "target": "codetriage",
+  "sigfactory": "824565c4a6c8260ba679f7935f3fc2227c7e4898",
+  "target_commit": "b1041cb92c9dba6f7fc07f15d1bd1b6a8f429d80",
+  "started": "2026-12-15T20:52:45Z",
+  "status": 1,
+  "stages": [
+    [
+      "prepare static copy",
+      0.09
+    ],
+    [
+      "prepare archives",
+      0.222
+    ],
+    [
+      "prepare booted copy",
+      0.002
+    ],
+    [
+      "prepare shop bundle",
+      0.002
+    ],
+    [
+      "reached and inventory",
+      11.521
+    ]
+  ],
+  "conformances_reused": 0,
+  "log": [
+    "\tfrom /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/skylight-7.1.1/lib/skylight/probes.rb:166:in 'Kernel#require'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/zeitwerk-2.8.3/lib/zeitwerk/cref.rb:62:in 'Module#const_get'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/zeitwerk-2.8.3/lib/zeitwerk/cref.rb:62:in 'Zeitwerk::Cref#get'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/zeitwerk-2.8.3/lib/zeitwerk/loader/eager_load.rb:175:in 'block in Zeitwerk::Loader::EagerLoad#actual_eager_load_dir'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/zeitwerk-2.8.3/lib/zeitwerk/loader/file_system.rb:51:in 'block in Zeitwerk::Loader::FileSystem#ls'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/zeitwerk-2.8.3/lib/zeitwerk/loader/file_system.rb:40:in 'Array#each'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/zeitwerk-2.8.3/lib/zeitwerk/loader/file_system.rb:40:in 'Zeitwerk::Loader::FileSystem#ls'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/zeitwerk-2.8.3/lib/zeitwerk/loader/eager_load.rb:170:in 'Zeitwerk::Loader::EagerLoad#actual_eager_load_dir'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/zeitwerk-2.8.3/lib/zeitwerk/loader/eager_load.rb:18:in 'block (2 levels) in Zeitwerk::Loader::EagerLoad#eager_load'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/zeitwerk-2.8.3/lib/zeitwerk/loader/eager_load.rb:17:in 'Hash#each'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/zeitwerk-2.8.3/lib/zeitwerk/loader/eager_load.rb:17:in 'block in Zeitwerk::Loader::EagerLoad#eager_load'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/zeitwerk-2.8.3/lib/zeitwerk/loader/eager_load.rb:11:in 'Thread::Mutex#synchronize'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/zeitwerk-2.8.3/lib/zeitwerk/loader/eager_load.rb:11:in 'Zeitwerk::Loader::EagerLoad#eager_load'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/railties-8.1.4.1/lib/rails/autoloaders.rb:32:in 'Rails::Autoloaders#each'",
+    "\tfrom /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/railties-8.1.4.1/lib/rails/application.rb:552:in 'Rails::Application#eager_load!'",
+    "\tfrom /home/runner/work/sigfactory/sigfactory/verification/contracts/gems/activerecord/delegated_types/delegated_types_conformance.rb:15:in 'block in <main>'",
+    "\tfrom /home/runner/work/sigfactory/sigfactory/verification/contracts/conformance.rb:132:in 'Contracts::Conformance.run'",
+    "\tfrom /home/runner/work/sigfactory/sigfactory/verification/contracts/gems/activerecord/delegated_types/delegated_types_conformance.rb:13:in '<main>'",
+    "the step conformance delegated_types failed",
+    "exit 1: sigfactory 824565c, codetriage b1041cb9"
+  ],
+  "ref": "claude/project-thread-4kvq49"
+}
