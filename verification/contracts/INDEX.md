@@ -931,11 +931,11 @@ first, last, and take on a model, its relation, and its collection: one record o
 
 ### query_builders
 
-Ordering, joining and loading associations keep the relation of the same model.
+Filtering, ordering, joining and loading associations keep the relation of the same model.
 
 - Folder: [gems/activerecord/query_builders](gems/activerecord/query_builders/)
 - Reads the signatures after: `record_finders`
-- Stands on activerecord: 19 lines of 7 files
+- Stands on activerecord: 25 lines of 7 files
 - Stands on activesupport: 2 lines of 2 files
 - Conformance: runs on the gems that the conformances share
 - Takes for true: The app keeps the model and its association scopes on the same model

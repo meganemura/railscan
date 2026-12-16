@@ -208,7 +208,10 @@ module Contracts
                 registry: nil)
         return @gives if method.nil? && type.nil? && by.nil?
 
-        form = if answered_by then ANSWERED_METHOD
+        # A chain has a separate interface per model and one Ruby class.
+        form = if answered_by == "ActiveRecord::QueryMethods::WhereChain" && expands == "models" && registry && method == "%{model}::_WhereChain##{registry}"
+                 /\A%\{model\}::_WhereChain#(?:not|associated|missing)\z/
+               elsif answered_by then ANSWERED_METHOD
                elsif generator then MADE_METHOD
                else GIVEN_METHOD
                end

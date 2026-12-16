@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The two forms of `where` and the methods on its chain now depend on the Active Record bodies the gem checked.
+
 - Ordering, joins and association loading also check the methods that take the arguments as one array.
 
 - Ordering, joining and loading associations keep the model relation only when the query and delegation methods match the checked bodies.

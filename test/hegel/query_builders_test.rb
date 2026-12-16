@@ -45,4 +45,23 @@ class QueryBuilderTypesTest < Minitest::Test
       end
     end
   end
+
+  def test_a_changed_initializer_withholds_the_chain_on_every_receiver
+    contracts = Sigfactory::Contracts.shipped.select { _1.name.start_with?("activerecord/query_builders: ") }
+    bodies = Shop.facts.bodies.map do |body|
+      body.key == "ActiveRecord::QueryMethods::WhereChain#initialize@0" ? body.with(digest: "0" * 64) : body
+    end
+    original, changed = [Shop.facts, Shop.facts.with(bodies: bodies)].map do |facts|
+      Sigfactory::Signatures.of(facts, Shop.declarations, Shop.outlines, contracts)
+    end
+    Hegel.test(test_cases: 24, seed: 53) do |tc|
+      model = tc.draw(sampled_from(Shop.facts.models.map(&:name)))
+      name = tc.draw(sampled_from(%w[associated missing not]))
+      path = Sigfactory::Signatures.path_of(model)
+      assert_equal 3, original.fetch(path).lines.grep(/def (?:self\.)?where: .*::_WhereChain/).size
+      assert_equal 3, changed.fetch(path).lines.grep(/def (?:self\.)?where: .* -> untyped$/).size
+      assert_match(/def #{name}: .* -> ::#{model}::ActiveRecord_Relation$/, original.fetch(path))
+      assert_match(/def #{name}: .* -> untyped$/, changed.fetch(path))
+    end
+  end
 end
