@@ -8,6 +8,7 @@ The first share includes every method asked about. The second excludes names fix
 
 | Run | sigfactory | codetriage | lobsters | writebook |
 | --- | --- | --- | --- | --- |
+| 2026-12-16T0631Z-60301f7 | 60301f7 |  |  | 266 errors, 2699 untyped; gem 26 lines, 1034 untyped, methods 201/540, ivars 13/60; renamable 262/542; free names 262/464; template refusals 248 |
 | 2026-12-16T0628Z-2372a5c | 2372a5c | 109 errors, 1254 untyped; gem 65 lines, 816 untyped, methods 102/318, ivars 39/123; renamable 108/318; free names 108/248; template refusals 162 |  |  |
 | 2026-12-16T0626Z-2ef74cb | 2ef74cb | 109 errors, 1254 untyped; gem 65 lines, 816 untyped, methods 102/318, ivars 39/123; renamable 108/318; free names 108/248; template refusals 162; with templates 102/318, template refusals 0, checked 46/46 |  | 266 errors, 2699 untyped; gem 26 lines, 1034 untyped, methods 201/540, ivars 13/60; renamable 262/542; free names 262/464; template refusals 248; with templates 273/542, template refusals 0, checked 66/100 |
 | 2026-12-16T0622Z-230c1a7 | 230c1a7 | 109 errors, 1254 untyped; gem 65 lines, 816 untyped, methods 102/318, ivars 39/123; renamable 108/318; free names 108/248; template refusals 162 | 211 errors, 3634 untyped; gem 215 lines, 3496 untyped, methods 307/778, ivars 104/225; renamable 280/776; free names 280/638; template refusals 1257 |  |
@@ -27,4 +28,3 @@ The first share includes every method asked about. The second excludes names fix
 | 2026-12-15T1720Z-fa64fb7 | fa64fb7 | 94 errors, 1279 untyped; gem 66 lines, 829 untyped, methods 72/318, ivars 39/123; renamable 165/318 | 242 errors, 3669 untyped; gem 345 lines, 3847 untyped, methods 164/778, ivars 97/225; renamable 525/776 | failed (exit 1) |
 | 2026-12-15T1648Z-79d88ae | 79d88ae | 94 errors, 1279 untyped; gem 66 lines, 841 untyped, methods 72/318, ivars 39/123; renamable 165/318 | 242 errors, 3669 untyped; gem 345 lines, 4010 untyped, methods 164/778, ivars 97/225; renamable 525/776 | failed (exit 1) |
 | 2026-12-15T1607Z-6328f51 | 6328f51 | 94 errors, 1279 untyped; gem 66 lines, 849 untyped, methods 71/318, ivars 39/123; renamable 165/318 | 242 errors, 3669 untyped; gem 345 lines, 4041 untyped, methods 164/778, ivars 97/225; renamable 525/776 | failed (exit 1) |
-| 2026-12-15T1508Z-13c1942 | 13c1942 | 78 errors, 1299 untyped; gem 66 lines, 849 untyped, methods 71/318, ivars 39/123; renamable 165/318 | 240 errors, 3709 untyped; gem 345 lines, 4041 untyped, methods 164/778, ivars 97/225; renamable 522/776 |  |
