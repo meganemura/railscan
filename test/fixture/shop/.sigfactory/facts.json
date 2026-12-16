@@ -86080,6 +86080,33 @@
     {
       "gem": "activerecord",
       "version": "8.1.4.1",
+      "path": "lib/active_record/core.rb",
+      "key": "ActiveRecord::Core::ClassMethods#cached_find_by@0",
+      "digest": "f66ba30955fb53cf1d88fc981af0b5166f1f923476e8ee8e7b9323ab8f5270a9",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/core.rb",
+      "key": "ActiveRecord::Core::ClassMethods#find_by!@0",
+      "digest": "0226898257f7dc80bfe47b268995d11052f458033707ea18c0c0a840c0a84171",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/core.rb",
+      "key": "ActiveRecord::Core::ClassMethods#find_by@0",
+      "digest": "ea3141edf511d14e7622f095aa89841371b7d8f9133cb3ecde267477d6de7bda",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
       "path": "lib/active_record/delegated_type.rb",
       "key": "ActiveRecord::DelegatedType#define_delegated_type_methods@0",
       "digest": "c496e89d1d351fe29819b7ea20852eabb83238cdf05775eeed1663740e7af4b7",
@@ -86578,6 +86605,33 @@
       "path": "lib/active_record/relation/delegation.rb",
       "key": "ActiveRecord::Delegation::GeneratedRelationMethods#generate_method@0",
       "digest": "ef4ecdbbecbb6dbaa73c9d08df4ce998de72c4d2e2c1c1585575ec69719db125",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "key": "ActiveRecord::FinderMethods#exists?@0",
+      "digest": "64aa6b63e9e415fc7bce1cb2cf7862000ccc4d152c9b3db0dbc40ac38e8855f4",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "key": "ActiveRecord::FinderMethods#find_by!@0",
+      "digest": "5865a8cdf62acd8321a54e15434a62a58b668314363f82f6cac043954a3eb011",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "key": "ActiveRecord::FinderMethods#find_by@0",
+      "digest": "6ec95afcd16ef1ecaa6de5ed1440f78c46620ee4507702cb9befe470c26c4bb0",
       "state": "active",
       "detail": null
     },
@@ -89599,6 +89653,478 @@
     },
     {
       "owner": "Comment::<<self",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::<<self",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::<<self",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::<<self",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::<<self",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::<<self",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::<<self",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::<<self",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::<<self",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::<<self",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::<<self",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::<<self",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::<<self",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::<<self",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::<<self",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::<<self",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::<<self",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::<<self",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::<<self",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::<<self",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::<<self",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::<<self",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::<<self",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::<<self",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::<<self",
       "name": "find_each",
       "state": "defined",
       "gem": "activerecord",
@@ -91594,6 +92120,478 @@
         [
           "block",
           "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::ActiveRecord_Associations_CollectionProxy",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "opt",
+          "conditions"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::ActiveRecord_Associations_CollectionProxy",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "opt",
+          "conditions"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::ActiveRecord_Associations_CollectionProxy",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "opt",
+          "conditions"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::ActiveRecord_Associations_CollectionProxy",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "opt",
+          "conditions"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::ActiveRecord_Associations_CollectionProxy",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "opt",
+          "conditions"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::ActiveRecord_Associations_CollectionProxy",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "opt",
+          "conditions"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::ActiveRecord_Associations_CollectionProxy",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "opt",
+          "conditions"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::ActiveRecord_Associations_CollectionProxy",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "opt",
+          "conditions"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::ActiveRecord_Associations_CollectionProxy",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::ActiveRecord_Associations_CollectionProxy",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::ActiveRecord_Associations_CollectionProxy",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::ActiveRecord_Associations_CollectionProxy",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::ActiveRecord_Associations_CollectionProxy",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::ActiveRecord_Associations_CollectionProxy",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::ActiveRecord_Associations_CollectionProxy",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::ActiveRecord_Associations_CollectionProxy",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::ActiveRecord_Associations_CollectionProxy",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::ActiveRecord_Associations_CollectionProxy",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::ActiveRecord_Associations_CollectionProxy",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::ActiveRecord_Associations_CollectionProxy",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::ActiveRecord_Associations_CollectionProxy",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::ActiveRecord_Associations_CollectionProxy",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::ActiveRecord_Associations_CollectionProxy",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::ActiveRecord_Associations_CollectionProxy",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
         ]
       ]
     },
@@ -93506,6 +94504,478 @@
         [
           "block",
           "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::ActiveRecord_Relation",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "opt",
+          "conditions"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::ActiveRecord_Relation",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "opt",
+          "conditions"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::ActiveRecord_Relation",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "opt",
+          "conditions"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::ActiveRecord_Relation",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "opt",
+          "conditions"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::ActiveRecord_Relation",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "opt",
+          "conditions"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::ActiveRecord_Relation",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "opt",
+          "conditions"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::ActiveRecord_Relation",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "opt",
+          "conditions"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::ActiveRecord_Relation",
+      "name": "exists?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "opt",
+          "conditions"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::ActiveRecord_Relation",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::ActiveRecord_Relation",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::ActiveRecord_Relation",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::ActiveRecord_Relation",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::ActiveRecord_Relation",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::ActiveRecord_Relation",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::ActiveRecord_Relation",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::ActiveRecord_Relation",
+      "name": "find_by",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::ActiveRecord_Relation",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::ActiveRecord_Relation",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::ActiveRecord_Relation",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::ActiveRecord_Relation",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::ActiveRecord_Relation",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::ActiveRecord_Relation",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::ActiveRecord_Relation",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::ActiveRecord_Relation",
+      "name": "find_by!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/finder_methods.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "arg"
+        ],
+        [
+          "rest",
+          "args"
         ]
       ]
     },

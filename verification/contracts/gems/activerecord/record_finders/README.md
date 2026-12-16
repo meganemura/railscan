@@ -26,3 +26,12 @@ The pipeline types `first` on its own sheets through the query conditions contra
 - A model's relation class, its collection class, and its own object answer `first`, `last`, and `take` with Active Record's own defs. The gem withholds the type where the app holds another.
 
 The contract has no Lean model: the types it gives are one record or nil, and an Array, which the conformance sees on each receiver.
+
+## Looking up a row by its columns
+
+The registry builds the arguments from each model. The contract checks
+the result of the method that answers on each receiver. On a relation,
+`find_by` calls `take` and can give nil. Its raising form calls `take!`.
+A model can use a cached statement or fall through to the relation.
+The cache gives the first result or nil. The raising form raises when
+there is no row. On each receiver `exists?` answers true or false.
