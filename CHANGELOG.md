@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `Sigfactory.check_scripts = true` in `config/sigfactory.rb` has the checker read the other Ruby files of the app too, in the target that checks `app/`: `config/`, `lib/`, Rake tasks, the `Rakefile`, `config.ru`, and the scripts in `bin/` and `script/` that start with a Ruby shebang. Off by default. The facts format is now 56.
+- The Steepfile that `sigfactory checked` writes checks every Ruby file of the app, the tests, `db/`, and the files `check_scripts` names included, whatever the switches say, so a rename tool that reads it sees every call of a method. `check` reads only what the switches turn on.
 - A route to a Rack app that a library defines, such as `mount Sidekiq::Web`, no longer keeps every controller action's name fixed for a rename tool: nothing hands that app the app's action names. A Proc or a Rack app of the app's own still names every controller.
 - `save` and `save!` on a record of a model are now typed: `save` gives a bool and `save!` true. They, and `update`, `update!`, `assign_attributes`, `update_columns`, `update_column`, `increment`, `decrement`, `toggle`, and their `!` forms, keep their types only where the app holds the bodies of Active Record and Active Model that sigfactory checked for them. Where it holds others, or defines one of these methods on the model, the method is untyped, and `sigfactory untyped` gives the reason. A model that defines its own `save` takes away the types of `save`, `update`, and `toggle!` too, since they give what `save` gives. The arguments of the others are the same as before: the model's writers or columns.
 - A request spec group answers `request` and `response`, as an integration test does. Both come from the integration runner they include, and stay untyped.
