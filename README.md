@@ -8,6 +8,7 @@ The first share includes every method asked about. The second excludes names fix
 
 | Run | sigfactory | codetriage | lobsters | writebook |
 | --- | --- | --- | --- | --- |
+| 2026-12-16T0620Z-40d260f | 40d260f |  |  | 266 errors, 2699 untyped; gem 26 lines, 1034 untyped, methods 201/540, ivars 13/60; renamable 262/542; free names 262/464; template refusals 248 |
 | 2026-12-16T0619Z-8958c9a | 8958c9a | 109 errors, 1254 untyped; gem 65 lines, 816 untyped, methods 102/318, ivars 39/123; renamable 108/318; free names 108/248; template refusals 162 |  |  |
 | 2026-12-16T0616Z-66e89d6 | 66e89d6 | 109 errors, 1254 untyped; gem 65 lines, 816 untyped, methods 102/318, ivars 39/123; renamable 108/318; free names 108/248; template refusals 162 |  | 266 errors, 2699 untyped; gem 26 lines, 1034 untyped, methods 201/540, ivars 13/60; renamable 262/542; free names 262/464; template refusals 248 |
 | 2026-12-16T0609Z-655316a | 655316a | 109 errors, 1254 untyped; gem 65 lines, 816 untyped, methods 102/318, ivars 39/123; renamable 108/318; free names 108/248; template refusals 162 | 211 errors, 3634 untyped; gem 215 lines, 3500 untyped, methods 307/778, ivars 104/225; renamable 280/776; free names 280/638; template refusals 1257 | 266 errors, 2699 untyped; gem 26 lines, 1034 untyped, methods 201/540, ivars 13/60; renamable 262/542; free names 262/464; template refusals 248 |
