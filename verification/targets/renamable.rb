@@ -417,6 +417,28 @@ module Renamable
     end.compact
     counts["send_literals"] = { "methods" => sends.size, "places" => sends.sum(&:first),
                                 "overlap" => sends.count { |hits, total| hits < total } }
+    files = JSON.parse(File.read("#{output}/calls.json")).fetch("files").to_h { |f| [f["path"], f] }
+    noted = compiled_places(run_folder)
+    counts["send_kinds"] = refused.reject { Refusals.fixed?(_1) }.flat_map do |answer|
+      answer.blockers.filter_map do |place|
+        name = place.fetch("reason")[/\A(send|__send__|public_send)\(.*names the method by a literal/, 1]
+        next unless name
+        path = place["path"]
+        calls = noted[path]&.lost&.values || files.dig(path, "calls") || []
+        candidates = calls.select { |c| c["method_name"] == name && c.dig("start", "line") == place["line"] }
+        next "absent or ambiguous" unless candidates.one?
+        call = candidates.first
+        type = call["receiver_type"].to_s
+        shape = case type
+                when "untyped", "any", "" then "unknown"
+                when /\|/ then "union"
+                when /&/ then "intersection"
+                when /\A::[A-Z]/ then "instance"
+                else "other"
+                end
+        [call["kind"], shape, type == answer.target.split("#").first ? "owner" : "different"].join(" ")
+      end
+    end.tally
     # Only job artifacts may carry the examples, not the published summary.
     File.write("#{output}/free_refusals.json", JSON.pretty_generate(free_refusals(refused, counts)) + "\n")
     if (folder = compiled_templates(run_folder))
