@@ -309,6 +309,32 @@ jobs:
                 timed full_check ruby verification/targets/full_check.rb "$app" "$revision" "$RUNNER_TEMP/renamable/full_check.json" >> "$RUNNER_TEMP/own.log" 2>&1 ||
                   fullstatus=$?
                 full=(--full-check "$RUNNER_TEMP/renamable/full_check.json" "$fullstatus")
+                # Steep beside scarp on the same copy, with both switches
+                # on, so the lines only one checker prints can be counted.
+                # Steep checks scarp's signatures, then writes its own and
+                # checks them, and scarp checks Steep's. The copy gets
+                # scarp's signatures back after, so the steps below read
+                # what they read before. A failure here changes no number.
+                checkers() {
+                  local out=$RUNNER_TEMP/renamable/checkers saved=$RUNNER_TEMP/scarp-written
+                  mkdir -p "$out" "$saved"
+                  tar -czf "$out/sig-scarp.tar.gz" -C "$app" sig/sigfactory .sigfactory/results.json
+                  tar -cf "$saved/written.tar" -C "$app" sig/sigfactory .sigfactory
+                  check_with() {
+                    (cd "$app" && { env -u BUNDLE_GEMFILE SIGFACTORY_CHECKER="$1" bundle exec sigfactory check --json --no-baseline --frozen || test "$?" = 1; }) \
+                      > "$out/$2.jsonl" 2> "$out/$2.log" || echo "check $2 failed"
+                  }
+                  check_with scarp scarp-on-scarp
+                  check_with steep steep-on-scarp
+                  (cd "$app" && timeout 60m env -u BUNDLE_GEMFILE SIGFACTORY_CHECKER=steep bundle exec sigfactory rbs) > "$out/steep-rbs.log" 2>&1 ||
+                    echo "rbs with steep failed"
+                  tar -czf "$out/sig-steep.tar.gz" -C "$app" sig/sigfactory .sigfactory/results.json || true
+                  check_with steep steep-on-steep
+                  check_with scarp scarp-on-steep
+                  rm -rf "$app/sig/sigfactory" "$app/.sigfactory"
+                  tar -xf "$saved/written.tar" -C "$app"
+                }
+                timed checkers checkers || echo "checkers failed"
                 # The same with both switches on, which the check KPI reads.
                 timed untyped_full keep_signatures full
                 # The tests as well, as a KPI of their own. Last again: it
@@ -405,6 +431,7 @@ jobs:
             ${{ runner.temp }}/renamable/full_check.json
             ${{ runner.temp }}/renamable/full_check_tests.json
             ${{ runner.temp }}/renamable/renamable.log
+            ${{ runner.temp }}/renamable/checkers/
 
           if-no-files-found: warn
           retention-days: 7
