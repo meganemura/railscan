@@ -16,7 +16,9 @@ class RecordFindersTest < Minitest::Test
   # model, filled with every model, and of the model's own object, each
   # answered by the def that answers there.
   def test_the_gem_gets_the_types_for_each_model
-    given, required = Contracts::RecordFinders.gives.partition { !_1.fetch(:method).end_with?("!") }
+    columns, fixed = Contracts::RecordFinders.gives.partition { _1[:registry] }
+    assert_equal %w[find_by find_by! exists?].tally.transform_values { 3 }, columns.map { _1[:registry] }.tally
+    given, required = fixed.partition { !_1.fetch(:method).end_with?("!") }
     methods = %w[first last take].flat_map do |name|
       ["%{model}::ActiveRecord_Relation##{name}", "%{model}::ActiveRecord_Associations_CollectionProxy##{name}", "%{model}::<<self##{name}"]
     end

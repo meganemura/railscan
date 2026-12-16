@@ -552,7 +552,7 @@ module Contracts
       end
       Sigfactory::Contracts::Member.new(owner:, name:, gem:, path:, shape: row.fetch(:shape), type: row.fetch(:type),
                                         defined_by: Sigfactory::TreeDigest.of(node, encoding), statement: text, reads: nil, reaches: nil, writers: [], generator: nil,
-                                        expands: row[:expands], answered_by: row[:answered_by], by: row.fetch(:by))
+                                        expands: row[:expands], answered_by: row[:answered_by], by: row.fetch(:by), registry: row[:registry])
 
     end
 

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The column types for `find_by`, `find_by!` and `exists?` now require the Active Record methods the gem checked.
+
 - With `check_scripts` on, Steep now checks queries in Rake tasks, Rack files and Ruby scripts without a file extension.
 - Mailer action links also check the helper that collects action names as symbols.
 
