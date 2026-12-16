@@ -241,6 +241,7 @@ jobs:
                 ruby verification/targets/full_check.rb "$app" "$revision" "$RUNNER_TEMP/renamable/full_check.json" >> "$RUNNER_TEMP/own.log" 2>&1 ||
                   fullstatus=$?
                 full=(--full-check "$RUNNER_TEMP/renamable/full_check.json" "$fullstatus")
+                echo "::group::test_libraries"; ruby -rjson -e %q{f=JSON.parse(File.read(ARGV[0])); p f["sigfactory"]; puts JSON.pretty_generate(f["test_libraries"]).lines.first(80).join} "$app/.sigfactory/facts.json" || true; echo "::endgroup::"
               fi
             fi
             tail -n 3 "$RUNNER_TEMP/own.log" || true
