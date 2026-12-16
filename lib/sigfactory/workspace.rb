@@ -362,9 +362,11 @@ module Sigfactory
     #: (Facts, Array[String]) -> Array[Outline::Namespace]
     def outlines(facts, checked)
       tags = [] #: Array[String]
+      included = [] #: Array[String]
       found = checked.sort.flat_map do |path|
         text = File.read(File.join(@root, path), encoding: "UTF-8")
         tags.concat(Outline.tags(text))
+        included.concat(Specs.included(Prism.parse(text).value)) if text.include?("configure")
         if !facts.inputs.autoloaded?(path) || facts.unloaded.include?(path)
           Outline.of(text, hooks: HOOKS, path: path)
         elsif text.include?("private_constant")
@@ -377,7 +379,23 @@ module Sigfactory
           []
         end
       end
+      found = in_every_group(found, included.uniq) unless included.empty?
       tags.empty? ? found : [*found, tag_builder(tags.uniq.sort)]
+    end
+
+    # The outlines with the modules that `config.include` mixes into every
+    # example group added to each group that RSpec makes a subclass of its
+    # own ExampleGroup: the groups in them inherit them.
+    # @rbs found: Array[Outline::Namespace]
+    # @rbs included: Array[String]
+    #: (Array[Outline::Namespace], Array[String]) -> Array[Outline::Namespace]
+    def in_every_group(found, included)
+      top = "::#{Specs::EXAMPLE_GROUP}"
+      found.map do |outline|
+        next outline unless outline.superclass&.path == top
+
+        outline.with(includes: [*outline.includes, *included.map { Outline::Reference.new(path: _1, nesting: []) }])
+      end
     end
 
     # The instance variables that a contract's reader reads and a checked
