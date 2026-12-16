@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- In a test class where the checked code runs `fixtures :all` in `ActiveSupport::TestCase`, in a file that requires `rails/test_help`, each fixture set now has its reader: `customers(:aki)` is a `Customer`, `customers(:aki, :bo)` and `customers` are an `Array[Customer]`, and a name in a variable stays untyped. sigfactory reads the names and the model from the text of each file under `test/fixtures` and runs none of its ERB. A reader stays untyped, with the reason in `sigfactory untyped`, where the file does not settle its names (ERB that can write a key, a `_fixture` key, a key such as `yes` that YAML reads as no String), where no model has the set's name, and where the checked code calls `set_fixture_class` or sets `fixture_paths`.
+
 - A class or module that an autoloaded file defines at the top beside the one its name says, such as an error class above a controller, gets a skeleton, and a constant that the app's files set at the top to a value, in an autoloaded file or under `config/` such as an initializer, is declared untyped. The checker called each one unknown. The facts format is 42.
 
 - In a checked file that the autoloaders do not load, each RSpec example group is now read as a class of its own, with its `def`s and `let` names as untyped methods and its example blocks run on an instance of it, so Steep and scarp report a misspelled helper in a spec where it is written.
