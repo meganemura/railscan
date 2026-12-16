@@ -26,4 +26,23 @@ class QueryBuilderTypesTest < Minitest::Test
       assert_match(/def #{name}: .* -> untyped$/, proxy)
     end
   end
+
+  def test_each_query_checks_the_helper_that_takes_the_argument_list
+    contracts = Sigfactory::Contracts.shipped.select { _1.name.start_with?("activerecord/query_builders: ") }
+    Hegel.test(test_cases: 24, seed: 19) do |tc|
+      name = tc.draw(sampled_from(%w[includes preload eager_load joins left_outer_joins order reorder]))
+      key = "ActiveRecord::QueryMethods#_#{name}!@0"
+      rows = contracts.select { _1.premises.any? { |p| p.key == key } }
+      assert_equal 3, rows.size
+      answer = Shop.facts.bodies.find { _1.key == key }
+      assert_equal "unwritten", answer.state
+      rows.each do |row|
+        premise = row.premises.find { _1.key == key }
+        assert_nil Sigfactory::Contracts.broken(premise, answer)
+        body = answer.with(state: "active", digest: tc.draw(sampled_from(premise.bodies)))
+        assert_nil Sigfactory::Contracts.broken(premise, body)
+        assert_equal "changed", Sigfactory::Contracts.broken(premise, body.with(digest: "0" * 64)).state
+      end
+    end
+  end
 end

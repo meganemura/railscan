@@ -8,3 +8,6 @@ and calls a method ending in ! that updates the query and returns self.
 The conformance builds its own shelf and book. It checks the model and
 the rows on each receiver, including a collection before and after loading.
 It does not claim that a query loads a particular association.
+
+Some versions pass the arguments as one array to a separate method.
+The contract checks that method wherever the library defines it.
