@@ -929,6 +929,18 @@ first, last, and take on a model, its relation, and its collection: one record o
 - Takes for true: a model's relation class, its collection class, and its own object answer first, last, take and their forms ending in ! with Active Record's own defs; the gem withholds the type where the app holds another
 - Lean model: none
 
+### query_builders
+
+Ordering, joining and loading associations keep the relation of the same model.
+
+- Folder: [gems/activerecord/query_builders](gems/activerecord/query_builders/)
+- Reads the signatures after: `record_finders`
+- Stands on activerecord: 19 lines of 7 files
+- Stands on activesupport: 2 lines of 2 files
+- Conformance: runs on the gems that the conformances share
+- Takes for true: The app keeps the model and its association scopes on the same model
+- Lean model: none
+
 ### record_persistence
 
 save, update, update!, assign_attributes, update_columns, update_column, increment, decrement, toggle, and their ! forms on a record: the arguments the registry builds from the model, and the result the body gives.

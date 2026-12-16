@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Ordering, joining and loading associations keep the model relation only when the query and delegation methods match the checked bodies.
+
 - `find` now checks the key lookup methods. Several ids can give a single row. An array on a loaded collection can contain nil. Both results stay untyped.
 
 - The column types for `find_by`, `find_by!` and `exists?` now require the Active Record methods the gem checked.
