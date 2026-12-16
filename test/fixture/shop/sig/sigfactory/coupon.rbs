@@ -139,6 +139,10 @@ class ::Coupon < ::ApplicationRecord
                   | ({ ?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?code: untyped, ?percent: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?expires_on: ::Date? | ::Array[::Date? | ::Range[::Date?]] | ::Set[::Date? | ::Range[::Date?]] | ::Range[::Date?] | ::ActiveRecord::Relation, ?type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?orders: untyped, ?coupons: untyped } conditions) -> bool
                   | () -> bool
                   | (::Integer | ::Array[untyped] | false conditions) -> bool
+  def self.find: (::Integer id) -> ::Coupon
+               | (::Array[::Integer] ids) -> ::Array[::Coupon]
+               | (::Integer, ::Integer, *::Integer) -> untyped
+               | () { (::Coupon) -> boolish } -> ::Coupon?
   def self.find_by: (?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?code: untyped, ?percent: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?expires_on: ::Date? | ::Array[::Date? | ::Range[::Date?]] | ::Set[::Date? | ::Range[::Date?]] | ::Range[::Date?] | ::ActiveRecord::Relation, ?type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?orders: untyped, ?coupons: untyped) -> ::Coupon?
                   | ({ ?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?code: untyped, ?percent: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?expires_on: ::Date? | ::Array[::Date? | ::Range[::Date?]] | ::Set[::Date? | ::Range[::Date?]] | ::Range[::Date?] | ::ActiveRecord::Relation, ?type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?orders: untyped, ?coupons: untyped } conditions) -> ::Coupon?
                   | (::String sql, *untyped binds) -> ::Coupon?
@@ -230,10 +234,6 @@ class ::Coupon < ::ApplicationRecord
                      | (::String sql) -> ::Coupon::ActiveRecord_Relation
   def self.left_outer_joins: (*(:orders), **untyped nested) -> ::Coupon::ActiveRecord_Relation
                            | (::String sql) -> ::Coupon::ActiveRecord_Relation
-  def self.find: (::Integer id) -> ::Coupon
-               | (::Array[::Integer] ids) -> ::Array[::Coupon]
-               | (::Integer, ::Integer, *::Integer) -> ::Array[::Coupon]
-               | () { (::Coupon) -> boolish } -> ::Coupon?
   def self.issuing: () ?{ (?) -> untyped } -> untyped
   def self.issuing=: (untyped obj) ?{ (?) -> untyped } -> untyped
   def self.issuing_default_value: () ?{ (?) -> untyped } -> untyped
@@ -254,6 +254,10 @@ class ::Coupon::ActiveRecord_Relation < ::ActiveRecord::Relation
              | ({ ?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?code: untyped, ?percent: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?expires_on: ::Date? | ::Array[::Date? | ::Range[::Date?]] | ::Set[::Date? | ::Range[::Date?]] | ::Range[::Date?] | ::ActiveRecord::Relation, ?type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?orders: untyped, ?coupons: untyped } conditions) -> bool
              | () -> bool
              | (::Integer | ::Array[untyped] | false conditions) -> bool
+  def find: (::Integer id) -> ::Coupon
+          | (::Array[::Integer] ids) -> ::Array[::Coupon]
+          | (::Integer, ::Integer, *::Integer) -> untyped
+          | () { (::Coupon) -> boolish } -> ::Coupon?
   def find_by: (?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?code: untyped, ?percent: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?expires_on: ::Date? | ::Array[::Date? | ::Range[::Date?]] | ::Set[::Date? | ::Range[::Date?]] | ::Range[::Date?] | ::ActiveRecord::Relation, ?type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?orders: untyped, ?coupons: untyped) -> ::Coupon?
              | ({ ?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?code: untyped, ?percent: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?expires_on: ::Date? | ::Array[::Date? | ::Range[::Date?]] | ::Set[::Date? | ::Range[::Date?]] | ::Range[::Date?] | ::ActiveRecord::Relation, ?type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?orders: untyped, ?coupons: untyped } conditions) -> ::Coupon?
              | (::String sql, *untyped binds) -> ::Coupon?
@@ -348,10 +352,6 @@ class ::Coupon::ActiveRecord_Relation < ::ActiveRecord::Relation
                 | (::String sql) -> ::Coupon::ActiveRecord_Relation
   def left_outer_joins: (*(:orders), **untyped nested) -> ::Coupon::ActiveRecord_Relation
                       | (::String sql) -> ::Coupon::ActiveRecord_Relation
-  def find: (::Integer id) -> ::Coupon
-          | (::Array[::Integer] ids) -> ::Array[::Coupon]
-          | (::Integer, ::Integer, *::Integer) -> ::Array[::Coupon]
-          | () { (::Coupon) -> boolish } -> ::Coupon?
   %a{forwards_to: ::Coupon.issuing} def issuing: () ?{ (?) -> untyped } -> untyped
   def issuing=: (untyped obj) ?{ (?) -> untyped } -> untyped
   %a{forwards_to: ::Coupon.issuing_default_value} def issuing_default_value: () ?{ (?) -> untyped } -> untyped
@@ -381,6 +381,10 @@ class ::Coupon::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Asso
              | ({ ?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?code: untyped, ?percent: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?expires_on: ::Date? | ::Array[::Date? | ::Range[::Date?]] | ::Set[::Date? | ::Range[::Date?]] | ::Range[::Date?] | ::ActiveRecord::Relation, ?type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?orders: untyped, ?coupons: untyped } conditions) -> bool
              | () -> bool
              | (::Integer | ::Array[untyped] | false conditions) -> bool
+  def find: (::Integer id) -> ::Coupon
+          | (::Array[::Integer] ids) -> untyped
+          | (::Integer, ::Integer, *::Integer) -> untyped
+          | () { (::Coupon) -> boolish } -> ::Coupon?
   def find_by: (?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?code: untyped, ?percent: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?expires_on: ::Date? | ::Array[::Date? | ::Range[::Date?]] | ::Set[::Date? | ::Range[::Date?]] | ::Range[::Date?] | ::ActiveRecord::Relation, ?type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?orders: untyped, ?coupons: untyped) -> ::Coupon?
              | ({ ?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?code: untyped, ?percent: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?expires_on: ::Date? | ::Array[::Date? | ::Range[::Date?]] | ::Set[::Date? | ::Range[::Date?]] | ::Range[::Date?] | ::ActiveRecord::Relation, ?type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?orders: untyped, ?coupons: untyped } conditions) -> ::Coupon?
              | (::String sql, *untyped binds) -> ::Coupon?
@@ -475,10 +479,6 @@ class ::Coupon::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Asso
                 | (::String sql) -> ::Coupon::ActiveRecord_Relation
   def left_outer_joins: (*(:orders), **untyped nested) -> ::Coupon::ActiveRecord_Relation
                       | (::String sql) -> ::Coupon::ActiveRecord_Relation
-  def find: (::Integer id) -> ::Coupon
-          | (::Array[::Integer] ids) -> ::Array[::Coupon]
-          | (::Integer, ::Integer, *::Integer) -> ::Array[::Coupon]
-          | () { (::Coupon) -> boolish } -> ::Coupon?
   %a{forwards_to: ::Coupon.issuing} def issuing: () ?{ (?) -> untyped } -> untyped
   def issuing=: (untyped obj) ?{ (?) -> untyped } -> untyped
   %a{forwards_to: ::Coupon.issuing_default_value} def issuing_default_value: () ?{ (?) -> untyped } -> untyped

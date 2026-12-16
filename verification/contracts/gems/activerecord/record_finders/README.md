@@ -35,3 +35,12 @@ the result of the method that answers on each receiver. On a relation,
 A model can use a cached statement or fall through to the relation.
 The cache gives the first result or nil. The raising form raises when
 there is no row. On each receiver `exists?` answers true or false.
+
+## Looking up keys
+
+One key gives a record or raises. An array of keys gives an array of
+records on a model or relation. Separate keys can give one record after
+Rails removes duplicates. On a loaded collection with an inverse,
+the scan for one missing key in an array can return an array holding
+nil. The gem leaves those last two results untyped. With a block,
+Enumerable finds a matching record or gives nil.
