@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Ordering, joins and association loading also check the methods that take the arguments as one array.
+
 - Ordering, joining and loading associations keep the model relation only when the query and delegation methods match the checked bodies.
 
 - `find` now checks the key lookup methods. Several ids can give a single row. An array on a loaded collection can contain nil. Both results stay untyped.
