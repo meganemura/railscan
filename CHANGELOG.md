@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- In a test class where the checked code runs `fixtures :all` in `ActiveSupport::TestCase`, in a file that requires `rails/test_help`, each fixture set now has its reader: `customers(:aki)` is a `Customer`, `customers(:aki, :bo)` and `customers` are an `Array[Customer]`, and a name in a variable stays untyped. sigfactory reads the names and the model from the text of each file under `test/fixtures` and runs none of its ERB. A reader stays untyped, with the reason in `sigfactory untyped`, where the file does not settle its names (ERB that can write a key, a `_fixture` key, a key such as `yes` that YAML reads as no String), where no model has the set's name, and where the checked code calls `set_fixture_class` or sets `fixture_paths`.
+
 - The defs of a module that several models alone include are now checked with self as the union of those models, so a call there reaches each model's own method. `<Module>::_Shared` and `<Model>::_Unsaved` now carry `%a{implemented_by: ...}`, which names the classes behind them, so a tool that reads the signatures alone sees them too. Both let a tool that follows a call, such as a rename, see which methods it can reach.
 
 - When inferring types from bodies, sigfactory requires a write on every path through `initialize` in a plain gem, keeps nil for a first read by `||=` and leaves an instance variable untyped if an attribute writer can change it.

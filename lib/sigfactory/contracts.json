@@ -1,5 +1,5 @@
 {
-  "sigfactory_contracts": 9,
+  "sigfactory_contracts": 10,
   "digests": "tree-1",
   "contracts": [
     {
@@ -35,6 +35,7 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": [
         "a mailbox is made by Action Mailbox, by its router or its test helper, with an ActionMailbox::InboundEmail; a mailbox that the app makes with new holds whatever it was given; the app never writes @mail of an inbound email; and it never calls show of the conductor's controller or writes @inbound_email through a name built at run time, which sigfactory cannot see"
       ]
@@ -108,6 +109,7 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": [
         "a mailbox is made by Action Mailbox, by its router or its test helper, with an ActionMailbox::InboundEmail; a mailbox that the app makes with new holds whatever it was given; the app never writes @mail of an inbound email; and it never calls show of the conductor's controller or writes @inbound_email through a name built at run time, which sigfactory cannot see"
       ]
@@ -167,6 +169,7 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": [
         "the controller runs inside a request that dispatch set, so flash and session reach a request; in a class body, in initialize, or on a controller made with new they raise",
         "the session is an ActionDispatch::Request::Session, which a session store or the disabled default gives, or the ActionController::TestSession of a controller test, which is a Rack::Session::Abstract::SessionHash",
@@ -238,6 +241,7 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": [
         "the controller runs inside a request that dispatch set, so flash and session reach a request; in a class body, in initialize, or on a controller made with new they raise",
         "the session is an ActionDispatch::Request::Session, which a session store or the disabled default gives, or the ActionController::TestSession of a controller test, which is a Rack::Session::Abstract::SessionHash",
@@ -287,6 +291,7 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": [
         "the controller runs inside a request that dispatch set, so flash and session reach a request; in a class body, in initialize, or on a controller made with new they raise",
         "the session is an ActionDispatch::Request::Session, which a session store or the disabled default gives, or the ActionController::TestSession of a controller test, which is a Rack::Session::Abstract::SessionHash",
@@ -345,6 +350,7 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": [
         "the controller runs inside a request that dispatch set, so flash and session reach a request; in a class body, in initialize, or on a controller made with new they raise",
         "the session is an ActionDispatch::Request::Session, which a session store or the disabled default gives, or the ActionController::TestSession of a controller test, which is a Rack::Session::Abstract::SessionHash",
@@ -407,6 +413,7 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": [
         "the controller runs inside a request that dispatch set, so flash and session reach a request; in a class body, in initialize, or on a controller made with new they raise",
         "the session is an ActionDispatch::Request::Session, which a session store or the disabled default gives, or the ActionController::TestSession of a controller test, which is a Rack::Session::Abstract::SessionHash",
@@ -478,6 +485,7 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": [
         "the controller runs inside a request that dispatch set, so flash and session reach a request; in a class body, in initialize, or on a controller made with new they raise",
         "the session is an ActionDispatch::Request::Session, which a session store or the disabled default gives, or the ActionController::TestSession of a controller test, which is a Rack::Session::Abstract::SessionHash",
@@ -540,6 +548,7 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": [
         "the controller runs inside a request that dispatch set, so request and response are there; in a class body, in initialize, or on a controller made with new they are nil; and the app never calls set_request!, request=, set_response!, response=, or dispatch through a name built at run time, which sigfactory cannot see"
       ]
@@ -608,6 +617,7 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": [
         "the controller runs inside a request that dispatch set, so request and response are there; in a class body, in initialize, or on a controller made with new they are nil; and the app never calls set_request!, request=, set_response!, response=, or dispatch through a name built at run time, which sigfactory cannot see"
       ]
@@ -645,6 +655,7 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": []
     },
     {
@@ -698,6 +709,7 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": [
         "only the library writes a record's @errors: errors builds an ActiveModel::Errors there, and initialize_dup and init_internals put nil there, which the next read replaces"
       ]
@@ -754,6 +766,7 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": [
         "a record's <role>_type and <role> are the column reader and the association reader that Active Record makes, and the model keeps store_full_class_name, so the column holds the full name of the class"
       ]
@@ -791,8 +804,233 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": [
         "a record's <role>_type and <role> are the column reader and the association reader that Active Record makes, and the model keeps store_full_class_name, so the column holds the full name of the class"
+      ]
+    },
+    {
+      "name": "activerecord/fixture_readers: answers ActiveSupport::TestCase#%{accessor}",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/test_fixtures.rb",
+          "key": "ActiveRecord::TestFixtures#method_missing@0",
+          "bodies": [
+            "525f51d28de988e3c541b74803653098cfd7806682b1c748a1f5443d5138e9a4"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/test_fixtures.rb",
+          "key": "ActiveRecord::TestFixtures#active_record_fixture@0",
+          "bodies": [
+            "7aadd47ab51619a8049881a59086f355ae6f37f91381bf337cc98f87ed992126"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/test_fixtures.rb",
+          "key": "ActiveRecord::TestFixtures#access_fixture@0",
+          "bodies": [
+            "005ee2c02762e40238369f914a394c291164865c7c97e8227bfdc9db0dc466d3",
+            "342e218697b661a901f3a401dd6bfe5288d6ddb5954a4bdb64601457ec3a0c40"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/test_fixtures.rb",
+          "key": "ActiveRecord::TestFixtures::ClassMethods#fixtures@0",
+          "bodies": [
+            "d7af142c62219807ebac9d1918248f3d620709d8067bfd988c844f625d2af6a4"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/test_fixtures.rb",
+          "key": "ActiveRecord::TestFixtures::ClassMethods#setup_fixture_accessors@0",
+          "bodies": [
+            "fba072b874c1214d06200c639611c8eb5c2aa5c2bd8d1c90935f4cea8855fa44"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/fixtures.rb",
+          "key": "ActiveRecord::Fixture#find@0",
+          "bodies": [
+            "4b8ac072a16f5595f76c0575f071f44478170d31f188d305ed278bbf68d56e7e"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/fixtures.rb",
+          "key": "ActiveRecord::FixtureSet#read_fixture_files@0",
+          "bodies": [
+            "28101429a8de80069fb8b94caa047bca4117224d10a43f6bfcbcdc23e6eb9dac"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/fixtures.rb",
+          "key": "ActiveRecord::FixtureSet#default_fixture_model_class@0",
+          "bodies": [
+            "282158f5152df7a181beb35499523e94ca949e56562cc8e837cdc2d72fb3cbc1"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/fixtures.rb",
+          "key": "ActiveRecord::FixtureSet::<<self#default_fixture_model_name@0",
+          "bodies": [
+            "a579f4823f00beef3ee9eb658f548dcabf9d211b51249154351fb1a4f58b61de"
+          ]
+        }
+      ],
+      "typed": [],
+      "guards": [],
+      "answered": [
+        {
+          "owner": "ActiveSupport::TestCase",
+          "name": "%{accessor}",
+          "type": "(:reload | true) -> ::Array[::%{model}] | () -> ::Array[::%{model}] | (%{names}, ?(:reload | true)) -> ::%{model} | (%{names}, %{names}, *%{names}) -> ::Array[::%{model}] | (*untyped) -> untyped",
+          "answered_by": "ActiveRecord::TestFixtures#method_missing",
+          "enabled_by": "fixtures :all",
+          "required": "rails/test_help",
+          "expands": "fixture_sets",
+          "by": [
+            "ActiveRecord::TestFixtures#method_missing",
+            "ActiveRecord::TestFixtures#active_record_fixture",
+            "ActiveRecord::TestFixtures#access_fixture",
+            "ActiveRecord::TestFixtures::ClassMethods#fixtures",
+            "ActiveRecord::TestFixtures::ClassMethods#setup_fixture_accessors",
+            "ActiveRecord::Fixture#find",
+            "ActiveRecord::FixtureSet#read_fixture_files",
+            "ActiveRecord::FixtureSet#default_fixture_model_class",
+            "ActiveRecord::FixtureSet::<<self#default_fixture_model_name"
+          ],
+          "untyped": null,
+          "overridden_by": [
+            "set_fixture_class",
+            "fixture_paths=",
+            "fixture_paths"
+          ]
+        }
+      ],
+      "assumed": [
+        "requiring rails/test_help includes ActiveRecord::TestFixtures in ActiveSupport::TestCase and starts its fixture_paths with test/fixtures, and no code of the app adds a path",
+        "the fixtures a test reads are the ones the fixture files name, loaded from those files"
+      ]
+    },
+    {
+      "name": "activerecord/fixture_readers: answers ActiveSupport::TestCase#%{accessor}",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/test_fixtures.rb",
+          "key": "ActiveRecord::TestFixtures#method_missing@0",
+          "bodies": [
+            "525f51d28de988e3c541b74803653098cfd7806682b1c748a1f5443d5138e9a4"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/test_fixtures.rb",
+          "key": "ActiveRecord::TestFixtures#active_record_fixture@0",
+          "bodies": [
+            "7aadd47ab51619a8049881a59086f355ae6f37f91381bf337cc98f87ed992126"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/test_fixtures.rb",
+          "key": "ActiveRecord::TestFixtures#access_fixture@0",
+          "bodies": [
+            "005ee2c02762e40238369f914a394c291164865c7c97e8227bfdc9db0dc466d3",
+            "342e218697b661a901f3a401dd6bfe5288d6ddb5954a4bdb64601457ec3a0c40"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/test_fixtures.rb",
+          "key": "ActiveRecord::TestFixtures::ClassMethods#fixtures@0",
+          "bodies": [
+            "d7af142c62219807ebac9d1918248f3d620709d8067bfd988c844f625d2af6a4"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/test_fixtures.rb",
+          "key": "ActiveRecord::TestFixtures::ClassMethods#setup_fixture_accessors@0",
+          "bodies": [
+            "fba072b874c1214d06200c639611c8eb5c2aa5c2bd8d1c90935f4cea8855fa44"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/fixtures.rb",
+          "key": "ActiveRecord::Fixture#find@0",
+          "bodies": [
+            "4b8ac072a16f5595f76c0575f071f44478170d31f188d305ed278bbf68d56e7e"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/fixtures.rb",
+          "key": "ActiveRecord::FixtureSet#read_fixture_files@0",
+          "bodies": [
+            "28101429a8de80069fb8b94caa047bca4117224d10a43f6bfcbcdc23e6eb9dac"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/fixtures.rb",
+          "key": "ActiveRecord::FixtureSet#default_fixture_model_class@0",
+          "bodies": [
+            "282158f5152df7a181beb35499523e94ca949e56562cc8e837cdc2d72fb3cbc1"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/fixtures.rb",
+          "key": "ActiveRecord::FixtureSet::<<self#default_fixture_model_name@0",
+          "bodies": [
+            "a579f4823f00beef3ee9eb658f548dcabf9d211b51249154351fb1a4f58b61de"
+          ]
+        }
+      ],
+      "typed": [],
+      "guards": [],
+      "answered": [
+        {
+          "owner": "ActiveSupport::TestCase",
+          "name": "%{accessor}",
+          "type": "(*untyped, **untyped) ?{ (untyped) -> untyped } -> untyped",
+          "answered_by": "ActiveRecord::TestFixtures#method_missing",
+          "enabled_by": "fixtures :all",
+          "required": "rails/test_help",
+          "expands": "unsettled_fixture_sets",
+          "by": [
+            "ActiveRecord::TestFixtures#method_missing",
+            "ActiveRecord::TestFixtures#active_record_fixture",
+            "ActiveRecord::TestFixtures#access_fixture",
+            "ActiveRecord::TestFixtures::ClassMethods#fixtures",
+            "ActiveRecord::TestFixtures::ClassMethods#setup_fixture_accessors",
+            "ActiveRecord::Fixture#find",
+            "ActiveRecord::FixtureSet#read_fixture_files",
+            "ActiveRecord::FixtureSet#default_fixture_model_class",
+            "ActiveRecord::FixtureSet::<<self#default_fixture_model_name"
+          ],
+          "untyped": "the text of its fixture file does not settle the names of its fixtures or its model, which sigfactory reads without running the file, so it stays untyped",
+          "overridden_by": [
+            "set_fixture_class",
+            "fixture_paths=",
+            "fixture_paths"
+          ]
+        }
+      ],
+      "assumed": [
+        "requiring rails/test_help includes ActiveRecord::TestFixtures in ActiveSupport::TestCase and starts its fixture_paths with test/fixtures, and no code of the app adds a path",
+        "the fixtures a test reads are the ones the fixture files name, loaded from those files"
       ]
     },
     {
@@ -828,6 +1066,7 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": [
         "The mappings made from devise_for keep their scope names and classes. The first scope supplies the default unless one was already set.",
         "The registered helpers define each mapping and the controller and view hooks include them at boot.",
@@ -923,7 +1162,8 @@
           "path": "lib/abstract_controller/rendering.rb",
           "key": "AbstractController::Rendering#render@0",
           "bodies": [
-            "0786584f146cc20a0c953e32cc733d0cff39d3c64e41d27c547e66d615c3e3b3"
+            "0786584f146cc20a0c953e32cc733d0cff39d3c64e41d27c547e66d615c3e3b3",
+            "a08c2dc5480f8d69c785eab3f21777edf1dadedb23117d909c1a74977c90cb2c"
           ]
         },
         {
@@ -987,6 +1227,7 @@
           "expands": "devise_mappings"
         }
       ],
+      "answered": [],
       "assumed": [
         "The mappings made from devise_for keep their scope names and classes. The first scope supplies the default unless one was already set.",
         "The registered helpers define each mapping and the controller and view hooks include them at boot.",
@@ -1029,6 +1270,7 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": [
         "The application installed at boot stays the instance of the class found in the application file.",
         "The application root and the cached configuration belong to that same application.",
@@ -1088,6 +1330,7 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": [
         "The application installed at boot stays the instance of the class found in the application file.",
         "The application root and the cached configuration belong to that same application.",
@@ -1131,6 +1374,7 @@
         }
       ],
       "guards": [],
+      "answered": [],
       "assumed": [
         "The application installed at boot stays the instance of the class found in the application file.",
         "The application root and the cached configuration belong to that same application.",
