@@ -7,20 +7,24 @@
 #
 #   ruby verification/targets/full_check.rb <app> <revision> <output> [--tests]
 #
-# With --tests it turns check_tests on too and keeps only the places in
-# test/ and spec/, for the tests' own KPI: their lines are not graded yet,
-# so they stay out of the app's count.
+# With --tests it turns check_tests and check_scripts on too and keeps only
+# the places outside the app's own code: test/ and spec/, and the config,
+# Rake tasks, and scripts check_scripts reads. Their lines are graded
+# apart, so they stay out of the app's count.
 require "json"
 require "open3"
 require_relative "check_counts"
 
 module FullCheck
   SWITCHES = %w[types_from_bodies check_templates].freeze
-  TESTS = %r{\A(test|spec)/}
+  WIDER = %w[check_tests check_scripts].freeze
+  # A place the plain check reads: app/ (its compiled templates included)
+  # and the Ruby files of lib/. A Rake task under lib/ is check_scripts'.
+  APP = %r{\A(app/|lib/.*\.rb\z)}
 
   def self.run(app, revision, output, tests: false)
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    switches = tests ? [*SWITCHES, "check_tests"] : SWITCHES
+    switches = tests ? [*SWITCHES, *WIDER] : SWITCHES
     config = File.join(app, "config/sigfactory.rb")
     File.open(config, "a") { |file| file.puts "", *switches.map { "Sigfactory.#{_1} = true" } }
     env = { "SIGFACTORY_CHECKER" => "scarp", "BUNDLE_GEMFILE" => nil }
@@ -41,11 +45,11 @@ module FullCheck
     File.write(output, JSON.generate(report) + "\n")
   end
 
-  # The places in test/ and spec/. A place folded into a first read
-  # outside them becomes the first read of its own group, so each group
-  # the tests keep still has one.
+  # The places outside app/ and lib/'s Ruby. A place folded into a first
+  # read in them becomes the first read of its own group, so each group
+  # kept still has one.
   def self.in_tests(rows)
-    kept = rows.select { TESTS.match?(_1.fetch("path")) }
+    kept = rows.reject { APP.match?(_1.fetch("path")) }
     ids = kept.filter_map { _1["finding_id"] }
     kept.map do |row|
       first = row["folded_into"]

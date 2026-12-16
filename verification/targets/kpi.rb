@@ -104,7 +104,7 @@ module Kpi
   # of its own. Its check lines are the app's lines and the tests' lines
   # together, with each count summed only where both sides have it. Its
   # seconds are what the second rename adds to the job.
-  ALL_ON = %w[types_from_bodies check_templates check_tests].freeze
+  ALL_ON = %w[types_from_bodies check_templates check_tests check_scripts].freeze
   ALL_ON_STEPS = ["job: rename_tests", "job: renamable_tests"].freeze
 
   def self.everything_on(document, checked, tests, ran)

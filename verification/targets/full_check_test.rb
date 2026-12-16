@@ -21,7 +21,8 @@ class FullCheckTest < Minitest::Test
             grep -q "^Sigfactory.types_from_bodies = true" config/sigfactory.rb
             grep -q "^Sigfactory.check_templates = true" config/sigfactory.rb
             if grep -q "^Sigfactory.check_tests = true" config/sigfactory.rb; then tests=true; else tests=false; fi
-            echo "{\"check_templates\":$TEMPLATES,\"types_from_bodies\":true,\"check_tests\":$tests}" > .sigfactory/facts.json ;;
+            if grep -q "^Sigfactory.check_scripts = true" config/sigfactory.rb; then scripts=true; else scripts=false; fi
+            echo "{\"check_templates\":$TEMPLATES,\"types_from_bodies\":true,\"check_tests\":$tests,\"check_scripts\":$scripts}" > .sigfactory/facts.json ;;
           rbs) touch generated ;;
           check)
             test -f generated
@@ -32,6 +33,9 @@ class FullCheckTest < Minitest::Test
               echo '{"path":"test/shop_test.rb","line":6,"column":5,"id":"Ruby::NoMethod","message":"missing price","folded_into":"a"}'
               echo '{"path":"spec/shop_spec.rb","line":8,"column":5,"id":"Ruby::NoMethod","message":"missing price","folded_into":"a"}'
               echo '{"path":"test/cart_test.rb","line":3,"column":1,"id":"Ruby::NoMethod","message":"missing total","finding_id":"b"}'
+              echo '{"path":"lib/shelf.rb","line":7,"column":1,"id":"Ruby::NoMethod","message":"missing shelf","finding_id":"c"}'
+              echo '{"path":"lib/tasks/shop.rake","line":9,"column":1,"id":"Ruby::NoMethod","message":"missing price","folded_into":"a"}'
+              echo '{"path":"config/routes.rb","line":5,"column":1,"id":"Ruby::NoMethod","message":"missing shelf","folded_into":"c"}'
             fi
             exit "$STATUS" ;;
           *) exit 2 ;;
@@ -49,23 +53,26 @@ class FullCheckTest < Minitest::Test
     shop(1) do |ok, report|
       assert ok
       assert_equal [true, true, "scarp", "shop"], report.values_at("check_templates", "types_from_bodies", "checker", "target_commit")
-      assert_equal [2, 4, 6, 8, 3], report.fetch("diagnostics").map { _1.fetch("line") }
-      assert_equal 2, report.dig("check", "lines")
+      assert_equal [2, 4, 6, 8, 3, 7, 9, 5], report.fetch("diagnostics").map { _1.fetch("line") }
+      assert_equal 3, report.dig("check", "lines")
       assert_kind_of Integer, report.fetch("seconds")
       refute report.key?("check_tests")
+      refute report.key?("check_scripts")
     end
   end
 
-  # With --tests the switch is on and only the places in test/ and spec/
-  # count. The first of them folded into a place in app/ takes over its
-  # group, so the group keeps one first read.
+  # With --tests both switches are on and only the places outside app/
+  # and lib/'s Ruby count: the tests, a Rake task, and config/. The first
+  # of them folded into a place in app/ or lib/ takes over its group, so
+  # the group keeps one first read.
   def test_the_tests_keep_their_own_places
     shop(1, tests: true) do |ok, report|
       assert ok
       assert report.fetch("check_tests")
-      assert_equal [6, 8, 3], report.fetch("diagnostics").map { _1.fetch("line") }
-      assert_equal ["a", nil, "b"], report.fetch("diagnostics").map { _1["finding_id"] }
-      assert_equal({ "places" => 3, "lines" => 2, "groups" => 2 }, report.fetch("check"))
+      assert report.fetch("check_scripts")
+      assert_equal [6, 8, 3, 9, 5], report.fetch("diagnostics").map { _1.fetch("line") }
+      assert_equal ["a", nil, "b", nil, "c"], report.fetch("diagnostics").map { _1["finding_id"] }
+      assert_equal({ "places" => 5, "lines" => 3, "groups" => 3 }, report.fetch("check"))
     end
   end
 

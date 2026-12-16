@@ -243,7 +243,8 @@ module Sigfactory
       project.reading(facts&.libraries&.loaded || [])
       tests = project.checking_tests(facts&.check_tests || false)
       db = project.checking_db(facts&.check_db || false)
-      project.added_libraries != added || tests || db
+      scripts = project.checking_scripts(facts&.check_scripts || false)
+      project.added_libraries != added || tests || db || scripts
     end
 
     # @rbs project: Project
@@ -1072,7 +1073,9 @@ module Sigfactory
                 [*([[Init::STEEPFILE, Facts::Untyped.new(subject: "test/ and spec/", reason: "#{reason}, so the checker does not read the tests although check_tests is on",
                                                         fix: "add `check \"test\"` to the target that checks app/", library: nil)]] if facts.check_tests),
                  *([[Init::STEEPFILE, Facts::Untyped.new(subject: "db/", reason: "#{reason}, so the checker does not read db/ although check_db is on",
-                                                        fix: "add `check \"db\"` to the target that checks app/", library: nil)]] if facts.check_db)]
+                                                        fix: "add `check \"db\"` to the target that checks app/", library: nil)]] if facts.check_db),
+                 *([[Init::STEEPFILE, Facts::Untyped.new(subject: "config/, Rake tasks, and scripts", reason: "#{reason}, so the checker does not read them although check_scripts is on",
+                                                        fix: "add `check \"config\"` and the other files to the target that checks app/", library: nil)]] if facts.check_scripts)]
               else
                 []
               end #: Array[[String, Facts::Untyped]]

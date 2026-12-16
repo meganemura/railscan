@@ -65,6 +65,7 @@ module Sigfactory
     # @rbs @libraries: Array[String]
     # @rbs @tests: bool
     # @rbs @db: bool
+    # @rbs @scripts: bool
     # @rbs @known: ^(String) -> bool
     # @rbs @self_of: ^(String) -> String?
     # @rbs @instance_of: ^(String) -> String?
@@ -137,9 +138,9 @@ module Sigfactory
     # that code calls or writes, so none of the file's answers are whole.
     attr_reader :failed #: Hash[String, String]
 
-    # Why the checker does not read test/ and spec/, or db/, although the
-    # app turns check_tests or check_db on, nil when it reads them or both
-    # switches are off.
+    # Why the checker does not read test/ and spec/, db/, or the app's other
+    # Ruby, although the app turns check_tests, check_db, or check_scripts
+    # on, nil when it reads them or every switch is off.
     attr_reader :tests_unread #: String?
 
     # @rbs root: String
@@ -155,6 +156,7 @@ module Sigfactory
       @libraries = []
       @tests = false
       @db = false
+      @scripts = false
       @tests_unread = nil
       @known = ->(_) { false } #: ^(String) -> bool
       @self_of = ->(_) {} #: ^(String) -> String?
@@ -189,7 +191,7 @@ module Sigfactory
       shared = plain.targets.any? { _1.target_options.nil? } ? missing.call(plain.global_options) : [] #: Array[String]
       own = plain.targets.select(&:target_options).to_h { [_1.name.to_s, missing.call(_1.target_options)] }
       @steepfile = Steepfile.with_libraries(written, shared, own)
-      @steepfile = with_tests(@steepfile) if @tests || @db
+      @steepfile = with_tests(@steepfile) if @tests || @db || @scripts
       @steep = steep_of(@steepfile)
       @service = nil
       @loaded = false
@@ -225,6 +227,21 @@ module Sigfactory
 
       before = @steepfile
       @db = on
+      @tests_unread = nil
+      reading(@libraries)
+      @steepfile != before
+    end
+
+    # Reads the app's other Ruby too (Project#scripts), in the same target
+    # as the tests, as config/sigfactory.rb's check_scripts says. Whether it
+    # changed what the checker reads.
+    # @rbs on: bool
+    #: (bool) -> bool
+    def checking_scripts(on)
+      return false if on == @scripts
+
+      before = @steepfile
+      @scripts = on
       @tests_unread = nil
       reading(@libraries)
       @steepfile != before
@@ -379,7 +396,44 @@ module Sigfactory
       end
       wanted = [*(%w[test spec] if @tests), *("db" if @db)] #: Array[String]
       folders = wanted.select { |folder| File.directory?(File.join(@root, folder)) && checked.values.flatten.none? { _1.start_with?("#{folder}/") } }
-      Steepfile.with_checks(text, app.first, folders)
+      read = checked.values.flatten.to_set
+      files = @scripts ? scripts.reject { read.include?(_1) } : [] #: Array[String]
+      Steepfile.with_checks(text, app.first, folders + files)
+    end
+
+    # Folders at the top that hold no Ruby of the app's own, or Ruby another
+    # switch reads: the tests (check_tests), db/ (check_db), the signatures,
+    # and what a tool writes or installs.
+    NOT_SCRIPTS = %w[test spec db sig vendor node_modules tmp log storage coverage public].freeze #: Array[String]
+
+    # Ruby files Bundler or sigfactory reads, not the app: checking them
+    # would ask for their DSL, which no signature of the app declares.
+    TOOL_FILES = %w[Gemfile config/sigfactory.rb].freeze #: Array[String]
+
+    # The app's Ruby that none of app/, lib/, the tests, or db/ holds, as
+    # paths from the root: config/ (the routes and the initializers), the
+    # Rake tasks, the Rakefile, config.ru, a script under bin/ or script/
+    # whose first line runs Ruby, and any other Ruby at the top. Each is a
+    # path of its own, not a folder, because Steep reads only `.rb` in a
+    # folder and a Rake task or a script has no such extension. A path a
+    # glob would read as a pattern is left out, since the Steepfile names
+    # patterns.
+    #: () -> Array[String]
+    def scripts
+      Dir.glob("**/*", base: @root).sort.select do |path|
+        next false if NOT_SCRIPTS.include?(path.split("/").first) || TOOL_FILES.include?(path) || path.end_with?(".gemspec") || path.match?(/[*?\[\]{}\\]/)
+
+        full = File.join(@root, path)
+        next false unless File.file?(full)
+
+        if path.end_with?(".rb", ".rake", ".ru") || File.basename(path) == "Rakefile"
+          true
+        elsif File.extname(path).empty? && path.start_with?("bin/", "script/")
+          File.open(full, "rb") { _1.gets.to_s }.match?(/\A#!.*\bruby\b/)
+        else
+          false
+        end
+      end
     end
 
     # The project of the app at root, checked by scarp where its gem and
