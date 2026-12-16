@@ -125,6 +125,7 @@ class ::Tracking::Scan < ::Tracking::Record
   private def self.__class_attr_defined_enums: () ?{ (untyped) -> untyped } -> untyped
   private def self.__class_attr_defined_enums=: (untyped new_value) ?{ (untyped) -> untyped } -> untyped
 
+  def self.eager_load: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
   def self.exists?: (?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?shipment_id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?place: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?scanned_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Set[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?] | ::ActiveRecord::Relation, ?shipment: ::Tracking::Shipment? | ::Array[::Tracking::Shipment] | ::Tracking::Shipment::ActiveRecord_Relation | ::Tracking::Shipment::ActiveRecord_Associations_CollectionProxy | ::Hash[::Symbol | ::String, untyped], ?tracking_scans: untyped, ?tracking_shipments: untyped) -> bool
                   | ({ ?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?shipment_id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?place: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?scanned_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Set[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?] | ::ActiveRecord::Relation, ?shipment: ::Tracking::Shipment? | ::Array[::Tracking::Shipment] | ::Tracking::Shipment::ActiveRecord_Relation | ::Tracking::Shipment::ActiveRecord_Associations_CollectionProxy | ::Hash[::Symbol | ::String, untyped], ?tracking_scans: untyped, ?tracking_shipments: untyped } conditions) -> bool
                   | () -> bool
@@ -144,8 +145,16 @@ class ::Tracking::Scan < ::Tracking::Record
   def self.first: () -> ::Tracking::Scan? | (::Integer) -> ::Array[::Tracking::Scan]
   def self.first!: () -> ::Tracking::Scan
   def self.in_batches: (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) { (::Tracking::Scan::ActiveRecord_Relation) -> void } -> nil | (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) -> ::ActiveRecord::Batches::BatchEnumerator
+  def self.includes: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
+  def self.joins: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
+                | (::String sql) -> ::Tracking::Scan::ActiveRecord_Relation
   def self.last: () -> ::Tracking::Scan? | (::Integer) -> ::Array[::Tracking::Scan]
   def self.last!: () -> ::Tracking::Scan
+  def self.left_outer_joins: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
+                           | (::String sql) -> ::Tracking::Scan::ActiveRecord_Relation
+  def self.order: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?shipment_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?place: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?scanned_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?tracking_scans: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?tracking_shipments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Tracking::Scan::ActiveRecord_Relation
+  def self.preload: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
+  def self.reorder: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?shipment_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?place: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?scanned_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?tracking_scans: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?tracking_shipments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Tracking::Scan::ActiveRecord_Relation
   def self.take: () -> ::Tracking::Scan? | (::Integer) -> ::Array[::Tracking::Scan]
   def self.take!: () -> ::Tracking::Scan
   def self.find_signed: (untyped signed_id, ?purpose: untyped, ?on_rotation: untyped) -> ::Tracking::Scan?
@@ -184,8 +193,6 @@ class ::Tracking::Scan < ::Tracking::Record
   def self.create!: (?id: ::Integer, ?shipment_id: ::Integer, ?place: ::String, ?scanned_at: (::ActiveSupport::TimeWithZone | ::Time)?, ?shipment: ::Tracking::Shipment?) ?{ (::Tracking::Scan & ::Tracking::Scan::_Unsaved) -> void } -> ::Tracking::Scan
                   | ({ ?id: ::Integer, ?shipment_id: ::Integer, ?place: ::String, ?scanned_at: (::ActiveSupport::TimeWithZone | ::Time)?, ?shipment: ::Tracking::Shipment? } attributes) ?{ (::Tracking::Scan & ::Tracking::Scan::_Unsaved) -> void } -> ::Tracking::Scan
                   | (::Hash[::String, untyped] attributes) ?{ (::Tracking::Scan & ::Tracking::Scan::_Unsaved) -> void } -> ::Tracking::Scan
-  def self.order: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?shipment_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?place: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?scanned_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?tracking_scans: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?tracking_shipments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Tracking::Scan::ActiveRecord_Relation
-  def self.reorder: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?shipment_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?place: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?scanned_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?tracking_scans: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?tracking_shipments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Tracking::Scan::ActiveRecord_Relation
   def self.select: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> ::Tracking::Scan::ActiveRecord_Relation
                  | () { (::Tracking::Scan) -> boolish } -> ::Array[::Tracking::Scan]
   def self.group: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> untyped
@@ -211,15 +218,8 @@ class ::Tracking::Scan < ::Tracking::Record
               | [T] (?T initial_value) { (::Tracking::Scan) -> T } -> T
   def self.average: (:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute column) -> untyped
   def self.calculate: (::Symbol | ::String operation, :id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute | nil column) -> untyped
-  def self.includes: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
-  def self.preload: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
-  def self.eager_load: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
-  def self.joins: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
-                | (::String sql) -> ::Tracking::Scan::ActiveRecord_Relation
   def self.left_joins: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
                      | (::String sql) -> ::Tracking::Scan::ActiveRecord_Relation
-  def self.left_outer_joins: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
-                           | (::String sql) -> ::Tracking::Scan::ActiveRecord_Relation
 end
 
 %a{implemented_by: ::Tracking::Scan}
@@ -232,6 +232,7 @@ end
 class ::Tracking::Scan::ActiveRecord_Relation < ::ActiveRecord::Relation
   include ::Enumerable[::Tracking::Scan]
 
+  def eager_load: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
   def exists?: (?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?shipment_id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?place: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?scanned_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Set[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?] | ::ActiveRecord::Relation, ?shipment: ::Tracking::Shipment? | ::Array[::Tracking::Shipment] | ::Tracking::Shipment::ActiveRecord_Relation | ::Tracking::Shipment::ActiveRecord_Associations_CollectionProxy | ::Hash[::Symbol | ::String, untyped], ?tracking_scans: untyped, ?tracking_shipments: untyped) -> bool
              | ({ ?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?shipment_id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?place: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?scanned_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Set[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?] | ::ActiveRecord::Relation, ?shipment: ::Tracking::Shipment? | ::Array[::Tracking::Shipment] | ::Tracking::Shipment::ActiveRecord_Relation | ::Tracking::Shipment::ActiveRecord_Associations_CollectionProxy | ::Hash[::Symbol | ::String, untyped], ?tracking_scans: untyped, ?tracking_shipments: untyped } conditions) -> bool
              | () -> bool
@@ -251,8 +252,16 @@ class ::Tracking::Scan::ActiveRecord_Relation < ::ActiveRecord::Relation
   def first: () -> ::Tracking::Scan? | (::Integer) -> ::Array[::Tracking::Scan]
   def first!: () -> ::Tracking::Scan
   def in_batches: (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) { (::Tracking::Scan::ActiveRecord_Relation) -> void } -> nil | (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) -> ::ActiveRecord::Batches::BatchEnumerator
+  def includes: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
+  def joins: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
+           | (::String sql) -> ::Tracking::Scan::ActiveRecord_Relation
   def last: () -> ::Tracking::Scan? | (::Integer) -> ::Array[::Tracking::Scan]
   def last!: () -> ::Tracking::Scan
+  def left_outer_joins: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
+                      | (::String sql) -> ::Tracking::Scan::ActiveRecord_Relation
+  def order: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?shipment_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?place: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?scanned_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?tracking_scans: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?tracking_shipments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Tracking::Scan::ActiveRecord_Relation
+  def preload: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
+  def reorder: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?shipment_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?place: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?scanned_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?tracking_scans: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?tracking_shipments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Tracking::Scan::ActiveRecord_Relation
   def take: () -> ::Tracking::Scan? | (::Integer) -> ::Array[::Tracking::Scan]
   def take!: () -> ::Tracking::Scan
   def find_signed: (untyped signed_id, ?purpose: untyped, ?on_rotation: untyped) -> ::Tracking::Scan?
@@ -294,8 +303,6 @@ class ::Tracking::Scan::ActiveRecord_Relation < ::ActiveRecord::Relation
   def create!: (?id: ::Integer, ?shipment_id: ::Integer, ?place: ::String, ?scanned_at: (::ActiveSupport::TimeWithZone | ::Time)?, ?shipment: ::Tracking::Shipment?) ?{ (::Tracking::Scan & ::Tracking::Scan::_Unsaved) -> void } -> ::Tracking::Scan
              | ({ ?id: ::Integer, ?shipment_id: ::Integer, ?place: ::String, ?scanned_at: (::ActiveSupport::TimeWithZone | ::Time)?, ?shipment: ::Tracking::Shipment? } attributes) ?{ (::Tracking::Scan & ::Tracking::Scan::_Unsaved) -> void } -> ::Tracking::Scan
              | (::Hash[::String, untyped] attributes) ?{ (::Tracking::Scan & ::Tracking::Scan::_Unsaved) -> void } -> ::Tracking::Scan
-  def order: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?shipment_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?place: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?scanned_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?tracking_scans: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?tracking_shipments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Tracking::Scan::ActiveRecord_Relation
-  def reorder: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?shipment_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?place: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?scanned_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?tracking_scans: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?tracking_shipments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Tracking::Scan::ActiveRecord_Relation
   def select: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> ::Tracking::Scan::ActiveRecord_Relation
             | () { (::Tracking::Scan) -> boolish } -> ::Array[::Tracking::Scan]
   def group: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> untyped
@@ -321,15 +328,8 @@ class ::Tracking::Scan::ActiveRecord_Relation < ::ActiveRecord::Relation
          | [T] (?T initial_value) { (::Tracking::Scan) -> T } -> T
   def average: (:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute column) -> untyped
   def calculate: (::Symbol | ::String operation, :id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute | nil column) -> untyped
-  def includes: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
-  def preload: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
-  def eager_load: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
-  def joins: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
-           | (::String sql) -> ::Tracking::Scan::ActiveRecord_Relation
   def left_joins: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
                 | (::String sql) -> ::Tracking::Scan::ActiveRecord_Relation
-  def left_outer_joins: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
-                      | (::String sql) -> ::Tracking::Scan::ActiveRecord_Relation
   def any?: (*untyped args) ?{ (untyped) -> untyped } -> untyped
   def as_json: (*untyped, **untyped) ?{ (untyped) -> untyped } -> untyped
   def compact: (*untyped, **untyped) ?{ (untyped) -> untyped } -> untyped
@@ -349,6 +349,7 @@ end
 class ::Tracking::Scan::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Associations::CollectionProxy
   include ::Enumerable[::Tracking::Scan]
 
+  def eager_load: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
   def exists?: (?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?shipment_id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?place: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?scanned_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Set[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?] | ::ActiveRecord::Relation, ?shipment: ::Tracking::Shipment? | ::Array[::Tracking::Shipment] | ::Tracking::Shipment::ActiveRecord_Relation | ::Tracking::Shipment::ActiveRecord_Associations_CollectionProxy | ::Hash[::Symbol | ::String, untyped], ?tracking_scans: untyped, ?tracking_shipments: untyped) -> bool
              | ({ ?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?shipment_id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?place: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?scanned_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Set[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?] | ::ActiveRecord::Relation, ?shipment: ::Tracking::Shipment? | ::Array[::Tracking::Shipment] | ::Tracking::Shipment::ActiveRecord_Relation | ::Tracking::Shipment::ActiveRecord_Associations_CollectionProxy | ::Hash[::Symbol | ::String, untyped], ?tracking_scans: untyped, ?tracking_shipments: untyped } conditions) -> bool
              | () -> bool
@@ -368,8 +369,16 @@ class ::Tracking::Scan::ActiveRecord_Associations_CollectionProxy < ::ActiveReco
   def first: () -> ::Tracking::Scan? | (::Integer) -> ::Array[::Tracking::Scan]
   def first!: () -> ::Tracking::Scan
   def in_batches: (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) { (untyped) -> void } -> nil | (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) -> ::ActiveRecord::Batches::BatchEnumerator
+  def includes: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
+  def joins: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
+           | (::String sql) -> ::Tracking::Scan::ActiveRecord_Relation
   def last: () -> ::Tracking::Scan? | (::Integer) -> ::Array[::Tracking::Scan]
   def last!: () -> ::Tracking::Scan
+  def left_outer_joins: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
+                      | (::String sql) -> ::Tracking::Scan::ActiveRecord_Relation
+  def order: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?shipment_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?place: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?scanned_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?tracking_scans: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?tracking_shipments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Tracking::Scan::ActiveRecord_Relation
+  def preload: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
+  def reorder: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?shipment_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?place: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?scanned_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?tracking_scans: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?tracking_shipments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Tracking::Scan::ActiveRecord_Relation
   def take: () -> ::Tracking::Scan? | (::Integer) -> ::Array[::Tracking::Scan]
   def take!: () -> ::Tracking::Scan
   def find_signed: (untyped signed_id, ?purpose: untyped, ?on_rotation: untyped) -> ::Tracking::Scan?
@@ -411,8 +420,6 @@ class ::Tracking::Scan::ActiveRecord_Associations_CollectionProxy < ::ActiveReco
   def create!: (?id: ::Integer, ?shipment_id: ::Integer, ?place: ::String, ?scanned_at: (::ActiveSupport::TimeWithZone | ::Time)?, ?shipment: ::Tracking::Shipment?) ?{ (::Tracking::Scan & ::Tracking::Scan::_Unsaved) -> void } -> ::Tracking::Scan
              | ({ ?id: ::Integer, ?shipment_id: ::Integer, ?place: ::String, ?scanned_at: (::ActiveSupport::TimeWithZone | ::Time)?, ?shipment: ::Tracking::Shipment? } attributes) ?{ (::Tracking::Scan & ::Tracking::Scan::_Unsaved) -> void } -> ::Tracking::Scan
              | (::Hash[::String, untyped] attributes) ?{ (::Tracking::Scan & ::Tracking::Scan::_Unsaved) -> void } -> ::Tracking::Scan
-  def order: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?shipment_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?place: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?scanned_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?tracking_scans: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?tracking_shipments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Tracking::Scan::ActiveRecord_Relation
-  def reorder: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?shipment_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?place: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?scanned_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?tracking_scans: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?tracking_shipments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Tracking::Scan::ActiveRecord_Relation
   def select: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> ::Tracking::Scan::ActiveRecord_Relation
             | () { (::Tracking::Scan) -> boolish } -> ::Array[::Tracking::Scan]
   def group: (*(:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> untyped
@@ -438,15 +445,8 @@ class ::Tracking::Scan::ActiveRecord_Associations_CollectionProxy < ::ActiveReco
          | [T] (?T initial_value) { (::Tracking::Scan) -> T } -> T
   def average: (:id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute column) -> untyped
   def calculate: (::Symbol | ::String operation, :id | :shipment_id | :place | :scanned_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute | nil column) -> untyped
-  def includes: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
-  def preload: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
-  def eager_load: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
-  def joins: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
-           | (::String sql) -> ::Tracking::Scan::ActiveRecord_Relation
   def left_joins: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
                 | (::String sql) -> ::Tracking::Scan::ActiveRecord_Relation
-  def left_outer_joins: (*(:shipment), **untyped nested) -> ::Tracking::Scan::ActiveRecord_Relation
-                      | (::String sql) -> ::Tracking::Scan::ActiveRecord_Relation
   def any?: (*untyped args) ?{ (untyped) -> untyped } -> untyped
   def as_json: (*untyped, **untyped) ?{ (untyped) -> untyped } -> untyped
   def compact: (*untyped, **untyped) ?{ (untyped) -> untyped } -> untyped
