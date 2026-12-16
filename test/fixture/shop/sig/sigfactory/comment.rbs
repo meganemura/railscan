@@ -137,6 +137,10 @@ class ::Comment < ::ApplicationRecord
                   | ({ ?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?commentable_type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?commentable_id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?body: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Set[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?] | ::ActiveRecord::Relation, ?commentable: untyped, ?comments: untyped } conditions) -> bool
                   | () -> bool
                   | (::Integer | ::Array[untyped] | false conditions) -> bool
+  def self.find: (::Integer id) -> ::Comment
+               | (::Array[::Integer] ids) -> ::Array[::Comment]
+               | (::Integer, ::Integer, *::Integer) -> untyped
+               | () { (::Comment) -> boolish } -> ::Comment?
   def self.find_by: (?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?commentable_type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?commentable_id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?body: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Set[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?] | ::ActiveRecord::Relation, ?commentable: untyped, ?comments: untyped) -> ::Comment?
                   | ({ ?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?commentable_type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?commentable_id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?body: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Set[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?] | ::ActiveRecord::Relation, ?commentable: untyped, ?comments: untyped } conditions) -> ::Comment?
                   | (::String sql, *untyped binds) -> ::Comment?
@@ -224,10 +228,6 @@ class ::Comment < ::ApplicationRecord
                      | (::String sql) -> ::Comment::ActiveRecord_Relation
   def self.left_outer_joins: (*(:commentable), **untyped nested) -> ::Comment::ActiveRecord_Relation
                            | (::String sql) -> ::Comment::ActiveRecord_Relation
-  def self.find: (::Integer id) -> ::Comment
-               | (::Array[::Integer] ids) -> ::Array[::Comment]
-               | (::Integer, ::Integer, *::Integer) -> ::Array[::Comment]
-               | () { (::Comment) -> boolish } -> ::Comment?
   private def respond_to_missing?: (untyped name, ?untyped include_private) ?{ (?) -> untyped } -> untyped
 end
 
@@ -247,6 +247,10 @@ class ::Comment::ActiveRecord_Relation < ::ActiveRecord::Relation
              | ({ ?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?commentable_type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?commentable_id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?body: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Set[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?] | ::ActiveRecord::Relation, ?commentable: untyped, ?comments: untyped } conditions) -> bool
              | () -> bool
              | (::Integer | ::Array[untyped] | false conditions) -> bool
+  def find: (::Integer id) -> ::Comment
+          | (::Array[::Integer] ids) -> ::Array[::Comment]
+          | (::Integer, ::Integer, *::Integer) -> untyped
+          | () { (::Comment) -> boolish } -> ::Comment?
   def find_by: (?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?commentable_type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?commentable_id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?body: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Set[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?] | ::ActiveRecord::Relation, ?commentable: untyped, ?comments: untyped) -> ::Comment?
              | ({ ?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?commentable_type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?commentable_id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?body: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Set[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?] | ::ActiveRecord::Relation, ?commentable: untyped, ?comments: untyped } conditions) -> ::Comment?
              | (::String sql, *untyped binds) -> ::Comment?
@@ -337,10 +341,6 @@ class ::Comment::ActiveRecord_Relation < ::ActiveRecord::Relation
                 | (::String sql) -> ::Comment::ActiveRecord_Relation
   def left_outer_joins: (*(:commentable), **untyped nested) -> ::Comment::ActiveRecord_Relation
                       | (::String sql) -> ::Comment::ActiveRecord_Relation
-  def find: (::Integer id) -> ::Comment
-          | (::Array[::Integer] ids) -> ::Array[::Comment]
-          | (::Integer, ::Integer, *::Integer) -> ::Array[::Comment]
-          | () { (::Comment) -> boolish } -> ::Comment?
   def any?: (*untyped args) ?{ (untyped) -> untyped } -> untyped
   def as_json: (*untyped, **untyped) ?{ (untyped) -> untyped } -> untyped
   def compact: (*untyped, **untyped) ?{ (untyped) -> untyped } -> untyped
@@ -364,6 +364,10 @@ class ::Comment::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Ass
              | ({ ?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?commentable_type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?commentable_id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?body: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Set[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?] | ::ActiveRecord::Relation, ?commentable: untyped, ?comments: untyped } conditions) -> bool
              | () -> bool
              | (::Integer | ::Array[untyped] | false conditions) -> bool
+  def find: (::Integer id) -> ::Comment
+          | (::Array[::Integer] ids) -> untyped
+          | (::Integer, ::Integer, *::Integer) -> untyped
+          | () { (::Comment) -> boolish } -> ::Comment?
   def find_by: (?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?commentable_type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?commentable_id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?body: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Set[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?] | ::ActiveRecord::Relation, ?commentable: untyped, ?comments: untyped) -> ::Comment?
              | ({ ?id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?commentable_type: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?commentable_id: ::Integer? | ::Array[::Integer? | ::Range[::Integer?]] | ::Set[::Integer? | ::Range[::Integer?]] | ::Range[::Integer?] | ::ActiveRecord::Relation, ?body: ::String? | ::Array[::String? | ::Range[::String?]] | ::Set[::String? | ::Range[::String?]] | ::Range[::String?] | ::ActiveRecord::Relation, ?created_at: (::ActiveSupport::TimeWithZone | ::Time)? | ::Array[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Set[(::ActiveSupport::TimeWithZone | ::Time)? | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?]] | ::Range[(::ActiveSupport::TimeWithZone | ::Time)?] | ::ActiveRecord::Relation, ?commentable: untyped, ?comments: untyped } conditions) -> ::Comment?
              | (::String sql, *untyped binds) -> ::Comment?
@@ -454,10 +458,6 @@ class ::Comment::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Ass
                 | (::String sql) -> ::Comment::ActiveRecord_Relation
   def left_outer_joins: (*(:commentable), **untyped nested) -> ::Comment::ActiveRecord_Relation
                       | (::String sql) -> ::Comment::ActiveRecord_Relation
-  def find: (::Integer id) -> ::Comment
-          | (::Array[::Integer] ids) -> ::Array[::Comment]
-          | (::Integer, ::Integer, *::Integer) -> ::Array[::Comment]
-          | () { (::Comment) -> boolish } -> ::Comment?
   def any?: (*untyped args) ?{ (untyped) -> untyped } -> untyped
   def as_json: (*untyped, **untyped) ?{ (untyped) -> untyped } -> untyped
   def compact: (*untyped, **untyped) ?{ (untyped) -> untyped } -> untyped

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `find` now checks the key lookup methods. Several ids can give a single row. An array on a loaded collection can contain nil. Both results stay untyped.
+
 - The column types for `find_by`, `find_by!` and `exists?` now require the Active Record methods the gem checked.
 
 - A relation's and an association proxy's copy of a model's class method now carries `%a{forwards_to: ::Model.name}` (or `::Module#name` for a module the model extends), where the app holds the bodies of Active Record's relation delegation that sigfactory checked. A rename tool reads the mark and renames the class method and its calls on a relation together.

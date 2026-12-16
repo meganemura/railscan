@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
-# The contract of the finders that take a count: first, last, and take on
+# The return types of lookups by id, by column and by position.
+# The finders that take a count are first, last, and take on
 # a model, its relation, and its collection give one record of the model
 # or nil, and with a count an Array of the model's records. README.md
 # beside this file says what it stands on. The forms ending in ! raise
@@ -24,11 +25,17 @@ module Contracts
 
     stands_on "activerecord",
       "lib/active_record/core.rb" => [
+        "ActiveRecord::Core::ClassMethods#find: cached_find_by([primary_key], [id]) ||",
         "cached_find_by(hash.keys, hash.values)",
         "find_by(*args) || where(*args).raise_record_not_found_exception!",
         "ActiveRecord::Core::ClassMethods#cached_find_by: statement.execute(values.flatten, connection).then do |r|"
       ],
       "lib/active_record/relation/finder_methods.rb" => [
+        "ActiveRecord::FinderMethods#find: find_with_ids(*args)",
+        "ActiveRecord::FinderMethods#find_with_ids: result = find_one(ids.first)",
+        "ActiveRecord::FinderMethods#find_one: raise_record_not_found_exception!(id, 0, 1) unless record",
+        "ActiveRecord::FinderMethods#find_some: relation = where(primary_key => ids)",
+        "ActiveRecord::FinderMethods#find_some_ordered: relation = relation.where(primary_key => ids)",
         "where(arg, *args).take", "where(arg, *args).take!", "def exists?(conditions = :none)",
         "first || raise_record_not_found_exception!", "last || raise_record_not_found_exception!", "take || raise_record_not_found_exception!",
         "def first(limit = nil)", "find_nth 0", "find_nth_with_limit(0, limit)",
@@ -43,7 +50,12 @@ module Contracts
         "ActiveRecord::FinderMethods#find_take_with_limit: limit(limit).to_a"
       ],
       "lib/active_record/relation.rb" => ["def records # :nodoc:", "@records"],
+      "lib/active_record/associations/collection_association.rb" => [
+        "ActiveRecord::Associations::CollectionAssociation#find: scope.find(*args)",
+        "ActiveRecord::Associations::CollectionAssociation#find_by_scan: record = load_target.detect { |r| id == r.id.to_s }"
+      ],
       "lib/active_record/associations/collection_proxy.rb" => [
+        "ActiveRecord::Associations::CollectionProxy#find: @association.find(*args)",
         "def last(limit = nil)", "load_target if find_from_target?",
         "ActiveRecord::Associations::CollectionProxy#take: super",
         "ActiveRecord::Associations::CollectionProxy#find_nth_with_limit: super"
@@ -138,6 +150,26 @@ module Contracts
           answered_by: "ActiveRecord::Core::ClassMethods"
       end
     end
+
+    # The registry fills in the key type, keeping the four results in
+    # order. A loaded inverse collection can wrap a missing record in
+    # an array. Repeated arguments can collapse to a single record.
+    def self.lookup(array)
+      "(untyped id) -> ::%{model} | (::Array[untyped] ids) -> #{array} | " \
+        "(untyped, untyped, *untyped) -> untyped | () { (::%{model}) -> boolish } -> ::%{model}?"
+    end
+
+    FIND = [*TAKE, *%w[find find_with_ids find_one find_some find_some_ordered].map { "ActiveRecord::FinderMethods##{_1}" }].freeze
+    gives "%{model}::ActiveRecord_Relation#find", lookup("::Array[::%{model}]"), by: FIND,
+      expands: "models", registry: "find", answered_by: "ActiveRecord::FinderMethods"
+    gives "%{model}::ActiveRecord_Associations_CollectionProxy#find", lookup("untyped"),
+      by: [*FIND, "ActiveRecord::Associations::CollectionProxy#find", "ActiveRecord::Associations::CollectionAssociation#find",
+           "ActiveRecord::Associations::CollectionAssociation#find_by_scan"],
+      expands: "models", registry: "find", answered_by: "ActiveRecord::Associations::CollectionProxy"
+    gives "%{model}::<<self#find", lookup("::Array[::%{model}]"),
+      by: [*FIND, *DELEGATE, "ActiveRecord::Scoping::Named::ClassMethods#all",
+           "ActiveRecord::Core::ClassMethods#find", "ActiveRecord::Core::ClassMethods#cached_find_by"],
+      expands: "models", registry: "find", answered_by: "ActiveRecord::Core::ClassMethods"
 
     def self.write(page)
       page.observed
