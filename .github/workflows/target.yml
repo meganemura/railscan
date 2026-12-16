@@ -344,6 +344,9 @@ jobs:
               revision=$(git -C "verification/targets/$TARGET" rev-parse HEAD)
               ruby verification/targets/full_check.rb "$app" "$revision" "$RUNNER_TEMP/renamable/full_check.json"
             fi
+            if [[ $MODE == templates-on ]]; then
+              bundle exec ruby -Ilib verification/targets/view_ivars.rb "$app" || true
+            fi
             if [[ $MODE == shipped-on ]]; then
               check_copy "$RUNNER_TEMP/after.jsonl"
               ruby verification/targets/check_counts.rb "$RUNNER_TEMP/renamable" \
