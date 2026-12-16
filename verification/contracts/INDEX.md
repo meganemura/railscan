@@ -828,7 +828,8 @@ select and reselect with the model's own columns on the class, a relation, or a 
 
 - Folder: [gems/activerecord/selected_columns](gems/activerecord/selected_columns/)
 - Reads the signatures after: `model_members`
-- Stands on activerecord: 5 lines of 1 file
+- Stands on activerecord: 7 lines of 4 files
+- Stands on activesupport: 2 lines of 2 files
 - Conformance: runs on the gems that the conformances share
 - Takes for true: The model's class body does not define select or reselect, and no module it extends does
 - Takes for true: A record of a relation that selected some columns raises ActiveModel::MissingAttributeError on a reader of another column: the type does not refuse that call
@@ -923,10 +924,22 @@ first, last, and take on a model, its relation, and its collection: one record o
 
 - Folder: [gems/activerecord/record_finders](gems/activerecord/record_finders/)
 - Reads the signatures after: `relation_batches`
-- Stands on activerecord: 25 lines of 5 files
+- Stands on activerecord: 40 lines of 7 files
 - Stands on activesupport: 2 lines of 2 files
 - Conformance: runs on the gems that the conformances share
 - Takes for true: a model's relation class, its collection class, and its own object answer first, last, take and their forms ending in ! with Active Record's own defs; the gem withholds the type where the app holds another
+- Lean model: none
+
+### query_builders
+
+Filtering, ordering, joining and loading associations keep the relation of the same model.
+
+- Folder: [gems/activerecord/query_builders](gems/activerecord/query_builders/)
+- Reads the signatures after: `record_finders`
+- Stands on activerecord: 25 lines of 7 files
+- Stands on activesupport: 2 lines of 2 files
+- Conformance: runs on the gems that the conformances share
+- Takes for true: The app keeps the model and its association scopes on the same model
 - Lean model: none
 
 ### record_persistence
