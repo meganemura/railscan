@@ -455,7 +455,7 @@ def self.check_tests = @check_tests
         rescue Exception => e # rubocop:disable Lint/RescueException
           "#{name}: #{e.class}: #{e.message[0, 200]}"
         end
-        entry[:debug] = missing.map { |m| [m["path"], *m["nesting"].map { probe.call(_1) }, probe.call(m["path"])] }
+        File.write("/tmp/sigfactory-debug.txt", [feature, missing.map { |m| [m["path"], *m["nesting"].map { probe.call(_1) }, probe.call(m["path"])] }].inspect + "\n", mode: "a")
         named.concat(answered)
         # A name may also be a module asked about, which the rows of the
         # modules describe only where a spec group can include it.

@@ -7,3 +7,4 @@ p facts["referenced"]&.select { _1["path"].include?("Capybara") }
 p (facts["outside"] || []).map { _1.dig("namespace", "name") }.grep(/Capybara/)
 p (facts["untyped_constants"] || []).first(20)
 facts["test_libraries"].each { puts [_1["feature"], _1["debug"]].inspect }
+puts File.read("/tmp/sigfactory-debug.txt") if File.exist?("/tmp/sigfactory-debug.txt")
