@@ -134,7 +134,7 @@ module Sigfactory
     def self.related?(parents, reader, writer)
       down, rooted_down = ancestry(parents, reader)
       up, rooted_up = ancestry(parents, writer)
-      down.include?(writer) || up.include?(reader) || !rooted_down || !rooted_up
+      down.include?(writer) || up.include?(reader)
     end
 
     # Whether a class's whole ancestry is known and holds neither the
