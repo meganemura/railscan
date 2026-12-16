@@ -1,0 +1,2745 @@
+{
+  "target": "writebook",
+  "sigfactory": "88f31e6eabf65bf1ab30f57f27a4c5c01ea6a0af",
+  "target_commit": "45422f2d243e364d9ec69baae28eafca5f330164",
+  "started": "2026-12-16T02:15:01Z",
+  "status": 1,
+  "stages": [
+    [
+      "prepare static copy",
+      0.144
+    ],
+    [
+      "prepare archives",
+      0.329
+    ],
+    [
+      "prepare booted copy",
+      0.003
+    ],
+    [
+      "prepare shop bundle",
+      0.003
+    ],
+    [
+      "reached and inventory",
+      14.758
+    ],
+    [
+      "conformance action_callbacks",
+      61.645
+    ],
+    [
+      "conformance actions",
+      33.251
+    ],
+    [
+      "conformance application_surface",
+      7.13
+    ],
+    [
+      "conformance assertion_calls",
+      8.172
+    ],
+    [
+      "conformance assertions",
+      10.86
+    ],
+    [
+      "conformance association_extensions",
+      12.982
+    ],
+    [
+      "conformance association_macros",
+      11.191
+    ],
+    [
+      "conformance attribute_aliases",
+      12.952
+    ],
+    [
+      "conformance attribute_index",
+      12.528
+    ],
+    [
+      "conformance blank_literals",
+      4.001
+    ],
+    [
+      "conformance cable_assertions",
+      3.624
+    ],
+    [
+      "conformance capybara",
+      6.036
+    ],
+    [
+      "conformance collection_counts",
+      12.277
+    ],
+    [
+      "conformance column_plucks",
+      12.215
+    ],
+    [
+      "conformance column_predicates",
+      12.164
+    ],
+    [
+      "conformance column_writers",
+      13.535
+    ],
+    [
+      "conformance concerns",
+      12.039
+    ],
+    [
+      "conformance constants",
+      3.958
+    ],
+    [
+      "conformance construction",
+      11.495
+    ],
+    [
+      "conformance controller_responses",
+      9.153
+    ],
+    [
+      "conformance controller_tests",
+      11.695
+    ],
+    [
+      "conformance cookie_writers",
+      8.616
+    ],
+    [
+      "conformance cookies",
+      9.281
+    ],
+    [
+      "conformance cop_base",
+      6.638
+    ],
+    [
+      "conformance core_ext",
+      3.805
+    ],
+    [
+      "conformance data_members",
+      1.867
+    ],
+    [
+      "conformance delegated_types",
+      13.557
+    ],
+    [
+      "conformance delegations",
+      8.7
+    ],
+    [
+      "conformance duration",
+      5.222
+    ],
+    [
+      "conformance effects",
+      7.201
+    ],
+    [
+      "conformance enum_members",
+      12.294
+    ],
+    [
+      "conformance extended_collections",
+      0.0
+    ],
+    [
+      "conformance flash_and_session",
+      8.465
+    ],
+    [
+      "conformance flow",
+      12.108
+    ],
+    [
+      "conformance global_id",
+      5.951
+    ],
+    [
+      "conformance helper_methods",
+      10.199
+    ],
+    [
+      "conformance integer_keys",
+      8.436
+    ],
+    [
+      "conformance integration",
+      6.969
+    ],
+    [
+      "conformance joined_relations",
+      12.65
+    ],
+    [
+      "conformance mailbox_mail",
+      6.362
+    ],
+    [
+      "conformance missing_delegation",
+      10.334
+    ],
+    [
+      "conformance model_errors",
+      11.786
+    ],
+    [
+      "conformance money",
+      12.262
+    ],
+    [
+      "conformance named_scopes",
+      0.0
+    ],
+    [
+      "conformance numeric_parsers",
+      3.917
+    ],
+    [
+      "conformance objects",
+      3.918
+    ],
+    [
+      "conformance order_columns",
+      14.543
+    ],
+    [
+      "conformance perform_all_later",
+      6.968
+    ],
+    [
+      "conformance plucked_columns",
+      13.038
+    ],
+    [
+      "conformance polymorphic_associations",
+      8.074
+    ],
+    [
+      "conformance postgres_timestamps",
+      3.721
+    ],
+    [
+      "conformance predicates",
+      0.0
+    ],
+    [
+      "conformance primary_abstract_class",
+      10.193
+    ],
+    [
+      "conformance query_conditions",
+      12.107
+    ],
+    [
+      "conformance reader_expressions",
+      4.936
+    ],
+    [
+      "conformance record_callbacks",
+      11.084
+    ],
+    [
+      "conformance redirect_assertions",
+      9.287
+    ],
+    [
+      "conformance redirects",
+      8.046
+    ],
+    [
+      "conformance relation_class_methods",
+      13.023
+    ],
+    [
+      "conformance relation_iteration",
+      12.143
+    ],
+    [
+      "conformance request_and_response",
+      10.7
+    ],
+    [
+      "conformance route_parameters",
+      16.122
+    ],
+    [
+      "conformance routes",
+      19.32
+    ],
+    [
+      "conformance saved_belongs_to_readers",
+      8.449
+    ],
+    [
+      "conformance saved_column_readers",
+      12.103
+    ],
+    [
+      "conformance scalars",
+      13.114
+    ],
+    [
+      "conformance selected_columns",
+      8.703
+    ],
+    [
+      "conformance singular_associations",
+      12.141
+    ],
+    [
+      "conformance sqlite_datetimes",
+      11.912
+    ],
+    [
+      "conformance stream_partials",
+      73.971
+    ],
+    [
+      "conformance strong_parameters",
+      11.589
+    ],
+    [
+      "conformance subqueries",
+      8.156
+    ],
+    [
+      "conformance through_associations",
+      12.394
+    ],
+    [
+      "conformance through_collections",
+      0.0
+    ],
+    [
+      "conformance transaction",
+      8.196
+    ],
+    [
+      "conformance turbo_test_helper",
+      17.019
+    ],
+    [
+      "conformance typed_ids",
+      12.205
+    ],
+    [
+      "conformance unsaved_callbacks",
+      12.009
+    ],
+    [
+      "conformance updates",
+      12.266
+    ],
+    [
+      "conformance validations",
+      11.916
+    ],
+    [
+      "conformance virtual_attributes",
+      12.823
+    ],
+    [
+      "conformance model queries",
+      11.993
+    ],
+    [
+      "conformance writers",
+      13.341
+    ],
+    [
+      "conformance gem constants",
+      5.81
+    ],
+    [
+      "conformance library surface",
+      8.4
+    ],
+    [
+      "evidence check",
+      0.644
+    ]
+  ],
+  "conformances_reused": 0,
+  "log": [
+    "observed: activerecord lib/active_record/relation/delegation.rb ActiveRecord::Delegation::GeneratedRelationMethods#generate_method@0 (c2bff0f7f5fe) stands on a conformance alone: contracts/gems/activerecord/relation_class_methods/relation_class_methods.rb by relation_class_methods_conformance",
+    "/home/runner/work/sigfactory/sigfactory/verification/contracts/contract.rb:720:in 'Contracts::Probe#run': BlankLiterals: the checker did not refuse exactly the uses that must be refused. (RuntimeError)",
+    "class BlankLiteralsProbe",
+    "  def use_0() = nil.present?",
+    "  def use_1(value) = value.present? ? value.size : 0",
+    "  def use_2(value) = value.blank? ? 0 : value.size",
+    "  def use_3(flag) = flag.blank?",
+    "  def use_4() = nil.blank?",
+    "  def use_5(value) = value.present?(1)",
+    "end",
+    "  line 3: Ruby::NoMethod Type `(::String | nil)` does not have method `present?`",
+    "  line 3: Ruby::NoMethod Type `(::String | nil)` does not have method `size`",
+    "  line 4: Ruby::NoMethod Type `(::String | nil)` does not have method `blank?`",
+    "  line 4: Ruby::NoMethod Type `(::String | nil)` does not have method `size`",
+    "  line 6: Ruby::MethodBodyTypeMismatch Cannot allow method body have type `true` because declared as type `false`",
+    "  line 7: Ruby::NoMethod Type `(::String | nil)` does not have method `present?`",
+    "\tfrom /home/runner/work/sigfactory/sigfactory/verification/contracts/contract.rb:398:in 'Contracts::Contract.probe'",
+    "\tfrom /home/runner/work/sigfactory/sigfactory/verification/contracts/contracts.rb:413:in 'block (2 levels) in Contracts::Stages#probes'",
+    "\tfrom /home/runner/work/sigfactory/sigfactory/verification/pipeline/together.rb:26:in 'block (2 levels) in Pipeline::Together.run'",
+    "exit 1: sigfactory 88f31e6, writebook 45422f2d"
+  ],
+  "kpi": {
+    "version": 1,
+    "rename": {
+      "methods": null,
+      "fixed_names": null,
+      "renamable": null,
+      "free_renamable": null,
+      "share_of_all": null,
+      "share_of_free": null,
+      "reasons": {
+        "methods": "the run failed, so it has no numbers",
+        "fixed_names": "the run failed, so it has no numbers",
+        "renamable": "the run failed, so it has no numbers",
+        "free_renamable": "the run failed, so it has no numbers",
+        "share_of_all": "the run failed, so it has no numbers",
+        "share_of_free": "the run failed, so it has no numbers"
+      },
+      "goal_share_of_free": 0.9
+    },
+    "check": {
+      "lines": null,
+      "places": null,
+      "real": null,
+      "false": null,
+      "unsure": null,
+      "ungraded": null,
+      "reasons": {
+        "lines": "the run did not check the target with both types_from_bodies and check_templates on",
+        "places": "the run did not check the target with both types_from_bodies and check_templates on",
+        "real": "the run did not check the target with both types_from_bodies and check_templates on",
+        "false": "the run did not check the target with both types_from_bodies and check_templates on",
+        "unsure": "the run did not check the target with both types_from_bodies and check_templates on",
+        "ungraded": "the run did not check the target with both types_from_bodies and check_templates on",
+        "switches_off": "the run failed, so it has no numbers",
+        "types_from_bodies": "the run failed, so it has no numbers"
+      },
+      "switches_off": null,
+      "types_from_bodies": null
+    },
+    "check_tests": {
+      "lines": null,
+      "places": null,
+      "real": null,
+      "false": null,
+      "unsure": null,
+      "ungraded": null,
+      "reasons": {
+        "lines": "the run did not check the target's tests with check_tests on",
+        "places": "the run did not check the target's tests with check_tests on",
+        "real": "the run did not check the target's tests with check_tests on",
+        "false": "the run did not check the target's tests with check_tests on",
+        "unsure": "the run did not check the target's tests with check_tests on",
+        "ungraded": "the run did not check the target's tests with check_tests on"
+      }
+    },
+    "hand_written": {
+      "signature_lines": 0,
+      "methods_typed": null,
+      "reasons": {
+        "methods_typed": "the run failed, so it has no numbers"
+      }
+    },
+    "types": {
+      "methods": null,
+      "methods_typed": null,
+      "ivars": null,
+      "ivars_typed": null,
+      "untyped_calls": null,
+      "reasons": {
+        "methods": "the run failed, so it has no numbers",
+        "methods_typed": "the run failed, so it has no numbers",
+        "ivars": "the run failed, so it has no numbers",
+        "ivars_typed": "the run failed, so it has no numbers",
+        "untyped_calls": "the run failed, so it has no numbers"
+      }
+    },
+    "refusals": {
+      "refused": null,
+      "by_group": null,
+      "by_reason": null,
+      "freed_if_one_kind_went_away": null,
+      "reasons": {
+        "refused": "the run failed, so it has no numbers",
+        "by_group": "the run failed, so it has no numbers",
+        "by_reason": "the run failed, so it has no numbers",
+        "freed_if_one_kind_went_away": "the run failed, so it has no numbers"
+      }
+    },
+    "read": {
+      "ruby_files": 248,
+      "templates": null,
+      "templates_compiled": null,
+      "routes_compiled": null,
+      "reasons": {
+        "templates": "only the templates mode of a compare run compiles the templates",
+        "templates_compiled": "only the templates mode of a compare run compiles the templates",
+        "routes_compiled": "the checker does not read routes compiled yet",
+        "ruby_files_read": "the run failed, so it has no numbers"
+      },
+      "ruby_files_read": null
+    },
+    "trust": {
+      "shipped_contracts": 28,
+      "contracts": 85,
+      "lean_models": 88,
+      "lean_theorems": 305,
+      "lean_sorry": 0,
+      "lean_axioms": 0,
+      "premises": {
+        "marker": 69,
+        "unclaimed": 0,
+        "undeclared": 0,
+        "unobserved": 0
+      }
+    },
+    "speed": {
+      "rbs_cold_seconds": null,
+      "rbs_warm_seconds": null,
+      "check_seconds": null,
+      "stage_seconds": 961.1,
+      "job_seconds": 758,
+      "reasons": {
+        "rbs_cold_seconds": "the run does not time sigfactory's own commands yet",
+        "rbs_warm_seconds": "the run does not time sigfactory's own commands yet",
+        "check_seconds": "the run does not time sigfactory's own commands yet"
+      }
+    },
+    "health": {
+      "run": 1,
+      "gem": null,
+      "renamable": null
+    }
+  },
+  "comparison": {
+    "shipped-off": {
+      "asked": 542,
+      "renamable": 169,
+      "renamable_with_other_assumptions": 79,
+      "refused": 294,
+      "tydy_failed": 0,
+      "groups": {
+        "no_type": 122,
+        "unchecked": 108,
+        "interface": 5,
+        "fixed": 5,
+        "other": 54
+      },
+      "fixed_names": 14,
+      "free_renamable": 248,
+      "template_lines": 0,
+      "unchecked_folders": {
+        "test/channels": 3,
+        "config": 76,
+        "test/controllers": 118,
+        "test/models": 106,
+        "bin": 38,
+        "config/initializers": 38,
+        "script/admin": 22,
+        "test/lib": 18,
+        "test/integration": 76,
+        "db/migrate": 7,
+        "db": 4,
+        "test/system": 11,
+        "config/environments": 7,
+        "test/helpers": 9,
+        "test/initializers": 8,
+        "test/middleware": 5,
+        "test/test_helpers": 16,
+        "test": 1
+      },
+      "interfaces": {
+        "::Book::_Record": 12,
+        "::Oauth::DeviceGrant::_Record": 8,
+        "::Oauth::AuthorizationCode::_Record": 6,
+        "::Oauth::Client::_Record": 4,
+        "::BooksHelper::_View": 3
+      },
+      "compiled_templates": 0,
+      "checked_templates": 0,
+      "noted_files": 27,
+      "sources": {
+        "app method ::Current.account returns untyped": {
+          "unlocks": 3,
+          "blocks": 3,
+          "sites": 6
+        },
+        "instance variable @grant of ::Oauth::DeviceVerificationsController": {
+          "unlocks": 2,
+          "blocks": 2,
+          "sites": 2
+        },
+        "instance variable @book of ::BooksController": {
+          "unlocks": 1,
+          "blocks": 24,
+          "sites": 24
+        },
+        "app method ::Current.user returns untyped": {
+          "unlocks": 1,
+          "blocks": 3,
+          "sites": 3
+        },
+        "app method ::Oauth::AccessToken.find_active_by_raw_token returns untyped": {
+          "unlocks": 1,
+          "blocks": 3,
+          "sites": 3
+        },
+        "app method ::Oauth::DeviceGrant.find_by_raw_device_code returns untyped": {
+          "unlocks": 1,
+          "blocks": 3,
+          "sites": 3
+        },
+        "app method ::Oauth::RefreshToken.find_presented! returns untyped": {
+          "unlocks": 1,
+          "blocks": 2,
+          "sites": 2
+        },
+        "app method ::Oauth::Client.register returns untyped": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "app method ::QrCodeLink.verifier returns untyped": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "parameter client of ::Oauth::AuthorizationsController#refuse_unusable_client": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        }
+      },
+      "refused_by_reason": {
+        "the receiver is untyped, so the call may reach _": 121,
+        "the compiled templates hold no text for this routes file": 64,
+        "the call goes through the interface _, and an object of _ may stand behind it": 36,
+        "a call of create in a file the type checker did not read": 17,
+        "the string \"create\" in a file the type checker did not read": 17,
+        "the symbol :create in a file the type checker did not read": 17,
+        "the string \"show\" in a file the type checker did not read": 15,
+        "the symbol :show in a file the type checker did not read": 15,
+        "could not find _ in the project": 13,
+        "_ is declared by a library, which tydy does not change": 10,
+        "a call of destroy in a file the type checker did not read": 10,
+        "the string \"destroy\" in a file the type checker did not read": 10,
+        "the symbol :destroy in a file the type checker did not read": 10,
+        "a call of update in a file the type checker did not read": 9,
+        "the string \"update\" in a file the type checker did not read": 9,
+        "the symbol :update in a file the type checker did not read": 9,
+        "the gem _ looks up _ by name, and may call it on the project's objects as a hook": 7,
+        "the type checker could not resolve the call (_) on _": 7,
+        "_ is a constructor called through .new, which tydy does not change": 6,
+        "a call of edit in a file the type checker did not read": 6,
+        "def initialize in a file the type checker did not read": 6,
+        "the interface _ lists _, _, _, and a call through it reaches _ and also _, _": 6,
+        "the string \"edit\" in a file the type checker did not read": 6,
+        "the symbol :edit in a file the type checker did not read": 6,
+        "a call of generate! in a file the type checker did not read": 5,
+        "a call of new in a file the type checker did not read": 5,
+        "the string \"new\" in a file the type checker did not read": 5,
+        "the symbol :new in a file the type checker did not read": 5,
+        "&:_ calls the method by name": 4,
+        "_(:_) names the method by a literal": 4,
+        "a call of markable in a file the type checker did not read": 4,
+        "the compiled templates hold no text for this template, which names markable": 4,
+        "_ may inherit from _ but is missing from its RBS descendants": 3,
+        "a call of find_by_raw_token in a file the type checker did not read": 3,
+        "a call of index in a file the type checker did not read": 3,
+        "a call of searchable_content in a file the type checker did not read": 3,
+        "the compiled templates hold no text for this template, which names text_preview": 3,
+        "the compiled templates hold no text for this template, which names word_count": 3,
+        "the string \"word_count\" in a file the type checker did not read": 3,
+        "the symbol :index in a file the type checker did not read": 3,
+        "a call of allows? in a file the type checker did not read": 2,
+        "a call of cache_version in a file the type checker did not read": 2,
+        "a call of fingerprint in a file the type checker did not read": 2,
+        "a call of leafable_name in a file the type checker did not read": 2,
+        "a call of next in a file the type checker did not read": 2,
+        "a call of previous in a file the type checker did not read": 2,
+        "a call of record_use in a file the type checker did not read": 2,
+        "a call of redeem! in a file the type checker did not read": 2,
+        "a call of revoked? in a file the type checker did not read": 2,
+        "a call of secret= in a file the type checker did not read": 2,
+        "a call of verified? in a file the type checker did not read": 2,
+        "the RBS declares _ and no def in the project makes it, so a library may pass it to the instance method": 2,
+        "the compiled templates hold no text for this template, which names cache_version": 2,
+        "the compiled templates hold no text for this template, which names fingerprint": 2,
+        "the compiled templates hold no text for this template, which names markdown_area": 2,
+        "the compiled templates hold no text for this template, which names next": 2,
+        "the compiled templates hold no text for this template, which names previous": 2,
+        "the compiled templates hold no text for this template, which names redirect_destination": 2,
+        "the compiled templates hold no text for this template, which names verified?": 2,
+        "the interface _ lists _, _, _, _, and a call through it reaches _ and also _, _, _": 2,
+        "the string \"fingerprint\" in a file the type checker did not read": 2,
+        "the string \"secret\" in a file the type checker did not read": 2,
+        "the symbol :secret in a file the type checker did not read": 2,
+        "a call of access_for in a file the type checker did not read": 1,
+        "a call of accessable? in a file the type checker did not read": 1,
+        "a call of active? in a file the type checker did not read": 1,
+        "a call of all in a file the type checker did not read": 1,
+        "a call of approved? in a file the type checker did not read": 1,
+        "a call of audience_for in a file the type checker did not read": 1,
+        "a call of build in a file the type checker did not read": 1,
+        "a call of can_administer? in a file the type checker did not read": 1,
+        "a call of challenge_for in a file the type checker did not read": 1,
+        "a call of client in a file the type checker did not read": 1,
+        "a call of configured? in a file the type checker did not read": 1,
+        "a call of connect in a file the type checker did not read": 1,
+        "a call of connected_user_counts in a file the type checker did not read": 1,
+        "a call of create! in a file the type checker did not read": 1,
+        "a call of csp_frame_sources in a file the type checker did not read": 1,
+        "a call of deactivate in a file the type checker did not read": 1,
+        "a call of denied? in a file the type checker did not read": 1,
+        "a call of disconnect in a file the type checker did not read": 1,
+        "a call of distrust in a file the type checker did not read": 1,
+        "a call of editable? in a file the type checker did not read": 1,
+        "a call of expires_in in a file the type checker did not read": 1,
+        "a call of fetch in a file the type checker did not read": 1,
+        "a call of find_active_by_raw_token in a file the type checker did not read": 1,
+        "a call of find_by_client_id in a file the type checker did not read": 1,
+        "a call of find_by_raw_code in a file the type checker did not read": 1,
+        "a call of find_by_raw_device_code in a file the type checker did not read": 1,
+        "a call of formatted_user_code in a file the type checker did not read": 1,
+        "a call of from_signed in a file the type checker did not read": 1,
+        "a call of highlight_searched_content in a file the type checker did not read": 1,
+        "a call of html_preview in a file the type checker did not read": 1,
+        "a call of image in a file the type checker did not read": 1,
+        "a call of issue_access_token! in a file the type checker did not read": 1,
+        "a call of large_image in a file the type checker did not read": 1,
+        "a call of leaves in a file the type checker did not read": 1,
+        "a call of match in a file the type checker did not read": 1,
+        "a call of matches_for_highlight in a file the type checker did not read": 1,
+        "a call of metadata_document? in a file the type checker did not read": 1,
+        "a call of metadata_document_host in a file the type checker did not read": 1,
+        "a call of move_to_position in a file the type checker did not read": 1,
+        "a call of normalize_scope in a file the type checker did not read": 1,
+        "a call of owning_book in a file the type checker did not read": 1,
+        "a call of parse in a file the type checker did not read": 1,
+        "a call of pending? in a file the type checker did not read": 1,
+        "a call of press in a file the type checker did not read": 1,
+        "a call of read_only? in a file the type checker did not read": 1,
+        "a call of refresh_metadata_document in a file the type checker did not read": 1,
+        "a call of refresh_token in a file the type checker did not read": 1,
+        "a call of register in a file the type checker did not read": 1,
+        "a call of reindex in a file the type checker did not read": 1,
+        "a call of reindex_all in a file the type checker did not read": 1,
+        "a call of resolve in a file the type checker did not read": 1,
+        "a call of revoke in a file the type checker did not read": 1,
+        "a call of revoke_family in a file the type checker did not read": 1,
+        "a call of rotated? in a file the type checker did not read": 1,
+        "a call of sanitize_content in a file the type checker did not read": 1,
+        "a call of sanitize_search_result in a file the type checker did not read": 1,
+        "a call of scrub in a file the type checker did not read": 1,
+        "a call of search in a file the type checker did not read": 1,
+        "a call of signed in a file the type checker did not read": 1,
+        "a call of slug in a file the type checker did not read": 1,
+        "a call of start! in a file the type checker did not read": 1,
+        "a call of transfer_id in a file the type checker did not read": 1,
+        "a call of trust in a file the type checker did not read": 1,
+        "a call of update_access in a file the type checker did not read": 1,
+        "a call of uploads_signed_id_for in a file the type checker did not read": 1,
+        "a call of url in a file the type checker did not read": 1,
+        "a call of url= in a file the type checker did not read": 1,
+        "a call of verified_client_id? in a file the type checker did not read": 1,
+        "def blob_for_authorization in a file the type checker did not read": 1,
+        "def matches_for_highlight in a file the type checker did not read": 1,
+        "def scrub in a file the type checker did not read": 1,
+        "def uploads_signed_id_for in a file the type checker did not read": 1,
+        "the compiled templates hold no text for this template, which names accessable?": 1,
+        "the compiled templates hold no text for this template, which names account": 1,
+        "the compiled templates hold no text for this template, which names admin?": 1,
+        "the compiled templates hold no text for this template, which names admin_access?": 1,
+        "the compiled templates hold no text for this template, which names arrangement_actions": 1,
+        "the compiled templates hold no text for this template, which names arrangement_tag": 1,
+        "the compiled templates hold no text for this template, which names authenticated_by": 1,
+        "the compiled templates hold no text for this template, which names authorization_request_params": 1,
+        "the compiled templates hold no text for this template, which names auto_submit_form_with": 1,
+        "the compiled templates hold no text for this template, which names book_part_create_button": 1,
+        "the compiled templates hold no text for this template, which names button_to_copy_to_clipboard": 1,
+        "the compiled templates hold no text for this template, which names can_administer?": 1,
+        "the compiled templates hold no text for this template, which names can_edit?": 1,
+        "the compiled templates hold no text for this template, which names current?": 1,
+        "the compiled templates hold no text for this template, which names custom_styles_tag": 1,
+        "the compiled templates hold no text for this template, which names display_name": 1,
+        "the compiled templates hold no text for this template, which names editable?": 1,
+        "the compiled templates hold no text for this template, which names editing_mode_toggle_switch": 1,
+        "the compiled templates hold no text for this template, which names formatted_approval_code": 1,
+        "the compiled templates hold no text for this template, which names formatted_user_code": 1,
+        "the compiled templates hold no text for this template, which names hide_from_user_style_tag": 1,
+        "the compiled templates hold no text for this template, which names highlight_searched_content": 1,
+        "the compiled templates hold no text for this template, which names home": 1,
+        "the compiled templates hold no text for this template, which names house_toolbar": 1,
+        "the compiled templates hold no text for this template, which names house_toolbar_button": 1,
+        "the compiled templates hold no text for this template, which names house_toolbar_file_upload_button": 1,
+        "the compiled templates hold no text for this template, which names html_preview": 1,
+        "the compiled templates hold no text for this template, which names image": 1,
+        "the compiled templates hold no text for this template, which names large_image": 1,
+        "the compiled templates hold no text for this template, which names leaf_item_tag": 1,
+        "the compiled templates hold no text for this template, which names leaf_nav_tag": 1,
+        "the compiled templates hold no text for this template, which names leafable_edit_form": 1,
+        "the compiled templates hold no text for this template, which names leaves": 1,
+        "the compiled templates hold no text for this template, which names link_to_first_leafable": 1,
+        "the compiled templates hold no text for this template, which names link_to_next_leafable": 1,
+        "the compiled templates hold no text for this template, which names link_to_previous_leafable": 1,
+        "the compiled templates hold no text for this template, which names page_title": 1,
+        "the compiled templates hold no text for this template, which names position_as_percentage": 1,
+        "the compiled templates hold no text for this template, which names qr_code_image": 1,
+        "the compiled templates hold no text for this template, which names read_only?": 1,
+        "the compiled templates hold no text for this template, which names role_for": 1,
+        "the compiled templates hold no text for this template, which names sanitize_content": 1,
+        "the compiled templates hold no text for this template, which names sanitize_search_result": 1,
+        "the compiled templates hold no text for this template, which names scroll_into_view": 1,
+        "the compiled templates hold no text for this template, which names search_result_text": 1,
+        "the compiled templates hold no text for this template, which names signed_in?": 1,
+        "the compiled templates hold no text for this template, which names slug_path": 1,
+        "the compiled templates hold no text for this template, which names to_html": 1,
+        "the compiled templates hold no text for this template, which names transfer_id": 1,
+        "the compiled templates hold no text for this template, which names translation_button": 1,
+        "the compiled templates hold no text for this template, which names url": 1,
+        "the compiled templates hold no text for this template, which names version_badge": 1,
+        "the compiled templates hold no text for this template, which names web_share_button": 1,
+        "the string \"access_denied\" in a file the type checker did not read": 1,
+        "the string \"access_token\" in a file the type checker did not read": 1,
+        "the string \"api_token\" in a file the type checker did not read": 1,
+        "the string \"authorization_code\" in a file the type checker did not read": 1,
+        "the string \"can_administer?\" in a file the type checker did not read": 1,
+        "the string \"device_code\" in a file the type checker did not read": 1,
+        "the string \"expires_in\" in a file the type checker did not read": 1,
+        "the string \"image\" in a file the type checker did not read": 1,
+        "the string \"invalid_client\" in a file the type checker did not read": 1,
+        "the string \"invalid_client_metadata\" in a file the type checker did not read": 1,
+        "the string \"invalid_grant\" in a file the type checker did not read": 1,
+        "the string \"invalid_redirect_uri\" in a file the type checker did not read": 1,
+        "the string \"invalid_request\" in a file the type checker did not read": 1,
+        "the string \"invalid_scope\" in a file the type checker did not read": 1,
+        "the string \"invalid_target\" in a file the type checker did not read": 1,
+        "the string \"refresh_token\" in a file the type checker did not read": 1,
+        "the string \"slug\" in a file the type checker did not read": 1,
+        "the string \"unauthorized_client\" in a file the type checker did not read": 1,
+        "the string \"unsupported_grant_type\" in a file the type checker did not read": 1,
+        "the string \"url\" in a file the type checker did not read": 1,
+        "the symbol :access_denied in a file the type checker did not read": 1,
+        "the symbol :access_token in a file the type checker did not read": 1,
+        "the symbol :account in a file the type checker did not read": 1,
+        "the symbol :all in a file the type checker did not read": 1,
+        "the symbol :api_token in a file the type checker did not read": 1,
+        "the symbol :authorization_pending in a file the type checker did not read": 1,
+        "the symbol :build in a file the type checker did not read": 1,
+        "the symbol :client in a file the type checker did not read": 1,
+        "the symbol :device_code in a file the type checker did not read": 1,
+        "the symbol :expired_token in a file the type checker did not read": 1,
+        "the symbol :expires_in in a file the type checker did not read": 1,
+        "the symbol :image in a file the type checker did not read": 1,
+        "the symbol :invalid_grant in a file the type checker did not read": 1,
+        "the symbol :invalid_request in a file the type checker did not read": 1,
+        "the symbol :invalid_scope in a file the type checker did not read": 1,
+        "the symbol :invalid_target in a file the type checker did not read": 1,
+        "the symbol :refresh_token in a file the type checker did not read": 1,
+        "the symbol :revoke in a file the type checker did not read": 1,
+        "the symbol :search in a file the type checker did not read": 1,
+        "the symbol :session in a file the type checker did not read": 1,
+        "the symbol :slow_down in a file the type checker did not read": 1,
+        "the symbol :slug in a file the type checker did not read": 1,
+        "the symbol :trust in a file the type checker did not read": 1,
+        "the symbol :unauthorized_client in a file the type checker did not read": 1,
+        "the symbol :url in a file the type checker did not read": 1
+      }
+    },
+    "shipped-on": {
+      "asked": 542,
+      "renamable": 175,
+      "renamable_with_other_assumptions": 79,
+      "refused": 288,
+      "tydy_failed": 0,
+      "groups": {
+        "no_type": 99,
+        "unchecked": 118,
+        "interface": 12,
+        "fixed": 5,
+        "other": 54
+      },
+      "fixed_names": 14,
+      "free_renamable": 254,
+      "template_lines": 0,
+      "unchecked_folders": {
+        "test/channels": 3,
+        "config": 76,
+        "test/controllers": 118,
+        "test/models": 106,
+        "bin": 38,
+        "config/initializers": 38,
+        "script/admin": 22,
+        "test/lib": 18,
+        "test/integration": 76,
+        "db/migrate": 7,
+        "db": 4,
+        "test/system": 11,
+        "config/environments": 7,
+        "test/helpers": 9,
+        "test/initializers": 8,
+        "test/middleware": 5,
+        "test/test_helpers": 16,
+        "test": 1
+      },
+      "interfaces": {
+        "::Book::_Record": 13,
+        "::Oauth::DeviceGrant::_Record": 11,
+        "::Oauth::AuthorizationCode::_Record": 8,
+        "::Oauth::Client::_Record": 4,
+        "::Oauth::RefreshToken::_Record": 4
+      },
+      "compiled_templates": 0,
+      "checked_templates": 0,
+      "noted_files": 29,
+      "sources": {
+        "library method ::Leaf::_Record#leafable returns untyped": {
+          "unlocks": 3,
+          "blocks": 7,
+          "sites": 7
+        },
+        "app method ::Current.account returns untyped": {
+          "unlocks": 3,
+          "blocks": 3,
+          "sites": 6
+        },
+        "instance variable @book of ::BooksController": {
+          "unlocks": 1,
+          "blocks": 24,
+          "sites": 24
+        },
+        "app method ::Current.user returns untyped": {
+          "unlocks": 1,
+          "blocks": 3,
+          "sites": 3
+        },
+        "app method ::Oauth::Client.register returns untyped": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "parameter client of ::Oauth::AuthorizationsController#refuse_unusable_client": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "parameter error of ::Oauth::BaseController#render_oauth_error": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "parameter session of ::Authentication#resume_session": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "instance variable @user of ::Users::ApiTokensController": {
+          "unlocks": 0,
+          "blocks": 15,
+          "sites": 15
+        },
+        "instance variable @user of ::UsersController": {
+          "unlocks": 0,
+          "blocks": 11,
+          "sites": 11
+        }
+      },
+      "refused_by_reason": {
+        "the receiver is untyped, so the call may reach _": 97,
+        "the compiled templates hold no text for this routes file": 64,
+        "the call goes through the interface _, and an object of _ may stand behind it": 41,
+        "a call of create in a file the type checker did not read": 17,
+        "the string \"create\" in a file the type checker did not read": 17,
+        "the symbol :create in a file the type checker did not read": 17,
+        "the string \"show\" in a file the type checker did not read": 15,
+        "the symbol :show in a file the type checker did not read": 15,
+        "could not find _ in the project": 13,
+        "_ is declared by a library, which tydy does not change": 10,
+        "a call of destroy in a file the type checker did not read": 10,
+        "the string \"destroy\" in a file the type checker did not read": 10,
+        "the symbol :destroy in a file the type checker did not read": 10,
+        "a call of update in a file the type checker did not read": 9,
+        "the string \"update\" in a file the type checker did not read": 9,
+        "the symbol :update in a file the type checker did not read": 9,
+        "the type checker could not resolve the call (_) on _": 8,
+        "the gem _ looks up _ by name, and may call it on the project's objects as a hook": 7,
+        "_ is a constructor called through .new, which tydy does not change": 6,
+        "a call of edit in a file the type checker did not read": 6,
+        "def initialize in a file the type checker did not read": 6,
+        "the string \"edit\" in a file the type checker did not read": 6,
+        "the symbol :edit in a file the type checker did not read": 6,
+        "a call of generate! in a file the type checker did not read": 5,
+        "a call of new in a file the type checker did not read": 5,
+        "the string \"new\" in a file the type checker did not read": 5,
+        "the symbol :new in a file the type checker did not read": 5,
+        "&:_ calls the method by name": 4,
+        "_(:_) names the method by a literal": 4,
+        "a call of markable in a file the type checker did not read": 4,
+        "the compiled templates hold no text for this template, which names markable": 4,
+        "_ may inherit from _ but is missing from its RBS descendants": 3,
+        "a call of find_by_raw_token in a file the type checker did not read": 3,
+        "a call of index in a file the type checker did not read": 3,
+        "a call of searchable_content in a file the type checker did not read": 3,
+        "the compiled templates hold no text for this template, which names text_preview": 3,
+        "the compiled templates hold no text for this template, which names word_count": 3,
+        "the string \"word_count\" in a file the type checker did not read": 3,
+        "the symbol :index in a file the type checker did not read": 3,
+        "a call of allows? in a file the type checker did not read": 2,
+        "a call of cache_version in a file the type checker did not read": 2,
+        "a call of fingerprint in a file the type checker did not read": 2,
+        "a call of leafable_name in a file the type checker did not read": 2,
+        "a call of next in a file the type checker did not read": 2,
+        "a call of previous in a file the type checker did not read": 2,
+        "a call of record_use in a file the type checker did not read": 2,
+        "a call of redeem! in a file the type checker did not read": 2,
+        "a call of revoked? in a file the type checker did not read": 2,
+        "a call of secret= in a file the type checker did not read": 2,
+        "a call of verified? in a file the type checker did not read": 2,
+        "the RBS declares _ and no def in the project makes it, so a library may pass it to the instance method": 2,
+        "the compiled templates hold no text for this template, which names cache_version": 2,
+        "the compiled templates hold no text for this template, which names fingerprint": 2,
+        "the compiled templates hold no text for this template, which names markdown_area": 2,
+        "the compiled templates hold no text for this template, which names next": 2,
+        "the compiled templates hold no text for this template, which names previous": 2,
+        "the compiled templates hold no text for this template, which names redirect_destination": 2,
+        "the compiled templates hold no text for this template, which names verified?": 2,
+        "the interface _ lists _, _, _, _, and a call through it reaches _ and also _, _, _": 2,
+        "the string \"fingerprint\" in a file the type checker did not read": 2,
+        "the string \"secret\" in a file the type checker did not read": 2,
+        "the symbol :secret in a file the type checker did not read": 2,
+        "a call of access_for in a file the type checker did not read": 1,
+        "a call of accessable? in a file the type checker did not read": 1,
+        "a call of active? in a file the type checker did not read": 1,
+        "a call of all in a file the type checker did not read": 1,
+        "a call of approved? in a file the type checker did not read": 1,
+        "a call of audience_for in a file the type checker did not read": 1,
+        "a call of build in a file the type checker did not read": 1,
+        "a call of can_administer? in a file the type checker did not read": 1,
+        "a call of challenge_for in a file the type checker did not read": 1,
+        "a call of client in a file the type checker did not read": 1,
+        "a call of configured? in a file the type checker did not read": 1,
+        "a call of connect in a file the type checker did not read": 1,
+        "a call of connected_user_counts in a file the type checker did not read": 1,
+        "a call of create! in a file the type checker did not read": 1,
+        "a call of csp_frame_sources in a file the type checker did not read": 1,
+        "a call of deactivate in a file the type checker did not read": 1,
+        "a call of denied? in a file the type checker did not read": 1,
+        "a call of disconnect in a file the type checker did not read": 1,
+        "a call of distrust in a file the type checker did not read": 1,
+        "a call of editable? in a file the type checker did not read": 1,
+        "a call of expires_in in a file the type checker did not read": 1,
+        "a call of fetch in a file the type checker did not read": 1,
+        "a call of find_active_by_raw_token in a file the type checker did not read": 1,
+        "a call of find_by_client_id in a file the type checker did not read": 1,
+        "a call of find_by_raw_code in a file the type checker did not read": 1,
+        "a call of find_by_raw_device_code in a file the type checker did not read": 1,
+        "a call of formatted_user_code in a file the type checker did not read": 1,
+        "a call of from_signed in a file the type checker did not read": 1,
+        "a call of highlight_searched_content in a file the type checker did not read": 1,
+        "a call of html_preview in a file the type checker did not read": 1,
+        "a call of image in a file the type checker did not read": 1,
+        "a call of issue_access_token! in a file the type checker did not read": 1,
+        "a call of large_image in a file the type checker did not read": 1,
+        "a call of leaves in a file the type checker did not read": 1,
+        "a call of match in a file the type checker did not read": 1,
+        "a call of matches_for_highlight in a file the type checker did not read": 1,
+        "a call of metadata_document? in a file the type checker did not read": 1,
+        "a call of metadata_document_host in a file the type checker did not read": 1,
+        "a call of move_to_position in a file the type checker did not read": 1,
+        "a call of normalize_scope in a file the type checker did not read": 1,
+        "a call of owning_book in a file the type checker did not read": 1,
+        "a call of parse in a file the type checker did not read": 1,
+        "a call of pending? in a file the type checker did not read": 1,
+        "a call of press in a file the type checker did not read": 1,
+        "a call of read_only? in a file the type checker did not read": 1,
+        "a call of refresh_metadata_document in a file the type checker did not read": 1,
+        "a call of refresh_token in a file the type checker did not read": 1,
+        "a call of register in a file the type checker did not read": 1,
+        "a call of reindex in a file the type checker did not read": 1,
+        "a call of reindex_all in a file the type checker did not read": 1,
+        "a call of resolve in a file the type checker did not read": 1,
+        "a call of revoke in a file the type checker did not read": 1,
+        "a call of revoke_family in a file the type checker did not read": 1,
+        "a call of rotated? in a file the type checker did not read": 1,
+        "a call of sanitize_content in a file the type checker did not read": 1,
+        "a call of sanitize_search_result in a file the type checker did not read": 1,
+        "a call of scrub in a file the type checker did not read": 1,
+        "a call of search in a file the type checker did not read": 1,
+        "a call of signed in a file the type checker did not read": 1,
+        "a call of slug in a file the type checker did not read": 1,
+        "a call of start! in a file the type checker did not read": 1,
+        "a call of transfer_id in a file the type checker did not read": 1,
+        "a call of trust in a file the type checker did not read": 1,
+        "a call of update_access in a file the type checker did not read": 1,
+        "a call of uploads_signed_id_for in a file the type checker did not read": 1,
+        "a call of url in a file the type checker did not read": 1,
+        "a call of url= in a file the type checker did not read": 1,
+        "a call of verified_client_id? in a file the type checker did not read": 1,
+        "def blob_for_authorization in a file the type checker did not read": 1,
+        "def matches_for_highlight in a file the type checker did not read": 1,
+        "def scrub in a file the type checker did not read": 1,
+        "def uploads_signed_id_for in a file the type checker did not read": 1,
+        "the compiled templates hold no text for this template, which names accessable?": 1,
+        "the compiled templates hold no text for this template, which names account": 1,
+        "the compiled templates hold no text for this template, which names admin?": 1,
+        "the compiled templates hold no text for this template, which names admin_access?": 1,
+        "the compiled templates hold no text for this template, which names arrangement_actions": 1,
+        "the compiled templates hold no text for this template, which names arrangement_tag": 1,
+        "the compiled templates hold no text for this template, which names authenticated_by": 1,
+        "the compiled templates hold no text for this template, which names authorization_request_params": 1,
+        "the compiled templates hold no text for this template, which names auto_submit_form_with": 1,
+        "the compiled templates hold no text for this template, which names book_part_create_button": 1,
+        "the compiled templates hold no text for this template, which names button_to_copy_to_clipboard": 1,
+        "the compiled templates hold no text for this template, which names can_administer?": 1,
+        "the compiled templates hold no text for this template, which names can_edit?": 1,
+        "the compiled templates hold no text for this template, which names current?": 1,
+        "the compiled templates hold no text for this template, which names custom_styles_tag": 1,
+        "the compiled templates hold no text for this template, which names display_name": 1,
+        "the compiled templates hold no text for this template, which names editable?": 1,
+        "the compiled templates hold no text for this template, which names editing_mode_toggle_switch": 1,
+        "the compiled templates hold no text for this template, which names formatted_approval_code": 1,
+        "the compiled templates hold no text for this template, which names formatted_user_code": 1,
+        "the compiled templates hold no text for this template, which names hide_from_user_style_tag": 1,
+        "the compiled templates hold no text for this template, which names highlight_searched_content": 1,
+        "the compiled templates hold no text for this template, which names home": 1,
+        "the compiled templates hold no text for this template, which names house_toolbar": 1,
+        "the compiled templates hold no text for this template, which names house_toolbar_button": 1,
+        "the compiled templates hold no text for this template, which names house_toolbar_file_upload_button": 1,
+        "the compiled templates hold no text for this template, which names html_preview": 1,
+        "the compiled templates hold no text for this template, which names image": 1,
+        "the compiled templates hold no text for this template, which names large_image": 1,
+        "the compiled templates hold no text for this template, which names leaf_item_tag": 1,
+        "the compiled templates hold no text for this template, which names leaf_nav_tag": 1,
+        "the compiled templates hold no text for this template, which names leafable_edit_form": 1,
+        "the compiled templates hold no text for this template, which names leaves": 1,
+        "the compiled templates hold no text for this template, which names link_to_first_leafable": 1,
+        "the compiled templates hold no text for this template, which names link_to_next_leafable": 1,
+        "the compiled templates hold no text for this template, which names link_to_previous_leafable": 1,
+        "the compiled templates hold no text for this template, which names page_title": 1,
+        "the compiled templates hold no text for this template, which names position_as_percentage": 1,
+        "the compiled templates hold no text for this template, which names qr_code_image": 1,
+        "the compiled templates hold no text for this template, which names read_only?": 1,
+        "the compiled templates hold no text for this template, which names role_for": 1,
+        "the compiled templates hold no text for this template, which names sanitize_content": 1,
+        "the compiled templates hold no text for this template, which names sanitize_search_result": 1,
+        "the compiled templates hold no text for this template, which names scroll_into_view": 1,
+        "the compiled templates hold no text for this template, which names search_result_text": 1,
+        "the compiled templates hold no text for this template, which names signed_in?": 1,
+        "the compiled templates hold no text for this template, which names slug_path": 1,
+        "the compiled templates hold no text for this template, which names to_html": 1,
+        "the compiled templates hold no text for this template, which names transfer_id": 1,
+        "the compiled templates hold no text for this template, which names translation_button": 1,
+        "the compiled templates hold no text for this template, which names url": 1,
+        "the compiled templates hold no text for this template, which names version_badge": 1,
+        "the compiled templates hold no text for this template, which names web_share_button": 1,
+        "the string \"access_denied\" in a file the type checker did not read": 1,
+        "the string \"access_token\" in a file the type checker did not read": 1,
+        "the string \"api_token\" in a file the type checker did not read": 1,
+        "the string \"authorization_code\" in a file the type checker did not read": 1,
+        "the string \"can_administer?\" in a file the type checker did not read": 1,
+        "the string \"device_code\" in a file the type checker did not read": 1,
+        "the string \"expires_in\" in a file the type checker did not read": 1,
+        "the string \"image\" in a file the type checker did not read": 1,
+        "the string \"invalid_client\" in a file the type checker did not read": 1,
+        "the string \"invalid_client_metadata\" in a file the type checker did not read": 1,
+        "the string \"invalid_grant\" in a file the type checker did not read": 1,
+        "the string \"invalid_redirect_uri\" in a file the type checker did not read": 1,
+        "the string \"invalid_request\" in a file the type checker did not read": 1,
+        "the string \"invalid_scope\" in a file the type checker did not read": 1,
+        "the string \"invalid_target\" in a file the type checker did not read": 1,
+        "the string \"refresh_token\" in a file the type checker did not read": 1,
+        "the string \"slug\" in a file the type checker did not read": 1,
+        "the string \"unauthorized_client\" in a file the type checker did not read": 1,
+        "the string \"unsupported_grant_type\" in a file the type checker did not read": 1,
+        "the string \"url\" in a file the type checker did not read": 1,
+        "the symbol :access_denied in a file the type checker did not read": 1,
+        "the symbol :access_token in a file the type checker did not read": 1,
+        "the symbol :account in a file the type checker did not read": 1,
+        "the symbol :all in a file the type checker did not read": 1,
+        "the symbol :api_token in a file the type checker did not read": 1,
+        "the symbol :authorization_pending in a file the type checker did not read": 1,
+        "the symbol :build in a file the type checker did not read": 1,
+        "the symbol :client in a file the type checker did not read": 1,
+        "the symbol :device_code in a file the type checker did not read": 1,
+        "the symbol :expired_token in a file the type checker did not read": 1,
+        "the symbol :expires_in in a file the type checker did not read": 1,
+        "the symbol :image in a file the type checker did not read": 1,
+        "the symbol :invalid_grant in a file the type checker did not read": 1,
+        "the symbol :invalid_request in a file the type checker did not read": 1,
+        "the symbol :invalid_scope in a file the type checker did not read": 1,
+        "the symbol :invalid_target in a file the type checker did not read": 1,
+        "the symbol :refresh_token in a file the type checker did not read": 1,
+        "the symbol :revoke in a file the type checker did not read": 1,
+        "the symbol :search in a file the type checker did not read": 1,
+        "the symbol :session in a file the type checker did not read": 1,
+        "the symbol :slow_down in a file the type checker did not read": 1,
+        "the symbol :slug in a file the type checker did not read": 1,
+        "the symbol :trust in a file the type checker did not read": 1,
+        "the symbol :unauthorized_client in a file the type checker did not read": 1,
+        "the symbol :url in a file the type checker did not read": 1
+      },
+      "check": {
+        "places": 33,
+        "lines": 33,
+        "groups": 0,
+        "before": {
+          "places": 28,
+          "lines": 28,
+          "groups": 0
+        },
+        "removed": 4,
+        "added": 9
+      },
+      "parameters": {
+        "typed": 0,
+        "untyped": 74,
+        "reasons": {
+          "a call of send at app/models/concerns/positionable.rb:24 on a receiver that may be any object names its method at run time, so sigfactory leaves its parameters untyped": 66,
+          "Oauth::Error inherits from StandardError, whose code may build it, so sigfactory leaves its parameters untyped": 2,
+          "a call at app/models/concerns/positionable.rb:20 names the method it calls at run time, so sigfactory leaves its parameters untyped": 2,
+          "a view mixes in BooksHelper, and the check does not read the templates that may call it, so sigfactory leaves its parameters untyped": 2,
+          ":render_oauth_error at app/controllers/oauth/base_controller.rb:14 names it, and something may call it by that name, so sigfactory leaves its parameters untyped": 1,
+          "a view mixes in SearchesHelper, and the check does not read the templates that may call it, so sigfactory leaves its parameters untyped": 1
+        }
+      },
+      "controller_variables": [
+        {
+          "owner": "BooksController",
+          "name": "@book",
+          "blocked": 24,
+          "methods": [
+            "::Accounts::CustomStylesController#update",
+            "::Accounts::OutsideAppPoliciesController#update",
+            "::Accounts::OutsideApps::ConnectionsController#destroy",
+            "::Accounts::OutsideApps::TrustsController#destroy",
+            "::Book#fingerprint",
+            "::Book::Accessable#editable?",
+            "::Book::Accessable#update_with_access",
+            "::Books::Leaves::MovesController#leaves",
+            "::Books::PublicationsController#update",
+            "::BooksController#destroy",
+            "::BooksController#update",
+            "::Leaf#fingerprint",
+            "::LeafablesController#destroy",
+            "::LeafablesController#update",
+            "::Oauth::AuthorizationsController#destroy",
+            "::Oauth::DeviceVerificationsController#destroy",
+            "::Oauth::DeviceVerificationsController#update",
+            "::Sessions::TransfersController#update",
+            "::SessionsController#destroy",
+            "::Users::ApiTokensController#destroy",
+            "::Users::ConnectedAppsController#destroy",
+            "::Users::ProfilesController#update",
+            "::UsersController#destroy",
+            "::UsersController#update"
+          ],
+          "decision": {
+            "owner": "::BooksController",
+            "name": "@book",
+            "type": null,
+            "reason": "the value written at app/controllers/books_controller.rb:81 is untyped (first unknown: `Book.accessable_or_published`), so sigfactory leaves it untyped"
+          },
+          "writes": [
+            {
+              "path": "app/controllers/books_controller.rb",
+              "line": 20,
+              "owner": "::BooksController",
+              "name": "@book",
+              "type": "(::Book & ::Book::_Unsaved)",
+              "input": null,
+              "within": "new",
+              "singleton": false,
+              "built": false
+            },
+            {
+              "path": "app/controllers/books_controller.rb",
+              "line": 81,
+              "owner": "::BooksController",
+              "name": "@book",
+              "type": "untyped",
+              "input": "Book.accessable_or_published",
+              "within": "set_book",
+              "singleton": false,
+              "built": false
+            }
+          ],
+          "unsettled_read": {
+            "owner": "::BooksController",
+            "name": "@book",
+            "path": null,
+            "line": null,
+            "reason": "a module reads it"
+          }
+        },
+        {
+          "owner": "Users::ApiTokensController",
+          "name": "@user",
+          "blocked": 15,
+          "methods": [
+            "::Accounts::OutsideApps::ConnectionsController#destroy",
+            "::Accounts::OutsideApps::TrustsController#destroy",
+            "::ApiToken.generate!",
+            "::BooksController#destroy",
+            "::LeafablesController#destroy",
+            "::Oauth::AccessToken.generate!",
+            "::Oauth::AuthorizationCode.generate!",
+            "::Oauth::AuthorizationsController#destroy",
+            "::Oauth::DeviceGrant.generate!",
+            "::Oauth::DeviceVerificationsController#destroy",
+            "::Oauth::RefreshToken.generate!",
+            "::SessionsController#destroy",
+            "::Users::ApiTokensController#destroy",
+            "::Users::ConnectedAppsController#destroy",
+            "::UsersController#destroy"
+          ],
+          "decision": {
+            "owner": "::Users::ApiTokensController",
+            "name": "@user",
+            "type": null,
+            "reason": "the value written at app/controllers/concerns/user_scoped.rb:10 is untyped (first unknown: `params[:user_id]`), so sigfactory leaves it untyped"
+          },
+          "writes": [],
+          "unsettled_read": null
+        },
+        {
+          "owner": "UsersController",
+          "name": "@user",
+          "blocked": 11,
+          "methods": [
+            "::Accounts::CustomStylesController#update",
+            "::Accounts::OutsideAppPoliciesController#update",
+            "::Books::PublicationsController#update",
+            "::BooksController#update",
+            "::LeafablesController#update",
+            "::Oauth::DeviceVerificationsController#update",
+            "::Sessions::TransfersController#update",
+            "::User#current?",
+            "::User#deactivate",
+            "::Users::ProfilesController#update",
+            "::UsersController#update"
+          ],
+          "decision": {
+            "owner": "::UsersController",
+            "name": "@user",
+            "type": null,
+            "reason": "the value written at app/controllers/users_controller.rb:49 is untyped (first unknown: `params[:id]`), so sigfactory leaves it untyped"
+          },
+          "writes": [
+            {
+              "path": "app/controllers/users_controller.rb",
+              "line": 14,
+              "owner": "::UsersController",
+              "name": "@user",
+              "type": "(::User & ::User::_Unsaved)",
+              "input": null,
+              "within": "new",
+              "singleton": false,
+              "built": false
+            },
+            {
+              "path": "app/controllers/users_controller.rb",
+              "line": 18,
+              "owner": "::UsersController",
+              "name": "@user",
+              "type": "::User",
+              "input": null,
+              "within": "create",
+              "singleton": false,
+              "built": false
+            },
+            {
+              "path": "app/controllers/users_controller.rb",
+              "line": 49,
+              "owner": "::UsersController",
+              "name": "@user",
+              "type": "untyped",
+              "input": "params[:id]",
+              "within": "set_user",
+              "singleton": false,
+              "built": false
+            }
+          ],
+          "unsettled_read": {
+            "owner": "::UsersController",
+            "name": "@user",
+            "path": null,
+            "line": null,
+            "reason": "a module reads it"
+          }
+        },
+        {
+          "owner": "Users::ProfilesController",
+          "name": "@user",
+          "blocked": 9,
+          "methods": [
+            "::Accounts::CustomStylesController#update",
+            "::Accounts::OutsideAppPoliciesController#update",
+            "::Books::PublicationsController#update",
+            "::BooksController#update",
+            "::LeafablesController#update",
+            "::Oauth::DeviceVerificationsController#update",
+            "::Sessions::TransfersController#update",
+            "::Users::ProfilesController#update",
+            "::UsersController#update"
+          ],
+          "decision": {
+            "owner": "::Users::ProfilesController",
+            "name": "@user",
+            "type": null,
+            "reason": "the value written at app/controllers/concerns/user_scoped.rb:10 is untyped (first unknown: `params[:user_id]`), so sigfactory leaves it untyped"
+          },
+          "writes": [],
+          "unsettled_read": null
+        },
+        {
+          "owner": "LeafablesController",
+          "name": "@leaf",
+          "blocked": 8,
+          "methods": [
+            "::Accounts::CustomStylesController#edit",
+            "::Book#fingerprint",
+            "::Books::PublicationsController#edit",
+            "::BooksController#edit",
+            "::Leaf#fingerprint",
+            "::Leaf::Editable#edit",
+            "::LeafablesController#edit",
+            "::Users::ProfilesController#edit"
+          ],
+          "decision": {
+            "owner": "::LeafablesController",
+            "name": "@leaf",
+            "type": null,
+            "reason": "the value written at app/controllers/books/bookmarks_controller.rb:7 is untyped (first unknown: `@book`), so sigfactory leaves it untyped"
+          },
+          "writes": [
+            {
+              "path": "app/controllers/leafables_controller.rb",
+              "line": 15,
+              "owner": "::LeafablesController",
+              "name": "@leaf",
+              "type": "untyped",
+              "input": "@book",
+              "within": "create",
+              "singleton": false,
+              "built": false
+            }
+          ],
+          "unsettled_read": {
+            "owner": "::LeafablesController",
+            "name": "@leaf",
+            "path": null,
+            "line": null,
+            "reason": "a module reads it"
+          }
+        },
+        {
+          "owner": "Accounts::OutsideApps::TrustsController",
+          "name": "@client",
+          "blocked": 3,
+          "methods": [
+            "::Oauth::Client#disconnect_everyone",
+            "::Oauth::Client#distrust",
+            "::Oauth::Client#trust"
+          ],
+          "decision": {
+            "owner": "::Accounts::OutsideApps::TrustsController",
+            "name": "@client",
+            "type": null,
+            "reason": "the value written at app/controllers/accounts/outside_apps/trusts_controller.rb:18 is untyped (first unknown: `params[:outside_app_id]`), so sigfactory leaves it untyped"
+          },
+          "writes": [
+            {
+              "path": "app/controllers/accounts/outside_apps/trusts_controller.rb",
+              "line": 18,
+              "owner": "::Accounts::OutsideApps::TrustsController",
+              "name": "@client",
+              "type": "untyped",
+              "input": "params[:outside_app_id]",
+              "within": "set_client",
+              "singleton": false,
+              "built": false
+            }
+          ],
+          "unsettled_read": null
+        },
+        {
+          "owner": "ActionText::Markdown::UploadsController",
+          "name": "@book",
+          "blocked": 2,
+          "methods": [
+            "::Book::Accessable#accessable?",
+            "::Book::Accessable#editable?"
+          ],
+          "decision": {
+            "owner": "::ActionText::Markdown::UploadsController",
+            "name": "@book",
+            "type": null,
+            "reason": "the value written at app/controllers/action_text/markdown/uploads_controller.rb:35 is untyped (first unknown: `Book.accessable_or_published`), so sigfactory leaves it untyped"
+          },
+          "writes": [
+            {
+              "path": "app/controllers/action_text/markdown/uploads_controller.rb",
+              "line": 35,
+              "owner": "::ActionText::Markdown::UploadsController",
+              "name": "@book",
+              "type": "untyped",
+              "input": "Book.accessable_or_published",
+              "within": "set_record",
+              "singleton": false,
+              "built": false
+            },
+            {
+              "path": "app/controllers/action_text/markdown/uploads_controller.rb",
+              "line": 50,
+              "owner": "::ActionText::Markdown::UploadsController",
+              "name": "@book",
+              "type": "untyped",
+              "input": "@attachment.record",
+              "within": "set_attachment",
+              "singleton": false,
+              "built": false
+            }
+          ],
+          "unsettled_read": {
+            "owner": "::ActionText::Markdown::UploadsController",
+            "name": "@book",
+            "path": null,
+            "line": null,
+            "reason": "a module reads it"
+          }
+        },
+        {
+          "owner": "ActionText::Markdown::UploadsController",
+          "name": "@record",
+          "blocked": 2,
+          "methods": [
+            "::ActionText::HasMarkdown#safe_markdown_attribute",
+            "::Leafable#owning_book"
+          ],
+          "decision": {
+            "owner": "::ActionText::Markdown::UploadsController",
+            "name": "@record",
+            "type": null,
+            "reason": "the value written at app/controllers/action_text/markdown/uploads_controller.rb:33 is untyped (first unknown: `params[:record_gid]`), so sigfactory leaves it untyped"
+          },
+          "writes": [
+            {
+              "path": "app/controllers/action_text/markdown/uploads_controller.rb",
+              "line": 33,
+              "owner": "::ActionText::Markdown::UploadsController",
+              "name": "@record",
+              "type": "untyped",
+              "input": "params[:record_gid]",
+              "within": "set_record",
+              "singleton": false,
+              "built": false
+            }
+          ],
+          "unsettled_read": null
+        },
+        {
+          "owner": "Books::SearchesController",
+          "name": "@book",
+          "blocked": 2,
+          "methods": [
+            "::Books::Leaves::MovesController#leaves",
+            "::Leaf::Searchable.search"
+          ],
+          "decision": {
+            "owner": "::Books::SearchesController",
+            "name": "@book",
+            "type": null,
+            "reason": "the value written at app/controllers/action_text/markdown/uploads_controller.rb:35 is untyped (first unknown: `Book.accessable_or_published`), so sigfactory leaves it untyped"
+          },
+          "writes": [],
+          "unsettled_read": null
+        },
+        {
+          "owner": "Oauth::AuthorizationsController",
+          "name": "@client",
+          "blocked": 2,
+          "methods": [
+            "::Oauth::Client#verified?",
+            "::Oauth::Pkce#verified?"
+          ],
+          "decision": {
+            "owner": "::Oauth::AuthorizationsController",
+            "name": "@client",
+            "type": null,
+            "reason": "the value written at app/controllers/oauth/authorizations_controller.rb:66 is untyped (first unknown: `params[:client_id]`), so sigfactory leaves it untyped"
+          },
+          "writes": [
+            {
+              "path": "app/controllers/oauth/authorizations_controller.rb",
+              "line": 66,
+              "owner": "::Oauth::AuthorizationsController",
+              "name": "@client",
+              "type": "untyped",
+              "input": "params[:client_id]",
+              "within": "set_client",
+              "singleton": false,
+              "built": false
+            }
+          ],
+          "unsettled_read": {
+            "owner": "::Oauth::AuthorizationsController",
+            "name": "@client",
+            "path": "app/controllers/oauth/authorizations_controller.rb",
+            "line": 100,
+            "reason": "::Oauth::AuthorizationsController#refuse_authorization_request is called before a write, or nothing in the class calls it"
+          }
+        },
+        {
+          "owner": "Accounts::OutsideAppsController",
+          "name": "@clients",
+          "blocked": 1,
+          "methods": [
+            "::Oauth::Client.connected_user_counts"
+          ],
+          "decision": {
+            "owner": "::Accounts::OutsideAppsController",
+            "name": "@clients",
+            "type": null,
+            "reason": "the value written at app/controllers/accounts/outside_apps_controller.rb:5 is untyped (first unknown: `Oauth::Client.ever_connected.or(Oauth::Client.trusted)`), so sigfactory leaves it untyped"
+          },
+          "writes": [
+            {
+              "path": "app/controllers/accounts/outside_apps_controller.rb",
+              "line": 5,
+              "owner": "::Accounts::OutsideAppsController",
+              "name": "@clients",
+              "type": "untyped",
+              "input": "Oauth::Client.ever_connected.or(Oauth::Client.trusted)",
+              "within": "index",
+              "singleton": false,
+              "built": false
+            }
+          ],
+          "unsettled_read": null
+        },
+        {
+          "owner": "Books::BookmarksController",
+          "name": "@book",
+          "blocked": 1,
+          "methods": [
+            "::Books::Leaves::MovesController#leaves"
+          ],
+          "decision": {
+            "owner": "::Books::BookmarksController",
+            "name": "@book",
+            "type": null,
+            "reason": "the value written at app/controllers/action_text/markdown/uploads_controller.rb:35 is untyped (first unknown: `Book.accessable_or_published`), so sigfactory leaves it untyped"
+          },
+          "writes": [],
+          "unsettled_read": null
+        },
+        {
+          "owner": "Books::Leaves::MovesController",
+          "name": "@book",
+          "blocked": 1,
+          "methods": [
+            "::Books::Leaves::MovesController#leaves"
+          ],
+          "decision": {
+            "owner": "::Books::Leaves::MovesController",
+            "name": "@book",
+            "type": null,
+            "reason": "the value written at app/controllers/action_text/markdown/uploads_controller.rb:35 is untyped (first unknown: `Book.accessable_or_published`), so sigfactory leaves it untyped"
+          },
+          "writes": [],
+          "unsettled_read": null
+        },
+        {
+          "owner": "Books::ManifestsController",
+          "name": "@book",
+          "blocked": 1,
+          "methods": [
+            "::Books::Leaves::MovesController#leaves"
+          ],
+          "decision": {
+            "owner": "::Books::ManifestsController",
+            "name": "@book",
+            "type": null,
+            "reason": "the value written at app/controllers/action_text/markdown/uploads_controller.rb:35 is untyped (first unknown: `Book.accessable_or_published`), so sigfactory leaves it untyped"
+          },
+          "writes": [],
+          "unsettled_read": null
+        },
+        {
+          "owner": "LeafablesController",
+          "name": "@book",
+          "blocked": 1,
+          "methods": [
+            "::Book#press"
+          ],
+          "decision": {
+            "owner": "::LeafablesController",
+            "name": "@book",
+            "type": null,
+            "reason": "the value written at app/controllers/action_text/markdown/uploads_controller.rb:35 is untyped (first unknown: `Book.accessable_or_published`), so sigfactory leaves it untyped"
+          },
+          "writes": [],
+          "unsettled_read": null
+        }
+      ],
+      "interface_matches": [
+        [
+          "app/controllers/concerns/active_storage_authorization.rb",
+          19,
+          "::Book::_Record#accessable?"
+        ],
+        [
+          "app/controllers/oauth/tokens_controller.rb",
+          51,
+          "::Oauth::AuthorizationCode::_Record#redeem!"
+        ],
+        [
+          "app/controllers/oauth/tokens_controller.rb",
+          69,
+          "::Oauth::DeviceGrant::_Record#redeem!"
+        ],
+        [
+          "app/controllers/oauth/authorizations_controller.rb",
+          55,
+          "::Oauth::Client::_Record#metadata_document?"
+        ],
+        [
+          "app/controllers/oauth/authorizations_controller.rb",
+          55,
+          "::Oauth::Client::_Record#metadata_fresh?"
+        ],
+        [
+          "app/controllers/oauth/authorizations_controller.rb",
+          62,
+          "::Oauth::Client::_Record#metadata_fresh?"
+        ],
+        [
+          "app/controllers/oauth/tokens_controller.rb",
+          68,
+          "::Oauth::DeviceGrant::_Record#judge_poll!"
+        ],
+        [
+          "app/models/oauth/refresh_token.rb",
+          61,
+          "::Oauth::RefreshToken::_Record#rotated?"
+        ],
+        [
+          "app/controllers/oauth/revocations_controller.rb",
+          11,
+          "::Oauth::RefreshToken::_Record#revoke_family"
+        ],
+        [
+          "app/controllers/oauth/tokens_controller.rb",
+          76,
+          "::Oauth::RefreshToken::_Record#rotate!"
+        ]
+      ]
+    },
+    "bare-off": {
+      "asked": 542,
+      "renamable": 169,
+      "renamable_with_other_assumptions": 79,
+      "refused": 294,
+      "tydy_failed": 0,
+      "groups": {
+        "no_type": 122,
+        "unchecked": 108,
+        "interface": 5,
+        "fixed": 5,
+        "other": 54
+      },
+      "fixed_names": 14,
+      "free_renamable": 248,
+      "template_lines": 0,
+      "unchecked_folders": {
+        "test/channels": 3,
+        "config": 76,
+        "test/controllers": 118,
+        "test/models": 106,
+        "bin": 38,
+        "config/initializers": 38,
+        "script/admin": 22,
+        "test/lib": 18,
+        "test/integration": 76,
+        "db/migrate": 7,
+        "db": 4,
+        "test/system": 11,
+        "config/environments": 7,
+        "test/helpers": 9,
+        "test/initializers": 8,
+        "test/middleware": 5,
+        "test/test_helpers": 16,
+        "test": 1
+      },
+      "interfaces": {
+        "::Book::_Record": 12,
+        "::Oauth::DeviceGrant::_Record": 8,
+        "::Oauth::AuthorizationCode::_Record": 6,
+        "::Oauth::Client::_Record": 4,
+        "::BooksHelper::_View": 3
+      },
+      "compiled_templates": 0,
+      "checked_templates": 0,
+      "noted_files": 27,
+      "sources": {
+        "app method ::Current.account returns untyped": {
+          "unlocks": 3,
+          "blocks": 3,
+          "sites": 6
+        },
+        "instance variable @grant of ::Oauth::DeviceVerificationsController": {
+          "unlocks": 2,
+          "blocks": 2,
+          "sites": 2
+        },
+        "instance variable @book of ::BooksController": {
+          "unlocks": 1,
+          "blocks": 24,
+          "sites": 24
+        },
+        "app method ::Current.user returns untyped": {
+          "unlocks": 1,
+          "blocks": 3,
+          "sites": 3
+        },
+        "app method ::Oauth::AccessToken.find_active_by_raw_token returns untyped": {
+          "unlocks": 1,
+          "blocks": 3,
+          "sites": 3
+        },
+        "app method ::Oauth::DeviceGrant.find_by_raw_device_code returns untyped": {
+          "unlocks": 1,
+          "blocks": 3,
+          "sites": 3
+        },
+        "app method ::Oauth::RefreshToken.find_presented! returns untyped": {
+          "unlocks": 1,
+          "blocks": 2,
+          "sites": 2
+        },
+        "app method ::Oauth::Client.register returns untyped": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "app method ::QrCodeLink.verifier returns untyped": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "parameter client of ::Oauth::AuthorizationsController#refuse_unusable_client": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        }
+      },
+      "refused_by_reason": {
+        "the receiver is untyped, so the call may reach _": 121,
+        "the compiled templates hold no text for this routes file": 64,
+        "the call goes through the interface _, and an object of _ may stand behind it": 36,
+        "a call of create in a file the type checker did not read": 17,
+        "the string \"create\" in a file the type checker did not read": 17,
+        "the symbol :create in a file the type checker did not read": 17,
+        "the string \"show\" in a file the type checker did not read": 15,
+        "the symbol :show in a file the type checker did not read": 15,
+        "could not find _ in the project": 13,
+        "_ is declared by a library, which tydy does not change": 10,
+        "a call of destroy in a file the type checker did not read": 10,
+        "the string \"destroy\" in a file the type checker did not read": 10,
+        "the symbol :destroy in a file the type checker did not read": 10,
+        "a call of update in a file the type checker did not read": 9,
+        "the string \"update\" in a file the type checker did not read": 9,
+        "the symbol :update in a file the type checker did not read": 9,
+        "the gem _ looks up _ by name, and may call it on the project's objects as a hook": 7,
+        "the type checker could not resolve the call (_) on _": 7,
+        "_ is a constructor called through .new, which tydy does not change": 6,
+        "a call of edit in a file the type checker did not read": 6,
+        "def initialize in a file the type checker did not read": 6,
+        "the interface _ lists _, _, _, and a call through it reaches _ and also _, _": 6,
+        "the string \"edit\" in a file the type checker did not read": 6,
+        "the symbol :edit in a file the type checker did not read": 6,
+        "a call of generate! in a file the type checker did not read": 5,
+        "a call of new in a file the type checker did not read": 5,
+        "the string \"new\" in a file the type checker did not read": 5,
+        "the symbol :new in a file the type checker did not read": 5,
+        "&:_ calls the method by name": 4,
+        "_(:_) names the method by a literal": 4,
+        "a call of markable in a file the type checker did not read": 4,
+        "the compiled templates hold no text for this template, which names markable": 4,
+        "_ may inherit from _ but is missing from its RBS descendants": 3,
+        "a call of find_by_raw_token in a file the type checker did not read": 3,
+        "a call of index in a file the type checker did not read": 3,
+        "a call of searchable_content in a file the type checker did not read": 3,
+        "the compiled templates hold no text for this template, which names text_preview": 3,
+        "the compiled templates hold no text for this template, which names word_count": 3,
+        "the string \"word_count\" in a file the type checker did not read": 3,
+        "the symbol :index in a file the type checker did not read": 3,
+        "a call of allows? in a file the type checker did not read": 2,
+        "a call of cache_version in a file the type checker did not read": 2,
+        "a call of fingerprint in a file the type checker did not read": 2,
+        "a call of leafable_name in a file the type checker did not read": 2,
+        "a call of next in a file the type checker did not read": 2,
+        "a call of previous in a file the type checker did not read": 2,
+        "a call of record_use in a file the type checker did not read": 2,
+        "a call of redeem! in a file the type checker did not read": 2,
+        "a call of revoked? in a file the type checker did not read": 2,
+        "a call of secret= in a file the type checker did not read": 2,
+        "a call of verified? in a file the type checker did not read": 2,
+        "the RBS declares _ and no def in the project makes it, so a library may pass it to the instance method": 2,
+        "the compiled templates hold no text for this template, which names cache_version": 2,
+        "the compiled templates hold no text for this template, which names fingerprint": 2,
+        "the compiled templates hold no text for this template, which names markdown_area": 2,
+        "the compiled templates hold no text for this template, which names next": 2,
+        "the compiled templates hold no text for this template, which names previous": 2,
+        "the compiled templates hold no text for this template, which names redirect_destination": 2,
+        "the compiled templates hold no text for this template, which names verified?": 2,
+        "the interface _ lists _, _, _, _, and a call through it reaches _ and also _, _, _": 2,
+        "the string \"fingerprint\" in a file the type checker did not read": 2,
+        "the string \"secret\" in a file the type checker did not read": 2,
+        "the symbol :secret in a file the type checker did not read": 2,
+        "a call of access_for in a file the type checker did not read": 1,
+        "a call of accessable? in a file the type checker did not read": 1,
+        "a call of active? in a file the type checker did not read": 1,
+        "a call of all in a file the type checker did not read": 1,
+        "a call of approved? in a file the type checker did not read": 1,
+        "a call of audience_for in a file the type checker did not read": 1,
+        "a call of build in a file the type checker did not read": 1,
+        "a call of can_administer? in a file the type checker did not read": 1,
+        "a call of challenge_for in a file the type checker did not read": 1,
+        "a call of client in a file the type checker did not read": 1,
+        "a call of configured? in a file the type checker did not read": 1,
+        "a call of connect in a file the type checker did not read": 1,
+        "a call of connected_user_counts in a file the type checker did not read": 1,
+        "a call of create! in a file the type checker did not read": 1,
+        "a call of csp_frame_sources in a file the type checker did not read": 1,
+        "a call of deactivate in a file the type checker did not read": 1,
+        "a call of denied? in a file the type checker did not read": 1,
+        "a call of disconnect in a file the type checker did not read": 1,
+        "a call of distrust in a file the type checker did not read": 1,
+        "a call of editable? in a file the type checker did not read": 1,
+        "a call of expires_in in a file the type checker did not read": 1,
+        "a call of fetch in a file the type checker did not read": 1,
+        "a call of find_active_by_raw_token in a file the type checker did not read": 1,
+        "a call of find_by_client_id in a file the type checker did not read": 1,
+        "a call of find_by_raw_code in a file the type checker did not read": 1,
+        "a call of find_by_raw_device_code in a file the type checker did not read": 1,
+        "a call of formatted_user_code in a file the type checker did not read": 1,
+        "a call of from_signed in a file the type checker did not read": 1,
+        "a call of highlight_searched_content in a file the type checker did not read": 1,
+        "a call of html_preview in a file the type checker did not read": 1,
+        "a call of image in a file the type checker did not read": 1,
+        "a call of issue_access_token! in a file the type checker did not read": 1,
+        "a call of large_image in a file the type checker did not read": 1,
+        "a call of leaves in a file the type checker did not read": 1,
+        "a call of match in a file the type checker did not read": 1,
+        "a call of matches_for_highlight in a file the type checker did not read": 1,
+        "a call of metadata_document? in a file the type checker did not read": 1,
+        "a call of metadata_document_host in a file the type checker did not read": 1,
+        "a call of move_to_position in a file the type checker did not read": 1,
+        "a call of normalize_scope in a file the type checker did not read": 1,
+        "a call of owning_book in a file the type checker did not read": 1,
+        "a call of parse in a file the type checker did not read": 1,
+        "a call of pending? in a file the type checker did not read": 1,
+        "a call of press in a file the type checker did not read": 1,
+        "a call of read_only? in a file the type checker did not read": 1,
+        "a call of refresh_metadata_document in a file the type checker did not read": 1,
+        "a call of refresh_token in a file the type checker did not read": 1,
+        "a call of register in a file the type checker did not read": 1,
+        "a call of reindex in a file the type checker did not read": 1,
+        "a call of reindex_all in a file the type checker did not read": 1,
+        "a call of resolve in a file the type checker did not read": 1,
+        "a call of revoke in a file the type checker did not read": 1,
+        "a call of revoke_family in a file the type checker did not read": 1,
+        "a call of rotated? in a file the type checker did not read": 1,
+        "a call of sanitize_content in a file the type checker did not read": 1,
+        "a call of sanitize_search_result in a file the type checker did not read": 1,
+        "a call of scrub in a file the type checker did not read": 1,
+        "a call of search in a file the type checker did not read": 1,
+        "a call of signed in a file the type checker did not read": 1,
+        "a call of slug in a file the type checker did not read": 1,
+        "a call of start! in a file the type checker did not read": 1,
+        "a call of transfer_id in a file the type checker did not read": 1,
+        "a call of trust in a file the type checker did not read": 1,
+        "a call of update_access in a file the type checker did not read": 1,
+        "a call of uploads_signed_id_for in a file the type checker did not read": 1,
+        "a call of url in a file the type checker did not read": 1,
+        "a call of url= in a file the type checker did not read": 1,
+        "a call of verified_client_id? in a file the type checker did not read": 1,
+        "def blob_for_authorization in a file the type checker did not read": 1,
+        "def matches_for_highlight in a file the type checker did not read": 1,
+        "def scrub in a file the type checker did not read": 1,
+        "def uploads_signed_id_for in a file the type checker did not read": 1,
+        "the compiled templates hold no text for this template, which names accessable?": 1,
+        "the compiled templates hold no text for this template, which names account": 1,
+        "the compiled templates hold no text for this template, which names admin?": 1,
+        "the compiled templates hold no text for this template, which names admin_access?": 1,
+        "the compiled templates hold no text for this template, which names arrangement_actions": 1,
+        "the compiled templates hold no text for this template, which names arrangement_tag": 1,
+        "the compiled templates hold no text for this template, which names authenticated_by": 1,
+        "the compiled templates hold no text for this template, which names authorization_request_params": 1,
+        "the compiled templates hold no text for this template, which names auto_submit_form_with": 1,
+        "the compiled templates hold no text for this template, which names book_part_create_button": 1,
+        "the compiled templates hold no text for this template, which names button_to_copy_to_clipboard": 1,
+        "the compiled templates hold no text for this template, which names can_administer?": 1,
+        "the compiled templates hold no text for this template, which names can_edit?": 1,
+        "the compiled templates hold no text for this template, which names current?": 1,
+        "the compiled templates hold no text for this template, which names custom_styles_tag": 1,
+        "the compiled templates hold no text for this template, which names display_name": 1,
+        "the compiled templates hold no text for this template, which names editable?": 1,
+        "the compiled templates hold no text for this template, which names editing_mode_toggle_switch": 1,
+        "the compiled templates hold no text for this template, which names formatted_approval_code": 1,
+        "the compiled templates hold no text for this template, which names formatted_user_code": 1,
+        "the compiled templates hold no text for this template, which names hide_from_user_style_tag": 1,
+        "the compiled templates hold no text for this template, which names highlight_searched_content": 1,
+        "the compiled templates hold no text for this template, which names home": 1,
+        "the compiled templates hold no text for this template, which names house_toolbar": 1,
+        "the compiled templates hold no text for this template, which names house_toolbar_button": 1,
+        "the compiled templates hold no text for this template, which names house_toolbar_file_upload_button": 1,
+        "the compiled templates hold no text for this template, which names html_preview": 1,
+        "the compiled templates hold no text for this template, which names image": 1,
+        "the compiled templates hold no text for this template, which names large_image": 1,
+        "the compiled templates hold no text for this template, which names leaf_item_tag": 1,
+        "the compiled templates hold no text for this template, which names leaf_nav_tag": 1,
+        "the compiled templates hold no text for this template, which names leafable_edit_form": 1,
+        "the compiled templates hold no text for this template, which names leaves": 1,
+        "the compiled templates hold no text for this template, which names link_to_first_leafable": 1,
+        "the compiled templates hold no text for this template, which names link_to_next_leafable": 1,
+        "the compiled templates hold no text for this template, which names link_to_previous_leafable": 1,
+        "the compiled templates hold no text for this template, which names page_title": 1,
+        "the compiled templates hold no text for this template, which names position_as_percentage": 1,
+        "the compiled templates hold no text for this template, which names qr_code_image": 1,
+        "the compiled templates hold no text for this template, which names read_only?": 1,
+        "the compiled templates hold no text for this template, which names role_for": 1,
+        "the compiled templates hold no text for this template, which names sanitize_content": 1,
+        "the compiled templates hold no text for this template, which names sanitize_search_result": 1,
+        "the compiled templates hold no text for this template, which names scroll_into_view": 1,
+        "the compiled templates hold no text for this template, which names search_result_text": 1,
+        "the compiled templates hold no text for this template, which names signed_in?": 1,
+        "the compiled templates hold no text for this template, which names slug_path": 1,
+        "the compiled templates hold no text for this template, which names to_html": 1,
+        "the compiled templates hold no text for this template, which names transfer_id": 1,
+        "the compiled templates hold no text for this template, which names translation_button": 1,
+        "the compiled templates hold no text for this template, which names url": 1,
+        "the compiled templates hold no text for this template, which names version_badge": 1,
+        "the compiled templates hold no text for this template, which names web_share_button": 1,
+        "the string \"access_denied\" in a file the type checker did not read": 1,
+        "the string \"access_token\" in a file the type checker did not read": 1,
+        "the string \"api_token\" in a file the type checker did not read": 1,
+        "the string \"authorization_code\" in a file the type checker did not read": 1,
+        "the string \"can_administer?\" in a file the type checker did not read": 1,
+        "the string \"device_code\" in a file the type checker did not read": 1,
+        "the string \"expires_in\" in a file the type checker did not read": 1,
+        "the string \"image\" in a file the type checker did not read": 1,
+        "the string \"invalid_client\" in a file the type checker did not read": 1,
+        "the string \"invalid_client_metadata\" in a file the type checker did not read": 1,
+        "the string \"invalid_grant\" in a file the type checker did not read": 1,
+        "the string \"invalid_redirect_uri\" in a file the type checker did not read": 1,
+        "the string \"invalid_request\" in a file the type checker did not read": 1,
+        "the string \"invalid_scope\" in a file the type checker did not read": 1,
+        "the string \"invalid_target\" in a file the type checker did not read": 1,
+        "the string \"refresh_token\" in a file the type checker did not read": 1,
+        "the string \"slug\" in a file the type checker did not read": 1,
+        "the string \"unauthorized_client\" in a file the type checker did not read": 1,
+        "the string \"unsupported_grant_type\" in a file the type checker did not read": 1,
+        "the string \"url\" in a file the type checker did not read": 1,
+        "the symbol :access_denied in a file the type checker did not read": 1,
+        "the symbol :access_token in a file the type checker did not read": 1,
+        "the symbol :account in a file the type checker did not read": 1,
+        "the symbol :all in a file the type checker did not read": 1,
+        "the symbol :api_token in a file the type checker did not read": 1,
+        "the symbol :authorization_pending in a file the type checker did not read": 1,
+        "the symbol :build in a file the type checker did not read": 1,
+        "the symbol :client in a file the type checker did not read": 1,
+        "the symbol :device_code in a file the type checker did not read": 1,
+        "the symbol :expired_token in a file the type checker did not read": 1,
+        "the symbol :expires_in in a file the type checker did not read": 1,
+        "the symbol :image in a file the type checker did not read": 1,
+        "the symbol :invalid_grant in a file the type checker did not read": 1,
+        "the symbol :invalid_request in a file the type checker did not read": 1,
+        "the symbol :invalid_scope in a file the type checker did not read": 1,
+        "the symbol :invalid_target in a file the type checker did not read": 1,
+        "the symbol :refresh_token in a file the type checker did not read": 1,
+        "the symbol :revoke in a file the type checker did not read": 1,
+        "the symbol :search in a file the type checker did not read": 1,
+        "the symbol :session in a file the type checker did not read": 1,
+        "the symbol :slow_down in a file the type checker did not read": 1,
+        "the symbol :slug in a file the type checker did not read": 1,
+        "the symbol :trust in a file the type checker did not read": 1,
+        "the symbol :unauthorized_client in a file the type checker did not read": 1,
+        "the symbol :url in a file the type checker did not read": 1
+      }
+    },
+    "bare-on": {
+      "asked": 542,
+      "renamable": 175,
+      "renamable_with_other_assumptions": 79,
+      "refused": 288,
+      "tydy_failed": 0,
+      "groups": {
+        "no_type": 99,
+        "unchecked": 118,
+        "interface": 12,
+        "fixed": 5,
+        "other": 54
+      },
+      "fixed_names": 14,
+      "free_renamable": 254,
+      "template_lines": 0,
+      "unchecked_folders": {
+        "test/channels": 3,
+        "config": 76,
+        "test/controllers": 118,
+        "test/models": 106,
+        "bin": 38,
+        "config/initializers": 38,
+        "script/admin": 22,
+        "test/lib": 18,
+        "test/integration": 76,
+        "db/migrate": 7,
+        "db": 4,
+        "test/system": 11,
+        "config/environments": 7,
+        "test/helpers": 9,
+        "test/initializers": 8,
+        "test/middleware": 5,
+        "test/test_helpers": 16,
+        "test": 1
+      },
+      "interfaces": {
+        "::Book::_Record": 13,
+        "::Oauth::DeviceGrant::_Record": 11,
+        "::Oauth::AuthorizationCode::_Record": 8,
+        "::Oauth::Client::_Record": 4,
+        "::Oauth::RefreshToken::_Record": 4
+      },
+      "compiled_templates": 0,
+      "checked_templates": 0,
+      "noted_files": 29,
+      "sources": {
+        "library method ::Leaf::_Record#leafable returns untyped": {
+          "unlocks": 3,
+          "blocks": 7,
+          "sites": 7
+        },
+        "app method ::Current.account returns untyped": {
+          "unlocks": 3,
+          "blocks": 3,
+          "sites": 6
+        },
+        "instance variable @book of ::BooksController": {
+          "unlocks": 1,
+          "blocks": 24,
+          "sites": 24
+        },
+        "app method ::Current.user returns untyped": {
+          "unlocks": 1,
+          "blocks": 3,
+          "sites": 3
+        },
+        "app method ::Oauth::Client.register returns untyped": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "parameter client of ::Oauth::AuthorizationsController#refuse_unusable_client": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "parameter error of ::Oauth::BaseController#render_oauth_error": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "parameter session of ::Authentication#resume_session": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "instance variable @user of ::Users::ApiTokensController": {
+          "unlocks": 0,
+          "blocks": 15,
+          "sites": 15
+        },
+        "instance variable @user of ::UsersController": {
+          "unlocks": 0,
+          "blocks": 11,
+          "sites": 11
+        }
+      },
+      "refused_by_reason": {
+        "the receiver is untyped, so the call may reach _": 97,
+        "the compiled templates hold no text for this routes file": 64,
+        "the call goes through the interface _, and an object of _ may stand behind it": 41,
+        "a call of create in a file the type checker did not read": 17,
+        "the string \"create\" in a file the type checker did not read": 17,
+        "the symbol :create in a file the type checker did not read": 17,
+        "the string \"show\" in a file the type checker did not read": 15,
+        "the symbol :show in a file the type checker did not read": 15,
+        "could not find _ in the project": 13,
+        "_ is declared by a library, which tydy does not change": 10,
+        "a call of destroy in a file the type checker did not read": 10,
+        "the string \"destroy\" in a file the type checker did not read": 10,
+        "the symbol :destroy in a file the type checker did not read": 10,
+        "a call of update in a file the type checker did not read": 9,
+        "the string \"update\" in a file the type checker did not read": 9,
+        "the symbol :update in a file the type checker did not read": 9,
+        "the type checker could not resolve the call (_) on _": 8,
+        "the gem _ looks up _ by name, and may call it on the project's objects as a hook": 7,
+        "_ is a constructor called through .new, which tydy does not change": 6,
+        "a call of edit in a file the type checker did not read": 6,
+        "def initialize in a file the type checker did not read": 6,
+        "the string \"edit\" in a file the type checker did not read": 6,
+        "the symbol :edit in a file the type checker did not read": 6,
+        "a call of generate! in a file the type checker did not read": 5,
+        "a call of new in a file the type checker did not read": 5,
+        "the string \"new\" in a file the type checker did not read": 5,
+        "the symbol :new in a file the type checker did not read": 5,
+        "&:_ calls the method by name": 4,
+        "_(:_) names the method by a literal": 4,
+        "a call of markable in a file the type checker did not read": 4,
+        "the compiled templates hold no text for this template, which names markable": 4,
+        "_ may inherit from _ but is missing from its RBS descendants": 3,
+        "a call of find_by_raw_token in a file the type checker did not read": 3,
+        "a call of index in a file the type checker did not read": 3,
+        "a call of searchable_content in a file the type checker did not read": 3,
+        "the compiled templates hold no text for this template, which names text_preview": 3,
+        "the compiled templates hold no text for this template, which names word_count": 3,
+        "the string \"word_count\" in a file the type checker did not read": 3,
+        "the symbol :index in a file the type checker did not read": 3,
+        "a call of allows? in a file the type checker did not read": 2,
+        "a call of cache_version in a file the type checker did not read": 2,
+        "a call of fingerprint in a file the type checker did not read": 2,
+        "a call of leafable_name in a file the type checker did not read": 2,
+        "a call of next in a file the type checker did not read": 2,
+        "a call of previous in a file the type checker did not read": 2,
+        "a call of record_use in a file the type checker did not read": 2,
+        "a call of redeem! in a file the type checker did not read": 2,
+        "a call of revoked? in a file the type checker did not read": 2,
+        "a call of secret= in a file the type checker did not read": 2,
+        "a call of verified? in a file the type checker did not read": 2,
+        "the RBS declares _ and no def in the project makes it, so a library may pass it to the instance method": 2,
+        "the compiled templates hold no text for this template, which names cache_version": 2,
+        "the compiled templates hold no text for this template, which names fingerprint": 2,
+        "the compiled templates hold no text for this template, which names markdown_area": 2,
+        "the compiled templates hold no text for this template, which names next": 2,
+        "the compiled templates hold no text for this template, which names previous": 2,
+        "the compiled templates hold no text for this template, which names redirect_destination": 2,
+        "the compiled templates hold no text for this template, which names verified?": 2,
+        "the interface _ lists _, _, _, _, and a call through it reaches _ and also _, _, _": 2,
+        "the string \"fingerprint\" in a file the type checker did not read": 2,
+        "the string \"secret\" in a file the type checker did not read": 2,
+        "the symbol :secret in a file the type checker did not read": 2,
+        "a call of access_for in a file the type checker did not read": 1,
+        "a call of accessable? in a file the type checker did not read": 1,
+        "a call of active? in a file the type checker did not read": 1,
+        "a call of all in a file the type checker did not read": 1,
+        "a call of approved? in a file the type checker did not read": 1,
+        "a call of audience_for in a file the type checker did not read": 1,
+        "a call of build in a file the type checker did not read": 1,
+        "a call of can_administer? in a file the type checker did not read": 1,
+        "a call of challenge_for in a file the type checker did not read": 1,
+        "a call of client in a file the type checker did not read": 1,
+        "a call of configured? in a file the type checker did not read": 1,
+        "a call of connect in a file the type checker did not read": 1,
+        "a call of connected_user_counts in a file the type checker did not read": 1,
+        "a call of create! in a file the type checker did not read": 1,
+        "a call of csp_frame_sources in a file the type checker did not read": 1,
+        "a call of deactivate in a file the type checker did not read": 1,
+        "a call of denied? in a file the type checker did not read": 1,
+        "a call of disconnect in a file the type checker did not read": 1,
+        "a call of distrust in a file the type checker did not read": 1,
+        "a call of editable? in a file the type checker did not read": 1,
+        "a call of expires_in in a file the type checker did not read": 1,
+        "a call of fetch in a file the type checker did not read": 1,
+        "a call of find_active_by_raw_token in a file the type checker did not read": 1,
+        "a call of find_by_client_id in a file the type checker did not read": 1,
+        "a call of find_by_raw_code in a file the type checker did not read": 1,
+        "a call of find_by_raw_device_code in a file the type checker did not read": 1,
+        "a call of formatted_user_code in a file the type checker did not read": 1,
+        "a call of from_signed in a file the type checker did not read": 1,
+        "a call of highlight_searched_content in a file the type checker did not read": 1,
+        "a call of html_preview in a file the type checker did not read": 1,
+        "a call of image in a file the type checker did not read": 1,
+        "a call of issue_access_token! in a file the type checker did not read": 1,
+        "a call of large_image in a file the type checker did not read": 1,
+        "a call of leaves in a file the type checker did not read": 1,
+        "a call of match in a file the type checker did not read": 1,
+        "a call of matches_for_highlight in a file the type checker did not read": 1,
+        "a call of metadata_document? in a file the type checker did not read": 1,
+        "a call of metadata_document_host in a file the type checker did not read": 1,
+        "a call of move_to_position in a file the type checker did not read": 1,
+        "a call of normalize_scope in a file the type checker did not read": 1,
+        "a call of owning_book in a file the type checker did not read": 1,
+        "a call of parse in a file the type checker did not read": 1,
+        "a call of pending? in a file the type checker did not read": 1,
+        "a call of press in a file the type checker did not read": 1,
+        "a call of read_only? in a file the type checker did not read": 1,
+        "a call of refresh_metadata_document in a file the type checker did not read": 1,
+        "a call of refresh_token in a file the type checker did not read": 1,
+        "a call of register in a file the type checker did not read": 1,
+        "a call of reindex in a file the type checker did not read": 1,
+        "a call of reindex_all in a file the type checker did not read": 1,
+        "a call of resolve in a file the type checker did not read": 1,
+        "a call of revoke in a file the type checker did not read": 1,
+        "a call of revoke_family in a file the type checker did not read": 1,
+        "a call of rotated? in a file the type checker did not read": 1,
+        "a call of sanitize_content in a file the type checker did not read": 1,
+        "a call of sanitize_search_result in a file the type checker did not read": 1,
+        "a call of scrub in a file the type checker did not read": 1,
+        "a call of search in a file the type checker did not read": 1,
+        "a call of signed in a file the type checker did not read": 1,
+        "a call of slug in a file the type checker did not read": 1,
+        "a call of start! in a file the type checker did not read": 1,
+        "a call of transfer_id in a file the type checker did not read": 1,
+        "a call of trust in a file the type checker did not read": 1,
+        "a call of update_access in a file the type checker did not read": 1,
+        "a call of uploads_signed_id_for in a file the type checker did not read": 1,
+        "a call of url in a file the type checker did not read": 1,
+        "a call of url= in a file the type checker did not read": 1,
+        "a call of verified_client_id? in a file the type checker did not read": 1,
+        "def blob_for_authorization in a file the type checker did not read": 1,
+        "def matches_for_highlight in a file the type checker did not read": 1,
+        "def scrub in a file the type checker did not read": 1,
+        "def uploads_signed_id_for in a file the type checker did not read": 1,
+        "the compiled templates hold no text for this template, which names accessable?": 1,
+        "the compiled templates hold no text for this template, which names account": 1,
+        "the compiled templates hold no text for this template, which names admin?": 1,
+        "the compiled templates hold no text for this template, which names admin_access?": 1,
+        "the compiled templates hold no text for this template, which names arrangement_actions": 1,
+        "the compiled templates hold no text for this template, which names arrangement_tag": 1,
+        "the compiled templates hold no text for this template, which names authenticated_by": 1,
+        "the compiled templates hold no text for this template, which names authorization_request_params": 1,
+        "the compiled templates hold no text for this template, which names auto_submit_form_with": 1,
+        "the compiled templates hold no text for this template, which names book_part_create_button": 1,
+        "the compiled templates hold no text for this template, which names button_to_copy_to_clipboard": 1,
+        "the compiled templates hold no text for this template, which names can_administer?": 1,
+        "the compiled templates hold no text for this template, which names can_edit?": 1,
+        "the compiled templates hold no text for this template, which names current?": 1,
+        "the compiled templates hold no text for this template, which names custom_styles_tag": 1,
+        "the compiled templates hold no text for this template, which names display_name": 1,
+        "the compiled templates hold no text for this template, which names editable?": 1,
+        "the compiled templates hold no text for this template, which names editing_mode_toggle_switch": 1,
+        "the compiled templates hold no text for this template, which names formatted_approval_code": 1,
+        "the compiled templates hold no text for this template, which names formatted_user_code": 1,
+        "the compiled templates hold no text for this template, which names hide_from_user_style_tag": 1,
+        "the compiled templates hold no text for this template, which names highlight_searched_content": 1,
+        "the compiled templates hold no text for this template, which names home": 1,
+        "the compiled templates hold no text for this template, which names house_toolbar": 1,
+        "the compiled templates hold no text for this template, which names house_toolbar_button": 1,
+        "the compiled templates hold no text for this template, which names house_toolbar_file_upload_button": 1,
+        "the compiled templates hold no text for this template, which names html_preview": 1,
+        "the compiled templates hold no text for this template, which names image": 1,
+        "the compiled templates hold no text for this template, which names large_image": 1,
+        "the compiled templates hold no text for this template, which names leaf_item_tag": 1,
+        "the compiled templates hold no text for this template, which names leaf_nav_tag": 1,
+        "the compiled templates hold no text for this template, which names leafable_edit_form": 1,
+        "the compiled templates hold no text for this template, which names leaves": 1,
+        "the compiled templates hold no text for this template, which names link_to_first_leafable": 1,
+        "the compiled templates hold no text for this template, which names link_to_next_leafable": 1,
+        "the compiled templates hold no text for this template, which names link_to_previous_leafable": 1,
+        "the compiled templates hold no text for this template, which names page_title": 1,
+        "the compiled templates hold no text for this template, which names position_as_percentage": 1,
+        "the compiled templates hold no text for this template, which names qr_code_image": 1,
+        "the compiled templates hold no text for this template, which names read_only?": 1,
+        "the compiled templates hold no text for this template, which names role_for": 1,
+        "the compiled templates hold no text for this template, which names sanitize_content": 1,
+        "the compiled templates hold no text for this template, which names sanitize_search_result": 1,
+        "the compiled templates hold no text for this template, which names scroll_into_view": 1,
+        "the compiled templates hold no text for this template, which names search_result_text": 1,
+        "the compiled templates hold no text for this template, which names signed_in?": 1,
+        "the compiled templates hold no text for this template, which names slug_path": 1,
+        "the compiled templates hold no text for this template, which names to_html": 1,
+        "the compiled templates hold no text for this template, which names transfer_id": 1,
+        "the compiled templates hold no text for this template, which names translation_button": 1,
+        "the compiled templates hold no text for this template, which names url": 1,
+        "the compiled templates hold no text for this template, which names version_badge": 1,
+        "the compiled templates hold no text for this template, which names web_share_button": 1,
+        "the string \"access_denied\" in a file the type checker did not read": 1,
+        "the string \"access_token\" in a file the type checker did not read": 1,
+        "the string \"api_token\" in a file the type checker did not read": 1,
+        "the string \"authorization_code\" in a file the type checker did not read": 1,
+        "the string \"can_administer?\" in a file the type checker did not read": 1,
+        "the string \"device_code\" in a file the type checker did not read": 1,
+        "the string \"expires_in\" in a file the type checker did not read": 1,
+        "the string \"image\" in a file the type checker did not read": 1,
+        "the string \"invalid_client\" in a file the type checker did not read": 1,
+        "the string \"invalid_client_metadata\" in a file the type checker did not read": 1,
+        "the string \"invalid_grant\" in a file the type checker did not read": 1,
+        "the string \"invalid_redirect_uri\" in a file the type checker did not read": 1,
+        "the string \"invalid_request\" in a file the type checker did not read": 1,
+        "the string \"invalid_scope\" in a file the type checker did not read": 1,
+        "the string \"invalid_target\" in a file the type checker did not read": 1,
+        "the string \"refresh_token\" in a file the type checker did not read": 1,
+        "the string \"slug\" in a file the type checker did not read": 1,
+        "the string \"unauthorized_client\" in a file the type checker did not read": 1,
+        "the string \"unsupported_grant_type\" in a file the type checker did not read": 1,
+        "the string \"url\" in a file the type checker did not read": 1,
+        "the symbol :access_denied in a file the type checker did not read": 1,
+        "the symbol :access_token in a file the type checker did not read": 1,
+        "the symbol :account in a file the type checker did not read": 1,
+        "the symbol :all in a file the type checker did not read": 1,
+        "the symbol :api_token in a file the type checker did not read": 1,
+        "the symbol :authorization_pending in a file the type checker did not read": 1,
+        "the symbol :build in a file the type checker did not read": 1,
+        "the symbol :client in a file the type checker did not read": 1,
+        "the symbol :device_code in a file the type checker did not read": 1,
+        "the symbol :expired_token in a file the type checker did not read": 1,
+        "the symbol :expires_in in a file the type checker did not read": 1,
+        "the symbol :image in a file the type checker did not read": 1,
+        "the symbol :invalid_grant in a file the type checker did not read": 1,
+        "the symbol :invalid_request in a file the type checker did not read": 1,
+        "the symbol :invalid_scope in a file the type checker did not read": 1,
+        "the symbol :invalid_target in a file the type checker did not read": 1,
+        "the symbol :refresh_token in a file the type checker did not read": 1,
+        "the symbol :revoke in a file the type checker did not read": 1,
+        "the symbol :search in a file the type checker did not read": 1,
+        "the symbol :session in a file the type checker did not read": 1,
+        "the symbol :slow_down in a file the type checker did not read": 1,
+        "the symbol :slug in a file the type checker did not read": 1,
+        "the symbol :trust in a file the type checker did not read": 1,
+        "the symbol :unauthorized_client in a file the type checker did not read": 1,
+        "the symbol :url in a file the type checker did not read": 1
+      },
+      "interface_matches": [
+        [
+          "app/controllers/concerns/active_storage_authorization.rb",
+          19,
+          "::Book::_Record#accessable?"
+        ],
+        [
+          "app/controllers/oauth/tokens_controller.rb",
+          51,
+          "::Oauth::AuthorizationCode::_Record#redeem!"
+        ],
+        [
+          "app/controllers/oauth/tokens_controller.rb",
+          69,
+          "::Oauth::DeviceGrant::_Record#redeem!"
+        ],
+        [
+          "app/controllers/oauth/authorizations_controller.rb",
+          55,
+          "::Oauth::Client::_Record#metadata_document?"
+        ],
+        [
+          "app/controllers/oauth/authorizations_controller.rb",
+          55,
+          "::Oauth::Client::_Record#metadata_fresh?"
+        ],
+        [
+          "app/controllers/oauth/authorizations_controller.rb",
+          62,
+          "::Oauth::Client::_Record#metadata_fresh?"
+        ],
+        [
+          "app/controllers/oauth/tokens_controller.rb",
+          68,
+          "::Oauth::DeviceGrant::_Record#judge_poll!"
+        ],
+        [
+          "app/models/oauth/refresh_token.rb",
+          61,
+          "::Oauth::RefreshToken::_Record#rotated?"
+        ],
+        [
+          "app/controllers/oauth/revocations_controller.rb",
+          11,
+          "::Oauth::RefreshToken::_Record#revoke_family"
+        ],
+        [
+          "app/controllers/oauth/tokens_controller.rb",
+          76,
+          "::Oauth::RefreshToken::_Record#rotate!"
+        ]
+      ]
+    },
+    "templates": {
+      "asked": 542,
+      "renamable": 190,
+      "renamable_with_other_assumptions": 83,
+      "refused": 269,
+      "tydy_failed": 0,
+      "groups": {
+        "no_type": 142,
+        "unchecked": 101,
+        "interface": 5,
+        "fixed": 5,
+        "other": 16
+      },
+      "fixed_names": 14,
+      "free_renamable": 273,
+      "template_lines": 0,
+      "unchecked_folders": {
+        "test/channels": 3,
+        "config": 76,
+        "test/controllers": 118,
+        "test/models": 106,
+        "bin": 38,
+        "config/initializers": 38,
+        "script/admin": 22,
+        "test/lib": 18,
+        "test/integration": 76,
+        "db/migrate": 7,
+        "db": 4,
+        "test/system": 11,
+        "config/environments": 7,
+        "test/helpers": 9,
+        "test/initializers": 8,
+        "test/middleware": 5,
+        "test/test_helpers": 16,
+        "test": 1
+      },
+      "interfaces": {
+        "::Book::_Record": 12,
+        "::Oauth::DeviceGrant::_Record": 8,
+        "::Oauth::AuthorizationCode::_Record": 6,
+        "::Oauth::Client::_Record": 4,
+        "::BooksHelper::_View": 3
+      },
+      "compiled_templates": 100,
+      "checked_templates": 100,
+      "noted_files": 27,
+      "sources": {
+        "(call not found)": {
+          "unlocks": 13,
+          "blocks": 43,
+          "sites": 139
+        },
+        "app method ::Current.account returns untyped": {
+          "unlocks": 3,
+          "blocks": 3,
+          "sites": 6
+        },
+        "instance variable @grant of ::Oauth::DeviceVerificationsController": {
+          "unlocks": 2,
+          "blocks": 2,
+          "sites": 2
+        },
+        "instance variable @book of ::BooksController": {
+          "unlocks": 1,
+          "blocks": 24,
+          "sites": 24
+        },
+        "app method ::Current.user returns untyped": {
+          "unlocks": 1,
+          "blocks": 3,
+          "sites": 3
+        },
+        "app method ::Oauth::AccessToken.find_active_by_raw_token returns untyped": {
+          "unlocks": 1,
+          "blocks": 3,
+          "sites": 3
+        },
+        "app method ::Oauth::DeviceGrant.find_by_raw_device_code returns untyped": {
+          "unlocks": 1,
+          "blocks": 3,
+          "sites": 3
+        },
+        "app method ::Oauth::RefreshToken.find_presented! returns untyped": {
+          "unlocks": 1,
+          "blocks": 2,
+          "sites": 2
+        },
+        "app method ::Oauth::Client.register returns untyped": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "app method ::QrCodeLink.verifier returns untyped": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        }
+      },
+      "refused_by_reason": {
+        "the receiver is untyped, so the call may reach _": 141,
+        "the compiled templates hold no text for this routes file": 64,
+        "the call goes through the interface _, and an object of _ may stand behind it": 36,
+        "a call of create in a file the type checker did not read": 17,
+        "the string \"create\" in a file the type checker did not read": 17,
+        "the symbol :create in a file the type checker did not read": 17,
+        "the string \"show\" in a file the type checker did not read": 15,
+        "the symbol :show in a file the type checker did not read": 15,
+        "could not find _ in the project": 13,
+        "_ is declared by a library, which tydy does not change": 10,
+        "a call of destroy in a file the type checker did not read": 10,
+        "the string \"destroy\" in a file the type checker did not read": 10,
+        "the symbol :destroy in a file the type checker did not read": 10,
+        "a call of update in a file the type checker did not read": 9,
+        "the string \"update\" in a file the type checker did not read": 9,
+        "the symbol :update in a file the type checker did not read": 9,
+        "the gem _ looks up _ by name, and may call it on the project's objects as a hook": 7,
+        "the type checker could not resolve the call (_) on _": 7,
+        "_ is a constructor called through .new, which tydy does not change": 6,
+        "a call of edit in a file the type checker did not read": 6,
+        "def initialize in a file the type checker did not read": 6,
+        "the interface _ lists _, _, _, and a call through it reaches _ and also _, _": 6,
+        "the string \"edit\" in a file the type checker did not read": 6,
+        "the symbol :edit in a file the type checker did not read": 6,
+        "a call of generate! in a file the type checker did not read": 5,
+        "a call of new in a file the type checker did not read": 5,
+        "the string \"new\" in a file the type checker did not read": 5,
+        "the symbol :new in a file the type checker did not read": 5,
+        "&:_ calls the method by name": 4,
+        "_(:_) names the method by a literal": 4,
+        "a call of markable in a file the type checker did not read": 4,
+        "_ may inherit from _ but is missing from its RBS descendants": 3,
+        "a call of find_by_raw_token in a file the type checker did not read": 3,
+        "a call of index in a file the type checker did not read": 3,
+        "a call of searchable_content in a file the type checker did not read": 3,
+        "the string \"word_count\" in a file the type checker did not read": 3,
+        "the symbol :index in a file the type checker did not read": 3,
+        "a call of allows? in a file the type checker did not read": 2,
+        "a call of cache_version in a file the type checker did not read": 2,
+        "a call of fingerprint in a file the type checker did not read": 2,
+        "a call of leafable_name in a file the type checker did not read": 2,
+        "a call of next in a file the type checker did not read": 2,
+        "a call of previous in a file the type checker did not read": 2,
+        "a call of record_use in a file the type checker did not read": 2,
+        "a call of redeem! in a file the type checker did not read": 2,
+        "a call of revoked? in a file the type checker did not read": 2,
+        "a call of secret= in a file the type checker did not read": 2,
+        "a call of verified? in a file the type checker did not read": 2,
+        "the RBS declares _ and no def in the project makes it, so a library may pass it to the instance method": 2,
+        "the interface _ lists _, _, _, _, and a call through it reaches _ and also _, _, _": 2,
+        "the string \"fingerprint\" in a file the type checker did not read": 2,
+        "the string \"secret\" in a file the type checker did not read": 2,
+        "the symbol :secret in a file the type checker did not read": 2,
+        "a call of access_for in a file the type checker did not read": 1,
+        "a call of accessable? in a file the type checker did not read": 1,
+        "a call of active? in a file the type checker did not read": 1,
+        "a call of all in a file the type checker did not read": 1,
+        "a call of approved? in a file the type checker did not read": 1,
+        "a call of audience_for in a file the type checker did not read": 1,
+        "a call of build in a file the type checker did not read": 1,
+        "a call of can_administer? in a file the type checker did not read": 1,
+        "a call of challenge_for in a file the type checker did not read": 1,
+        "a call of client in a file the type checker did not read": 1,
+        "a call of configured? in a file the type checker did not read": 1,
+        "a call of connect in a file the type checker did not read": 1,
+        "a call of connected_user_counts in a file the type checker did not read": 1,
+        "a call of create! in a file the type checker did not read": 1,
+        "a call of csp_frame_sources in a file the type checker did not read": 1,
+        "a call of deactivate in a file the type checker did not read": 1,
+        "a call of denied? in a file the type checker did not read": 1,
+        "a call of disconnect in a file the type checker did not read": 1,
+        "a call of distrust in a file the type checker did not read": 1,
+        "a call of editable? in a file the type checker did not read": 1,
+        "a call of expires_in in a file the type checker did not read": 1,
+        "a call of fetch in a file the type checker did not read": 1,
+        "a call of find_active_by_raw_token in a file the type checker did not read": 1,
+        "a call of find_by_client_id in a file the type checker did not read": 1,
+        "a call of find_by_raw_code in a file the type checker did not read": 1,
+        "a call of find_by_raw_device_code in a file the type checker did not read": 1,
+        "a call of formatted_user_code in a file the type checker did not read": 1,
+        "a call of from_signed in a file the type checker did not read": 1,
+        "a call of highlight_searched_content in a file the type checker did not read": 1,
+        "a call of html_preview in a file the type checker did not read": 1,
+        "a call of image in a file the type checker did not read": 1,
+        "a call of issue_access_token! in a file the type checker did not read": 1,
+        "a call of large_image in a file the type checker did not read": 1,
+        "a call of leaves in a file the type checker did not read": 1,
+        "a call of match in a file the type checker did not read": 1,
+        "a call of matches_for_highlight in a file the type checker did not read": 1,
+        "a call of metadata_document? in a file the type checker did not read": 1,
+        "a call of metadata_document_host in a file the type checker did not read": 1,
+        "a call of move_to_position in a file the type checker did not read": 1,
+        "a call of normalize_scope in a file the type checker did not read": 1,
+        "a call of owning_book in a file the type checker did not read": 1,
+        "a call of parse in a file the type checker did not read": 1,
+        "a call of pending? in a file the type checker did not read": 1,
+        "a call of press in a file the type checker did not read": 1,
+        "a call of read_only? in a file the type checker did not read": 1,
+        "a call of refresh_metadata_document in a file the type checker did not read": 1,
+        "a call of refresh_token in a file the type checker did not read": 1,
+        "a call of register in a file the type checker did not read": 1,
+        "a call of reindex in a file the type checker did not read": 1,
+        "a call of reindex_all in a file the type checker did not read": 1,
+        "a call of resolve in a file the type checker did not read": 1,
+        "a call of revoke in a file the type checker did not read": 1,
+        "a call of revoke_family in a file the type checker did not read": 1,
+        "a call of rotated? in a file the type checker did not read": 1,
+        "a call of sanitize_content in a file the type checker did not read": 1,
+        "a call of sanitize_search_result in a file the type checker did not read": 1,
+        "a call of scrub in a file the type checker did not read": 1,
+        "a call of search in a file the type checker did not read": 1,
+        "a call of signed in a file the type checker did not read": 1,
+        "a call of slug in a file the type checker did not read": 1,
+        "a call of start! in a file the type checker did not read": 1,
+        "a call of transfer_id in a file the type checker did not read": 1,
+        "a call of trust in a file the type checker did not read": 1,
+        "a call of update_access in a file the type checker did not read": 1,
+        "a call of uploads_signed_id_for in a file the type checker did not read": 1,
+        "a call of url in a file the type checker did not read": 1,
+        "a call of url= in a file the type checker did not read": 1,
+        "a call of verified_client_id? in a file the type checker did not read": 1,
+        "def blob_for_authorization in a file the type checker did not read": 1,
+        "def matches_for_highlight in a file the type checker did not read": 1,
+        "def scrub in a file the type checker did not read": 1,
+        "def uploads_signed_id_for in a file the type checker did not read": 1,
+        "the string \"access_denied\" in a file the type checker did not read": 1,
+        "the string \"access_token\" in a file the type checker did not read": 1,
+        "the string \"api_token\" in a file the type checker did not read": 1,
+        "the string \"authorization_code\" in a file the type checker did not read": 1,
+        "the string \"can_administer?\" in a file the type checker did not read": 1,
+        "the string \"device_code\" in a file the type checker did not read": 1,
+        "the string \"expires_in\" in a file the type checker did not read": 1,
+        "the string \"image\" in a file the type checker did not read": 1,
+        "the string \"invalid_client\" in a file the type checker did not read": 1,
+        "the string \"invalid_client_metadata\" in a file the type checker did not read": 1,
+        "the string \"invalid_grant\" in a file the type checker did not read": 1,
+        "the string \"invalid_redirect_uri\" in a file the type checker did not read": 1,
+        "the string \"invalid_request\" in a file the type checker did not read": 1,
+        "the string \"invalid_scope\" in a file the type checker did not read": 1,
+        "the string \"invalid_target\" in a file the type checker did not read": 1,
+        "the string \"refresh_token\" in a file the type checker did not read": 1,
+        "the string \"slug\" in a file the type checker did not read": 1,
+        "the string \"unauthorized_client\" in a file the type checker did not read": 1,
+        "the string \"unsupported_grant_type\" in a file the type checker did not read": 1,
+        "the string \"url\" in a file the type checker did not read": 1,
+        "the symbol :access_denied in a file the type checker did not read": 1,
+        "the symbol :access_token in a file the type checker did not read": 1,
+        "the symbol :account in a file the type checker did not read": 1,
+        "the symbol :all in a file the type checker did not read": 1,
+        "the symbol :api_token in a file the type checker did not read": 1,
+        "the symbol :authorization_pending in a file the type checker did not read": 1,
+        "the symbol :build in a file the type checker did not read": 1,
+        "the symbol :client in a file the type checker did not read": 1,
+        "the symbol :device_code in a file the type checker did not read": 1,
+        "the symbol :expired_token in a file the type checker did not read": 1,
+        "the symbol :expires_in in a file the type checker did not read": 1,
+        "the symbol :image in a file the type checker did not read": 1,
+        "the symbol :invalid_grant in a file the type checker did not read": 1,
+        "the symbol :invalid_request in a file the type checker did not read": 1,
+        "the symbol :invalid_scope in a file the type checker did not read": 1,
+        "the symbol :invalid_target in a file the type checker did not read": 1,
+        "the symbol :refresh_token in a file the type checker did not read": 1,
+        "the symbol :revoke in a file the type checker did not read": 1,
+        "the symbol :search in a file the type checker did not read": 1,
+        "the symbol :session in a file the type checker did not read": 1,
+        "the symbol :slow_down in a file the type checker did not read": 1,
+        "the symbol :slug in a file the type checker did not read": 1,
+        "the symbol :trust in a file the type checker did not read": 1,
+        "the symbol :unauthorized_client in a file the type checker did not read": 1,
+        "the symbol :url in a file the type checker did not read": 1
+      }
+    }
+  },
+  "ref": "88f31e6eabf65bf1ab30f57f27a4c5c01ea6a0af"
+}
