@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- An app with a mailer and no RBS collection now gets the delivery its actions return on the class, `(ActionMailer::MessageDelivery & Mail::Message)`, and `with`. sigfactory asks the booted app for those classes as it does for a relation. Before, the actions returned untyped there.
+
 - With types from bodies on, a writer gets its return type from its body. An assignment still has the type of the value on the right.
 
 - A typed store block receives its builder. Its string, boolean and integer declarations return field definitions. Stored values stay untyped.
