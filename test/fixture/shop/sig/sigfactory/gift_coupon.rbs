@@ -160,6 +160,8 @@ class ::GiftCoupon < ::Coupon
   def self.order: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?code: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?percent: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?expires_on: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?coupons: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?orders: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::GiftCoupon::ActiveRecord_Relation
   def self.preload: (*(:orders), **untyped nested) -> ::GiftCoupon::ActiveRecord_Relation
   def self.reorder: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?code: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?percent: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?expires_on: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?coupons: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?orders: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::GiftCoupon::ActiveRecord_Relation
+  def self.select: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> ::GiftCoupon::ActiveRecord_Relation
+                 | () { (::GiftCoupon) -> boolish } -> ::Array[::GiftCoupon]
   def self.take: () -> ::GiftCoupon? | (::Integer) -> ::Array[::GiftCoupon]
   def self.take!: () -> ::GiftCoupon
   def self.where: () -> (::Object & ::GiftCoupon::_WhereChain)
@@ -198,8 +200,6 @@ class ::GiftCoupon < ::Coupon
   def self.create!: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) ?{ (::GiftCoupon & ::GiftCoupon::_Unsaved) -> void } -> ::GiftCoupon
                   | ({ ?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order] } attributes) ?{ (::GiftCoupon & ::GiftCoupon::_Unsaved) -> void } -> ::GiftCoupon
                   | (::Hash[::String, untyped] attributes) ?{ (::GiftCoupon & ::GiftCoupon::_Unsaved) -> void } -> ::GiftCoupon
-  def self.select: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> ::GiftCoupon::ActiveRecord_Relation
-                 | () { (::GiftCoupon) -> boolish } -> ::Array[::GiftCoupon]
   def self.group: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> untyped
   def self.pluck: [T1, T2] (:id | :percent column) -> ::Array[::Integer]
                 | [T1, T2, T3] (:code column) -> ::Array[untyped]
@@ -272,6 +272,8 @@ class ::GiftCoupon::ActiveRecord_Relation < ::ActiveRecord::Relation
   def order: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?code: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?percent: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?expires_on: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?coupons: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?orders: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::GiftCoupon::ActiveRecord_Relation
   def preload: (*(:orders), **untyped nested) -> ::GiftCoupon::ActiveRecord_Relation
   def reorder: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?code: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?percent: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?expires_on: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?coupons: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?orders: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::GiftCoupon::ActiveRecord_Relation
+  def select: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> ::GiftCoupon::ActiveRecord_Relation
+            | () { (::GiftCoupon) -> boolish } -> ::Array[::GiftCoupon]
   def take: () -> ::GiftCoupon? | (::Integer) -> ::Array[::GiftCoupon]
   def take!: () -> ::GiftCoupon
   def where: () -> (::Object & ::GiftCoupon::_WhereChain)
@@ -313,8 +315,6 @@ class ::GiftCoupon::ActiveRecord_Relation < ::ActiveRecord::Relation
   def create!: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) ?{ (::GiftCoupon & ::GiftCoupon::_Unsaved) -> void } -> ::GiftCoupon
              | ({ ?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order] } attributes) ?{ (::GiftCoupon & ::GiftCoupon::_Unsaved) -> void } -> ::GiftCoupon
              | (::Hash[::String, untyped] attributes) ?{ (::GiftCoupon & ::GiftCoupon::_Unsaved) -> void } -> ::GiftCoupon
-  def select: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> ::GiftCoupon::ActiveRecord_Relation
-            | () { (::GiftCoupon) -> boolish } -> ::Array[::GiftCoupon]
   def group: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> untyped
   def pluck: [T1, T2] (:id | :percent column) -> ::Array[::Integer]
            | [T1, T2, T3] (:code column) -> ::Array[untyped]
@@ -399,6 +399,8 @@ class ::GiftCoupon::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::
   def order: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?code: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?percent: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?expires_on: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?coupons: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?orders: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::GiftCoupon::ActiveRecord_Relation
   def preload: (*(:orders), **untyped nested) -> ::GiftCoupon::ActiveRecord_Relation
   def reorder: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?code: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?percent: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?expires_on: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?coupons: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"], ?orders: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::GiftCoupon::ActiveRecord_Relation
+  def select: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> ::GiftCoupon::ActiveRecord_Relation
+            | () { (::GiftCoupon) -> boolish } -> ::Array[::GiftCoupon]
   def take: () -> ::GiftCoupon? | (::Integer) -> ::Array[::GiftCoupon]
   def take!: () -> ::GiftCoupon
   def where: () -> (::Object & ::GiftCoupon::_WhereChain)
@@ -440,8 +442,6 @@ class ::GiftCoupon::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::
   def create!: (?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order]) ?{ (::GiftCoupon & ::GiftCoupon::_Unsaved) -> void } -> ::GiftCoupon
              | ({ ?id: ::Integer, ?code: untyped, ?percent: ::Integer, ?expires_on: ::Date?, ?type: ::String?, ?orders: ::Order::ActiveRecord_Associations_CollectionProxy | ::Array[::Order] } attributes) ?{ (::GiftCoupon & ::GiftCoupon::_Unsaved) -> void } -> ::GiftCoupon
              | (::Hash[::String, untyped] attributes) ?{ (::GiftCoupon & ::GiftCoupon::_Unsaved) -> void } -> ::GiftCoupon
-  def select: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> ::GiftCoupon::ActiveRecord_Relation
-            | () { (::GiftCoupon) -> boolish } -> ::Array[::GiftCoupon]
   def group: (*(:id | :code | :percent | :expires_on | :type | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> untyped
   def pluck: [T1, T2] (:id | :percent column) -> ::Array[::Integer]
            | [T1, T2, T3] (:code column) -> ::Array[untyped]

@@ -828,7 +828,8 @@ select and reselect with the model's own columns on the class, a relation, or a 
 
 - Folder: [gems/activerecord/selected_columns](gems/activerecord/selected_columns/)
 - Reads the signatures after: `model_members`
-- Stands on activerecord: 5 lines of 1 file
+- Stands on activerecord: 7 lines of 4 files
+- Stands on activesupport: 2 lines of 2 files
 - Conformance: runs on the gems that the conformances share
 - Takes for true: The model's class body does not define select or reselect, and no module it extends does
 - Takes for true: A record of a relation that selected some columns raises ActiveModel::MissingAttributeError on a reader of another column: the type does not refuse that call

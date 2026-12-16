@@ -4273,6 +4273,19 @@ module Sigfactory
         registry = @skeleton.registered(key, name) or return
 
         entry = Registry::METHODS.find { _1.name == registry && _1.receivers.include?(receiver) }
+        # Selecting fields keeps the query. A block instead iterates the
+        # records, so it needs the checked each of this receiver as well.
+        if entry && name == "select"
+          expected = "(*untyped) -> #{@relation} | () { (#{@name}) -> boolish } -> ::Array[#{@name}]"
+          if type == expected && entry.returns == :relation && entry.also == ["() { (%{model}) -> boolish } -> ::Array[%{model}]"]
+            owner = owner_of(receiver == :proxy ? :proxy : :relation)
+            return overloads(entry) if @skeleton.answered(owner).any? { |method, _| method == "each" }
+            @skeleton.leave("method select with a block", "the record iteration could not be checked, so the block stays untyped")
+            return [*overloads(entry).take(overloads(entry).length - 1), "() { (untyped) -> boolish } -> untyped"]
+          end
+          @skeleton.leave("method select", "the field and block results could not both be checked, so the result stays untyped")
+          return ["(*untyped) #{LIBRARY_BLOCK} -> untyped"]
+        end
         # The first arm alone returns a chain. Check both results before
         # filling in the model's conditions for the other arms.
         if entry && name == "where"

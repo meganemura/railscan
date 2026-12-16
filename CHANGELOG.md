@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The column and block forms of `select` now check the model query methods. The block also needs a checked record iterator.
+
 - The two forms of `where` and the methods on its chain now depend on the Active Record bodies the gem checked.
 
 - Ordering, joins and association loading also check the methods that take the arguments as one array.

@@ -163,6 +163,8 @@ class ::Comment < ::ApplicationRecord
   def self.order: (*(:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?commentable_type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?commentable_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?body: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?created_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?comments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Comment::ActiveRecord_Relation
   def self.preload: (*(:commentable), **untyped nested) -> ::Comment::ActiveRecord_Relation
   def self.reorder: (*(:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?commentable_type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?commentable_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?body: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?created_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?comments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Comment::ActiveRecord_Relation
+  def self.select: (*(:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> ::Comment::ActiveRecord_Relation
+                 | () { (::Comment) -> boolish } -> ::Array[::Comment]
   def self.take: () -> ::Comment? | (::Integer) -> ::Array[::Comment]
   def self.take!: () -> ::Comment
   def self.where: () -> (::Object & ::Comment::_WhereChain)
@@ -201,8 +203,6 @@ class ::Comment < ::ApplicationRecord
   def self.create!: (?id: ::Integer, ?commentable_type: ::String, ?commentable_id: ::Integer, ?body: ::String, ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?commentable: untyped) ?{ (::Comment & ::Comment::_Unsaved) -> void } -> ::Comment
                   | ({ ?id: ::Integer, ?commentable_type: ::String, ?commentable_id: ::Integer, ?body: ::String, ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?commentable: untyped } attributes) ?{ (::Comment & ::Comment::_Unsaved) -> void } -> ::Comment
                   | (::Hash[::String, untyped] attributes) ?{ (::Comment & ::Comment::_Unsaved) -> void } -> ::Comment
-  def self.select: (*(:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> ::Comment::ActiveRecord_Relation
-                 | () { (::Comment) -> boolish } -> ::Array[::Comment]
   def self.group: (*(:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> untyped
   def self.pluck: [T1, T2] (:id | :commentable_id column) -> ::Array[::Integer]
                 | [T1, T2, T3, T4] (:commentable_type | :body column) -> ::Array[::String]
@@ -274,6 +274,8 @@ class ::Comment::ActiveRecord_Relation < ::ActiveRecord::Relation
   def order: (*(:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?commentable_type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?commentable_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?body: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?created_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?comments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Comment::ActiveRecord_Relation
   def preload: (*(:commentable), **untyped nested) -> ::Comment::ActiveRecord_Relation
   def reorder: (*(:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?commentable_type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?commentable_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?body: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?created_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?comments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Comment::ActiveRecord_Relation
+  def select: (*(:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> ::Comment::ActiveRecord_Relation
+            | () { (::Comment) -> boolish } -> ::Array[::Comment]
   def take: () -> ::Comment? | (::Integer) -> ::Array[::Comment]
   def take!: () -> ::Comment
   def where: () -> (::Object & ::Comment::_WhereChain)
@@ -315,8 +317,6 @@ class ::Comment::ActiveRecord_Relation < ::ActiveRecord::Relation
   def create!: (?id: ::Integer, ?commentable_type: ::String, ?commentable_id: ::Integer, ?body: ::String, ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?commentable: untyped) ?{ (::Comment & ::Comment::_Unsaved) -> void } -> ::Comment
              | ({ ?id: ::Integer, ?commentable_type: ::String, ?commentable_id: ::Integer, ?body: ::String, ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?commentable: untyped } attributes) ?{ (::Comment & ::Comment::_Unsaved) -> void } -> ::Comment
              | (::Hash[::String, untyped] attributes) ?{ (::Comment & ::Comment::_Unsaved) -> void } -> ::Comment
-  def select: (*(:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> ::Comment::ActiveRecord_Relation
-            | () { (::Comment) -> boolish } -> ::Array[::Comment]
   def group: (*(:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> untyped
   def pluck: [T1, T2] (:id | :commentable_id column) -> ::Array[::Integer]
            | [T1, T2, T3, T4] (:commentable_type | :body column) -> ::Array[::String]
@@ -392,6 +392,8 @@ class ::Comment::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Ass
   def order: (*(:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?commentable_type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?commentable_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?body: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?created_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?comments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Comment::ActiveRecord_Relation
   def preload: (*(:commentable), **untyped nested) -> ::Comment::ActiveRecord_Relation
   def reorder: (*(:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute), ?id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?commentable_type: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?commentable_id: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?body: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?created_at: :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC", ?comments: ::Hash[::Symbol | ::String, :asc | :desc | :ASC | :DESC | "asc" | "desc" | "ASC" | "DESC"]) -> ::Comment::ActiveRecord_Relation
+  def select: (*(:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> ::Comment::ActiveRecord_Relation
+            | () { (::Comment) -> boolish } -> ::Array[::Comment]
   def take: () -> ::Comment? | (::Integer) -> ::Array[::Comment]
   def take!: () -> ::Comment
   def where: () -> (::Object & ::Comment::_WhereChain)
@@ -433,8 +435,6 @@ class ::Comment::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::Ass
   def create!: (?id: ::Integer, ?commentable_type: ::String, ?commentable_id: ::Integer, ?body: ::String, ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?commentable: untyped) ?{ (::Comment & ::Comment::_Unsaved) -> void } -> ::Comment
              | ({ ?id: ::Integer, ?commentable_type: ::String, ?commentable_id: ::Integer, ?body: ::String, ?created_at: (::ActiveSupport::TimeWithZone | ::Time), ?commentable: untyped } attributes) ?{ (::Comment & ::Comment::_Unsaved) -> void } -> ::Comment
              | (::Hash[::String, untyped] attributes) ?{ (::Comment & ::Comment::_Unsaved) -> void } -> ::Comment
-  def select: (*(:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> ::Comment::ActiveRecord_Relation
-            | () { (::Comment) -> boolish } -> ::Array[::Comment]
   def group: (*(:id | :commentable_type | :commentable_id | :body | :created_at | ::String | ::Arel::Nodes::Node | ::Arel::Attributes::Attribute)) -> untyped
   def pluck: [T1, T2] (:id | :commentable_id column) -> ::Array[::Integer]
            | [T1, T2, T3, T4] (:commentable_type | :body column) -> ::Array[::String]

@@ -13484,6 +13484,283 @@
       "routed_tests": []
     },
     {
+      "name": "activerecord/selected_columns: %{model}::<<self#select",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/module/delegation.rb",
+          "key": "Module#delegate@0",
+          "bodies": [
+            "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/delegation.rb",
+          "key": "ActiveSupport::Delegation::<<self#generate@0",
+          "bodies": [
+            "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods#select@0",
+          "bodies": [
+            "e39ef6b3d2163a62e503d38f80aa339957a3f30c6a3ad9dc4fae599e54b15714"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods#_select!@0",
+          "bodies": [
+            "94d7af9dcc4a0e2d4aa0e8e62b2dee9281c24effb4bf5c1355e4ec164c04d1ad"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/spawn_methods.rb",
+          "key": "ActiveRecord::SpawnMethods#spawn@0",
+          "bodies": [
+            "2987365cae91b633ca026bde9127128e33089751e86f93ae24fbef2d9942307a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/scoping/named.rb",
+          "key": "ActiveRecord::Scoping::Named::ClassMethods#all@0",
+          "bodies": [
+            "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
+            "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::<<self",
+          "name": "select",
+          "gem": "activerecord",
+          "path": "lib/active_record/querying.rb",
+          "shape": "(*untyped, **untyped)",
+          "type": "(*untyped) -> ::%{model}::ActiveRecord_Relation | () { (::%{model}) -> boolish } -> ::Array[::%{model}]",
+          "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+          "statement": "delegate(*QUERYING_METHODS, to: :all)",
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Querying",
+          "by": [
+            "Module#delegate",
+            "ActiveSupport::Delegation::<<self#generate",
+            "ActiveRecord::QueryMethods#select",
+            "ActiveRecord::QueryMethods#_select!",
+            "ActiveRecord::SpawnMethods#spawn",
+            "ActiveRecord::Scoping::Named::ClassMethods#all"
+          ],
+          "registry": "select"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a relation spawns a relation of the same model, also on a collection, whose select the collection proxy does not hand to its scope",
+        "the block form iterates the records of the relation or of the loaded collection, each a record of the model"
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/selected_columns: %{model}::ActiveRecord_Associations_CollectionProxy#select",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods#select@0",
+          "bodies": [
+            "e39ef6b3d2163a62e503d38f80aa339957a3f30c6a3ad9dc4fae599e54b15714"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods#_select!@0",
+          "bodies": [
+            "94d7af9dcc4a0e2d4aa0e8e62b2dee9281c24effb4bf5c1355e4ec164c04d1ad"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/spawn_methods.rb",
+          "key": "ActiveRecord::SpawnMethods#spawn@0",
+          "bodies": [
+            "2987365cae91b633ca026bde9127128e33089751e86f93ae24fbef2d9942307a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/scoping/named.rb",
+          "key": "ActiveRecord::Scoping::Named::ClassMethods#all@0",
+          "bodies": [
+            "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
+            "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::ActiveRecord_Associations_CollectionProxy",
+          "name": "select",
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "shape": "(*untyped fields)",
+          "type": "(*untyped) -> ::%{model}::ActiveRecord_Relation | () { (::%{model}) -> boolish } -> ::Array[::%{model}]",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::QueryMethods",
+          "by": [
+            "ActiveRecord::QueryMethods#select",
+            "ActiveRecord::QueryMethods#_select!",
+            "ActiveRecord::SpawnMethods#spawn",
+            "ActiveRecord::Scoping::Named::ClassMethods#all"
+          ],
+          "registry": "select"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a relation spawns a relation of the same model, also on a collection, whose select the collection proxy does not hand to its scope",
+        "the block form iterates the records of the relation or of the loaded collection, each a record of the model"
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/selected_columns: %{model}::ActiveRecord_Relation#select",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods#select@0",
+          "bodies": [
+            "e39ef6b3d2163a62e503d38f80aa339957a3f30c6a3ad9dc4fae599e54b15714"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods#_select!@0",
+          "bodies": [
+            "94d7af9dcc4a0e2d4aa0e8e62b2dee9281c24effb4bf5c1355e4ec164c04d1ad"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/spawn_methods.rb",
+          "key": "ActiveRecord::SpawnMethods#spawn@0",
+          "bodies": [
+            "2987365cae91b633ca026bde9127128e33089751e86f93ae24fbef2d9942307a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/scoping/named.rb",
+          "key": "ActiveRecord::Scoping::Named::ClassMethods#all@0",
+          "bodies": [
+            "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
+            "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::ActiveRecord_Relation",
+          "name": "select",
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "shape": "(*untyped fields)",
+          "type": "(*untyped) -> ::%{model}::ActiveRecord_Relation | () { (::%{model}) -> boolish } -> ::Array[::%{model}]",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::QueryMethods",
+          "by": [
+            "ActiveRecord::QueryMethods#select",
+            "ActiveRecord::QueryMethods#_select!",
+            "ActiveRecord::SpawnMethods#spawn",
+            "ActiveRecord::Scoping::Named::ClassMethods#all"
+          ],
+          "registry": "select"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a relation spawns a relation of the same model, also on a collection, whose select the collection proxy does not hand to its scope",
+        "the block form iterates the records of the relation or of the loaded collection, each a record of the model"
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
       "name": "activesupport/blank_literals: FalseClass#blank?",
       "premises": [
         {
