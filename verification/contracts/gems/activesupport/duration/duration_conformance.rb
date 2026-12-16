@@ -11,6 +11,21 @@ require_relative "../../../conformance"
 Contracts::Conformance.run("duration", application: false, plan: :required) do |check|
   require "active_support/all"
 
+  # Hours count fixed seconds. Days and larger units keep their
+  # calendar parts, including a count of zero.
+  %i[hours days weeks months years].each do |unit|
+    amounts = [-2, 0, 3]
+    amounts << 1.5 unless %i[months years].include?(unit)
+    [unit, unit.to_s.chop.to_sym].each do |name|
+      amounts.each do |amount|
+        check.holds("#{amount}.#{name} keeps the count and kind of its unit") do
+          result = amount.public_send(name)
+          result.instance_of?(ActiveSupport::Duration) && result.parts == { unit => amount } && result.variable? == (unit != :hours)
+        end
+      end
+    end
+  end
+
   gem = Gem.loaded_specs.fetch("activesupport")
   numeric, duration, time, zone, integer = %w[core_ext/numeric/time.rb duration.rb core_ext/time/calculations.rb time_with_zone.rb
     core_ext/integer/time.rb]

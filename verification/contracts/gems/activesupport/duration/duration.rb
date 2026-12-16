@@ -22,25 +22,47 @@ module Contracts
     at_run_time "Duration @parts and value", assumed: "The stored units and their numeric counts agree with the duration built by the constructor."
     at_run_time "Duration::Scalar and numeric coercion", assumed: "Coercion compares the stored values and keeps the usual numeric comparison rules."
 
+    # A singular unit is an alias. The gem checks both the statement
+    # and the method it still names before using the factory's result.
+    UNITS_BY_OWNER = { "Numeric" => %w[hours days weeks], "Integer" => %w[months years] }.freeze
+    FACTORY = "ActiveSupport::Duration::<<self"
+    INITIALIZER = "ActiveSupport::Duration#initialize"
+    UNITS_BY_OWNER.each do |owner, units|
+      units.each do |unit|
+        method = "#{owner}##{unit}"
+        by = [method, "#{FACTORY}##{unit}", INITIALIZER]
+        gives method, "() -> ::ActiveSupport::Duration", by: by
+        gives "#{owner}##{unit.chop}", "() -> ::ActiveSupport::Duration", by: by,
+          defined_by: "alias :#{unit.chop} :#{unit}", shape: "()"
+      end
+    end
+
     # The singular names of the weeks, months, and years are aliases in the
     # class body, which no marker can name, so the blocks read them.
     stands_on "activesupport",
       "lib/active_support/core_ext/numeric/time.rb" => ["def minutes", "ActiveSupport::Duration.minutes(self)", "alias :minute :minutes",
-        "def hours", "ActiveSupport::Duration.hours(self)", "alias :hour :hours",
-        "def days", "ActiveSupport::Duration.days(self)", "alias :day :days",
-        "def weeks", "ActiveSupport::Duration.weeks(self)"] do |source|
+        "def hours", "Numeric#hours: ActiveSupport::Duration.hours(self)", "alias :hour :hours",
+        "def days", "Numeric#days: ActiveSupport::Duration.days(self)", "alias :day :days",
+        "def weeks", "Numeric#weeks: ActiveSupport::Duration.weeks(self)"] do |source|
       { aliases: ClassBody.aliases(source, "Numeric") }
     end
     stands_on "activesupport",
-      "lib/active_support/core_ext/integer/time.rb" => ["def months", "ActiveSupport::Duration.months(self)",
-        "def years", "ActiveSupport::Duration.years(self)"] do |source|
+      "lib/active_support/core_ext/integer/time.rb" => ["def months", "Integer#months: ActiveSupport::Duration.months(self)",
+        "def years", "Integer#years: ActiveSupport::Duration.years(self)"] do |source|
       { aliases: ClassBody.aliases(source, "Integer") }
     end
     derives "the singular names of weeks, months, and years, read from the aliases of the locked class bodies"
     # Float#< and its kin hand a Duration to its coerce, which wraps the
     # number in a Scalar that compares the two values.
     stands_on "activesupport",
-      "lib/active_support/duration.rb" => ["def since(time = ::Time.current)", "sum(1, time)", "alias :from_now :since",
+      "lib/active_support/duration.rb" => [
+        "ActiveSupport::Duration#initialize: @value, @parts = value, parts",
+        "ActiveSupport::Duration::<<self#hours: new(value * SECONDS_PER_HOUR, { hours: value }, false)",
+        "ActiveSupport::Duration::<<self#days: new(value * SECONDS_PER_DAY, { days: value }, true)",
+        "ActiveSupport::Duration::<<self#weeks: new(value * SECONDS_PER_WEEK, { weeks: value }, true)",
+        "ActiveSupport::Duration::<<self#months: new(value * SECONDS_PER_MONTH, { months: value }, true)",
+        "ActiveSupport::Duration::<<self#years: new(value * SECONDS_PER_YEAR, { years: value }, true)",
+        "def since(time = ::Time.current)", "sum(1, time)", "alias :from_now :since",
         "def ago(time = ::Time.current)", "sum(-1, time)",
         "t.since(sign * number * 60)", "t.since(sign * number * 3600)",
         "def coerce(other) # :nodoc:", "ActiveSupport::Duration#coerce: [Scalar.new(other), self]",

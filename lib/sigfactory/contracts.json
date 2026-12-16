@@ -5237,6 +5237,676 @@
       "routed_tests": []
     },
     {
+      "name": "activesupport/duration: Integer#month",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/integer/time.rb",
+          "key": "Integer#months@0",
+          "bodies": [
+            "2d19cb9391d8a2e85572fea8209cbdf3d63e93185f4f5bb8569f033a96fd137b"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration::<<self#months@0",
+          "bodies": [
+            "92b370ed4b7e606d8ee09557201f1bbb54d309a66d7a8c6843a8d0efc1a8084d"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration#initialize@0",
+          "bodies": [
+            "b7768d7379c9620b4f2db48a30c67870d0da91ccc3c6d9cb3766dbd7c3879287"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "Integer",
+          "name": "month",
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/integer/time.rb",
+          "shape": "()",
+          "type": "() -> ::ActiveSupport::Duration",
+          "defined_by": "ac98f93ee5aec110be52749d69a188735ab9948a485ce8c2b43df7f726bd6d64",
+          "statement": "alias :month :months",
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "Integer#months",
+            "ActiveSupport::Duration::<<self#months",
+            "ActiveSupport::Duration#initialize"
+          ],
+          "registry": null
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "The stored units and their numeric counts agree with the duration built by the constructor.",
+        "Coercion compares the stored values and keeps the usual numeric comparison rules."
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activesupport/duration: Integer#months",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/integer/time.rb",
+          "key": "Integer#months@0",
+          "bodies": [
+            "2d19cb9391d8a2e85572fea8209cbdf3d63e93185f4f5bb8569f033a96fd137b"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration::<<self#months@0",
+          "bodies": [
+            "92b370ed4b7e606d8ee09557201f1bbb54d309a66d7a8c6843a8d0efc1a8084d"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration#initialize@0",
+          "bodies": [
+            "b7768d7379c9620b4f2db48a30c67870d0da91ccc3c6d9cb3766dbd7c3879287"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "Integer",
+          "name": "months",
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/integer/time.rb",
+          "shape": "()",
+          "type": "() -> ::ActiveSupport::Duration",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "Integer#months",
+            "ActiveSupport::Duration::<<self#months",
+            "ActiveSupport::Duration#initialize"
+          ],
+          "registry": null
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "The stored units and their numeric counts agree with the duration built by the constructor.",
+        "Coercion compares the stored values and keeps the usual numeric comparison rules."
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activesupport/duration: Integer#year",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/integer/time.rb",
+          "key": "Integer#years@0",
+          "bodies": [
+            "94e3cbd30a99bd78a9f54872107276886cda28b9218f3bfda94867361abe2895"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration::<<self#years@0",
+          "bodies": [
+            "f59237a5da240776838e42a07030f6885a0d28094ceeeda09b05adcb63ac9532"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration#initialize@0",
+          "bodies": [
+            "b7768d7379c9620b4f2db48a30c67870d0da91ccc3c6d9cb3766dbd7c3879287"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "Integer",
+          "name": "year",
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/integer/time.rb",
+          "shape": "()",
+          "type": "() -> ::ActiveSupport::Duration",
+          "defined_by": "794d0b5d3b5005350f5efb9fa64fc3241766d0f6e9786d09633d270122ed2c82",
+          "statement": "alias :year :years",
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "Integer#years",
+            "ActiveSupport::Duration::<<self#years",
+            "ActiveSupport::Duration#initialize"
+          ],
+          "registry": null
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "The stored units and their numeric counts agree with the duration built by the constructor.",
+        "Coercion compares the stored values and keeps the usual numeric comparison rules."
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activesupport/duration: Integer#years",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/integer/time.rb",
+          "key": "Integer#years@0",
+          "bodies": [
+            "94e3cbd30a99bd78a9f54872107276886cda28b9218f3bfda94867361abe2895"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration::<<self#years@0",
+          "bodies": [
+            "f59237a5da240776838e42a07030f6885a0d28094ceeeda09b05adcb63ac9532"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration#initialize@0",
+          "bodies": [
+            "b7768d7379c9620b4f2db48a30c67870d0da91ccc3c6d9cb3766dbd7c3879287"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "Integer",
+          "name": "years",
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/integer/time.rb",
+          "shape": "()",
+          "type": "() -> ::ActiveSupport::Duration",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "Integer#years",
+            "ActiveSupport::Duration::<<self#years",
+            "ActiveSupport::Duration#initialize"
+          ],
+          "registry": null
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "The stored units and their numeric counts agree with the duration built by the constructor.",
+        "Coercion compares the stored values and keeps the usual numeric comparison rules."
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activesupport/duration: Numeric#day",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/numeric/time.rb",
+          "key": "Numeric#days@0",
+          "bodies": [
+            "ea087e7f2fcb3a65eea93dcc8deea9da64cf6392a772a1ab3b4dfe388bd82f91"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration::<<self#days@0",
+          "bodies": [
+            "d7df254fe327fc93d8faed22320337af45872255ea6b8219fc41f6c56788cda7"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration#initialize@0",
+          "bodies": [
+            "b7768d7379c9620b4f2db48a30c67870d0da91ccc3c6d9cb3766dbd7c3879287"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "Numeric",
+          "name": "day",
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/numeric/time.rb",
+          "shape": "()",
+          "type": "() -> ::ActiveSupport::Duration",
+          "defined_by": "edde9ab528e986cbba903c1e9951dfc1e4e0b7f569ab804b9c56525ede591b90",
+          "statement": "alias :day :days",
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "Numeric#days",
+            "ActiveSupport::Duration::<<self#days",
+            "ActiveSupport::Duration#initialize"
+          ],
+          "registry": null
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "The stored units and their numeric counts agree with the duration built by the constructor.",
+        "Coercion compares the stored values and keeps the usual numeric comparison rules."
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activesupport/duration: Numeric#days",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/numeric/time.rb",
+          "key": "Numeric#days@0",
+          "bodies": [
+            "ea087e7f2fcb3a65eea93dcc8deea9da64cf6392a772a1ab3b4dfe388bd82f91"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration::<<self#days@0",
+          "bodies": [
+            "d7df254fe327fc93d8faed22320337af45872255ea6b8219fc41f6c56788cda7"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration#initialize@0",
+          "bodies": [
+            "b7768d7379c9620b4f2db48a30c67870d0da91ccc3c6d9cb3766dbd7c3879287"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "Numeric",
+          "name": "days",
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/numeric/time.rb",
+          "shape": "()",
+          "type": "() -> ::ActiveSupport::Duration",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "Numeric#days",
+            "ActiveSupport::Duration::<<self#days",
+            "ActiveSupport::Duration#initialize"
+          ],
+          "registry": null
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "The stored units and their numeric counts agree with the duration built by the constructor.",
+        "Coercion compares the stored values and keeps the usual numeric comparison rules."
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activesupport/duration: Numeric#hour",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/numeric/time.rb",
+          "key": "Numeric#hours@0",
+          "bodies": [
+            "8fbd68c89ff59ea0935f263076a4e40b27de22d593c78b1d1d9cf183c549579c"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration::<<self#hours@0",
+          "bodies": [
+            "a801601d001b7ef4b6bdf13a0d35c28ea01601494d4fe85dcbeff8a6c61c90e6"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration#initialize@0",
+          "bodies": [
+            "b7768d7379c9620b4f2db48a30c67870d0da91ccc3c6d9cb3766dbd7c3879287"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "Numeric",
+          "name": "hour",
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/numeric/time.rb",
+          "shape": "()",
+          "type": "() -> ::ActiveSupport::Duration",
+          "defined_by": "3f8982a96439325c71cbaba2c6f3cb173a8e1d22e0236e039d09129c4b92c93d",
+          "statement": "alias :hour :hours",
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "Numeric#hours",
+            "ActiveSupport::Duration::<<self#hours",
+            "ActiveSupport::Duration#initialize"
+          ],
+          "registry": null
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "The stored units and their numeric counts agree with the duration built by the constructor.",
+        "Coercion compares the stored values and keeps the usual numeric comparison rules."
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activesupport/duration: Numeric#hours",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/numeric/time.rb",
+          "key": "Numeric#hours@0",
+          "bodies": [
+            "8fbd68c89ff59ea0935f263076a4e40b27de22d593c78b1d1d9cf183c549579c"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration::<<self#hours@0",
+          "bodies": [
+            "a801601d001b7ef4b6bdf13a0d35c28ea01601494d4fe85dcbeff8a6c61c90e6"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration#initialize@0",
+          "bodies": [
+            "b7768d7379c9620b4f2db48a30c67870d0da91ccc3c6d9cb3766dbd7c3879287"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "Numeric",
+          "name": "hours",
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/numeric/time.rb",
+          "shape": "()",
+          "type": "() -> ::ActiveSupport::Duration",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "Numeric#hours",
+            "ActiveSupport::Duration::<<self#hours",
+            "ActiveSupport::Duration#initialize"
+          ],
+          "registry": null
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "The stored units and their numeric counts agree with the duration built by the constructor.",
+        "Coercion compares the stored values and keeps the usual numeric comparison rules."
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activesupport/duration: Numeric#week",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/numeric/time.rb",
+          "key": "Numeric#weeks@0",
+          "bodies": [
+            "cf88b571ceffcf4d74f860f7991edf795ce73a3777e0a4d36f295663d856e9fb"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration::<<self#weeks@0",
+          "bodies": [
+            "111973ef63c95a128632eb07b5217da8c24d7b127fb2d36aeb46edb4577b6ff1"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration#initialize@0",
+          "bodies": [
+            "b7768d7379c9620b4f2db48a30c67870d0da91ccc3c6d9cb3766dbd7c3879287"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "Numeric",
+          "name": "week",
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/numeric/time.rb",
+          "shape": "()",
+          "type": "() -> ::ActiveSupport::Duration",
+          "defined_by": "f9bfb26350c0eb6f390607fce54bf0cc3fd7dcb578c9c95147ec8d5f65fe5c80",
+          "statement": "alias :week :weeks",
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "Numeric#weeks",
+            "ActiveSupport::Duration::<<self#weeks",
+            "ActiveSupport::Duration#initialize"
+          ],
+          "registry": null
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "The stored units and their numeric counts agree with the duration built by the constructor.",
+        "Coercion compares the stored values and keeps the usual numeric comparison rules."
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activesupport/duration: Numeric#weeks",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/numeric/time.rb",
+          "key": "Numeric#weeks@0",
+          "bodies": [
+            "cf88b571ceffcf4d74f860f7991edf795ce73a3777e0a4d36f295663d856e9fb"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration::<<self#weeks@0",
+          "bodies": [
+            "111973ef63c95a128632eb07b5217da8c24d7b127fb2d36aeb46edb4577b6ff1"
+          ]
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/duration.rb",
+          "key": "ActiveSupport::Duration#initialize@0",
+          "bodies": [
+            "b7768d7379c9620b4f2db48a30c67870d0da91ccc3c6d9cb3766dbd7c3879287"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "Numeric",
+          "name": "weeks",
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/numeric/time.rb",
+          "shape": "()",
+          "type": "() -> ::ActiveSupport::Duration",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "Numeric#weeks",
+            "ActiveSupport::Duration::<<self#weeks",
+            "ActiveSupport::Duration#initialize"
+          ],
+          "registry": null
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "The stored units and their numeric counts agree with the duration built by the constructor.",
+        "Coercion compares the stored values and keeps the usual numeric comparison rules."
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
       "name": "devise/devise: Devise::Controllers::Helpers#%{scope}_signed_in?",
       "premises": [
         {

@@ -1028,7 +1028,7 @@ Integer durations: 1.minute to 2.days give a Duration, and ago, since, and from_
 
 - Folder: [gems/activesupport/duration](gems/activesupport/duration/)
 - Reads the signatures after: `application_surface`
-- Stands on activesupport: 30 lines of 5 files
+- Stands on activesupport: 36 lines of 5 files
 - Reads from the locked code on each run: the singular names of weeks, months, and years, read from the aliases of the locked class bodies
 - Conformance: runs on the gems that the conformances share
 - Takes for true: Float and Integer compare with a value that is no Numeric through that value's coerce, and raise when the comparison gives nil

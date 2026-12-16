@@ -12,6 +12,7 @@ class DefinitionsTest < Minitest::Test
     module DefinitionsProbe
       class Sheet
         def fold(times) = times * 2
+        alias :double :fold
 
         def crease(at)
           at
@@ -143,6 +144,12 @@ class DefinitionsTest < Minitest::Test
     File.write(File.join(@dir, "ahead.rb"), AHEAD)
     load File.join(@dir, "ahead.rb") unless DefinitionsProbe.const_defined?(:Board)
     Sigfactory::Definitions.typed([{ "owner" => "DefinitionsProbe::#{owner}", "name" => name }], @dir).fetch(0).except(:owner, :name)
+  end
+
+  def test_an_alias_must_still_share_the_original_body
+    assert_equal "statement", typed("Sheet", "double").fetch(:defined_as)
+    DefinitionsProbe::Sheet.class_eval { def fold(times) = times }
+    refute_equal "statement", typed("Sheet", "double").fetch(:defined_as)
   end
 
   def test_a_method_a_contract_types_is_named_by_its_file

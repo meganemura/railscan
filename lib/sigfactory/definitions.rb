@@ -179,7 +179,7 @@ module Sigfactory
                 end
         file, line = own&.source_location
         gem, path = own ? written(file, root) : [nil, nil]
-        defined_as, defined_by = own ? definition(file, line, name) : ["none", nil]
+        defined_as, defined_by = own ? definition(file, line, name, own) : ["none", nil]
         answer = { owner: owner, name: name, state: state, gem: gem, path: path, defined_as: defined_as, defined_by: defined_by, reads: own && reads(own),
                    ahead: own ? ahead(holder, name.to_sym, ancestor || holder) : [] } #: Hash[Symbol, untyped]
         answer[:parameters] = own.parameters.map { |kind, parameter| parameter ? [kind.to_s, parameter.to_s] : [kind.to_s] } if own && row["answered_by"]
@@ -233,13 +233,24 @@ module Sigfactory
     # @rbs file: String?
     # @rbs line: Integer?
     # @rbs name: String
-    #: (String?, Integer?, String) -> [String, String?]
-    def self.definition(file, line, name)
+    # @rbs method: UnboundMethod
+    #: (String?, Integer?, String, UnboundMethod) -> [String, String?]
+    def self.definition(file, line, name, method)
       full = file && real(file)
       return ["unread", nil] unless full && line && File.file?(full)
 
       source = File.read(full)
       result = Prism.parse(source)
+      # Ruby gives an alias the location of the original def. The
+      # statement alone cannot prove that both names still call it.
+      original = method.original_name
+      if original.to_s != name && own_method(method.owner, original) == method
+        site = result.value.breadth_first_search do |node|
+          node.is_a?(Prism::AliasMethodNode) && node.new_name.is_a?(Prism::SymbolNode) && node.old_name.is_a?(Prism::SymbolNode) &&
+            node.new_name.unescaped == name && node.old_name.unescaped == original.to_s
+        end
+        return ["statement", TreeDigest.of(site, result.source.encoding)] if site
+      end
       return ["def", nil] if def_at?(result.value, line, name)
 
       inside = Bodies.around(source, line)

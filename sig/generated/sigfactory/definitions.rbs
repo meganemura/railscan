@@ -117,8 +117,9 @@ module Sigfactory
     # @rbs file: String?
     # @rbs line: Integer?
     # @rbs name: String
-    # : (String?, Integer?, String) -> [String, String?]
-    def self.definition: (String?, Integer?, String) -> [ String, String? ]
+    # @rbs method: UnboundMethod
+    # : (String?, Integer?, String, UnboundMethod) -> [String, String?]
+    def self.definition: (String?, Integer?, String, UnboundMethod) -> [ String, String? ]
 
     # Whether a def of the name without a receiver starts on the line, as
     # a statement or as the argument of one, such as `private def name`.

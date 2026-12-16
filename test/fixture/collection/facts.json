@@ -9629,9 +9629,54 @@
     {
       "gem": "activesupport",
       "version": "8.1.4.1",
+      "path": "lib/active_support/core_ext/integer/time.rb",
+      "key": "Integer#months@0",
+      "digest": "2d19cb9391d8a2e85572fea8209cbdf3d63e93185f4f5bb8569f033a96fd137b",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activesupport",
+      "version": "8.1.4.1",
+      "path": "lib/active_support/core_ext/integer/time.rb",
+      "key": "Integer#years@0",
+      "digest": "94e3cbd30a99bd78a9f54872107276886cda28b9218f3bfda94867361abe2895",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activesupport",
+      "version": "8.1.4.1",
       "path": "lib/active_support/core_ext/module/delegation.rb",
       "key": "Module#delegate@0",
       "digest": "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activesupport",
+      "version": "8.1.4.1",
+      "path": "lib/active_support/core_ext/numeric/time.rb",
+      "key": "Numeric#days@0",
+      "digest": "ea087e7f2fcb3a65eea93dcc8deea9da64cf6392a772a1ab3b4dfe388bd82f91",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activesupport",
+      "version": "8.1.4.1",
+      "path": "lib/active_support/core_ext/numeric/time.rb",
+      "key": "Numeric#hours@0",
+      "digest": "8fbd68c89ff59ea0935f263076a4e40b27de22d593c78b1d1d9cf183c549579c",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activesupport",
+      "version": "8.1.4.1",
+      "path": "lib/active_support/core_ext/numeric/time.rb",
+      "key": "Numeric#weeks@0",
+      "digest": "cf88b571ceffcf4d74f860f7991edf795ce73a3777e0a4d36f295663d856e9fb",
       "state": "active",
       "detail": null
     },
@@ -9695,6 +9740,60 @@
       "path": "lib/active_support/delegation.rb",
       "key": "ActiveSupport::Delegation::<<self#generate@0",
       "digest": "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activesupport",
+      "version": "8.1.4.1",
+      "path": "lib/active_support/duration.rb",
+      "key": "ActiveSupport::Duration#initialize@0",
+      "digest": "b7768d7379c9620b4f2db48a30c67870d0da91ccc3c6d9cb3766dbd7c3879287",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activesupport",
+      "version": "8.1.4.1",
+      "path": "lib/active_support/duration.rb",
+      "key": "ActiveSupport::Duration::<<self#days@0",
+      "digest": "d7df254fe327fc93d8faed22320337af45872255ea6b8219fc41f6c56788cda7",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activesupport",
+      "version": "8.1.4.1",
+      "path": "lib/active_support/duration.rb",
+      "key": "ActiveSupport::Duration::<<self#hours@0",
+      "digest": "a801601d001b7ef4b6bdf13a0d35c28ea01601494d4fe85dcbeff8a6c61c90e6",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activesupport",
+      "version": "8.1.4.1",
+      "path": "lib/active_support/duration.rb",
+      "key": "ActiveSupport::Duration::<<self#months@0",
+      "digest": "92b370ed4b7e606d8ee09557201f1bbb54d309a66d7a8c6843a8d0efc1a8084d",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activesupport",
+      "version": "8.1.4.1",
+      "path": "lib/active_support/duration.rb",
+      "key": "ActiveSupport::Duration::<<self#weeks@0",
+      "digest": "111973ef63c95a128632eb07b5217da8c24d7b127fb2d36aeb46edb4577b6ff1",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activesupport",
+      "version": "8.1.4.1",
+      "path": "lib/active_support/duration.rb",
+      "key": "ActiveSupport::Duration::<<self#years@0",
+      "digest": "f59237a5da240776838e42a07030f6885a0d28094ceeeda09b05adcb63ac9532",
       "state": "active",
       "detail": null
     },
@@ -16705,6 +16804,50 @@
       "ahead": []
     },
     {
+      "owner": "Integer",
+      "name": "month",
+      "state": "defined",
+      "gem": "activesupport",
+      "path": "lib/active_support/core_ext/integer/time.rb",
+      "defined_as": "statement",
+      "defined_by": "ac98f93ee5aec110be52749d69a188735ab9948a485ce8c2b43df7f726bd6d64",
+      "reads": null,
+      "ahead": []
+    },
+    {
+      "owner": "Integer",
+      "name": "months",
+      "state": "defined",
+      "gem": "activesupport",
+      "path": "lib/active_support/core_ext/integer/time.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": []
+    },
+    {
+      "owner": "Integer",
+      "name": "year",
+      "state": "defined",
+      "gem": "activesupport",
+      "path": "lib/active_support/core_ext/integer/time.rb",
+      "defined_as": "statement",
+      "defined_by": "794d0b5d3b5005350f5efb9fa64fc3241766d0f6e9786d09633d270122ed2c82",
+      "reads": null,
+      "ahead": []
+    },
+    {
+      "owner": "Integer",
+      "name": "years",
+      "state": "defined",
+      "gem": "activesupport",
+      "path": "lib/active_support/core_ext/integer/time.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": []
+    },
+    {
       "owner": "NilClass",
       "name": "blank?",
       "state": "defined",
@@ -16721,6 +16864,72 @@
       "state": "defined",
       "gem": "activesupport",
       "path": "lib/active_support/core_ext/object/blank.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": []
+    },
+    {
+      "owner": "Numeric",
+      "name": "day",
+      "state": "defined",
+      "gem": "activesupport",
+      "path": "lib/active_support/core_ext/numeric/time.rb",
+      "defined_as": "statement",
+      "defined_by": "edde9ab528e986cbba903c1e9951dfc1e4e0b7f569ab804b9c56525ede591b90",
+      "reads": null,
+      "ahead": []
+    },
+    {
+      "owner": "Numeric",
+      "name": "days",
+      "state": "defined",
+      "gem": "activesupport",
+      "path": "lib/active_support/core_ext/numeric/time.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": []
+    },
+    {
+      "owner": "Numeric",
+      "name": "hour",
+      "state": "defined",
+      "gem": "activesupport",
+      "path": "lib/active_support/core_ext/numeric/time.rb",
+      "defined_as": "statement",
+      "defined_by": "3f8982a96439325c71cbaba2c6f3cb173a8e1d22e0236e039d09129c4b92c93d",
+      "reads": null,
+      "ahead": []
+    },
+    {
+      "owner": "Numeric",
+      "name": "hours",
+      "state": "defined",
+      "gem": "activesupport",
+      "path": "lib/active_support/core_ext/numeric/time.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": []
+    },
+    {
+      "owner": "Numeric",
+      "name": "week",
+      "state": "defined",
+      "gem": "activesupport",
+      "path": "lib/active_support/core_ext/numeric/time.rb",
+      "defined_as": "statement",
+      "defined_by": "f9bfb26350c0eb6f390607fce54bf0cc3fd7dcb578c9c95147ec8d5f65fe5c80",
+      "reads": null,
+      "ahead": []
+    },
+    {
+      "owner": "Numeric",
+      "name": "weeks",
+      "state": "defined",
+      "gem": "activesupport",
+      "path": "lib/active_support/core_ext/numeric/time.rb",
       "defined_as": "def",
       "defined_by": null,
       "reads": null,
