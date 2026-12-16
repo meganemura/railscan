@@ -450,6 +450,12 @@ def self.check_tests = @check_tests
         described = reader.outside([], declared, answering).reject { seen.include?(_1.dig(:namespace, :name)) }
         seen.merge(described.map { _1.dig(:namespace, :name) })
         answered = missing.filter_map { reader.resolve(_1.fetch("path"), _1.fetch("nesting")) }.uniq - named
+        probe = lambda do |name|
+          Object.const_get(name).name
+        rescue Exception => e # rubocop:disable Lint/RescueException
+          "#{name}: #{e.class}: #{e.message[0, 200]}"
+        end
+        entry[:debug] = missing.map { |m| [m["path"], *m["nesting"].map { probe.call(_1) }, probe.call(m["path"])] }
         named.concat(answered)
         # A name may also be a module asked about, which the rows of the
         # modules describe only where a spec group can include it.
