@@ -1,5 +1,5 @@
 {
-  "sigfactory_contracts": 15,
+  "sigfactory_contracts": 16,
   "digests": "tree-1",
   "contracts": [
     {
@@ -32,7 +32,8 @@
           "answered_by": null,
           "by": [
             "ActionMailbox::Base#initialize"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -112,7 +113,8 @@
             "ActionMailbox::InboundEmail#mail",
             "Mail.from_source",
             "Mail.new"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -178,7 +180,8 @@
             "Module#delegate",
             "ActiveSupport::Delegation::<<self#generate",
             "ActionDispatch::Flash::RequestMethods#flash"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -256,7 +259,8 @@
             "ActiveSupport::Delegation::<<self#generate",
             "Rack::Request::Helpers#session",
             "ActionDispatch::Request#default_session"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -312,7 +316,8 @@
           "by": [
             "ActionDispatch::TestProcess#flash",
             "ActionDispatch::Flash::RequestMethods#flash"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -377,7 +382,8 @@
             "ActionDispatch::TestProcess#session",
             "Rack::Request::Helpers#session",
             "ActionDispatch::Request#default_session"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -446,7 +452,8 @@
             "Module#delegate",
             "ActiveSupport::Delegation::<<self#generate",
             "ActionDispatch::Flash::RequestMethods#flash"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -524,7 +531,8 @@
             "ActiveSupport::Delegation::<<self#generate",
             "Rack::Request::Helpers#session",
             "ActionDispatch::Request#default_session"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -636,7 +644,8 @@
             "ActionController::Metal#initialize",
             "ActionController::Metal#set_request!",
             "ActionController::Metal#dispatch"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -711,7 +720,8 @@
             "ActionController::Metal#set_response!",
             "ActionController::Metal#response=",
             "ActionController::Metal#dispatch"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -831,7 +841,8 @@
           "answered_by": null,
           "by": [
             "ActionController::StrongParameters#params"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -1241,7 +1252,8 @@
             "ActiveModel::Validations#errors",
             "ActiveModel::Validations#initialize_dup",
             "ActiveModel::Validations#init_internals"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -1387,7 +1399,8 @@
             "ActiveRecord::DelegatedType#define_delegated_type_methods",
             "ActiveRecord::Associations::BelongsToPolymorphicAssociation#klass",
             "ActiveRecord::Inheritance::ClassMethods#polymorphic_class_for"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -1431,7 +1444,8 @@
           "answered_by": null,
           "by": [
             "ActiveRecord::DelegatedType#define_delegated_type_methods"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -1754,7 +1768,8 @@
             "ActiveRecord::FinderMethods#first",
             "ActiveRecord::FinderMethods#find_nth",
             "ActiveRecord::FinderMethods#find_nth_with_limit"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -1859,7 +1874,8 @@
             "ActiveRecord::FinderMethods#first",
             "ActiveRecord::FinderMethods#find_nth",
             "ActiveRecord::FinderMethods#find_nth_with_limit"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -1955,7 +1971,8 @@
             "ActiveRecord::FinderMethods#find_take",
             "ActiveRecord::FinderMethods#find_take_with_limit",
             "ActiveRecord::Relation#records"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -2024,7 +2041,8 @@
             "ActiveRecord::FinderMethods#find_nth",
             "ActiveRecord::FinderMethods#find_nth_with_limit",
             "ActiveRecord::Associations::CollectionProxy#find_nth_with_limit"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -2120,7 +2138,8 @@
             "ActiveRecord::FinderMethods#find_nth",
             "ActiveRecord::FinderMethods#find_nth_with_limit",
             "ActiveRecord::Associations::CollectionProxy#find_nth_with_limit"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -2198,7 +2217,8 @@
             "ActiveRecord::FinderMethods#find_take",
             "ActiveRecord::FinderMethods#find_take_with_limit",
             "ActiveRecord::Relation#records"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -2258,7 +2278,8 @@
             "ActiveRecord::FinderMethods#first",
             "ActiveRecord::FinderMethods#find_nth",
             "ActiveRecord::FinderMethods#find_nth_with_limit"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -2336,7 +2357,8 @@
             "ActiveRecord::FinderMethods#first",
             "ActiveRecord::FinderMethods#find_nth",
             "ActiveRecord::FinderMethods#find_nth_with_limit"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -2405,7 +2427,735 @@
             "ActiveRecord::FinderMethods#find_take",
             "ActiveRecord::FinderMethods#find_take_with_limit",
             "ActiveRecord::Relation#records"
+          ],
+          "registry": null
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/record_persistence: %{model}#assign_attributes",
+      "premises": [
+        {
+          "gem": "activemodel",
+          "path": "lib/active_model/attribute_assignment.rb",
+          "key": "ActiveModel::AttributeAssignment#assign_attributes@0",
+          "bodies": [
+            "3fd789b33d66b845419f26df117b78198463dbc3fc80ec9ff713ef16062cd89a"
           ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}",
+          "name": "assign_attributes",
+          "gem": "activemodel",
+          "path": "lib/active_model/attribute_assignment.rb",
+          "shape": "(untyped new_attributes)",
+          "type": "(?) -> void",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveModel::AttributeAssignment",
+          "by": [
+            "ActiveModel::AttributeAssignment#assign_attributes"
+          ],
+          "registry": "assign_attributes"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/record_persistence: %{model}#decrement",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#decrement@0",
+          "bodies": [
+            "d714b808263f5708724bd4c34c41088ad8fb599c03db7723eeaa20c829d585a0"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#increment@0",
+          "bodies": [
+            "4fe76c0efbf4fb3ce3c9c6b81270625201b90939e78edf87ae86686ae606aeef"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}",
+          "name": "decrement",
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "shape": "(untyped attribute, ?untyped by)",
+          "type": "(?) -> ::%{model}",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Persistence",
+          "by": [
+            "ActiveRecord::Persistence#decrement",
+            "ActiveRecord::Persistence#increment"
+          ],
+          "registry": "decrement"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/record_persistence: %{model}#decrement!",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#decrement!@0",
+          "bodies": [
+            "741a9a0d56f44b0dae3deac48a55ae0dc9869cea5e5a44abf32e4936061cf6dd"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/callbacks.rb",
+          "key": "ActiveRecord::Callbacks#increment!@0",
+          "bodies": [
+            "6ec747481733305d80e526e5f1c82c222f5535712f5cc632e1a264e8c6ebd603"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#increment!@0",
+          "bodies": [
+            "3ba7e69d5332730989246fb9cc4714eb7451c5150c29cd6c55234b8eb0304080"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#increment@0",
+          "bodies": [
+            "4fe76c0efbf4fb3ce3c9c6b81270625201b90939e78edf87ae86686ae606aeef"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}",
+          "name": "decrement!",
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "shape": "(untyped attribute, ?untyped by, ?touch: untyped)",
+          "type": "(?) -> ::%{model}",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Persistence",
+          "by": [
+            "ActiveRecord::Persistence#decrement!",
+            "ActiveRecord::Callbacks#increment!",
+            "ActiveRecord::Persistence#increment!",
+            "ActiveRecord::Persistence#increment"
+          ],
+          "registry": "decrement!"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/record_persistence: %{model}#increment",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#increment@0",
+          "bodies": [
+            "4fe76c0efbf4fb3ce3c9c6b81270625201b90939e78edf87ae86686ae606aeef"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}",
+          "name": "increment",
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "shape": "(untyped attribute, ?untyped by)",
+          "type": "(?) -> ::%{model}",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Persistence",
+          "by": [
+            "ActiveRecord::Persistence#increment"
+          ],
+          "registry": "increment"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/record_persistence: %{model}#increment!",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/callbacks.rb",
+          "key": "ActiveRecord::Callbacks#increment!@0",
+          "bodies": [
+            "6ec747481733305d80e526e5f1c82c222f5535712f5cc632e1a264e8c6ebd603"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#increment!@0",
+          "bodies": [
+            "3ba7e69d5332730989246fb9cc4714eb7451c5150c29cd6c55234b8eb0304080"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#increment@0",
+          "bodies": [
+            "4fe76c0efbf4fb3ce3c9c6b81270625201b90939e78edf87ae86686ae606aeef"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}",
+          "name": "increment!",
+          "gem": "activerecord",
+          "path": "lib/active_record/callbacks.rb",
+          "shape": "(untyped attribute, ?untyped by, ?touch: untyped)",
+          "type": "(?) -> ::%{model}",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Callbacks",
+          "by": [
+            "ActiveRecord::Callbacks#increment!",
+            "ActiveRecord::Persistence#increment!",
+            "ActiveRecord::Persistence#increment"
+          ],
+          "registry": "increment!"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/record_persistence: %{model}#toggle",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#toggle@0",
+          "bodies": [
+            "bad449049de2242278ba9db8a4b03f0c4cdd3553b31522a1c10e22edd5870268"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}",
+          "name": "toggle",
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "shape": "(untyped attribute)",
+          "type": "(?) -> ::%{model}",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Persistence",
+          "by": [
+            "ActiveRecord::Persistence#toggle"
+          ],
+          "registry": "toggle"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/record_persistence: %{model}#toggle!",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#toggle!@0",
+          "bodies": [
+            "2b7a1c8b86f0d6db5b601630fd2c7e489a9d363e973bd907a74e6f720fc045a7"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#toggle@0",
+          "bodies": [
+            "bad449049de2242278ba9db8a4b03f0c4cdd3553b31522a1c10e22edd5870268"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#update_attribute@0",
+          "bodies": [
+            "c316c96a8b7a86e94efa4015da31a64acb0a80b4dd3c1d146abda24d51cc21e3"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/transactions.rb",
+          "key": "ActiveRecord::Transactions#save@0",
+          "bodies": [
+            "04ddc6372853042514824c6539be8f3ce6f857c08d86fbe0da1591a35e8b769a"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/validations.rb",
+          "key": "ActiveRecord::Validations#save@0",
+          "bodies": [
+            "2b2130036ab378e6efb1315217804538732afc900a8a56e2a3cacb88e583ca61"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#save@0",
+          "bodies": [
+            "cb16f8590662895bfca5bfd8c4abdf5a17398550c8ba9b17103a4d30c57176ad"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/callbacks.rb",
+          "key": "ActiveRecord::Callbacks#create_or_update@0",
+          "bodies": [
+            "6e5fbac837ab1fdd7c36d9a1130a250775095cf21c55fd0b63e86c5e8d027898"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#create_or_update@0",
+          "bodies": [
+            "00462942451b271d55c77dd22fbc0585abacf2f45a46c7f3a2555f7385dcc184"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}",
+          "name": "toggle!",
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "shape": "(untyped attribute)",
+          "type": "(?) -> bool",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Persistence",
+          "by": [
+            "ActiveRecord::Persistence#toggle!",
+            "ActiveRecord::Persistence#toggle",
+            "ActiveRecord::Persistence#update_attribute",
+            "ActiveRecord::Transactions#save",
+            "ActiveRecord::Validations#save",
+            "ActiveRecord::Persistence#save",
+            "ActiveRecord::Callbacks#create_or_update",
+            "ActiveRecord::Persistence#create_or_update"
+          ],
+          "registry": "toggle!"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/record_persistence: %{model}#update",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#update@0",
+          "bodies": [
+            "cb6b8455ecd54e2f100a66e60265bbab9f2de2350a57083e8c88a2f90f49225e"
+          ]
+        },
+        {
+          "gem": "activemodel",
+          "path": "lib/active_model/attribute_assignment.rb",
+          "key": "ActiveModel::AttributeAssignment#assign_attributes@0",
+          "bodies": [
+            "3fd789b33d66b845419f26df117b78198463dbc3fc80ec9ff713ef16062cd89a"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/transactions.rb",
+          "key": "ActiveRecord::Transactions#with_transaction_returning_status@0",
+          "bodies": [
+            "09c8b93cb09c11f8d5f0af60e2db47ce19dbbb0b9fad0e3beecdef98c7ad0919",
+            "f4482a3e1a42de97aa05d0f5dd1ebfd942da670630382825288fbc8cac75c81f"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/transactions.rb",
+          "key": "ActiveRecord::Transactions#save@0",
+          "bodies": [
+            "04ddc6372853042514824c6539be8f3ce6f857c08d86fbe0da1591a35e8b769a"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/validations.rb",
+          "key": "ActiveRecord::Validations#save@0",
+          "bodies": [
+            "2b2130036ab378e6efb1315217804538732afc900a8a56e2a3cacb88e583ca61"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#save@0",
+          "bodies": [
+            "cb16f8590662895bfca5bfd8c4abdf5a17398550c8ba9b17103a4d30c57176ad"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/callbacks.rb",
+          "key": "ActiveRecord::Callbacks#create_or_update@0",
+          "bodies": [
+            "6e5fbac837ab1fdd7c36d9a1130a250775095cf21c55fd0b63e86c5e8d027898"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#create_or_update@0",
+          "bodies": [
+            "00462942451b271d55c77dd22fbc0585abacf2f45a46c7f3a2555f7385dcc184"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}",
+          "name": "update",
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "shape": "(untyped attributes)",
+          "type": "(?) -> bool",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Persistence",
+          "by": [
+            "ActiveRecord::Persistence#update",
+            "ActiveModel::AttributeAssignment#assign_attributes",
+            "ActiveRecord::Transactions#with_transaction_returning_status",
+            "ActiveRecord::Transactions#save",
+            "ActiveRecord::Validations#save",
+            "ActiveRecord::Persistence#save",
+            "ActiveRecord::Callbacks#create_or_update",
+            "ActiveRecord::Persistence#create_or_update"
+          ],
+          "registry": "update"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/record_persistence: %{model}#update!",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#update!@0",
+          "bodies": [
+            "d1a0d6333f9297eb2e41b9d8757757aae62bf66ccf45dad404879a5e1d3afa34"
+          ]
+        },
+        {
+          "gem": "activemodel",
+          "path": "lib/active_model/attribute_assignment.rb",
+          "key": "ActiveModel::AttributeAssignment#assign_attributes@0",
+          "bodies": [
+            "3fd789b33d66b845419f26df117b78198463dbc3fc80ec9ff713ef16062cd89a"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/transactions.rb",
+          "key": "ActiveRecord::Transactions#with_transaction_returning_status@0",
+          "bodies": [
+            "09c8b93cb09c11f8d5f0af60e2db47ce19dbbb0b9fad0e3beecdef98c7ad0919",
+            "f4482a3e1a42de97aa05d0f5dd1ebfd942da670630382825288fbc8cac75c81f"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/transactions.rb",
+          "key": "ActiveRecord::Transactions#save!@0",
+          "bodies": [
+            "f3840869c933f65354cbbdcca77e9df7c21bb53f8ffa7c8e09dfea2fb73daf5c"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/validations.rb",
+          "key": "ActiveRecord::Validations#save!@0",
+          "bodies": [
+            "87e7f16ad4b30fd0f3ed5d114d95ee4c948861b2de8c60b7d433dd3f4e43fe52"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#save!@0",
+          "bodies": [
+            "33b2030ac759dac1c9510bf0a1435696003cbc2deb6bdaf460957afc6d9d4a0b"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/callbacks.rb",
+          "key": "ActiveRecord::Callbacks#create_or_update@0",
+          "bodies": [
+            "6e5fbac837ab1fdd7c36d9a1130a250775095cf21c55fd0b63e86c5e8d027898"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#create_or_update@0",
+          "bodies": [
+            "00462942451b271d55c77dd22fbc0585abacf2f45a46c7f3a2555f7385dcc184"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}",
+          "name": "update!",
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "shape": "(untyped attributes)",
+          "type": "(?) -> true",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Persistence",
+          "by": [
+            "ActiveRecord::Persistence#update!",
+            "ActiveModel::AttributeAssignment#assign_attributes",
+            "ActiveRecord::Transactions#with_transaction_returning_status",
+            "ActiveRecord::Transactions#save!",
+            "ActiveRecord::Validations#save!",
+            "ActiveRecord::Persistence#save!",
+            "ActiveRecord::Callbacks#create_or_update",
+            "ActiveRecord::Persistence#create_or_update"
+          ],
+          "registry": "update!"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/record_persistence: %{model}#update_column",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#update_column@0",
+          "bodies": [
+            "43e01fd610d00627f9afe459e36558b6530091b1597bd55fc76236352927fb45"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#update_columns@0",
+          "bodies": [
+            "8d32b9da8649dae5a62831847284ffda7d607e42ffc486ebdf0e84cfb07d4d34"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}",
+          "name": "update_column",
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "shape": "(untyped name, untyped value, ?touch: untyped)",
+          "type": "(?) -> bool",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Persistence",
+          "by": [
+            "ActiveRecord::Persistence#update_column",
+            "ActiveRecord::Persistence#update_columns"
+          ],
+          "registry": "update_column"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/record_persistence: %{model}#update_columns",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#update_columns@0",
+          "bodies": [
+            "8d32b9da8649dae5a62831847284ffda7d607e42ffc486ebdf0e84cfb07d4d34"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}",
+          "name": "update_columns",
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "shape": "(untyped attributes)",
+          "type": "(?) -> bool",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Persistence",
+          "by": [
+            "ActiveRecord::Persistence#update_columns"
+          ],
+          "registry": "update_columns"
         }
       ],
       "guards": [],
@@ -2510,7 +3260,8 @@
             "ActiveRecord::Batches#in_batches",
             "ActiveRecord::Batches#batch_on_loaded_relation",
             "ActiveRecord::Batches#batch_on_unloaded_relation"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -2606,7 +3357,8 @@
             "ActiveRecord::Batches#in_batches",
             "ActiveRecord::Batches#batch_on_loaded_relation",
             "ActiveRecord::Batches#batch_on_unloaded_relation"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -2693,7 +3445,8 @@
             "ActiveRecord::Batches#in_batches",
             "ActiveRecord::Batches#batch_on_loaded_relation",
             "ActiveRecord::Batches#batch_on_unloaded_relation"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -2771,7 +3524,8 @@
             "ActiveRecord::Batches#in_batches",
             "ActiveRecord::Batches#batch_on_loaded_relation",
             "ActiveRecord::Batches#batch_on_unloaded_relation"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -2840,7 +3594,8 @@
             "ActiveRecord::Batches#in_batches",
             "ActiveRecord::Batches#batch_on_loaded_relation",
             "ActiveRecord::Batches#batch_on_unloaded_relation"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -2900,7 +3655,8 @@
             "ActiveRecord::Batches#in_batches",
             "ActiveRecord::Batches#batch_on_loaded_relation",
             "ActiveRecord::Batches#batch_on_unloaded_relation"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -2978,7 +3734,8 @@
             "ActiveRecord::Batches#in_batches",
             "ActiveRecord::Batches#batch_on_loaded_relation",
             "ActiveRecord::Batches#batch_on_unloaded_relation"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -3047,7 +3804,8 @@
             "ActiveRecord::Batches#in_batches",
             "ActiveRecord::Batches#batch_on_loaded_relation",
             "ActiveRecord::Batches#batch_on_unloaded_relation"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -3107,7 +3865,8 @@
             "ActiveRecord::Batches#in_batches",
             "ActiveRecord::Batches#batch_on_loaded_relation",
             "ActiveRecord::Batches#batch_on_unloaded_relation"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -3149,7 +3908,8 @@
           "answered_by": null,
           "by": [
             "FalseClass#blank?"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -3191,7 +3951,8 @@
           "answered_by": null,
           "by": [
             "FalseClass#present?"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -3233,7 +3994,8 @@
           "answered_by": null,
           "by": [
             "NilClass#blank?"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -3275,7 +4037,8 @@
           "answered_by": null,
           "by": [
             "NilClass#present?"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -3317,7 +4080,8 @@
           "answered_by": null,
           "by": [
             "TrueClass#blank?"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -3359,7 +4123,8 @@
           "answered_by": null,
           "by": [
             "TrueClass#present?"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -3433,7 +4198,8 @@
           "answered_by": null,
           "by": [
             "Devise::Controllers::Helpers.define_helpers"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -3691,7 +4457,8 @@
             "FactoryBot::Definition#callback",
             "FactoryBot::Callback#run",
             "FactoryBot::Callback#syntax_runner"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -3778,7 +4545,8 @@
             "FactoryBot::Definition#callback",
             "FactoryBot::Callback#run",
             "FactoryBot::Callback#syntax_runner"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -3856,7 +4624,8 @@
             "FactoryBot::Definition#callback",
             "FactoryBot::Callback#run",
             "FactoryBot::Callback#syntax_runner"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -3907,7 +4676,8 @@
           "by": [
             "FactoryBot::DefinitionProxy#factory",
             "FactoryBot::Syntax::Default::DSL#factory"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -3976,7 +4746,8 @@
             "FactoryBot::Definition#define_constructor",
             "FactoryBot::AttributeAssigner#build_class_instance",
             "FactoryBot::AttributeAssigner#method_tracking_evaluator"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -4027,7 +4798,8 @@
           "by": [
             "FactoryBot::DefinitionProxy#trait",
             "FactoryBot::Trait#initialize"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -4069,7 +4841,8 @@
           "answered_by": null,
           "by": [
             "FactoryBot::DefinitionProxy#transient"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -4120,7 +4893,8 @@
           "by": [
             "FactoryBot::Syntax::Default#define",
             "FactoryBot::Syntax::Default::DSL.run"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -4162,7 +4936,8 @@
           "answered_by": null,
           "by": [
             "FactoryBot::Syntax::Default::DSL#factory"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -4213,7 +4988,8 @@
           "by": [
             "FactoryBot::Syntax::Default::DSL#trait",
             "FactoryBot::Trait#initialize"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -4382,7 +5158,8 @@
             "Parslet::ClassMethods#rule",
             "Parslet::Atoms::Entity#initialize",
             "Parslet::Atoms::Entity#parslet"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -4426,7 +5203,8 @@
           "answered_by": null,
           "by": [
             "Rails::<<self#application"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -4492,7 +5270,8 @@
             "Rails::<<self#configuration",
             "Rails::<<self#application",
             "Rails::Application#config"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
@@ -4542,7 +5321,8 @@
           "answered_by": null,
           "by": [
             "Rails::Application#config"
-          ]
+          ],
+          "registry": null
         }
       ],
       "guards": [],
