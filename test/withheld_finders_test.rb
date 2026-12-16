@@ -41,6 +41,19 @@ class WithheldFindersTest < Minitest::Test
     end
   end
 
+  def test_the_column_finders_depend_on_their_own_bodies
+    %w[find_by find_by! exists?].each do |name|
+      key = "ActiveRecord::FinderMethods##{name}@0"
+      changed = Shop.facts.with(bodies: Shop.facts.bodies.map { _1.key == key ? _1.with(digest: "0" * 64) : _1 })
+      original, withheld = [Shop.facts, changed].map do |facts|
+        Sigfactory::Signatures.of(facts, Shop.declarations, Shop.outlines, FINDERS).fetch("order.rbs")
+      end
+      assert_equal 3, original.lines.grep(/def (?:self\.)?#{Regexp.escape(name)}: .*id: /).size, name
+      assert_equal 3, withheld.lines.grep(/def (?:self\.)?#{Regexp.escape(name)}: .* -> untyped$/).size, name
+      assert_equal lines(Shop.facts), lines(changed)
+    end
+  end
+
   # Without the contract, the registry writes the finders as before.
   def test_with_no_contract_the_registry_types_take
     text = Sigfactory::Signatures.of(Shop.facts, Shop.declarations, Shop.outlines, []).fetch("order.rbs")

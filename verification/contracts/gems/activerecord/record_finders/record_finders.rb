@@ -23,7 +23,13 @@ module Contracts
     after "relation_batches"
 
     stands_on "activerecord",
+      "lib/active_record/core.rb" => [
+        "cached_find_by(hash.keys, hash.values)",
+        "find_by(*args) || where(*args).raise_record_not_found_exception!",
+        "ActiveRecord::Core::ClassMethods#cached_find_by: statement.execute(values.flatten, connection).then do |r|"
+      ],
       "lib/active_record/relation/finder_methods.rb" => [
+        "where(arg, *args).take", "where(arg, *args).take!", "def exists?(conditions = :none)",
         "first || raise_record_not_found_exception!", "last || raise_record_not_found_exception!", "take || raise_record_not_found_exception!",
         "def first(limit = nil)", "find_nth 0", "find_nth_with_limit(0, limit)",
         "@offsets[index] ||= find_nth_with_limit(index, 1).first",
@@ -106,6 +112,31 @@ module Contracts
         expands: "models", answered_by: "ActiveRecord::FinderMethods"
       gives "%{model}::<<self##{method}!", "() -> ::%{model}", defined_by: "delegate(*QUERYING_METHODS, to: :all)", shape: SHAPE,
         by: [*DELEGATE, "ActiveRecord::Scoping::Named::ClassMethods#all", finder, *by], expands: "models", answered_by: "ActiveRecord::Querying"
+    end
+
+    # The registry supplies the model's column names. The result still
+    # needs the body that answers on each receiver. A class can use the
+    # statement cache or fall through to the relation through super.
+    CONDITIONS = { "find_by" => "::%{model}?", "find_by!" => "::%{model}", "exists?" => "bool" }.freeze
+    CONDITIONS.each do |name, result|
+      type = "(?) -> #{result}"
+      by = ["ActiveRecord::FinderMethods##{name}"]
+      by.concat(TAKE) unless name == "exists?"
+      by << "ActiveRecord::FinderMethods#take!" if name == "find_by!"
+      %w[ActiveRecord_Relation ActiveRecord_Associations_CollectionProxy].each do |receiver|
+        gives "%{model}::#{receiver}##{name}", type, by:, expands: "models", registry: name, answered_by: "ActiveRecord::FinderMethods"
+      end
+
+      delegate = [*DELEGATE, "ActiveRecord::Scoping::Named::ClassMethods#all", *by]
+      if name == "exists?"
+        gives "%{model}::<<self##{name}", type, defined_by: "delegate(*QUERYING_METHODS, to: :all)", shape: SHAPE,
+          by: delegate, expands: "models", registry: name, answered_by: "ActiveRecord::Querying"
+      else
+        cached = ["ActiveRecord::Core::ClassMethods#find_by", "ActiveRecord::Core::ClassMethods#cached_find_by"]
+        cached << "ActiveRecord::Core::ClassMethods#find_by!" if name == "find_by!"
+        gives "%{model}::<<self##{name}", type, by: [*cached, *delegate], expands: "models", registry: name,
+          answered_by: "ActiveRecord::Core::ClassMethods"
+      end
     end
 
     def self.write(page)

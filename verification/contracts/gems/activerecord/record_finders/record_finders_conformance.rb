@@ -81,6 +81,29 @@ Contracts::Conformance.run("record_finders", database: :memory, plan: :required)
     3.times { |index| record.create!(shelf_id: stocked.id, label: "row #{index}") }
     relation = record.where(shelf_id: stocked.id)
     missing = record.where(label: "missing")
+    [record, relation, stocked.records].each do |rows|
+      check.holds("a column finds its record and a missing value gives nil or raises") do
+        next false unless rows.find_by(label: "row 1").instance_of?(record) && rows.find_by(label: "missing").nil?
+        next false unless rows.find_by!(label: "row 1").instance_of?(record)
+        begin
+          rows.find_by!(label: "missing")
+          false
+        rescue ActiveRecord::RecordNotFound
+          true
+        end
+      end
+      check.holds("an unknown column cannot find a row") do
+        begin
+          rows.find_by(no_such_column: "row 1")
+          false
+        rescue ActiveRecord::StatementInvalid
+          true
+        end
+      end
+      check.holds("a matching and a missing value give true and false") do
+        rows.exists?(label: "row 1").equal?(true) && rows.exists?(label: "missing").equal?(false)
+      end
+    end
     check.holds("a finder ending in ! gives one record or raises on a relation and a collection") do
       required.(relation) && absent.(missing) && required.(relation.load) && absent.(missing.load) &&
         required.(stocked.records) && absent.(bare.records) && required.(stocked.records.load) && absent.(bare.records.load)

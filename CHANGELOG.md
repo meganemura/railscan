@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The column types for `find_by`, `find_by!` and `exists?` now require the Active Record methods the gem checked.
+
 - A relation's and an association proxy's copy of a model's class method now carries `%a{forwards_to: ::Model.name}` (or `::Module#name` for a module the model extends), where the app holds the bodies of Active Record's relation delegation that sigfactory checked. A rename tool reads the mark and renames the class method and its calls on a relation together.
 
 - In a mailer, `mail` and `message` are `Mail::Message` where no signature the app reads declares them, so a misspelled call on the mail an action makes is now refused, and a call such as `mail(...).subject` is no longer an untyped call. Both were untyped. Each type is written only while the app holds the bodies sigfactory checked, and both stay untyped where a file of the app's checked code writes `@_message` or calls a method named `process` or `message=`. `sigfactory assumed` prints that the types take for granted that the app reads them inside the mailer's action. `deliver_now` and `deliver_later` stay untyped.
