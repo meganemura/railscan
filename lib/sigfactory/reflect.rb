@@ -288,7 +288,7 @@ def self.check_tests = @check_tests
       expansions = expansions(asked["typed_methods"])
       object = application_object
       facts = {
-        sigfactory: 44,
+        sigfactory: 45,
         read_from: "app",
         ruby: Inputs::RUBY,
         rails: Rails.version,
@@ -328,7 +328,47 @@ def self.check_tests = @check_tests
       # load the owner, and the rest describes the app as it was booted.
       facts[:bodies] = bodies(asked["bodies"], root)
       facts[:typed_methods] = typed_methods(filled(asked["typed_methods"], expansions), root)
+      # Last: it loads library code the boot did not, which may add to
+      # Ruby's own classes, as rspec-expectations adds `should`.
+      facts[:test_libraries] = declared && test_libraries(reader, declared, (_ = facts[:outside]) || [])
       File.write(path, JSON.generate(facts))
+    end
+
+    # The test libraries a framework mixes into every test, which a boot
+    # in development need not load. rspec-core includes RSpec::Matchers in
+    # every example group when it expects with :rspec, its default, and
+    # RSpec::Mocks::ExampleMethods when it mocks with :rspec, its default.
+    TEST_LIBRARIES = [
+      { gem: "rspec-expectations", feature: "rspec/expectations", modules: ["RSpec::Matchers"],
+        why: "rspec-core includes RSpec::Matchers in every example group when it expects with :rspec, its default" },
+      { gem: "rspec-mocks", feature: "rspec/mocks", modules: ["RSpec::Mocks::ExampleMethods"],
+        why: "rspec-core includes RSpec::Mocks::ExampleMethods in every example group when it mocks with :rspec, its default" }
+    ].freeze #: Array[Hash[Symbol, untyped]]
+
+    # Each test library the app's bundle holds: its entry file required,
+    # never a file of the app or a spec helper, and the modules it answers
+    # for described as outside ones, less the ones read already. A require
+    # that raises is kept with the class of the error, and nothing else.
+    # @rbs reader: Namespaces
+    # @rbs declared: Set[String]
+    # @rbs known: Array[Hash[Symbol, untyped]]
+    #: (Namespaces, Set[String], Array[Hash[Symbol, untyped]]) -> Array[Hash[Symbol, untyped]]
+    def self.test_libraries(reader, declared, known)
+      seen = known.to_set { _1.dig(:namespace, :name) }
+      TEST_LIBRARIES.filter_map do |library|
+        next unless Gem.loaded_specs.key?(library[:gem])
+
+        entry = { gem: library[:gem], feature: library[:feature], why: library[:why], error: nil, modules: [], outside: [] } #: Hash[Symbol, untyped]
+        begin
+          require library[:feature]
+        rescue ScriptError, StandardError => e
+          next entry.merge(error: e.class.name)
+        end
+        modules = library[:modules].select { reader.holds?(_1) }
+        described = reader.outside([], declared, modules).reject { seen.include?(_1.dig(:namespace, :name)) }
+        seen.merge(described.map { _1.dig(:namespace, :name) })
+        entry.merge(modules: modules, outside: described)
+      end
     end
 
     # The forms a value of an expansion has to fit: a scope and a singular
@@ -2172,6 +2212,11 @@ def self.check_tests = @check_tests
       rescue StandardError, ScriptError
         []
       end
+
+      # Whether the name is a class or module the process holds by it.
+      # @rbs name: String
+      #: (String) -> bool
+      def holds?(name) = !lookup(name).nil?
 
       private
 

@@ -169,6 +169,22 @@ module Sigfactory
     # : (String, String) -> void
     def self.write: (String, String) -> void
 
+    # The test libraries a framework mixes into every test, which a boot
+    # in development need not load. rspec-core includes RSpec::Matchers in
+    # every example group when it expects with :rspec, its default, and
+    # RSpec::Mocks::ExampleMethods when it mocks with :rspec, its default.
+    TEST_LIBRARIES: Array[Hash[Symbol, untyped]]
+
+    # Each test library the app's bundle holds: its entry file required,
+    # never a file of the app or a spec helper, and the modules it answers
+    # for described as outside ones, less the ones read already. A require
+    # that raises is kept with the class of the error, and nothing else.
+    # @rbs reader: Namespaces
+    # @rbs declared: Set[String]
+    # @rbs known: Array[Hash[Symbol, untyped]]
+    # : (Namespaces, Set[String], Array[Hash[Symbol, untyped]]) -> Array[Hash[Symbol, untyped]]
+    def self.test_libraries: (Namespaces, Set[String], Array[Hash[Symbol, untyped]]) -> Array[Hash[Symbol, untyped]]
+
     # The forms a value of an expansion has to fit: a scope and a singular
     # go into a method's name, and a model and a listed class are class
     # names, as is an application.
@@ -947,6 +963,11 @@ module Sigfactory
       # @rbs declared: Set[String]?
       # : (Set[String], Set[String], Set[String]?) -> Array[Hash[Symbol, untyped]]
       def views: (Set[String], Set[String], Set[String]?) -> Array[Hash[Symbol, untyped]]
+
+      # Whether the name is a class or module the process holds by it.
+      # @rbs name: String
+      # : (String) -> bool
+      def holds?: (String) -> bool
 
       private
 

@@ -223,7 +223,7 @@ module Sigfactory
         outside: (empty if declared), referenced: referenced, libraries: libraries, bodies: nil, typed_methods: nil, expansions: nil,
         patches: empty, views: empty, controllers: empty, templates: empty, config_options: empty, load_hooks: empty, answers: empty,
         types_from_bodies: switches.fetch("types_from_bodies"), check_templates: switches.fetch("check_templates"), check_tests: switches.fetch("check_tests"),
-        untyped_constants: empty, constants: empty, anonymous_concerns: empty, application_object: nil
+        untyped_constants: empty, constants: empty, anonymous_concerns: empty, application_object: nil, test_libraries: nil
       )
       FileUtils.mkdir_p(File.join(@root, ".sigfactory"))
       path = File.join(@root, FACTS)
@@ -365,12 +365,17 @@ module Sigfactory
       # The autoloaders can load a host outside the checker's paths.
       checking = checked.to_set
       included = [] #: Array[String]
+      others = [] #: Array[Symbol]
       empty = [] #: Array[String]
       extra = facts.route_extensions.empty? ? empty : facts.inputs.files.keys.select { _1.end_with?(".rb") && facts.inputs.autoloaded?(_1) } - facts.unloaded
       found = (checked | extra).sort.flat_map do |path|
         text = File.read(File.join(@root, path), encoding: "UTF-8")
         tags.concat(Outline.tags(text)) if checking.include?(path)
-        included.concat(Specs.included(Prism.parse(text).value)) if checking.include?(path) && text.include?("configure")
+        if checking.include?(path) && text.include?("configure")
+          program = Prism.parse(text).value
+          included.concat(Specs.included(program))
+          others.concat(Specs.other_frameworks(program))
+        end
         if !facts.inputs.autoloaded?(path) || facts.unloaded.include?(path)
           Outline.of(text, hooks: HOOKS, path: path)
         elsif (checking.include?(path) && text.include?("private_constant")) || (!facts.route_extensions.empty? && text.include?(Outline::ROUTES))
@@ -387,7 +392,10 @@ module Sigfactory
           []
         end
       end
-      found = in_every_group(found, included.uniq) unless included.empty?
+      # A test library's module joins only where no file chose another
+      # framework for it.
+      included = [*facts.test_modules.reject { others.include?(Specs::FRAMEWORKS.fetch(_1, :none)) }, *included].uniq
+      found = in_every_group(found, included) unless included.empty?
       tags.empty? ? found : [*found, tag_builder(tags.uniq.sort)]
     end
 

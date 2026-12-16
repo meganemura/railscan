@@ -157,6 +157,36 @@ module Sigfactory
       end
     end
 
+    # The option of RSpec's configuration that keeps each framework module
+    # in every group: a module of a test library goes into the groups only
+    # while no file names another framework for its option.
+    FRAMEWORKS = {
+      "RSpec::Matchers" => :expect_with,
+      "RSpec::Mocks::ExampleMethods" => :mock_with
+    }.freeze #: Hash[String, Symbol]
+
+    # The framework options a file sets to anything but `:rspec` alone,
+    # such as `config.mock_with :mocha`, in an `RSpec.configure` block at
+    # the top of the file.
+    # @rbs program: Prism::ProgramNode
+    #: (Prism::ProgramNode) -> Array[Symbol]
+    def self.other_frameworks(program)
+      program.statements.body.flat_map do |node|
+        next [] unless configure?(node) && node.is_a?(Prism::CallNode)
+
+        block = node.block
+        body = block.is_a?(Prism::BlockNode) ? block.body : nil
+        statements = body.is_a?(Prism::StatementsNode) ? body.body : [] #: Array[Prism::Node]
+        statements.filter_map do |statement|
+          next unless statement.is_a?(Prism::CallNode) && FRAMEWORKS.value?(statement.name)
+
+          arguments = statement.arguments&.arguments || []
+          rspec = arguments.size == 1 && (only = arguments.first).is_a?(Prism::SymbolNode) && only.unescaped == "rspec"
+          statement.name unless rspec
+        end
+      end
+    end
+
     # Whether the call is `RSpec.configure` with a block.
     # @rbs node: Prism::Node
     #: (Prism::Node) -> bool

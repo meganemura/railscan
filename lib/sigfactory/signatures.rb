@@ -738,7 +738,8 @@ module Sigfactory
       # @rbs decisions: Results::Decisions
       def initialize(facts, declared, outlines = [], contracts = [], decisions = Results::NONE, written: {}, calls: nil) #: void
         @module_calls = calls
-        merged = Signatures.merge(facts, declared, outlines)
+        # The test libraries matter only where a spec group can include them.
+        merged = Signatures.merge(outlines.any? { _1.name.start_with?("#{Specs::NAMESPACE}::") } ? facts.tested : facts, declared, outlines)
         # A class or module outside the app's code that a standard library
         # of RBS's declares, where the check does not read that library, is
         # the Steepfile's to name: a skeleton would stand in the way of the

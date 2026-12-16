@@ -245,6 +245,12 @@ sigfactory はグループの DSL をそのクラスの特異クラスに書き�
 ブロックを波かっこで書いたグループや `do` の後ろに同じ行で何かが続くグループ、`shared_examples` のブロック、ほかのブロックの中のグループは、これまでの self のままです。
 チェック対象のファイルの一番外側の `RSpec.configure` ブロックで、`config.include FactoryBot::Syntax::Methods` のように `config.include` が定数だけを渡したモジュールは、一番外側の各グループに include されるので、どのグループもそのメソッドに答えます。
 `config.include Helpers, type: :feature` のようにメタデータで選ぶモジュールは、一部のグループにしか届かないので include しません。
+rspec-core は、アプリが別のフレームワークを選ばないかぎり、`RSpec::Matchers` と `RSpec::Mocks::ExampleMethods` もすべてのグループに混ぜます。
+development での起動はふつうこれらを読み込まないので、Reflect はほかの事実をすべて読んだあとで、アプリの bundle に gem があれば `rspec/expectations` と `rspec/mocks` を require し、そのモジュールをアプリの外のクラスと同じように型なしで書きます。
+どのファイルをなぜ require したかと、require が例外を出したときはその例外のクラスを、facts の `test_libraries` に残します。
+アプリのファイルや spec のヘルパーは require しません。
+一番外側の各グループはこれらのモジュールを include しますが、チェック対象のファイルが `config.expect_with` や `config.mock_with` に `:rspec` 以外を書いているときはしません。
+`be_placed` のような、RSpec が `method_missing` で答える述語のマッチャーは、これまでどおり報告されます。
 
 **テストで残りやすい診断**
 読み込み済みの RBS に定義がないヘルパー（コレクションに型定義がないシステムテストの `visit` や `assert_text` など）の呼び出しは未定義メソッドのエラーになります。
