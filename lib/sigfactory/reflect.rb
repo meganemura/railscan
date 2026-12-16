@@ -313,7 +313,7 @@ def self.check_db = @check_db
       expansions = expansions(asked["typed_methods"], asked["expansions"])
       object = application_object
       facts = {
-        sigfactory: 56,
+        sigfactory: 57,
         read_from: "app",
         ruby: Inputs::RUBY,
         rails: Rails.version,
