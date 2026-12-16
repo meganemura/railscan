@@ -411,6 +411,12 @@ module Renamable
                "renamable_with_other_assumptions" => renamable.count { |answer| answer.assumptions.any? { !_1["reason"].end_with?(RUN_TIME) } },
                "refused" => refused.size, "tydy_failed" => answers.size - done.size }
     counts.merge!(Refusals.count(refused, renamable))
+    sends = refused.reject { Refusals.fixed?(_1) }.map do |answer|
+      hits = answer.blockers.count { _1.fetch("reason").match?(/\A(?:send|__send__|public_send)\(.*names the method by a literal/) }
+      [hits, answer.blockers.size] if hits.positive?
+    end.compact
+    counts["send_literals"] = { "methods" => sends.size, "places" => sends.sum(&:first),
+                                "overlap" => sends.count { |hits, total| hits < total } }
     # Only job artifacts may carry the examples, not the published summary.
     File.write("#{output}/free_refusals.json", JSON.pretty_generate(free_refusals(refused, counts)) + "\n")
     if (folder = compiled_templates(run_folder))
