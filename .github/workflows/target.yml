@@ -322,6 +322,19 @@ jobs:
                 # reads the files and signatures of the check above.
                 testnames=$RUNNER_TEMP/renamable/tests
                 mkdir -p "$testnames"
+                # Keep only route keys so we can count calls without copying request data.
+                (
+                  cd "$app"
+                  unset BUNDLE_GEMFILE
+                  export RAILS_ENV=test
+                  bundle exec rails runner '
+                    segments = Rails.application.routes.routes.map do |route|
+                      defaults = route.defaults
+                      [defaults[:controller], defaults[:action], route.dispatcher?, route.required_parts, route.path.spec.to_s.scan(/[*](\w+)/).flatten, route.parts]
+                    end
+                    File.write(ENV.fetch("RUNNER_TEMP") + "/renamable/tests/segments.json", JSON.generate(segments))
+                  '
+                )
                 namesstatus=$testsstatus
                 if [[ $testsstatus == 0 ]]; then
                   ( timed rename_tests bash verification/targets/rename_app.sh "verification/targets/$TARGET" "$app" "$RUNNER_TEMP/rename-tests" tests &&
@@ -380,6 +393,7 @@ jobs:
             ${{ runner.temp }}/renamable/refusal_sets.json
             ${{ runner.temp }}/renamable/free_refusals.json
             ${{ runner.temp }}/renamable/tests/summary.json
+            ${{ runner.temp }}/renamable/tests/segments.json
             ${{ runner.temp }}/renamable/tests/verdicts.jsonl
             ${{ runner.temp }}/renamable/tests/blockers.jsonl
             ${{ runner.temp }}/renamable/tests/free_refusals.json
@@ -420,6 +434,7 @@ jobs:
             ${{ runner.temp }}/renamable/refusal_sets.json
             ${{ runner.temp }}/renamable/free_refusals.json
             ${{ runner.temp }}/renamable/tests/summary.json
+            ${{ runner.temp }}/renamable/tests/segments.json
             ${{ runner.temp }}/renamable/tests/verdicts.jsonl
             ${{ runner.temp }}/renamable/tests/blockers.jsonl
             ${{ runner.temp }}/renamable/tests/free_refusals.json
