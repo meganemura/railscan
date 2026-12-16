@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The types of `first!`, `last!` and `take!` now depend on the finder bodies in the installed Active Record.
+
 - A typed store block receives its builder. Its string, boolean and integer declarations return field definitions. Stored values stay untyped.
 
 - With types from bodies on, a method can use the type of a direct write or an action callback write when every read sees that value. The class keeps the union.
