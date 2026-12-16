@@ -333,6 +333,11 @@ def self.check_tests = @check_tests
       # Ruby's own classes, as rspec-expectations adds `should`.
       # The names the checked code writes that the boot does not answer,
       # as a test helper's require may define them.
+      (referenced || []).select { _1.fetch("path").include?("Capybara") }.each do |ref|
+        name = reader.resolve(ref.fetch("path"), ref.fetch("nesting"))
+        info = [ref, name, declared&.include?(name.to_s), (Object.const_source_location(name.to_s) rescue $!.class), reader.send(:app_module?, name.to_s, reader.instance_variable_get(:@dirs)), $LOADED_FEATURES.grep(/capybara\/(dsl|rails)/)]
+        File.write("/tmp/sigfactory-debug.txt", ["parent", info].inspect + "\n", mode: "a")
+      end
       missing = (referenced || []).reject { reader.resolve(_1.fetch("path"), _1.fetch("nesting")) }
       facts[:test_libraries] = declared && test_libraries(asked["test_libraries"], reader, declared, (_ = facts[:outside]) || [], missing)
       File.write(path, JSON.generate(facts))
