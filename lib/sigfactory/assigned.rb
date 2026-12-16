@@ -579,7 +579,12 @@ module Sigfactory
         when Prism::InstanceVariableWriteNode
           after = step(node.value, state)
           after == :gone || node.name != @name ? after : true
-        when Prism::InstanceVariableOperatorWriteNode, Prism::InstanceVariableAndWriteNode, Prism::InstanceVariableOrWriteNode
+        when Prism::InstanceVariableOrWriteNode
+          # `@x ||= v` reads an unset @x only to write v over it: the nil
+          # goes nowhere, so the read needs no write before it.
+          after = step(node.value, state)
+          after == :gone || node.name != @name ? after : true
+        when Prism::InstanceVariableOperatorWriteNode, Prism::InstanceVariableAndWriteNode
           @unsettled << node.name_loc if node.name == @name && !state
           after = step(node.value, state)
           after == :gone || node.name != @name ? after : true

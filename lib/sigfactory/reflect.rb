@@ -313,7 +313,7 @@ def self.check_db = @check_db
       expansions = expansions(asked["typed_methods"], asked["expansions"])
       object = application_object
       facts = {
-        sigfactory: 55,
+        sigfactory: 56,
         read_from: "app",
         ruby: Inputs::RUBY,
         rails: Rails.version,
@@ -1412,7 +1412,7 @@ def self.check_db = @check_db
       AbstractController::Base.descendants.select { own?(_1, root) }.sort_by(&:name).map do |klass|
         actions = klass.abstract? ? [] : klass.action_methods.to_a.sort #: Array[String]
         { name: "::#{klass.name}", actions:,
-          callbacks: action_callbacks(klass), defined: defined(klass, root) }
+          callbacks: action_callbacks(klass), defined: defined(klass, root), after_raise: after_raise?(klass) }
       end
     end
 
@@ -2049,6 +2049,19 @@ def self.check_db = @check_db
           except: except.flat_map { names.(_1) }.uniq.sort,
           conditional: !others.empty? || !rest.empty? || only.size > 1 }
       end
+    end
+
+    # Whether code of the controller can run once an action has raised:
+    # a handler rescue_from names, or an around callback, whose code after
+    # the action can sit in an ensure. Without either, an error leaves the
+    # controller for the exceptions app, which reads none of its state.
+    # @rbs klass: untyped
+    #: (untyped) -> bool
+    def self.after_raise?(klass)
+      return true if klass.respond_to?(:rescue_handlers) && !klass.rescue_handlers.empty?
+
+      chain = klass.__callbacks[:process_action] or return false
+      chain.any? { _1.kind == :around }
     end
 
     # Where each instance method of the class is defined, for a method
