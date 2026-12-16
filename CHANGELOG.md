@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `in_batches` on a model, its relation, and its collection is now typed in an app with no RBS collection too: with a block it yields a relation of the model and returns nil, and without one it returns `ActiveRecord::Batches::BatchEnumerator`, whose skeleton sigfactory writes where no signature declares it. The type is the shipped contract `activerecord/relation_batches`, so it holds only where the app holds the bodies of Active Record that the contract checked, and `sigfactory untyped` says which premise does not hold elsewhere.
 - In a FactoryBot definition file, `FactoryBot.define`, `factory`, `trait`, and `transient` blocks now run on FactoryBot's own objects, so a call there reaches FactoryBot's method and a misspelled one is reported. Each name a definition file calls on the definition proxy, such as `name { "Aki" }`, is declared on it: it takes a block that runs on the evaluator, nil, or a hash of options such as `factory:`, and a plain value such as `name "Aki"`, which FactoryBot refuses, is reported. An `after`, `before`, or `callback` block runs on FactoryBot's syntax runner, so `create_list` there reaches FactoryBot's method. A name a lazy block reads from the evaluator, such as `name` in `label { name.upcase }`, is not declared yet and is reported. This holds where the app holds the bodies of FactoryBot 6.7.0 that the shipped contract `factory_bot/definitions` checked. The facts format is 48.
 
 
