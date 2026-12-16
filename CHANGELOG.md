@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - An app with a mailer and no RBS collection now gets the delivery its actions return on the class, `(ActionMailer::MessageDelivery & Mail::Message)`, and `with`. sigfactory asks the booted app for those classes as it does for a relation. Before, the actions returned untyped there.
+- With types from bodies on, a class method that Active Support writes on a subclass of `ActiveSupport::CurrentAttributes` for one of its instance methods, as `Current.account` for `def account`, returns what that instance method returns. A shipped contract that stands on the Active Support methods that write it decides this. An attribute's reader and writer stay untyped.
 
 - With types from bodies on, a writer gets its return type from its body. An assignment still has the type of the value on the right.
 
