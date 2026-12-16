@@ -23,6 +23,12 @@ Contracts::Conformance.run("query_builders", database: :memory, plan: :required)
     row = shelf.create!(label: "Shop")
     item = book.create!(shelf_id: row.id)
     [book, book.all, row.books, shelf.find(row.id).books.load].each do |receiver|
+      check.holds("where with a condition gives a relation, and the chain keeps the model") do
+        queries = [receiver.where(id: item.id), receiver.where(nil), receiver.where.not(id: nil), receiver.where.associated(:shelf)]
+        empty = receiver.where.missing(:shelf)
+        queries.all? { |query| query.is_a?(ActiveRecord::Relation) && query.model == book && query.to_a == [item] } &&
+          empty.is_a?(ActiveRecord::Relation) && empty.model == book && empty.to_a.empty?
+      end
       %i[order reorder joins left_outer_joins includes preload eager_load].each do |name|
         argument = %i[order reorder].include?(name) ? :id : :shelf
         check.holds("#{name} returns a relation of the same model") do

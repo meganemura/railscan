@@ -1940,7 +1940,7 @@ module Sigfactory
         # mixes into every model, as the model's own object does.
         return !@facts.model(owner).nil? if singleton || !@facts.model(owner).nil?
 
-        made = owner[/\A(.+)::ActiveRecord_(?:Relation|Associations_CollectionProxy)\z/, 1]
+        made = owner[/\A(.+)::(?:ActiveRecord_Relation|ActiveRecord_Associations_CollectionProxy|_WhereChain)\z/, 1]
         !made.nil? && !@facts.model(made).nil?
       end
 
@@ -4273,6 +4273,14 @@ module Sigfactory
         registry = @skeleton.registered(key, name) or return
 
         entry = Registry::METHODS.find { _1.name == registry && _1.receivers.include?(receiver) }
+        # The first arm alone returns a chain. Check both results before
+        # filling in the model's conditions for the other arms.
+        if entry && name == "where"
+          expected = "() -> (::Object & #{@name}::_WhereChain) | (untyped, *untyped) -> #{@relation}"
+          return overloads(entry) if type == expected && entry.lead == ["() -> (::Object & %{model}::_WhereChain)"] && entry.returns == :relation
+          @skeleton.leave("method where", "the chain and the relation could not both be checked, so the result stays untyped")
+          return ["(*untyped, **untyped) -> untyped"]
+        end
         # The four ways to call find have different results. Check the
         # whole list before filling in the key, including the block.
         if entry&.kind == :key

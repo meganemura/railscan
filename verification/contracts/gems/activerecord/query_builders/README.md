@@ -11,3 +11,8 @@ It does not claim that a query loads a particular association.
 
 Some versions pass the arguments as one array to a separate method.
 The contract checks that method wherever the library defines it.
+
+With no arguments, where wraps a relation in a chain. Each model has
+its own interface for the chain because the columns and associations
+differ. Ruby uses one class for all these chains. The gem checks the
+methods on that class and the initializer that stores the relation.

@@ -6,11 +6,18 @@ require_relative "../../../contract"
 
 module Contracts
   class QueryBuilders < Contract
-    about "Ordering, joining and loading associations keep the relation of the same model."
+    about "Filtering, ordering, joining and loading associations keep the relation of the same model."
     after "record_finders"
     NAMES = %w[order reorder joins left_outer_joins includes preload eager_load].freeze
     stands_on "activerecord",
       "lib/active_record/relation/query_methods.rb" => [
+        "ActiveRecord::QueryMethods#where: WhereChain.new(spawn)",
+        [["ActiveRecord::QueryMethods#where!: self"],
+         ["ActiveRecord::QueryMethods#where!: def where!(opts, *rest) = _where!(opts, rest) # :nodoc:", "ActiveRecord::QueryMethods#_where!: self"]],
+        "ActiveRecord::QueryMethods::WhereChain#initialize: @scope = scope",
+        "ActiveRecord::QueryMethods::WhereChain#not: @scope",
+        "ActiveRecord::QueryMethods::WhereChain#associated: @scope",
+        "ActiveRecord::QueryMethods::WhereChain#missing: @scope",
         "ActiveRecord::QueryMethods#order: def order(*args)",
         [["ActiveRecord::QueryMethods#order!: self"],
          ["ActiveRecord::QueryMethods#order!: def order!(*args) = _order!(preprocess_order_args(args)) # :nodoc:", "ActiveRecord::QueryMethods#_order!: self"]],
@@ -49,13 +56,21 @@ module Contracts
     SHAPE = "(*untyped, **untyped)"
     DELEGATE = ["Module#delegate", "ActiveSupport::Delegation::<<self#generate"].freeze
     SCOPE = %w[CollectionProxy CollectionAssociation Association].map { "ActiveRecord::Associations::#{_1}#scope" }.freeze
-    NAMES.each do |name|
+    CHAIN = "ActiveRecord::QueryMethods::WhereChain"
+    WHERE = "() -> (::Object & ::%{model}::_WhereChain) | (untyped, *untyped) -> ::%{model}::ActiveRecord_Relation"
+    %w[not associated missing].each do |name|
+      gives "%{model}::_WhereChain##{name}", TYPE, by: ["#{CHAIN}#initialize", "#{CHAIN}##{name}"],
+        expands: "models", registry: name, answered_by: CHAIN
+    end
+    (NAMES + ["where"]).each do |name|
+      type = name == "where" ? WHERE : TYPE
       query = "ActiveRecord::QueryMethods##{name}"
       by = [query, "#{query}!", "ActiveRecord::QueryMethods#_#{name}!", "ActiveRecord::SpawnMethods#spawn", "ActiveRecord::Scoping::Named::ClassMethods#all"]
-      gives "%{model}::ActiveRecord_Relation##{name}", TYPE, by:, expands: "models", registry: name, answered_by: "ActiveRecord::QueryMethods"
-      gives "%{model}::<<self##{name}", TYPE, defined_by: "delegate(*QUERYING_METHODS, to: :all)", shape: SHAPE,
+      by << "#{CHAIN}#initialize" if name == "where"
+      gives "%{model}::ActiveRecord_Relation##{name}", type, by:, expands: "models", registry: name, answered_by: "ActiveRecord::QueryMethods"
+      gives "%{model}::<<self##{name}", type, defined_by: "delegate(*QUERYING_METHODS, to: :all)", shape: SHAPE,
         by: [*DELEGATE, *by], expands: "models", registry: name, answered_by: "ActiveRecord::Querying"
-      gives "%{model}::ActiveRecord_Associations_CollectionProxy##{name}", TYPE, defined_by: "delegate(*delegate_methods, to: :scope)", shape: SHAPE,
+      gives "%{model}::ActiveRecord_Associations_CollectionProxy##{name}", type, defined_by: "delegate(*delegate_methods, to: :scope)", shape: SHAPE,
         by: [*DELEGATE, *SCOPE, *by], expands: "models", registry: name, answered_by: "ActiveRecord::Associations::CollectionProxy"
     end
 

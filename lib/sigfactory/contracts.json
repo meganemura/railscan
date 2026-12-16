@@ -5737,6 +5737,134 @@
       "routed_tests": []
     },
     {
+      "name": "activerecord/query_builders: %{model}::<<self#where",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/module/delegation.rb",
+          "key": "Module#delegate@0",
+          "bodies": [
+            "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/delegation.rb",
+          "key": "ActiveSupport::Delegation::<<self#generate@0",
+          "bodies": [
+            "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods#where@0",
+          "bodies": [
+            "98a487d6bacb05ef48424f4e4c0147889576031d4ab65fb74e26d10e48bc2f18",
+            "dae9c9973dcc4c50fd66e69474351046e7a9d520ae00cbf07f6c72a136c7eb86"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods#where!@0",
+          "bodies": [
+            "b41da00924d532b25fb235ce79e21a2777c6cd6b10ce3704bb91fbf7cbcda35f",
+            "ceeffe9b6c32e0f1814892fcd8b2a5c253d2ce71d7b601c472adf4083532a24c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods#_where!@0",
+          "bodies": [
+            "3491cf6efb09b782aecbbbddaf98e5b6ff02b41575336557d6a43239d2a503fe"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/spawn_methods.rb",
+          "key": "ActiveRecord::SpawnMethods#spawn@0",
+          "bodies": [
+            "2987365cae91b633ca026bde9127128e33089751e86f93ae24fbef2d9942307a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/scoping/named.rb",
+          "key": "ActiveRecord::Scoping::Named::ClassMethods#all@0",
+          "bodies": [
+            "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
+            "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods::WhereChain#initialize@0",
+          "bodies": [
+            "72a3edbce0f7ffa8f1420bb2af29f0457c91c343b8eca2e45f27ffd3486b393a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::<<self",
+          "name": "where",
+          "gem": "activerecord",
+          "path": "lib/active_record/querying.rb",
+          "shape": "(*untyped, **untyped)",
+          "type": "() -> (::Object & ::%{model}::_WhereChain) | (untyped, *untyped) -> ::%{model}::ActiveRecord_Relation",
+          "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+          "statement": "delegate(*QUERYING_METHODS, to: :all)",
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Querying",
+          "by": [
+            "Module#delegate",
+            "ActiveSupport::Delegation::<<self#generate",
+            "ActiveRecord::QueryMethods#where",
+            "ActiveRecord::QueryMethods#where!",
+            "ActiveRecord::QueryMethods#_where!",
+            "ActiveRecord::SpawnMethods#spawn",
+            "ActiveRecord::Scoping::Named::ClassMethods#all",
+            "ActiveRecord::QueryMethods::WhereChain#initialize"
+          ],
+          "registry": "where"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
       "name": "activerecord/query_builders: %{model}::ActiveRecord_Associations_CollectionProxy#eager_load",
       "premises": [
         {
@@ -6801,6 +6929,169 @@
       "routed_tests": []
     },
     {
+      "name": "activerecord/query_builders: %{model}::ActiveRecord_Associations_CollectionProxy#where",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/module/delegation.rb",
+          "key": "Module#delegate@0",
+          "bodies": [
+            "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/delegation.rb",
+          "key": "ActiveSupport::Delegation::<<self#generate@0",
+          "bodies": [
+            "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/associations/collection_proxy.rb",
+          "key": "ActiveRecord::Associations::CollectionProxy#scope@0",
+          "bodies": [
+            "fca4f22124046135139b6ebafd1783fe5c5a2885a0daa20058fa07473b3995bd"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/associations/collection_association.rb",
+          "key": "ActiveRecord::Associations::CollectionAssociation#scope@0",
+          "bodies": [
+            "6f08f0565bfe05930a0e54e27981ea4eaa4503ed612f9f968610a60877433294",
+            "fb9a74e89f1682d9a16f768a5e4ffbc854c481ad5313dd8e51c4ad316919484c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/associations/association.rb",
+          "key": "ActiveRecord::Associations::Association#scope@0",
+          "bodies": [
+            "ca86b03d7fd23091c03babd159b963b98638a80a824726f3d7f8db45e6cae97e",
+            "cd1934766f9c439ef3fcc824f74d397f25f53fb241c38ed10663d2cae6c169f6"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods#where@0",
+          "bodies": [
+            "98a487d6bacb05ef48424f4e4c0147889576031d4ab65fb74e26d10e48bc2f18",
+            "dae9c9973dcc4c50fd66e69474351046e7a9d520ae00cbf07f6c72a136c7eb86"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods#where!@0",
+          "bodies": [
+            "b41da00924d532b25fb235ce79e21a2777c6cd6b10ce3704bb91fbf7cbcda35f",
+            "ceeffe9b6c32e0f1814892fcd8b2a5c253d2ce71d7b601c472adf4083532a24c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods#_where!@0",
+          "bodies": [
+            "3491cf6efb09b782aecbbbddaf98e5b6ff02b41575336557d6a43239d2a503fe"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/spawn_methods.rb",
+          "key": "ActiveRecord::SpawnMethods#spawn@0",
+          "bodies": [
+            "2987365cae91b633ca026bde9127128e33089751e86f93ae24fbef2d9942307a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/scoping/named.rb",
+          "key": "ActiveRecord::Scoping::Named::ClassMethods#all@0",
+          "bodies": [
+            "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
+            "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods::WhereChain#initialize@0",
+          "bodies": [
+            "72a3edbce0f7ffa8f1420bb2af29f0457c91c343b8eca2e45f27ffd3486b393a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::ActiveRecord_Associations_CollectionProxy",
+          "name": "where",
+          "gem": "activerecord",
+          "path": "lib/active_record/associations/collection_proxy.rb",
+          "shape": "(*untyped, **untyped)",
+          "type": "() -> (::Object & ::%{model}::_WhereChain) | (untyped, *untyped) -> ::%{model}::ActiveRecord_Relation",
+          "defined_by": "9b9dfe23caf18c9ecd263739add8288c6e6e1b343c2485307de08db9394919a5",
+          "statement": "delegate(*delegate_methods, to: :scope)",
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Associations::CollectionProxy",
+          "by": [
+            "Module#delegate",
+            "ActiveSupport::Delegation::<<self#generate",
+            "ActiveRecord::Associations::CollectionProxy#scope",
+            "ActiveRecord::Associations::CollectionAssociation#scope",
+            "ActiveRecord::Associations::Association#scope",
+            "ActiveRecord::QueryMethods#where",
+            "ActiveRecord::QueryMethods#where!",
+            "ActiveRecord::QueryMethods#_where!",
+            "ActiveRecord::SpawnMethods#spawn",
+            "ActiveRecord::Scoping::Named::ClassMethods#all",
+            "ActiveRecord::QueryMethods::WhereChain#initialize"
+          ],
+          "registry": "where"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
       "name": "activerecord/query_builders: %{model}::ActiveRecord_Relation#eager_load",
       "premises": [
         {
@@ -7451,6 +7742,291 @@
             "ActiveRecord::Scoping::Named::ClassMethods#all"
           ],
           "registry": "reorder"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/query_builders: %{model}::ActiveRecord_Relation#where",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods#where@0",
+          "bodies": [
+            "98a487d6bacb05ef48424f4e4c0147889576031d4ab65fb74e26d10e48bc2f18",
+            "dae9c9973dcc4c50fd66e69474351046e7a9d520ae00cbf07f6c72a136c7eb86"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods#where!@0",
+          "bodies": [
+            "b41da00924d532b25fb235ce79e21a2777c6cd6b10ce3704bb91fbf7cbcda35f",
+            "ceeffe9b6c32e0f1814892fcd8b2a5c253d2ce71d7b601c472adf4083532a24c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods#_where!@0",
+          "bodies": [
+            "3491cf6efb09b782aecbbbddaf98e5b6ff02b41575336557d6a43239d2a503fe"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/spawn_methods.rb",
+          "key": "ActiveRecord::SpawnMethods#spawn@0",
+          "bodies": [
+            "2987365cae91b633ca026bde9127128e33089751e86f93ae24fbef2d9942307a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/scoping/named.rb",
+          "key": "ActiveRecord::Scoping::Named::ClassMethods#all@0",
+          "bodies": [
+            "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
+            "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods::WhereChain#initialize@0",
+          "bodies": [
+            "72a3edbce0f7ffa8f1420bb2af29f0457c91c343b8eca2e45f27ffd3486b393a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::ActiveRecord_Relation",
+          "name": "where",
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "shape": "(*untyped args)",
+          "type": "() -> (::Object & ::%{model}::_WhereChain) | (untyped, *untyped) -> ::%{model}::ActiveRecord_Relation",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::QueryMethods",
+          "by": [
+            "ActiveRecord::QueryMethods#where",
+            "ActiveRecord::QueryMethods#where!",
+            "ActiveRecord::QueryMethods#_where!",
+            "ActiveRecord::SpawnMethods#spawn",
+            "ActiveRecord::Scoping::Named::ClassMethods#all",
+            "ActiveRecord::QueryMethods::WhereChain#initialize"
+          ],
+          "registry": "where"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/query_builders: %{model}::_WhereChain#associated",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods::WhereChain#initialize@0",
+          "bodies": [
+            "72a3edbce0f7ffa8f1420bb2af29f0457c91c343b8eca2e45f27ffd3486b393a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods::WhereChain#associated@0",
+          "bodies": [
+            "bc55662c8004a54e9eaf098718ee151319d0361ac7b41dbe85e9b574cb6637de",
+            "deeddaa16ed23b664fa5c74547e656e4ffb3e04dea7fe135e454a78d9777e8c0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::_WhereChain",
+          "name": "associated",
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "shape": "(*untyped associations)",
+          "type": "(?) -> ::%{model}::ActiveRecord_Relation",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::QueryMethods::WhereChain",
+          "by": [
+            "ActiveRecord::QueryMethods::WhereChain#initialize",
+            "ActiveRecord::QueryMethods::WhereChain#associated"
+          ],
+          "registry": "associated"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/query_builders: %{model}::_WhereChain#missing",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods::WhereChain#initialize@0",
+          "bodies": [
+            "72a3edbce0f7ffa8f1420bb2af29f0457c91c343b8eca2e45f27ffd3486b393a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods::WhereChain#missing@0",
+          "bodies": [
+            "14eb43eb2e16dd5659154227e4a4483b772ef4151ffe263a5df94a3801c44bd6",
+            "d2b0ee361622391124fca17fcf23a5bcf9bd76372f324409a23aed3a4a8a3b89"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::_WhereChain",
+          "name": "missing",
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "shape": "(*untyped associations)",
+          "type": "(?) -> ::%{model}::ActiveRecord_Relation",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::QueryMethods::WhereChain",
+          "by": [
+            "ActiveRecord::QueryMethods::WhereChain#initialize",
+            "ActiveRecord::QueryMethods::WhereChain#missing"
+          ],
+          "registry": "missing"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/query_builders: %{model}::_WhereChain#not",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods::WhereChain#initialize@0",
+          "bodies": [
+            "72a3edbce0f7ffa8f1420bb2af29f0457c91c343b8eca2e45f27ffd3486b393a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "key": "ActiveRecord::QueryMethods::WhereChain#not@0",
+          "bodies": [
+            "18d67ac4c1f7acede61291c642da1360127842c3d28870bb2e55a40ff99032e9"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::_WhereChain",
+          "name": "not",
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_methods.rb",
+          "shape": "(untyped opts, *untyped rest)",
+          "type": "(?) -> ::%{model}::ActiveRecord_Relation",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::QueryMethods::WhereChain",
+          "by": [
+            "ActiveRecord::QueryMethods::WhereChain#initialize",
+            "ActiveRecord::QueryMethods::WhereChain#not"
+          ],
+          "registry": "not"
         }
       ],
       "guards": [],
