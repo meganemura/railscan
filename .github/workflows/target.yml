@@ -303,6 +303,7 @@ jobs:
               # The check with every switch on, for the check KPI. Last,
               # since it writes the copy's signatures again.
               if [[ $MODE == shipped-off ]]; then
+                timed round_cost ruby verification/targets/round_cost.rb "$app" "$RUNNER_TEMP/own/round_cost" >> "$RUNNER_TEMP/own.log" 2>&1 || true
                 fullstatus=0
                 revision=$(git -C "verification/targets/$TARGET" rev-parse HEAD)
                 mkdir -p "$RUNNER_TEMP/renamable"
