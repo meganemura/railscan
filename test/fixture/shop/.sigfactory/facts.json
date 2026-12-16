@@ -4,7 +4,7 @@
   "ruby": "4.0",
   "rails": "8.1.4.1",
   "inputs": {
-    "digest": "c10334c839e2750209a5851e38646e3f6ed3caa3924aa8d4a07fd9d31f12c6a5",
+    "digest": "0510017c142c4594f0ab90267ad288922de258be87ad3e76d08778315983dde8",
     "patterns": [
       "Gemfile.lock",
       "db/schema.rb",
@@ -31,7 +31,7 @@
       "rbs_collection.lock.yaml"
     ],
     "files": {
-      "Gemfile.lock": "73c1346c8fd36229c790384d5233994e2f4dfdd22ca9fc259cf25f966b53eb05",
+      "Gemfile.lock": "6fcf5a2bd1d16a6b21ca4f2bf31c62582e9c1dc2e2464b8fe6f1fa2c93a07dff",
       "Steepfile": "1a123d9b0c58f078d3926433723abb0c76232864f1c01a1f545638fc6d924739",
       "app/channels/application_cable/channel.rb": "d4b6a7cbfcc12df0beaef86e4aaa0e9788aa6949c832985eedd518f03d72d72c",
       "app/channels/application_cable/connection.rb": "dcea84ee636dad131e8418bd75bec7ad1f486203c5bd8f873e8a410ead4df846",
@@ -88894,7 +88894,7 @@
       "feature": "rails/test_help",
       "helper": "test/test_helper.rb",
       "gem": "railties",
-      "skipped": "it is a file of Rails, which may change a database when it is required",
+      "skipped": "it is a file of a Rails component, whose test parts come from contracts, not from a require",
       "error": null,
       "modules": [],
       "outside": []

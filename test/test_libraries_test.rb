@@ -9,7 +9,7 @@ require_relative "test_helper"
 # rspec-core mixes into every group.
 class TestLibrariesTest < Minitest::Test
   RAILS_HELPER = <<~RUBY
-    require "rspec/expectations"
+    require "rspec/rails"
     require_relative "support/mocks"
   RUBY
 
@@ -42,11 +42,11 @@ class TestLibrariesTest < Minitest::Test
           JSON.parse(File.read(File.join(dir, Sigfactory::Workspace::FACTS)))
         end
         rails = { "feature" => "rails/test_help", "helper" => "test/test_helper.rb", "gem" => "railties",
-                  "skipped" => "it is a file of Rails, which may change a database when it is required", "error" => nil, "modules" => [], "outside" => [] }
+                  "skipped" => "it is a file of a Rails component, whose test parts come from contracts, not from a require", "error" => nil, "modules" => [], "outside" => [] }
         assert_equal [rails], none["test_libraries"]
         rows = found["test_libraries"].map { _1.slice("feature", "helper", "gem", "skipped", "error", "modules") }
         assert_equal [rails.except("outside"),
-                      { "feature" => "rspec/expectations", "helper" => "spec/rails_helper.rb", "gem" => "rspec-expectations", "skipped" => nil, "error" => nil, "modules" => ["RSpec::Matchers"] },
+                      { "feature" => "rspec/rails", "helper" => "spec/rails_helper.rb", "gem" => "rspec-rails", "skipped" => nil, "error" => nil, "modules" => ["RSpec::Matchers"] },
                       { "feature" => "rspec/mocks", "helper" => "spec/support/mocks.rb", "gem" => "rspec-mocks", "skipped" => nil, "error" => nil, "modules" => ["RSpec::Mocks::ExampleMethods"] },
                       { "feature" => "no/such/file", "helper" => "spec/support/mocks.rb", "gem" => nil, "skipped" => "it is no lib file of a gem in the app's bundle", "error" => nil, "modules" => [] }], rows
         assert_equal none.except("test_libraries"), found.except("test_libraries")
