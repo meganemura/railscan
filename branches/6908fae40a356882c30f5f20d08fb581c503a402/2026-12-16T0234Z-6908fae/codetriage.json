@@ -1,0 +1,218 @@
+{
+  "target": "codetriage",
+  "sigfactory": "6908fae40a356882c30f5f20d08fb581c503a402",
+  "target_commit": "b1041cb92c9dba6f7fc07f15d1bd1b6a8f429d80",
+  "started": "2026-12-16T02:34:50Z",
+  "status": 1,
+  "stages": [
+    [
+      "prepare static copy",
+      0.132
+    ],
+    [
+      "prepare archives",
+      0.304
+    ],
+    [
+      "prepare booted copy",
+      0.003
+    ],
+    [
+      "prepare shop bundle",
+      0.003
+    ],
+    [
+      "reached and inventory",
+      15.936
+    ],
+    [
+      "job: gem_app",
+      24.237
+    ],
+    [
+      "job: own_results",
+      28.66
+    ],
+    [
+      "job: rename",
+      5.289
+    ],
+    [
+      "job: renamable",
+      25.97
+    ],
+    [
+      "job: refusal_sets",
+      0.203
+    ],
+    [
+      "job: unresolved",
+      13.46
+    ],
+    [
+      "job: full_check",
+      52.983
+    ],
+    [
+      "job: full_check_tests",
+      74.827
+    ]
+  ],
+  "conformances_reused": 0,
+  "log": [
+    "conformance cache: ran: missing_delegation_conformance: the key differs in files verification/dependencies/conformance_server.rb, key_code conformance_cache.rb",
+    "conformance cache: ran: model_errors_conformance: the key differs in files verification/dependencies/conformance_server.rb, key_code conformance_cache.rb",
+    "conformance cache: ran: money_conformance: the key differs in files verification/dependencies/conformance_server.rb, key_code conformance_cache.rb",
+    "conformance cache: ran: numeric_parsers_conformance: the key differs in files verification/dependencies/conformance_server.rb, key_code conformance_cache.rb",
+    "conformance cache: ran: objects_conformance: the key differs in files verification/dependencies/conformance_server.rb, key_code conformance_cache.rb",
+    "conformance cache: ran: order_columns_conformance: the key differs in files verification/dependencies/conformance_server.rb, key_code conformance_cache.rb",
+    "conformance cache: ran: perform_all_later_conformance: the key differs in files verification/dependencies/conformance_server.rb, key_code conformance_cache.rb",
+    "conformance cache: ran: plucked_columns_conformance: the key differs in files verification/dependencies/conformance_server.rb, key_code conformance_cache.rb",
+    "conformance cache: ran: polymorphic_associations_conformance: the key differs in files verification/dependencies/conformance_server.rb, key_code conformance_cache.rb",
+    "conformance cache: not kept: postgres_timestamps_conformance: it reads a database server",
+    "conformance cache: ran: primary_abstract_class_conformance: the key differs in files verification/dependencies/conformance_server.rb, key_code conformance_cache.rb",
+    "conformance cache: ran: query_conditions_conformance: the key differs in files verification/dependencies/conformance_server.rb, key_code conformance_cache.rb",
+    "conformance cache: ran: reader_expressions_conformance: the key differs in files verification/dependencies/conformance_server.rb, key_code conformance_cache.rb",
+    "conformance cache: ran: record_callbacks_conformance: the key differs in files verification/dependencies/conformance_server.rb, key_code conformance_cache.rb",
+    "conformance cache: ran: redirect_assertions_conformance: the key differs in files verification/dependencies/conformance_server.rb, key_code conformance_cache.rb",
+    "conformance cache: ran: redirects_conformance: the key differs in files verification/dependencies/conformance_server.rb, key_code conformance_cache.rb",
+    "conformance cache: ran: relation_class_methods_conformance: the key differs in files verification/dependencies/conformance_server.rb, key_code conformance_cache.rb",
+    "verification/pipeline/run.sh: line 166: return: : numeric argument required",
+    "the step conformance relation_class_methods failed",
+    "exit 1: sigfactory 6908fae, codetriage b1041cb9"
+  ],
+  "kpi": {
+    "version": 1,
+    "rename": {
+      "methods": null,
+      "fixed_names": null,
+      "renamable": null,
+      "free_renamable": null,
+      "share_of_all": null,
+      "share_of_free": null,
+      "reasons": {
+        "methods": "the run failed, so it has no numbers",
+        "fixed_names": "the run failed, so it has no numbers",
+        "renamable": "the run failed, so it has no numbers",
+        "free_renamable": "the run failed, so it has no numbers",
+        "share_of_all": "the run failed, so it has no numbers",
+        "share_of_free": "the run failed, so it has no numbers"
+      },
+      "goal_share_of_free": 0.9
+    },
+    "check": {
+      "lines": null,
+      "places": null,
+      "real": null,
+      "false": null,
+      "unsure": null,
+      "ungraded": null,
+      "reasons": {
+        "lines": "the run did not check the target with both types_from_bodies and check_templates on",
+        "places": "the run did not check the target with both types_from_bodies and check_templates on",
+        "real": "the run did not check the target with both types_from_bodies and check_templates on",
+        "false": "the run did not check the target with both types_from_bodies and check_templates on",
+        "unsure": "the run did not check the target with both types_from_bodies and check_templates on",
+        "ungraded": "the run did not check the target with both types_from_bodies and check_templates on",
+        "switches_off": "the run failed, so it has no numbers",
+        "types_from_bodies": "the run failed, so it has no numbers"
+      },
+      "switches_off": null,
+      "types_from_bodies": null
+    },
+    "check_tests": {
+      "lines": null,
+      "places": null,
+      "real": null,
+      "false": null,
+      "unsure": null,
+      "ungraded": null,
+      "reasons": {
+        "lines": "the run did not check the target's tests with check_tests on",
+        "places": "the run did not check the target's tests with check_tests on",
+        "real": "the run did not check the target's tests with check_tests on",
+        "false": "the run did not check the target's tests with check_tests on",
+        "unsure": "the run did not check the target's tests with check_tests on",
+        "ungraded": "the run did not check the target's tests with check_tests on"
+      }
+    },
+    "hand_written": {
+      "signature_lines": 0,
+      "methods_typed": null,
+      "reasons": {
+        "methods_typed": "the run failed, so it has no numbers"
+      }
+    },
+    "types": {
+      "methods": null,
+      "methods_typed": null,
+      "ivars": null,
+      "ivars_typed": null,
+      "untyped_calls": null,
+      "reasons": {
+        "methods": "the run failed, so it has no numbers",
+        "methods_typed": "the run failed, so it has no numbers",
+        "ivars": "the run failed, so it has no numbers",
+        "ivars_typed": "the run failed, so it has no numbers",
+        "untyped_calls": "the run failed, so it has no numbers"
+      }
+    },
+    "refusals": {
+      "refused": null,
+      "by_group": null,
+      "by_reason": null,
+      "freed_if_one_kind_went_away": null,
+      "reasons": {
+        "refused": "the run failed, so it has no numbers",
+        "by_group": "the run failed, so it has no numbers",
+        "by_reason": "the run failed, so it has no numbers",
+        "freed_if_one_kind_went_away": "the run failed, so it has no numbers"
+      }
+    },
+    "read": {
+      "ruby_files": 262,
+      "templates": null,
+      "templates_compiled": null,
+      "routes_compiled": null,
+      "reasons": {
+        "templates": "only the templates mode of a compare run compiles the templates",
+        "templates_compiled": "only the templates mode of a compare run compiles the templates",
+        "routes_compiled": "the checker does not read routes compiled yet",
+        "ruby_files_read": "the run failed, so it has no numbers"
+      },
+      "ruby_files_read": null
+    },
+    "trust": {
+      "shipped_contracts": 28,
+      "contracts": 85,
+      "lean_models": 88,
+      "lean_theorems": 305,
+      "lean_sorry": 0,
+      "lean_axioms": 0,
+      "premises": {
+        "marker": 69,
+        "unclaimed": 0,
+        "undeclared": 0,
+        "unobserved": 0
+      }
+    },
+    "speed": {
+      "rbs_cold_seconds": null,
+      "rbs_warm_seconds": null,
+      "check_seconds": null,
+      "stage_seconds": 16.4,
+      "job_seconds": 268,
+      "reasons": {
+        "rbs_cold_seconds": "the run does not time sigfactory's own commands yet",
+        "rbs_warm_seconds": "the run does not time sigfactory's own commands yet",
+        "check_seconds": "the run does not time sigfactory's own commands yet"
+      }
+    },
+    "health": {
+      "run": 1,
+      "gem": null,
+      "renamable": null
+    }
+  },
+  "ref": "6908fae40a356882c30f5f20d08fb581c503a402"
+}
