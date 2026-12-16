@@ -345,9 +345,12 @@ def self.check_tests = @check_tests
     # Each file the app's test helpers require by a literal name, as asked:
     # required when it is a lib file of a gem in the app's bundle, never a
     # file of the app and never one of Rails, with the modules asked about
-    # that answer once it is and did not before, each described as an
-    # outside one less the ones read already. A require that raises or
-    # exits is kept with the class of the error, and nothing else.
+    # that answer once it is, each with the first require that ran, and
+    # described as an outside one less the ones read already. A module
+    # the app's boot loaded answers with the first require too: the helper
+    # would have loaded it, as Bundler.require does for a gem of the test
+    # group. A require that raises or exits is kept with the class of
+    # the error, and nothing else.
     # The requires run in a child process that cannot reach a database:
     # any gem's file may connect when it loads, as Rails' own test helper
     # does, and nothing a require changes reaches the facts but the plain
@@ -417,6 +420,7 @@ def self.check_tests = @check_tests
     #: (Array[Hash[String, String]], Array[String], Namespaces, Set[String], Array[Hash[Symbol, untyped]]) -> Array[Hash[Symbol, untyped]]
     def self.helper_requires(requires, modules, reader, declared, known)
       seen = known.to_set { _1.dig(:namespace, :name) }
+      given = [] #: Array[String]
       requires.map do |wanted|
         feature = wanted.fetch("feature")
         entry = { feature: feature, helper: wanted.fetch("helper"), gem: nil, skipped: nil, error: nil, modules: [], outside: [] } #: Hash[Symbol, untyped]
@@ -424,7 +428,6 @@ def self.check_tests = @check_tests
         next entry.merge(skipped: "it is no lib file of a gem in the app's bundle") unless spec
         next entry.merge(gem: spec.name, skipped: "it is a file of a Rails component, whose test parts come from contracts, not from a require") if RAILS_GEMS.include?(spec.name)
 
-        held = modules.select { reader.holds?(_1) }
         begin
           require feature
         rescue DatabaseRefused, ActiveRecord::ConnectionNotEstablished
@@ -432,7 +435,8 @@ def self.check_tests = @check_tests
         rescue ScriptError, StandardError, SystemExit => e
           next entry.merge(gem: spec.name, error: e.class.name)
         end
-        answering = modules.select { reader.holds?(_1) } - held
+        answering = modules.select { reader.holds?(_1) } - given
+        given.concat(answering)
         described = reader.outside([], declared, answering).reject { seen.include?(_1.dig(:namespace, :name)) }
         seen.merge(described.map { _1.dig(:namespace, :name) })
         entry.merge(gem: spec.name, modules: answering, outside: described)

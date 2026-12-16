@@ -177,9 +177,12 @@ module Sigfactory
     # Each file the app's test helpers require by a literal name, as asked:
     # required when it is a lib file of a gem in the app's bundle, never a
     # file of the app and never one of Rails, with the modules asked about
-    # that answer once it is and did not before, each described as an
-    # outside one less the ones read already. A require that raises or
-    # exits is kept with the class of the error, and nothing else.
+    # that answer once it is, each with the first require that ran, and
+    # described as an outside one less the ones read already. A module
+    # the app's boot loaded answers with the first require too: the helper
+    # would have loaded it, as Bundler.require does for a gem of the test
+    # group. A require that raises or exits is kept with the class of
+    # the error, and nothing else.
     # The requires run in a child process that cannot reach a database:
     # any gem's file may connect when it loads, as Rails' own test helper
     # does, and nothing a require changes reaches the facts but the plain

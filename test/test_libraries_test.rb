@@ -78,4 +78,19 @@ class TestLibrariesTest < Minitest::Test
       end
     end
   end
+
+# A module the boot loaded answers with the first require of a helper,
+# as with a gem of the test group that Bundler.require loads.
+def test_a_module_the_boot_loaded_answers_with_the_first_require
+  Dir.mktmpdir do |dir|
+    Shop.copy(dir, database: true)
+    File.write(File.join(dir, "config/initializers/matchers.rb"), "require \"rspec/expectations\"\nrequire \"rspec/mocks\"\n")
+    File.write(File.join(dir, "spec/rails_helper.rb").tap { FileUtils.mkdir_p(File.dirname(_1)) }, "require \"rspec/rails\"\n")
+    status, out, err = Shop.sigfactory(dir, "facts")
+    assert_equal 0, status, [out, err].join("\n---\n")
+    rows = JSON.parse(File.read(File.join(dir, Sigfactory::Workspace::FACTS)))["test_libraries"]
+    assert_equal({ "rspec/rails" => %w[RSpec::Matchers RSpec::Mocks::ExampleMethods] },
+                 rows.filter_map { [_1["feature"], _1["modules"]] if _1["gem"] == "rspec-rails" }.to_h)
+  end
+end
 end
