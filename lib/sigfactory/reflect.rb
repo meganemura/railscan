@@ -289,7 +289,7 @@ def self.check_tests = @check_tests
       expansions = expansions(asked["typed_methods"], asked["expansions"])
       object = application_object
       facts = {
-        sigfactory: 51,
+        sigfactory: 52,
         read_from: "app",
         ruby: Inputs::RUBY,
         rails: Rails.version,
