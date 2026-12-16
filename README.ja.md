@@ -85,8 +85,12 @@ Steepfile を変えずにアプリのテストも検査するには、`config/si
 sigfactory がまだ型をつけないヘルパーをテストが呼ぶので、既定ではオフです。
 
 `Sigfactory.check_db = true` は、同じターゲットで `db/` のマイグレーションとスキーマのファイルも読ませます。
-マイグレーションはスキーマの命令を `method_missing` 経由で呼び、sigfactory はまだそれを宣言しないので、その 1 つずつが検査の行になります。
-そのため既定ではオフです。
+マイグレーションはスキーマの命令を `method_missing` 経由で呼び、それは接続に送られます。
+どのデータベース設定も 1 つのアダプターを指し、マイグレーションの実行戦略が Active Record のものなら、sigfactory はアダプターのメソッドをマイグレーションに宣言します。
+さらに `create_table` と `change_table` のブロックにアダプターが作るものの型を付け、`ActiveRecord::Schema[8.1].define` のブロックの self にも型を付けます。
+そのため `t.strng` や `add_colum` は検査の行になります。
+それ以外のアプリでは命令を宣言しないので、その 1 つずつが検査の行になります。
+既定ではオフです。
 
 ヘルパーが `rspec/rails` を読み込み、確認済みの設定が使われているとき、グループの `type:` に直接書いたシンボルに応じて request、controller、helper、routing、feature のモジュールを取り込みます。ヘルパーで `config.infer_spec_type_from_file_location!` を直接呼ぶと、型の指定がないときだけフォルダ名から補います。式で指定した型は推測しません。モジュールを選べない理由は `sigfactory untyped` で確認できます。
 
