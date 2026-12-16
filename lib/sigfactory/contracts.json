@@ -5000,6 +5000,202 @@
       "routed_tests": []
     },
     {
+      "name": "activerecord/record_finders: %{model}::<<self#find",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#take@0",
+          "bodies": [
+            "7d80c12934e3a70b912c80a2afa138b716b50184bc8a00a1df267d73eea8c516"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_take@0",
+          "bodies": [
+            "0bf9627ec0585a4d19d406c35c2371d1f465ce56b1abd45f89d5236e406cd0eb"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_take_with_limit@0",
+          "bodies": [
+            "81874d883323a77d9891ac257fcbdf9828c48b23f08dd3c3f96f1de5877be952"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#records@0",
+          "bodies": [
+            "217e443b92e4e5aec013596223e5f7f68e71c568402323d8a53c95c5f5e8c12a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find@0",
+          "bodies": [
+            "9f46baf0597abf96b5a330b62368412a69d7657bd90e6879375fc1260ba6d7a1"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_with_ids@0",
+          "bodies": [
+            "00cef1707df47fe4305762344f78da4e12bd892bc3c5da57be4b54448f0f19b6",
+            "9ed8bf1d63b82be1b98ad6b81c2c83a96f3b5f0537e09382ee63401b9596cdb8"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_one@0",
+          "bodies": [
+            "686503f79b1b32394355c562f3c2508ec6868065015d4b1d5363f091bab17d53",
+            "9a9404fccd27ec07b2180d973d06fc47ee19a9979ebfd8137b9613a469ce36d5"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_some@0",
+          "bodies": [
+            "15805119c2b9074b5a66b06cc8e06e45a33cd4ecbf0ba130a9ba05214bf2581b",
+            "78a664d4cd357b7341940fb377c95491a7f7774ba27f20e44eeaa7e86fc82571"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_some_ordered@0",
+          "bodies": [
+            "111cc8d6c270d9e035a13c747ff12ad6c85a2a22bfbe246e0d3b0fe2f5754a54",
+            "5f719b9a8205b550e145717b7295e9713220beafb1f00233f4ac8b8e2ffafa7d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/module/delegation.rb",
+          "key": "Module#delegate@0",
+          "bodies": [
+            "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/delegation.rb",
+          "key": "ActiveSupport::Delegation::<<self#generate@0",
+          "bodies": [
+            "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/scoping/named.rb",
+          "key": "ActiveRecord::Scoping::Named::ClassMethods#all@0",
+          "bodies": [
+            "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
+            "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/core.rb",
+          "key": "ActiveRecord::Core::ClassMethods#find@0",
+          "bodies": [
+            "50ae141f523ca63db47ddfbbcc73e339fe813efa563ca0840ecf3ea415391b9a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/core.rb",
+          "key": "ActiveRecord::Core::ClassMethods#cached_find_by@0",
+          "bodies": [
+            "f66ba30955fb53cf1d88fc981af0b5166f1f923476e8ee8e7b9323ab8f5270a9"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::<<self",
+          "name": "find",
+          "gem": "activerecord",
+          "path": "lib/active_record/core.rb",
+          "shape": "(*untyped ids)",
+          "type": "(untyped id) -> ::%{model} | (::Array[untyped] ids) -> ::Array[::%{model}] | (untyped, untyped, *untyped) -> untyped | () { (::%{model}) -> boolish } -> ::%{model}?",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Core::ClassMethods",
+          "by": [
+            "ActiveRecord::FinderMethods#take",
+            "ActiveRecord::FinderMethods#find_take",
+            "ActiveRecord::FinderMethods#find_take_with_limit",
+            "ActiveRecord::Relation#records",
+            "ActiveRecord::FinderMethods#find",
+            "ActiveRecord::FinderMethods#find_with_ids",
+            "ActiveRecord::FinderMethods#find_one",
+            "ActiveRecord::FinderMethods#find_some",
+            "ActiveRecord::FinderMethods#find_some_ordered",
+            "Module#delegate",
+            "ActiveSupport::Delegation::<<self#generate",
+            "ActiveRecord::Scoping::Named::ClassMethods#all",
+            "ActiveRecord::Core::ClassMethods#find",
+            "ActiveRecord::Core::ClassMethods#cached_find_by"
+          ],
+          "registry": "find"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
       "name": "activerecord/record_finders: %{model}::<<self#find_by",
       "premises": [
         {
@@ -6091,6 +6287,179 @@
       "routed_tests": []
     },
     {
+      "name": "activerecord/record_finders: %{model}::ActiveRecord_Associations_CollectionProxy#find",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#take@0",
+          "bodies": [
+            "7d80c12934e3a70b912c80a2afa138b716b50184bc8a00a1df267d73eea8c516"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_take@0",
+          "bodies": [
+            "0bf9627ec0585a4d19d406c35c2371d1f465ce56b1abd45f89d5236e406cd0eb"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_take_with_limit@0",
+          "bodies": [
+            "81874d883323a77d9891ac257fcbdf9828c48b23f08dd3c3f96f1de5877be952"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#records@0",
+          "bodies": [
+            "217e443b92e4e5aec013596223e5f7f68e71c568402323d8a53c95c5f5e8c12a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find@0",
+          "bodies": [
+            "9f46baf0597abf96b5a330b62368412a69d7657bd90e6879375fc1260ba6d7a1"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_with_ids@0",
+          "bodies": [
+            "00cef1707df47fe4305762344f78da4e12bd892bc3c5da57be4b54448f0f19b6",
+            "9ed8bf1d63b82be1b98ad6b81c2c83a96f3b5f0537e09382ee63401b9596cdb8"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_one@0",
+          "bodies": [
+            "686503f79b1b32394355c562f3c2508ec6868065015d4b1d5363f091bab17d53",
+            "9a9404fccd27ec07b2180d973d06fc47ee19a9979ebfd8137b9613a469ce36d5"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_some@0",
+          "bodies": [
+            "15805119c2b9074b5a66b06cc8e06e45a33cd4ecbf0ba130a9ba05214bf2581b",
+            "78a664d4cd357b7341940fb377c95491a7f7774ba27f20e44eeaa7e86fc82571"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_some_ordered@0",
+          "bodies": [
+            "111cc8d6c270d9e035a13c747ff12ad6c85a2a22bfbe246e0d3b0fe2f5754a54",
+            "5f719b9a8205b550e145717b7295e9713220beafb1f00233f4ac8b8e2ffafa7d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/associations/collection_proxy.rb",
+          "key": "ActiveRecord::Associations::CollectionProxy#find@0",
+          "bodies": [
+            "57c7579b24c9fec200bdcbe1b41397520f38c41b0fa39b99ffd2d675cb16219d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/associations/collection_association.rb",
+          "key": "ActiveRecord::Associations::CollectionAssociation#find@0",
+          "bodies": [
+            "6684bb55582d1160727c7cf1ee4c1dc1dd7266af90209f32bed44748c3d61b7b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/associations/collection_association.rb",
+          "key": "ActiveRecord::Associations::CollectionAssociation#find_by_scan@0",
+          "bodies": [
+            "b15a6491e278e6120bc46bd02431cb2cbea1790d8b0821cb19d41f9901b317f7"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::ActiveRecord_Associations_CollectionProxy",
+          "name": "find",
+          "gem": "activerecord",
+          "path": "lib/active_record/associations/collection_proxy.rb",
+          "shape": "(*untyped args)",
+          "type": "(untyped id) -> ::%{model} | (::Array[untyped] ids) -> untyped | (untyped, untyped, *untyped) -> untyped | () { (::%{model}) -> boolish } -> ::%{model}?",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Associations::CollectionProxy",
+          "by": [
+            "ActiveRecord::FinderMethods#take",
+            "ActiveRecord::FinderMethods#find_take",
+            "ActiveRecord::FinderMethods#find_take_with_limit",
+            "ActiveRecord::Relation#records",
+            "ActiveRecord::FinderMethods#find",
+            "ActiveRecord::FinderMethods#find_with_ids",
+            "ActiveRecord::FinderMethods#find_one",
+            "ActiveRecord::FinderMethods#find_some",
+            "ActiveRecord::FinderMethods#find_some_ordered",
+            "ActiveRecord::Associations::CollectionProxy#find",
+            "ActiveRecord::Associations::CollectionAssociation#find",
+            "ActiveRecord::Associations::CollectionAssociation#find_by_scan"
+          ],
+          "registry": "find"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
       "name": "activerecord/record_finders: %{model}::ActiveRecord_Associations_CollectionProxy#find_by",
       "premises": [
         {
@@ -6926,6 +7295,146 @@
             "ActiveRecord::FinderMethods#exists?"
           ],
           "registry": "exists?"
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/record_finders: %{model}::ActiveRecord_Relation#find",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#take@0",
+          "bodies": [
+            "7d80c12934e3a70b912c80a2afa138b716b50184bc8a00a1df267d73eea8c516"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_take@0",
+          "bodies": [
+            "0bf9627ec0585a4d19d406c35c2371d1f465ce56b1abd45f89d5236e406cd0eb"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_take_with_limit@0",
+          "bodies": [
+            "81874d883323a77d9891ac257fcbdf9828c48b23f08dd3c3f96f1de5877be952"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#records@0",
+          "bodies": [
+            "217e443b92e4e5aec013596223e5f7f68e71c568402323d8a53c95c5f5e8c12a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find@0",
+          "bodies": [
+            "9f46baf0597abf96b5a330b62368412a69d7657bd90e6879375fc1260ba6d7a1"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_with_ids@0",
+          "bodies": [
+            "00cef1707df47fe4305762344f78da4e12bd892bc3c5da57be4b54448f0f19b6",
+            "9ed8bf1d63b82be1b98ad6b81c2c83a96f3b5f0537e09382ee63401b9596cdb8"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_one@0",
+          "bodies": [
+            "686503f79b1b32394355c562f3c2508ec6868065015d4b1d5363f091bab17d53",
+            "9a9404fccd27ec07b2180d973d06fc47ee19a9979ebfd8137b9613a469ce36d5"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_some@0",
+          "bodies": [
+            "15805119c2b9074b5a66b06cc8e06e45a33cd4ecbf0ba130a9ba05214bf2581b",
+            "78a664d4cd357b7341940fb377c95491a7f7774ba27f20e44eeaa7e86fc82571"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_some_ordered@0",
+          "bodies": [
+            "111cc8d6c270d9e035a13c747ff12ad6c85a2a22bfbe246e0d3b0fe2f5754a54",
+            "5f719b9a8205b550e145717b7295e9713220beafb1f00233f4ac8b8e2ffafa7d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::ActiveRecord_Relation",
+          "name": "find",
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "shape": "(*untyped args)",
+          "type": "(untyped id) -> ::%{model} | (::Array[untyped] ids) -> ::Array[::%{model}] | (untyped, untyped, *untyped) -> untyped | () { (::%{model}) -> boolish } -> ::%{model}?",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::FinderMethods",
+          "by": [
+            "ActiveRecord::FinderMethods#take",
+            "ActiveRecord::FinderMethods#find_take",
+            "ActiveRecord::FinderMethods#find_take_with_limit",
+            "ActiveRecord::Relation#records",
+            "ActiveRecord::FinderMethods#find",
+            "ActiveRecord::FinderMethods#find_with_ids",
+            "ActiveRecord::FinderMethods#find_one",
+            "ActiveRecord::FinderMethods#find_some",
+            "ActiveRecord::FinderMethods#find_some_ordered"
+          ],
+          "registry": "find"
         }
       ],
       "guards": [],

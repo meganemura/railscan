@@ -4249,7 +4249,10 @@ module Sigfactory
         withheld = @skeleton.unanswered(key)
         methods += withheld.map { define(_1, ["(*untyped, **untyped) #{LIBRARY_BLOCK} -> untyped"], singleton: singleton, owner: owner) }
         entries = Registry::METHODS.select { _1.receivers.include?(receiver) }
-        methods += entries.map { define(_1.name, overloads(_1), singleton: singleton, owner: owner) }
+        methods += entries.map do |entry|
+          types = entry.kind == :key ? lookup(Signatures.group(@key_writes), receiver) : overloads(entry)
+          define(entry.name, types, singleton: singleton, owner: owner)
+        end
 
         methods + delegated(receiver, scope_names + entries.map(&:name) + answered.map(&:first) + withheld + ["in_batches"]) + before_enumerable(receiver)
 
@@ -4269,8 +4272,22 @@ module Sigfactory
       def registered(key, name, receiver, type)
         registry = @skeleton.registered(key, name) or return
 
-        result = RBS::Parser.parse_method_type(type)&.type&.return_type&.to_s
         entry = Registry::METHODS.find { _1.name == registry && _1.receivers.include?(receiver) }
+        # The four ways to call find have different results. Check the
+        # whole list before filling in the key, including the block.
+        if entry&.kind == :key
+          if type == lookup("untyped", receiver).join(" | ") && @model.key_attribute && @key_writes != "untyped"
+            @skeleton.leave("method find with several ids", "repeated ids can give a single record, so the result stays untyped")
+            if receiver == :proxy
+              @skeleton.leave("method find with an array on a collection", "a loaded collection can wrap nil in an array, so the result stays untyped")
+            end
+            return lookup(Signatures.group(@key_writes), receiver)
+          end
+
+          @skeleton.leave("method find", "the key or the lookup forms could not be checked, so the result stays untyped")
+          return ["(*untyped, **untyped) #{LIBRARY_BLOCK} -> untyped"]
+        end
+        result = RBS::Parser.parse_method_type(type)&.type&.return_type&.to_s
         given = entry && returns(entry.returns)
         return overloads(entry) if entry && given == result
 
@@ -4328,6 +4345,15 @@ module Sigfactory
         "%a{forwards_to: ::#{owner.owner}#{owner.singleton ? "." : "#"}#{name}} "
       end
 
+      # Passing an array preserves the array shape on a relation.
+      # Separate arguments lose that guarantee after duplicate removal.
+      #: (String, Symbol) -> Array[String]
+      def lookup(key, receiver)
+        array = receiver == :proxy ? "untyped" : "::Array[#{@name}]"
+        ["(#{key} id) -> #{@name}", "(::Array[#{key}] ids) -> #{array}",
+         "(#{key}, #{key}, *#{key}) -> untyped", "() { (#{@name}) -> boolish } -> #{@name}?"]
+      end
+
       # @rbs entry: Registry::Entry
       #: (Registry::Entry) -> Array[String]
       def overloads(entry) = @overloads[entry] ||= overloads_of(entry)
@@ -4356,9 +4382,6 @@ module Sigfactory
         when :signed_id then ["(untyped signed_id, ?purpose: untyped, ?on_rotation: untyped) -> #{returns}"]
         when :required_finder then ["() -> #{returns}"]
         when :relation then ["(#{@relation}) -> #{returns}"]
-        when :key
-          key = Signatures.group(@key_writes)
-          ["(#{key} id) -> #{returns}", "(::Array[#{key}] ids) -> ::Array[#{@name}]", "(#{key}, #{key}, *#{key}) -> ::Array[#{@name}]"]
         else raise ArgumentError, "no writer for the #{entry.kind} kind"
         end
         names = Signatures.names(@model, entry.kind).map { Signatures.symbol(_1) }.join(" | ")

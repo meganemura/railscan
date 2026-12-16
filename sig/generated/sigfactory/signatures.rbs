@@ -2193,6 +2193,11 @@ module Sigfactory
       # : (Facts::MethodOwner?, String) -> String
       def forwards_to: (Facts::MethodOwner?, String) -> String
 
+      # Passing an array preserves the array shape on a relation.
+      # Separate arguments lose that guarantee after duplicate removal.
+      # : (String, Symbol) -> Array[String]
+      def lookup: (String, Symbol) -> Array[String]
+
       # @rbs entry: Registry::Entry
       # : (Registry::Entry) -> Array[String]
       def overloads: (Registry::Entry) -> Array[String]

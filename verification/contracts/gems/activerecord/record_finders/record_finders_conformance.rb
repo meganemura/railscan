@@ -25,8 +25,10 @@ Contracts::Conformance.run("record_finders", database: :memory, plan: :required)
   record = SigfactoryRecordFinders.const_set(:Record, Class.new(ActiveRecord::Base) { self.table_name = "sigfactory_found_records" })
   shelf = SigfactoryRecordFinders.const_set(:Shelf, Class.new(ActiveRecord::Base) do
     self.table_name = "sigfactory_finder_shelves"
-    has_many :records, class_name: "SigfactoryRecordFinders::Record", foreign_key: :shelf_id
+    has_many :records, class_name: "SigfactoryRecordFinders::Record", foreign_key: :shelf_id, inverse_of: :shelf
   end)
+
+  record.belongs_to :shelf, class_name: "SigfactoryRecordFinders::Shelf", inverse_of: :records
 
   root = Gem.loaded_specs.fetch("activerecord").full_gem_path
   finders = File.join(root, "lib/active_record/relation/finder_methods.rb")
@@ -81,6 +83,17 @@ Contracts::Conformance.run("record_finders", database: :memory, plan: :required)
     3.times { |index| record.create!(shelf_id: stocked.id, label: "row #{index}") }
     relation = record.where(shelf_id: stocked.id)
     missing = record.where(label: "missing")
+    id = relation.first.id
+    [record, relation].each do |rows|
+      check.holds("a repeated id gives one record unless the caller passed an array") do
+        rows.find(id, id).instance_of?(record) && rows.find([id, id]) == [rows.find(id)]
+      end
+    end
+    [record, relation, stocked.records.load].each do |rows|
+      check.holds("a single key finds a record and a block can miss") do
+        rows.find(id).instance_of?(record) && rows.find { _1.id == id }.instance_of?(record) && rows.find { false }.nil?
+      end
+    end
     [record, relation, stocked.records].each do |rows|
       check.holds("a column finds its record and a missing value gives nil or raises") do
         next false unless rows.find_by(label: "row 1").instance_of?(record) && rows.find_by(label: "missing").nil?
