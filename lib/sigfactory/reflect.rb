@@ -1412,7 +1412,7 @@ def self.check_db = @check_db
       AbstractController::Base.descendants.select { own?(_1, root) }.sort_by(&:name).map do |klass|
         actions = klass.abstract? ? [] : klass.action_methods.to_a.sort #: Array[String]
         { name: "::#{klass.name}", actions:,
-          callbacks: action_callbacks(klass), defined: defined(klass, root), after_raise: after_raise?(klass) }
+          callbacks: action_callbacks(klass), defined: defined(klass, root), after_raise: after_raise?(klass, root) }
       end
     end
 
@@ -2051,17 +2051,32 @@ def self.check_db = @check_db
       end
     end
 
-    # Whether code of the controller can run once an action has raised:
-    # a handler rescue_from names, or an around callback, whose code after
-    # the action can sit in an ensure. Without either, an error leaves the
-    # controller for the exceptions app, which reads none of its state.
+    # Whether code of the app's can run on the controller once an action
+    # has raised: a handler rescue_from names, or an around callback of the
+    # app's own, whose code after the action can sit in an ensure. Without
+    # either, an error leaves the controller for the exceptions app, which
+    # reads none of its state. A library's around callback, such as an error
+    # reporter's, counts as reading none of the app's variables, as a
+    # library method called on self does for Assigned.
     # @rbs klass: untyped
-    #: (untyped) -> bool
-    def self.after_raise?(klass)
+    # @rbs root: String
+    #: (untyped, String) -> bool
+    def self.after_raise?(klass, root)
       return true if klass.respond_to?(:rescue_handlers) && !klass.rescue_handlers.empty?
 
       chain = klass.__callbacks[:process_action] or return false
-      chain.any? { _1.kind == :around }
+      chain.any? do |callback|
+        next false unless callback.kind == :around
+
+        filter = callback.filter
+        location = case filter
+                   when Symbol, String
+                     (klass.instance_method(filter).source_location if klass.method_defined?(filter) || klass.private_method_defined?(filter))
+                   when Proc then filter.source_location
+                   end
+        # A callback whose code cannot be found is taken to be the app's.
+        location.nil? || !place(location, root).nil?
+      end
     end
 
     # Where each instance method of the class is defined, for a method
