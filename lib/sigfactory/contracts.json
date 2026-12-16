@@ -1,5 +1,5 @@
 {
-  "sigfactory_contracts": 17,
+  "sigfactory_contracts": 18,
   "digests": "tree-1",
   "contracts": [
     {
@@ -11,7 +11,9 @@
           "key": "ActionMailbox::Base#initialize@0",
           "bodies": [
             "b2273e1099dfdd4d0884d612f594fca669484cedf987a3fd04bd70460f0948e5"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -58,7 +60,9 @@
           "key": "Module#delegate@0",
           "bodies": [
             "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activesupport",
@@ -66,7 +70,9 @@
           "key": "ActiveSupport::Delegation::<<self#generate@0",
           "bodies": [
             "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionmailbox",
@@ -74,7 +80,9 @@
           "key": "ActionMailbox::InboundEmail#mail@0",
           "bodies": [
             "87310a477f79c7660e8ee8fe8209e2b4f11e039cd9fe2281e8cb0d8d99d3f7d3"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionmailbox",
@@ -82,7 +90,9 @@
           "key": "Mail.from_source@0",
           "bodies": [
             "a036e07131e09100cb0c11d4c34c03621a5b9625dbaf3443fa2ea8504fe9bc19"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "mail",
@@ -90,7 +100,9 @@
           "key": "Mail.new@0",
           "bodies": [
             "89177dfdd741b97f17bb8df035475930e7c3ded910cc926b43b0cf335058fd61"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -141,7 +153,9 @@
           "key": "Module#delegate@0",
           "bodies": [
             "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activesupport",
@@ -149,7 +163,9 @@
           "key": "ActiveSupport::Delegation::<<self#generate@0",
           "bodies": [
             "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -157,7 +173,9 @@
           "key": "ActionDispatch::Flash::RequestMethods#flash@0",
           "bodies": [
             "da7cb9d468a06d662cb7a56ac3e8022d2d782c3ec7cb414270e124dc18c636cf"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -213,7 +231,9 @@
           "key": "Module#delegate@0",
           "bodies": [
             "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activesupport",
@@ -221,7 +241,9 @@
           "key": "ActiveSupport::Delegation::<<self#generate@0",
           "bodies": [
             "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "rack",
@@ -229,7 +251,9 @@
           "key": "Rack::Request::Helpers#session@0",
           "bodies": [
             "fccdb4581df5ca2cd2257f22b3b7bd01623046acf340311b8cdd9065eba43811"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -237,7 +261,9 @@
           "key": "ActionDispatch::Request#default_session@0",
           "bodies": [
             "8fb31bada2cc291e3b39b3b8f0e32bab7f8de7f3a7e2e278420dcdccb4cee680"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -294,7 +320,9 @@
           "key": "ActionDispatch::TestProcess#flash@0",
           "bodies": [
             "738d3c333892334dadc786b78d03cf22f469c6332fbe414835375a92d01b9869"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -302,7 +330,9 @@
           "key": "ActionDispatch::Flash::RequestMethods#flash@0",
           "bodies": [
             "da7cb9d468a06d662cb7a56ac3e8022d2d782c3ec7cb414270e124dc18c636cf"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -353,7 +383,9 @@
           "key": "ActionDispatch::TestProcess#session@0",
           "bodies": [
             "0bd17c504a058d640eb4be674b9b96a0ca7ad69dd30c14a9c4f2c66bf0154456"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "rack",
@@ -361,7 +393,9 @@
           "key": "Rack::Request::Helpers#session@0",
           "bodies": [
             "fccdb4581df5ca2cd2257f22b3b7bd01623046acf340311b8cdd9065eba43811"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -369,7 +403,9 @@
           "key": "ActionDispatch::Request#default_session@0",
           "bodies": [
             "8fb31bada2cc291e3b39b3b8f0e32bab7f8de7f3a7e2e278420dcdccb4cee680"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -421,7 +457,9 @@
           "key": "Module#delegate@0",
           "bodies": [
             "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activesupport",
@@ -429,7 +467,9 @@
           "key": "ActiveSupport::Delegation::<<self#generate@0",
           "bodies": [
             "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -437,7 +477,9 @@
           "key": "ActionDispatch::Flash::RequestMethods#flash@0",
           "bodies": [
             "da7cb9d468a06d662cb7a56ac3e8022d2d782c3ec7cb414270e124dc18c636cf"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -493,7 +535,9 @@
           "key": "Module#delegate@0",
           "bodies": [
             "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activesupport",
@@ -501,7 +545,9 @@
           "key": "ActiveSupport::Delegation::<<self#generate@0",
           "bodies": [
             "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "rack",
@@ -509,7 +555,9 @@
           "key": "Rack::Request::Helpers#session@0",
           "bodies": [
             "fccdb4581df5ca2cd2257f22b3b7bd01623046acf340311b8cdd9065eba43811"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -517,7 +565,9 @@
           "key": "ActionDispatch::Request#default_session@0",
           "bodies": [
             "8fb31bada2cc291e3b39b3b8f0e32bab7f8de7f3a7e2e278420dcdccb4cee680"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -575,7 +625,9 @@
           "bodies": [
             "106349123fa5c5254a9f7a08adf1d2532baa792c03935db2d985e0f352273ab5",
             "4f3a0d849cde78f2d80c7f547eccb2b88e7fe2e456d8928707403c6de28412e8"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -583,7 +635,9 @@
           "key": "AbstractController::Helpers::ClassMethods#_helpers_for_modification@0",
           "bodies": [
             "b65b8bebd02f558d23dbe273567990357aec7c423a45a5b16f00f3b34b185cca"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -591,7 +645,9 @@
           "key": "AbstractController::Helpers::ClassMethods#define_helpers_module@0",
           "bodies": [
             "c1baa478cfb12850ac41386de70d64b11e190d1dc0f506b019bdc5e4a03614ce"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [],
@@ -620,7 +676,9 @@
           "key": "ActionDispatch::Integration::Runner#method_missing@0",
           "bodies": [
             "0d2e7511b88b76732f248026bdcf703814a4d390144153baa9979598d1ee598f"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -628,7 +686,9 @@
           "key": "ActionDispatch::Integration::Runner#respond_to_missing?@0",
           "bodies": [
             "28bb3e171625474d1c8ad6b08aa97ea028475146e1b76b084f8f5dd821377cf6"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -636,7 +696,9 @@
           "key": "ActionDispatch::Integration::Runner#integration_session@0",
           "bodies": [
             "dc6fca09b5a9042e3c2456abf2897ae3756eb8366a5970451314fb081f3f3568"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -644,7 +706,9 @@
           "key": "ActionDispatch::Integration::Runner#create_session@0",
           "bodies": [
             "4bc6aac6b9e6f74f92b4aa025514053530b7e1573c7ccb53a7e8234f38c4029d"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [],
@@ -690,7 +754,9 @@
           "key": "ActionDispatch::Integration::Runner#method_missing@0",
           "bodies": [
             "0d2e7511b88b76732f248026bdcf703814a4d390144153baa9979598d1ee598f"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -698,7 +764,9 @@
           "key": "ActionDispatch::Integration::Runner#respond_to_missing?@0",
           "bodies": [
             "28bb3e171625474d1c8ad6b08aa97ea028475146e1b76b084f8f5dd821377cf6"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -706,7 +774,9 @@
           "key": "ActionDispatch::Integration::Runner#integration_session@0",
           "bodies": [
             "dc6fca09b5a9042e3c2456abf2897ae3756eb8366a5970451314fb081f3f3568"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -714,7 +784,9 @@
           "key": "ActionDispatch::Integration::Runner#create_session@0",
           "bodies": [
             "4bc6aac6b9e6f74f92b4aa025514053530b7e1573c7ccb53a7e8234f38c4029d"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [],
@@ -760,7 +832,9 @@
           "key": "ActionController::Metal#initialize@0",
           "bodies": [
             "2b8eeb48efbe9eac8de8bf1859899da6db37e289d53485b449ffde8581397fc1"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -768,7 +842,9 @@
           "key": "ActionController::Metal#set_request!@0",
           "bodies": [
             "887831fb72ab3a91ab329b64d6a8806cc7113c58ede2de90f6b65eab8b064d3e"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -776,7 +852,9 @@
           "key": "ActionController::Metal#dispatch@0",
           "bodies": [
             "66ab45cabbc7908d5c0943eb0e66a483dc537d4dbce6739098e54b85ef857dad"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -829,7 +907,9 @@
           "key": "ActionController::Metal#initialize@0",
           "bodies": [
             "2b8eeb48efbe9eac8de8bf1859899da6db37e289d53485b449ffde8581397fc1"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -837,7 +917,9 @@
           "key": "ActionController::Metal#set_response!@0",
           "bodies": [
             "fb966a0c2f78069ccc3cd85c996f5140ad147663ca5373c085da60a85d9d7b9b"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -845,7 +927,9 @@
           "key": "ActionController::Metal#response=@0",
           "bodies": [
             "e29c6c5f7db92f7ba5565d61933de537a5cc687893e0360cc4169cd24eb7d25d"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -853,7 +937,9 @@
           "key": "ActionController::Metal#dispatch@0",
           "bodies": [
             "66ab45cabbc7908d5c0943eb0e66a483dc537d4dbce6739098e54b85ef857dad"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -907,7 +993,9 @@
           "key": "ActionDispatch::Integration::Runner#integration_session@0",
           "bodies": [
             "dc6fca09b5a9042e3c2456abf2897ae3756eb8366a5970451314fb081f3f3568"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -915,7 +1003,9 @@
           "key": "ActionDispatch::Integration::Runner#create_session@0",
           "bodies": [
             "4bc6aac6b9e6f74f92b4aa025514053530b7e1573c7ccb53a7e8234f38c4029d"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -923,7 +1013,9 @@
           "key": "ActionDispatch::Integration::Runner#method_missing@0",
           "bodies": [
             "0d2e7511b88b76732f248026bdcf703814a4d390144153baa9979598d1ee598f"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [],
@@ -952,7 +1044,9 @@
           "key": "ActionDispatch::SystemTestCase#url_helpers@0",
           "bodies": [
             "2d42e2d040cfc8df0d53a8d20061bf83b09f24883efdeea5f957b2f9772b71c1"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -960,7 +1054,9 @@
           "key": "ActionDispatch::SystemTestCase#method_missing@0",
           "bodies": [
             "6eb8ff2491e22eab1113c52e81263f60a5dfb1eccafbb2e901f3b3c02d29c27b"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [],
@@ -989,7 +1085,9 @@
           "key": "ActionController::StrongParameters#params@0",
           "bodies": [
             "b5b58844ae0b81cdff0d07c6f89a9d666af22c6fa751a24150dbbf9554ded498"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -1034,7 +1132,9 @@
           "key": "ActionView::TestCase::Behavior::ClassMethods#tests@0",
           "bodies": [
             "de69633bef6e2ae6a2e8a0613e5909bf1cba2bed63ad5d295ca859801efff5e8"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1042,7 +1142,9 @@
           "key": "ActionView::TestCase::Behavior::ClassMethods#determine_default_helper_class@0",
           "bodies": [
             "3d6cddc6e59eaa80235126830f1d52370b5ee507c2568ee751f91a0cf55bddbe"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1050,7 +1152,9 @@
           "key": "ActionView::TestCase::Behavior::ClassMethods#helper_class@0",
           "bodies": [
             "cc0a3400226c91080286c6c6f3e315652e55e888de95ed8b98a1e867dfcc3e63"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1058,7 +1162,9 @@
           "key": "ActionView::TestCase::Behavior::ClassMethods#new@0",
           "bodies": [
             "a312714633dcfabd5737f939aa88a591a5c0a3707d76f190451fa4c6e6e7f153"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1066,7 +1172,9 @@
           "key": "ActionView::TestCase::Behavior::ClassMethods#include_helper_modules!@0",
           "bodies": [
             "d7849ce45d5bc505b93bdb62f1e5e02c6d25fbcbc38a1768a1060fe9d44c718b"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -1074,7 +1182,9 @@
           "key": "AbstractController::Helpers::Resolution#modules_for_helpers@0",
           "bodies": [
             "e4054c952f594f9dff6c2abe8097c3be41d7c45d7d4a8802b4d46a1a400c0c2e"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -1082,7 +1192,9 @@
           "key": "AbstractController::Helpers::ClassMethods#helper@0",
           "bodies": [
             "07f2bbb674e2344031d7b1e50748db8927e15e464c3294961f59ff26445e13f6"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activesupport",
@@ -1090,7 +1202,9 @@
           "key": "ActiveSupport::Testing::ConstantLookup::ClassMethods#determine_constant_from_test_name@0",
           "bodies": [
             "4ce8287e34cbc79dca4542061c0499c671d6cd6a648d55a6e52920767dfba2d6"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [],
@@ -1118,7 +1232,9 @@
           "bodies": [
             "dd3264aa9c781f9b9b8d30ec2f1a457fa46c132c443d279c11c5a98dee8ea8d4",
             "f9d78ce8017467a863186f56e3d8f285503fb0fa84a043973cadbc6ba22ca8e7"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1126,7 +1242,9 @@
           "key": "ActionView::Base#initialize@0",
           "bodies": [
             "5e7fc8f8c29038939da7da49fdb0f762c8b94ab257a146978dd2f14e6f10994e"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1134,7 +1252,9 @@
           "key": "ActionView::Base#assign@0",
           "bodies": [
             "4ce054f91a55cdaecf5f2ce0f5ddd0aaa60c8068637abd8353fed7c1a0906993"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1142,7 +1262,9 @@
           "key": "ActionView::Base#in_rendering_context@0",
           "bodies": [
             "6dda3870380a2affc0bf27dc8d9a1ab9f9c69760b5c996fd594d4e37933e9ca9"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1151,7 +1273,9 @@
           "bodies": [
             "28973a9364e2c7c829a0c51647f85ad003ce90c05f1acbaa93a9fe5d9a8003aa",
             "398b708240219940dde3566847904a75dd103ec990e14dff374a076a9518d998"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1160,7 +1284,9 @@
           "bodies": [
             "3b67769af3fbce34be1de32741a1305de916fbd22fa565348f780652b1ca2b3f",
             "4aaf8f898274bab91504ab39af7afab1eb8ce073369fee0808982c105bc67f82"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1168,7 +1294,9 @@
           "key": "ActionView::Renderer#render_partial@0",
           "bodies": [
             "a0333e7fa03297f3c70da4e0a6a3872081e498c47ffd438afb1edd71f570b985"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1176,7 +1304,9 @@
           "key": "ActionView::Renderer#render_partial_to_object@0",
           "bodies": [
             "30392c6b7bce2bfaf65d36a3598a7c6eb4ce6ea2f1cb5a5634e96c3564832f01"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1184,7 +1314,9 @@
           "key": "ActionView::PartialRenderer#render@0",
           "bodies": [
             "3e6d1ff108c50f62fb38c83c444af6110385c64067268c94a1e7e0ee4c1fe1e8"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1192,7 +1324,9 @@
           "key": "ActionView::PartialRenderer#render_partial_template@0",
           "bodies": [
             "eeadd9cc21ccf48c04854376ec2352640a6d5d937d7a64a2c52a9800dd062c24"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1201,7 +1335,9 @@
           "bodies": [
             "0458080932323b1e2d616b6f622032d232edb995ae6db9fcc7a88e1df65cdb74",
             "0e569be0593499d3881ecb474f95f4b787f327a6212d6333fbe1515f558d19e1"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1209,7 +1345,9 @@
           "key": "ActionView::ObjectRenderer#render_object_with_partial@0",
           "bodies": [
             "3de4bbb0b37ce8132ed1c567bba17588a7f78662ab38188298a02165ed2abf37"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1217,7 +1355,9 @@
           "key": "ActionView::ObjectRenderer#render_partial_template@0",
           "bodies": [
             "d9b5df467078bb201d2e314669fc6e133dc85aa9f71157ace02ee38752f7f075"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1225,7 +1365,9 @@
           "key": "ActionView::CollectionRenderer#render_collection_with_partial@0",
           "bodies": [
             "cfeff828aaa3fdd4b106e807504165134604ed449f68a64c43ff99db2e44b220"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1233,7 +1375,9 @@
           "key": "ActionView::CollectionRenderer#render_collection@0",
           "bodies": [
             "7549748c68cebefd129c51e342d11db3365d8708e42eafbb500b9810cb8836e3"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1242,7 +1386,9 @@
           "bodies": [
             "5bbeaa6952c339e3c171e97ad74b29791917bbe1b9daeecced5d0916a9d1ea60",
             "9102b6a74719baf14b7641a742f4f52a043d0bfb08921902441dad260cc1a9e9"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1250,7 +1396,9 @@
           "key": "ActionView::CollectionCaching#cache_collection_render@0",
           "bodies": [
             "e08c284b365eba4559fff8a1a11454cc482e6eb70f88ff74085b48feb065f8f5"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1259,7 +1407,9 @@
           "bodies": [
             "1ef18d9be75f7bea4470f48cdf58ad7db50ada268e74e80c8d6efcc3159763de",
             "9b4f23af6d19fa1399faa86a79556cd34fd44aa5f96e41195c56024342dc30e2"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1268,7 +1418,9 @@
           "bodies": [
             "55afda497afba5a97c41bdc53c61b3c9cf6d46273db1027d2e5312ded52c2971",
             "6ece129c60122b686fe7431db76355c074d1e8fe3d4a4dd4bf8ca7bc64242d1e"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1276,7 +1428,9 @@
           "key": "ActionView::Rendering#view_context@0",
           "bodies": [
             "7448c859a60b86920203b9e54f152d27b832999d58bcb28ce65f51d4087ec769"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1284,7 +1438,9 @@
           "key": "ActionView::ViewPaths#lookup_context@0",
           "bodies": [
             "8e43a2f86e21707569b69e6fbbc1241a49c239665c4790f35e23b66b183999ee"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1292,7 +1448,9 @@
           "key": "ActionView::ViewPaths#_prefixes@0",
           "bodies": [
             "20bf778c97c9a5af5f39283270ad946188df9535b2f416912028b8463d9637cb"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1301,7 +1459,9 @@
           "bodies": [
             "0616935ebf3e4e672f85cd21122902ab0f6f8dfb571c3293aca21d6950d115ef",
             "22a5f02ba39053133e7ba7b04c7043823585e3591cf20054f08e6256017ab8af"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1309,7 +1469,9 @@
           "key": "ActionView::ViewPaths::ClassMethods#local_prefixes@0",
           "bodies": [
             "ddcca9f944a13e25b2a1dd80a01584c82786d79a8cbf4c569b72798dcb905b29"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -1318,7 +1480,9 @@
           "bodies": [
             "0786584f146cc20a0c953e32cc733d0cff39d3c64e41d27c547e66d615c3e3b3",
             "a08c2dc5480f8d69c785eab3f21777edf1dadedb23117d909c1a74977c90cb2c"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -1326,7 +1490,9 @@
           "key": "AbstractController::Rendering#view_assigns@0",
           "bodies": [
             "549854fdcc55c90a954e82a6a974e541fbbd94713f8ffa02ccdea05873c0687a"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -1334,7 +1500,9 @@
           "key": "ActionController::Rendering#render@0",
           "bodies": [
             "667e2ed945e34a9fd46afc528cdc01ee443cb57d67141a921dec52e17e00d1ad"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -1342,7 +1510,9 @@
           "key": "ActionController::Rendering#render_to_body@0",
           "bodies": [
             "bb7d72d4a088c86dd0914f1f0c64c77c84b7b26f59cccd5a25072e7941ac9699"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -1350,7 +1520,9 @@
           "key": "ActionController::Renderers#render_to_body@0",
           "bodies": [
             "57afd7d35985ddd334d98361f3464ca94ab33a460785eab459b55a0480f62826"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -1358,7 +1530,9 @@
           "key": "ActionController::Instrumentation#render@0",
           "bodies": [
             "00fe0e52530b0a02e57d09e93f226aaea830deddf17e86e4bdd510a0d7611604"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -1366,7 +1540,9 @@
           "key": "ActionController::Streaming#_render_template@0",
           "bodies": [
             "2fb2a88c86ff47b1b13277335679c57eaf2da048558a9f0f6019bd8eb0a30993"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [],
@@ -1396,7 +1572,9 @@
           "bodies": [
             "dd3264aa9c781f9b9b8d30ec2f1a457fa46c132c443d279c11c5a98dee8ea8d4",
             "f9d78ce8017467a863186f56e3d8f285503fb0fa84a043973cadbc6ba22ca8e7"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1404,7 +1582,9 @@
           "key": "ActionView::Base#initialize@0",
           "bodies": [
             "5e7fc8f8c29038939da7da49fdb0f762c8b94ab257a146978dd2f14e6f10994e"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1412,7 +1592,9 @@
           "key": "ActionView::Base#assign@0",
           "bodies": [
             "4ce054f91a55cdaecf5f2ce0f5ddd0aaa60c8068637abd8353fed7c1a0906993"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1420,7 +1602,9 @@
           "key": "ActionView::Base#in_rendering_context@0",
           "bodies": [
             "6dda3870380a2affc0bf27dc8d9a1ab9f9c69760b5c996fd594d4e37933e9ca9"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1429,7 +1613,9 @@
           "bodies": [
             "28973a9364e2c7c829a0c51647f85ad003ce90c05f1acbaa93a9fe5d9a8003aa",
             "398b708240219940dde3566847904a75dd103ec990e14dff374a076a9518d998"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1438,7 +1624,9 @@
           "bodies": [
             "3b67769af3fbce34be1de32741a1305de916fbd22fa565348f780652b1ca2b3f",
             "4aaf8f898274bab91504ab39af7afab1eb8ce073369fee0808982c105bc67f82"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1446,7 +1634,9 @@
           "key": "ActionView::Renderer#render_partial@0",
           "bodies": [
             "a0333e7fa03297f3c70da4e0a6a3872081e498c47ffd438afb1edd71f570b985"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1454,7 +1644,9 @@
           "key": "ActionView::Renderer#render_partial_to_object@0",
           "bodies": [
             "30392c6b7bce2bfaf65d36a3598a7c6eb4ce6ea2f1cb5a5634e96c3564832f01"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1462,7 +1654,9 @@
           "key": "ActionView::PartialRenderer#render@0",
           "bodies": [
             "3e6d1ff108c50f62fb38c83c444af6110385c64067268c94a1e7e0ee4c1fe1e8"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1470,7 +1664,9 @@
           "key": "ActionView::PartialRenderer#render_partial_template@0",
           "bodies": [
             "eeadd9cc21ccf48c04854376ec2352640a6d5d937d7a64a2c52a9800dd062c24"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1479,7 +1675,9 @@
           "bodies": [
             "0458080932323b1e2d616b6f622032d232edb995ae6db9fcc7a88e1df65cdb74",
             "0e569be0593499d3881ecb474f95f4b787f327a6212d6333fbe1515f558d19e1"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1487,7 +1685,9 @@
           "key": "ActionView::ObjectRenderer#render_object_with_partial@0",
           "bodies": [
             "3de4bbb0b37ce8132ed1c567bba17588a7f78662ab38188298a02165ed2abf37"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1495,7 +1695,9 @@
           "key": "ActionView::ObjectRenderer#render_partial_template@0",
           "bodies": [
             "d9b5df467078bb201d2e314669fc6e133dc85aa9f71157ace02ee38752f7f075"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1503,7 +1705,9 @@
           "key": "ActionView::CollectionRenderer#render_collection_with_partial@0",
           "bodies": [
             "cfeff828aaa3fdd4b106e807504165134604ed449f68a64c43ff99db2e44b220"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1511,7 +1715,9 @@
           "key": "ActionView::CollectionRenderer#render_collection@0",
           "bodies": [
             "9329515e61c96e88c8cb23761bd5744a4aa58f7f37379d00be6fc7d70ada5323"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1520,7 +1726,9 @@
           "bodies": [
             "5bbeaa6952c339e3c171e97ad74b29791917bbe1b9daeecced5d0916a9d1ea60",
             "9102b6a74719baf14b7641a742f4f52a043d0bfb08921902441dad260cc1a9e9"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1528,7 +1736,9 @@
           "key": "ActionView::CollectionCaching#cache_collection_render@0",
           "bodies": [
             "e08c284b365eba4559fff8a1a11454cc482e6eb70f88ff74085b48feb065f8f5"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1537,7 +1747,9 @@
           "bodies": [
             "1ef18d9be75f7bea4470f48cdf58ad7db50ada268e74e80c8d6efcc3159763de",
             "9b4f23af6d19fa1399faa86a79556cd34fd44aa5f96e41195c56024342dc30e2"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1546,7 +1758,9 @@
           "bodies": [
             "55afda497afba5a97c41bdc53c61b3c9cf6d46273db1027d2e5312ded52c2971",
             "6ece129c60122b686fe7431db76355c074d1e8fe3d4a4dd4bf8ca7bc64242d1e"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1554,7 +1768,9 @@
           "key": "ActionView::Rendering#view_context@0",
           "bodies": [
             "7448c859a60b86920203b9e54f152d27b832999d58bcb28ce65f51d4087ec769"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1562,7 +1778,9 @@
           "key": "ActionView::ViewPaths#lookup_context@0",
           "bodies": [
             "8e43a2f86e21707569b69e6fbbc1241a49c239665c4790f35e23b66b183999ee"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1570,7 +1788,9 @@
           "key": "ActionView::ViewPaths#_prefixes@0",
           "bodies": [
             "20bf778c97c9a5af5f39283270ad946188df9535b2f416912028b8463d9637cb"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1579,7 +1799,9 @@
           "bodies": [
             "0616935ebf3e4e672f85cd21122902ab0f6f8dfb571c3293aca21d6950d115ef",
             "22a5f02ba39053133e7ba7b04c7043823585e3591cf20054f08e6256017ab8af"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1587,7 +1809,9 @@
           "key": "ActionView::ViewPaths::ClassMethods#local_prefixes@0",
           "bodies": [
             "ddcca9f944a13e25b2a1dd80a01584c82786d79a8cbf4c569b72798dcb905b29"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -1596,7 +1820,9 @@
           "bodies": [
             "0786584f146cc20a0c953e32cc733d0cff39d3c64e41d27c547e66d615c3e3b3",
             "a08c2dc5480f8d69c785eab3f21777edf1dadedb23117d909c1a74977c90cb2c"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -1604,7 +1830,9 @@
           "key": "AbstractController::Rendering#view_assigns@0",
           "bodies": [
             "549854fdcc55c90a954e82a6a974e541fbbd94713f8ffa02ccdea05873c0687a"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -1612,7 +1840,9 @@
           "key": "ActionController::Rendering#render@0",
           "bodies": [
             "667e2ed945e34a9fd46afc528cdc01ee443cb57d67141a921dec52e17e00d1ad"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -1620,7 +1850,9 @@
           "key": "ActionController::Rendering#render_to_body@0",
           "bodies": [
             "bb7d72d4a088c86dd0914f1f0c64c77c84b7b26f59cccd5a25072e7941ac9699"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -1628,7 +1860,9 @@
           "key": "ActionController::Renderers#render_to_body@0",
           "bodies": [
             "57afd7d35985ddd334d98361f3464ca94ab33a460785eab459b55a0480f62826"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -1636,7 +1870,9 @@
           "key": "ActionController::Instrumentation#render@0",
           "bodies": [
             "00fe0e52530b0a02e57d09e93f226aaea830deddf17e86e4bdd510a0d7611604"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -1644,7 +1880,9 @@
           "key": "ActionController::Streaming#_render_template@0",
           "bodies": [
             "2fb2a88c86ff47b1b13277335679c57eaf2da048558a9f0f6019bd8eb0a30993"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionview",
@@ -1652,7 +1890,9 @@
           "key": "ActionView::CollectionRenderer#collection_into_buffer@0",
           "bodies": [
             "c1b3d5a002807697d9890298bb86a6b0411d998accc2fd48fec9146206658e58"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": true
         }
       ],
       "typed": [],
@@ -1681,7 +1921,9 @@
           "key": "ActiveModel::Validations#errors@0",
           "bodies": [
             "74df1d8b7295c982589fb6e281a1f6de1d14295d3913e474ca5f1a473baae3f7"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activemodel",
@@ -1689,7 +1931,9 @@
           "key": "ActiveModel::Validations#initialize_dup@0",
           "bodies": [
             "160edb51ac53be5fddfd9b5b7271710e1fbf6c2ccc9ee12cdb99bb784953c489"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activemodel",
@@ -1697,7 +1941,9 @@
           "key": "ActiveModel::Validations#init_internals@0",
           "bodies": [
             "7279d689d8cb7f982dc53f403cd507031c0502b939d377cfc4db7650410397e9"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -1746,7 +1992,9 @@
           "key": "ActiveRecord::AttributeMethods::Write#_write_attribute@0",
           "bodies": [
             "5ca9c4aa1f584e9593305d56bf7b95468e69ae9796bc5e9be03e2148ab8e60cf"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -1754,7 +2002,9 @@
           "key": "ActiveRecord::AttributeMethods::Write::ClassMethods#define_method_attribute=@0",
           "bodies": [
             "c6622020f43d2c8993306b5cf1e7933b674cefd97f967981ba8454f915704064"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -1762,7 +2012,9 @@
           "key": "ActiveRecord::ReadonlyAttributes::HasReadonlyAttributes#_write_attribute@0",
           "bodies": [
             "194b266cd1ee6369604889f15b19328e42b4daa0ea6567bd5c42befe8d7fc8ec"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activemodel",
@@ -1770,7 +2022,9 @@
           "key": "ActiveModel::AttributeSet#write_from_user@0",
           "bodies": [
             "99a27afe5b67ea8ec6918f8abea8368a3c38dab85e5e731e5aabd7147c7be1cd"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -1778,7 +2032,9 @@
           "key": "ActiveRecord::Associations::Builder::Association.define_readers@0",
           "bodies": [
             "83e2fab14fbc108b06d23d0db739b883c1b94d26138076afe909dde14c9e5d38"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -1787,7 +2043,9 @@
           "bodies": [
             "3f8560a091d1eb38892172c7bafcd4dfd2d9629b4170511115c6e2df4aca0cc1",
             "e9419c180ebfdac9051d89960f3c543708bd9d88c99a2ac8b60919df5556981b"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -1795,7 +2053,9 @@
           "key": "ActiveRecord::Associations::Association#stale_target?@0",
           "bodies": [
             "69bc30158778975e5f0d56c2b113d6ad3d418b760c2b08411e95c97d6b20394d"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -1803,7 +2063,9 @@
           "key": "ActiveRecord::Associations::BelongsToAssociation#stale_state@0",
           "bodies": [
             "b7352615db4449435e80e2af542096aa07b36185b5437d7597b039dd59c99dd5"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [],
@@ -1833,7 +2095,9 @@
           "bodies": [
             "c496e89d1d351fe29819b7ea20852eabb83238cdf05775eeed1663740e7af4b7",
             "d384dd1ea3c08f4843749a6785db2b1b3b4700ab1f2321ffae0e039745becb24"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -1842,7 +2106,9 @@
           "bodies": [
             "39422d7c0e3aae364a8e501bdeed871f48a33fc3aa64d912ff27c40d877a0f6b",
             "dbf64a827a428e838daf83b8ad18902c9c4121c09c7c09d560bd3628a65fe106"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -1850,7 +2116,9 @@
           "key": "ActiveRecord::Inheritance::ClassMethods#polymorphic_class_for@0",
           "bodies": [
             "637fd29821ddd005ace493d66489e3336f0dbee6560b649982254aa5e68e6e44"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -1900,7 +2168,9 @@
           "bodies": [
             "c496e89d1d351fe29819b7ea20852eabb83238cdf05775eeed1663740e7af4b7",
             "d384dd1ea3c08f4843749a6785db2b1b3b4700ab1f2321ffae0e039745becb24"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -1947,7 +2217,9 @@
           "key": "ActiveRecord::TestFixtures#method_missing@0",
           "bodies": [
             "525f51d28de988e3c541b74803653098cfd7806682b1c748a1f5443d5138e9a4"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -1955,7 +2227,9 @@
           "key": "ActiveRecord::TestFixtures#active_record_fixture@0",
           "bodies": [
             "7aadd47ab51619a8049881a59086f355ae6f37f91381bf337cc98f87ed992126"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -1964,7 +2238,9 @@
           "bodies": [
             "005ee2c02762e40238369f914a394c291164865c7c97e8227bfdc9db0dc466d3",
             "342e218697b661a901f3a401dd6bfe5288d6ddb5954a4bdb64601457ec3a0c40"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -1972,7 +2248,9 @@
           "key": "ActiveRecord::TestFixtures::ClassMethods#fixtures@0",
           "bodies": [
             "d7af142c62219807ebac9d1918248f3d620709d8067bfd988c844f625d2af6a4"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -1981,7 +2259,9 @@
           "bodies": [
             "40a0c31ef668711e550d50d4a920ad71a6aece51b1e90f0c70986a9f5ecbc2e9",
             "fba072b874c1214d06200c639611c8eb5c2aa5c2bd8d1c90935f4cea8855fa44"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -1990,7 +2270,9 @@
           "bodies": [
             "4b8ac072a16f5595f76c0575f071f44478170d31f188d305ed278bbf68d56e7e",
             "5ff5742e5f33f9c0a74499d18d5028c30d7533389bc0e31702e90d5983dd22fc"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -1999,7 +2281,9 @@
           "bodies": [
             "28101429a8de80069fb8b94caa047bca4117224d10a43f6bfcbcdc23e6eb9dac",
             "3e803010fbae051c744e45e9b57a02f1e80605d1303f54b169e58c2fd4558ae6"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2007,7 +2291,9 @@
           "key": "ActiveRecord::FixtureSet#default_fixture_model_class@0",
           "bodies": [
             "282158f5152df7a181beb35499523e94ca949e56562cc8e837cdc2d72fb3cbc1"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2015,7 +2301,9 @@
           "key": "ActiveRecord::FixtureSet::<<self#default_fixture_model_name@0",
           "bodies": [
             "a579f4823f00beef3ee9eb658f548dcabf9d211b51249154351fb1a4f58b61de"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [],
@@ -2071,7 +2359,9 @@
           "key": "ActiveRecord::TestFixtures#method_missing@0",
           "bodies": [
             "525f51d28de988e3c541b74803653098cfd7806682b1c748a1f5443d5138e9a4"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2079,7 +2369,9 @@
           "key": "ActiveRecord::TestFixtures#active_record_fixture@0",
           "bodies": [
             "7aadd47ab51619a8049881a59086f355ae6f37f91381bf337cc98f87ed992126"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2088,7 +2380,9 @@
           "bodies": [
             "005ee2c02762e40238369f914a394c291164865c7c97e8227bfdc9db0dc466d3",
             "342e218697b661a901f3a401dd6bfe5288d6ddb5954a4bdb64601457ec3a0c40"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2096,7 +2390,9 @@
           "key": "ActiveRecord::TestFixtures::ClassMethods#fixtures@0",
           "bodies": [
             "d7af142c62219807ebac9d1918248f3d620709d8067bfd988c844f625d2af6a4"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2105,7 +2401,9 @@
           "bodies": [
             "40a0c31ef668711e550d50d4a920ad71a6aece51b1e90f0c70986a9f5ecbc2e9",
             "fba072b874c1214d06200c639611c8eb5c2aa5c2bd8d1c90935f4cea8855fa44"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2114,7 +2412,9 @@
           "bodies": [
             "4b8ac072a16f5595f76c0575f071f44478170d31f188d305ed278bbf68d56e7e",
             "5ff5742e5f33f9c0a74499d18d5028c30d7533389bc0e31702e90d5983dd22fc"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2123,7 +2423,9 @@
           "bodies": [
             "28101429a8de80069fb8b94caa047bca4117224d10a43f6bfcbcdc23e6eb9dac",
             "3e803010fbae051c744e45e9b57a02f1e80605d1303f54b169e58c2fd4558ae6"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2131,7 +2433,9 @@
           "key": "ActiveRecord::FixtureSet#default_fixture_model_class@0",
           "bodies": [
             "282158f5152df7a181beb35499523e94ca949e56562cc8e837cdc2d72fb3cbc1"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2139,7 +2443,9 @@
           "key": "ActiveRecord::FixtureSet::<<self#default_fixture_model_name@0",
           "bodies": [
             "a579f4823f00beef3ee9eb658f548dcabf9d211b51249154351fb1a4f58b61de"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [],
@@ -2187,6 +2493,1905 @@
       "routed_tests": []
     },
     {
+      "name": "activerecord/migrations: ActiveRecord::Migration::Compatibility::V5_0#create_table",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#method_missing@0",
+          "bodies": [
+            "734b2cf1b098a42fd7acde3a097cc5719e8dc770c178b1858117b0ec94e0fde8",
+            "af80eb7f433446b9742ecad0b0097afc4a6ab42b57b2da93ebfe5c116cc68365"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#execution_strategy@0",
+          "bodies": [
+            "38c382e749e31d8c0642e22717bdc3de3f55188bc8279497956eafa1e1a90205",
+            "569398425ee987e52a98a45a12670096f8ea25b999f70439f640a49c6efb9ea9"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#connection@0",
+          "bodies": [
+            "e2a31a6faf83648793545f1eff115703143619362c8698afe78d50980680ae87"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#compatibility_behavior@0",
+          "bodies": [
+            "6f4abd53308a2f8ae009c6a63631ac8247239f0b4c67e613a8de80c7c67f3e18"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#execute_operation@0",
+          "bodies": [
+            "68c6fce49fe9ae9ea8213dffe20effc2f6d1efbbff411fed29b8d01260a9384d"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility_behavior.rb",
+          "key": "ActiveRecord::Migration::CompatibilityBehavior#method_missing@0",
+          "bodies": [
+            "90d94cb4ba93b5defd1897d43d0719f6d0db1d6b322dea7460e6015a44712b6c"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/default_strategy.rb",
+          "key": "ActiveRecord::Migration::DefaultStrategy#method_missing@0",
+          "bodies": [
+            "8532b7469c1f4643253d0df4d4f558dc93a77953682f35324c8130c3356dafc2"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/default_strategy.rb",
+          "key": "ActiveRecord::Migration::DefaultStrategy#connection@0",
+          "bodies": [
+            "2607d3b970df6d9f704e55b3638d2e3880ab60b216d20db8fcf29e421a91bba8"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration::Current#create_table@0",
+          "bodies": [
+            "b17295409331b89fc32ed5916f3eda3ab6f683a54b96844f7879e408a6aa4699"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration::Current#compatible_table_definition@0",
+          "bodies": [
+            "f76d85a6f82b4d3a9c547f3a42649255979749e6008b0a99b1e6bd682f382909",
+            "fbe9f04ed9cd73857de8f1168cf78c077207da9adc46b18c7e9a24b449bdedc9"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V8_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V7_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V6_1#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V6_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_2#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V4_2#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V7_0#create_table@0",
+          "bodies": [
+            "0ff69c09e7f1154ec2a4f07abb55794614c59c2a791d66fa26b7e3a25dc06799"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_1#create_table@0",
+          "bodies": [
+            "415dcab72fb2fd641bc77224a14d66282ea2af317511ef4ecac84f1cc456a247"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_0#create_table@0",
+          "bodies": [
+            "4fec2a97d30d6ec9eb4b734b358e9ce348fdecaed84571879fbb8a0e49511df6",
+            "70d070876f9af9d1e5d38cd8f7af4d5bf9349afdd4d8ea2955a8cbd818efa3d6"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SchemaStatements#create_table@0",
+          "bodies": [
+            "04e23c0f18cf2349adb38ed4de7bc5b1e3a602ac5b4d25a334431b81e62c4f5a",
+            "0649696830b927bcb543c3dc6a7f5acd69f417e0c01e5c083af8d31641e8a6a0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SchemaStatements#build_create_table_definition@0",
+          "bodies": [
+            "89b75f3d5517b2829f04fa6096dc07ea3bb22ca5768b4a1272c38277c06e8eb4"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SchemaStatements#create_table_definition@0",
+          "bodies": [
+            "9010d7958efae1a23e53be9d89e1fe074b9b4b8204d51c95466a42b084e5110f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::SchemaStatements#create_table_definition@0",
+          "bodies": [
+            "f42a49164e20d6bc27aa5ee8f0b85f8cb6525a93c31cf881347b84af2e86822f"
+          ],
+          "where_loaded": true,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/postgresql/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::PostgreSQL::SchemaStatements#create_table_definition@0",
+          "bodies": [
+            "d3df3f2d6abbcb289b4fa63d680607670f0ae677063146ab01f1a53be1b82e87"
+          ],
+          "where_loaded": true,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/mysql/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#create_table_definition@0",
+          "bodies": [
+            "3f0a1623789b17db07dc3e823a64af9761d878999d2887384fa074efc9e852fe"
+          ],
+          "where_loaded": true,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/mysql/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#create_table@0",
+          "bodies": [
+            "ed6f56e596a46abc09265e1e3c4528c806e0063057b3d24739a0a3aa187afe88"
+          ],
+          "where_loaded": true,
+          "where_written": true
+        }
+      ],
+      "typed": [
+        {
+          "owner": "ActiveRecord::Migration::Compatibility::V5_0",
+          "name": "create_table",
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "shape": "(untyped table_name, **untyped options)",
+          "type": "(untyped table_name, **untyped) ?{ (::%{definition}) -> untyped } -> untyped",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "migration_tables",
+          "answered_by": null,
+          "by": [
+            "ActiveRecord::Migration#method_missing",
+            "ActiveRecord::Migration#execution_strategy",
+            "ActiveRecord::Migration#connection",
+            "ActiveRecord::Migration#compatibility_behavior",
+            "ActiveRecord::Migration#execute_operation",
+            "ActiveRecord::Migration::CompatibilityBehavior#method_missing",
+            "ActiveRecord::Migration::DefaultStrategy#method_missing",
+            "ActiveRecord::Migration::DefaultStrategy#connection",
+            "ActiveRecord::Migration::Current#create_table",
+            "ActiveRecord::Migration::Current#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V8_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V7_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V6_1#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V6_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V5_2#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V5_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V4_2#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V7_0#create_table",
+            "ActiveRecord::Migration::Compatibility::V5_1#create_table",
+            "ActiveRecord::Migration::Compatibility::V5_0#create_table",
+            "ActiveRecord::ConnectionAdapters::SchemaStatements#create_table",
+            "ActiveRecord::ConnectionAdapters::SchemaStatements#build_create_table_definition",
+            "ActiveRecord::ConnectionAdapters::SchemaStatements#create_table_definition",
+            "ActiveRecord::ConnectionAdapters::SQLite3::SchemaStatements#create_table_definition",
+            "ActiveRecord::ConnectionAdapters::PostgreSQL::SchemaStatements#create_table_definition",
+            "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#create_table_definition",
+            "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#create_table"
+          ]
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "it is the connection of the database being migrated, or a CommandRecorder over it while a change is reverted, whose change_table yields what the connection makes and whose other statements record the block without calling it"
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/migrations: ActiveRecord::Migration::Compatibility::V5_1#create_table",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#method_missing@0",
+          "bodies": [
+            "734b2cf1b098a42fd7acde3a097cc5719e8dc770c178b1858117b0ec94e0fde8",
+            "af80eb7f433446b9742ecad0b0097afc4a6ab42b57b2da93ebfe5c116cc68365"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#execution_strategy@0",
+          "bodies": [
+            "38c382e749e31d8c0642e22717bdc3de3f55188bc8279497956eafa1e1a90205",
+            "569398425ee987e52a98a45a12670096f8ea25b999f70439f640a49c6efb9ea9"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#connection@0",
+          "bodies": [
+            "e2a31a6faf83648793545f1eff115703143619362c8698afe78d50980680ae87"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#compatibility_behavior@0",
+          "bodies": [
+            "6f4abd53308a2f8ae009c6a63631ac8247239f0b4c67e613a8de80c7c67f3e18"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#execute_operation@0",
+          "bodies": [
+            "68c6fce49fe9ae9ea8213dffe20effc2f6d1efbbff411fed29b8d01260a9384d"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility_behavior.rb",
+          "key": "ActiveRecord::Migration::CompatibilityBehavior#method_missing@0",
+          "bodies": [
+            "90d94cb4ba93b5defd1897d43d0719f6d0db1d6b322dea7460e6015a44712b6c"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/default_strategy.rb",
+          "key": "ActiveRecord::Migration::DefaultStrategy#method_missing@0",
+          "bodies": [
+            "8532b7469c1f4643253d0df4d4f558dc93a77953682f35324c8130c3356dafc2"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/default_strategy.rb",
+          "key": "ActiveRecord::Migration::DefaultStrategy#connection@0",
+          "bodies": [
+            "2607d3b970df6d9f704e55b3638d2e3880ab60b216d20db8fcf29e421a91bba8"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration::Current#create_table@0",
+          "bodies": [
+            "b17295409331b89fc32ed5916f3eda3ab6f683a54b96844f7879e408a6aa4699"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration::Current#compatible_table_definition@0",
+          "bodies": [
+            "f76d85a6f82b4d3a9c547f3a42649255979749e6008b0a99b1e6bd682f382909",
+            "fbe9f04ed9cd73857de8f1168cf78c077207da9adc46b18c7e9a24b449bdedc9"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V8_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V7_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V6_1#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V6_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_2#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V4_2#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V7_0#create_table@0",
+          "bodies": [
+            "0ff69c09e7f1154ec2a4f07abb55794614c59c2a791d66fa26b7e3a25dc06799"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_1#create_table@0",
+          "bodies": [
+            "415dcab72fb2fd641bc77224a14d66282ea2af317511ef4ecac84f1cc456a247"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_0#create_table@0",
+          "bodies": [
+            "4fec2a97d30d6ec9eb4b734b358e9ce348fdecaed84571879fbb8a0e49511df6",
+            "70d070876f9af9d1e5d38cd8f7af4d5bf9349afdd4d8ea2955a8cbd818efa3d6"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SchemaStatements#create_table@0",
+          "bodies": [
+            "04e23c0f18cf2349adb38ed4de7bc5b1e3a602ac5b4d25a334431b81e62c4f5a",
+            "0649696830b927bcb543c3dc6a7f5acd69f417e0c01e5c083af8d31641e8a6a0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SchemaStatements#build_create_table_definition@0",
+          "bodies": [
+            "89b75f3d5517b2829f04fa6096dc07ea3bb22ca5768b4a1272c38277c06e8eb4"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SchemaStatements#create_table_definition@0",
+          "bodies": [
+            "9010d7958efae1a23e53be9d89e1fe074b9b4b8204d51c95466a42b084e5110f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::SchemaStatements#create_table_definition@0",
+          "bodies": [
+            "f42a49164e20d6bc27aa5ee8f0b85f8cb6525a93c31cf881347b84af2e86822f"
+          ],
+          "where_loaded": true,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/postgresql/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::PostgreSQL::SchemaStatements#create_table_definition@0",
+          "bodies": [
+            "d3df3f2d6abbcb289b4fa63d680607670f0ae677063146ab01f1a53be1b82e87"
+          ],
+          "where_loaded": true,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/mysql/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#create_table_definition@0",
+          "bodies": [
+            "3f0a1623789b17db07dc3e823a64af9761d878999d2887384fa074efc9e852fe"
+          ],
+          "where_loaded": true,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/mysql/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#create_table@0",
+          "bodies": [
+            "ed6f56e596a46abc09265e1e3c4528c806e0063057b3d24739a0a3aa187afe88"
+          ],
+          "where_loaded": true,
+          "where_written": true
+        }
+      ],
+      "typed": [
+        {
+          "owner": "ActiveRecord::Migration::Compatibility::V5_1",
+          "name": "create_table",
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "shape": "(untyped table_name, **untyped options)",
+          "type": "(untyped table_name, **untyped) ?{ (::%{definition}) -> untyped } -> untyped",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "migration_tables",
+          "answered_by": null,
+          "by": [
+            "ActiveRecord::Migration#method_missing",
+            "ActiveRecord::Migration#execution_strategy",
+            "ActiveRecord::Migration#connection",
+            "ActiveRecord::Migration#compatibility_behavior",
+            "ActiveRecord::Migration#execute_operation",
+            "ActiveRecord::Migration::CompatibilityBehavior#method_missing",
+            "ActiveRecord::Migration::DefaultStrategy#method_missing",
+            "ActiveRecord::Migration::DefaultStrategy#connection",
+            "ActiveRecord::Migration::Current#create_table",
+            "ActiveRecord::Migration::Current#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V8_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V7_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V6_1#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V6_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V5_2#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V5_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V4_2#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V7_0#create_table",
+            "ActiveRecord::Migration::Compatibility::V5_1#create_table",
+            "ActiveRecord::Migration::Compatibility::V5_0#create_table",
+            "ActiveRecord::ConnectionAdapters::SchemaStatements#create_table",
+            "ActiveRecord::ConnectionAdapters::SchemaStatements#build_create_table_definition",
+            "ActiveRecord::ConnectionAdapters::SchemaStatements#create_table_definition",
+            "ActiveRecord::ConnectionAdapters::SQLite3::SchemaStatements#create_table_definition",
+            "ActiveRecord::ConnectionAdapters::PostgreSQL::SchemaStatements#create_table_definition",
+            "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#create_table_definition",
+            "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#create_table"
+          ]
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "it is the connection of the database being migrated, or a CommandRecorder over it while a change is reverted, whose change_table yields what the connection makes and whose other statements record the block without calling it"
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/migrations: ActiveRecord::Migration::Compatibility::V7_0#create_table",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#method_missing@0",
+          "bodies": [
+            "734b2cf1b098a42fd7acde3a097cc5719e8dc770c178b1858117b0ec94e0fde8",
+            "af80eb7f433446b9742ecad0b0097afc4a6ab42b57b2da93ebfe5c116cc68365"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#execution_strategy@0",
+          "bodies": [
+            "38c382e749e31d8c0642e22717bdc3de3f55188bc8279497956eafa1e1a90205",
+            "569398425ee987e52a98a45a12670096f8ea25b999f70439f640a49c6efb9ea9"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#connection@0",
+          "bodies": [
+            "e2a31a6faf83648793545f1eff115703143619362c8698afe78d50980680ae87"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#compatibility_behavior@0",
+          "bodies": [
+            "6f4abd53308a2f8ae009c6a63631ac8247239f0b4c67e613a8de80c7c67f3e18"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#execute_operation@0",
+          "bodies": [
+            "68c6fce49fe9ae9ea8213dffe20effc2f6d1efbbff411fed29b8d01260a9384d"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility_behavior.rb",
+          "key": "ActiveRecord::Migration::CompatibilityBehavior#method_missing@0",
+          "bodies": [
+            "90d94cb4ba93b5defd1897d43d0719f6d0db1d6b322dea7460e6015a44712b6c"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/default_strategy.rb",
+          "key": "ActiveRecord::Migration::DefaultStrategy#method_missing@0",
+          "bodies": [
+            "8532b7469c1f4643253d0df4d4f558dc93a77953682f35324c8130c3356dafc2"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/default_strategy.rb",
+          "key": "ActiveRecord::Migration::DefaultStrategy#connection@0",
+          "bodies": [
+            "2607d3b970df6d9f704e55b3638d2e3880ab60b216d20db8fcf29e421a91bba8"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration::Current#create_table@0",
+          "bodies": [
+            "b17295409331b89fc32ed5916f3eda3ab6f683a54b96844f7879e408a6aa4699"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration::Current#compatible_table_definition@0",
+          "bodies": [
+            "f76d85a6f82b4d3a9c547f3a42649255979749e6008b0a99b1e6bd682f382909",
+            "fbe9f04ed9cd73857de8f1168cf78c077207da9adc46b18c7e9a24b449bdedc9"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V8_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V7_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V6_1#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V6_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_2#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V4_2#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V7_0#create_table@0",
+          "bodies": [
+            "0ff69c09e7f1154ec2a4f07abb55794614c59c2a791d66fa26b7e3a25dc06799"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_1#create_table@0",
+          "bodies": [
+            "415dcab72fb2fd641bc77224a14d66282ea2af317511ef4ecac84f1cc456a247"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_0#create_table@0",
+          "bodies": [
+            "4fec2a97d30d6ec9eb4b734b358e9ce348fdecaed84571879fbb8a0e49511df6",
+            "70d070876f9af9d1e5d38cd8f7af4d5bf9349afdd4d8ea2955a8cbd818efa3d6"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SchemaStatements#create_table@0",
+          "bodies": [
+            "04e23c0f18cf2349adb38ed4de7bc5b1e3a602ac5b4d25a334431b81e62c4f5a",
+            "0649696830b927bcb543c3dc6a7f5acd69f417e0c01e5c083af8d31641e8a6a0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SchemaStatements#build_create_table_definition@0",
+          "bodies": [
+            "89b75f3d5517b2829f04fa6096dc07ea3bb22ca5768b4a1272c38277c06e8eb4"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SchemaStatements#create_table_definition@0",
+          "bodies": [
+            "9010d7958efae1a23e53be9d89e1fe074b9b4b8204d51c95466a42b084e5110f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::SchemaStatements#create_table_definition@0",
+          "bodies": [
+            "f42a49164e20d6bc27aa5ee8f0b85f8cb6525a93c31cf881347b84af2e86822f"
+          ],
+          "where_loaded": true,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/postgresql/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::PostgreSQL::SchemaStatements#create_table_definition@0",
+          "bodies": [
+            "d3df3f2d6abbcb289b4fa63d680607670f0ae677063146ab01f1a53be1b82e87"
+          ],
+          "where_loaded": true,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/mysql/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#create_table_definition@0",
+          "bodies": [
+            "3f0a1623789b17db07dc3e823a64af9761d878999d2887384fa074efc9e852fe"
+          ],
+          "where_loaded": true,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/mysql/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#create_table@0",
+          "bodies": [
+            "ed6f56e596a46abc09265e1e3c4528c806e0063057b3d24739a0a3aa187afe88"
+          ],
+          "where_loaded": true,
+          "where_written": true
+        }
+      ],
+      "typed": [
+        {
+          "owner": "ActiveRecord::Migration::Compatibility::V7_0",
+          "name": "create_table",
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "shape": "(untyped table_name, **untyped options)",
+          "type": "(untyped table_name, **untyped) ?{ (::%{definition}) -> untyped } -> untyped",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "migration_tables",
+          "answered_by": null,
+          "by": [
+            "ActiveRecord::Migration#method_missing",
+            "ActiveRecord::Migration#execution_strategy",
+            "ActiveRecord::Migration#connection",
+            "ActiveRecord::Migration#compatibility_behavior",
+            "ActiveRecord::Migration#execute_operation",
+            "ActiveRecord::Migration::CompatibilityBehavior#method_missing",
+            "ActiveRecord::Migration::DefaultStrategy#method_missing",
+            "ActiveRecord::Migration::DefaultStrategy#connection",
+            "ActiveRecord::Migration::Current#create_table",
+            "ActiveRecord::Migration::Current#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V8_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V7_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V6_1#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V6_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V5_2#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V5_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V4_2#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V7_0#create_table",
+            "ActiveRecord::Migration::Compatibility::V5_1#create_table",
+            "ActiveRecord::Migration::Compatibility::V5_0#create_table",
+            "ActiveRecord::ConnectionAdapters::SchemaStatements#create_table",
+            "ActiveRecord::ConnectionAdapters::SchemaStatements#build_create_table_definition",
+            "ActiveRecord::ConnectionAdapters::SchemaStatements#create_table_definition",
+            "ActiveRecord::ConnectionAdapters::SQLite3::SchemaStatements#create_table_definition",
+            "ActiveRecord::ConnectionAdapters::PostgreSQL::SchemaStatements#create_table_definition",
+            "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#create_table_definition",
+            "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#create_table"
+          ]
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "it is the connection of the database being migrated, or a CommandRecorder over it while a change is reverted, whose change_table yields what the connection makes and whose other statements record the block without calling it"
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/migrations: ActiveRecord::Migration::Current#change_table",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#method_missing@0",
+          "bodies": [
+            "734b2cf1b098a42fd7acde3a097cc5719e8dc770c178b1858117b0ec94e0fde8",
+            "af80eb7f433446b9742ecad0b0097afc4a6ab42b57b2da93ebfe5c116cc68365"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#execution_strategy@0",
+          "bodies": [
+            "38c382e749e31d8c0642e22717bdc3de3f55188bc8279497956eafa1e1a90205",
+            "569398425ee987e52a98a45a12670096f8ea25b999f70439f640a49c6efb9ea9"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#connection@0",
+          "bodies": [
+            "e2a31a6faf83648793545f1eff115703143619362c8698afe78d50980680ae87"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#compatibility_behavior@0",
+          "bodies": [
+            "6f4abd53308a2f8ae009c6a63631ac8247239f0b4c67e613a8de80c7c67f3e18"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#execute_operation@0",
+          "bodies": [
+            "68c6fce49fe9ae9ea8213dffe20effc2f6d1efbbff411fed29b8d01260a9384d"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility_behavior.rb",
+          "key": "ActiveRecord::Migration::CompatibilityBehavior#method_missing@0",
+          "bodies": [
+            "90d94cb4ba93b5defd1897d43d0719f6d0db1d6b322dea7460e6015a44712b6c"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/default_strategy.rb",
+          "key": "ActiveRecord::Migration::DefaultStrategy#method_missing@0",
+          "bodies": [
+            "8532b7469c1f4643253d0df4d4f558dc93a77953682f35324c8130c3356dafc2"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/default_strategy.rb",
+          "key": "ActiveRecord::Migration::DefaultStrategy#connection@0",
+          "bodies": [
+            "2607d3b970df6d9f704e55b3638d2e3880ab60b216d20db8fcf29e421a91bba8"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration::Current#change_table@0",
+          "bodies": [
+            "8e60e04753cce27ab608d9af3de6d4ad627788fea3d26a260c10214d741e5043"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration::Current#compatible_table_definition@0",
+          "bodies": [
+            "f76d85a6f82b4d3a9c547f3a42649255979749e6008b0a99b1e6bd682f382909",
+            "fbe9f04ed9cd73857de8f1168cf78c077207da9adc46b18c7e9a24b449bdedc9"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V8_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V7_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V6_1#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V6_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_2#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V4_2#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/command_recorder.rb",
+          "key": "ActiveRecord::Migration::CommandRecorder#change_table@0",
+          "bodies": [
+            "1ecdcc63a98f36d05621b9a21309e30fb13d55621afbf841ae1ff5b5f263e9d6",
+            "8bcc3488e5b32f1dddf9cc5d15f0d7feed5d0cc5b40d10558be16e191f83e324"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SchemaStatements#change_table@0",
+          "bodies": [
+            "007b3a96d033a014e3fc8b4bf0beacc9ff45b89aeb0605b5fd6fc8a75c6ceb40"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SchemaStatements#update_table_definition@0",
+          "bodies": [
+            "dc5980932ccdd35b184691de3304de5b5302155bd7a53d88381555fb2271cff3"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/postgresql/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::PostgreSQL::SchemaStatements#update_table_definition@0",
+          "bodies": [
+            "bb8491e8618fc028b3cdd2127ac840f8d0912fef92d5423aad4ff794a6205eab"
+          ],
+          "where_loaded": true,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/mysql/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#update_table_definition@0",
+          "bodies": [
+            "6ff5639716812f9a832b4b493f6721b5c9c7023a94b7deeecbb3eabcc5575e3a"
+          ],
+          "where_loaded": true,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "ActiveRecord::Migration::Current",
+          "name": "change_table",
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "shape": "(untyped table_name, **untyped options)",
+          "type": "(untyped table_name, **untyped) ?{ (::%{table}) -> untyped } -> untyped",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "migration_tables",
+          "answered_by": null,
+          "by": [
+            "ActiveRecord::Migration#method_missing",
+            "ActiveRecord::Migration#execution_strategy",
+            "ActiveRecord::Migration#connection",
+            "ActiveRecord::Migration#compatibility_behavior",
+            "ActiveRecord::Migration#execute_operation",
+            "ActiveRecord::Migration::CompatibilityBehavior#method_missing",
+            "ActiveRecord::Migration::DefaultStrategy#method_missing",
+            "ActiveRecord::Migration::DefaultStrategy#connection",
+            "ActiveRecord::Migration::Current#change_table",
+            "ActiveRecord::Migration::Current#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V8_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V7_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V6_1#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V6_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V5_2#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V5_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V4_2#compatible_table_definition",
+            "ActiveRecord::Migration::CommandRecorder#change_table",
+            "ActiveRecord::ConnectionAdapters::SchemaStatements#change_table",
+            "ActiveRecord::ConnectionAdapters::SchemaStatements#update_table_definition",
+            "ActiveRecord::ConnectionAdapters::PostgreSQL::SchemaStatements#update_table_definition",
+            "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#update_table_definition"
+          ]
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "it is the connection of the database being migrated, or a CommandRecorder over it while a change is reverted, whose change_table yields what the connection makes and whose other statements record the block without calling it"
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/migrations: ActiveRecord::Migration::Current#create_table",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#method_missing@0",
+          "bodies": [
+            "734b2cf1b098a42fd7acde3a097cc5719e8dc770c178b1858117b0ec94e0fde8",
+            "af80eb7f433446b9742ecad0b0097afc4a6ab42b57b2da93ebfe5c116cc68365"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#execution_strategy@0",
+          "bodies": [
+            "38c382e749e31d8c0642e22717bdc3de3f55188bc8279497956eafa1e1a90205",
+            "569398425ee987e52a98a45a12670096f8ea25b999f70439f640a49c6efb9ea9"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#connection@0",
+          "bodies": [
+            "e2a31a6faf83648793545f1eff115703143619362c8698afe78d50980680ae87"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#compatibility_behavior@0",
+          "bodies": [
+            "6f4abd53308a2f8ae009c6a63631ac8247239f0b4c67e613a8de80c7c67f3e18"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#execute_operation@0",
+          "bodies": [
+            "68c6fce49fe9ae9ea8213dffe20effc2f6d1efbbff411fed29b8d01260a9384d"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility_behavior.rb",
+          "key": "ActiveRecord::Migration::CompatibilityBehavior#method_missing@0",
+          "bodies": [
+            "90d94cb4ba93b5defd1897d43d0719f6d0db1d6b322dea7460e6015a44712b6c"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/default_strategy.rb",
+          "key": "ActiveRecord::Migration::DefaultStrategy#method_missing@0",
+          "bodies": [
+            "8532b7469c1f4643253d0df4d4f558dc93a77953682f35324c8130c3356dafc2"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/default_strategy.rb",
+          "key": "ActiveRecord::Migration::DefaultStrategy#connection@0",
+          "bodies": [
+            "2607d3b970df6d9f704e55b3638d2e3880ab60b216d20db8fcf29e421a91bba8"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration::Current#create_table@0",
+          "bodies": [
+            "b17295409331b89fc32ed5916f3eda3ab6f683a54b96844f7879e408a6aa4699"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration::Current#compatible_table_definition@0",
+          "bodies": [
+            "f76d85a6f82b4d3a9c547f3a42649255979749e6008b0a99b1e6bd682f382909",
+            "fbe9f04ed9cd73857de8f1168cf78c077207da9adc46b18c7e9a24b449bdedc9"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V8_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V7_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V6_1#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V6_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_2#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_0#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V4_2#compatible_table_definition@0",
+          "bodies": [
+            "34e0d7e7f28b648999544affdc494b3cd4f80ae70ff00892c9f4d02f6bcd33b8"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V7_0#create_table@0",
+          "bodies": [
+            "0ff69c09e7f1154ec2a4f07abb55794614c59c2a791d66fa26b7e3a25dc06799"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_1#create_table@0",
+          "bodies": [
+            "415dcab72fb2fd641bc77224a14d66282ea2af317511ef4ecac84f1cc456a247"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility.rb",
+          "key": "ActiveRecord::Migration::Compatibility::V5_0#create_table@0",
+          "bodies": [
+            "4fec2a97d30d6ec9eb4b734b358e9ce348fdecaed84571879fbb8a0e49511df6",
+            "70d070876f9af9d1e5d38cd8f7af4d5bf9349afdd4d8ea2955a8cbd818efa3d6"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SchemaStatements#create_table@0",
+          "bodies": [
+            "04e23c0f18cf2349adb38ed4de7bc5b1e3a602ac5b4d25a334431b81e62c4f5a",
+            "0649696830b927bcb543c3dc6a7f5acd69f417e0c01e5c083af8d31641e8a6a0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SchemaStatements#build_create_table_definition@0",
+          "bodies": [
+            "89b75f3d5517b2829f04fa6096dc07ea3bb22ca5768b4a1272c38277c06e8eb4"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SchemaStatements#create_table_definition@0",
+          "bodies": [
+            "9010d7958efae1a23e53be9d89e1fe074b9b4b8204d51c95466a42b084e5110f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::SchemaStatements#create_table_definition@0",
+          "bodies": [
+            "f42a49164e20d6bc27aa5ee8f0b85f8cb6525a93c31cf881347b84af2e86822f"
+          ],
+          "where_loaded": true,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/postgresql/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::PostgreSQL::SchemaStatements#create_table_definition@0",
+          "bodies": [
+            "d3df3f2d6abbcb289b4fa63d680607670f0ae677063146ab01f1a53be1b82e87"
+          ],
+          "where_loaded": true,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/mysql/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#create_table_definition@0",
+          "bodies": [
+            "3f0a1623789b17db07dc3e823a64af9761d878999d2887384fa074efc9e852fe"
+          ],
+          "where_loaded": true,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/mysql/schema_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#create_table@0",
+          "bodies": [
+            "ed6f56e596a46abc09265e1e3c4528c806e0063057b3d24739a0a3aa187afe88"
+          ],
+          "where_loaded": true,
+          "where_written": true
+        }
+      ],
+      "typed": [
+        {
+          "owner": "ActiveRecord::Migration::Current",
+          "name": "create_table",
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "shape": "(untyped table_name, **untyped options)",
+          "type": "(untyped table_name, **untyped) ?{ (::%{definition}) -> untyped } -> untyped",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "migration_tables",
+          "answered_by": null,
+          "by": [
+            "ActiveRecord::Migration#method_missing",
+            "ActiveRecord::Migration#execution_strategy",
+            "ActiveRecord::Migration#connection",
+            "ActiveRecord::Migration#compatibility_behavior",
+            "ActiveRecord::Migration#execute_operation",
+            "ActiveRecord::Migration::CompatibilityBehavior#method_missing",
+            "ActiveRecord::Migration::DefaultStrategy#method_missing",
+            "ActiveRecord::Migration::DefaultStrategy#connection",
+            "ActiveRecord::Migration::Current#create_table",
+            "ActiveRecord::Migration::Current#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V8_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V7_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V6_1#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V6_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V5_2#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V5_0#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V4_2#compatible_table_definition",
+            "ActiveRecord::Migration::Compatibility::V7_0#create_table",
+            "ActiveRecord::Migration::Compatibility::V5_1#create_table",
+            "ActiveRecord::Migration::Compatibility::V5_0#create_table",
+            "ActiveRecord::ConnectionAdapters::SchemaStatements#create_table",
+            "ActiveRecord::ConnectionAdapters::SchemaStatements#build_create_table_definition",
+            "ActiveRecord::ConnectionAdapters::SchemaStatements#create_table_definition",
+            "ActiveRecord::ConnectionAdapters::SQLite3::SchemaStatements#create_table_definition",
+            "ActiveRecord::ConnectionAdapters::PostgreSQL::SchemaStatements#create_table_definition",
+            "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#create_table_definition",
+            "ActiveRecord::ConnectionAdapters::MySQL::SchemaStatements#create_table"
+          ]
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "it is the connection of the database being migrated, or a CommandRecorder over it while a change is reverted, whose change_table yields what the connection makes and whose other statements record the block without calling it"
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/migrations: ActiveRecord::Schema::<<self#[]",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/schema.rb",
+          "key": "ActiveRecord::Schema.[]@0",
+          "bodies": [
+            "7b3dbe5614b4c338282120afbbd00de5fd5231ce339199ab1672b24d97ab220b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/concern.rb",
+          "key": "ActiveSupport::Concern#append_features@0",
+          "bodies": [
+            "1fe7baac4dfe1214ab1867c4c0f1279666ab7547d4ed3d44427fb78662d44ea1"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "ActiveRecord::Schema::<<self",
+          "name": "[]",
+          "gem": "activerecord",
+          "path": "lib/active_record/schema.rb",
+          "shape": "(untyped version)",
+          "type": "(untyped version) -> ::ActiveRecord::Schema::Definition::ClassMethods",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "ActiveRecord::Schema.[]",
+            "ActiveSupport::Concern#append_features"
+          ]
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "it is the connection of the database being migrated, or a CommandRecorder over it while a change is reverted, whose change_table yields what the connection makes and whose other statements record the block without calling it"
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/migrations: ActiveRecord::Schema::Definition::ClassMethods#define",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/schema.rb",
+          "key": "ActiveRecord::Schema::Definition::ClassMethods#define@0",
+          "bodies": [
+            "a7bd251ade65619314ea4c26551795ca83364d3754ba4c0855970e11acdb0f32"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/schema.rb",
+          "key": "ActiveRecord::Schema::Definition#define@0",
+          "bodies": [
+            "3bd5e8bd416b843de1334b9c5fcae12baae56f8b46ce68e0c7f76efa212a8a43"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/schema.rb",
+          "key": "ActiveRecord::Schema.[]@0",
+          "bodies": [
+            "7b3dbe5614b4c338282120afbbd00de5fd5231ce339199ab1672b24d97ab220b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "ActiveRecord::Schema::Definition::ClassMethods",
+          "name": "define",
+          "gem": "activerecord",
+          "path": "lib/active_record/schema.rb",
+          "shape": "(?untyped info)",
+          "type": "(?untyped info) { (::ActiveRecord::Migration::Current) [self: ::ActiveRecord::Migration::Current] -> untyped } -> untyped",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "ActiveRecord::Schema::Definition::ClassMethods#define",
+            "ActiveRecord::Schema::Definition#define",
+            "ActiveRecord::Schema.[]"
+          ]
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "it is the connection of the database being migrated, or a CommandRecorder over it while a change is reverted, whose change_table yields what the connection makes and whose other statements record the block without calling it"
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/migrations: answers ActiveRecord::Migration#%{statement}",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#method_missing@0",
+          "bodies": [
+            "734b2cf1b098a42fd7acde3a097cc5719e8dc770c178b1858117b0ec94e0fde8",
+            "af80eb7f433446b9742ecad0b0097afc4a6ab42b57b2da93ebfe5c116cc68365"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#execution_strategy@0",
+          "bodies": [
+            "38c382e749e31d8c0642e22717bdc3de3f55188bc8279497956eafa1e1a90205",
+            "569398425ee987e52a98a45a12670096f8ea25b999f70439f640a49c6efb9ea9"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#connection@0",
+          "bodies": [
+            "e2a31a6faf83648793545f1eff115703143619362c8698afe78d50980680ae87"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#compatibility_behavior@0",
+          "bodies": [
+            "6f4abd53308a2f8ae009c6a63631ac8247239f0b4c67e613a8de80c7c67f3e18"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration.rb",
+          "key": "ActiveRecord::Migration#execute_operation@0",
+          "bodies": [
+            "68c6fce49fe9ae9ea8213dffe20effc2f6d1efbbff411fed29b8d01260a9384d"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/compatibility_behavior.rb",
+          "key": "ActiveRecord::Migration::CompatibilityBehavior#method_missing@0",
+          "bodies": [
+            "90d94cb4ba93b5defd1897d43d0719f6d0db1d6b322dea7460e6015a44712b6c"
+          ],
+          "where_loaded": false,
+          "where_written": true
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/default_strategy.rb",
+          "key": "ActiveRecord::Migration::DefaultStrategy#method_missing@0",
+          "bodies": [
+            "8532b7469c1f4643253d0df4d4f558dc93a77953682f35324c8130c3356dafc2"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/migration/default_strategy.rb",
+          "key": "ActiveRecord::Migration::DefaultStrategy#connection@0",
+          "bodies": [
+            "2607d3b970df6d9f704e55b3638d2e3880ab60b216d20db8fcf29e421a91bba8"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [],
+      "guards": [],
+      "answered": [
+        {
+          "owner": "ActiveRecord::Migration",
+          "name": "%{statement}",
+          "type": "(*untyped, **untyped) ?{ (*untyped, **untyped) -> untyped } -> untyped",
+          "answered_by": "ActiveRecord::Migration#method_missing",
+          "enabled_by": null,
+          "reads": null,
+          "required": null,
+          "expands": "migration_statements",
+          "by": [
+            "ActiveRecord::Migration#method_missing",
+            "ActiveRecord::Migration#execution_strategy",
+            "ActiveRecord::Migration#connection",
+            "ActiveRecord::Migration#compatibility_behavior",
+            "ActiveRecord::Migration#execute_operation",
+            "ActiveRecord::Migration::CompatibilityBehavior#method_missing",
+            "ActiveRecord::Migration::DefaultStrategy#method_missing",
+            "ActiveRecord::Migration::DefaultStrategy#connection"
+          ],
+          "untyped": null,
+          "overridden_by": []
+        }
+      ],
+      "assumed": [
+        "it is the connection of the database being migrated, or a CommandRecorder over it while a change is reverted, whose change_table yields what the connection makes and whose other statements record the block without calling it"
+      ],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
       "name": "activerecord/record_finders: %{model}::<<self#first",
       "premises": [
         {
@@ -2195,7 +4400,9 @@
           "key": "Module#delegate@0",
           "bodies": [
             "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activesupport",
@@ -2203,7 +4410,9 @@
           "key": "ActiveSupport::Delegation::<<self#generate@0",
           "bodies": [
             "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2212,7 +4421,9 @@
           "bodies": [
             "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
             "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2220,7 +4431,9 @@
           "key": "ActiveRecord::FinderMethods#first@0",
           "bodies": [
             "53d297c64bb874e120f4c79954624d717d6c08ba70797d39b01d2ce3b1013377"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2228,7 +4441,9 @@
           "key": "ActiveRecord::FinderMethods#find_nth@0",
           "bodies": [
             "0804156a5e851fa3c62f5bb8b5cf2ef713fc21eda33bcf355bbe3c9bb751456f"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2236,7 +4451,9 @@
           "key": "ActiveRecord::FinderMethods#find_nth_with_limit@0",
           "bodies": [
             "76a644c9e79a08d6d3db00c40b8110ce7be97e6c73d4339637db2288fe2a91d9"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -2286,7 +4503,9 @@
           "key": "Module#delegate@0",
           "bodies": [
             "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activesupport",
@@ -2294,7 +4513,9 @@
           "key": "ActiveSupport::Delegation::<<self#generate@0",
           "bodies": [
             "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2303,7 +4524,9 @@
           "bodies": [
             "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
             "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2311,7 +4534,9 @@
           "key": "ActiveRecord::FinderMethods#last@0",
           "bodies": [
             "38e6a96ff5fa4d25fbf7b734cfa008b23cda62330751a29a52995f87e5daa86e"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2319,7 +4544,9 @@
           "key": "ActiveRecord::FinderMethods#find_last@0",
           "bodies": [
             "3630017180df61d8de8fc68f356e64d56327df7d98fe1b39b91ed0cfe555c544"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2327,7 +4554,9 @@
           "key": "ActiveRecord::FinderMethods#first@0",
           "bodies": [
             "53d297c64bb874e120f4c79954624d717d6c08ba70797d39b01d2ce3b1013377"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2335,7 +4564,9 @@
           "key": "ActiveRecord::FinderMethods#find_nth@0",
           "bodies": [
             "0804156a5e851fa3c62f5bb8b5cf2ef713fc21eda33bcf355bbe3c9bb751456f"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2343,7 +4574,9 @@
           "key": "ActiveRecord::FinderMethods#find_nth_with_limit@0",
           "bodies": [
             "76a644c9e79a08d6d3db00c40b8110ce7be97e6c73d4339637db2288fe2a91d9"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -2395,7 +4628,9 @@
           "key": "Module#delegate@0",
           "bodies": [
             "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activesupport",
@@ -2403,7 +4638,9 @@
           "key": "ActiveSupport::Delegation::<<self#generate@0",
           "bodies": [
             "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2412,7 +4649,9 @@
           "bodies": [
             "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
             "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2420,7 +4659,9 @@
           "key": "ActiveRecord::FinderMethods#take@0",
           "bodies": [
             "7d80c12934e3a70b912c80a2afa138b716b50184bc8a00a1df267d73eea8c516"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2428,7 +4669,9 @@
           "key": "ActiveRecord::FinderMethods#find_take@0",
           "bodies": [
             "0bf9627ec0585a4d19d406c35c2371d1f465ce56b1abd45f89d5236e406cd0eb"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2436,7 +4679,9 @@
           "key": "ActiveRecord::FinderMethods#find_take_with_limit@0",
           "bodies": [
             "81874d883323a77d9891ac257fcbdf9828c48b23f08dd3c3f96f1de5877be952"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2444,7 +4689,9 @@
           "key": "ActiveRecord::Relation#records@0",
           "bodies": [
             "217e443b92e4e5aec013596223e5f7f68e71c568402323d8a53c95c5f5e8c12a"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -2495,7 +4742,9 @@
           "key": "ActiveRecord::FinderMethods#first@0",
           "bodies": [
             "53d297c64bb874e120f4c79954624d717d6c08ba70797d39b01d2ce3b1013377"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2503,7 +4752,9 @@
           "key": "ActiveRecord::FinderMethods#find_nth@0",
           "bodies": [
             "0804156a5e851fa3c62f5bb8b5cf2ef713fc21eda33bcf355bbe3c9bb751456f"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2511,7 +4762,9 @@
           "key": "ActiveRecord::FinderMethods#find_nth_with_limit@0",
           "bodies": [
             "76a644c9e79a08d6d3db00c40b8110ce7be97e6c73d4339637db2288fe2a91d9"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2519,7 +4772,9 @@
           "key": "ActiveRecord::Associations::CollectionProxy#find_nth_with_limit@0",
           "bodies": [
             "1185c211bcde4fa441a84ef508b7e8ba43c2005a7755770dfae8617081367848"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -2567,7 +4822,9 @@
           "key": "ActiveRecord::Associations::CollectionProxy#last@0",
           "bodies": [
             "44c704e0668baa70f269bb91a2f2f8fd1f6a552b2bb5aa8a2cb49c8ce3ae1283"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2575,7 +4832,9 @@
           "key": "ActiveRecord::FinderMethods#last@0",
           "bodies": [
             "38e6a96ff5fa4d25fbf7b734cfa008b23cda62330751a29a52995f87e5daa86e"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2583,7 +4842,9 @@
           "key": "ActiveRecord::FinderMethods#find_last@0",
           "bodies": [
             "3630017180df61d8de8fc68f356e64d56327df7d98fe1b39b91ed0cfe555c544"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2591,7 +4852,9 @@
           "key": "ActiveRecord::FinderMethods#first@0",
           "bodies": [
             "53d297c64bb874e120f4c79954624d717d6c08ba70797d39b01d2ce3b1013377"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2599,7 +4862,9 @@
           "key": "ActiveRecord::FinderMethods#find_nth@0",
           "bodies": [
             "0804156a5e851fa3c62f5bb8b5cf2ef713fc21eda33bcf355bbe3c9bb751456f"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2607,7 +4872,9 @@
           "key": "ActiveRecord::FinderMethods#find_nth_with_limit@0",
           "bodies": [
             "76a644c9e79a08d6d3db00c40b8110ce7be97e6c73d4339637db2288fe2a91d9"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2615,7 +4882,9 @@
           "key": "ActiveRecord::Associations::CollectionProxy#find_nth_with_limit@0",
           "bodies": [
             "1185c211bcde4fa441a84ef508b7e8ba43c2005a7755770dfae8617081367848"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -2666,7 +4935,9 @@
           "key": "ActiveRecord::Associations::CollectionProxy#take@0",
           "bodies": [
             "96d2aead515756d554b07666726a223db3e45b90393056489bd6c5c40e3fa73e"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2674,7 +4945,9 @@
           "key": "ActiveRecord::FinderMethods#take@0",
           "bodies": [
             "7d80c12934e3a70b912c80a2afa138b716b50184bc8a00a1df267d73eea8c516"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2682,7 +4955,9 @@
           "key": "ActiveRecord::FinderMethods#find_take@0",
           "bodies": [
             "0bf9627ec0585a4d19d406c35c2371d1f465ce56b1abd45f89d5236e406cd0eb"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2690,7 +4965,9 @@
           "key": "ActiveRecord::FinderMethods#find_take_with_limit@0",
           "bodies": [
             "81874d883323a77d9891ac257fcbdf9828c48b23f08dd3c3f96f1de5877be952"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2698,7 +4975,9 @@
           "key": "ActiveRecord::Relation#records@0",
           "bodies": [
             "217e443b92e4e5aec013596223e5f7f68e71c568402323d8a53c95c5f5e8c12a"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -2747,7 +5026,9 @@
           "key": "ActiveRecord::FinderMethods#first@0",
           "bodies": [
             "53d297c64bb874e120f4c79954624d717d6c08ba70797d39b01d2ce3b1013377"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2755,7 +5036,9 @@
           "key": "ActiveRecord::FinderMethods#find_nth@0",
           "bodies": [
             "0804156a5e851fa3c62f5bb8b5cf2ef713fc21eda33bcf355bbe3c9bb751456f"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2763,7 +5046,9 @@
           "key": "ActiveRecord::FinderMethods#find_nth_with_limit@0",
           "bodies": [
             "76a644c9e79a08d6d3db00c40b8110ce7be97e6c73d4339637db2288fe2a91d9"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -2810,7 +5095,9 @@
           "key": "ActiveRecord::FinderMethods#last@0",
           "bodies": [
             "38e6a96ff5fa4d25fbf7b734cfa008b23cda62330751a29a52995f87e5daa86e"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2818,7 +5105,9 @@
           "key": "ActiveRecord::FinderMethods#find_last@0",
           "bodies": [
             "3630017180df61d8de8fc68f356e64d56327df7d98fe1b39b91ed0cfe555c544"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2826,7 +5115,9 @@
           "key": "ActiveRecord::FinderMethods#first@0",
           "bodies": [
             "53d297c64bb874e120f4c79954624d717d6c08ba70797d39b01d2ce3b1013377"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2834,7 +5125,9 @@
           "key": "ActiveRecord::FinderMethods#find_nth@0",
           "bodies": [
             "0804156a5e851fa3c62f5bb8b5cf2ef713fc21eda33bcf355bbe3c9bb751456f"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2842,7 +5135,9 @@
           "key": "ActiveRecord::FinderMethods#find_nth_with_limit@0",
           "bodies": [
             "76a644c9e79a08d6d3db00c40b8110ce7be97e6c73d4339637db2288fe2a91d9"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -2891,7 +5186,9 @@
           "key": "ActiveRecord::FinderMethods#take@0",
           "bodies": [
             "7d80c12934e3a70b912c80a2afa138b716b50184bc8a00a1df267d73eea8c516"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2899,7 +5196,9 @@
           "key": "ActiveRecord::FinderMethods#find_take@0",
           "bodies": [
             "0bf9627ec0585a4d19d406c35c2371d1f465ce56b1abd45f89d5236e406cd0eb"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2907,7 +5206,9 @@
           "key": "ActiveRecord::FinderMethods#find_take_with_limit@0",
           "bodies": [
             "81874d883323a77d9891ac257fcbdf9828c48b23f08dd3c3f96f1de5877be952"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2915,7 +5216,9 @@
           "key": "ActiveRecord::Relation#records@0",
           "bodies": [
             "217e443b92e4e5aec013596223e5f7f68e71c568402323d8a53c95c5f5e8c12a"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -2963,7 +5266,9 @@
           "key": "Module#delegate@0",
           "bodies": [
             "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activesupport",
@@ -2971,7 +5276,9 @@
           "key": "ActiveSupport::Delegation::<<self#generate@0",
           "bodies": [
             "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2980,7 +5287,9 @@
           "bodies": [
             "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
             "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2988,7 +5297,9 @@
           "key": "ActiveRecord::Batches#find_each@0",
           "bodies": [
             "a38961e52a68f823d9b9cb9c5e49f6dea2f60b6ab6a9e0765a00636349e77646"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -2996,7 +5307,9 @@
           "key": "ActiveRecord::Batches#find_in_batches@0",
           "bodies": [
             "514869a3ffc4370d996cdce485502826cc130ae2b4d05d949bcd8d29a05369a7"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3005,7 +5318,9 @@
           "bodies": [
             "034da0b48d43bd36634fa536a19a77d84e7e3b67974ed68d7a1fbe0e532472e3",
             "8a1928397eeec2f384caf171202aed28f0ed64bbcd258c35fb8f2f118b373d71"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3013,7 +5328,9 @@
           "key": "ActiveRecord::Batches#batch_on_loaded_relation@0",
           "bodies": [
             "e7624515879500f781fd52de02509a70d86a3a125cb1a8a0d7423d285d528eac"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3022,7 +5339,9 @@
           "bodies": [
             "3cc7f44380c2b9aa33fbce0361bbede68723742ab31b548990c2d21398862d18",
             "a60e667ec5f1af6fa57e82b5a5e56989d25a90311b5080c7d4c5b448feb9e212"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -3074,7 +5393,9 @@
           "key": "Module#delegate@0",
           "bodies": [
             "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activesupport",
@@ -3082,7 +5403,9 @@
           "key": "ActiveSupport::Delegation::<<self#generate@0",
           "bodies": [
             "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3091,7 +5414,9 @@
           "bodies": [
             "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
             "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3099,7 +5424,9 @@
           "key": "ActiveRecord::Batches#find_in_batches@0",
           "bodies": [
             "514869a3ffc4370d996cdce485502826cc130ae2b4d05d949bcd8d29a05369a7"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3108,7 +5435,9 @@
           "bodies": [
             "034da0b48d43bd36634fa536a19a77d84e7e3b67974ed68d7a1fbe0e532472e3",
             "8a1928397eeec2f384caf171202aed28f0ed64bbcd258c35fb8f2f118b373d71"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3116,7 +5445,9 @@
           "key": "ActiveRecord::Batches#batch_on_loaded_relation@0",
           "bodies": [
             "e7624515879500f781fd52de02509a70d86a3a125cb1a8a0d7423d285d528eac"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3125,7 +5456,9 @@
           "bodies": [
             "3cc7f44380c2b9aa33fbce0361bbede68723742ab31b548990c2d21398862d18",
             "a60e667ec5f1af6fa57e82b5a5e56989d25a90311b5080c7d4c5b448feb9e212"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -3176,7 +5509,9 @@
           "key": "Module#delegate@0",
           "bodies": [
             "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activesupport",
@@ -3184,7 +5519,9 @@
           "key": "ActiveSupport::Delegation::<<self#generate@0",
           "bodies": [
             "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3193,7 +5530,9 @@
           "bodies": [
             "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
             "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3202,7 +5541,9 @@
           "bodies": [
             "034da0b48d43bd36634fa536a19a77d84e7e3b67974ed68d7a1fbe0e532472e3",
             "8a1928397eeec2f384caf171202aed28f0ed64bbcd258c35fb8f2f118b373d71"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3210,7 +5551,9 @@
           "key": "ActiveRecord::Batches#batch_on_loaded_relation@0",
           "bodies": [
             "e7624515879500f781fd52de02509a70d86a3a125cb1a8a0d7423d285d528eac"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3219,7 +5562,9 @@
           "bodies": [
             "3cc7f44380c2b9aa33fbce0361bbede68723742ab31b548990c2d21398862d18",
             "a60e667ec5f1af6fa57e82b5a5e56989d25a90311b5080c7d4c5b448feb9e212"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -3269,7 +5614,9 @@
           "key": "ActiveRecord::Batches#find_each@0",
           "bodies": [
             "a38961e52a68f823d9b9cb9c5e49f6dea2f60b6ab6a9e0765a00636349e77646"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3277,7 +5624,9 @@
           "key": "ActiveRecord::Batches#find_in_batches@0",
           "bodies": [
             "514869a3ffc4370d996cdce485502826cc130ae2b4d05d949bcd8d29a05369a7"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3286,7 +5635,9 @@
           "bodies": [
             "034da0b48d43bd36634fa536a19a77d84e7e3b67974ed68d7a1fbe0e532472e3",
             "8a1928397eeec2f384caf171202aed28f0ed64bbcd258c35fb8f2f118b373d71"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3294,7 +5645,9 @@
           "key": "ActiveRecord::Batches#batch_on_loaded_relation@0",
           "bodies": [
             "e7624515879500f781fd52de02509a70d86a3a125cb1a8a0d7423d285d528eac"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3303,7 +5656,9 @@
           "bodies": [
             "3cc7f44380c2b9aa33fbce0361bbede68723742ab31b548990c2d21398862d18",
             "a60e667ec5f1af6fa57e82b5a5e56989d25a90311b5080c7d4c5b448feb9e212"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -3352,7 +5707,9 @@
           "key": "ActiveRecord::Batches#find_in_batches@0",
           "bodies": [
             "514869a3ffc4370d996cdce485502826cc130ae2b4d05d949bcd8d29a05369a7"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3361,7 +5718,9 @@
           "bodies": [
             "034da0b48d43bd36634fa536a19a77d84e7e3b67974ed68d7a1fbe0e532472e3",
             "8a1928397eeec2f384caf171202aed28f0ed64bbcd258c35fb8f2f118b373d71"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3369,7 +5728,9 @@
           "key": "ActiveRecord::Batches#batch_on_loaded_relation@0",
           "bodies": [
             "e7624515879500f781fd52de02509a70d86a3a125cb1a8a0d7423d285d528eac"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3378,7 +5739,9 @@
           "bodies": [
             "3cc7f44380c2b9aa33fbce0361bbede68723742ab31b548990c2d21398862d18",
             "a60e667ec5f1af6fa57e82b5a5e56989d25a90311b5080c7d4c5b448feb9e212"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -3427,7 +5790,9 @@
           "bodies": [
             "034da0b48d43bd36634fa536a19a77d84e7e3b67974ed68d7a1fbe0e532472e3",
             "8a1928397eeec2f384caf171202aed28f0ed64bbcd258c35fb8f2f118b373d71"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3435,7 +5800,9 @@
           "key": "ActiveRecord::Batches#batch_on_loaded_relation@0",
           "bodies": [
             "e7624515879500f781fd52de02509a70d86a3a125cb1a8a0d7423d285d528eac"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3444,7 +5811,9 @@
           "bodies": [
             "3cc7f44380c2b9aa33fbce0361bbede68723742ab31b548990c2d21398862d18",
             "a60e667ec5f1af6fa57e82b5a5e56989d25a90311b5080c7d4c5b448feb9e212"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -3491,7 +5860,9 @@
           "key": "ActiveRecord::Batches#find_each@0",
           "bodies": [
             "a38961e52a68f823d9b9cb9c5e49f6dea2f60b6ab6a9e0765a00636349e77646"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3499,7 +5870,9 @@
           "key": "ActiveRecord::Batches#find_in_batches@0",
           "bodies": [
             "514869a3ffc4370d996cdce485502826cc130ae2b4d05d949bcd8d29a05369a7"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3508,7 +5881,9 @@
           "bodies": [
             "034da0b48d43bd36634fa536a19a77d84e7e3b67974ed68d7a1fbe0e532472e3",
             "8a1928397eeec2f384caf171202aed28f0ed64bbcd258c35fb8f2f118b373d71"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3516,7 +5891,9 @@
           "key": "ActiveRecord::Batches#batch_on_loaded_relation@0",
           "bodies": [
             "e7624515879500f781fd52de02509a70d86a3a125cb1a8a0d7423d285d528eac"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3525,7 +5902,9 @@
           "bodies": [
             "3cc7f44380c2b9aa33fbce0361bbede68723742ab31b548990c2d21398862d18",
             "a60e667ec5f1af6fa57e82b5a5e56989d25a90311b5080c7d4c5b448feb9e212"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -3574,7 +5953,9 @@
           "key": "ActiveRecord::Batches#find_in_batches@0",
           "bodies": [
             "514869a3ffc4370d996cdce485502826cc130ae2b4d05d949bcd8d29a05369a7"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3583,7 +5964,9 @@
           "bodies": [
             "034da0b48d43bd36634fa536a19a77d84e7e3b67974ed68d7a1fbe0e532472e3",
             "8a1928397eeec2f384caf171202aed28f0ed64bbcd258c35fb8f2f118b373d71"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3591,7 +5974,9 @@
           "key": "ActiveRecord::Batches#batch_on_loaded_relation@0",
           "bodies": [
             "e7624515879500f781fd52de02509a70d86a3a125cb1a8a0d7423d285d528eac"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3600,7 +5985,9 @@
           "bodies": [
             "3cc7f44380c2b9aa33fbce0361bbede68723742ab31b548990c2d21398862d18",
             "a60e667ec5f1af6fa57e82b5a5e56989d25a90311b5080c7d4c5b448feb9e212"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -3649,7 +6036,9 @@
           "bodies": [
             "034da0b48d43bd36634fa536a19a77d84e7e3b67974ed68d7a1fbe0e532472e3",
             "8a1928397eeec2f384caf171202aed28f0ed64bbcd258c35fb8f2f118b373d71"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3657,7 +6046,9 @@
           "key": "ActiveRecord::Batches#batch_on_loaded_relation@0",
           "bodies": [
             "e7624515879500f781fd52de02509a70d86a3a125cb1a8a0d7423d285d528eac"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activerecord",
@@ -3666,7 +6057,9 @@
           "bodies": [
             "3cc7f44380c2b9aa33fbce0361bbede68723742ab31b548990c2d21398862d18",
             "a60e667ec5f1af6fa57e82b5a5e56989d25a90311b5080c7d4c5b448feb9e212"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -3713,7 +6106,9 @@
           "key": "FalseClass#blank?@0",
           "bodies": [
             "95518739d90ee7fb48f623944f27744419c1ff8c8d37f0974dae28b37effec12"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -3758,7 +6153,9 @@
           "key": "FalseClass#present?@0",
           "bodies": [
             "8061138d131cfed21d95f71b86186391a995a8836567cbf53acda2b5e03b5841"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -3803,7 +6200,9 @@
           "key": "NilClass#blank?@0",
           "bodies": [
             "95518739d90ee7fb48f623944f27744419c1ff8c8d37f0974dae28b37effec12"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -3848,7 +6247,9 @@
           "key": "NilClass#present?@0",
           "bodies": [
             "8061138d131cfed21d95f71b86186391a995a8836567cbf53acda2b5e03b5841"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -3893,7 +6294,9 @@
           "key": "TrueClass#blank?@0",
           "bodies": [
             "fe1d4c4e9a81f51124d0c76e011d50374f142a4d9370f82eda0d13f371495548"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -3938,7 +6341,9 @@
           "key": "TrueClass#present?@0",
           "bodies": [
             "999e3916df8648182ed569984d844df72461404c9d8b18ad0f47ef46e74888e5"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -3983,7 +6388,9 @@
           "key": "Module#delegate@0",
           "bodies": [
             "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activesupport",
@@ -3991,7 +6398,9 @@
           "key": "ActiveSupport::Delegation::<<self#generate@0",
           "bodies": [
             "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [],
@@ -4018,7 +6427,9 @@
           "key": "Devise::Controllers::Helpers.define_helpers@0",
           "bodies": [
             "fd776016b595df6232a4e615cffd24a5640b2a872ceb4d5297b0c68d6d86e519"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -4068,7 +6479,9 @@
           "key": "Devise::Controllers::Helpers.define_helpers@0",
           "bodies": [
             "fd776016b595df6232a4e615cffd24a5640b2a872ceb4d5297b0c68d6d86e519"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "devise",
@@ -4076,7 +6489,9 @@
           "key": "Devise::Controllers::Helpers#devise_controller?@0",
           "bodies": [
             "9a07aa937061d9f4f513afb5e3ae73ad4c38975e30ca6800795d1108e452f743"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "devise",
@@ -4084,7 +6499,9 @@
           "key": "Devise::Controllers::Helpers#warden@0",
           "bodies": [
             "9989d0ee2e95d27833291a1532c4e3286ba037aa2a53dfce23f852a91a8401cc"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "warden",
@@ -4092,7 +6509,9 @@
           "key": "Warden::Proxy#authenticate!@0",
           "bodies": [
             "3ebe1a3b023d6e1d2d207d39fa24e736c83ba168e1ebbabe1093bbb0a0e0b264"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "warden",
@@ -4100,7 +6519,9 @@
           "key": "Warden::Proxy#authenticate@0",
           "bodies": [
             "87e5c4161da37fcd2403d1b709e4407a4e8b19a47af52932a9b6b630da810f05"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "warden",
@@ -4108,7 +6529,9 @@
           "key": "Warden::Proxy#_perform_authentication@0",
           "bodies": [
             "45b86ec4b313fa77675b055c405fc896b5cb7cc2e6527ddf7e0a0fc5befc85a4"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "warden",
@@ -4116,7 +6539,9 @@
           "key": "Warden::Proxy#user@0",
           "bodies": [
             "e27908334e4d3813d1b99d59ed2da13a67c6ea4f31adb90cb1a370b9709bd71f"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -4124,7 +6549,9 @@
           "key": "AbstractController::Base#performed?@0",
           "bodies": [
             "b739671784db906709a6c70a8b8ccfcf3bcd618f5183a0d56e7be73ee6301ac7"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -4132,7 +6559,9 @@
           "key": "ActionController::Metal#performed?@0",
           "bodies": [
             "c10b6c5d66073a18e90304e60e91f0b748b70bd91e78448530a21aa993a32bd6"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -4140,7 +6569,9 @@
           "key": "ActionController::Metal#response_body=@0",
           "bodies": [
             "55a47a70b25269464702ab1a1ec648bdbf473b636adbdf6f3f4feb9ad41ec777"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -4149,7 +6580,9 @@
           "bodies": [
             "0786584f146cc20a0c953e32cc733d0cff39d3c64e41d27c547e66d615c3e3b3",
             "a08c2dc5480f8d69c785eab3f21777edf1dadedb23117d909c1a74977c90cb2c"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -4157,7 +6590,9 @@
           "key": "ActionController::Rendering#render_to_body@0",
           "bodies": [
             "bb7d72d4a088c86dd0914f1f0c64c77c84b7b26f59cccd5a25072e7941ac9699"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -4165,7 +6600,9 @@
           "key": "ActionController::Redirecting#redirect_to@0",
           "bodies": [
             "3b8a02cdffa11017c2de856c2b20e5f4870247989792ee61e5d5ddd1ec4a11d8"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -4173,7 +6610,9 @@
           "key": "ActionController::Head#head@0",
           "bodies": [
             "f1398fe5dee639af829644f53622a97e3215df3823a0ccc36c2b1e7daa6acaaf"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "actionpack",
@@ -4181,7 +6620,9 @@
           "key": "ActionController process_action terminator",
           "bodies": [
             "a0e79a86c6acf10a017fbdcc7748005a06bd755f9334572068c9a139c39df79b"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [],
@@ -4237,7 +6678,9 @@
           "key": "Module#delegate@0",
           "bodies": [
             "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activesupport",
@@ -4245,7 +6688,9 @@
           "key": "ActiveSupport::Delegation::<<self#generate@0",
           "bodies": [
             "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4253,7 +6698,9 @@
           "key": "FactoryBot::Definition#after@0",
           "bodies": [
             "29b9a25fff355897fe00ba690a5fdab7be0f7c8cdf285d0e60e74cfd18878cd4"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4261,7 +6708,9 @@
           "key": "FactoryBot::Definition#callback@0",
           "bodies": [
             "a36c418a5b3245c215a937f9725a3d32bef30e5dab319fe85fe9219e3f729d67"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4269,7 +6718,9 @@
           "key": "FactoryBot::Callback#run@0",
           "bodies": [
             "93ee4b4d4e91323190282521fc4ed74958d33f7f5f3e5c204586a9ed50667ae2"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4277,7 +6728,9 @@
           "key": "FactoryBot::Callback#syntax_runner@0",
           "bodies": [
             "be074db8fe94f83d98f801b78af47bdcc27b20c09e9c2064e42698425d73dcda"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -4327,7 +6780,9 @@
           "key": "Module#delegate@0",
           "bodies": [
             "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activesupport",
@@ -4335,7 +6790,9 @@
           "key": "ActiveSupport::Delegation::<<self#generate@0",
           "bodies": [
             "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4343,7 +6800,9 @@
           "key": "FactoryBot::Definition#before@0",
           "bodies": [
             "031ba4106d417dd07efc0870c1682197a4e4ce9ac5930f025bb0a5aa8ad9f712"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4351,7 +6810,9 @@
           "key": "FactoryBot::Definition#callback@0",
           "bodies": [
             "a36c418a5b3245c215a937f9725a3d32bef30e5dab319fe85fe9219e3f729d67"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4359,7 +6820,9 @@
           "key": "FactoryBot::Callback#run@0",
           "bodies": [
             "93ee4b4d4e91323190282521fc4ed74958d33f7f5f3e5c204586a9ed50667ae2"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4367,7 +6830,9 @@
           "key": "FactoryBot::Callback#syntax_runner@0",
           "bodies": [
             "be074db8fe94f83d98f801b78af47bdcc27b20c09e9c2064e42698425d73dcda"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -4417,7 +6882,9 @@
           "key": "Module#delegate@0",
           "bodies": [
             "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "activesupport",
@@ -4425,7 +6892,9 @@
           "key": "ActiveSupport::Delegation::<<self#generate@0",
           "bodies": [
             "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4433,7 +6902,9 @@
           "key": "FactoryBot::Definition#callback@0",
           "bodies": [
             "a36c418a5b3245c215a937f9725a3d32bef30e5dab319fe85fe9219e3f729d67"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4441,7 +6912,9 @@
           "key": "FactoryBot::Callback#run@0",
           "bodies": [
             "93ee4b4d4e91323190282521fc4ed74958d33f7f5f3e5c204586a9ed50667ae2"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4449,7 +6922,9 @@
           "key": "FactoryBot::Callback#syntax_runner@0",
           "bodies": [
             "be074db8fe94f83d98f801b78af47bdcc27b20c09e9c2064e42698425d73dcda"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -4498,7 +6973,9 @@
           "key": "FactoryBot::DefinitionProxy#factory@0",
           "bodies": [
             "26b2cc9a2587c96bddaef2da0ccfa1d27d2147e5774b394b756db4f798dab374"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4506,7 +6983,9 @@
           "key": "FactoryBot::Syntax::Default::DSL#factory@0",
           "bodies": [
             "ee542e23abbb9fa52cf4b223796a63928422415d524c16d44ee7c943f14e2763"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -4552,7 +7031,9 @@
           "key": "FactoryBot::DefinitionProxy#initialize_with@0",
           "bodies": [
             "4a61f4ddaef7040a06daceb895a02177d2ff3be4524e50c6bafbfa81b276b698"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4560,7 +7041,9 @@
           "key": "FactoryBot::Definition#define_constructor@0",
           "bodies": [
             "af330a631cf19a2723231f0c590e888d1ae3d6452971d2f2083006d87a14deec"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4568,7 +7051,9 @@
           "key": "FactoryBot::AttributeAssigner#build_class_instance@0",
           "bodies": [
             "8abea6cb8c46853b02ecff2e930644ca53fc449d6da4f73c08c461691b079464"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4576,7 +7061,9 @@
           "key": "FactoryBot::AttributeAssigner#method_tracking_evaluator@0",
           "bodies": [
             "6926e63f33dfb30c99801ec857e59222671346091ecf5c38ef86d3550028791a"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -4624,7 +7111,9 @@
           "key": "FactoryBot::DefinitionProxy#trait@0",
           "bodies": [
             "4ade84d52f2e3b44337f5b10c5776e82ca5d890e5662207d39f73adcb49a2515"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4632,7 +7121,9 @@
           "key": "FactoryBot::Trait#initialize@0",
           "bodies": [
             "9e667f3896315e6f0ee36d490e3a2a208b64ff23734bac6c8bd1008ceae515cd"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -4678,7 +7169,9 @@
           "key": "FactoryBot::DefinitionProxy#transient@0",
           "bodies": [
             "e6d00477ddc6a58d8d76ddfad7b887b612e9b75d07d891564f62cce73f17f810"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -4723,7 +7216,9 @@
           "key": "FactoryBot::Syntax::Default#define@0",
           "bodies": [
             "84cc08186c95a670b1e46f5b0b01467d50765746b08800967afac2649577e9a0"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4731,7 +7226,9 @@
           "key": "FactoryBot::Syntax::Default::DSL.run@0",
           "bodies": [
             "2ddd092f1cb55620b82959f5746b07b446823b7825d60d60ac916ec1f5c5af75"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -4777,7 +7274,9 @@
           "key": "FactoryBot::Syntax::Default::DSL#factory@0",
           "bodies": [
             "ee542e23abbb9fa52cf4b223796a63928422415d524c16d44ee7c943f14e2763"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -4822,7 +7321,9 @@
           "key": "FactoryBot::Syntax::Default::DSL#trait@0",
           "bodies": [
             "dd94ed9b38a421daedde6704ec41e49b9e27033ed222c2a2a36cec6bf0f11464"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4830,7 +7331,9 @@
           "key": "FactoryBot::Trait#initialize@0",
           "bodies": [
             "9e667f3896315e6f0ee36d490e3a2a208b64ff23734bac6c8bd1008ceae515cd"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -4876,7 +7379,9 @@
           "key": "FactoryBot::DefinitionProxy#method_missing@0",
           "bodies": [
             "0c47bc5136a170df95036c97d67b4ce5fb592f31f7a3caf36565620253c44bf0"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4884,7 +7389,9 @@
           "key": "FactoryBot::DefinitionProxy#__declare_attribute__@0",
           "bodies": [
             "ab7b703fb03def09e343762150d417cf87d3e90ee75b07e2667e5146aa41ddaa"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4892,7 +7399,9 @@
           "key": "FactoryBot::DefinitionProxy#__valid_association_options?@0",
           "bodies": [
             "c5cbb79d7b000d7e186a50e968f5cf5efb637a4f1b835c26847cc5bdac69edd4"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4900,7 +7409,9 @@
           "key": "FactoryBot::DefinitionProxy#add_attribute@0",
           "bodies": [
             "02b386ab52c9fb820d80dc2fbf257453f940de7e80330734de07db71801f2d85"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4908,7 +7419,9 @@
           "key": "FactoryBot::DefinitionProxy#association@0",
           "bodies": [
             "781709c24dba6c5cc518f6dabd23834a32207e3b005230d086ce6910942f1ac6"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4916,7 +7429,9 @@
           "key": "FactoryBot::Attribute::Dynamic#to_proc@0",
           "bodies": [
             "f5301ae2e17253e814a26164844c69358c86784a922ca89a60b3678c05ce0cb1"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4924,7 +7439,9 @@
           "key": "FactoryBot::Evaluator.define_attribute@0",
           "bodies": [
             "a2b309f5c0192ea35207d6aaf96639a82f22395affab08db39b9f091619ab096"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4932,7 +7449,9 @@
           "key": "FactoryBot::EvaluatorClassDefiner#initialize@0",
           "bodies": [
             "f3163f7d62ce34be8a38ba9c89da894394f741fa8f13ff99c1f481a422d7bd40"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "factory_bot",
@@ -4940,7 +7459,9 @@
           "key": "FactoryBot::EvaluatorClassDefiner#evaluator_class@0",
           "bodies": [
             "246f209efe0e2bdbf31deecb1b1cc5275fa2b4c4777b1eda6ca0d2edb95f68ee"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [],
@@ -4989,7 +7510,9 @@
           "key": "Parslet::ClassMethods#rule@0",
           "bodies": [
             "e5ae4dec6a1450369cd9c488e71f90d8b43f857d6adb0957d2f9cb1b7c092c55"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "parslet",
@@ -4997,7 +7520,9 @@
           "key": "Parslet::Atoms::Entity#initialize@0",
           "bodies": [
             "84aaab2b6f6776d458985b739416ddfdc2dbf92128b6eb8df24072f63a8279b1"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "parslet",
@@ -5005,7 +7530,9 @@
           "key": "Parslet::Atoms::Entity#parslet@0",
           "bodies": [
             "819795e2f70a2dbce9e9ef3bb3f8f34a865ed84bc40eaa30eaf536201ec6b847"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -5052,7 +7579,9 @@
           "key": "Rails::<<self#application@0",
           "bodies": [
             "f3c9e3b78d9eb3ddce6d3133c8eb79a98edfdbcb54a877659166e2207fa1a9fe"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -5105,7 +7634,9 @@
           "key": "Rails::<<self#configuration@0",
           "bodies": [
             "cd5161846f8e05e0e3dd8a9da2ad9667e005a074609803e23940b8545079dc0d"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "railties",
@@ -5113,7 +7644,9 @@
           "key": "Rails::<<self#application@0",
           "bodies": [
             "f3c9e3b78d9eb3ddce6d3133c8eb79a98edfdbcb54a877659166e2207fa1a9fe"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "railties",
@@ -5121,7 +7654,9 @@
           "key": "Rails::Application#config@0",
           "bodies": [
             "3a0f571c6b5874b01b1381cc6e0876c5d8f8aa334e2c1d7bb60221cdbe22b3a6"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -5174,7 +7709,9 @@
           "key": "Rails::Application#config@0",
           "bodies": [
             "3a0f571c6b5874b01b1381cc6e0876c5d8f8aa334e2c1d7bb60221cdbe22b3a6"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -5227,7 +7764,9 @@
           "key": "RSpec::Matchers#method_missing@0",
           "bodies": [
             "3846f13cc990f8fe0228d6859a97e0478a8b1e4aaf8ca481e4f1f1bc226ca2a5"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [],
@@ -5268,7 +7807,9 @@
           "key": "RSpec::Rails.add_test_type_configurations@0",
           "bodies": [
             "fce5ab2f427571406f2a795b55ab35886bf396f5c8a48825afab50c49c905178"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "rspec-rails",
@@ -5276,7 +7817,9 @@
           "key": "RSpec::Rails.initialize_configuration@0",
           "bodies": [
             "5746eb0a3169c5d672862312fec8f1a2bfbf86ea4bd6b3c091a281cc018d4e15"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "rspec-rails",
@@ -5284,7 +7827,9 @@
           "key": "RSpec::Rails#infer_spec_type_from_file_location!@0",
           "bodies": [
             "923fc62bdb1ae16bc542dc7c74310776f9221f0c500d410069d7102f004e7481"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [],
@@ -5325,7 +7870,9 @@
           "key": "Turbo::StreamsHelper#turbo_stream@0",
           "bodies": [
             "32b96b82ff755c9614c82d0c23f61f468c77c24141b1f82bd7562780b3c8163c"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "turbo-rails",
@@ -5333,7 +7880,9 @@
           "key": "Turbo::Streams::TagBuilder#initialize@0",
           "bodies": [
             "82b686e9e1b8c25ea29c9d7bf326a32eb7fd310b6c4e768125784e01983dddf9"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "turbo-rails",
@@ -5341,7 +7890,9 @@
           "key": "Turbo::Streams::TagBuilder#replace@0",
           "bodies": [
             "f8e01a14024105481a045dd5b79f5f9f093a7614fc6c2ad080aa50c3971ae87a"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "turbo-rails",
@@ -5349,7 +7900,9 @@
           "key": "Turbo::Streams::TagBuilder#replace_all@0",
           "bodies": [
             "6d090a5386a886aec6bea09d3a1efff918a81e3ac4830413415b4ebb22e67cd8"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "turbo-rails",
@@ -5357,7 +7910,9 @@
           "key": "Turbo::Streams::TagBuilder#update@0",
           "bodies": [
             "b33cead497611ebd6b1cc13759f215fd494ea314396b4aa9a36ae89f57ce7737"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "turbo-rails",
@@ -5365,7 +7920,9 @@
           "key": "Turbo::Streams::TagBuilder#update_all@0",
           "bodies": [
             "4ed72caef87967de841f1433c9be808717726a4981a2f780844c763880adc852"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "turbo-rails",
@@ -5373,7 +7930,9 @@
           "key": "Turbo::Streams::TagBuilder#append@0",
           "bodies": [
             "1995920c7208a5ebffd930578cfe67c8b76c5a32d18ffef4f51b3699ab805c09"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "turbo-rails",
@@ -5381,7 +7940,9 @@
           "key": "Turbo::Streams::TagBuilder#append_all@0",
           "bodies": [
             "6083b5e9df756391a802cd126bafd837552f7bf3015515a7fde63cbb1c581924"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "turbo-rails",
@@ -5389,7 +7950,9 @@
           "key": "Turbo::Streams::TagBuilder#prepend@0",
           "bodies": [
             "d63a4bba12b34264b2f9af2d5c9cd49efdcc272dbc3e6df9bb3ba424ebc25946"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "turbo-rails",
@@ -5397,7 +7960,9 @@
           "key": "Turbo::Streams::TagBuilder#prepend_all@0",
           "bodies": [
             "39dfe008c69163a8220e9bf40adbcae764f483d061ae6278aeac849e1f9200fc"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "turbo-rails",
@@ -5405,7 +7970,9 @@
           "key": "Turbo::Streams::TagBuilder#before@0",
           "bodies": [
             "cefd056a6f73ec658a8c09a44726fefc023b6f01aa8d1bf0b85596c1e984fdc5"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "turbo-rails",
@@ -5413,7 +7980,9 @@
           "key": "Turbo::Streams::TagBuilder#before_all@0",
           "bodies": [
             "24eb6480cabfcea9d1c2ed322eb6b423a911af25bb2f5dcc6861af881c4c5719"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "turbo-rails",
@@ -5421,7 +7990,9 @@
           "key": "Turbo::Streams::TagBuilder#after@0",
           "bodies": [
             "70bd483d66857229fab5df8651b4678f4564910603dc45bbf83772076d8f8b7e"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "turbo-rails",
@@ -5429,7 +8000,9 @@
           "key": "Turbo::Streams::TagBuilder#after_all@0",
           "bodies": [
             "9b7cf7b6901d22292a0f19ebc20db209c6e618f85785c145e838e487cad0d73b"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "turbo-rails",
@@ -5437,7 +8010,9 @@
           "key": "Turbo::Streams::TagBuilder#action@0",
           "bodies": [
             "548b06c44e2f8954003cb3b3d033a570fefce44d5c3cfffa05a49dc6d3fbfc0f"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "turbo-rails",
@@ -5445,7 +8020,9 @@
           "key": "Turbo::Streams::TagBuilder#action_all@0",
           "bodies": [
             "285e16d2a21af051882d6e9749bc1306e3877ea0f85ca3c9a7085f64e87dca6f"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         },
         {
           "gem": "turbo-rails",
@@ -5454,7 +8031,9 @@
           "bodies": [
             "3085de6574e0d7788fc7a394b54589de90e0fa07147b5c0067765284c3f0f3b7",
             "8f0887332b820693172e0b61f0fb1b0645bcf3601124074367a4be31b7ed8888"
-          ]
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [],
