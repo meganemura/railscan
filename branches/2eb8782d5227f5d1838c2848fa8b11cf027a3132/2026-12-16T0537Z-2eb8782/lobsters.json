@@ -1,197 +1,209 @@
 {
   "target": "lobsters",
-  "sigfactory": "1d7942012518810878f0ef500e6c5495b9a0daeb",
+  "sigfactory": "2eb8782d5227f5d1838c2848fa8b11cf027a3132",
   "target_commit": "264d5897677300c3bea944ac4e6aa5fa54bf1d62",
-  "started": "2026-12-16T03:33:16Z",
+  "started": "2026-12-16T05:38:02Z",
   "status": 0,
   "stages": [
     [
       "prepare static copy",
-      0.137
+      0.136
     ],
     [
       "prepare archives",
-      0.309
+      0.303
     ],
     [
       "prepare booted copy",
-      0.005
+      0.003
     ],
     [
       "prepare shop bundle",
-      0.005
+      0.003
     ],
     [
       "reached and inventory",
-      15.083
+      15.174
     ],
     [
       "conformance action_callbacks",
-      42.605
+      45.128
     ],
     [
       "conformance actions",
-      20.633
+      19.171
     ],
     [
       "conformance application_surface",
-      2.219
+      2.686
     ],
     [
       "conformance assertion_calls",
-      6.75
+      5.863
     ],
     [
       "conformance assertions",
-      10.965
+      9.524
     ],
     [
       "conformance association_extensions",
-      2.585
+      1.862
     ],
     [
       "conformance association_macros",
-      0.783
+      0.624
     ],
     [
       "conformance attribute_aliases",
-      2.639
+      1.913
     ],
     [
       "conformance attribute_index",
-      5.433
+      5.873
+    ],
+    [
+      "conformance blank_literals",
+      1.383
     ],
     [
       "conformance cable_assertions",
-      10.265
+      10.878
     ],
     [
       "conformance capybara",
-      2.512
+      1.832
     ],
     [
       "conformance collection_counts",
-      2.472
+      1.759
     ],
     [
       "conformance column_plucks",
-      2.455
+      1.952
     ],
     [
       "conformance column_predicates",
-      3.385
+      2.762
     ],
     [
       "conformance column_writers",
-      4.471
+      3.256
     ],
     [
       "conformance concerns",
-      2.582
+      2.572
     ],
     [
       "conformance constants",
-      2.772
+      2.13
     ],
     [
       "conformance construction",
-      2.479
+      1.798
     ],
     [
       "conformance controller_responses",
-      2.663
+      1.871
     ],
     [
       "conformance controller_tests",
-      2.683
+      1.742
     ],
     [
       "conformance cookie_writers",
-      2.6
+      1.734
     ],
     [
       "conformance cookies",
-      2.483
+      1.898
     ],
     [
       "conformance cop_base",
-      2.569
+      1.759
     ],
     [
       "conformance core_ext",
-      2.447
+      1.874
     ],
     [
       "conformance data_members",
-      0.664
+      0.639
     ],
     [
       "conformance delegated_types",
-      2.263
+      1.875
+    ],
+    [
+      "conformance delegations",
+      1.771
     ],
     [
       "conformance duration",
-      2.424
+      1.839
     ],
     [
       "conformance effects",
-      4.28
+      3.141
     ],
     [
       "conformance enum_members",
-      2.43
+      1.905
     ],
     [
       "conformance extended_collections",
       0.0
     ],
     [
+      "conformance fixture_readers",
+      1.807
+    ],
+    [
       "conformance flash_and_session",
-      2.547
+      1.884
     ],
     [
       "conformance flow",
-      2.402
+      1.958
     ],
     [
       "conformance global_id",
-      21.606
+      22.736
     ],
     [
       "conformance helper_methods",
-      2.251
+      1.851
     ],
     [
       "conformance integer_keys",
-      2.499
+      1.927
     ],
     [
       "conformance integration",
-      2.474
+      1.889
     ],
     [
       "conformance job_concurrency",
-      17.337
+      17.111
     ],
     [
       "conformance joined_relations",
-      2.406
+      2.091
     ],
     [
       "conformance mailbox_mail",
-      11.256
+      11.205
     ],
     [
       "conformance missing_delegation",
-      2.37
+      1.857
     ],
     [
       "conformance model_errors",
-      2.535
+      1.781
     ],
     [
       "conformance money",
-      2.39
+      2.032
     ],
     [
       "conformance named_scopes",
@@ -199,35 +211,35 @@
     ],
     [
       "conformance numeric_parsers",
-      2.619
+      2.046
     ],
     [
       "conformance objects",
-      2.635
+      2.096
     ],
     [
       "conformance order_columns",
-      4.954
+      3.724
     ],
     [
       "conformance page_caching",
-      40.307
+      39.898
     ],
     [
       "conformance perform_all_later",
-      2.252
+      1.847
     ],
     [
       "conformance plucked_columns",
-      2.393
+      2.27
     ],
     [
       "conformance polymorphic_associations",
-      2.215
+      1.896
     ],
     [
       "conformance postgres_timestamps",
-      4.002
+      3.477
     ],
     [
       "conformance predicates",
@@ -235,83 +247,87 @@
     ],
     [
       "conformance primary_abstract_class",
-      2.39
+      1.745
     ],
     [
       "conformance query_conditions",
-      2.698
+      2.02
     ],
     [
       "conformance reader_expressions",
-      2.285
+      1.71
     ],
     [
       "conformance record_callbacks",
-      2.4
+      1.791
     ],
     [
       "conformance redirect_assertions",
-      2.353
+      1.834
     ],
     [
       "conformance redirects",
-      2.477
+      1.832
     ],
     [
       "conformance relation_class_methods",
-      2.398
+      1.813
     ],
     [
       "conformance relation_iteration",
-      2.503
+      1.76
     ],
     [
       "conformance request_and_response",
-      2.546
+      1.912
     ],
     [
       "conformance route_parameters",
-      17.231
+      16.376
     ],
     [
       "conformance routes",
-      23.893
+      22.503
     ],
     [
       "conformance saved_belongs_to_readers",
-      2.475
+      1.777
     ],
     [
       "conformance saved_column_readers",
-      2.435
+      1.821
     ],
     [
       "conformance scalars",
-      4.38
+      3.453
     ],
     [
       "conformance selected_columns",
-      2.466
+      1.813
     ],
     [
       "conformance singular_associations",
-      2.47
+      1.876
     ],
     [
       "conformance sqlite_datetimes",
-      2.548
+      1.824
+    ],
+    [
+      "conformance stream_partials",
+      48.722
     ],
     [
       "conformance strong_parameters",
-      5.226
+      3.409
     ],
     [
       "conformance subqueries",
-      2.697
+      1.844
     ],
     [
       "conformance through_associations",
-      2.492
+      1.835
     ],
     [
       "conformance through_collections",
@@ -319,131 +335,135 @@
     ],
     [
       "conformance transaction",
-      2.469
+      1.807
     ],
     [
       "conformance turbo_test_helper",
-      19.091
+      22.647
     ],
     [
       "conformance typed_ids",
-      2.353
+      1.839
     ],
     [
       "conformance unsaved_callbacks",
-      2.399
+      1.992
     ],
     [
       "conformance updates",
-      2.41
+      2.515
     ],
     [
       "conformance validations",
-      2.39
+      2.408
     ],
     [
       "conformance virtual_attributes",
-      2.389
+      1.779
     ],
     [
       "conformance model queries",
-      2.366
+      2.341
     ],
     [
       "conformance writers",
-      11.786
+      14.26
     ],
     [
       "conformance gem constants",
-      2.189
+      2.289
     ],
     [
       "conformance library surface",
-      6.02
+      9.287
     ],
     [
       "evidence check",
-      0.648
+      0.696
     ],
     [
       "signatures",
-      213.887
+      217.47
     ],
     [
       "validate",
-      16.189
+      15.894
     ],
     [
       "lean gem constants",
-      0.499
+      0.473
     ],
     [
       "validate contracts",
-      36.242
+      37.683
     ],
     [
       "certificate action_callbacks",
-      1.102
+      1.084
     ],
     [
       "certificate actions",
-      0.011
+      0.008
     ],
     [
       "certificate application_surface",
-      2.968
+      2.874
     ],
     [
       "certificate assertion_calls",
-      1.172
+      0.932
     ],
     [
       "certificate assertions",
-      1.046
+      1.151
     ],
     [
       "certificate association_extensions",
-      0.017
+      0.027
     ],
     [
       "certificate association_macros",
-      3.167
+      3.195
     ],
     [
       "certificate attribute_aliases",
-      0.009
+      0.007
     ],
     [
       "certificate attribute_index",
-      9.73
+      9.524
+    ],
+    [
+      "certificate blank_literals",
+      0.011
     ],
     [
       "certificate cable_assertions",
-      1.241
+      1.252
     ],
     [
       "certificate capybara",
-      0.012
+      0.008
     ],
     [
       "certificate collection_counts",
-      2.477
+      2.201
     ],
     [
       "certificate column_plucks",
-      20.102
+      19.089
     ],
     [
       "certificate column_predicates",
-      32.824
+      30.729
     ],
     [
       "certificate column_writers",
-      26.314
+      25.453
     ],
     [
       "certificate concerns",
-      0.047
+      0.714
     ],
     [
       "certificate constants",
@@ -451,251 +471,263 @@
     ],
     [
       "certificate construction",
-      0.011
+      0.007
     ],
     [
       "certificate controller_responses",
-      1.174
+      1.527
     ],
     [
       "certificate controller_tests",
-      0.011
+      0.013
     ],
     [
       "certificate cookie_writers",
-      1.311
+      1.592
     ],
     [
       "certificate cookies",
-      1.766
+      1.564
     ],
     [
       "certificate cop_base",
-      1.931
+      1.851
     ],
     [
       "certificate core_ext",
-      1.975
+      1.965
     ],
     [
       "certificate data_members",
-      1.73
+      2.592
     ],
     [
       "certificate delegated_types",
-      0.009
+      0.01
+    ],
+    [
+      "certificate delegations",
+      0.005
     ],
     [
       "certificate duration",
-      2.314
+      1.962
     ],
     [
       "certificate effects",
-      0.01
+      0.008
     ],
     [
       "certificate enum_members",
-      0.01
+      0.007
     ],
     [
       "certificate extended_collections",
-      0.011
+      0.007
+    ],
+    [
+      "certificate fixture_readers",
+      0.005
     ],
     [
       "certificate flash_and_session",
-      0.013
+      0.006
     ],
     [
       "certificate flow",
-      6.441
+      6.193
     ],
     [
       "certificate global_id",
-      11.535
+      10.982
     ],
     [
       "certificate helper_methods",
-      0.012
+      0.005
     ],
     [
       "certificate integer_keys",
-      0.012
+      0.005
     ],
     [
       "certificate integration",
-      0.019
+      0.007
     ],
     [
       "certificate job_concurrency",
-      2.481
+      2.269
     ],
     [
       "certificate joined_relations",
-      13.333
+      12.255
     ],
     [
       "certificate mailbox_mail",
-      0.014
-    ],
-    [
-      "certificate missing_delegation",
-      0.01
-    ],
-    [
-      "certificate model_errors",
-      0.008
-    ],
-    [
-      "certificate money",
-      0.027
-    ],
-    [
-      "certificate named_scopes",
-      3.416
-    ],
-    [
-      "certificate numeric_parsers",
-      0.033
-    ],
-    [
-      "certificate objects",
-      0.029
-    ],
-    [
-      "certificate order_columns",
-      9.992
-    ],
-    [
-      "certificate page_caching",
-      1.197
-    ],
-    [
-      "certificate perform_all_later",
-      2.234
-    ],
-    [
-      "certificate plucked_columns",
-      0.01
-    ],
-    [
-      "certificate polymorphic_associations",
-      1.11
-    ],
-    [
-      "certificate postgres_timestamps",
-      0.01
-    ],
-    [
-      "certificate predicates",
       0.009
     ],
     [
-      "certificate primary_abstract_class",
-      2.169
+      "certificate missing_delegation",
+      0.009
     ],
     [
-      "certificate query_conditions",
-      18.112
+      "certificate model_errors",
+      0.005
     ],
     [
-      "certificate reader_expressions",
-      0.02
+      "certificate money",
+      0.014
     ],
     [
-      "certificate record_callbacks",
-      2.726
+      "certificate named_scopes",
+      3.534
     ],
     [
-      "certificate redirect_assertions",
-      0.008
+      "certificate numeric_parsers",
+      0.022
     ],
     [
-      "certificate redirects",
-      3.361
-    ],
-    [
-      "certificate relation_class_methods",
-      0.008
-    ],
-    [
-      "certificate relation_iteration",
-      3.302
-    ],
-    [
-      "certificate request_and_response",
-      0.011
-    ],
-    [
-      "certificate route_parameters",
-      2.919
-    ],
-    [
-      "certificate routes",
-      1.647
-    ],
-    [
-      "certificate saved_belongs_to_readers",
-      0.019
-    ],
-    [
-      "certificate saved_column_readers",
-      5.098
-    ],
-    [
-      "certificate scalars",
-      1.49
-    ],
-    [
-      "certificate selected_columns",
-      14.539
-    ],
-    [
-      "certificate singular_associations",
-      0.02
-    ],
-    [
-      "certificate sqlite_datetimes",
-      1.648
-    ],
-    [
-      "certificate strong_parameters",
-      2.039
-    ],
-    [
-      "certificate subqueries",
-      9.457
-    ],
-    [
-      "certificate through_associations",
-      0.018
-    ],
-    [
-      "certificate through_collections",
-      0.017
-    ],
-    [
-      "certificate transaction",
-      2.438
-    ],
-    [
-      "certificate turbo_test_helper",
-      0.013
-    ],
-    [
-      "certificate typed_ids",
+      "certificate objects",
       0.016
     ],
     [
-      "certificate unsaved_callbacks",
+      "certificate order_columns",
+      9.986
+    ],
+    [
+      "certificate page_caching",
+      1.103
+    ],
+    [
+      "certificate perform_all_later",
+      2.057
+    ],
+    [
+      "certificate plucked_columns",
+      0.007
+    ],
+    [
+      "certificate polymorphic_associations",
+      1.24
+    ],
+    [
+      "certificate postgres_timestamps",
+      0.008
+    ],
+    [
+      "certificate predicates",
+      0.006
+    ],
+    [
+      "certificate primary_abstract_class",
+      1.954
+    ],
+    [
+      "certificate query_conditions",
+      17.463
+    ],
+    [
+      "certificate reader_expressions",
       0.013
     ],
     [
+      "certificate record_callbacks",
+      2.978
+    ],
+    [
+      "certificate redirect_assertions",
+      0.009
+    ],
+    [
+      "certificate redirects",
+      3.242
+    ],
+    [
+      "certificate relation_class_methods",
+      0.007
+    ],
+    [
+      "certificate relation_iteration",
+      2.855
+    ],
+    [
+      "certificate request_and_response",
+      0.008
+    ],
+    [
+      "certificate route_parameters",
+      2.85
+    ],
+    [
+      "certificate routes",
+      1.445
+    ],
+    [
+      "certificate saved_belongs_to_readers",
+      0.006
+    ],
+    [
+      "certificate saved_column_readers",
+      5.71
+    ],
+    [
+      "certificate scalars",
+      1.591
+    ],
+    [
+      "certificate selected_columns",
+      14.617
+    ],
+    [
+      "certificate singular_associations",
+      0.016
+    ],
+    [
+      "certificate sqlite_datetimes",
+      1.77
+    ],
+    [
+      "certificate stream_partials",
+      0.006
+    ],
+    [
+      "certificate strong_parameters",
+      1.728
+    ],
+    [
+      "certificate subqueries",
+      9.259
+    ],
+    [
+      "certificate through_associations",
+      0.013
+    ],
+    [
+      "certificate through_collections",
+      0.007
+    ],
+    [
+      "certificate transaction",
+      2.514
+    ],
+    [
+      "certificate turbo_test_helper",
+      0.009
+    ],
+    [
+      "certificate typed_ids",
+      0.014
+    ],
+    [
+      "certificate unsaved_callbacks",
+      0.007
+    ],
+    [
       "certificate updates",
-      1.748
+      2.348
     ],
     [
       "certificate validations",
-      1.995
+      2.429
     ],
     [
       "certificate virtual_attributes",
@@ -703,70 +735,70 @@
     ],
     [
       "certificate skeleton",
-      3.606
+      3.368
     ],
     [
       "certificate model queries",
-      2.086
+      2.068
     ],
     [
       "evidence check again",
-      0.644
+      0.652
     ],
     [
       "job: gem_app",
-      31.358
+      29.886
     ],
     [
       "job: own_results",
-      89.932
+      82.799
     ],
     [
       "job: rename",
-      0.324
+      11.326
     ],
     [
       "job: renamable",
-      259.145
+      216.413
     ],
     [
       "job: refusal_sets",
-      3.07
+      2.499
     ],
     [
       "job: unresolved",
-      54.667
+      47.768
     ],
     [
       "job: full_check",
-      213.65
+      182.024
     ],
     [
       "job: full_check_tests",
-      424.317
+      353.305
     ]
   ],
-  "conformances_reused": 66,
+  "conformances_reused": 69,
   "gem": {
     "status": 0,
-    "check_lines": 240,
+    "check_lines": 216,
     "check_lines_by_id": {
       "Ruby::ArgumentTypeMismatch": 10,
-      "Ruby::NoMethod": 172,
+      "Ruby::NoMethod": 148,
       "Ruby::UnannotatedEmptyCollection": 48,
       "Ruby::UnexpectedPositionalArgument": 1,
-      "Ruby::UnresolvedOverloading": 8,
-      "Sigfactory::ChangedRead": 1
+      "Ruby::UnresolvedOverloading": 7,
+      "Sigfactory::ChangedRead": 2
     },
-    "untyped_calls": 3560,
+    "untyped_calls": 3529,
     "untyped_roots": {
       "nodes": {
         "ivar": 759,
-        "send": 479,
-        "lvar": 1714,
+        "send": 475,
+        "lvar": 1713,
         "const": 293,
         "int": 22,
-        "begin": 84,
+        "begin": 83,
         "(none)": 17,
         "ivasgn": 1,
         "dstr": 1,
@@ -795,7 +827,6 @@
         "self#cookies": 5,
         "::ActiveRecord::AttributeMethods::Dirty#saved_changes": 4,
         "::Comment#current_vote": 4,
-        "::Comment#parent_comment": 4,
         "::FlaggedCommenters#aggregates": 4,
         "::InactiveUser.inactive_user": 4,
         "::Story#editor": 4,
@@ -805,6 +836,7 @@
         "::ActionMailer::Base#mail": 3,
         "::ActiveRecord::Core::ClassMethods#arel_table": 3,
         "::Comment#markeddown_comment": 3,
+        "::Comment#parent_comment": 3,
         "::ModNotification#notifiable": 3,
         "::Search#parse_tree": 3,
         "::Story#similar_stories": 3,
@@ -828,7 +860,6 @@
         "::ShortId::CandidateId#klass": 2,
         "::Story#is_gone?": 2,
         "::Story#most_recent_similar": 2,
-        "::Story#topic": 2,
         "::SuggestedTagging::ActiveRecord_Relation#group": 2,
         "::SuggestedTitle::ActiveRecord_Relation#group": 2,
         "::Tag.active": 2,
@@ -859,7 +890,6 @@
         "::Kernel#rand": 1,
         "::Link#from_story": 1,
         "::LoginController#find_twofa_user": 1,
-        "::Message#author": 1,
         "::Mod::MailMessagesController#mod_mail_message_params": 1,
         "::Mod::ModController#default_periods": 1,
         "::Mod::StoriesController#story_params": 1,
@@ -1374,19 +1404,11 @@
       },
       {
         "path": "app/models/comment.rb",
-        "line": 246,
-        "column": 38,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::Comment | nil)` does not have method `thread_id`"
-      },
-      {
-        "path": "app/models/comment.rb",
         "line": 247,
-        "column": 34,
+        "column": 19,
         "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::Comment | nil)` does not have method `depth`"
+        "id": "Sigfactory::ChangedRead",
+        "message": "Comment#parent_comment can be nil here. It was checked on line 245, but the call thread_id= on line 246 can change it."
       },
       {
         "path": "app/models/comment.rb",
@@ -1411,14 +1433,6 @@
         "severity": "error",
         "id": "Ruby::NoMethod",
         "message": "Type `(::Comment | nil)` does not have method `thread_id`"
-      },
-      {
-        "path": "app/models/comment.rb",
-        "line": 292,
-        "column": 55,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::Comment | nil)` does not have method `created_at`"
       },
       {
         "path": "app/models/comment.rb",
@@ -1579,14 +1593,6 @@
         "severity": "warning",
         "id": "Ruby::UnannotatedEmptyCollection",
         "message": "Empty hash doesn't have type annotation"
-      },
-      {
-        "path": "app/models/message.rb",
-        "line": 29,
-        "column": 31,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::User | nil)` does not have method `wearable_hats`"
       },
       {
         "path": "app/models/message.rb",
@@ -2318,14 +2324,6 @@
       },
       {
         "path": "app/models/story.rb",
-        "line": 227,
-        "column": 50,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `match`"
-      },
-      {
-        "path": "app/models/story.rb",
         "line": 232,
         "column": 13,
         "severity": "error",
@@ -2398,70 +2396,6 @@
       },
       {
         "path": "app/models/story.rb",
-        "line": 331,
-        "column": 10,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `match?`"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 332,
-        "column": 10,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `match?`"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 333,
-        "column": 10,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `match?`"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 334,
-        "column": 10,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `match?`"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 335,
-        "column": 10,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `match?`"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 336,
-        "column": 10,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `match?`"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 337,
-        "column": 10,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `match?`"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 338,
-        "column": 10,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `match?`"
-      },
-      {
-        "path": "app/models/story.rb",
         "line": 341,
         "column": 12,
         "severity": "error",
@@ -2491,78 +2425,6 @@
         "severity": "error",
         "id": "Ruby::NoMethod",
         "message": "Story#user can be nil here. check_not_brigading runs before the record is saved: a validate block calls it. nil has no method username."
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 369,
-        "column": 10,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `start_with?`"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 375,
-        "column": 22,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `match?`"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 376,
-        "column": 10,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `match?`"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 377,
-        "column": 10,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `match?`"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 378,
-        "column": 10,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `match?`"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 379,
-        "column": 10,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `match?`"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 380,
-        "column": 10,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `match?`"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 381,
-        "column": 10,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `match?`"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 382,
-        "column": 10,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `match?`"
       },
       {
         "path": "app/models/story.rb",
@@ -2627,22 +2489,6 @@
         "severity": "error",
         "id": "Ruby::NoMethod",
         "message": "Type `(::ActiveSupport::TimeWithZone | nil)` does not have method `>=`"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 783,
-        "column": 28,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::Topic | nil)` does not have method `headline_id`"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 787,
-        "column": 28,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::Topic | nil)` does not have method `headline_id`"
       },
       {
         "path": "app/models/story.rb",
@@ -2715,14 +2561,6 @@
         "severity": "warning",
         "id": "Ruby::UnannotatedEmptyCollection",
         "message": "Empty array doesn't have type annotation"
-      },
-      {
-        "path": "app/models/story.rb",
-        "line": 1056,
-        "column": 9,
-        "severity": "error",
-        "id": "Ruby::UnresolvedOverloading",
-        "message": "Cannot find compatible overloading of method `new` of type `singleton(::Link)`"
       },
       {
         "path": "app/models/story.rb",
@@ -2826,8 +2664,8 @@
       "methods_typed": 296,
       "ivars": 225,
       "ivars_typed": 104,
-      "untyped_calls": 3429,
-      "check_lines": 548
+      "untyped_calls": 3398,
+      "check_lines": 524
     }
   },
   "renamable": {
@@ -2879,6 +2717,9 @@
     "interfaces": {
       "::UsersHelper::_View": 1
     },
+    "compiled_templates": 0,
+    "checked_templates": 0,
+    "noted_files": 28,
     "sources": {
       "instance variable @story of ::StoriesController": {
         "unlocks": 3,
@@ -2938,9 +2779,9 @@
       "_ is declared by a library, which tydy does not change": 43,
       "&:_ calls the method by name": 33,
       "_(:_) names the method by a literal": 30,
+      "the type checker could not resolve the call (_) on _": 22,
       "a call of index in a file the type checker did not read": 21,
       "the symbol :index in a file the type checker did not read": 21,
-      "the type checker could not resolve the call (_) on _": 20,
       "Rails renders this template by default for index, so its file name follows the action's name": 19,
       "_ may inherit from _ but is missing from its RBS descendants": 17,
       "a call of perform in a file the type checker did not read": 16,
@@ -3305,7 +3146,7 @@
       "the symbol :username in a file the type checker did not read": 1,
       "the symbol :valid? in a file the type checker did not read": 1
     },
-    "seconds": 254
+    "seconds": 212
   },
   "stage": "with_candidates",
   "errors": 210,
@@ -4790,16 +4631,16 @@
   ],
   "full_check": {
     "status": 0,
-    "places": 292,
-    "lines": 264,
+    "places": 268,
+    "lines": 240,
     "groups": 8
   },
   "full_check_tests": {
     "status": 0,
-    "places": 5878,
-    "lines": 5878,
+    "places": 5840,
+    "lines": 5840,
     "groups": 0,
-    "seconds": 424
+    "seconds": 353
   },
   "kpi": {
     "version": 1,
@@ -4813,22 +4654,22 @@
       "goal_share_of_free": 0.9
     },
     "check": {
-      "lines": 264,
-      "places": 292,
+      "lines": 240,
+      "places": 268,
       "real": 23,
-      "false": 222,
-      "unsure": 47,
+      "false": 200,
+      "unsure": 45,
       "ungraded": 0,
-      "switches_off": 240,
-      "types_from_bodies": 548
+      "switches_off": 216,
+      "types_from_bodies": 524
     },
     "check_tests": {
-      "lines": 5878,
-      "places": 5878,
+      "lines": 5840,
+      "places": 5840,
       "real": 0,
       "false": 148,
       "unsure": 2,
-      "ungraded": 5728
+      "ungraded": 5690
     },
     "hand_written": {
       "signature_lines": 0,
@@ -4839,7 +4680,7 @@
       "methods_typed": 296,
       "ivars": 225,
       "ivars_typed": 104,
-      "untyped_calls": 3429
+      "untyped_calls": 3398
     },
     "refusals": {
       "refused": 497,
@@ -4857,9 +4698,9 @@
         "_ is declared by a library, which tydy does not change": 43,
         "&:_ calls the method by name": 33,
         "_(:_) names the method by a literal": 30,
+        "the type checker could not resolve the call (_) on _": 22,
         "a call of index in a file the type checker did not read": 21,
         "the symbol :index in a file the type checker did not read": 21,
-        "the type checker could not resolve the call (_) on _": 20,
         "Rails renders this template by default for index, so its file name follows the action's name": 19,
         "_ may inherit from _ but is missing from its RBS descendants": 17,
         "a call of perform in a file the type checker did not read": 16,
@@ -5246,8 +5087,8 @@
       "ruby_files_read": 139
     },
     "trust": {
-      "shipped_contracts": 20,
-      "contracts": 82,
+      "shipped_contracts": 30,
+      "contracts": 86,
       "lean_models": 88,
       "lean_theorems": 305,
       "lean_sorry": 0,
@@ -5263,8 +5104,8 @@
       "rbs_cold_seconds": null,
       "rbs_warm_seconds": null,
       "check_seconds": null,
-      "stage_seconds": 2042.3,
-      "job_seconds": 1135,
+      "stage_seconds": 989.2,
+      "job_seconds": 951,
       "reasons": {
         "rbs_cold_seconds": "the run does not time sigfactory's own commands yet",
         "rbs_warm_seconds": "the run does not time sigfactory's own commands yet",
@@ -5277,5 +5118,5 @@
       "renamable": 0
     }
   },
-  "ref": "1d7942012518810878f0ef500e6c5495b9a0daeb"
+  "ref": "2eb8782d5227f5d1838c2848fa8b11cf027a3132"
 }
