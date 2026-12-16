@@ -15,7 +15,7 @@ require "open3"
 require_relative "check_counts"
 
 module FullCheck
-  SWITCHES = %w[types_from_bodies check_templates].freeze
+  SWITCHES = %w[types_from_bodies check_templates check_scripts].freeze
   TESTS = %r{\A(test|spec)/}
 
   def self.run(app, revision, output, tests: false)
