@@ -1,189 +1,225 @@
 {
   "target": "codetriage",
-  "sigfactory": "f0c512833a790dd226dd2dd606b601f54effd5fc",
+  "sigfactory": "67b02a22ecdd3df898f932f599d5c410f206841a",
   "target_commit": "b1041cb92c9dba6f7fc07f15d1bd1b6a8f429d80",
-  "started": "2026-12-15T20:19:46Z",
+  "started": "2026-12-16T09:26:06Z",
   "status": 0,
   "stages": [
     [
       "prepare static copy",
-      0.145
+      0.091
     ],
     [
       "prepare archives",
-      0.341
+      0.22
     ],
     [
       "prepare booted copy",
-      0.005
+      0.002
     ],
     [
       "prepare shop bundle",
-      0.004
+      0.002
     ],
     [
       "reached and inventory",
-      17.05
+      12.188
     ],
     [
       "conformance action_callbacks",
-      42.53
+      29.289
     ],
     [
       "conformance actions",
-      29.024
+      20.088
     ],
     [
       "conformance application_surface",
-      6.685
+      2.954
     ],
     [
       "conformance assertion_calls",
-      6.668
+      3.472
     ],
     [
       "conformance assertions",
-      13.115
+      6.987
     ],
     [
       "conformance association_extensions",
-      10.769
+      5.495
     ],
     [
       "conformance association_macros",
-      8.94
+      4.298
     ],
     [
       "conformance attribute_aliases",
-      9.91
+      4.872
     ],
     [
       "conformance attribute_index",
-      10.78
+      5.528
+    ],
+    [
+      "conformance blank_literals",
+      2.05
     ],
     [
       "conformance cable_assertions",
-      48.02
+      30.29
     ],
     [
       "conformance capybara",
-      5.895
+      3.34
     ],
     [
       "conformance collection_counts",
-      9.9
+      5.403
     ],
     [
       "conformance column_plucks",
-      9.956
+      5.106
     ],
     [
       "conformance column_predicates",
-      10.021
+      4.968
     ],
     [
       "conformance column_writers",
-      11.402
+      6.883
+    ],
+    [
+      "conformance column_writes",
+      4.895
     ],
     [
       "conformance concerns",
-      10.865
+      5.579
     ],
     [
       "conformance constants",
-      3.327
+      2.073
     ],
     [
       "conformance construction",
-      9.746
+      4.827
     ],
     [
       "conformance controller_responses",
-      7.991
+      3.462
     ],
     [
       "conformance controller_tests",
-      9.71
+      5.158
     ],
     [
       "conformance cookie_writers",
-      7.35
+      3.324
     ],
     [
       "conformance cookies",
-      7.565
+      3.602
     ],
     [
       "conformance cop_base",
-      6.299
+      3.746
     ],
     [
       "conformance core_ext",
-      4.545
+      2.693
     ],
     [
       "conformance data_members",
-      1.905
+      1.161
+    ],
+    [
+      "conformance delegated_types",
+      5.279
+    ],
+    [
+      "conformance delegations",
+      3.237
     ],
     [
       "conformance devise",
-      5.754
+      3.325
     ],
     [
       "conformance devise_controllers",
-      22.139
+      10.287
     ],
     [
       "conformance duration",
-      4.459
+      2.612
     ],
     [
       "conformance effects",
-      5.966
+      3.448
     ],
     [
       "conformance enum_members",
-      10.023
+      5.297
     ],
     [
       "conformance extended_collections",
       0.0
     ],
     [
+      "conformance fixture_readers",
+      5.854
+    ],
+    [
       "conformance flash_and_session",
-      7.742
+      3.88
     ],
     [
       "conformance flow",
-      10.008
+      4.916
     ],
     [
       "conformance global_id",
-      36.546
+      18.617
+    ],
+    [
+      "conformance helper_methods",
+      3.446
+    ],
+    [
+      "conformance helper_tests",
+      27.879
+    ],
+    [
+      "conformance integer_keys",
+      5.153
     ],
     [
       "conformance integration",
-      6.952
+      4.29
+    ],
+    [
+      "conformance integration_readers",
+      3.713
     ],
     [
       "conformance joined_relations",
-      10.163
+      5.418
     ],
     [
       "conformance mailbox_mail",
-      10.82
+      6.617
     ],
     [
       "conformance missing_delegation",
-      8.184
+      4.387
     ],
     [
       "conformance model_errors",
-      9.171
+      4.934
     ],
     [
       "conformance money",
-      9.573
+      5.254
     ],
     [
       "conformance named_scopes",
@@ -191,31 +227,35 @@
     ],
     [
       "conformance numeric_parsers",
-      3.084
+      1.975
     ],
     [
       "conformance objects",
-      3.257
+      2.043
     ],
     [
       "conformance order_columns",
-      11.685
+      6.667
+    ],
+    [
+      "conformance partial_renders",
+      27.325
     ],
     [
       "conformance perform_all_later",
-      5.621
+      3.429
     ],
     [
       "conformance plucked_columns",
-      9.686
+      5.148
     ],
     [
       "conformance polymorphic_associations",
-      9.334
+      5.47
     ],
     [
       "conformance postgres_timestamps",
-      7.196
+      4.683
     ],
     [
       "conformance predicates",
@@ -223,83 +263,95 @@
     ],
     [
       "conformance primary_abstract_class",
-      8.016
+      5.079
     ],
     [
       "conformance query_conditions",
-      9.54
+      5.487
     ],
     [
       "conformance reader_expressions",
-      4.08
+      2.564
     ],
     [
       "conformance record_callbacks",
-      8.813
+      4.881
+    ],
+    [
+      "conformance record_finders",
+      5.27
     ],
     [
       "conformance redirect_assertions",
-      7.419
+      3.763
     ],
     [
       "conformance redirects",
-      7.31
+      3.811
+    ],
+    [
+      "conformance relation_batches",
+      5.371
     ],
     [
       "conformance relation_class_methods",
-      9.139
+      5.476
     ],
     [
       "conformance relation_iteration",
-      9.364
+      5.03
     ],
     [
       "conformance request_and_response",
-      7.195
+      3.646
     ],
     [
       "conformance route_parameters",
-      18.86
+      11.758
+    ],
+    [
+      "conformance routed_tests",
+      28.163
     ],
     [
       "conformance routes",
-      20.048
+      11.847
     ],
     [
       "conformance saved_belongs_to_readers",
-      9.717
+      5.088
     ],
     [
       "conformance saved_column_readers",
-      9.928
+      5.01
     ],
     [
       "conformance scalars",
-      10.67
+      5.687
     ],
     [
       "conformance selected_columns",
-      9.35
+      5.223
     ],
     [
       "conformance singular_associations",
-      9.46
+      4.975
     ],
     [
       "conformance sqlite_datetimes",
-      9.286
+      5.149
     ],
     [
       "conformance strong_parameters",
-      8.726
+      4.694
     ],
     [
       "conformance subqueries",
-      9.455
+      5.232
     ],
     [
       "conformance through_associations",
-      9.649
+      5.316
     ],
     [
       "conformance through_collections",
@@ -307,393 +359,493 @@
     ],
     [
       "conformance transaction",
-      6.668
+      4.2
     ],
     [
       "conformance typed_ids",
-      9.449
+      5.227
     ],
     [
       "conformance unsaved_callbacks",
-      9.295
+      4.895
     ],
     [
       "conformance updates",
-      9.819
+      5.417
     ],
     [
       "conformance validations",
-      9.312
+      5.093
     ],
     [
       "conformance virtual_attributes",
-      9.276
+      4.751
     ],
     [
       "conformance model queries",
-      10.652
+      6.299
     ],
     [
       "conformance writers",
-      13.81
+      8.55
     ],
     [
       "conformance gem constants",
-      8.709
+      5.361
     ],
     [
       "conformance library surface",
-      9.014
+      7.126
     ],
     [
       "evidence check",
-      0.683
+      0.485
     ],
     [
       "signatures",
-      91.544
+      46.819
     ],
     [
       "validate",
-      11.751
+      8.005
     ],
     [
       "lean gem constants",
-      0.456
+      0.348
     ],
     [
       "validate contracts",
-      62.777
+      19.411
     ],
     [
       "certificate action_callbacks",
-      1.841
+      0.707
     ],
     [
       "certificate actions",
-      0.758
+      0.005
     ],
     [
       "certificate application_surface",
-      7.097
+      4.72
     ],
     [
       "certificate assertion_calls",
-      1.76
-    ],
-    [
-      "certificate assertions",
-      1.753
-    ],
-    [
-      "certificate association_extensions",
-      0.86
-    ],
-    [
-      "certificate association_macros",
-      3.193
-    ],
-    [
-      "certificate attribute_aliases",
-      3.071
-    ],
-    [
-      "certificate attribute_index",
-      5.314
-    ],
-    [
-      "certificate cable_assertions",
-      1.862
-    ],
-    [
-      "certificate capybara",
-      4.85
-    ],
-    [
-      "certificate collection_counts",
-      2.463
-    ],
-    [
-      "certificate column_plucks",
-      13.003
-    ],
-    [
-      "certificate column_predicates",
-      14.853
-    ],
-    [
-      "certificate column_writers",
-      10.863
-    ],
-    [
-      "certificate concerns",
-      1.53
-    ],
-    [
-      "certificate constants",
-      0.899
-    ],
-    [
-      "certificate construction",
-      2.662
-    ],
-    [
-      "certificate controller_responses",
-      2.164
-    ],
-    [
-      "certificate controller_tests",
-      2.178
-    ],
-    [
-      "certificate cookie_writers",
-      1.999
-    ],
-    [
-      "certificate cookies",
-      2.442
-    ],
-    [
-      "certificate cop_base",
-      2.283
-    ],
-    [
-      "certificate core_ext",
-      2.325
-    ],
-    [
-      "certificate data_members",
-      1.452
-    ],
-    [
-      "certificate devise",
-      2.973
-    ],
-    [
-      "certificate devise_controllers",
-      1.852
-    ],
-    [
-      "certificate duration",
-      2.383
-    ],
-    [
-      "certificate effects",
-      0.775
-    ],
-    [
-      "certificate enum_members",
-      0.847
-    ],
-    [
-      "certificate extended_collections",
-      0.805
-    ],
-    [
-      "certificate flash_and_session",
-      0.8
-    ],
-    [
-      "certificate flow",
-      5.745
-    ],
-    [
-      "certificate global_id",
-      11.607
-    ],
-    [
-      "certificate integration",
-      3.581
-    ],
-    [
-      "certificate joined_relations",
-      7.748
-    ],
-    [
-      "certificate mailbox_mail",
-      0.96
-    ],
-    [
-      "certificate missing_delegation",
-      1.285
-    ],
-    [
-      "certificate model_errors",
-      0.959
-    ],
-    [
-      "certificate money",
-      0.783
-    ],
-    [
-      "certificate named_scopes",
-      3.275
-    ],
-    [
-      "certificate numeric_parsers",
-      0.801
-    ],
-    [
-      "certificate objects",
-      0.862
-    ],
-    [
-      "certificate order_columns",
-      6.342
-    ],
-    [
-      "certificate perform_all_later",
-      2.742
-    ],
-    [
-      "certificate plucked_columns",
-      1.013
-    ],
-    [
-      "certificate polymorphic_associations",
-      1.182
-    ],
-    [
-      "certificate postgres_timestamps",
-      2.134
-    ],
-    [
-      "certificate predicates",
-      0.852
-    ],
-    [
-      "certificate primary_abstract_class",
-      2.505
-    ],
-    [
-      "certificate query_conditions",
-      9.453
-    ],
-    [
-      "certificate reader_expressions",
-      2.726
-    ],
-    [
-      "certificate record_callbacks",
       0.788
     ],
     [
-      "certificate redirect_assertions",
-      2.076
+      "certificate assertions",
+      0.668
     ],
     [
-      "certificate redirects",
-      5.383
+      "certificate association_extensions",
+      0.018
     ],
     [
-      "certificate relation_class_methods",
-      0.894
+      "certificate association_macros",
+      1.765
     ],
     [
-      "certificate relation_iteration",
-      2.928
+      "certificate attribute_aliases",
+      1.339
     ],
     [
-      "certificate request_and_response",
-      0.919
+      "certificate attribute_index",
+      3.149
     ],
     [
-      "certificate route_parameters",
-      2.406
+      "certificate blank_literals",
+      0.008
     ],
     [
-      "certificate routes",
-      2.053
-    ],
-    [
-      "certificate saved_belongs_to_readers",
-      0.801
-    ],
-    [
-      "certificate saved_column_readers",
-      3.69
-    ],
-    [
-      "certificate scalars",
-      2.183
-    ],
-    [
-      "certificate selected_columns",
-      7.855
-    ],
-    [
-      "certificate singular_associations",
-      0.798
-    ],
-    [
-      "certificate sqlite_datetimes",
+      "certificate cable_assertions",
       0.887
     ],
     [
-      "certificate strong_parameters",
-      2.33
+      "certificate capybara",
+      3.04
     ],
     [
-      "certificate subqueries",
-      4.843
+      "certificate collection_counts",
+      1.284
     ],
     [
-      "certificate through_associations",
-      1.954
+      "certificate column_plucks",
+      8.91
     ],
     [
-      "certificate through_collections",
-      3.588
+      "certificate column_predicates",
+      10.814
     ],
     [
-      "certificate transaction",
-      2.414
+      "certificate column_writers",
+      7.192
     ],
     [
-      "certificate typed_ids",
-      0.824
+      "certificate column_writes",
+      0.016
     ],
     [
-      "certificate unsaved_callbacks",
-      0.823
+      "certificate concerns",
+      0.508
     ],
     [
-      "certificate updates",
-      2.481
+      "certificate constants",
+      0.01
     ],
     [
-      "certificate validations",
-      1.317
+      "certificate construction",
+      1.189
     ],
     [
-      "certificate virtual_attributes",
+      "certificate controller_responses",
+      0.818
+    ],
+    [
+      "certificate controller_tests",
+      0.806
+    ],
+    [
+      "certificate cookie_writers",
+      0.941
+    ],
+    [
+      "certificate cookies",
+      1.279
+    ],
+    [
+      "certificate cop_base",
+      1.038
+    ],
+    [
+      "certificate core_ext",
+      1.213
+    ],
+    [
+      "certificate data_members",
       0.57
     ],
     [
+      "certificate delegated_types",
+      0.004
+    ],
+    [
+      "certificate delegations",
+      0.007
+    ],
+    [
+      "certificate devise",
+      1.601
+    ],
+    [
+      "certificate devise_controllers",
+      0.757
+    ],
+    [
+      "certificate duration",
+      1.246
+    ],
+    [
+      "certificate effects",
+      0.015
+    ],
+    [
+      "certificate enum_members",
+      0.008
+    ],
+    [
+      "certificate extended_collections",
+      0.01
+    ],
+    [
+      "certificate fixture_readers",
+      0.007
+    ],
+    [
+      "certificate flash_and_session",
+      0.008
+    ],
+    [
+      "certificate flow",
+      3.329
+    ],
+    [
+      "certificate global_id",
+      8.468
+    ],
+    [
+      "certificate helper_methods",
+      0.006
+    ],
+    [
+      "certificate helper_tests",
+      0.006
+    ],
+    [
+      "certificate integer_keys",
+      0.005
+    ],
+    [
+      "certificate integration",
+      2.257
+    ],
+    [
+      "certificate integration_readers",
+      0.01
+    ],
+    [
+      "certificate joined_relations",
+      4.089
+    ],
+    [
+      "certificate mailbox_mail",
+      0.004
+    ],
+    [
+      "certificate missing_delegation",
+      0.004
+    ],
+    [
+      "certificate model_errors",
+      0.003
+    ],
+    [
+      "certificate money",
+      0.009
+    ],
+    [
+      "certificate named_scopes",
+      1.666
+    ],
+    [
+      "certificate numeric_parsers",
+      0.01
+    ],
+    [
+      "certificate objects",
+      0.009
+    ],
+    [
+      "certificate order_columns",
+      2.992
+    ],
+    [
+      "certificate partial_renders",
+      0.004
+    ],
+    [
+      "certificate perform_all_later",
+      1.107
+    ],
+    [
+      "certificate plucked_columns",
+      0.006
+    ],
+    [
+      "certificate polymorphic_associations",
+      0.009
+    ],
+    [
+      "certificate postgres_timestamps",
+      1.09
+    ],
+    [
+      "certificate predicates",
+      0.01
+    ],
+    [
+      "certificate primary_abstract_class",
+      1.093
+    ],
+    [
+      "certificate query_conditions",
+      6.265
+    ],
+    [
+      "certificate reader_expressions",
+      1.233
+    ],
+    [
+      "certificate record_callbacks",
+      0.01
+    ],
+    [
+      "certificate record_finders",
+      0.011
+    ],
+    [
+      "certificate redirect_assertions",
+      0.806
+    ],
+    [
+      "certificate redirects",
+      3.889
+    ],
+    [
+      "certificate relation_batches",
+      3.469
+    ],
+    [
+      "certificate relation_class_methods",
+      0.005
+    ],
+    [
+      "certificate relation_iteration",
+      1.609
+    ],
+    [
+      "certificate request_and_response",
+      0.005
+    ],
+    [
+      "certificate route_parameters",
+      1.045
+    ],
+    [
+      "certificate routed_tests",
+      0.013
+    ],
+    [
+      "certificate routes",
+      0.919
+    ],
+    [
+      "certificate saved_belongs_to_readers",
+      0.007
+    ],
+    [
+      "certificate saved_column_readers",
+      1.673
+    ],
+    [
+      "certificate scalars",
+      0.877
+    ],
+    [
+      "certificate selected_columns",
+      4.882
+    ],
+    [
+      "certificate singular_associations",
+      0.011
+    ],
+    [
+      "certificate sqlite_datetimes",
+      0.004
+    ],
+    [
+      "certificate strong_parameters",
+      1.127
+    ],
+    [
+      "certificate subqueries",
+      2.721
+    ],
+    [
+      "certificate through_associations",
+      0.839
+    ],
+    [
+      "certificate through_collections",
+      1.68
+    ],
+    [
+      "certificate transaction",
+      0.933
+    ],
+    [
+      "certificate typed_ids",
+      0.014
+    ],
+    [
+      "certificate unsaved_callbacks",
+      0.011
+    ],
+    [
+      "certificate updates",
+      1.201
+    ],
+    [
+      "certificate validations",
+      0.44
+    ],
+    [
+      "certificate virtual_attributes",
+      0.005
+    ],
+    [
       "certificate skeleton",
-      2.326
+      1.631
     ],
     [
       "certificate model queries",
-      1.633
+      1.116
     ],
     [
       "evidence check again",
-      0.657
+      0.466
+    ],
+    [
+      "job: gem_app",
+      41.227
+    ],
+    [
+      "job: own_results",
+      53.498
+    ],
+    [
+      "job: untyped_default",
+      4.333
+    ],
+    [
+      "job: rename",
+      8.642
+    ],
+    [
+      "job: renamable",
+      43.563
+    ],
+    [
+      "job: refusal_sets",
+      0.315
+    ],
+    [
+      "job: unresolved",
+      20.085
+    ],
+    [
+      "job: full_check",
+      82.95
+    ],
+    [
+      "job: untyped_full",
+      7.513
+    ],
+    [
+      "job: full_check_tests",
+      125.723
+    ],
+    [
+      "job: rename_tests",
+      26.42
+    ],
+    [
+      "job: renamable_tests",
+      42.146
     ]
   ],
   "conformances_reused": 0,
   "gem": {
     "status": 0,
-    "check_lines": 72,
+    "check_lines": 65,
     "check_lines_by_id": {
       "Ruby::ArgumentTypeMismatch": 1,
-      "Ruby::NoMethod": 46,
+      "Ruby::NoMethod": 40,
       "Ruby::UnannotatedEmptyCollection": 22,
-      "Ruby::UnknownConstant": 2,
+      "Ruby::UnknownConstant": 1,
       "Ruby::UnresolvedOverloading": 1
     },
-    "untyped_calls": 822,
+    "untyped_calls": 816,
     "untyped_roots": {
       "nodes": {
         "ivar": 149,
@@ -782,22 +934,6 @@
     },
     "lines": [
       {
-        "path": "app/controllers/badges_controller.rb",
-        "line": 12,
-        "column": 19,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::Repo | nil)` does not have method `subscribers_count`"
-      },
-      {
-        "path": "app/controllers/badges_controller.rb",
-        "line": 13,
-        "column": 74,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::Repo | nil)` does not have method `color`"
-      },
-      {
         "path": "app/controllers/doc_methods_controller.rb",
         "line": 21,
         "column": 86,
@@ -860,14 +996,6 @@
         "severity": "error",
         "id": "Ruby::NoMethod",
         "message": "Type `(::Issue | nil)` does not have method `html_url`"
-      },
-      {
-        "path": "app/controllers/pages_controller.rb",
-        "line": 7,
-        "column": 40,
-        "severity": "warning",
-        "id": "Ruby::UnknownConstant",
-        "message": "Cannot find the declaration of constant: `COVID_REPOS`"
       },
       {
         "path": "app/controllers/topics_controller.rb",
@@ -1087,14 +1215,6 @@
       },
       {
         "path": "app/models/repo.rb",
-        "line": 35,
-        "column": 48,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `downcase`"
-      },
-      {
-        "path": "app/models/repo.rb",
         "line": 65,
         "column": 119,
         "severity": "error",
@@ -1135,14 +1255,6 @@
       },
       {
         "path": "app/models/repo.rb",
-        "line": 239,
-        "column": 44,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::String | nil)` does not have method `split`"
-      },
-      {
-        "path": "app/models/repo.rb",
         "line": 246,
         "column": 9,
         "severity": "error",
@@ -1156,22 +1268,6 @@
         "severity": "error",
         "id": "Ruby::NoMethod",
         "message": "Type `(::String | nil)` does not have method `strip!`"
-      },
-      {
-        "path": "app/models/repo_subscription.rb",
-        "line": 21,
-        "column": 50,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::Integer | nil)` does not have method `zero?`"
-      },
-      {
-        "path": "app/models/repo_subscription.rb",
-        "line": 23,
-        "column": 53,
-        "severity": "error",
-        "id": "Ruby::NoMethod",
-        "message": "Type `(::Integer | nil)` does not have method `zero?`"
       },
       {
         "path": "app/models/repo_subscription.rb",
@@ -1362,36 +1458,36 @@
       "methods": 318,
       "methods_typed": 102,
       "ivars": 123,
-      "ivars_typed": 39,
-      "untyped_calls": 755,
-      "check_lines": 68
+      "ivars_typed": 40,
+      "untyped_calls": 749,
+      "check_lines": 67
     }
   },
   "renamable": {
     "status": 0,
     "asked": 318,
-    "renamable": 89,
-    "renamable_with_other_assumptions": 14,
-    "refused": 215,
+    "renamable": 96,
+    "renamable_with_other_assumptions": 15,
+    "refused": 207,
     "tydy_failed": 0,
     "groups": {
-      "no_type": 90,
-      "unchecked": 114,
+      "no_type": 81,
+      "unchecked": 115,
       "interface": 0,
-      "fixed": 7,
-      "other": 4
+      "fixed": 2,
+      "other": 9
     },
-    "fixed_names": 77,
-    "free_renamable": 102,
-    "template_lines": 555,
+    "fixed_names": 70,
+    "free_renamable": 111,
+    "template_lines": 162,
     "unchecked_folders": {
       "config": 32,
       "test/functional": 36,
       "test/integration": 15,
-      "app/views": 99,
       "perf_scripts": 6,
       "test/mailers": 18,
       "test/unit": 81,
+      "app/views": 37,
       "db/migrate": 14,
       "db": 18,
       ".": 8,
@@ -1402,13 +1498,13 @@
       "test/dependency_parsers": 10,
       "test/emails": 10,
       "test/jobs": 23,
-      "app/assets": 3,
       "test": 6,
       "test/helpers": 3
     },
-    "interfaces": {
-      "::_RoutePathHelpers": 2
-    },
+    "interfaces": {},
+    "compiled_templates": 0,
+    "checked_templates": 0,
+    "noted_files": 10,
     "sources": {
       "block parameter of ::DocMailerMaker#subs": {
         "unlocks": 2,
@@ -1435,7 +1531,17 @@
         "blocks": 2,
         "sites": 2
       },
+      "app method ::GitHubAuthenticator#auth returns untyped": {
+        "unlocks": 1,
+        "blocks": 1,
+        "sites": 1
+      },
       "block parameter of ::DocMailerMaker.new": {
+        "unlocks": 1,
+        "blocks": 1,
+        "sites": 1
+      },
+      "instance variable @grouped_issues_docs of ::UserMailer": {
         "unlocks": 1,
         "blocks": 1,
         "sites": 1
@@ -1449,30 +1555,22 @@
         "unlocks": 0,
         "blocks": 18,
         "sites": 20
-      },
-      "library method ::Devise::Controllers::Helpers#current_user returns untyped": {
-        "unlocks": 0,
-        "blocks": 15,
-        "sites": 17
-      },
-      "app method ::Repo#fetcher returns untyped": {
-        "unlocks": 0,
-        "blocks": 8,
-        "sites": 8
       }
     },
     "refused_by_reason": {
-      "a template names _, and the type checker does not read templates": 99,
-      "the receiver is untyped, so the call may reach _": 82,
+      "the receiver is untyped, so the call may reach _": 81,
+      "a template names _, and the type checker does not read templates": 37,
       "the gem _ looks up _ by name, and may call it on the project's objects as a hook": 31,
       "_ is a constructor called through .new, which tydy does not change": 23,
       "def initialize in a file the type checker did not read": 23,
-      "_(:_) names the method by a literal": 21,
-      "the type checker could not resolve the call (_) on _": 19,
+      "_(:_) names the method by a literal": 19,
+      "a resources route may reach _ without spelling it, and tydy does not read routes": 19,
+      "_ is declared by a library, which tydy does not change": 13,
       "the string \"show\" in a file the type checker did not read": 9,
       "the symbol :show in a file the type checker did not read": 9,
       "a call of perform in a file the type checker did not read": 8,
       "the RBS declares _ and no def in the project makes it, so a library may pass it to the instance method": 6,
+      "Rails renders this template by default for show, so its file name follows the action's name": 5,
       "_ may inherit from _ but is missing from its RBS descendants": 4,
       "a call of call in a file the type checker did not read": 4,
       "a call of fetcher in a file the type checker did not read": 4,
@@ -1485,7 +1583,8 @@
       "the symbol :create in a file the type checker did not read": 3,
       "the symbol :error? in a file the type checker did not read": 3,
       "&:_ calls the method by name": 2,
-      "_ is declared by a library, which tydy does not change": 2,
+      "Rails renders this template by default for edit, so its file name follows the action's name": 2,
+      "Rails renders this template by default for index, so its file name follows the action's name": 2,
       "a call of authenticate in a file the type checker did not read": 2,
       "a call of direct in a file the type checker did not read": 2,
       "a call of each in a file the type checker did not read": 2,
@@ -1494,7 +1593,6 @@
       "a call of index in a file the type checker did not read": 2,
       "a call of read_docs in a file the type checker did not read": 2,
       "a call of write_docs in a file the type checker did not read": 2,
-      "the call goes through the interface _, and an object of _ may stand behind it": 2,
       "the call reaches _ and also _": 2,
       "the string \"index\" in a file the type checker did not read": 2,
       "the symbol :destroy in a file the type checker did not read": 2,
@@ -1502,6 +1600,13 @@
       "the symbol :index in a file the type checker did not read": 2,
       "the symbol :read_docs in a file the type checker did not read": 2,
       "the symbol :write_docs in a file the type checker did not read": 2,
+      "the type checker could not resolve the call (_) on _": 2,
+      "Rails renders this template by default for list, so its file name follows the action's name": 1,
+      "Rails renders this template by default for new, so its file name follows the action's name": 1,
+      "Rails renders this template by default for privacy, so its file name follows the action's name": 1,
+      "Rails renders this template by default for support, so its file name follows the action's name": 1,
+      "Rails renders this template by default for token_delete, so its file name follows the action's name": 1,
+      "Rails renders this template by default for what, so its file name follows the action's name": 1,
       "a call of able_to_edit_repo? in a file the type checker did not read": 1,
       "a call of account_delete_token in a file the type checker did not read": 1,
       "a call of account_delete_token= in a file the type checker did not read": 1,
@@ -1635,16 +1740,183 @@
       "the symbol :token_delete in a file the type checker did not read": 1,
       "the symbol :token_destroy in a file the type checker did not read": 1
     },
-    "seconds": 37
+    "seconds": 42
+  },
+  "renamable_tests": {
+    "status": 0,
+    "asked": 318,
+    "renamable": 123,
+    "renamable_with_other_assumptions": 20,
+    "refused": 175,
+    "tydy_failed": 0,
+    "groups": {
+      "no_type": 93,
+      "unchecked": 38,
+      "interface": 0,
+      "fixed": 29,
+      "other": 15
+    },
+    "fixed_names": 84,
+    "free_renamable": 143,
+    "template_lines": 0,
+    "unchecked_folders": {
+      "config": 7,
+      "perf_scripts": 6,
+      "db/migrate": 14,
+      "db": 18,
+      ".": 8,
+      "bin": 1,
+      "config/environments": 1,
+      "config/initializers": 32,
+      "lib/tasks": 16
+    },
+    "interfaces": {},
+    "compiled_templates": 46,
+    "checked_templates": 46,
+    "noted_files": 12,
+    "sources": {
+      "app method ::PopulateIssuesJob#repo returns untyped": {
+        "unlocks": 3,
+        "blocks": 18,
+        "sites": 20
+      },
+      "library method ::Devise::Controllers::Helpers#current_user returns untyped": {
+        "unlocks": 3,
+        "blocks": 6,
+        "sites": 7
+      },
+      "block parameter of ::DocMailerMaker#subs": {
+        "unlocks": 2,
+        "blocks": 4,
+        "sites": 6
+      },
+      "app method ::Repo#class_for_doc_language returns untyped": {
+        "unlocks": 2,
+        "blocks": 3,
+        "sites": 3
+      },
+      "block parameter of instance variable @grouped_issues_docs of ::Sigfactory::Views::UserMailer": {
+        "unlocks": 1,
+        "blocks": 9,
+        "sites": 14
+      },
+      "instance variable @repo of ::Sigfactory::Views::ReposController": {
+        "unlocks": 1,
+        "blocks": 7,
+        "sites": 12
+      },
+      "(::DocAssignment | nil)#user": {
+        "unlocks": 1,
+        "blocks": 5,
+        "sites": 5
+      },
+      "instance variable @repos of ::PagesController": {
+        "unlocks": 1,
+        "blocks": 3,
+        "sites": 3
+      },
+      "instance variable @user of ::Sigfactory::Views::UserMailer": {
+        "unlocks": 1,
+        "blocks": 3,
+        "sites": 11
+      },
+      "parameter user of ::SendDailyTriageEmailJob#skip_daily_email?": {
+        "unlocks": 1,
+        "blocks": 3,
+        "sites": 4
+      }
+    },
+    "refused_by_reason": {
+      "the receiver is untyped, so the call may reach _": 91,
+      "a route may reach _ by name: a Rack endpoint chooses the destination": 42,
+      "the gem _ looks up _ by name, and may call it on the project's objects as a hook": 31,
+      "_ is a constructor called through .new, which tydy does not change": 23,
+      "def initialize in a file the type checker did not read": 23,
+      "_(:_) names the method by a literal": 18,
+      "_ is declared by a library, which tydy does not change": 13,
+      "resources on line _ reaches _ by its conventional name": 12,
+      "the RBS declares _ and no def in the project makes it, so a library may pass it to the instance method": 6,
+      "the type checker could not resolve the call (_) on _": 6,
+      "Rails renders this template by default for show, so its file name follows the action's name": 5,
+      "a route may reach _ by name: the route has no source location in the app": 5,
+      "_ may inherit from _ but is missing from its RBS descendants": 4,
+      "a call of call in a file the type checker did not read": 4,
+      "def call in a file the type checker did not read": 4,
+      "a call of create in a file the type checker did not read": 3,
+      "a call of success? in a file the type checker did not read": 3,
+      "this line spells update 1 times, and its routes call update 2 times, 2 of them on _": 3,
+      "&:_ calls the method by name": 2,
+      "Rails renders this template by default for edit, so its file name follows the action's name": 2,
+      "Rails renders this template by default for index, so its file name follows the action's name": 2,
+      "a call of authenticate in a file the type checker did not read": 2,
+      "a call of each in a file the type checker did not read": 2,
+      "a call of inactive in a file the type checker did not read": 2,
+      "a call of index in a file the type checker did not read": 2,
+      "the call reaches _ and also _": 2,
+      "the symbol :index in a file the type checker did not read": 2,
+      "Rails renders this template by default for list, so its file name follows the action's name": 1,
+      "Rails renders this template by default for new, so its file name follows the action's name": 1,
+      "Rails renders this template by default for privacy, so its file name follows the action's name": 1,
+      "Rails renders this template by default for support, so its file name follows the action's name": 1,
+      "Rails renders this template by default for token_delete, so its file name follows the action's name": 1,
+      "Rails renders this template by default for what, so its file name follows the action's name": 1,
+      "a call of active in a file the type checker did not read": 1,
+      "a call of any? in a file the type checker did not read": 1,
+      "a call of count in a file the type checker did not read": 1,
+      "a call of create_and_associate_labels! in a file the type checker did not read": 1,
+      "a call of deliver_later in a file the type checker did not read": 1,
+      "a call of empty? in a file the type checker did not read": 1,
+      "a call of fast_rand in a file the type checker did not read": 1,
+      "a call of force_issues_count_sync! in a file the type checker did not read": 1,
+      "a call of invalid_token in a file the type checker did not read": 1,
+      "a call of list in a file the type checker did not read": 1,
+      "a call of new in a file the type checker did not read": 1,
+      "a call of populate_docs! in a file the type checker did not read": 1,
+      "a call of queue_mark_old_as_closed! in a file the type checker did not read": 1,
+      "a call of repo_path in a file the type checker did not read": 1,
+      "a call of update_repo_info! in a file the type checker did not read": 1,
+      "a call of with_repo_subscriptions in a file the type checker did not read": 1,
+      "a route on this line reaches _ without spelling its name": 1,
+      "attr_ :_ declares more than _": 1,
+      "the line spells active 1 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+      "the line spells count 1 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+      "the line spells description 1 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+      "the line spells for 1 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+      "the line spells privacy 2 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+      "the line spells support 2 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+      "the string \"account_delete_token\" in a file the type checker did not read": 1,
+      "the string \"active\" in a file the type checker did not read": 1,
+      "the string \"commit_sha\" in a file the type checker did not read": 1,
+      "the string \"doc_methods\" in a file the type checker did not read": 1,
+      "the string \"file\" in a file the type checker did not read": 1,
+      "the string \"github\" in a file the type checker did not read": 1,
+      "the string \"mail\" in a file the type checker did not read": 1,
+      "the string \"path\" in a file the type checker did not read": 1,
+      "the string \"repo_name\" in a file the type checker did not read": 1,
+      "the symbol :account_delete_token in a file the type checker did not read": 1,
+      "the symbol :commit_sha in a file the type checker did not read": 1,
+      "the symbol :doc_methods in a file the type checker did not read": 1,
+      "the symbol :file in a file the type checker did not read": 1,
+      "the symbol :github in a file the type checker did not read": 1,
+      "the symbol :path in a file the type checker did not read": 1,
+      "the symbol :poke_inactive in a file the type checker did not read": 1,
+      "the symbol :repo in a file the type checker did not read": 1,
+      "the symbol :repo_name in a file the type checker did not read": 1,
+      "this line spells new 1 times, and its routes call new 4 times, 1 of them on _": 1,
+      "this line spells privacy 2 times, and its routes call privacy 1 times, 1 of them on _": 1,
+      "this line spells support 2 times, and its routes call support 1 times, 1 of them on _": 1,
+      "this line spells what 2 times, and its routes call what 1 times, 1 of them on _": 1
+    },
+    "seconds": 41
   },
   "stage": "with_candidates",
-  "errors": 112,
+  "errors": 109,
   "errors_by_id": {
     "Ruby::ArgumentTypeMismatch": 8,
-    "Ruby::NoMethod": 97,
-    "Ruby::UnresolvedOverloading": 7
+    "Ruby::NoMethod": 95,
+    "Ruby::UnresolvedOverloading": 6
   },
-  "untyped_calls": 1257,
+  "untyped_calls": 1254,
   "lines": [
     {
       "path": "app/controllers/application_controller.rb",
@@ -1673,27 +1945,6 @@
       "column": 38,
       "id": "Ruby::NoMethod",
       "message": "Type `::ApplicationController` does not have method `stored_location_for`"
-    },
-    {
-      "path": "app/controllers/badges_controller.rb",
-      "line": 12,
-      "column": 19,
-      "id": "Ruby::NoMethod",
-      "message": "Type `(::Repo | nil)` does not have method `subscribers_count`"
-    },
-    {
-      "path": "app/controllers/badges_controller.rb",
-      "line": 13,
-      "column": 74,
-      "id": "Ruby::NoMethod",
-      "message": "Type `(::Repo | nil)` does not have method `color`"
-    },
-    {
-      "path": "app/controllers/doc_methods_controller.rb",
-      "line": 5,
-      "column": 11,
-      "id": "Ruby::UnresolvedOverloading",
-      "message": "Cannot find compatible overloading of method `where` of type `singleton(::DocMethod)`"
     },
     {
       "path": "app/controllers/doc_methods_controller.rb",
@@ -2431,31 +2682,356 @@
       "message": "Cannot pass a value of type `nil` as an argument of type `(::path | ::io)`"
     }
   ],
+  "full_check": {
+    "status": 0,
+    "places": 66,
+    "lines": 62,
+    "groups": 2
+  },
+  "full_check_tests": {
+    "status": 0,
+    "places": 111,
+    "lines": 106,
+    "groups": 4,
+    "seconds": 126
+  },
+  "kpi": {
+    "version": 1,
+    "rename": {
+      "methods": 318,
+      "fixed_names": 70,
+      "renamable": 111,
+      "free_renamable": 111,
+      "share_of_all": 0.3491,
+      "share_of_free": 0.4476,
+      "goal_share_of_free": 0.9
+    },
+    "check": {
+      "lines": 62,
+      "places": 66,
+      "real": 15,
+      "false": 19,
+      "unsure": 14,
+      "asks": 14,
+      "ungraded": 4,
+      "switches_off": 65,
+      "types_from_bodies": 67
+    },
+    "check_tests": {
+      "lines": 106,
+      "places": 111,
+      "real": 12,
+      "false": 68,
+      "unsure": 19,
+      "asks": 12,
+      "ungraded": 0
+    },
+    "everything_on": {
+      "methods": 318,
+      "fixed_names": 84,
+      "renamable": 143,
+      "free_renamable": 143,
+      "share_of_all": 0.4497,
+      "share_of_free": 0.6111,
+      "goal_share_of_free": 0.9,
+      "switches": [
+        "types_from_bodies",
+        "check_templates",
+        "check_tests"
+      ],
+      "check_real": 27,
+      "check_false": 87,
+      "check_unsure": 33,
+      "check_asks": 26,
+      "check_lines": 168,
+      "check_places": 177,
+      "check_ungraded": 4,
+      "seconds": 68.6,
+      "check_db": null,
+      "reasons": {
+        "check_db": "no run turns check_db on yet"
+      }
+    },
+    "hand_written": {
+      "signature_lines": 0,
+      "methods_typed": 102
+    },
+    "types": {
+      "methods": 318,
+      "methods_typed": 102,
+      "ivars": 123,
+      "ivars_typed": 40,
+      "untyped_calls": 749
+    },
+    "refusals": {
+      "refused": 207,
+      "by_group": {
+        "no_type": 81,
+        "unchecked": 115,
+        "interface": 0,
+        "fixed": 2,
+        "other": 9
+      },
+      "by_reason": {
+        "the receiver is untyped, so the call may reach _": 81,
+        "a template names _, and the type checker does not read templates": 37,
+        "the gem _ looks up _ by name, and may call it on the project's objects as a hook": 31,
+        "_ is a constructor called through .new, which tydy does not change": 23,
+        "def initialize in a file the type checker did not read": 23,
+        "_(:_) names the method by a literal": 19,
+        "a resources route may reach _ without spelling it, and tydy does not read routes": 19,
+        "_ is declared by a library, which tydy does not change": 13,
+        "the string \"show\" in a file the type checker did not read": 9,
+        "the symbol :show in a file the type checker did not read": 9,
+        "a call of perform in a file the type checker did not read": 8,
+        "the RBS declares _ and no def in the project makes it, so a library may pass it to the instance method": 6,
+        "Rails renders this template by default for show, so its file name follows the action's name": 5,
+        "_ may inherit from _ but is missing from its RBS descendants": 4,
+        "a call of call in a file the type checker did not read": 4,
+        "a call of fetcher in a file the type checker did not read": 4,
+        "def call in a file the type checker did not read": 4,
+        "def fetcher in a file the type checker did not read": 4,
+        "the symbol :update in a file the type checker did not read": 4,
+        "a call of create in a file the type checker did not read": 3,
+        "a call of error? in a file the type checker did not read": 3,
+        "a call of success? in a file the type checker did not read": 3,
+        "the symbol :create in a file the type checker did not read": 3,
+        "the symbol :error? in a file the type checker did not read": 3,
+        "&:_ calls the method by name": 2,
+        "Rails renders this template by default for edit, so its file name follows the action's name": 2,
+        "Rails renders this template by default for index, so its file name follows the action's name": 2,
+        "a call of authenticate in a file the type checker did not read": 2,
+        "a call of direct in a file the type checker did not read": 2,
+        "a call of each in a file the type checker did not read": 2,
+        "a call of github_url in a file the type checker did not read": 2,
+        "a call of inactive in a file the type checker did not read": 2,
+        "a call of index in a file the type checker did not read": 2,
+        "a call of read_docs in a file the type checker did not read": 2,
+        "a call of write_docs in a file the type checker did not read": 2,
+        "the call reaches _ and also _": 2,
+        "the string \"index\" in a file the type checker did not read": 2,
+        "the symbol :destroy in a file the type checker did not read": 2,
+        "the symbol :edit in a file the type checker did not read": 2,
+        "the symbol :index in a file the type checker did not read": 2,
+        "the symbol :read_docs in a file the type checker did not read": 2,
+        "the symbol :write_docs in a file the type checker did not read": 2,
+        "the type checker could not resolve the call (_) on _": 2,
+        "Rails renders this template by default for list, so its file name follows the action's name": 1,
+        "Rails renders this template by default for new, so its file name follows the action's name": 1,
+        "Rails renders this template by default for privacy, so its file name follows the action's name": 1,
+        "Rails renders this template by default for support, so its file name follows the action's name": 1,
+        "Rails renders this template by default for token_delete, so its file name follows the action's name": 1,
+        "Rails renders this template by default for what, so its file name follows the action's name": 1,
+        "a call of able_to_edit_repo? in a file the type checker did not read": 1,
+        "a call of account_delete_token in a file the type checker did not read": 1,
+        "a call of account_delete_token= in a file the type checker did not read": 1,
+        "a call of active in a file the type checker did not read": 1,
+        "a call of all_languages in a file the type checker did not read": 1,
+        "a call of any? in a file the type checker did not read": 1,
+        "a call of as_json in a file the type checker did not read": 1,
+        "a call of assign! in a file the type checker did not read": 1,
+        "a call of assignments in a file the type checker did not read": 1,
+        "a call of bad_token? in a file the type checker did not read": 1,
+        "a call of branchname in a file the type checker did not read": 1,
+        "a call of cleanup in a file the type checker did not read": 1,
+        "a call of clone in a file the type checker did not read": 1,
+        "a call of commenters in a file the type checker did not read": 1,
+        "a call of commenting_users in a file the type checker did not read": 1,
+        "a call of comments_fetcher in a file the type checker did not read": 1,
+        "a call of commit_sha in a file the type checker did not read": 1,
+        "a call of commit_sha_fetcher in a file the type checker did not read": 1,
+        "a call of count in a file the type checker did not read": 1,
+        "a call of create_and_associate_labels! in a file the type checker did not read": 1,
+        "a call of daily_docs in a file the type checker did not read": 1,
+        "a call of default_branch in a file the type checker did not read": 1,
+        "a call of deliver_later in a file the type checker did not read": 1,
+        "a call of doc_methods in a file the type checker did not read": 1,
+        "a call of effective_streak_count in a file the type checker did not read": 1,
+        "a call of empty? in a file the type checker did not read": 1,
+        "a call of exists_with_name? in a file the type checker did not read": 1,
+        "a call of fast_rand in a file the type checker did not read": 1,
+        "a call of favorite_language? in a file the type checker did not read": 1,
+        "a call of flash_class in a file the type checker did not read": 1,
+        "a call of force_issues_count_sync! in a file the type checker did not read": 1,
+        "a call of github in a file the type checker did not read": 1,
+        "a call of has_favorite_languages? in a file the type checker did not read": 1,
+        "a call of in_fork in a file the type checker did not read": 1,
+        "a call of invalid_token in a file the type checker did not read": 1,
+        "a call of issue_assignments_to_deliver in a file the type checker did not read": 1,
+        "a call of issues_fetcher in a file the type checker did not read": 1,
+        "a call of last_page? in a file the type checker did not read": 1,
+        "a call of list in a file the type checker did not read": 1,
+        "a call of missing_docs in a file the type checker did not read": 1,
+        "a call of new in a file the type checker did not read": 1,
+        "a call of now? in a file the type checker did not read": 1,
+        "a call of open_issues in a file the type checker did not read": 1,
+        "a call of own_repos_json in a file the type checker did not read": 1,
+        "a call of owner_name in a file the type checker did not read": 1,
+        "a call of page in a file the type checker did not read": 1,
+        "a call of page= in a file the type checker did not read": 1,
+        "a call of path in a file the type checker did not read": 1,
+        "a call of poke_inactive in a file the type checker did not read": 1,
+        "a call of populate_docs! in a file the type checker did not read": 1,
+        "a call of process in a file the type checker did not read": 1,
+        "a call of public_url in a file the type checker did not read": 1,
+        "a call of queue_mark_old_as_closed! in a file the type checker did not read": 1,
+        "a call of record_click! in a file the type checker did not read": 1,
+        "a call of repo in a file the type checker did not read": 1,
+        "a call of repo= in a file the type checker did not read": 1,
+        "a call of repo_name in a file the type checker did not read": 1,
+        "a call of repo_name= in a file the type checker did not read": 1,
+        "a call of repo_path in a file the type checker did not read": 1,
+        "a call of repos_fetcher in a file the type checker did not read": 1,
+        "a call of repos_needing_help_for_user in a file the type checker did not read": 1,
+        "a call of response in a file the type checker did not read": 1,
+        "a call of root_path in a file the type checker did not read": 1,
+        "a call of safe_clone_url? in a file the type checker did not read": 1,
+        "a call of search_by in a file the type checker did not read": 1,
+        "a call of send_daily_triage in a file the type checker did not read": 1,
+        "a call of send_triage in a file the type checker did not read": 1,
+        "a call of size in a file the type checker did not read": 1,
+        "a call of skip? in a file the type checker did not read": 1,
+        "a call of spam in a file the type checker did not read": 1,
+        "a call of star_svg in a file the type checker did not read": 1,
+        "a call of starred_repos_json in a file the type checker did not read": 1,
+        "a call of store in a file the type checker did not read": 1,
+        "a call of subscribed_repos_json in a file the type checker did not read": 1,
+        "a call of update_from_github in a file the type checker did not read": 1,
+        "a call of update_repo_info! in a file the type checker did not read": 1,
+        "a call of valid? in a file the type checker did not read": 1,
+        "a call of valid_email? in a file the type checker did not read": 1,
+        "a call of valid_for_user? in a file the type checker did not read": 1,
+        "a call of warning_svg in a file the type checker did not read": 1,
+        "a call of with_docs in a file the type checker did not read": 1,
+        "a call of with_repo_subscriptions in a file the type checker did not read": 1,
+        "a call of without_user_subscriptions in a file the type checker did not read": 1,
+        "attr_ :_ declares more than _": 1,
+        "def comments_fetcher in a file the type checker did not read": 1,
+        "def daily_docs in a file the type checker did not read": 1,
+        "def invalid_token in a file the type checker did not read": 1,
+        "def poke_inactive in a file the type checker did not read": 1,
+        "def send_triage in a file the type checker did not read": 1,
+        "the string \"account_delete_token\" in a file the type checker did not read": 1,
+        "the string \"active\" in a file the type checker did not read": 1,
+        "the string \"clone\" in a file the type checker did not read": 1,
+        "the string \"closed\" in a file the type checker did not read": 1,
+        "the string \"commit_sha\" in a file the type checker did not read": 1,
+        "the string \"doc_methods\" in a file the type checker did not read": 1,
+        "the string \"file\" in a file the type checker did not read": 1,
+        "the string \"github\" in a file the type checker did not read": 1,
+        "the string \"mail\" in a file the type checker did not read": 1,
+        "the string \"open_issues\" in a file the type checker did not read": 1,
+        "the string \"path\" in a file the type checker did not read": 1,
+        "the string \"privacy\" in a file the type checker did not read": 1,
+        "the string \"public_url\" in a file the type checker did not read": 1,
+        "the string \"repo\" in a file the type checker did not read": 1,
+        "the string \"repo_name\" in a file the type checker did not read": 1,
+        "the string \"star_svg\" in a file the type checker did not read": 1,
+        "the string \"support\" in a file the type checker did not read": 1,
+        "the string \"valid_for_user?\" in a file the type checker did not read": 1,
+        "the string \"warning_svg\" in a file the type checker did not read": 1,
+        "the string \"what\" in a file the type checker did not read": 1,
+        "the symbol :account_delete_token in a file the type checker did not read": 1,
+        "the symbol :assign! in a file the type checker did not read": 1,
+        "the symbol :click_issue_redirect in a file the type checker did not read": 1,
+        "the symbol :click_method_redirect in a file the type checker did not read": 1,
+        "the symbol :clone in a file the type checker did not read": 1,
+        "the symbol :commit_sha in a file the type checker did not read": 1,
+        "the symbol :default_branch in a file the type checker did not read": 1,
+        "the symbol :doc_methods in a file the type checker did not read": 1,
+        "the symbol :file in a file the type checker did not read": 1,
+        "the symbol :github in a file the type checker did not read": 1,
+        "the symbol :last_page? in a file the type checker did not read": 1,
+        "the symbol :list in a file the type checker did not read": 1,
+        "the symbol :new in a file the type checker did not read": 1,
+        "the symbol :not_found? in a file the type checker did not read": 1,
+        "the symbol :owner_name in a file the type checker did not read": 1,
+        "the symbol :page in a file the type checker did not read": 1,
+        "the symbol :path in a file the type checker did not read": 1,
+        "the symbol :poke_inactive in a file the type checker did not read": 1,
+        "the symbol :repo in a file the type checker did not read": 1,
+        "the symbol :repo_name in a file the type checker did not read": 1,
+        "the symbol :status in a file the type checker did not read": 1,
+        "the symbol :token_delete in a file the type checker did not read": 1,
+        "the symbol :token_destroy in a file the type checker did not read": 1
+      },
+      "freed_if_one_kind_went_away": {
+        "unread file": 40,
+        "no type": 12,
+        "template": 8,
+        "literal name": 7,
+        "other": 2
+      }
+    },
+    "read": {
+      "ruby_files": 262,
+      "templates": null,
+      "templates_compiled": null,
+      "routes_compiled": null,
+      "reasons": {
+        "templates": "only the templates mode of a compare run compiles the templates",
+        "templates_compiled": "only the templates mode of a compare run compiles the templates",
+        "routes_compiled": "the checker does not read routes compiled yet"
+      },
+      "ruby_files_read": 70
+    },
+    "trust": {
+      "shipped_contracts": 74,
+      "contracts": 98,
+      "lean_models": 89,
+      "lean_theorems": 309,
+      "lean_sorry": 0,
+      "lean_axioms": 0,
+      "premises": {
+        "marker": 69,
+        "unclaimed": 0,
+        "undeclared": 0,
+        "unobserved": 0
+      }
+    },
+    "speed": {
+      "rbs_cold_seconds": null,
+      "rbs_warm_seconds": null,
+      "check_seconds": null,
+      "stage_seconds": 791.6,
+      "job_seconds": 714,
+      "reasons": {
+        "rbs_cold_seconds": "the run does not time sigfactory's own commands yet",
+        "rbs_warm_seconds": "the run does not time sigfactory's own commands yet",
+        "check_seconds": "the run does not time sigfactory's own commands yet"
+      }
+    },
+    "health": {
+      "run": 0,
+      "gem": 0,
+      "renamable": 0
+    }
+  },
   "comparison": {
     "shipped-off": {
       "asked": 318,
-      "renamable": 89,
-      "renamable_with_other_assumptions": 14,
-      "refused": 215,
+      "renamable": 96,
+      "renamable_with_other_assumptions": 15,
+      "refused": 207,
       "tydy_failed": 0,
       "groups": {
-        "no_type": 90,
-        "unchecked": 114,
+        "no_type": 81,
+        "unchecked": 115,
         "interface": 0,
-        "fixed": 7,
-        "other": 4
+        "fixed": 2,
+        "other": 9
       },
-      "fixed_names": 77,
-      "free_renamable": 102,
-      "template_lines": 555,
+      "fixed_names": 70,
+      "free_renamable": 111,
+      "template_lines": 162,
       "unchecked_folders": {
         "config": 32,
         "test/functional": 36,
         "test/integration": 15,
-        "app/views": 99,
         "perf_scripts": 6,
         "test/mailers": 18,
         "test/unit": 81,
+        "app/views": 37,
         "db/migrate": 14,
         "db": 18,
         ".": 8,
@@ -2466,13 +3042,13 @@
         "test/dependency_parsers": 10,
         "test/emails": 10,
         "test/jobs": 23,
-        "app/assets": 3,
         "test": 6,
         "test/helpers": 3
       },
-      "interfaces": {
-        "::_RoutePathHelpers": 2
-      },
+      "interfaces": {},
+      "compiled_templates": 0,
+      "checked_templates": 0,
+      "noted_files": 10,
       "sources": {
         "block parameter of ::DocMailerMaker#subs": {
           "unlocks": 2,
@@ -2499,7 +3075,17 @@
           "blocks": 2,
           "sites": 2
         },
+        "app method ::GitHubAuthenticator#auth returns untyped": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
         "block parameter of ::DocMailerMaker.new": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "instance variable @grouped_issues_docs of ::UserMailer": {
           "unlocks": 1,
           "blocks": 1,
           "sites": 1
@@ -2513,30 +3099,22 @@
           "unlocks": 0,
           "blocks": 18,
           "sites": 20
-        },
-        "library method ::Devise::Controllers::Helpers#current_user returns untyped": {
-          "unlocks": 0,
-          "blocks": 15,
-          "sites": 17
-        },
-        "app method ::Repo#fetcher returns untyped": {
-          "unlocks": 0,
-          "blocks": 8,
-          "sites": 8
         }
       },
       "refused_by_reason": {
-        "a template names _, and the type checker does not read templates": 99,
-        "the receiver is untyped, so the call may reach _": 82,
+        "the receiver is untyped, so the call may reach _": 81,
+        "a template names _, and the type checker does not read templates": 37,
         "the gem _ looks up _ by name, and may call it on the project's objects as a hook": 31,
         "_ is a constructor called through .new, which tydy does not change": 23,
         "def initialize in a file the type checker did not read": 23,
-        "_(:_) names the method by a literal": 21,
-        "the type checker could not resolve the call (_) on _": 19,
+        "_(:_) names the method by a literal": 19,
+        "a resources route may reach _ without spelling it, and tydy does not read routes": 19,
+        "_ is declared by a library, which tydy does not change": 13,
         "the string \"show\" in a file the type checker did not read": 9,
         "the symbol :show in a file the type checker did not read": 9,
         "a call of perform in a file the type checker did not read": 8,
         "the RBS declares _ and no def in the project makes it, so a library may pass it to the instance method": 6,
+        "Rails renders this template by default for show, so its file name follows the action's name": 5,
         "_ may inherit from _ but is missing from its RBS descendants": 4,
         "a call of call in a file the type checker did not read": 4,
         "a call of fetcher in a file the type checker did not read": 4,
@@ -2549,7 +3127,8 @@
         "the symbol :create in a file the type checker did not read": 3,
         "the symbol :error? in a file the type checker did not read": 3,
         "&:_ calls the method by name": 2,
-        "_ is declared by a library, which tydy does not change": 2,
+        "Rails renders this template by default for edit, so its file name follows the action's name": 2,
+        "Rails renders this template by default for index, so its file name follows the action's name": 2,
         "a call of authenticate in a file the type checker did not read": 2,
         "a call of direct in a file the type checker did not read": 2,
         "a call of each in a file the type checker did not read": 2,
@@ -2558,7 +3137,6 @@
         "a call of index in a file the type checker did not read": 2,
         "a call of read_docs in a file the type checker did not read": 2,
         "a call of write_docs in a file the type checker did not read": 2,
-        "the call goes through the interface _, and an object of _ may stand behind it": 2,
         "the call reaches _ and also _": 2,
         "the string \"index\" in a file the type checker did not read": 2,
         "the symbol :destroy in a file the type checker did not read": 2,
@@ -2566,6 +3144,13 @@
         "the symbol :index in a file the type checker did not read": 2,
         "the symbol :read_docs in a file the type checker did not read": 2,
         "the symbol :write_docs in a file the type checker did not read": 2,
+        "the type checker could not resolve the call (_) on _": 2,
+        "Rails renders this template by default for list, so its file name follows the action's name": 1,
+        "Rails renders this template by default for new, so its file name follows the action's name": 1,
+        "Rails renders this template by default for privacy, so its file name follows the action's name": 1,
+        "Rails renders this template by default for support, so its file name follows the action's name": 1,
+        "Rails renders this template by default for token_delete, so its file name follows the action's name": 1,
+        "Rails renders this template by default for what, so its file name follows the action's name": 1,
         "a call of able_to_edit_repo? in a file the type checker did not read": 1,
         "a call of account_delete_token in a file the type checker did not read": 1,
         "a call of account_delete_token= in a file the type checker did not read": 1,
@@ -2702,28 +3287,28 @@
     },
     "shipped-on": {
       "asked": 318,
-      "renamable": 91,
-      "renamable_with_other_assumptions": 14,
-      "refused": 213,
+      "renamable": 99,
+      "renamable_with_other_assumptions": 15,
+      "refused": 204,
       "tydy_failed": 0,
       "groups": {
-        "no_type": 75,
-        "unchecked": 126,
+        "no_type": 61,
+        "unchecked": 131,
         "interface": 0,
-        "fixed": 8,
-        "other": 4
+        "fixed": 3,
+        "other": 9
       },
-      "fixed_names": 77,
-      "free_renamable": 104,
-      "template_lines": 555,
+      "fixed_names": 70,
+      "free_renamable": 114,
+      "template_lines": 162,
       "unchecked_folders": {
         "config": 32,
         "test/functional": 36,
         "test/integration": 15,
-        "app/views": 99,
         "perf_scripts": 6,
         "test/mailers": 18,
         "test/unit": 81,
+        "app/views": 37,
         "db/migrate": 14,
         "db": 18,
         ".": 8,
@@ -2734,13 +3319,13 @@
         "test/dependency_parsers": 10,
         "test/emails": 10,
         "test/jobs": 23,
-        "app/assets": 3,
         "test": 6,
         "test/helpers": 3
       },
-      "interfaces": {
-        "::_RoutePathHelpers": 2
-      },
+      "interfaces": {},
+      "compiled_templates": 0,
+      "checked_templates": 0,
+      "noted_files": 11,
       "sources": {
         "block parameter of ::DocMailerMaker#subs": {
           "unlocks": 2,
@@ -2757,6 +3342,11 @@
           "blocks": 2,
           "sites": 2
         },
+        "app method ::GitHubAuthenticator#auth returns untyped": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
         "block parameter of ::DocMailerMaker.new": {
           "unlocks": 1,
           "blocks": 1,
@@ -2772,20 +3362,15 @@
           "blocks": 18,
           "sites": 20
         },
-        "library method ::Devise::Controllers::Helpers#current_user returns untyped": {
-          "unlocks": 0,
-          "blocks": 15,
-          "sites": 17
-        },
-        "instance variable @repo of ::ReposController": {
-          "unlocks": 0,
-          "blocks": 7,
-          "sites": 7
-        },
         "instance variable @user of ::UsersController": {
           "unlocks": 0,
           "blocks": 6,
           "sites": 8
+        },
+        "library method ::Devise::Controllers::Helpers#current_user returns untyped": {
+          "unlocks": 0,
+          "blocks": 6,
+          "sites": 7
         },
         "(::DocAssignment | nil)#user": {
           "unlocks": 0,
@@ -2794,17 +3379,19 @@
         }
       },
       "refused_by_reason": {
-        "a template names _, and the type checker does not read templates": 99,
-        "the receiver is untyped, so the call may reach _": 66,
+        "the receiver is untyped, so the call may reach _": 60,
+        "a template names _, and the type checker does not read templates": 37,
         "the gem _ looks up _ by name, and may call it on the project's objects as a hook": 31,
         "_ is a constructor called through .new, which tydy does not change": 23,
         "def initialize in a file the type checker did not read": 23,
-        "_(:_) names the method by a literal": 21,
-        "the type checker could not resolve the call (_) on _": 19,
+        "_(:_) names the method by a literal": 19,
+        "a resources route may reach _ without spelling it, and tydy does not read routes": 19,
+        "_ is declared by a library, which tydy does not change": 13,
         "the string \"show\" in a file the type checker did not read": 9,
         "the symbol :show in a file the type checker did not read": 9,
         "a call of perform in a file the type checker did not read": 8,
         "the RBS declares _ and no def in the project makes it, so a library may pass it to the instance method": 6,
+        "Rails renders this template by default for show, so its file name follows the action's name": 5,
         "_ may inherit from _ but is missing from its RBS descendants": 4,
         "a call of call in a file the type checker did not read": 4,
         "a call of fetcher in a file the type checker did not read": 4,
@@ -2817,7 +3404,8 @@
         "the symbol :create in a file the type checker did not read": 3,
         "the symbol :error? in a file the type checker did not read": 3,
         "&:_ calls the method by name": 2,
-        "_ is declared by a library, which tydy does not change": 2,
+        "Rails renders this template by default for edit, so its file name follows the action's name": 2,
+        "Rails renders this template by default for index, so its file name follows the action's name": 2,
         "a call of authenticate in a file the type checker did not read": 2,
         "a call of direct in a file the type checker did not read": 2,
         "a call of each in a file the type checker did not read": 2,
@@ -2826,7 +3414,6 @@
         "a call of index in a file the type checker did not read": 2,
         "a call of read_docs in a file the type checker did not read": 2,
         "a call of write_docs in a file the type checker did not read": 2,
-        "the call goes through the interface _, and an object of _ may stand behind it": 2,
         "the call reaches _ and also _": 2,
         "the string \"index\" in a file the type checker did not read": 2,
         "the symbol :destroy in a file the type checker did not read": 2,
@@ -2834,6 +3421,13 @@
         "the symbol :index in a file the type checker did not read": 2,
         "the symbol :read_docs in a file the type checker did not read": 2,
         "the symbol :write_docs in a file the type checker did not read": 2,
+        "the type checker could not resolve the call (_) on _": 2,
+        "Rails renders this template by default for list, so its file name follows the action's name": 1,
+        "Rails renders this template by default for new, so its file name follows the action's name": 1,
+        "Rails renders this template by default for privacy, so its file name follows the action's name": 1,
+        "Rails renders this template by default for support, so its file name follows the action's name": 1,
+        "Rails renders this template by default for token_delete, so its file name follows the action's name": 1,
+        "Rails renders this template by default for what, so its file name follows the action's name": 1,
         "a call of able_to_edit_repo? in a file the type checker did not read": 1,
         "a call of account_delete_token in a file the type checker did not read": 1,
         "a call of account_delete_token= in a file the type checker did not read": 1,
@@ -2968,120 +3562,34 @@
         "the symbol :token_destroy in a file the type checker did not read": 1
       },
       "check": {
-        "places": 65,
-        "lines": 62,
+        "places": 64,
+        "lines": 60,
         "groups": 2,
         "before": {
-          "places": 72,
-          "lines": 69,
-          "groups": 2
+          "places": 65,
+          "lines": 63,
+          "groups": 1
         },
         "removed": 8,
-        "added": 1
+        "added": 7
       },
       "parameters": {
-        "typed": 5,
-        "untyped": 81,
+        "typed": 8,
+        "untyped": 78,
         "reasons": {
           "the checker could not resolve the call at app/controllers/repo_subscriptions_controller.rb:36 (untyped), which may reach it, so sigfactory leaves its parameters untyped": 45,
           "the call at app/controllers/badges_controller.rb:13 leaves it to its default, so sigfactory leaves it untyped": 3,
           "the value passed at app/controllers/repos_controller.rb:20 is untyped, so sigfactory leaves it untyped": 3,
-          "the value passed at app/controllers/badges_controller.rb:13 is untyped, so sigfactory leaves it untyped": 2,
           "the value passed at app/jobs/send_daily_triage_email_job.rb:30 is untyped, so sigfactory leaves it untyped": 2,
           "the value passed at lib/dependency_parser/ruby/parse.rb:22 is untyped, so sigfactory leaves it untyped": 2,
           "the call at app/jobs/send_single_triage_email_job.rb:10 leaves it to its default, so sigfactory leaves it untyped": 1,
           "the initialize of GithubFetcher::CommitSha may reach it through super, so sigfactory leaves its parameters untyped": 1,
-          "the value passed at app/controllers/badges_controller.rb:63 is untyped, so sigfactory leaves it untyped": 1,
-          "the value passed at app/controllers/badges_controller.rb:77 is untyped, so sigfactory leaves it untyped": 1
+          "the value passed at app/controllers/badges_controller.rb:77 is untyped, so sigfactory leaves it untyped": 1,
+          "the value passed at app/controllers/doc_methods_controller.rb:33 is untyped, so sigfactory leaves it untyped": 1,
+          "the value passed at app/controllers/doc_methods_controller.rb:51 is untyped, so sigfactory leaves it untyped": 1
         }
       },
       "controller_variables": [
-        {
-          "owner": "ReposController",
-          "name": "@repo",
-          "blocked": 7,
-          "methods": [
-            "::Issue.open_issues",
-            "::Repo#to_param",
-            "::RepoSubscription#doc_methods",
-            "::RepoSubscriptionsController#update",
-            "::ReposController#update",
-            "::Users::AfterSignupController#update",
-            "::UsersController#update"
-          ],
-          "decision": {
-            "owner": "::ReposController",
-            "name": "@repo",
-            "type": null,
-            "reason": "the value written at app/controllers/repos_controller.rb:10 is untyped, so sigfactory leaves it untyped"
-          },
-          "writes": [
-            {
-              "path": "app/controllers/repos_controller.rb",
-              "line": 10,
-              "owner": "::ReposController",
-              "name": "@repo",
-              "type": "untyped",
-              "within": "new",
-              "singleton": false
-            },
-            {
-              "path": "app/controllers/repos_controller.rb",
-              "line": 18,
-              "owner": "::ReposController",
-              "name": "@repo",
-              "type": "untyped",
-              "within": "show",
-              "singleton": false
-            },
-            {
-              "path": "app/controllers/repos_controller.rb",
-              "line": 42,
-              "owner": "::ReposController",
-              "name": "@repo",
-              "type": "untyped",
-              "within": "create",
-              "singleton": false
-            },
-            {
-              "path": "app/controllers/repos_controller.rb",
-              "line": 43,
-              "owner": "::ReposController",
-              "name": "@repo",
-              "type": "(::Repo & ::Repo::_Unsaved)",
-              "within": "create",
-              "singleton": false
-            },
-            {
-              "path": "app/controllers/repos_controller.rb",
-              "line": 56,
-              "owner": "::ReposController",
-              "name": "@repo",
-              "type": "untyped",
-              "within": "edit",
-              "singleton": false
-            },
-            {
-              "path": "app/controllers/repos_controller.rb",
-              "line": 61,
-              "owner": "::ReposController",
-              "name": "@repo",
-              "type": "untyped",
-              "within": "update",
-              "singleton": false
-            },
-            {
-              "path": "app/controllers/repos_controller.rb",
-              "line": 70,
-              "owner": "::ReposController",
-              "name": "@repo",
-              "type": "untyped",
-              "within": "list",
-              "singleton": false
-            }
-          ],
-          "unsettled_read": null
-        },
         {
           "owner": "UsersController",
           "name": "@user",
@@ -3098,7 +3606,7 @@
             "owner": "::UsersController",
             "name": "@user",
             "type": null,
-            "reason": "the value written at app/controllers/users_controller.rb:21 is untyped, so sigfactory leaves it untyped"
+            "reason": "the value written at app/controllers/users_controller.rb:21 is untyped (first unknown: `params[:id]`), so sigfactory leaves it untyped"
           },
           "writes": [
             {
@@ -3107,8 +3615,10 @@
               "owner": "::UsersController",
               "name": "@user",
               "type": "untyped",
+              "input": "params[:id]",
               "within": "show",
-              "singleton": false
+              "singleton": false,
+              "built": false
             },
             {
               "path": "app/controllers/users_controller.rb",
@@ -3116,8 +3626,10 @@
               "owner": "::UsersController",
               "name": "@user",
               "type": "untyped",
+              "input": "current_user",
               "within": "edit",
-              "singleton": false
+              "singleton": false,
+              "built": false
             },
             {
               "path": "app/controllers/users_controller.rb",
@@ -3125,8 +3637,10 @@
               "owner": "::UsersController",
               "name": "@user",
               "type": "untyped",
+              "input": "current_user",
               "within": "update",
-              "singleton": false
+              "singleton": false,
+              "built": false
             },
             {
               "path": "app/controllers/users_controller.rb",
@@ -3134,26 +3648,32 @@
               "owner": "::UsersController",
               "name": "@user",
               "type": "untyped",
+              "input": "current_user",
               "within": "destroy",
-              "singleton": false
+              "singleton": false,
+              "built": false
             },
             {
               "path": "app/controllers/users_controller.rb",
               "line": 53,
               "owner": "::UsersController",
               "name": "@user",
-              "type": "untyped",
+              "type": "(::User | nil)",
+              "input": null,
               "within": "token_delete",
-              "singleton": false
+              "singleton": false,
+              "built": false
             },
             {
               "path": "app/controllers/users_controller.rb",
               "line": 63,
               "owner": "::UsersController",
               "name": "@user",
-              "type": "untyped",
+              "type": "::User",
+              "input": null,
               "within": "token_destroy",
-              "singleton": false
+              "singleton": false,
+              "built": false
             }
           ],
           "unsettled_read": null
@@ -3172,7 +3692,7 @@
             "owner": "::Users::AfterSignupController",
             "name": "@user",
             "type": null,
-            "reason": "the value written at app/controllers/users/after_signup_controller.rb:11 is untyped, so sigfactory leaves it untyped"
+            "reason": "the value written at app/controllers/users/after_signup_controller.rb:11 is untyped (first unknown: `current_user`), so sigfactory leaves it untyped"
           },
           "writes": [
             {
@@ -3181,8 +3701,10 @@
               "owner": "::Users::AfterSignupController",
               "name": "@user",
               "type": "untyped",
+              "input": "current_user",
               "within": "show",
-              "singleton": false
+              "singleton": false,
+              "built": false
             },
             {
               "path": "app/controllers/users/after_signup_controller.rb",
@@ -3190,36 +3712,10 @@
               "owner": "::Users::AfterSignupController",
               "name": "@user",
               "type": "untyped",
+              "input": "current_user",
               "within": "update",
-              "singleton": false
-            }
-          ],
-          "unsettled_read": null
-        },
-        {
-          "owner": "DocMethodsController",
-          "name": "@doc",
-          "blocked": 3,
-          "methods": [
-            "::DocMethod#missing_docs?",
-            "::DocsDoctor::Loader#path",
-            "::MailBuilder::GroupedIssuesDocs#repo"
-          ],
-          "decision": {
-            "owner": "::DocMethodsController",
-            "name": "@doc",
-            "type": null,
-            "reason": "the value written at app/controllers/doc_methods_controller.rb:5 is untyped, so sigfactory leaves it untyped"
-          },
-          "writes": [
-            {
-              "path": "app/controllers/doc_methods_controller.rb",
-              "line": 5,
-              "owner": "::DocMethodsController",
-              "name": "@doc",
-              "type": "untyped",
-              "within": "show",
-              "singleton": false
+              "singleton": false,
+              "built": false
             }
           ],
           "unsettled_read": null
@@ -3237,7 +3733,7 @@
             "owner": "::PagesController",
             "name": "@repos",
             "type": null,
-            "reason": "the value written at app/controllers/pages_controller.rb:36 is untyped, so sigfactory leaves it untyped"
+            "reason": "the value written at app/controllers/pages_controller.rb:36 is untyped (first unknown: `@repos`), so sigfactory leaves it untyped"
           },
           "writes": [
             {
@@ -3246,8 +3742,10 @@
               "owner": "::PagesController",
               "name": "@repos",
               "type": "::Repo::ActiveRecord_Relation",
+              "input": null,
               "within": "index",
-              "singleton": false
+              "singleton": false,
+              "built": false
             },
             {
               "path": "app/controllers/pages_controller.rb",
@@ -3255,8 +3753,10 @@
               "owner": "::PagesController",
               "name": "@repos",
               "type": "untyped",
+              "input": "@repos",
               "within": "index",
-              "singleton": false
+              "singleton": false,
+              "built": false
             },
             {
               "path": "app/controllers/pages_controller.rb",
@@ -3264,8 +3764,10 @@
               "owner": "::PagesController",
               "name": "@repos",
               "type": "untyped",
+              "input": "@repos",
               "within": "index",
-              "singleton": false
+              "singleton": false,
+              "built": false
             },
             {
               "path": "app/controllers/pages_controller.rb",
@@ -3273,8 +3775,10 @@
               "owner": "::PagesController",
               "name": "@repos",
               "type": "untyped",
+              "input": "@repos",
               "within": "index",
-              "singleton": false
+              "singleton": false,
+              "built": false
             }
           ],
           "unsettled_read": null
@@ -3292,7 +3796,7 @@
             "owner": "::RepoSubscriptionsController",
             "name": "@repo_sub",
             "type": null,
-            "reason": "the value written at app/controllers/repo_subscriptions_controller.rb:18 is untyped, so sigfactory leaves it untyped"
+            "reason": "the value written at app/controllers/repo_subscriptions_controller.rb:18 is untyped (first unknown: `current_user`), so sigfactory leaves it untyped"
           },
           "writes": [
             {
@@ -3301,8 +3805,10 @@
               "owner": "::RepoSubscriptionsController",
               "name": "@repo_sub",
               "type": "untyped",
+              "input": "current_user",
               "within": "destroy",
-              "singleton": false
+              "singleton": false,
+              "built": false
             },
             {
               "path": "app/controllers/repo_subscriptions_controller.rb",
@@ -3310,8 +3816,10 @@
               "owner": "::RepoSubscriptionsController",
               "name": "@repo_sub",
               "type": "untyped",
+              "input": "create_or_update_subscription",
               "within": "update",
-              "singleton": false
+              "singleton": false,
+              "built": false
             }
           ],
           "unsettled_read": null
@@ -3328,7 +3836,7 @@
             "owner": "::TopicsController",
             "name": "@repos",
             "type": null,
-            "reason": "the value written at app/controllers/topics_controller.rb:17 is untyped, so sigfactory leaves it untyped"
+            "reason": "the value written at app/controllers/topics_controller.rb:17 is untyped (first unknown: `@repos`), so sigfactory leaves it untyped"
           },
           "writes": [
             {
@@ -3337,8 +3845,10 @@
               "owner": "::TopicsController",
               "name": "@repos",
               "type": "::Repo::ActiveRecord_Relation",
+              "input": null,
               "within": "show",
-              "singleton": false
+              "singleton": false,
+              "built": false
             },
             {
               "path": "app/controllers/topics_controller.rb",
@@ -3346,34 +3856,10 @@
               "owner": "::TopicsController",
               "name": "@repos",
               "type": "untyped",
+              "input": "@repos",
               "within": "show",
-              "singleton": false
-            }
-          ],
-          "unsettled_read": null
-        },
-        {
-          "owner": "ApiInfoController",
-          "name": "@repo",
-          "blocked": 1,
-          "methods": [
-            "::Users::OmniauthCallbacksController#github"
-          ],
-          "decision": {
-            "owner": "::ApiInfoController",
-            "name": "@repo",
-            "type": null,
-            "reason": "the value written at app/controllers/api_info_controller.rb:9 is untyped, so sigfactory leaves it untyped"
-          },
-          "writes": [
-            {
-              "path": "app/controllers/api_info_controller.rb",
-              "line": 9,
-              "owner": "::ApiInfoController",
-              "name": "@repo",
-              "type": "untyped",
-              "within": "show",
-              "singleton": false
+              "singleton": false,
+              "built": false
             }
           ],
           "unsettled_read": null
@@ -3389,7 +3875,7 @@
             "owner": "::RepoSubscriptionsController",
             "name": "@repo_subscription",
             "type": null,
-            "reason": "the value written at app/controllers/repo_subscriptions_controller.rb:7 is untyped, so sigfactory leaves it untyped"
+            "reason": "the value written at app/controllers/repo_subscriptions_controller.rb:7 is untyped (first unknown: `create_or_update_subscription`), so sigfactory leaves it untyped"
           },
           "writes": [
             {
@@ -3398,34 +3884,10 @@
               "owner": "::RepoSubscriptionsController",
               "name": "@repo_subscription",
               "type": "untyped",
+              "input": "create_or_update_subscription",
               "within": "create",
-              "singleton": false
-            }
-          ],
-          "unsettled_read": null
-        },
-        {
-          "owner": "SubscribersController",
-          "name": "@repo",
-          "blocked": 1,
-          "methods": [
-            "::GithubFetcher::Resource#page="
-          ],
-          "decision": {
-            "owner": "::SubscribersController",
-            "name": "@repo",
-            "type": null,
-            "reason": "the value written at app/controllers/subscribers_controller.rb:5 is untyped, so sigfactory leaves it untyped"
-          },
-          "writes": [
-            {
-              "path": "app/controllers/subscribers_controller.rb",
-              "line": 5,
-              "owner": "::SubscribersController",
-              "name": "@repo",
-              "type": "untyped",
-              "within": "show",
-              "singleton": false
+              "singleton": false,
+              "built": false
             }
           ],
           "unsettled_read": null
@@ -3441,7 +3903,7 @@
             "owner": "::Users::OmniauthCallbacksController",
             "name": "@user",
             "type": null,
-            "reason": "the value written at app/controllers/users/omniauth_callbacks_controller.rb:5 is untyped, so sigfactory leaves it untyped"
+            "reason": "the value written at app/controllers/users/omniauth_callbacks_controller.rb:5 is untyped (first unknown: `request.env`), so sigfactory leaves it untyped"
           },
           "writes": [
             {
@@ -3450,8 +3912,10 @@
               "owner": "::Users::OmniauthCallbacksController",
               "name": "@user",
               "type": "untyped",
+              "input": "request.env",
               "within": "github",
-              "singleton": false
+              "singleton": false,
+              "built": false
             }
           ],
           "unsettled_read": null
@@ -3461,28 +3925,28 @@
     },
     "bare-off": {
       "asked": 318,
-      "renamable": 89,
-      "renamable_with_other_assumptions": 14,
-      "refused": 215,
+      "renamable": 96,
+      "renamable_with_other_assumptions": 15,
+      "refused": 207,
       "tydy_failed": 0,
       "groups": {
-        "no_type": 90,
+        "no_type": 82,
         "unchecked": 114,
         "interface": 0,
-        "fixed": 7,
-        "other": 4
+        "fixed": 2,
+        "other": 9
       },
-      "fixed_names": 77,
-      "free_renamable": 102,
-      "template_lines": 555,
+      "fixed_names": 70,
+      "free_renamable": 111,
+      "template_lines": 162,
       "unchecked_folders": {
         "config": 32,
         "test/functional": 36,
         "test/integration": 15,
-        "app/views": 99,
         "perf_scripts": 6,
         "test/mailers": 18,
         "test/unit": 81,
+        "app/views": 37,
         "db/migrate": 14,
         "db": 18,
         ".": 8,
@@ -3493,13 +3957,13 @@
         "test/dependency_parsers": 10,
         "test/emails": 10,
         "test/jobs": 23,
-        "app/assets": 3,
         "test": 6,
         "test/helpers": 3
       },
-      "interfaces": {
-        "::_RoutePathHelpers": 2
-      },
+      "interfaces": {},
+      "compiled_templates": 0,
+      "checked_templates": 0,
+      "noted_files": 7,
       "sources": {
         "block parameter of ::DocMailerMaker#subs": {
           "unlocks": 2,
@@ -3526,7 +3990,17 @@
           "blocks": 2,
           "sites": 2
         },
+        "app method ::GitHubAuthenticator#auth returns untyped": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
         "block parameter of ::DocMailerMaker.new": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "instance variable @grouped_issues_docs of ::UserMailer": {
           "unlocks": 1,
           "blocks": 1,
           "sites": 1
@@ -3540,30 +4014,22 @@
           "unlocks": 0,
           "blocks": 18,
           "sites": 20
-        },
-        "library method ::Devise::Controllers::Helpers#current_user returns untyped": {
-          "unlocks": 0,
-          "blocks": 15,
-          "sites": 17
-        },
-        "app method ::Repo#fetcher returns untyped": {
-          "unlocks": 0,
-          "blocks": 8,
-          "sites": 8
         }
       },
       "refused_by_reason": {
-        "a template names _, and the type checker does not read templates": 99,
         "the receiver is untyped, so the call may reach _": 82,
+        "a template names _, and the type checker does not read templates": 37,
         "the gem _ looks up _ by name, and may call it on the project's objects as a hook": 31,
         "_ is a constructor called through .new, which tydy does not change": 23,
         "def initialize in a file the type checker did not read": 23,
-        "_(:_) names the method by a literal": 21,
-        "the type checker could not resolve the call (_) on _": 19,
+        "_(:_) names the method by a literal": 19,
+        "a resources route may reach _ without spelling it, and tydy does not read routes": 19,
+        "_ is declared by a library, which tydy does not change": 13,
         "the string \"show\" in a file the type checker did not read": 9,
         "the symbol :show in a file the type checker did not read": 9,
         "a call of perform in a file the type checker did not read": 8,
         "the RBS declares _ and no def in the project makes it, so a library may pass it to the instance method": 6,
+        "Rails renders this template by default for show, so its file name follows the action's name": 5,
         "_ may inherit from _ but is missing from its RBS descendants": 4,
         "a call of call in a file the type checker did not read": 4,
         "a call of fetcher in a file the type checker did not read": 4,
@@ -3576,7 +4042,8 @@
         "the symbol :create in a file the type checker did not read": 3,
         "the symbol :error? in a file the type checker did not read": 3,
         "&:_ calls the method by name": 2,
-        "_ is declared by a library, which tydy does not change": 2,
+        "Rails renders this template by default for edit, so its file name follows the action's name": 2,
+        "Rails renders this template by default for index, so its file name follows the action's name": 2,
         "a call of authenticate in a file the type checker did not read": 2,
         "a call of direct in a file the type checker did not read": 2,
         "a call of each in a file the type checker did not read": 2,
@@ -3585,7 +4052,6 @@
         "a call of index in a file the type checker did not read": 2,
         "a call of read_docs in a file the type checker did not read": 2,
         "a call of write_docs in a file the type checker did not read": 2,
-        "the call goes through the interface _, and an object of _ may stand behind it": 2,
         "the call reaches _ and also _": 2,
         "the string \"index\" in a file the type checker did not read": 2,
         "the symbol :destroy in a file the type checker did not read": 2,
@@ -3593,6 +4059,13 @@
         "the symbol :index in a file the type checker did not read": 2,
         "the symbol :read_docs in a file the type checker did not read": 2,
         "the symbol :write_docs in a file the type checker did not read": 2,
+        "the type checker could not resolve the call (_) on _": 2,
+        "Rails renders this template by default for list, so its file name follows the action's name": 1,
+        "Rails renders this template by default for new, so its file name follows the action's name": 1,
+        "Rails renders this template by default for privacy, so its file name follows the action's name": 1,
+        "Rails renders this template by default for support, so its file name follows the action's name": 1,
+        "Rails renders this template by default for token_delete, so its file name follows the action's name": 1,
+        "Rails renders this template by default for what, so its file name follows the action's name": 1,
         "a call of able_to_edit_repo? in a file the type checker did not read": 1,
         "a call of account_delete_token in a file the type checker did not read": 1,
         "a call of account_delete_token= in a file the type checker did not read": 1,
@@ -3729,28 +4202,28 @@
     },
     "bare-on": {
       "asked": 318,
-      "renamable": 91,
-      "renamable_with_other_assumptions": 14,
-      "refused": 213,
+      "renamable": 99,
+      "renamable_with_other_assumptions": 15,
+      "refused": 204,
       "tydy_failed": 0,
       "groups": {
-        "no_type": 75,
-        "unchecked": 126,
+        "no_type": 62,
+        "unchecked": 130,
         "interface": 0,
-        "fixed": 8,
-        "other": 4
+        "fixed": 3,
+        "other": 9
       },
-      "fixed_names": 77,
-      "free_renamable": 104,
-      "template_lines": 555,
+      "fixed_names": 70,
+      "free_renamable": 114,
+      "template_lines": 162,
       "unchecked_folders": {
         "config": 32,
         "test/functional": 36,
         "test/integration": 15,
-        "app/views": 99,
         "perf_scripts": 6,
         "test/mailers": 18,
         "test/unit": 81,
+        "app/views": 37,
         "db/migrate": 14,
         "db": 18,
         ".": 8,
@@ -3761,13 +4234,13 @@
         "test/dependency_parsers": 10,
         "test/emails": 10,
         "test/jobs": 23,
-        "app/assets": 3,
         "test": 6,
         "test/helpers": 3
       },
-      "interfaces": {
-        "::_RoutePathHelpers": 2
-      },
+      "interfaces": {},
+      "compiled_templates": 0,
+      "checked_templates": 0,
+      "noted_files": 9,
       "sources": {
         "block parameter of ::DocMailerMaker#subs": {
           "unlocks": 2,
@@ -3783,6 +4256,11 @@
           "unlocks": 1,
           "blocks": 2,
           "sites": 2
+        },
+        "app method ::GitHubAuthenticator#auth returns untyped": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
         },
         "block parameter of ::DocMailerMaker.new": {
           "unlocks": 1,
@@ -3804,11 +4282,6 @@
           "blocks": 15,
           "sites": 17
         },
-        "instance variable @repo of ::ReposController": {
-          "unlocks": 0,
-          "blocks": 7,
-          "sites": 7
-        },
         "instance variable @user of ::UsersController": {
           "unlocks": 0,
           "blocks": 6,
@@ -3821,17 +4294,19 @@
         }
       },
       "refused_by_reason": {
-        "a template names _, and the type checker does not read templates": 99,
-        "the receiver is untyped, so the call may reach _": 66,
+        "the receiver is untyped, so the call may reach _": 61,
+        "a template names _, and the type checker does not read templates": 37,
         "the gem _ looks up _ by name, and may call it on the project's objects as a hook": 31,
         "_ is a constructor called through .new, which tydy does not change": 23,
         "def initialize in a file the type checker did not read": 23,
-        "_(:_) names the method by a literal": 21,
-        "the type checker could not resolve the call (_) on _": 19,
+        "_(:_) names the method by a literal": 19,
+        "a resources route may reach _ without spelling it, and tydy does not read routes": 19,
+        "_ is declared by a library, which tydy does not change": 13,
         "the string \"show\" in a file the type checker did not read": 9,
         "the symbol :show in a file the type checker did not read": 9,
         "a call of perform in a file the type checker did not read": 8,
         "the RBS declares _ and no def in the project makes it, so a library may pass it to the instance method": 6,
+        "Rails renders this template by default for show, so its file name follows the action's name": 5,
         "_ may inherit from _ but is missing from its RBS descendants": 4,
         "a call of call in a file the type checker did not read": 4,
         "a call of fetcher in a file the type checker did not read": 4,
@@ -3844,7 +4319,8 @@
         "the symbol :create in a file the type checker did not read": 3,
         "the symbol :error? in a file the type checker did not read": 3,
         "&:_ calls the method by name": 2,
-        "_ is declared by a library, which tydy does not change": 2,
+        "Rails renders this template by default for edit, so its file name follows the action's name": 2,
+        "Rails renders this template by default for index, so its file name follows the action's name": 2,
         "a call of authenticate in a file the type checker did not read": 2,
         "a call of direct in a file the type checker did not read": 2,
         "a call of each in a file the type checker did not read": 2,
@@ -3853,7 +4329,6 @@
         "a call of index in a file the type checker did not read": 2,
         "a call of read_docs in a file the type checker did not read": 2,
         "a call of write_docs in a file the type checker did not read": 2,
-        "the call goes through the interface _, and an object of _ may stand behind it": 2,
         "the call reaches _ and also _": 2,
         "the string \"index\" in a file the type checker did not read": 2,
         "the symbol :destroy in a file the type checker did not read": 2,
@@ -3861,6 +4336,13 @@
         "the symbol :index in a file the type checker did not read": 2,
         "the symbol :read_docs in a file the type checker did not read": 2,
         "the symbol :write_docs in a file the type checker did not read": 2,
+        "the type checker could not resolve the call (_) on _": 2,
+        "Rails renders this template by default for list, so its file name follows the action's name": 1,
+        "Rails renders this template by default for new, so its file name follows the action's name": 1,
+        "Rails renders this template by default for privacy, so its file name follows the action's name": 1,
+        "Rails renders this template by default for support, so its file name follows the action's name": 1,
+        "Rails renders this template by default for token_delete, so its file name follows the action's name": 1,
+        "Rails renders this template by default for what, so its file name follows the action's name": 1,
         "a call of able_to_edit_repo? in a file the type checker did not read": 1,
         "a call of account_delete_token in a file the type checker did not read": 1,
         "a call of account_delete_token= in a file the type checker did not read": 1,
@@ -3998,25 +4480,24 @@
     },
     "templates": {
       "asked": 318,
-      "renamable": 88,
-      "renamable_with_other_assumptions": 14,
-      "refused": 216,
+      "renamable": 92,
+      "renamable_with_other_assumptions": 13,
+      "refused": 213,
       "tydy_failed": 0,
       "groups": {
-        "no_type": 98,
-        "unchecked": 106,
+        "no_type": 94,
+        "unchecked": 94,
         "interface": 0,
-        "fixed": 8,
-        "other": 4
+        "fixed": 15,
+        "other": 10
       },
-      "fixed_names": 79,
-      "free_renamable": 101,
-      "template_lines": 555,
+      "fixed_names": 84,
+      "free_renamable": 105,
+      "template_lines": 0,
       "unchecked_folders": {
-        "config": 32,
         "test/functional": 36,
         "test/integration": 15,
-        "app/views": 99,
+        "config": 7,
         "perf_scripts": 6,
         "test/mailers": 18,
         "test/unit": 81,
@@ -4030,20 +4511,28 @@
         "test/dependency_parsers": 10,
         "test/emails": 10,
         "test/jobs": 23,
-        "app/assets": 3,
         "test": 6,
         "test/helpers": 3
       },
-      "interfaces": {
-        "::_RoutePathHelpers": 2
-      },
+      "interfaces": {},
       "compiled_templates": 46,
       "checked_templates": 46,
+      "noted_files": 10,
       "sources": {
         "block parameter of ::DocMailerMaker#subs": {
           "unlocks": 2,
           "blocks": 4,
           "sites": 6
+        },
+        "block parameter of instance variable @grouped_issues_docs of ::Sigfactory::Views::UserMailer": {
+          "unlocks": 1,
+          "blocks": 9,
+          "sites": 14
+        },
+        "instance variable @repo of ::Sigfactory::Views::ReposController": {
+          "unlocks": 1,
+          "blocks": 7,
+          "sites": 12
         },
         "parameter user of ::SendDailyTriageEmailJob#skip_daily_email?": {
           "unlocks": 1,
@@ -4065,57 +4554,53 @@
           "blocks": 2,
           "sites": 2
         },
+        "app method ::GitHubAuthenticator#auth returns untyped": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
         "block parameter of ::DocMailerMaker.new": {
           "unlocks": 1,
           "blocks": 1,
           "sites": 1
         },
-        "parameter user of ::SubscribeUserToDocs#perform": {
+        "instance variable @grouped_issues_docs of ::UserMailer": {
           "unlocks": 1,
           "blocks": 1,
           "sites": 1
-        },
-        "app method ::PopulateIssuesJob#repo returns untyped": {
-          "unlocks": 0,
-          "blocks": 18,
-          "sites": 20
-        },
-        "library method ::Devise::Controllers::Helpers#current_user returns untyped": {
-          "unlocks": 0,
-          "blocks": 15,
-          "sites": 17
-        },
-        "block parameter of instance variable @grouped_issues_docs of ::Sigfactory::Views::UserMailer": {
-          "unlocks": 0,
-          "blocks": 9,
-          "sites": 14
         }
       },
       "refused_by_reason": {
-        "a template names _, and the type checker does not read templates": 99,
         "the receiver is untyped, so the call may reach _": 94,
+        "a route may reach _ by name: a Rack endpoint chooses the destination": 42,
         "the gem _ looks up _ by name, and may call it on the project's objects as a hook": 31,
         "_ is a constructor called through .new, which tydy does not change": 23,
         "def initialize in a file the type checker did not read": 23,
-        "_(:_) names the method by a literal": 22,
-        "the type checker could not resolve the call (_) on _": 19,
+        "_(:_) names the method by a literal": 19,
+        "_ is declared by a library, which tydy does not change": 13,
+        "resources on line _ reaches _ by its conventional name": 12,
         "the string \"show\" in a file the type checker did not read": 9,
         "the symbol :show in a file the type checker did not read": 9,
         "a call of perform in a file the type checker did not read": 8,
         "the RBS declares _ and no def in the project makes it, so a library may pass it to the instance method": 6,
+        "Rails renders this template by default for show, so its file name follows the action's name": 5,
+        "a route may reach _ by name: the route has no source location in the app": 5,
         "_ may inherit from _ but is missing from its RBS descendants": 4,
         "a call of call in a file the type checker did not read": 4,
         "a call of fetcher in a file the type checker did not read": 4,
         "def call in a file the type checker did not read": 4,
         "def fetcher in a file the type checker did not read": 4,
         "the symbol :update in a file the type checker did not read": 4,
-        "&:_ calls the method by name": 3,
+        "the type checker could not resolve the call (_) on _": 4,
         "a call of create in a file the type checker did not read": 3,
         "a call of error? in a file the type checker did not read": 3,
         "a call of success? in a file the type checker did not read": 3,
         "the symbol :create in a file the type checker did not read": 3,
         "the symbol :error? in a file the type checker did not read": 3,
-        "_ is declared by a library, which tydy does not change": 2,
+        "this line spells update 1 times, and its routes call update 2 times, 2 of them on _": 3,
+        "&:_ calls the method by name": 2,
+        "Rails renders this template by default for edit, so its file name follows the action's name": 2,
+        "Rails renders this template by default for index, so its file name follows the action's name": 2,
         "a call of authenticate in a file the type checker did not read": 2,
         "a call of direct in a file the type checker did not read": 2,
         "a call of each in a file the type checker did not read": 2,
@@ -4124,14 +4609,18 @@
         "a call of index in a file the type checker did not read": 2,
         "a call of read_docs in a file the type checker did not read": 2,
         "a call of write_docs in a file the type checker did not read": 2,
-        "the call goes through the interface _, and an object of _ may stand behind it": 2,
         "the call reaches _ and also _": 2,
         "the string \"index\" in a file the type checker did not read": 2,
         "the symbol :destroy in a file the type checker did not read": 2,
-        "the symbol :edit in a file the type checker did not read": 2,
         "the symbol :index in a file the type checker did not read": 2,
         "the symbol :read_docs in a file the type checker did not read": 2,
         "the symbol :write_docs in a file the type checker did not read": 2,
+        "Rails renders this template by default for list, so its file name follows the action's name": 1,
+        "Rails renders this template by default for new, so its file name follows the action's name": 1,
+        "Rails renders this template by default for privacy, so its file name follows the action's name": 1,
+        "Rails renders this template by default for support, so its file name follows the action's name": 1,
+        "Rails renders this template by default for token_delete, so its file name follows the action's name": 1,
+        "Rails renders this template by default for what, so its file name follows the action's name": 1,
         "a call of able_to_edit_repo? in a file the type checker did not read": 1,
         "a call of account_delete_token in a file the type checker did not read": 1,
         "a call of account_delete_token= in a file the type checker did not read": 1,
@@ -4215,12 +4704,19 @@
         "a call of with_docs in a file the type checker did not read": 1,
         "a call of with_repo_subscriptions in a file the type checker did not read": 1,
         "a call of without_user_subscriptions in a file the type checker did not read": 1,
+        "a route on this line reaches _ without spelling its name": 1,
         "attr_ :_ declares more than _": 1,
         "def comments_fetcher in a file the type checker did not read": 1,
         "def daily_docs in a file the type checker did not read": 1,
         "def invalid_token in a file the type checker did not read": 1,
         "def poke_inactive in a file the type checker did not read": 1,
         "def send_triage in a file the type checker did not read": 1,
+        "the line spells active 1 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+        "the line spells count 1 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+        "the line spells description 1 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+        "the line spells for 1 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+        "the line spells privacy 2 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+        "the line spells support 2 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
         "the string \"account_delete_token\" in a file the type checker did not read": 1,
         "the string \"active\" in a file the type checker did not read": 1,
         "the string \"clone\" in a file the type checker did not read": 1,
@@ -4232,15 +4728,11 @@
         "the string \"mail\" in a file the type checker did not read": 1,
         "the string \"open_issues\" in a file the type checker did not read": 1,
         "the string \"path\" in a file the type checker did not read": 1,
-        "the string \"privacy\" in a file the type checker did not read": 1,
         "the string \"public_url\" in a file the type checker did not read": 1,
-        "the string \"repo\" in a file the type checker did not read": 1,
         "the string \"repo_name\" in a file the type checker did not read": 1,
         "the string \"star_svg\" in a file the type checker did not read": 1,
-        "the string \"support\" in a file the type checker did not read": 1,
         "the string \"valid_for_user?\" in a file the type checker did not read": 1,
         "the string \"warning_svg\" in a file the type checker did not read": 1,
-        "the string \"what\" in a file the type checker did not read": 1,
         "the symbol :account_delete_token in a file the type checker did not read": 1,
         "the symbol :assign! in a file the type checker did not read": 1,
         "the symbol :click_issue_redirect in a file the type checker did not read": 1,
@@ -4252,8 +4744,6 @@
         "the symbol :file in a file the type checker did not read": 1,
         "the symbol :github in a file the type checker did not read": 1,
         "the symbol :last_page? in a file the type checker did not read": 1,
-        "the symbol :list in a file the type checker did not read": 1,
-        "the symbol :new in a file the type checker did not read": 1,
         "the symbol :not_found? in a file the type checker did not read": 1,
         "the symbol :owner_name in a file the type checker did not read": 1,
         "the symbol :page in a file the type checker did not read": 1,
@@ -4263,7 +4753,293 @@
         "the symbol :repo_name in a file the type checker did not read": 1,
         "the symbol :status in a file the type checker did not read": 1,
         "the symbol :token_delete in a file the type checker did not read": 1,
-        "the symbol :token_destroy in a file the type checker did not read": 1
+        "the symbol :token_destroy in a file the type checker did not read": 1,
+        "this line spells new 1 times, and its routes call new 4 times, 1 of them on _": 1,
+        "this line spells privacy 2 times, and its routes call privacy 1 times, 1 of them on _": 1,
+        "this line spells support 2 times, and its routes call support 1 times, 1 of them on _": 1,
+        "this line spells what 2 times, and its routes call what 1 times, 1 of them on _": 1
+      }
+    },
+    "templates-on": {
+      "asked": 318,
+      "renamable": 95,
+      "renamable_with_other_assumptions": 13,
+      "refused": 210,
+      "tydy_failed": 0,
+      "groups": {
+        "no_type": 79,
+        "unchecked": 105,
+        "interface": 0,
+        "fixed": 16,
+        "other": 10
+      },
+      "fixed_names": 84,
+      "free_renamable": 108,
+      "template_lines": 0,
+      "unchecked_folders": {
+        "test/functional": 36,
+        "test/integration": 15,
+        "config": 7,
+        "perf_scripts": 6,
+        "test/mailers": 18,
+        "test/unit": 81,
+        "db/migrate": 14,
+        "db": 18,
+        ".": 8,
+        "bin": 1,
+        "config/environments": 1,
+        "config/initializers": 32,
+        "lib/tasks": 16,
+        "test/dependency_parsers": 10,
+        "test/emails": 10,
+        "test/jobs": 23,
+        "test": 6,
+        "test/helpers": 3
+      },
+      "interfaces": {},
+      "compiled_templates": 46,
+      "checked_templates": 46,
+      "noted_files": 11,
+      "sources": {
+        "block parameter of ::DocMailerMaker#subs": {
+          "unlocks": 2,
+          "blocks": 4,
+          "sites": 6
+        },
+        "block parameter of instance variable @grouped_issues_docs of ::Sigfactory::Views::UserMailer": {
+          "unlocks": 1,
+          "blocks": 9,
+          "sites": 14
+        },
+        "instance variable @repo of ::Sigfactory::Views::ReposController": {
+          "unlocks": 1,
+          "blocks": 7,
+          "sites": 12
+        },
+        "parameter user of ::SendDailyTriageEmailJob#skip_daily_email?": {
+          "unlocks": 1,
+          "blocks": 3,
+          "sites": 4
+        },
+        "block parameter of instance variable @docs of ::Sigfactory::Views::ReposController": {
+          "unlocks": 1,
+          "blocks": 2,
+          "sites": 2
+        },
+        "constant DocsDoctor::Runner": {
+          "unlocks": 1,
+          "blocks": 2,
+          "sites": 2
+        },
+        "app method ::GitHubAuthenticator#auth returns untyped": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "block parameter of ::DocMailerMaker.new": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "parameter user of ::SubscribeUserToDocs#perform": {
+          "unlocks": 1,
+          "blocks": 1,
+          "sites": 1
+        },
+        "app method ::PopulateIssuesJob#repo returns untyped": {
+          "unlocks": 0,
+          "blocks": 18,
+          "sites": 20
+        }
+      },
+      "refused_by_reason": {
+        "the receiver is untyped, so the call may reach _": 79,
+        "a route may reach _ by name: a Rack endpoint chooses the destination": 42,
+        "the gem _ looks up _ by name, and may call it on the project's objects as a hook": 31,
+        "_ is a constructor called through .new, which tydy does not change": 23,
+        "def initialize in a file the type checker did not read": 23,
+        "_(:_) names the method by a literal": 19,
+        "_ is declared by a library, which tydy does not change": 13,
+        "resources on line _ reaches _ by its conventional name": 12,
+        "the string \"show\" in a file the type checker did not read": 9,
+        "the symbol :show in a file the type checker did not read": 9,
+        "a call of perform in a file the type checker did not read": 8,
+        "the RBS declares _ and no def in the project makes it, so a library may pass it to the instance method": 6,
+        "Rails renders this template by default for show, so its file name follows the action's name": 5,
+        "a route may reach _ by name: the route has no source location in the app": 5,
+        "_ may inherit from _ but is missing from its RBS descendants": 4,
+        "a call of call in a file the type checker did not read": 4,
+        "a call of fetcher in a file the type checker did not read": 4,
+        "def call in a file the type checker did not read": 4,
+        "def fetcher in a file the type checker did not read": 4,
+        "the symbol :update in a file the type checker did not read": 4,
+        "the type checker could not resolve the call (_) on _": 4,
+        "a call of create in a file the type checker did not read": 3,
+        "a call of error? in a file the type checker did not read": 3,
+        "a call of success? in a file the type checker did not read": 3,
+        "the symbol :create in a file the type checker did not read": 3,
+        "the symbol :error? in a file the type checker did not read": 3,
+        "this line spells update 1 times, and its routes call update 2 times, 2 of them on _": 3,
+        "&:_ calls the method by name": 2,
+        "Rails renders this template by default for edit, so its file name follows the action's name": 2,
+        "Rails renders this template by default for index, so its file name follows the action's name": 2,
+        "a call of authenticate in a file the type checker did not read": 2,
+        "a call of direct in a file the type checker did not read": 2,
+        "a call of each in a file the type checker did not read": 2,
+        "a call of github_url in a file the type checker did not read": 2,
+        "a call of inactive in a file the type checker did not read": 2,
+        "a call of index in a file the type checker did not read": 2,
+        "a call of read_docs in a file the type checker did not read": 2,
+        "a call of write_docs in a file the type checker did not read": 2,
+        "the call reaches _ and also _": 2,
+        "the string \"index\" in a file the type checker did not read": 2,
+        "the symbol :destroy in a file the type checker did not read": 2,
+        "the symbol :index in a file the type checker did not read": 2,
+        "the symbol :read_docs in a file the type checker did not read": 2,
+        "the symbol :write_docs in a file the type checker did not read": 2,
+        "Rails renders this template by default for list, so its file name follows the action's name": 1,
+        "Rails renders this template by default for new, so its file name follows the action's name": 1,
+        "Rails renders this template by default for privacy, so its file name follows the action's name": 1,
+        "Rails renders this template by default for support, so its file name follows the action's name": 1,
+        "Rails renders this template by default for token_delete, so its file name follows the action's name": 1,
+        "Rails renders this template by default for what, so its file name follows the action's name": 1,
+        "a call of able_to_edit_repo? in a file the type checker did not read": 1,
+        "a call of account_delete_token in a file the type checker did not read": 1,
+        "a call of account_delete_token= in a file the type checker did not read": 1,
+        "a call of active in a file the type checker did not read": 1,
+        "a call of all_languages in a file the type checker did not read": 1,
+        "a call of any? in a file the type checker did not read": 1,
+        "a call of as_json in a file the type checker did not read": 1,
+        "a call of assign! in a file the type checker did not read": 1,
+        "a call of assignments in a file the type checker did not read": 1,
+        "a call of bad_token? in a file the type checker did not read": 1,
+        "a call of branchname in a file the type checker did not read": 1,
+        "a call of cleanup in a file the type checker did not read": 1,
+        "a call of clone in a file the type checker did not read": 1,
+        "a call of commenters in a file the type checker did not read": 1,
+        "a call of commenting_users in a file the type checker did not read": 1,
+        "a call of comments_fetcher in a file the type checker did not read": 1,
+        "a call of commit_sha in a file the type checker did not read": 1,
+        "a call of commit_sha_fetcher in a file the type checker did not read": 1,
+        "a call of count in a file the type checker did not read": 1,
+        "a call of create_and_associate_labels! in a file the type checker did not read": 1,
+        "a call of daily_docs in a file the type checker did not read": 1,
+        "a call of default_branch in a file the type checker did not read": 1,
+        "a call of deliver_later in a file the type checker did not read": 1,
+        "a call of doc_methods in a file the type checker did not read": 1,
+        "a call of effective_streak_count in a file the type checker did not read": 1,
+        "a call of empty? in a file the type checker did not read": 1,
+        "a call of exists_with_name? in a file the type checker did not read": 1,
+        "a call of fast_rand in a file the type checker did not read": 1,
+        "a call of favorite_language? in a file the type checker did not read": 1,
+        "a call of flash_class in a file the type checker did not read": 1,
+        "a call of force_issues_count_sync! in a file the type checker did not read": 1,
+        "a call of github in a file the type checker did not read": 1,
+        "a call of has_favorite_languages? in a file the type checker did not read": 1,
+        "a call of in_fork in a file the type checker did not read": 1,
+        "a call of invalid_token in a file the type checker did not read": 1,
+        "a call of issue_assignments_to_deliver in a file the type checker did not read": 1,
+        "a call of issues_fetcher in a file the type checker did not read": 1,
+        "a call of last_page? in a file the type checker did not read": 1,
+        "a call of list in a file the type checker did not read": 1,
+        "a call of missing_docs in a file the type checker did not read": 1,
+        "a call of new in a file the type checker did not read": 1,
+        "a call of now? in a file the type checker did not read": 1,
+        "a call of open_issues in a file the type checker did not read": 1,
+        "a call of own_repos_json in a file the type checker did not read": 1,
+        "a call of owner_name in a file the type checker did not read": 1,
+        "a call of page in a file the type checker did not read": 1,
+        "a call of page= in a file the type checker did not read": 1,
+        "a call of path in a file the type checker did not read": 1,
+        "a call of poke_inactive in a file the type checker did not read": 1,
+        "a call of populate_docs! in a file the type checker did not read": 1,
+        "a call of process in a file the type checker did not read": 1,
+        "a call of public_url in a file the type checker did not read": 1,
+        "a call of queue_mark_old_as_closed! in a file the type checker did not read": 1,
+        "a call of record_click! in a file the type checker did not read": 1,
+        "a call of repo in a file the type checker did not read": 1,
+        "a call of repo= in a file the type checker did not read": 1,
+        "a call of repo_name in a file the type checker did not read": 1,
+        "a call of repo_name= in a file the type checker did not read": 1,
+        "a call of repo_path in a file the type checker did not read": 1,
+        "a call of repos_fetcher in a file the type checker did not read": 1,
+        "a call of repos_needing_help_for_user in a file the type checker did not read": 1,
+        "a call of response in a file the type checker did not read": 1,
+        "a call of root_path in a file the type checker did not read": 1,
+        "a call of safe_clone_url? in a file the type checker did not read": 1,
+        "a call of search_by in a file the type checker did not read": 1,
+        "a call of send_daily_triage in a file the type checker did not read": 1,
+        "a call of send_triage in a file the type checker did not read": 1,
+        "a call of size in a file the type checker did not read": 1,
+        "a call of skip? in a file the type checker did not read": 1,
+        "a call of spam in a file the type checker did not read": 1,
+        "a call of star_svg in a file the type checker did not read": 1,
+        "a call of starred_repos_json in a file the type checker did not read": 1,
+        "a call of store in a file the type checker did not read": 1,
+        "a call of subscribed_repos_json in a file the type checker did not read": 1,
+        "a call of update_from_github in a file the type checker did not read": 1,
+        "a call of update_repo_info! in a file the type checker did not read": 1,
+        "a call of valid? in a file the type checker did not read": 1,
+        "a call of valid_email? in a file the type checker did not read": 1,
+        "a call of valid_for_user? in a file the type checker did not read": 1,
+        "a call of warning_svg in a file the type checker did not read": 1,
+        "a call of with_docs in a file the type checker did not read": 1,
+        "a call of with_repo_subscriptions in a file the type checker did not read": 1,
+        "a call of without_user_subscriptions in a file the type checker did not read": 1,
+        "a route on this line reaches _ without spelling its name": 1,
+        "attr_ :_ declares more than _": 1,
+        "def comments_fetcher in a file the type checker did not read": 1,
+        "def daily_docs in a file the type checker did not read": 1,
+        "def invalid_token in a file the type checker did not read": 1,
+        "def poke_inactive in a file the type checker did not read": 1,
+        "def send_triage in a file the type checker did not read": 1,
+        "the line spells active 1 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+        "the line spells count 1 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+        "the line spells description 1 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+        "the line spells for 1 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+        "the line spells privacy 2 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+        "the line spells support 2 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+        "the string \"account_delete_token\" in a file the type checker did not read": 1,
+        "the string \"active\" in a file the type checker did not read": 1,
+        "the string \"clone\" in a file the type checker did not read": 1,
+        "the string \"closed\" in a file the type checker did not read": 1,
+        "the string \"commit_sha\" in a file the type checker did not read": 1,
+        "the string \"doc_methods\" in a file the type checker did not read": 1,
+        "the string \"file\" in a file the type checker did not read": 1,
+        "the string \"github\" in a file the type checker did not read": 1,
+        "the string \"mail\" in a file the type checker did not read": 1,
+        "the string \"open_issues\" in a file the type checker did not read": 1,
+        "the string \"path\" in a file the type checker did not read": 1,
+        "the string \"public_url\" in a file the type checker did not read": 1,
+        "the string \"repo_name\" in a file the type checker did not read": 1,
+        "the string \"star_svg\" in a file the type checker did not read": 1,
+        "the string \"valid_for_user?\" in a file the type checker did not read": 1,
+        "the string \"warning_svg\" in a file the type checker did not read": 1,
+        "the symbol :account_delete_token in a file the type checker did not read": 1,
+        "the symbol :assign! in a file the type checker did not read": 1,
+        "the symbol :click_issue_redirect in a file the type checker did not read": 1,
+        "the symbol :click_method_redirect in a file the type checker did not read": 1,
+        "the symbol :clone in a file the type checker did not read": 1,
+        "the symbol :commit_sha in a file the type checker did not read": 1,
+        "the symbol :default_branch in a file the type checker did not read": 1,
+        "the symbol :doc_methods in a file the type checker did not read": 1,
+        "the symbol :file in a file the type checker did not read": 1,
+        "the symbol :github in a file the type checker did not read": 1,
+        "the symbol :last_page? in a file the type checker did not read": 1,
+        "the symbol :not_found? in a file the type checker did not read": 1,
+        "the symbol :owner_name in a file the type checker did not read": 1,
+        "the symbol :page in a file the type checker did not read": 1,
+        "the symbol :path in a file the type checker did not read": 1,
+        "the symbol :poke_inactive in a file the type checker did not read": 1,
+        "the symbol :repo in a file the type checker did not read": 1,
+        "the symbol :repo_name in a file the type checker did not read": 1,
+        "the symbol :status in a file the type checker did not read": 1,
+        "the symbol :token_delete in a file the type checker did not read": 1,
+        "the symbol :token_destroy in a file the type checker did not read": 1,
+        "this line spells new 1 times, and its routes call new 4 times, 1 of them on _": 1,
+        "this line spells privacy 2 times, and its routes call privacy 1 times, 1 of them on _": 1,
+        "this line spells support 2 times, and its routes call support 1 times, 1 of them on _": 1,
+        "this line spells what 2 times, and its routes call what 1 times, 1 of them on _": 1
       }
     }
   }
