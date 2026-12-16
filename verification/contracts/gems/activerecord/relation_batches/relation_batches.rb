@@ -23,13 +23,15 @@ require_relative "../../../contract"
 module Contracts
   class RelationBatches < Contract
     about "find_each and find_in_batches on a model, its relation, and its collection: with a block they yield the model's records, " \
-          "one by one or as arrays, and return nil, and without one they give an enumerator of what the block would take."
+          "one by one or as arrays, and return nil, and without one they give an enumerator of what the block would take; " \
+          "in_batches, for the gem, yields relations of the model and returns nil, or without a block a BatchEnumerator."
     after "relation_iteration"
 
     stands_on "activerecord",
       "lib/active_record/relation/batches.rb" => [
         "ActiveRecord::Batches#find_each: records.each(&block)",
         "ActiveRecord::Batches#find_in_batches: yield batch.to_a",
+        "ActiveRecord::Batches#in_batches: return BatchEnumerator.new(of: of, start: start, finish: finish, relation: self, cursor: cursor, order: order, use_ranges: use_ranges)",
         "ActiveRecord::Batches#in_batches: batch_on_loaded_relation(",
         "ActiveRecord::Batches#in_batches: batch_on_unloaded_relation(",
         "ActiveRecord::Batches#batch_on_loaded_relation: yield subrelation",
@@ -50,7 +52,7 @@ module Contracts
     # It runs both on a relation, a loaded relation, a collection, and a
     # model's class, on tables of its own, with a block and without one.
     observed_by "relation_batches_conformance"
-    assumes "a model's relation class, its collection class, and its own object answer find_each and find_in_batches with Active Record's own defs; " \
+    assumes "a model's relation class, its collection class, and its own object answer find_each, find_in_batches, and in_batches with Active Record's own defs; " \
             "the gem withholds the type where the app holds another"
 
     OPTIONS = "?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped"
@@ -84,6 +86,21 @@ module Contracts
       gives "%{model}::<<self##{method}", type(method, "::%{model}"), defined_by: "delegate(*QUERYING_METHODS, to: :all)", shape: SHAPE,
         by: [*DELEGATE, "ActiveRecord::Scoping::Named::ClassMethods#all", *BY.fetch(method)], expands: "models", answered_by: "ActiveRecord::Querying"
     end
+
+    # in_batches yields each batch as a relation of the model, a proxy's
+    # too, and returns nil; without a block it returns a BatchEnumerator,
+    # which takes delete_all and the rest on each batch. The gem writes it
+    # on the classes Active Record makes and on the model's object only:
+    # the sheets of the pipeline name no relation class to yield.
+    IN_BATCHES_OPTIONS = "?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, " \
+                         "?order: untyped, ?use_ranges: bool?"
+    IN_BATCHES = "(#{IN_BATCHES_OPTIONS}) { (::%{model}::ActiveRecord_Relation) -> void } -> nil | " \
+                 "(#{IN_BATCHES_OPTIONS}) -> ::ActiveRecord::Batches::BatchEnumerator"
+    %w[ActiveRecord_Relation ActiveRecord_Associations_CollectionProxy].each do |made|
+      gives "%{model}::#{made}#in_batches", IN_BATCHES, by: BATCHES, expands: "models", answered_by: "ActiveRecord::Batches"
+    end
+    gives "%{model}::<<self#in_batches", IN_BATCHES, defined_by: "delegate(*QUERYING_METHODS, to: :all)", shape: SHAPE,
+      by: [*DELEGATE, "ActiveRecord::Scoping::Named::ClassMethods#all", *BATCHES], expands: "models", answered_by: "ActiveRecord::Querying"
 
     def self.write(page)
       sheets = page.models
