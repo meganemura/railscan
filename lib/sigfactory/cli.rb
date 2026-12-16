@@ -978,7 +978,7 @@ module Sigfactory
          Facts::Untyped.new(subject: "callback #{refusal.callback.split("#").last} (#{refusal.path}:#{refusal.line})",
                             reason: "#{refusal.reason}, so the defs it runs before keep nil", fix: nil, library: nil)]
       end #: Array[[String, Facts::Untyped]]
-      entries = owned + unread + guarding + unsettled(project, facts) + Signatures.untyped(facts, declared, sources, @workspace.contracts, decisions, written: written(project, facts), calls: @workspace.module_calls(project.checked_files))
+      entries = owned + unread + guarding + @workspace.helper_refusals + unsettled(project, facts) + Signatures.untyped(facts, declared, sources, @workspace.contracts, decisions, written: written(project, facts), calls: @workspace.module_calls(project.checked_files))
       sorted = entries.each_with_index.sort_by { |(owner, _), index| [owner, index] }.map(&:first)
       if json
         sorted.each { |owner, entry| @out.puts JSON.generate({ owner: owner, subject: entry.subject, reason: entry.reason, fix: entry.fix, library: entry.library }) }

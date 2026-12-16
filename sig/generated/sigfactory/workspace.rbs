@@ -195,6 +195,8 @@ module Sigfactory
     # so the class is there whenever the code that uses it runs.
     HOOKS: Array[String]
 
+    attr_reader helper_refusals: Array[[ String, Facts::Untyped ]]
+
     # The classes and modules of the checked files, paths from the root,
     # that the app's autoloaders do not load, such as its tests: Reflect
     # never sees them. They are read from the files as they are now, on

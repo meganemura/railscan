@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- In checked specs, groups can call helpers that a required RSpec configuration includes from modules the app loaded. A literal type filter limits the groups. `sigfactory untyped` reports includes the configuration cannot settle.
+
 - A class that includes or extends `Rails.application.routes.url_helpers` now answers the app's named paths and URLs on the matching receiver, including when it uses `include` inside `class << self`. Read the app again for the new facts format.
 
 - A class or module that an autoloaded file defines at the top beside the one its name says, such as an error class above a controller, gets a skeleton, and a constant that the app's files set at the top to a value, in an autoloaded file or under `config/` such as an initializer, is declared untyped. The checker called each one unknown. The facts format is 42.

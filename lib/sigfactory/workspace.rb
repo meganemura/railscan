@@ -14,6 +14,7 @@ require_relative "false_signatures"
 require_relative "init"
 require_relative "inputs"
 require_relative "outline"
+require_relative "spec_mixins"
 require_relative "parameters"
 require_relative "plain"
 require_relative "receivers"
@@ -59,6 +60,7 @@ module Sigfactory
     def initialize(root, contracts: Contracts.shipped) #: void
       @root = File.expand_path(root)
       @contracts = contracts
+      @helper_refusals = []
     end
 
     # The facts as written, or nil when there are none this sigfactory can read.
@@ -351,6 +353,8 @@ module Sigfactory
       Rails.application.config.after_initialize Rails.configuration.after_initialize
     ].freeze #: Array[String]
 
+    attr_reader :helper_refusals #: Array[[String, Facts::Untyped]]
+
     # The classes and modules of the checked files, paths from the root,
     # that the app's autoloaders do not load, such as its tests: Reflect
     # never sees them. They are read from the files as they are now, on
@@ -363,12 +367,16 @@ module Sigfactory
     def outlines(facts, checked)
       tags = [] #: Array[String]
       # The autoloaders can load a host outside the checker's paths.
+      helpers = SpecMixins.new(facts)
       checking = checked.to_set
       empty = [] #: Array[String]
       extra = facts.route_extensions.empty? ? empty : facts.inputs.files.keys.select { _1.end_with?(".rb") && facts.inputs.autoloaded?(_1) } - facts.unloaded
       found = (checked | extra).sort.flat_map do |path|
         text = File.read(File.join(@root, path), encoding: "UTF-8")
-        tags.concat(Outline.tags(text)) if checking.include?(path)
+        if checking.include?(path)
+          tags.concat(Outline.tags(text))
+          helpers.read(path, text, checking)
+        end
         if !facts.inputs.autoloaded?(path) || facts.unloaded.include?(path)
           Outline.of(text, hooks: HOOKS, path: path)
         elsif (checking.include?(path) && text.include?("private_constant")) || (!facts.route_extensions.empty? && text.include?(Outline::ROUTES))
@@ -385,6 +393,8 @@ module Sigfactory
           []
         end
       end
+      @helper_refusals = helpers.refusals
+      found = helpers.apply(found)
       tags.empty? ? found : [*found, tag_builder(tags.uniq.sort)]
     end
 

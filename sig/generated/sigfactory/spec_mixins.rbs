@@ -1,0 +1,68 @@
+# Generated from lib/sigfactory/spec_mixins.rb with RBS::Inline
+
+module Sigfactory
+  # Read the modules RSpec includes in example groups. Only follow loads
+  # the text names in the checked files. Running a helper can change the
+  # database, so only the ordinary boot can supply a module's methods.
+  class SpecMixins
+    @modules: Set[String]
+
+    @rules: Hash[String, Array[Rule]]
+
+    @loads: Hash[String, Array[String]]
+
+    @groups: Hash[String, [ Array[String], Symbol? ]]
+
+    class Rule < Data
+      attr_reader name(): String
+
+      attr_reader type(): Symbol?
+
+      def self.new: (String name, Symbol? type) -> instance
+                  | (name: String, type: Symbol?) -> instance
+
+      def self.members: () -> [ :name, :type ]
+
+      def members: () -> [ :name, :type ]
+    end
+
+    attr_reader refusals: Array[[ String, Facts::Untyped ]]
+
+    # @rbs facts: Facts
+    def initialize: (Facts facts) -> void
+
+    # The order matters. A helper loaded below a group is no evidence
+    # about what was available when the group was defined.
+    # @rbs path: String
+    # @rbs text: String
+    # @rbs checked: Set[String]
+    # : (String, String, Set[String]) -> void
+    def read: (String, String, Set[String]) -> void
+
+    # A sorted glob that requires every file in it is another spelling
+    # of a list of requires. Expand it against checked paths only.
+    # @rbs node: Prism::CallNode
+    # @rbs checked: Set[String]
+    # : (Prism::CallNode, Set[String]) -> Array[String]
+    def support_files: (Prism::CallNode, Set[String]) -> Array[String]
+
+    # @rbs block: Prism::BlockNode
+    # : (Prism::BlockNode) -> String?
+    def parameter: (Prism::BlockNode) -> String?
+
+    # @rbs node: Prism::Node
+    # : (Prism::Node) -> Symbol?
+    def group_type: (Prism::Node) -> Symbol?
+
+    # @rbs path: String
+    # @rbs node: Prism::CallNode
+    # : (String, Prism::CallNode) -> void
+    def configure: (String, Prism::CallNode) -> void
+
+    # Nested groups inherit the outer group's modules through their
+    # superclass. A type inferred from a folder is not literal metadata.
+    # @rbs outlines: Array[Outline::Namespace]
+    # : (Array[Outline::Namespace]) -> Array[Outline::Namespace]
+    def apply: (Array[Outline::Namespace]) -> Array[Outline::Namespace]
+  end
+end
