@@ -169,21 +169,23 @@ module Sigfactory
     # : (String, String) -> void
     def self.write: (String, String) -> void
 
-    # The test libraries a framework mixes into every test, which a boot
-    # in development need not load. rspec-core includes RSpec::Matchers in
-    # every example group when it expects with :rspec, its default, and
-    # RSpec::Mocks::ExampleMethods when it mocks with :rspec, its default.
-    TEST_LIBRARIES: Array[Hash[Symbol, untyped]]
+    # The gems that make up Rails. A file of one is never required for a
+    # test helper: `rails/test_help` keeps the test database's schema on
+    # require, which can write a database and exit.
+    RAILS_GEMS: Array[String]
 
-    # Each test library the app's bundle holds: its entry file required,
-    # never a file of the app or a spec helper, and the modules it answers
-    # for described as outside ones, less the ones read already. A require
-    # that raises is kept with the class of the error, and nothing else.
+    # Each file the app's test helpers require by a literal name, as asked:
+    # required when it is a lib file of a gem in the app's bundle, never a
+    # file of the app and never one of Rails, with the modules asked about
+    # that answer once it is and did not before, each described as an
+    # outside one less the ones read already. A require that raises or
+    # exits is kept with the class of the error, and nothing else.
+    # @rbs asked: Hash[String, untyped]?
     # @rbs reader: Namespaces
     # @rbs declared: Set[String]
     # @rbs known: Array[Hash[Symbol, untyped]]
-    # : (Namespaces, Set[String], Array[Hash[Symbol, untyped]]) -> Array[Hash[Symbol, untyped]]
-    def self.test_libraries: (Namespaces, Set[String], Array[Hash[Symbol, untyped]]) -> Array[Hash[Symbol, untyped]]
+    # : (Hash[String, untyped]?, Namespaces, Set[String], Array[Hash[Symbol, untyped]]) -> Array[Hash[Symbol, untyped]]
+    def self.test_libraries: (Hash[String, untyped]?, Namespaces, Set[String], Array[Hash[Symbol, untyped]]) -> Array[Hash[Symbol, untyped]]
 
     # The forms a value of an expansion has to fit: a scope and a singular
     # go into a method's name, and a model and a listed class are class

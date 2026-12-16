@@ -405,15 +405,17 @@ module Sigfactory
 
     APPLICATION_OBJECT = "Sigfactory::ApplicationObject" #: String
 
-    # A library a test framework mixes into every test, which the app's
-    # boot need not load: the gem, the file Reflect required once every
-    # other fact was read, why, and the modules it answers for, each
-    # described as an outside one. error names the class of what the
-    # require raised; then nothing of it is read.
+    # A file a test helper of the app requires by a literal name, which the
+    # app's boot need not load: the helper, the gem the file is in, nil
+    # where it is in none, and why Reflect did not require it, or the class
+    # of what the require raised. Otherwise Reflect required it once every
+    # other fact was read, and the modules asked about that answered from
+    # then on are described as outside ones.
     TestLibrary = Data.define(
-      :gem, #: String
       :feature, #: String
-      :why, #: String
+      :helper, #: String
+      :gem, #: String?
+      :skipped, #: String?
       :error, #: String?
       :modules, #: Array[String]
       :outside #: Array[Outside]
@@ -672,7 +674,7 @@ module Sigfactory
         untyped_constants: untyped_constants,
         anonymous_concerns: anonymous_concerns.map(&:to_h),
         application_object: application_object && { superclass: application_object.superclass, methods: application_object.defined_methods.map(&:to_json_value) },
-        test_libraries: test_libraries&.map { { gem: _1.gem, feature: _1.feature, why: _1.why, error: _1.error, modules: _1.modules, outside: _1.outside.map { |found| { library: found.library, namespace: Facts.namespace_value(found.namespace), app_methods: found.app_methods.map(&:to_json_value) } } } }
+        test_libraries: test_libraries&.map { { feature: _1.feature, helper: _1.helper, gem: _1.gem, skipped: _1.skipped, error: _1.error, modules: _1.modules, outside: _1.outside.map { |found| { library: found.library, namespace: Facts.namespace_value(found.namespace), app_methods: found.app_methods.map(&:to_json_value) } } } }
       }
     end
 
@@ -751,7 +753,7 @@ module Sigfactory
           untyped_constants: names("untyped_constants"),
           anonymous_concerns: each("anonymous_concerns") { AnonymousConcern.new(path: _1.fetch("path", String), line: _1.fetch("line", Integer), hosts: _1["hosts"].value.nil? ? nil : _1.names("hosts")) },
           application_object: self["application_object"].value.nil? ? nil : self["application_object"].then { |found| ApplicationObject.new(superclass: found.fetch("superclass", String), defined_methods: found.each("methods") { _1.defined_method }) },
-          test_libraries: self["test_libraries"].value.nil? ? nil : each("test_libraries") { TestLibrary.new(gem: _1.fetch("gem", String), feature: _1.fetch("feature", String), why: _1.fetch("why", String), error: _1.optional("error", String), modules: _1.names("modules"), outside: _1.each("outside") { |found| Outside.new(library: found.optional("library", String), namespace: found["namespace"].namespace, app_methods: found.each("app_methods") { |method| method.defined_method }) }) }
+          test_libraries: self["test_libraries"].value.nil? ? nil : each("test_libraries") { TestLibrary.new(feature: _1.fetch("feature", String), helper: _1.fetch("helper", String), gem: _1.optional("gem", String), skipped: _1.optional("skipped", String), error: _1.optional("error", String), modules: _1.names("modules"), outside: _1.each("outside") { |found| Outside.new(library: found.optional("library", String), namespace: found["namespace"].namespace, app_methods: found.each("app_methods") { |method| method.defined_method }) }) }
         )
       end
 

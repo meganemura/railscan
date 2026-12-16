@@ -187,6 +187,21 @@ module Sigfactory
       end
     end
 
+    # The files a test helper loads that an app's boot need not: the ones
+    # it names to `require` and to `require_relative` with a literal
+    # string, at the top of the file, as written.
+    # @rbs program: Prism::ProgramNode
+    #: (Prism::ProgramNode) -> Array[[Symbol, String]]
+    def self.requires(program)
+      program.statements.body.filter_map do |node|
+        next unless node.is_a?(Prism::CallNode) && node.receiver.nil? && %i[require require_relative].include?(node.name) && node.block.nil?
+
+        arguments = node.arguments&.arguments || []
+        only = arguments.first
+        [node.name, only.unescaped] if arguments.size == 1 && only.is_a?(Prism::StringNode)
+      end
+    end
+
     # Whether the call is `RSpec.configure` with a block.
     # @rbs node: Prism::Node
     #: (Prism::Node) -> bool

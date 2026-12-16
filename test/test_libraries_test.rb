@@ -2,12 +2,17 @@
 
 require_relative "test_helper"
 
-# The libraries a test framework mixes into every test. The shop's bundle
-# holds rspec-expectations and rspec-mocks in its test group, which its
-# boot in development does not load. Reflect requires their entry files
-# once every other fact is read, and the spec groups include the modules
+# The libraries a test helper requires. The shop's bundle holds
+# rspec-expectations and rspec-mocks in its test group, which its boot in
+# development does not load. Reflect requires the files a helper names once
+# every other fact is read, and the spec groups include the modules
 # rspec-core mixes into every group.
 class TestLibrariesTest < Minitest::Test
+  RAILS_HELPER = <<~RUBY
+    require "rspec/expectations"
+    require_relative "support/mocks"
+  RUBY
+
   SPEC = <<~RUBY
     RSpec.describe Order do
       it "reads the matchers and the mocks" do
@@ -20,22 +25,30 @@ class TestLibrariesTest < Minitest::Test
     end
   RUBY
 
-  # The step adds its own section and changes no other fact: without the
-  # test group, the facts are the same but for it.
-  def test_the_step_changes_no_other_fact
+  # The rspec gems are required only where a test helper requires them,
+  # and the step adds to its own section alone: without the helper, the
+  # facts are the same but for it. Rails' own test helper is never
+  # required, since it can change a database.
+  def test_a_helpers_requires_change_no_other_fact
     Dir.mktmpdir do |with|
       Dir.mktmpdir do |without|
         [with, without].each { Shop.copy(_1, database: true) }
-        File.write(File.join(without, ".bundle/config"), "#{File.read(File.join(without, ".bundle/config"))}BUNDLE_WITHOUT: \"test\"\n")
-        read = [with, without].map do |dir|
+        FileUtils.mkdir_p(File.join(with, "spec/support"))
+        File.write(File.join(with, "spec/rails_helper.rb"), RAILS_HELPER)
+        File.write(File.join(with, "spec/support/mocks.rb"), "require \"rspec/mocks\"\nrequire \"no/such/file\"\n")
+        found, none = [with, without].map do |dir|
           status, out, err = Shop.sigfactory(dir, "facts")
           assert_equal 0, status, [out, err].join("\n---\n")
           JSON.parse(File.read(File.join(dir, Sigfactory::Workspace::FACTS)))
         end
-        found, none = read
-        assert_equal [], none["test_libraries"]
-        assert_equal %w[rspec-expectations rspec-mocks], found["test_libraries"].map { _1["gem"] }
-        assert_equal [["RSpec::Matchers"], ["RSpec::Mocks::ExampleMethods"]], found["test_libraries"].map { _1["modules"] }
+        rails = { "feature" => "rails/test_help", "helper" => "test/test_helper.rb", "gem" => "railties",
+                  "skipped" => "it is a file of Rails, which may change a database when it is required", "error" => nil, "modules" => [], "outside" => [] }
+        assert_equal [rails], none["test_libraries"]
+        rows = found["test_libraries"].map { _1.slice("feature", "helper", "gem", "skipped", "error", "modules") }
+        assert_equal [rails.except("outside"),
+                      { "feature" => "rspec/expectations", "helper" => "spec/rails_helper.rb", "gem" => "rspec-expectations", "skipped" => nil, "error" => nil, "modules" => ["RSpec::Matchers"] },
+                      { "feature" => "rspec/mocks", "helper" => "spec/support/mocks.rb", "gem" => "rspec-mocks", "skipped" => nil, "error" => nil, "modules" => ["RSpec::Mocks::ExampleMethods"] },
+                      { "feature" => "no/such/file", "helper" => "spec/support/mocks.rb", "gem" => nil, "skipped" => "it is no lib file of a gem in the app's bundle", "error" => nil, "modules" => [] }], rows
         assert_equal none.except("test_libraries"), found.except("test_libraries")
       end
     end
@@ -51,6 +64,7 @@ class TestLibrariesTest < Minitest::Test
         File.write(File.join(dir, "Steepfile"), File.read(File.join(dir, "Steepfile")).sub(/^(  check .*)$/) { "#{$1}, \"spec\"" })
         FileUtils.mkdir_p(File.join(dir, "spec/models"))
         File.write(File.join(dir, "spec/models/order_spec.rb"), SPEC)
+        File.write(File.join(dir, "spec/rails_helper.rb"), "require \"rspec/expectations\"\nrequire \"rspec/mocks\"\n")
         File.write(File.join(dir, "spec/spec_helper.rb"), config) if config
         File.write(File.join(dir, "sig/rspec.rbs"), <<~RBS)
           module RSpec

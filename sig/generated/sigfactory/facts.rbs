@@ -637,17 +637,20 @@ module Sigfactory
 
     APPLICATION_OBJECT: String
 
-    # A library a test framework mixes into every test, which the app's
-    # boot need not load: the gem, the file Reflect required once every
-    # other fact was read, why, and the modules it answers for, each
-    # described as an outside one. error names the class of what the
-    # require raised; then nothing of it is read.
+    # A file a test helper of the app requires by a literal name, which the
+    # app's boot need not load: the helper, the gem the file is in, nil
+    # where it is in none, and why Reflect did not require it, or the class
+    # of what the require raised. Otherwise Reflect required it once every
+    # other fact was read, and the modules asked about that answered from
+    # then on are described as outside ones.
     class TestLibrary < Data
-      attr_reader gem(): String
-
       attr_reader feature(): String
 
-      attr_reader why(): String
+      attr_reader helper(): String
+
+      attr_reader gem(): String?
+
+      attr_reader skipped(): String?
 
       attr_reader error(): String?
 
@@ -655,12 +658,12 @@ module Sigfactory
 
       attr_reader outside(): Array[Outside]
 
-      def self.new: (String gem, String feature, String why, String? error, Array[String] modules, Array[Outside] outside) -> instance
-                  | (gem: String, feature: String, why: String, error: String?, modules: Array[String], outside: Array[Outside]) -> instance
+      def self.new: (String feature, String helper, String? gem, String? skipped, String? error, Array[String] modules, Array[Outside] outside) -> instance
+                  | (feature: String, helper: String, gem: String?, skipped: String?, error: String?, modules: Array[String], outside: Array[Outside]) -> instance
 
-      def self.members: () -> [ :gem, :feature, :why, :error, :modules, :outside ]
+      def self.members: () -> [ :feature, :helper, :gem, :skipped, :error, :modules, :outside ]
 
-      def members: () -> [ :gem, :feature, :why, :error, :modules, :outside ]
+      def members: () -> [ :feature, :helper, :gem, :skipped, :error, :modules, :outside ]
     end
 
     # The facts with the outside classes and modules of the test libraries

@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- RSpec's matchers and mocks now pass in a spec: where the app's bundle holds rspec-expectations or rspec-mocks, sigfactory requires their entry files after reading the app and includes `RSpec::Matchers` and `RSpec::Mocks::ExampleMethods` in every example group, unless the app picks another framework. The facts format is 45, so the first run of this version reads the app once.
+- RSpec's matchers and mocks now pass in a spec: where a test helper requires a lib file of a gem in the app's bundle, such as `rspec/rails`, sigfactory requires it after reading the app, never a file of the app or of Rails, and includes `RSpec::Matchers` and `RSpec::Mocks::ExampleMethods` in every example group, unless the app picks another framework. The facts format is 45, so the first run of this version reads the app once.
 
 - A module that `config.include` names alone in `RSpec.configure`, such as `FactoryBot::Syntax::Methods`, is now included in every RSpec example group, so its methods pass in a spec.
 

@@ -330,44 +330,51 @@ def self.check_tests = @check_tests
       facts[:typed_methods] = typed_methods(filled(asked["typed_methods"], expansions), root)
       # Last: it loads library code the boot did not, which may add to
       # Ruby's own classes, as rspec-expectations adds `should`.
-      facts[:test_libraries] = declared && test_libraries(reader, declared, (_ = facts[:outside]) || [])
+      facts[:test_libraries] = declared && test_libraries(asked["test_libraries"], reader, declared, (_ = facts[:outside]) || [])
       File.write(path, JSON.generate(facts))
     end
 
-    # The test libraries a framework mixes into every test, which a boot
-    # in development need not load. rspec-core includes RSpec::Matchers in
-    # every example group when it expects with :rspec, its default, and
-    # RSpec::Mocks::ExampleMethods when it mocks with :rspec, its default.
-    TEST_LIBRARIES = [
-      { gem: "rspec-expectations", feature: "rspec/expectations", modules: ["RSpec::Matchers"],
-        why: "rspec-core includes RSpec::Matchers in every example group when it expects with :rspec, its default" },
-      { gem: "rspec-mocks", feature: "rspec/mocks", modules: ["RSpec::Mocks::ExampleMethods"],
-        why: "rspec-core includes RSpec::Mocks::ExampleMethods in every example group when it mocks with :rspec, its default" }
-    ].freeze #: Array[Hash[Symbol, untyped]]
+    # The gems that make up Rails. A file of one is never required for a
+    # test helper: `rails/test_help` keeps the test database's schema on
+    # require, which can write a database and exit.
+    RAILS_GEMS = %w[
+      rails railties activesupport activemodel activerecord actionpack actionview
+      activejob actionmailer actioncable activestorage actiontext actionmailbox
+    ].freeze #: Array[String]
 
-    # Each test library the app's bundle holds: its entry file required,
-    # never a file of the app or a spec helper, and the modules it answers
-    # for described as outside ones, less the ones read already. A require
-    # that raises is kept with the class of the error, and nothing else.
+    # Each file the app's test helpers require by a literal name, as asked:
+    # required when it is a lib file of a gem in the app's bundle, never a
+    # file of the app and never one of Rails, with the modules asked about
+    # that answer once it is and did not before, each described as an
+    # outside one less the ones read already. A require that raises or
+    # exits is kept with the class of the error, and nothing else.
+    # @rbs asked: Hash[String, untyped]?
     # @rbs reader: Namespaces
     # @rbs declared: Set[String]
     # @rbs known: Array[Hash[Symbol, untyped]]
-    #: (Namespaces, Set[String], Array[Hash[Symbol, untyped]]) -> Array[Hash[Symbol, untyped]]
-    def self.test_libraries(reader, declared, known)
-      seen = known.to_set { _1.dig(:namespace, :name) }
-      TEST_LIBRARIES.filter_map do |library|
-        next unless Gem.loaded_specs.key?(library[:gem])
+    #: (Hash[String, untyped]?, Namespaces, Set[String], Array[Hash[Symbol, untyped]]) -> Array[Hash[Symbol, untyped]]
+    def self.test_libraries(asked, reader, declared, known)
+      return [] unless asked
 
-        entry = { gem: library[:gem], feature: library[:feature], why: library[:why], error: nil, modules: [], outside: [] } #: Hash[Symbol, untyped]
+      modules = asked.fetch("modules") #: Array[String]
+      seen = known.to_set { _1.dig(:namespace, :name) }
+      asked.fetch("requires").map do |wanted|
+        feature = wanted.fetch("feature") #: String
+        entry = { feature: feature, helper: wanted.fetch("helper"), gem: nil, skipped: nil, error: nil, modules: [], outside: [] } #: Hash[Symbol, untyped]
+        spec = Gem.loaded_specs.each_value.find { |gem| gem.full_require_paths.any? { File.file?(File.join(_1, "#{feature}.rb")) } }
+        next entry.merge(skipped: "it is no lib file of a gem in the app's bundle") unless spec
+        next entry.merge(gem: spec.name, skipped: "it is a file of Rails, which may change a database when it is required") if RAILS_GEMS.include?(spec.name)
+
+        held = modules.select { reader.holds?(_1) }
         begin
-          require library[:feature]
-        rescue ScriptError, StandardError => e
-          next entry.merge(error: e.class.name)
+          require feature
+        rescue ScriptError, StandardError, SystemExit => e
+          next entry.merge(gem: spec.name, error: e.class.name)
         end
-        modules = library[:modules].select { reader.holds?(_1) }
-        described = reader.outside([], declared, modules).reject { seen.include?(_1.dig(:namespace, :name)) }
+        answering = modules.select { reader.holds?(_1) } - held
+        described = reader.outside([], declared, answering).reject { seen.include?(_1.dig(:namespace, :name)) }
         seen.merge(described.map { _1.dig(:namespace, :name) })
-        entry.merge(modules: modules, outside: described)
+        entry.merge(gem: spec.name, modules: answering, outside: described)
       end
     end
 

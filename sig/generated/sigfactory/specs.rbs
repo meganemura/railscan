@@ -107,6 +107,13 @@ module Sigfactory
     # : (Prism::ProgramNode) -> Array[Symbol]
     def self.other_frameworks: (Prism::ProgramNode) -> Array[Symbol]
 
+    # The files a test helper loads that an app's boot need not: the ones
+    # it names to `require` and to `require_relative` with a literal
+    # string, at the top of the file, as written.
+    # @rbs program: Prism::ProgramNode
+    # : (Prism::ProgramNode) -> Array[[Symbol, String]]
+    def self.requires: (Prism::ProgramNode) -> Array[[ Symbol, String ]]
+
     # Whether the call is `RSpec.configure` with a block.
     # @rbs node: Prism::Node
     # : (Prism::Node) -> bool

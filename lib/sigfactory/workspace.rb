@@ -140,8 +140,10 @@ module Sigfactory
     # checked names the files the Steepfile checks, from the root: a
     # plain project is read from them.
     # @rbs checked: Array[String]
-    #: (FalseSignatures::Claims, ?Array[String]?, ?Array[Facts::Reference]?, ?Array[String], ?checked: Array[String]) -> Facts
-    def reflect(claims, declared = nil, referenced = nil, read = [], checked: [])
+    # helpers lists each file a test helper requires, with the helper.
+    # @rbs helpers: Array[[String, String]]
+    #: (FalseSignatures::Claims, ?Array[String]?, ?Array[Facts::Reference]?, ?Array[String], ?checked: Array[String], ?helpers: Array[[String, String]]) -> Facts
+    def reflect(claims, declared = nil, referenced = nil, read = [], checked: [], helpers: test_requires)
       reason = unbootable
       raise BootFailed.new(reason, "") if reason
       return read_text(declared, referenced, read, checked) if plain?
@@ -155,7 +157,8 @@ module Sigfactory
         bodies = Contracts.asked(@contracts).map(&:to_h)
         typed = Contracts.typed(@contracts).map { |owner, name, expands| { owner: owner, name: name, expands: expands }.compact }
         File.write(request, JSON.generate({ answers: claims.request.transform_values(&:to_h), declared: declared, referenced: referenced&.map(&:to_h), libraries: libraries,
-                                            bodies: (bodies unless bodies.empty?), typed_methods: (typed unless typed.empty?) }),
+                                            bodies: (bodies unless bodies.empty?), typed_methods: (typed unless typed.empty?),
+                                            test_libraries: ({ requires: helpers.map { |feature, helper| { feature: feature, helper: helper } }, modules: Specs::FRAMEWORKS.keys } if declared) }),
                    encoding: "UTF-8")
         output, status = unbundled { Open3.capture2e(RbConfig.ruby, rails, "runner", RUNNER, scratch, request, chdir: @root) }
         unless status.success? && File.file?(scratch)
@@ -274,16 +277,48 @@ module Sigfactory
       unasked = referenced && (asked.nil? || !(referenced - asked).empty?)
       known = current&.libraries
       unread = libraries && (known.nil? || known.read != (known.loaded & reading) || !(Signatures::STANDARD_LIBRARIES - known.asked).empty?)
-      return reflect(claims, names, referenced, reading) if current.nil? || other_ruby?(current) || (libraries && current.outside.nil?) || unasked || unread || claims.unanswered(current.answers) || Contracts.unanswered?(@contracts, current.bodies, current.typed_methods, current.expansions)
+      helpers = test_requires
+      # The facts follow the requires of the test helpers, which no input names.
+      unrequired = libraries && current&.test_libraries&.map { [_1.feature, _1.helper] } != helpers
+      return reflect(claims, names, referenced, reading, helpers: helpers) if current.nil? || other_ruby?(current) || (libraries && current.outside.nil?) || unasked || unread || unrequired || claims.unanswered(current.answers) || Contracts.unanswered?(@contracts, current.bodies, current.typed_methods, current.expansions)
 
       inputs = current.inputs.reread(@root)
       changes = inputs.changes_since(current.inputs)
       return current if changes.empty?
-      return reflect(claims, names, referenced, reading) unless changes.all? { Inputs.signature_only?(_1) }
+      return reflect(claims, names, referenced, reading, helpers: helpers) unless changes.all? { Inputs.signature_only?(_1) }
 
       refreshed = current.with(inputs: inputs, answers: claims.kept(current.answers))
       File.write(File.join(@root, FACTS), refreshed.to_json)
       refreshed
+    end
+
+    # The test helpers that load the libraries of the tests, from the root.
+    TEST_HELPERS = %w[test/test_helper.rb spec/spec_helper.rb spec/rails_helper.rb].freeze #: Array[String]
+
+    # Each file the test helpers require by a literal name, with the first
+    # helper that does, from the root, in the order they are read: the
+    # helpers, and each file under test/ or spec/ they require_relative by
+    # a literal path. Nothing of them runs.
+    #: () -> Array[[String, String]]
+    def test_requires
+      found = {} #: Hash[String, String]
+      queue = TEST_HELPERS.select { File.file?(File.join(@root, _1)) }
+      read = Set.new #: Set[String]
+      while (path = queue.shift)
+        next unless read.add?(path)
+
+        Specs.requires(Prism.parse_file(File.join(@root, path)).value).each do |kind, name|
+          if kind == :require
+            found[name] ||= path
+          else
+            full = File.expand_path(name.end_with?(".rb") ? name : "#{name}.rb", File.dirname(File.join(@root, path)))
+            relative = full.delete_prefix("#{File.expand_path(@root)}/")
+            # The app's boot loads config/environment.rb and what it requires.
+            queue << relative if relative != full && relative.start_with?("test/", "spec/") && File.file?(full)
+          end
+        end
+      end
+      found.to_a
     end
 
     # The constants the checked files name that neither a signature nor
