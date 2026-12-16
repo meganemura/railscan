@@ -2710,6 +2710,182 @@
       "routed_tests": []
     },
     {
+      "name": "activerecord/record_persistence: %{model}#save",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/suppressor.rb",
+          "key": "ActiveRecord::Suppressor#save@0",
+          "bodies": [
+            "d66647e4887a03aee0f12b025df86d650dc45b41d681ba096b1e6eaed9d8bc5d"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/transactions.rb",
+          "key": "ActiveRecord::Transactions#save@0",
+          "bodies": [
+            "04ddc6372853042514824c6539be8f3ce6f857c08d86fbe0da1591a35e8b769a"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/validations.rb",
+          "key": "ActiveRecord::Validations#save@0",
+          "bodies": [
+            "2b2130036ab378e6efb1315217804538732afc900a8a56e2a3cacb88e583ca61"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#save@0",
+          "bodies": [
+            "cb16f8590662895bfca5bfd8c4abdf5a17398550c8ba9b17103a4d30c57176ad"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/callbacks.rb",
+          "key": "ActiveRecord::Callbacks#create_or_update@0",
+          "bodies": [
+            "6e5fbac837ab1fdd7c36d9a1130a250775095cf21c55fd0b63e86c5e8d027898"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#create_or_update@0",
+          "bodies": [
+            "00462942451b271d55c77dd22fbc0585abacf2f45a46c7f3a2555f7385dcc184"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}",
+          "name": "save",
+          "gem": "activerecord",
+          "path": "lib/active_record/suppressor.rb",
+          "shape": "(**untyped)",
+          "type": "(**untyped) ?{ (untyped) -> untyped } -> bool",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Suppressor",
+          "by": [
+            "ActiveRecord::Suppressor#save",
+            "ActiveRecord::Transactions#save",
+            "ActiveRecord::Validations#save",
+            "ActiveRecord::Persistence#save",
+            "ActiveRecord::Callbacks#create_or_update",
+            "ActiveRecord::Persistence#create_or_update"
+          ],
+          "registry": null
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/record_persistence: %{model}#save!",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/suppressor.rb",
+          "key": "ActiveRecord::Suppressor#save!@0",
+          "bodies": [
+            "d67c3cba7ba36a3ab196bda26ce76c24fbc23fbd57fd5175f01ef7c126ed4852"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/transactions.rb",
+          "key": "ActiveRecord::Transactions#save!@0",
+          "bodies": [
+            "f3840869c933f65354cbbdcca77e9df7c21bb53f8ffa7c8e09dfea2fb73daf5c"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/validations.rb",
+          "key": "ActiveRecord::Validations#save!@0",
+          "bodies": [
+            "87e7f16ad4b30fd0f3ed5d114d95ee4c948861b2de8c60b7d433dd3f4e43fe52"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#save!@0",
+          "bodies": [
+            "33b2030ac759dac1c9510bf0a1435696003cbc2deb6bdaf460957afc6d9d4a0b"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/callbacks.rb",
+          "key": "ActiveRecord::Callbacks#create_or_update@0",
+          "bodies": [
+            "6e5fbac837ab1fdd7c36d9a1130a250775095cf21c55fd0b63e86c5e8d027898"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/persistence.rb",
+          "key": "ActiveRecord::Persistence#create_or_update@0",
+          "bodies": [
+            "00462942451b271d55c77dd22fbc0585abacf2f45a46c7f3a2555f7385dcc184"
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}",
+          "name": "save!",
+          "gem": "activerecord",
+          "path": "lib/active_record/suppressor.rb",
+          "shape": "(**untyped)",
+          "type": "(**untyped) ?{ (untyped) -> untyped } -> true",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Suppressor",
+          "by": [
+            "ActiveRecord::Suppressor#save!",
+            "ActiveRecord::Transactions#save!",
+            "ActiveRecord::Validations#save!",
+            "ActiveRecord::Persistence#save!",
+            "ActiveRecord::Callbacks#create_or_update",
+            "ActiveRecord::Persistence#create_or_update"
+          ],
+          "registry": null
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [],
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
       "name": "activerecord/record_persistence: %{model}#toggle",
       "premises": [
         {
@@ -2781,6 +2957,14 @@
         },
         {
           "gem": "activerecord",
+          "path": "lib/active_record/suppressor.rb",
+          "key": "ActiveRecord::Suppressor#save@0",
+          "bodies": [
+            "d66647e4887a03aee0f12b025df86d650dc45b41d681ba096b1e6eaed9d8bc5d"
+          ]
+        },
+        {
+          "gem": "activerecord",
           "path": "lib/active_record/transactions.rb",
           "key": "ActiveRecord::Transactions#save@0",
           "bodies": [
@@ -2840,6 +3024,7 @@
             "ActiveRecord::Persistence#toggle!",
             "ActiveRecord::Persistence#toggle",
             "ActiveRecord::Persistence#update_attribute",
+            "ActiveRecord::Suppressor#save",
             "ActiveRecord::Transactions#save",
             "ActiveRecord::Validations#save",
             "ActiveRecord::Persistence#save",
@@ -2884,6 +3069,14 @@
           "bodies": [
             "09c8b93cb09c11f8d5f0af60e2db47ce19dbbb0b9fad0e3beecdef98c7ad0919",
             "f4482a3e1a42de97aa05d0f5dd1ebfd942da670630382825288fbc8cac75c81f"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/suppressor.rb",
+          "key": "ActiveRecord::Suppressor#save@0",
+          "bodies": [
+            "d66647e4887a03aee0f12b025df86d650dc45b41d681ba096b1e6eaed9d8bc5d"
           ]
         },
         {
@@ -2947,6 +3140,7 @@
             "ActiveRecord::Persistence#update",
             "ActiveModel::AttributeAssignment#assign_attributes",
             "ActiveRecord::Transactions#with_transaction_returning_status",
+            "ActiveRecord::Suppressor#save",
             "ActiveRecord::Transactions#save",
             "ActiveRecord::Validations#save",
             "ActiveRecord::Persistence#save",
@@ -2991,6 +3185,14 @@
           "bodies": [
             "09c8b93cb09c11f8d5f0af60e2db47ce19dbbb0b9fad0e3beecdef98c7ad0919",
             "f4482a3e1a42de97aa05d0f5dd1ebfd942da670630382825288fbc8cac75c81f"
+          ]
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/suppressor.rb",
+          "key": "ActiveRecord::Suppressor#save!@0",
+          "bodies": [
+            "d67c3cba7ba36a3ab196bda26ce76c24fbc23fbd57fd5175f01ef7c126ed4852"
           ]
         },
         {
@@ -3054,6 +3256,7 @@
             "ActiveRecord::Persistence#update!",
             "ActiveModel::AttributeAssignment#assign_attributes",
             "ActiveRecord::Transactions#with_transaction_returning_status",
+            "ActiveRecord::Suppressor#save!",
             "ActiveRecord::Transactions#save!",
             "ActiveRecord::Validations#save!",
             "ActiveRecord::Persistence#save!",
