@@ -1,4 +1,8 @@
 # Preload: times sigfactory's phases without changing lib/. Inclusive seconds per name.
+# bundle exec itself loads RUBYOPT before the bundle is set up, and a
+# require then would activate gems ahead of the lock.
+return unless $LOADED_FEATURES.any? { _1.end_with?("bundler/setup.rb") }
+
 require "json"
 require "sigfactory"
 $t336 = Hash.new { |h, k| h[k] = [0, 0.0] }

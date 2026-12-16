@@ -15,14 +15,14 @@ system("cp", "-a", app, copy, exception: true)
 timer = File.expand_path("round_timer.rb", __dir__)
 rows = []
 run = lambda do |label, *cmd|
-  env = { "SIGFACTORY_CHECKER" => "scarp", "BUNDLE_GEMFILE" => nil, "T336_OUT" => "#{out}/phases.jsonl", "RUBYOPT" => "-r#{timer}" }
+  env = { "SIGFACTORY_CHECKER" => "scarp", "BUNDLE_GEMFILE" => nil, "T336_OUT" => "#{out}/phases.jsonl" }
   started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-  _, err, status = Open3.capture3(env, "/usr/bin/time", "-f", "MAXRSS %M", "bundle", "exec", "sigfactory", *cmd, chdir: copy)
+  _, err, status = Open3.capture3(env, "/usr/bin/time", "-f", "MAXRSS %M", "bundle", "exec", "ruby", "-rbundler/setup", "-r", timer, "-e", %(load Gem.bin_path("sigfactory", "sigfactory")), "--", *cmd, chdir: copy)
   seconds = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round(2)
   rss = err[/MAXRSS (\d+)/, 1].to_i
   rows << { "label" => label, "command" => cmd.first, "exit" => status.exitstatus, "seconds" => seconds, "max_rss_kb" => rss }
   warn "#{label} #{cmd.first}: #{seconds}s, #{rss} KB, exit #{status.exitstatus}"
-  warn err.lines.last(5).join unless [0, 1].include?(status.exitstatus)
+  warn err.lines.last(5).join unless status.exitstatus.zero? || cmd.first == "check"
 end
 config = File.join(copy, "config/sigfactory.rb")
 File.open(config, "a") { _1.puts "", "Sigfactory.check_templates = true" }
