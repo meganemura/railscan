@@ -38,7 +38,13 @@ module Contracts
         "ActiveRecord::QueryMethods#_select!: self.select_values |= fields",
         "ActiveRecord::QueryMethods#reselect: spawn.reselect!(*args)",
         "ActiveRecord::QueryMethods#reselect!: self.select_values = args"
-      ]
+      ],
+      "lib/active_record/relation/spawn_methods.rb" => ["already_in_scope?(model.scope_registry) ? model.all : clone"],
+      "lib/active_record/scoping/named.rb" => ["ActiveRecord::Scoping::Named::ClassMethods#all: default_scoped(all_queries: all_queries)"],
+      "lib/active_record/querying.rb" => []
+    stands_on "activesupport",
+      "lib/active_support/core_ext/module/delegation.rb" => ["def delegate(*methods, to: nil, prefix: nil, allow_nil: nil, private: nil)"],
+      "lib/active_support/delegation.rb" => ["ActiveSupport::Delegation::<<self#generate: owner.module_eval(method_def.join(\";\"), file, line)"]
     at_run_time "spawn", assumed: "a relation spawns a relation of the same model, also on a collection, whose select the collection proxy does not hand to its scope"
     at_run_time "records", assumed: "the block form iterates the records of the relation or of the loaded collection, each a record of the model"
     # It selects on tables of its own through the class, a where, and a
@@ -50,6 +56,17 @@ module Contracts
 
     # The forms the conformance tries, by the name it hands them over by.
     FORMS = %w[class relation collection block].freeze
+
+    # A collection inherits select directly. Delegating it to the scope
+    # would miss the records already held by the collection.
+    SELECT_TYPE = "(*untyped) -> ::%{model}::ActiveRecord_Relation | () { (::%{model}) -> boolish } -> ::Array[::%{model}]"
+    SELECT_BY = ["ActiveRecord::QueryMethods#select", "ActiveRecord::QueryMethods#_select!",
+                 "ActiveRecord::SpawnMethods#spawn", "ActiveRecord::Scoping::Named::ClassMethods#all"].freeze
+    %w[ActiveRecord_Relation ActiveRecord_Associations_CollectionProxy].each do |owner|
+      gives "%{model}::#{owner}#select", SELECT_TYPE, by: SELECT_BY, expands: "models", registry: "select", answered_by: "ActiveRecord::QueryMethods"
+    end
+    gives "%{model}::<<self#select", SELECT_TYPE, defined_by: "delegate(*QUERYING_METHODS, to: :all)", shape: "(*untyped, **untyped)",
+      by: ["Module#delegate", "ActiveSupport::Delegation::<<self#generate", *SELECT_BY], expands: "models", registry: "select", answered_by: "ActiveRecord::Querying"
 
     def self.write(page)
       sheets = page.models

@@ -8,6 +8,18 @@
 
 - With `check_config` on, the application can keep its own methods in a configure block when it still uses the Rails implementation.
 
+- The column and block forms of `select` now check the model query methods. The block also needs a checked record iterator.
+
+- The two forms of `where` and the methods on its chain now depend on the Active Record bodies the gem checked.
+
+- Ordering, joins and association loading also check the methods that take the arguments as one array.
+
+- Ordering, joining and loading associations keep the model relation only when the query and delegation methods match the checked bodies.
+
+- `find` now checks the key lookup methods. Several ids can give a single row. An array on a loaded collection can contain nil. Both results stay untyped.
+
+- The column types for `find_by`, `find_by!` and `exists?` now require the Active Record methods the gem checked.
+
 - A callback that can return before a write no longer promises that value to the action or its view.
 
 - Turn on `check_config` to check configuration files and read the application as self in its verified configure block. Report when the receiver is unknown.

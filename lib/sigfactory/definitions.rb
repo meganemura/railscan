@@ -168,7 +168,13 @@ module Sigfactory
       asked.map do |row|
         owner = row.fetch("owner") #: String
         name = row.fetch("name") #: String
-        holder = constant(owner)
+        # The model's chain is an RBS interface. Every model uses the
+        # same Ruby class, so look up the method on that class.
+        holder = if owner.end_with?("::_WhereChain") && row["answered_by"] == "ActiveRecord::QueryMethods::WhereChain"
+                   constant("ActiveRecord::QueryMethods::WhereChain")
+                 else
+                   constant(owner)
+                 end
         ancestor = row["answered_by"]&.then { constant(_1) }
         own = if row["public_call"]
                 # A public send sees inherited methods but cannot call a private override.

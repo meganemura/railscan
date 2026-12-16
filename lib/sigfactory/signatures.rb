@@ -2011,7 +2011,7 @@ module Sigfactory
         # mixes into every model, as the model's own object does.
         return !@facts.model(owner).nil? if singleton || !@facts.model(owner).nil?
 
-        made = owner[/\A(.+)::ActiveRecord_(?:Relation|Associations_CollectionProxy)\z/, 1]
+        made = owner[/\A(.+)::(?:ActiveRecord_Relation|ActiveRecord_Associations_CollectionProxy|_WhereChain)\z/, 1]
         !made.nil? && !@facts.model(made).nil?
       end
 
@@ -4372,7 +4372,10 @@ module Sigfactory
         withheld = @skeleton.unanswered(key)
         methods += withheld.map { define(_1, ["(*untyped, **untyped) #{LIBRARY_BLOCK} -> untyped"], singleton: singleton, owner: owner) }
         entries = Registry::METHODS.select { _1.receivers.include?(receiver) }
-        methods += entries.map { define(_1.name, overloads(_1, receiver), singleton: singleton, owner: owner) }
+        methods += entries.map do |entry|
+          types = entry.kind == :key ? lookup(Signatures.group(@key_writes), receiver) : overloads(entry, receiver)
+          define(entry.name, types, singleton: singleton, owner: owner)
+        end
 
         methods + delegated(receiver, scope_names + entries.map(&:name) + answered.map(&:first) + withheld + ["in_batches"]) + before_enumerable(receiver)
 
@@ -4392,8 +4395,43 @@ module Sigfactory
       def registered(key, name, receiver, type)
         registry = @skeleton.registered(key, name) or return
 
-        result = RBS::Parser.parse_method_type(type)&.type&.return_type&.to_s
         entry = Registry::METHODS.find { _1.name == registry && _1.receivers.include?(receiver) }
+        # Selecting fields keeps the query. A block instead iterates the
+        # records, so it needs the checked each of this receiver as well.
+        if entry && name == "select"
+          expected = "(*untyped) -> #{@relation} | () { (#{@name}) -> boolish } -> ::Array[#{@name}]"
+          if type == expected && entry.returns == :relation && entry.also == ["() { (%{model}) -> boolish } -> ::Array[%{model}]"]
+            owner = owner_of(receiver == :proxy ? :proxy : :relation)
+            return overloads(entry, receiver) if @skeleton.answered(owner).any? { |method, _| method == "each" }
+            @skeleton.leave("method select with a block", "the record iteration could not be checked, so the block stays untyped")
+            return [*overloads(entry, receiver).take(overloads(entry, receiver).length - 1), "() { (untyped) -> boolish } -> untyped"]
+          end
+          @skeleton.leave("method select", "the field and block results could not both be checked, so the result stays untyped")
+          return ["(*untyped) #{LIBRARY_BLOCK} -> untyped"]
+        end
+        # The first arm alone returns a chain. Check both results before
+        # filling in the model's conditions for the other arms.
+        if entry && name == "where"
+          expected = "() -> (::Object & #{@name}::_WhereChain) | (untyped, *untyped) -> #{@relation}"
+          return overloads(entry, receiver) if type == expected && entry.lead == ["() -> (::Object & %{model}::_WhereChain)"] && entry.returns == :relation
+          @skeleton.leave("method where", "the chain and the relation could not both be checked, so the result stays untyped")
+          return ["(*untyped, **untyped) -> untyped"]
+        end
+        # The four ways to call find have different results. Check the
+        # whole list before filling in the key, including the block.
+        if entry&.kind == :key
+          if type == lookup("untyped", receiver).join(" | ") && @model.key_attribute && @key_writes != "untyped"
+            @skeleton.leave("method find with several ids", "repeated ids can give a single record, so the result stays untyped")
+            if receiver == :proxy
+              @skeleton.leave("method find with an array on a collection", "a loaded collection can wrap nil in an array, so the result stays untyped")
+            end
+            return lookup(Signatures.group(@key_writes), receiver)
+          end
+
+          @skeleton.leave("method find", "the key or the lookup forms could not be checked, so the result stays untyped")
+          return ["(*untyped, **untyped) #{LIBRARY_BLOCK} -> untyped"]
+        end
+        result = RBS::Parser.parse_method_type(type)&.type&.return_type&.to_s
         given = entry && returns(entry.returns)
         return overloads(entry, receiver) if entry && given == result
 
@@ -4451,6 +4489,16 @@ module Sigfactory
         "%a{forwards_to: ::#{owner.owner}#{owner.singleton ? "." : "#"}#{name}} "
       end
 
+      # Passing an array preserves the array shape on a relation.
+      # Separate arguments lose that guarantee after duplicate removal.
+      #: (String, Symbol) -> Array[String]
+      def lookup(key, receiver)
+        array = receiver == :proxy ? "untyped" : "::Array[#{@name}]"
+        single = @string_id && receiver != :proxy && key != "untyped" ? "(::Integer | ::String)" : key
+        ["(#{single} id) -> #{@name}", "(::Array[#{key}] ids) -> #{array}",
+         "(#{key}, #{key}, *#{key}) -> untyped", "() { (#{@name}) -> boolish } -> #{@name}?"]
+      end
+
       # A loaded collection can look up a record without the database cast.
       # Keep those signatures out of the cache shared by model and relation.
       # @rbs entry: Registry::Entry
@@ -4492,10 +4540,6 @@ module Sigfactory
         when :signed_id then ["(untyped signed_id, ?purpose: untyped, ?on_rotation: untyped) -> #{returns}"]
         when :required_finder then ["() -> #{returns}"]
         when :relation then ["(#{@relation}) -> #{returns}"]
-        when :key
-          key = Signatures.group(@key_writes)
-          single = string_id ? "(::Integer | ::String)" : key
-          ["(#{single} id) -> #{returns}", "(::Array[#{key}] ids) -> ::Array[#{@name}]", "(#{key}, #{key}, *#{key}) -> ::Array[#{@name}]"]
         else raise ArgumentError, "no writer for the #{entry.kind} kind"
         end
         names = Signatures.names(@model, entry.kind).map { Signatures.symbol(_1) }.join(" | ")

@@ -146,7 +146,7 @@ module Sigfactory
       entry("left_outer_joins", :associations, :relation, also: ["(::String sql) -> %{returns}"]),
 
       # find takes what the primary key accepts.
-      entry("find", :key, :record, also: ["() { (%{model}) -> boolish } -> %{model}?"], common: true)
+      entry("find", :key, :record, common: true)
     ].freeze #: Array[Entry]
 
     BY_NAME = METHODS.group_by(&:name).freeze #: Hash[String, Array[Entry]]

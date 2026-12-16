@@ -2219,6 +2219,11 @@ module Sigfactory
       # : (Facts::MethodOwner?, String) -> String
       def forwards_to: (Facts::MethodOwner?, String) -> String
 
+      # Passing an array preserves the array shape on a relation.
+      # Separate arguments lose that guarantee after duplicate removal.
+      # : (String, Symbol) -> Array[String]
+      def lookup: (String, Symbol) -> Array[String]
+
       # A loaded collection can look up a record without the database cast.
       # Keep those signatures out of the cache shared by model and relation.
       # @rbs entry: Registry::Entry
