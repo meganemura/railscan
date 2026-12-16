@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- A test of `ActionView::TestCase` calls the helper it tests, and a test of `ActionDispatch::IntegrationTest` or `ActionDispatch::SystemTestCase` answers the route helpers, only where the app holds the bodies of the Rails methods that sigfactory checked for each: `tests`, the lookup by the test's name, and the include of the helper; or the integration session and `method_missing` of each test class. Elsewhere such a test is written as before these rules, and `sigfactory untyped` says which method does not hold. The shipped contracts format is 15.
+
 - A write of a column between the test of a reader and its read, such as `self.note = text` after `return unless coupon`, no longer counts as a change of `coupon`. A column writer that Rails generates changes only that column, its aliases, each `belongs_to` whose key is the column (the reader loads the target again), and each other singular association. This holds where the app holds the bodies of Active Record's writer and `belongs_to` reader that the shipped contract `activerecord/column_writes` checked; elsewhere any call can change the record, as before. The shipped contracts format is 14, with a `writes` list on each contract.
 
 - `find_each` and `find_in_batches` on a model, its relation, and its association proxy yield the model's records (an array of them for `find_in_batches`) to a block and return nil, and without a block return an `Enumerator` of them. The block took untyped before, so a misspelled column or method on a record there was not found. Where the app holds another def of either method, it stays untyped and `sigfactory untyped` says why.

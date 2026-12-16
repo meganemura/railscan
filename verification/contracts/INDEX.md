@@ -1119,6 +1119,45 @@ Devise's helpers for each literal devise_for in the routes, and the test helpers
 
 ## After the stage `with_application`
 
+### column_writes
+
+A column writer of Active Record changes what the column's reader gives and what the reader of a belongs_to whose key is the column gives, and no other reader of the record.
+
+- Folder: [gems/activerecord/column_writes](gems/activerecord/column_writes/)
+- Reads the signatures after: `with_application`
+- Stands on activerecord: 7 lines of 6 files
+- Stands on activemodel: 1 line of 1 file
+- Conformance: runs on the gems that the conformances share
+- Takes for true: no file of the app defines the column writer, _write_attribute, or the belongs_to reader again, and no module the app or a gem puts in front of Active Record's does
+- Takes for true: the reader of a has_one, which can read through a belongs_to of the record, is taken as changed by every column writer
+- Lean model: none
+
+### helper_tests
+
+The helper a test of Action View tests: a direct subclass of ActionView::TestCase includes the module that `tests` names, else the first module that its own name leads to with Test taken off, when it makes an instance.
+
+- Folder: [gems/actionview/helper_tests](gems/actionview/helper_tests/)
+- Reads the signatures after: `with_application`
+- Stands on actionview: 6 lines of 1 file
+- Stands on actionpack: 2 lines of 1 file
+- Stands on activesupport: 3 lines of 1 file
+- Conformance: runs on gems installed from the locked archives
+- Takes for true: the test does not set helper_class itself, and calls `tests` with a constant written in its body or not at all
+- Takes for true: no file of the application defines the methods below again
+- Lean model: none
+
+### routed_tests
+
+The route helpers of a test of Action Dispatch: an integration test answers them through its integration session, and a system test through its url_helpers object, each of which includes the route helpers of the test app.
+
+- Folder: [gems/actionpack/routed_tests](gems/actionpack/routed_tests/)
+- Reads the signatures after: `with_application`
+- Stands on actionpack: 5 lines of 2 files
+- Conformance: runs on gems installed from the locked archives
+- Takes for true: the test app is the Rails application, as the Action Dispatch railtie sets it
+- Takes for true: no file of the application defines the methods below again, or method_missing in a test
+- Lean model: none
+
 ### saved_belongs_to_readers
 
 The reader of a belongs_to whose key column is NOT NULL and has a foreign key to the target's table gives the target on a saved record: it is nil only until the record is saved.
