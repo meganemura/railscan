@@ -863,6 +863,7 @@ module Sigfactory
       # @rbs @column_tags: Hash[bool, Hash[String, Integer]]
       # @rbs @tested: Hash[String, String]
       # @rbs @mailer_forwards: bool
+      # @rbs @string_ids: bool
       # @rbs @relation_forwards: bool
 
       attr_reader :files #: Hash[String, String]
@@ -884,6 +885,7 @@ module Sigfactory
       # Whether a contract that stands in the app says the relation's copy of
       # a model's class method runs that method.
       attr_reader :mailer_forwards #: bool
+      attr_reader :string_ids #: bool
       attr_reader :relation_forwards #: bool
 
       # @rbs facts: Facts
@@ -902,6 +904,7 @@ module Sigfactory
                                   unrouted.select { _2.nil? }.keys)
         untested = Contracts.untested(contracts, facts.bodies, VIEW_TEST_CASE)
         @mailer_forwards = Contracts.unforwarded(contracts, facts.bodies, "ActionMailer::Base::<<self#method_missing").nil?
+        @string_ids = Contracts.standing(contracts.select(&:string_ids), facts.bodies).any?(&:stands?)
         @relation_forwards = Contracts.unforwarded(contracts, facts.bodies, RELATION_FORWARD).nil?
         @tested = untested ? {} : Signatures.helpers_under_test(facts, declared, outlines)
         # A class or module outside the app's code that a standard library
@@ -2875,6 +2878,9 @@ module Sigfactory
       def rails?(name) = @writer.awaited || library?(name)
 
       #: () -> bool
+      def string_ids? = @writer.string_ids
+
+      #: () -> bool
       def relation_forwards? = @writer.relation_forwards
 
       # The class as a type with the arguments given, or with none where
@@ -3741,6 +3747,7 @@ module Sigfactory
       # @rbs @relation: String
       # @rbs @proxy: String
       # @rbs @key_reads: String
+      # @rbs @string_id: bool
       # @rbs @key_writes: String
       # @rbs @written: Set[[String, bool, String]]
       # @rbs @unsaved: Hash[String, String]
@@ -3760,6 +3767,10 @@ module Sigfactory
         @relation = "#{@name}::ActiveRecord_Relation"
         @proxy = "#{@name}::ActiveRecord_Associations_CollectionProxy"
         key = model.key_attribute
+        # The database casts an id used in a lookup. An assignment and
+        # a custom attribute still take only what their own type says.
+        @string_id = skeleton.string_ids? && !key.nil? && key.name == "id" && key.reads == "::Integer" && key.writes == "::Integer" &&
+                     %w[ActiveModel::Type::Integer ActiveRecord::ConnectionAdapters::SQLite3Adapter::SQLite3Integer ActiveRecord::Type::UnsignedInteger].include?(key.type)
         @key_reads = key&.reads || "untyped" #: String
         @key_writes = key&.writes || "untyped" #: String
         @written = Set.new #: Set[[String, bool, String]]
@@ -4337,7 +4348,12 @@ module Sigfactory
       def overloads_of(entry)
         returns = returns(entry.returns)
         written = case entry.kind
-        when :conditions then named(Signatures.conditions(@model, @facts), "conditions", entry, returns)
+        when :conditions
+          conditions = Signatures.conditions(@model, @facts)
+          if @string_id && %w[where find_by find_by!].include?(entry.name)
+            conditions["id"] = "#{conditions.fetch("id")} | ::String | ::Array[::String]"
+          end
+          named(conditions, "conditions", entry, returns)
         when :attributes
           [*named(Signatures.assignments(@model, writers), "attributes", entry, returns), "(::Hash[::String, untyped] attributes)#{block(entry)} -> #{returns}"]
         when :columns then column_overloads(entry, returns)
@@ -4358,7 +4374,8 @@ module Sigfactory
         when :relation then ["(#{@relation}) -> #{returns}"]
         when :key
           key = Signatures.group(@key_writes)
-          ["(#{key} id) -> #{returns}", "(::Array[#{key}] ids) -> ::Array[#{@name}]", "(#{key}, #{key}, *#{key}) -> ::Array[#{@name}]"]
+          single = @string_id ? "(::Integer | ::String)" : key
+          ["(#{single} id) -> #{returns}", "(::Array[#{key}] ids) -> ::Array[#{@name}]", "(#{key}, #{key}, *#{key}) -> ::Array[#{@name}]"]
         else raise ArgumentError, "no writer for the #{entry.kind} kind"
         end
         names = Signatures.names(@model, entry.kind).map { Signatures.symbol(_1) }.join(" | ")

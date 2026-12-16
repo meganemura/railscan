@@ -43,6 +43,7 @@
       "assumed": [
         "a mailbox is made by Action Mailbox, by its router or its test helper, with an ActionMailbox::InboundEmail; a mailbox that the app makes with new holds whatever it was given; the app never writes @mail of an inbound email; and it never calls show of the conductor's controller or writes @inbound_email through a name built at run time, which sigfactory cannot see"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -137,6 +138,7 @@
       "assumed": [
         "a mailbox is made by Action Mailbox, by its router or its test helper, with an ActionMailbox::InboundEmail; a mailbox that the app makes with new holds whatever it was given; the app never writes @mail of an inbound email; and it never calls show of the conductor's controller or writes @inbound_email through a name built at run time, which sigfactory cannot see"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -214,6 +216,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [
         "ActionMailer::Base::<<self#method_missing"
       ],
@@ -280,6 +283,7 @@
       "assumed": [
         "the app reads mail and message of a mailer inside its action, while process runs it: process writes an ActionMailer::Base::NullMail to @_message after an action that never called mail, and a mailer made with new and never processed holds the message it made; and the app never calls process or message= through a name built at run time, which sigfactory cannot see"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -355,6 +359,7 @@
       "assumed": [
         "the app reads mail and message of a mailer inside its action, while process runs it: process writes an ActionMailer::Base::NullMail to @_message after an action that never called mail, and a mailer made with new and never processed holds the message it made; and the app never calls process or message= through a name built at run time, which sigfactory cannot see"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -434,6 +439,7 @@
         "a test that includes ActionDispatch::TestProcess holds the request it drives in @request, an ActionDispatch::Request, as ActionController::TestCase and ActionView::TestCase set it",
         "a view or a helper that reads flash or session renders for an Action Controller controller, whose flash and session they are"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -524,6 +530,7 @@
         "a test that includes ActionDispatch::TestProcess holds the request it drives in @request, an ActionDispatch::Request, as ActionController::TestCase and ActionView::TestCase set it",
         "a view or a helper that reads flash or session renders for an Action Controller controller, whose flash and session they are"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -588,6 +595,7 @@
         "a test that includes ActionDispatch::TestProcess holds the request it drives in @request, an ActionDispatch::Request, as ActionController::TestCase and ActionView::TestCase set it",
         "a view or a helper that reads flash or session renders for an Action Controller controller, whose flash and session they are"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -663,6 +671,7 @@
         "a test that includes ActionDispatch::TestProcess holds the request it drives in @request, an ActionDispatch::Request, as ActionController::TestCase and ActionView::TestCase set it",
         "a view or a helper that reads flash or session renders for an Action Controller controller, whose flash and session they are"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -742,6 +751,7 @@
         "a test that includes ActionDispatch::TestProcess holds the request it drives in @request, an ActionDispatch::Request, as ActionController::TestCase and ActionView::TestCase set it",
         "a view or a helper that reads flash or session renders for an Action Controller controller, whose flash and session they are"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -832,6 +842,7 @@
         "a test that includes ActionDispatch::TestProcess holds the request it drives in @request, an ActionDispatch::Request, as ActionController::TestCase and ActionView::TestCase set it",
         "a view or a helper that reads flash or session renders for an Action Controller controller, whose flash and session they are"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -882,6 +893,7 @@
       "assumed": [
         "a controller's HelperMethods module is mixed only into the views of that controller and its subclasses, so the view's controller is one of them; an app that mixes it into another class reaches another object"
       ],
+      "string_ids": false,
       "forwards": [
         "AbstractController::Helpers::ClassMethods#helper_method"
       ],
@@ -962,6 +974,7 @@
       "assumed": [
         "the runner uses a session it creates and the route helpers leave its two readers in place"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -1040,6 +1053,7 @@
       "assumed": [
         "the runner uses a session it creates and the route helpers leave its two readers in place"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -1116,6 +1130,7 @@
       "assumed": [
         "the controller runs inside a request that dispatch set, so request and response are there; in a class body, in initialize, or on a controller made with new they are nil; and the app never calls set_request!, request=, set_response!, response=, or dispatch through a name built at run time, which sigfactory cannot see"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -1203,6 +1218,7 @@
       "assumed": [
         "the controller runs inside a request that dispatch set, so request and response are there; in a class body, in initialize, or on a controller made with new they are nil; and the app never calls set_request!, request=, set_response!, response=, or dispatch through a name built at run time, which sigfactory cannot see"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -1252,6 +1268,7 @@
       "assumed": [
         "the app is the Rails application, whose routes are a RouteSet, as the Action Dispatch railtie sets ActionDispatch.test_app"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -1303,6 +1320,7 @@
       "assumed": [
         "the app is the Rails application, whose routes are a RouteSet, as the Action Dispatch railtie sets ActionDispatch.test_app"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -1344,6 +1362,7 @@
       "assumed": [
         "the app is the Rails application, whose routes are a RouteSet, as the Action Dispatch railtie sets ActionDispatch.test_app"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -1394,6 +1413,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -1491,6 +1511,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -1831,6 +1852,7 @@
       "assumed": [
         "the name is written as a literal, with no layout: and no block, so the partial is the one the name finds"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [
         "ActionView::Helpers::RenderingHelper#render"
@@ -2181,6 +2203,7 @@
       "assumed": [
         "the name is written as a literal, with no layout: and no block, so the partial is the one the name finds"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [
         "ActionView::Helpers::RenderingHelper#render"
@@ -2255,6 +2278,7 @@
       "assumed": [
         "only the library writes a record's @errors: errors builds an ActiveModel::Errors there, and initialize_dup and init_internals put nil there, which the next read replaces"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -2314,6 +2338,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -2373,6 +2398,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -2432,6 +2458,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -2491,6 +2518,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -2591,6 +2619,7 @@
       "assumed": [
         "the key of a belongs_to is the column the facts name for it"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [
@@ -2667,6 +2696,7 @@
       "assumed": [
         "a record's <role>_type and <role> are the column reader and the association reader that Active Record makes, and the model keeps store_full_class_name, so the column holds the full name of the class"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -2718,6 +2748,7 @@
       "assumed": [
         "a record's <role>_type and <role> are the column reader and the association reader that Active Record makes, and the model keeps store_full_class_name, so the column holds the full name of the class"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -2860,6 +2891,7 @@
         "requiring rails/test_help includes ActiveRecord::TestFixtures in ActiveSupport::TestCase and starts its fixture_paths with test/fixtures, and no code of the app adds a path",
         "the fixtures a test reads are the ones the fixture files name, loaded from those files"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -3002,6 +3034,232 @@
         "requiring rails/test_help includes ActiveRecord::TestFixtures in ActiveSupport::TestCase and starts its fixture_paths with test/fixtures, and no code of the app adds a path",
         "the fixtures a test reads are the ones the fixture files name, loaded from those files"
       ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/integer_keys: string ids",
+      "premises": [
+        {
+          "gem": "activemodel",
+          "path": "lib/active_model/type/integer.rb",
+          "key": "ActiveModel::Type::Integer#serialize@0",
+          "bodies": [
+            "fe8cd3fb89c07f6face485a8602aa38b0f4b0bc878823aa9ebad6bfb7a1d2729"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activemodel",
+          "path": "lib/active_model/attribute.rb",
+          "key": "ActiveModel::Attribute#_value_for_database@0",
+          "bodies": [
+            "01ed812fae15234862ca997be7516ee9b1c7d03b2f68df3a21486a85fdb40f14"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/core.rb",
+          "key": "ActiveRecord::Core::ClassMethods#find@0",
+          "bodies": [
+            "50ae141f523ca63db47ddfbbcc73e339fe813efa563ca0840ecf3ea415391b9a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/core.rb",
+          "key": "ActiveRecord::Core::ClassMethods#cached_find_by@0",
+          "bodies": [
+            "f66ba30955fb53cf1d88fc981af0b5166f1f923476e8ee8e7b9323ab8f5270a9"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/statement_cache.rb",
+          "key": "ActiveRecord::StatementCache::BindMap#bind@0",
+          "bodies": [
+            "81d11063062423c6433fd0024fdf025ee003282e6bd5d2db57e1f0b6a68a0594"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/statement_cache.rb",
+          "key": "ActiveRecord::StatementCache#execute@0",
+          "bodies": [
+            "7a9c99499bcbe50f60a940f0b0a238941f890fcceae1f78f20af38eac22e6c8b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_attribute.rb",
+          "key": "ActiveRecord::Relation::QueryAttribute#with_cast_value@0",
+          "bodies": [
+            "c37a5c0d31ab14b7e47709e3ef5ac524e8c4aa392ec961659acc647a10244fe6"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/query_attribute.rb",
+          "key": "ActiveRecord::Relation::QueryAttribute#value_for_database@0",
+          "bodies": [
+            "ca50d2ed48ffcc647179ece4e3c12a3aaf30635811cb02f96c413d25f17366eb"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/predicate_builder.rb",
+          "key": "ActiveRecord::PredicateBuilder#build_bind_attribute@0",
+          "bodies": [
+            "cbb43f5b0fedede303db595c50b8f2e7d00ad9f9ab0162e16779a00fb0faf4a0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/predicate_builder/basic_object_handler.rb",
+          "key": "ActiveRecord::PredicateBuilder::BasicObjectHandler#call@0",
+          "bodies": [
+            "0f8cdef1088b0152d96da595a9f36b94e6c671467a3bce75af1509930be7fa62"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/arel/nodes/homogeneous_in.rb",
+          "key": "Arel::Nodes::HomogeneousIn#casted_values@0",
+          "bodies": [
+            "5dd4838237da252468abafce220aae6d5f90f6b8d845c47d4bd754c2e2c49740"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find@0",
+          "bodies": [
+            "9f46baf0597abf96b5a330b62368412a69d7657bd90e6879375fc1260ba6d7a1"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_with_ids@0",
+          "bodies": [
+            "00cef1707df47fe4305762344f78da4e12bd892bc3c5da57be4b54448f0f19b6",
+            "9ed8bf1d63b82be1b98ad6b81c2c83a96f3b5f0537e09382ee63401b9596cdb8"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_one@0",
+          "bodies": [
+            "686503f79b1b32394355c562f3c2508ec6868065015d4b1d5363f091bab17d53",
+            "9a9404fccd27ec07b2180d973d06fc47ee19a9979ebfd8137b9613a469ce36d5"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_some@0",
+          "bodies": [
+            "15805119c2b9074b5a66b06cc8e06e45a33cd4ecbf0ba130a9ba05214bf2581b",
+            "78a664d4cd357b7341940fb377c95491a7f7774ba27f20e44eeaa7e86fc82571"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#find_some_ordered@0",
+          "bodies": [
+            "111cc8d6c270d9e035a13c747ff12ad6c85a2a22bfbe246e0d3b0fe2f5754a54",
+            "5f719b9a8205b550e145717b7295e9713220beafb1f00233f4ac8b8e2ffafa7d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/finder_methods.rb",
+          "key": "ActiveRecord::FinderMethods#cast_primary_key@0",
+          "bodies": [
+            "4f4c0d4bfbb17dedf961a35c86b5f998ff57eb6f6b9d375d4eb1c41b65f2eb3e"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/associations/collection_proxy.rb",
+          "key": "ActiveRecord::Associations::CollectionProxy#find@0",
+          "bodies": [
+            "57c7579b24c9fec200bdcbe1b41397520f38c41b0fa39b99ffd2d675cb16219d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/associations/collection_association.rb",
+          "key": "ActiveRecord::Associations::CollectionAssociation#find@0",
+          "bodies": [
+            "6684bb55582d1160727c7cf1ee4c1dc1dd7266af90209f32bed44748c3d61b7b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/associations/collection_association.rb",
+          "key": "ActiveRecord::Associations::CollectionAssociation#find_by_scan@0",
+          "bodies": [
+            "b15a6491e278e6120bc46bd02431cb2cbea1790d8b0821cb19d41f9901b317f7"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a model whose table has the implicit id column and whose class body does not set the primary key keeps id as its primary key, of the integer type",
+        "the adapter's type of the id column serializes as Active Model's integer type: SQLite's, Postgres', and MySQL's integer types inherit its serialize"
+      ],
+      "string_ids": true,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -3343,6 +3601,7 @@
       "assumed": [
         "it is the connection of the database being migrated, or a CommandRecorder over it while a change is reverted, whose change_table yields what the connection makes and whose other statements record the block without calling it"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -3684,6 +3943,7 @@
       "assumed": [
         "it is the connection of the database being migrated, or a CommandRecorder over it while a change is reverted, whose change_table yields what the connection makes and whose other statements record the block without calling it"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -4025,6 +4285,7 @@
       "assumed": [
         "it is the connection of the database being migrated, or a CommandRecorder over it while a change is reverted, whose change_table yields what the connection makes and whose other statements record the block without calling it"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -4310,6 +4571,7 @@
       "assumed": [
         "it is the connection of the database being migrated, or a CommandRecorder over it while a change is reverted, whose change_table yields what the connection makes and whose other statements record the block without calling it"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -4651,6 +4913,7 @@
       "assumed": [
         "it is the connection of the database being migrated, or a CommandRecorder over it while a change is reverted, whose change_table yields what the connection makes and whose other statements record the block without calling it"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -4712,6 +4975,7 @@
       "assumed": [
         "it is the connection of the database being migrated, or a CommandRecorder over it while a change is reverted, whose change_table yields what the connection makes and whose other statements record the block without calling it"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -4784,6 +5048,7 @@
       "assumed": [
         "it is the connection of the database being migrated, or a CommandRecorder over it while a change is reverted, whose change_table yields what the connection makes and whose other statements record the block without calling it"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -4908,6 +5173,7 @@
       "assumed": [
         "it is the connection of the database being migrated, or a CommandRecorder over it while a change is reverted, whose change_table yields what the connection makes and whose other statements record the block without calling it"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -5012,6 +5278,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -5127,6 +5394,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -5253,6 +5521,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -5390,6 +5659,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -5505,6 +5775,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -5631,6 +5902,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -5712,6 +5984,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -5804,6 +6077,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -5918,6 +6192,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -6043,6 +6318,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -6135,6 +6411,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -6238,6 +6515,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -6308,6 +6586,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -6389,6 +6668,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -6481,6 +6761,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -6584,6 +6865,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -6665,6 +6947,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -6757,6 +7040,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -6805,6 +7089,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -6864,6 +7149,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -6945,6 +7231,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -6993,6 +7280,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -7063,6 +7351,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -7166,6 +7455,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -7269,6 +7559,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -7317,6 +7608,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -7453,6 +7745,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -7590,6 +7883,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -7727,6 +8021,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -7786,6 +8081,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -7834,6 +8130,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -7962,6 +8259,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -8079,6 +8377,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -8185,6 +8484,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -8279,6 +8579,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -8362,6 +8663,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -8434,6 +8736,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -8528,6 +8831,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -8611,6 +8915,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -8683,6 +8988,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -8743,6 +9049,7 @@
       "assumed": [
         "Active Record scopes the relation's class method call through its own scope registry without overriding _scoping"
       ],
+      "string_ids": false,
       "forwards": [
         "ActiveRecord::Delegation::ClassSpecificRelation#method_missing"
       ],
@@ -8837,6 +9144,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -8940,6 +9248,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -8988,6 +9297,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -9036,6 +9346,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -9084,6 +9395,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -9132,6 +9444,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -9180,6 +9493,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -9228,6 +9542,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -9285,6 +9600,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [
         "ActiveSupport::CurrentAttributes::<<self#method_added"
       ],
@@ -9324,6 +9640,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [
         "Module#delegate"
       ],
@@ -9379,6 +9696,7 @@
         "The user for a scope belongs to its mapped class or is absent. The test helpers clear that scope before replacing the session.",
         "The test proxy applies the queued login or logout to the next request."
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -9454,6 +9772,7 @@
         "The user for a scope belongs to its mapped class or is absent. The test helpers clear that scope before replacing the session.",
         "The test proxy applies the queued login or logout to the next request."
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -9653,6 +9972,7 @@
         "The user for a scope belongs to its mapped class or is absent. The test helpers clear that scope before replacing the session.",
         "The test proxy applies the queued login or logout to the next request."
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -9756,6 +10076,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -9859,6 +10180,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -9951,6 +10273,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -10010,6 +10333,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -10091,6 +10415,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -10150,6 +10475,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -10198,6 +10524,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -10257,6 +10584,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -10305,6 +10633,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -10364,6 +10693,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -10495,6 +10825,7 @@
         }
       ],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -10565,6 +10896,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -10621,6 +10953,7 @@
         "The application keeps its configured route set with the helpers seen at boot.",
         "Each cached module still provides the helpers for the corresponding route set."
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -10697,6 +11030,7 @@
         "The application keeps its configured route set with the helpers seen at boot.",
         "Each cached module still provides the helpers for the corresponding route set."
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -10753,6 +11087,7 @@
         "The application keeps its configured route set with the helpers seen at boot.",
         "Each cached module still provides the helpers for the corresponding route set."
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -10796,6 +11131,7 @@
         }
       ],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -10861,6 +11197,7 @@
         }
       ],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -10904,6 +11241,7 @@
         }
       ],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -10961,6 +11299,7 @@
       "guards": [],
       "answered": [],
       "assumed": [],
+      "string_ids": false,
       "forwards": [],
       "renders": [],
       "writes": [],
@@ -11167,6 +11506,7 @@
       "assumed": [
         "a target written in the call answers no render_in, as a symbol, a string, and a record do; a target that answers it renders itself in place of the partial"
       ],
+      "string_ids": false,
       "forwards": [],
       "renders": [
         "Turbo::StreamsHelper#turbo_stream"

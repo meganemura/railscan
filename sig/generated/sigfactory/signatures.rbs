@@ -570,6 +570,8 @@ module Sigfactory
 
       @mailer_forwards: bool
 
+      @string_ids: bool
+
       @relation_forwards: bool
 
       attr_reader files: Hash[String, String]
@@ -595,6 +597,8 @@ module Sigfactory
       # Whether a contract that stands in the app says the relation's copy of
       # a model's class method runs that method.
       attr_reader mailer_forwards: bool
+
+      attr_reader string_ids: bool
 
       attr_reader relation_forwards: bool
 
@@ -1507,6 +1511,9 @@ module Sigfactory
       def rails?: (String) -> bool
 
       # : () -> bool
+      def string_ids?: () -> bool
+
+      # : () -> bool
       def relation_forwards?: () -> bool
 
       # The class as a type with the arguments given, or with none where
@@ -1976,6 +1983,8 @@ module Sigfactory
       @written: Set[[ String, bool, String ]]
 
       @key_writes: String
+
+      @string_id: bool
 
       @key_reads: String
 
