@@ -30,6 +30,7 @@ if [[ $target == codetriage ]]; then
   bin/rails db:create db:schema:load > /dev/null
 fi
 bundle exec sigfactory init > /dev/null
+printf "\nSigfactory.check_db = true\n" >> config/sigfactory.rb
 # own_results.rb and renamable.rb run the scarp binary itself, which needs
 # the rbs gem it was built with. <new folder>.env puts both where they look.
 # It names the binary's own folder: the gem's exe/scarp is a Ruby script
