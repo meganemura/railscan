@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The untyped list says which receiver cannot promise a result for repeated ids or a collection lookup with an array.
+
 - The column and block forms of `select` now check the model query methods. The block also needs a checked record iterator.
 
 - The two forms of `where` and the methods on its chain now depend on the Active Record bodies the gem checked.

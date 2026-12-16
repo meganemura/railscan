@@ -4416,7 +4416,8 @@ module Sigfactory
         # whole list before filling in the key, including the block.
         if entry&.kind == :key
           if type == lookup("untyped", receiver).join(" | ") && @model.key_attribute && @key_writes != "untyped"
-            @skeleton.leave("method find with several ids", "repeated ids can give a single record, so the result stays untyped")
+            target = { class: "the model", relation: "a relation", proxy: "a collection" }.fetch(receiver)
+            @skeleton.leave("method find with several ids on #{target}", "repeated ids can give a single record, so the result stays untyped")
             if receiver == :proxy
               @skeleton.leave("method find with an array on a collection", "a loaded collection can wrap nil in an array, so the result stays untyped")
             end

@@ -144,7 +144,7 @@ class CLITest < Minitest::Test
     in_copy do |dir|
       status, out, err = Shop.sigfactory(dir, "untyped")
       assert_equal [0, ""], [status, err]
-      assert_equal 121, out.lines.count { !_1.start_with?("  ") }
+      assert_equal 153, out.lines.count { !_1.start_with?("  ") }
       refute_includes out, "ActiveRecord::Base methods:"
       assert_includes out, "Tracking::Carrier methods: the signatures the app reads do not declare Tracking::Carrier, so sigfactory writes its methods untyped, as the booted app reports them\n  fix: declare it in a signature file under sig/\n"
       assert out.end_with?(<<~TEXT), out
@@ -162,7 +162,7 @@ class CLITest < Minitest::Test
 
       status, all, = Shop.sigfactory(dir, "untyped", "--all")
       assert_equal 0, status
-      assert_equal 570, all.lines.count { !_1.start_with?("  ") }
+      assert_equal 602, all.lines.count { !_1.start_with?("  ") }
       assert_includes all, "ActiveRecord::Base methods: the signatures the app reads do not declare ActiveRecord::Base, so sigfactory writes its methods untyped, as the booted app reports them (it comes from activerecord)\n"
       refute_includes all, "sigfactory untyped --all lists each"
       refute_match(/ReceiptMailer what its actions return/, out)
@@ -170,12 +170,24 @@ class CLITest < Minitest::Test
         Comment association commentable: a polymorphic association can hold a record of any model
         Comment delegate_missing_to commentable: the target is not an association to one model, so sigfactory cannot know the methods the model hands it, and a call to one is an error
           fix: declare the methods Comment hands to commentable in a signature file under sig/
+        Comment method find with several ids on the model: repeated ids can give a single record, so the result stays untyped
+        Comment method find with several ids on a relation: repeated ids can give a single record, so the result stays untyped
+        Comment method find with several ids on a collection: repeated ids can give a single record, so the result stays untyped
+        Comment method find with an array on a collection: a loaded collection can wrap nil in an array, so the result stays untyped
         Coupon attribute code: UpcaseString is a type sigfactory does not know
           fix: add to config/sigfactory.rb: Sigfactory.attribute_type "UpcaseString", reads: <class a read returns>, writes: [<classes an assignment accepts>]
+        Coupon method find with several ids on the model: repeated ids can give a single record, so the result stays untyped
+        Coupon method find with several ids on a relation: repeated ids can give a single record, so the result stays untyped
+        Coupon method find with several ids on a collection: repeated ids can give a single record, so the result stays untyped
+        Coupon method find with an array on a collection: a loaded collection can wrap nil in an array, so the result stays untyped
         Customer attribute preferences: a JSON column has no declared shape
           fix: give the attribute a type class of its own (attribute :preferences, YourType.new), then declare it in config/sigfactory.rb
         Customer attribute settings: a serialized column holds whatever its coder loads
         Customer store accessor theme: the store settings declares no type for its keys
+        Customer method find with several ids on the model: repeated ids can give a single record, so the result stays untyped
+        Customer method find with several ids on a relation: repeated ids can give a single record, so the result stays untyped
+        Customer method find with several ids on a collection: repeated ids can give a single record, so the result stays untyped
+        Customer method find with an array on a collection: a loaded collection can wrap nil in an array, so the result stays untyped
       TEXT
     end
   end
@@ -213,20 +225,44 @@ class CLITest < Minitest::Test
         Comment association commentable: a polymorphic association can hold a record of any model
         Comment delegate_missing_to commentable: the target is not an association to one model, so sigfactory cannot know the methods the model hands it, and a call to one is an error
           fix: declare the methods Comment hands to commentable in a signature file under sig/
+        Comment method find with several ids on the model: repeated ids can give a single record, so the result stays untyped
+        Comment method find with several ids on a relation: repeated ids can give a single record, so the result stays untyped
+        Comment method find with several ids on a collection: repeated ids can give a single record, so the result stays untyped
+        Comment method find with an array on a collection: a loaded collection can wrap nil in an array, so the result stays untyped
         Coupon attribute code: UpcaseString is a type sigfactory does not know
           fix: add to config/sigfactory.rb: Sigfactory.attribute_type "UpcaseString", reads: <class a read returns>, writes: [<classes an assignment accepts>]
+        Coupon method find with several ids on the model: repeated ids can give a single record, so the result stays untyped
+        Coupon method find with several ids on a relation: repeated ids can give a single record, so the result stays untyped
+        Coupon method find with several ids on a collection: repeated ids can give a single record, so the result stays untyped
+        Coupon method find with an array on a collection: a loaded collection can wrap nil in an array, so the result stays untyped
         Customer attribute preferences: a JSON column has no declared shape
           fix: give the attribute a type class of its own (attribute :preferences, YourType.new), then declare it in config/sigfactory.rb
         Customer attribute settings: a serialized column holds whatever its coder loads
         Customer store accessor theme: the store settings declares no type for its keys
+        Customer method find with several ids on the model: repeated ids can give a single record, so the result stays untyped
+        Customer method find with several ids on a relation: repeated ids can give a single record, so the result stays untyped
+        Customer method find with several ids on a collection: repeated ids can give a single record, so the result stays untyped
+        Customer method find with an array on a collection: a loaded collection can wrap nil in an array, so the result stays untyped
         Fiber added methods: libraries add methods to Ruby's class, and no signature declares 2 of them, so sigfactory writes them untyped, as the booted app reports them
           fix: declare a method in one of the app's signature files to give it a type
         GiftCoupon attribute code: UpcaseString is a type sigfactory does not know
           fix: add to config/sigfactory.rb: Sigfactory.attribute_type "UpcaseString", reads: <class a read returns>, writes: [<classes an assignment accepts>]
+        GiftCoupon method find with several ids on the model: repeated ids can give a single record, so the result stays untyped
+        GiftCoupon method find with several ids on a relation: repeated ids can give a single record, so the result stays untyped
+        GiftCoupon method find with several ids on a collection: repeated ids can give a single record, so the result stays untyped
+        GiftCoupon method find with an array on a collection: a loaded collection can wrap nil in an array, so the result stays untyped
         Kernel added methods: libraries add methods to Ruby's module, and no signature declares 1 of them, so sigfactory writes them untyped, as the booted app reports them
           fix: declare a method in one of the app's signature files to give it a type
+        LineItem method find with several ids on the model: repeated ids can give a single record, so the result stays untyped
+        LineItem method find with several ids on a relation: repeated ids can give a single record, so the result stays untyped
+        LineItem method find with several ids on a collection: repeated ids can give a single record, so the result stays untyped
+        LineItem method find with an array on a collection: a loaded collection can wrap nil in an array, so the result stays untyped
         OpenSSL::Random added methods: libraries add methods to Ruby's module, and no signature declares 1 of them, so sigfactory writes them untyped, as the booted app reports them
           fix: declare a method in one of the app's signature files to give it a type
+        Order method find with several ids on the model: repeated ids can give a single record, so the result stays untyped
+        Order method find with several ids on a relation: repeated ids can give a single record, so the result stays untyped
+        Order method find with several ids on a collection: repeated ids can give a single record, so the result stays untyped
+        Order method find with an array on a collection: a loaded collection can wrap nil in an array, so the result stays untyped
         Rails::Application::Configuration options: Rails answers the options set on the configuration by method_missing, so sigfactory writes each untyped
         Report table reports: it does not exist in the database sigfactory read, so the class answers the query methods untyped and a record answers no column
           fix: create the table with a migration; sigfactory reads the app again when db/schema.rb changes
@@ -254,8 +290,16 @@ class CLITest < Minitest::Test
           fix: declare it in a signature file under sig/
         Tracking::Scan methods: the signatures the app reads do not declare Tracking::Scan, so sigfactory writes the methods its library defines untyped, around its columns and associations, as the booted app reports them
           fix: declare it in a signature file under sig/
+        Tracking::Scan method find with several ids on the model: repeated ids can give a single record, so the result stays untyped
+        Tracking::Scan method find with several ids on a relation: repeated ids can give a single record, so the result stays untyped
+        Tracking::Scan method find with several ids on a collection: repeated ids can give a single record, so the result stays untyped
+        Tracking::Scan method find with an array on a collection: a loaded collection can wrap nil in an array, so the result stays untyped
         Tracking::Shipment methods: the signatures the app reads do not declare Tracking::Shipment, so sigfactory writes the methods its library defines untyped, around its columns and associations, as the booted app reports them
           fix: declare it in a signature file under sig/
+        Tracking::Shipment method find with several ids on the model: repeated ids can give a single record, so the result stays untyped
+        Tracking::Shipment method find with several ids on a relation: repeated ids can give a single record, so the result stays untyped
+        Tracking::Shipment method find with several ids on a collection: repeated ids can give a single record, so the result stays untyped
+        Tracking::Shipment method find with an array on a collection: a loaded collection can wrap nil in an array, so the result stays untyped
         Tracking::Weight methods: the signatures the app reads do not declare Tracking::Weight, so sigfactory writes its methods untyped, as the booted app reports them
           fix: declare it in a signature file under sig/
         actionpack: 1 class or module that no signature the app reads declares, written untyped as the booted app reports them
@@ -275,7 +319,7 @@ class CLITest < Minitest::Test
       assert_includes entries, { "owner" => "ActiveRecord::Base", "subject" => "methods",
                                  "reason" => "the signatures the app reads do not declare ActiveRecord::Base, so sigfactory writes its methods untyped, as the booted app reports them (it comes from activerecord)",
                                  "fix" => nil, "library" => "activerecord" }
-      assert_equal 570, entries.size
+      assert_equal 602, entries.size
     end
   end
 
