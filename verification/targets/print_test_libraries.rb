@@ -1,0 +1,5 @@
+# Prints the test libraries the facts of a target copy hold.
+require "json"
+facts = JSON.parse(File.read(ARGV.fetch(0)))
+p facts["sigfactory"]
+puts JSON.pretty_generate(facts["test_libraries"].map { |l| l.merge("outside" => l["outside"].map { _1.dig("namespace", "name") }, "named" => l["named"].map { _1.dig("namespace", "name") }) })

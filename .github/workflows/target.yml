@@ -309,6 +309,7 @@ jobs:
                 timed full_check ruby verification/targets/full_check.rb "$app" "$revision" "$RUNNER_TEMP/renamable/full_check.json" >> "$RUNNER_TEMP/own.log" 2>&1 ||
                   fullstatus=$?
                 full=(--full-check "$RUNNER_TEMP/renamable/full_check.json" "$fullstatus")
+                ruby verification/targets/print_test_libraries.rb "$app/.sigfactory/facts.json" || true
                 # The same with both switches on, which the check KPI reads.
                 timed untyped_full keep_signatures full
                 # The tests as well, as a KPI of their own. Last again: it
