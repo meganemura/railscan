@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- With types from bodies on, an instance variable a template reads takes the type decided for the same variable of the controllers or mailers whose view runs the template, where every render of the template comes after a write of it: the end of the template's own action, a `render` that names it, or `mail` in a mailer. A render on a path that has not written the variable, a render whose template the text does not name, a render outside an action, a partial that a controller or an unknown render runs, and a variable a template or a view helper writes keep it untyped, and `sigfactory untyped` gives the reason. It holds only where the shipped contract `actionview/partial_renders` stands, which reads how a controller hands its variables to its view.
+
 - A spec helper that chooses `config.mock_with :rspec` now brings the adapter's mock methods into example groups when it loads RSpec Core or Rails. The checker leaves a choice it cannot read alone.
 
 - Integration tests now have request and response when the runner forwards both names to the session. Their results stay untyped because a fresh session has neither value. Contracts format 16 records which reader each name needs.
