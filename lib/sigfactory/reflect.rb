@@ -289,7 +289,7 @@ def self.check_tests = @check_tests
       expansions = expansions(asked["typed_methods"], asked["expansions"])
       object = application_object
       facts = {
-        sigfactory: 52,
+        sigfactory: 53,
         read_from: "app",
         ruby: Inputs::RUBY,
         rails: Rails.version,
@@ -340,6 +340,7 @@ def self.check_tests = @check_tests
       end
       missing = (referenced || []).reject { reader.resolve(_1.fetch("path"), _1.fetch("nesting")) }
       facts[:test_libraries] = declared && test_libraries(asked["test_libraries"], reader, declared, (_ = facts[:outside]) || [], missing)
+      File.write("/tmp/sigfactory-debug.txt", ["outside", (facts[:outside] || []).map { _1.dig(:namespace, :name) }.grep(/Capybara/), facts[:outside].nil?].inspect + "\n", mode: "a")
       File.write(path, JSON.generate(facts))
     end
 
