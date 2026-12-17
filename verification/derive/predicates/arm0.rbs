@@ -1,0 +1,308 @@
+class ::CategoriesController
+  private def category_params: () -> ::ActionController::Parameters
+end
+class ::MessagesController
+  private def message_params: () -> ::ActionController::Parameters
+end
+class ::Mod::DomainsBanController
+  private def domain_params: () -> ::ActionController::Parameters
+end
+class ::Mod::DomainsController
+  private def domain_params: () -> ::ActionController::Parameters
+end
+class ::Mod::MailMessagesController
+  private def mod_mail_message_params: () -> ::ActionController::Parameters
+end
+class ::Mod::MailsController
+  private def mod_mail_params: () -> ::ActionController::Parameters
+end
+class ::Mod::NotesController
+  private def mod_note_params: () -> ::ActionController::Parameters
+end
+class ::Mod::OriginsBanController
+  private def origin_params: () -> ::ActionController::Parameters
+end
+class ::Mod::StoriesController
+  private def story_params: () -> ::ActionController::Parameters
+end
+class ::Mod::TagsController
+  private def tag_params: () -> ::ActionController::Parameters
+end
+class ::ModMailMessagesController
+  private def mod_mail_message_params: () -> ::ActionController::Parameters
+end
+class ::SearchController
+  private def search_params: () -> ::ActionController::Parameters
+end
+class ::SettingsController
+  private def user_params: () -> ::ActionController::Parameters
+end
+class ::SignupController
+  private def user_params: () -> ::ActionController::Parameters
+end
+class ::StoriesController
+  private def story_params: () -> ::ActionController::Parameters
+end
+class ::CommentsController
+  private def find_comment: () -> ::Comment?
+end
+module ::StoryFinder
+  def find_story: () -> ::Story?
+end
+class ::LoginController
+  private def find_twofa_user: () -> ::User?
+end
+class ::Mod::CommentsController
+  private def find_comment: () -> ::Comment?
+end
+class ::Mod::DomainsBanController
+  private def find_or_initialize_domain: () -> ::Domain
+end
+class ::Mod::DomainsController
+  private def find_or_initialize_domain: () -> ::Domain
+end
+class ::Mod::MailsController
+  private def set_mod_mail: () -> ::ModMail?
+end
+class ::Mod::OriginsBanController
+  private def find_or_initialize_origin: () -> ::Origin
+end
+class ::Mod::OriginsController
+  private def find_or_initialize_origin: () -> ::Origin
+end
+class ::Mod::ReparentsController
+  private def load_user: () -> ::User
+end
+module ::Authenticatable
+  def authenticate_user: () -> bool
+end
+module ::Authenticatable
+  def require_logged_in_user_or_400: () -> bool
+end
+class ::MessagesController
+  private def find_message: () -> bool
+end
+class ::Comment
+  def current_flagged?: () -> bool
+end
+class ::Comment
+  def current_upvoted?: () -> bool
+end
+class ::Comment
+  def vote_summary_for_user: () -> ::String
+end
+class ::Comment
+  def vote_summary_for_moderator: () -> ::String
+end
+class ::Hat
+  def to_txt: () -> ::String
+end
+class ::InvitationRequest
+  def self.verified_count: () -> ::Integer
+end
+class ::MastodonApp
+  def redirect_uri: () -> ::String
+end
+class ::Message
+  def plaintext_body: () -> ::String
+end
+class ::ModMail
+  def comment_reference_short_ids: () -> ::String
+end
+class ::ModMail
+  def story_reference_short_ids: () -> ::String
+end
+class ::ModMail
+  def recipient_usernames: () -> ::String
+end
+class ::ModMailMessage
+  def plaintext_message: () -> ::String
+end
+class ::Notification
+  def should_display_message?: () -> bool
+end
+class ::Notification
+  def should_display_comment?: () -> bool
+end
+class ::Search
+  def per_page: () -> ::Integer
+end
+class ::ShortId
+  def generate: () -> ::String
+end
+class ::Story
+  def already_posted_recently?: () -> bool
+end
+class ::Story
+  def current_flagged?: () -> bool
+end
+class ::Story
+  def current_upvoted?: () -> bool
+end
+class ::Story
+  def negativity_class: () -> ::String
+end
+class ::Story
+  def self.recalculate_all_hotnesses!: () -> bool
+end
+class ::Story
+  def archiveorg_url: () -> ::String
+end
+class ::Story
+  def ghost_url: () -> ::String
+end
+class ::Story
+  def comments_anchor: () -> ::String
+end
+class ::Story
+  def fix_bogus_chars: () -> bool
+end
+class ::Story
+  def header_anchor: () -> ::String
+end
+class ::Story
+  def is_unavailable: () -> bool
+end
+class ::Story
+  def mailing_list_message_id: () -> ::String
+end
+class ::Story
+  def submission_markdown: () -> ::String
+end
+class ::StoryImage
+  def path: () -> ::String
+end
+class ::Topic
+  def single?: () -> bool
+end
+class ::Topic
+  def current_flagged?: () -> bool
+end
+class ::Topic
+  def current_upvoted?: () -> bool
+end
+class ::Topic
+  def merged_into_action: () -> ::String
+end
+class ::User
+  def comments_posted_count: () -> ::Integer
+end
+class ::User
+  def comments_deleted_count: () -> ::Integer
+end
+class ::User
+  def is_active?: () -> bool
+end
+class ::User
+  def implicit_state: () -> ::String
+end
+class ::User
+  def is_wiped?: () -> bool
+end
+class ::User
+  def stories_submitted_count: () -> ::Integer
+end
+class ::User
+  def stories_deleted_count: () -> ::Integer
+end
+class ::Keystore
+  def self.value_for: (::String) -> ::Integer?
+end
+class ::Comment
+  def self./: (::String) -> ::Comment
+end
+class ::Domain
+  def self./: (::String) -> ::Domain
+end
+class ::Keystore
+  def self.get: (::String) -> ::Keystore?
+end
+class ::Origin
+  def self./: (::String) -> ::Origin
+end
+class ::Story
+  def self./: (::String) -> ::Story
+end
+class ::User
+  def self./: (::String) -> ::User
+end
+class ::HotspotTerm
+  def self.weights: () -> ::Hash[::String, ::Float]
+end
+class ::ReadRibbon
+  def self.hide_replies_for: (::Integer, ::Integer) -> true?
+end
+class ::ReadRibbon
+  def self.unhide_replies_for: (::Integer, ::Integer) -> true?
+end
+class ::SavedStory
+  def self.save_story_for_user: (::Integer, ::Integer) -> true
+end
+class ::HiddenStory
+  def self.hide_story_for_user: (::Story, ::User) -> true?
+end
+class ::HiddenStory
+  def self.unhide_story_for_user: (::Story, ::User) -> true?
+end
+class ::Stats
+  def self.cache_key: (:users | :active_users | :stories | :comments | :votes) -> ::String
+  def self.get_cached_graph: (:users | :active_users | :stories | :comments | :votes) -> ::ActiveSupport::SafeBuffer
+  def self.cache_monthly_graph: (:users | :active_users | :stories | :comments | :votes, { graph_title: ::String, scale_y_divisions: ::Integer, ?extrapolate: bool }) { () -> ::Array[::String | ::Integer] } -> bool?
+  def self.fill_users_graph_cache: () -> bool?
+  def self.fill_active_users_graph_cache: () -> bool?
+  def self.fill_stories_graph_cache: () -> bool?
+  def self.fill_comments_graph_cache: () -> bool?
+  def self.fill_votes_graph_cache: () -> bool?
+end
+interface _StoryPageScope
+  def limit: (::Integer) -> ::_StoryPageLimited
+end
+interface _StoryPageLimited
+  def offset: (::Integer) -> ::_StoryPageOffset
+end
+interface _StoryPageOffset
+  def for_presentation: () -> ::_StoryPagePresented
+end
+interface _StoryPagePresented
+  def hydrate: (::User?) -> ::_StoryPageHydrated
+end
+interface _StoryPageHydrated
+  def to_a: () -> ::Array[::Story]
+end
+class ::StoriesController
+  private def paginate: (::_StoryPageScope) -> [::Array[::Story], bool]
+  private def get_from_cache: (?::Hash[::Symbol, bool | ::String | ::User]) { (?::String, ?::ActiveSupport::Cache::WriteOptions) -> [::Array[::Story], bool] } -> [::Array[::Story], bool]
+end
+interface _TopicPageScope
+  def limit: (::Integer) -> ::_TopicPageLimited
+end
+interface _TopicPageLimited
+  def offset: (::Integer) -> ::_TopicPageOffset
+end
+interface _TopicPageOffset
+  def for_presentation: (::User?) -> ::_TopicPagePresented
+end
+interface _TopicPagePresented
+  def hydrate: (::User?) -> ::_TopicPageHydrated
+end
+interface _TopicPageHydrated
+  def to_a: () -> ::Array[::Topic]
+end
+class ::TopicsController
+  private def paginate: (::_TopicPageScope) -> [::Array[::Topic], bool]
+  private def get_from_cache: (?::Hash[::Symbol, bool | ::String | { param: ::String, dur: ::Integer, intv: ::String, human: ::String, placeholder: false }]) { (?::String, ?::ActiveSupport::Cache::WriteOptions) -> [::Array[::Topic], bool] } -> [::Array[::Topic], bool]
+end
+class ::Search
+  def max_matches: () -> ::Integer
+  def page_count: () -> ::Integer
+end
+module ::ApplicationHelper
+  def page_count: (::Integer, ::Integer) -> ::Integer
+  def page_numbers_for_pagination: (::Integer, ::Integer) -> ::Array[::Integer | ::String]
+end
+class ::Story
+  def is_hidden_by_user?: (::User) -> bool
+end
+class ::Story
+  def is_saved_by_user?: (::User) -> bool
+end
