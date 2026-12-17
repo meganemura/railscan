@@ -43,6 +43,10 @@ on:
         description: Check the saved results against a run with no saved results
         type: boolean
         default: false
+      format_bindings:
+        description: Measure format bindings in the saved application
+        type: boolean
+        default: false
       forward_results:
         description: Check relation forwarding after return inference
         type: boolean
@@ -195,6 +199,7 @@ jobs:
       ref: ${{ needs.resolve.outputs.ref }}
       modes: ${{ inputs.compare && '["shipped-off","shipped-on","bare-off","bare-on","templates","templates-on"]' || '["shipped-off"]' }}
       results: kept
+      format_bindings: ${{ inputs.format_bindings || false }}
       forward_results: ${{ inputs.forward_results || false }}
       self_results: ${{ inputs.self_results || false }}
       isolated_results: ${{ inputs.isolated_results || false }}
@@ -222,6 +227,7 @@ jobs:
       sha: ${{ needs.resolve.outputs.sha }}
       run: ${{ needs.resolve.outputs.run }}
       results: none
+      format_bindings: ${{ inputs.format_bindings || false }}
       forward_results: ${{ inputs.forward_results || false }}
       self_results: ${{ inputs.self_results || false }}
       isolated_results: ${{ inputs.isolated_results || false }}

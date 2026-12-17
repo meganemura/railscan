@@ -578,6 +578,10 @@ module OwnResults
     if converged && ENV["SIGFACTORY_COMBINED_PARAMETERS"] == "1"
       after, passes[:combined_parameters] = combine_parameters(app, work, after, after_lines)
     end
+    if converged && ENV["SIGFACTORY_FORMAT_BINDINGS"] == "1"
+      require_relative "format_bindings"
+      after = FormatBindings.apply(copy, work, after, after_lines) || after
+    end
     after_calls = untyped_calls(after)
     File.write("#{work}/typed.json", JSON.pretty_generate(methods: typed.transform_values(&:last), ivars: ivars.transform_keys { _1.join(" ") }))
     checked = JSON.parse(File.read("#{work}/calls-after.json", encoding: "UTF-8")).fetch("files").to_set { _1.fetch("path") }
