@@ -5,7 +5,7 @@ require "minitest/autorun"
 require "yaml"
 
 class ResultSwitchesTest < Minitest::Test
-  SWITCHES = %w[forward_results self_results isolated_results rescue_exits].freeze
+  SWITCHES = %w[forward_results self_results isolated_results exit_constraints rescue_exits].freeze
 
   def setup
     dir = File.expand_path("../../.github/workflows", __dir__)

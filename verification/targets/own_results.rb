@@ -428,6 +428,41 @@ module OwnResults
     end
   end
 
+  def self.solve_exits(app, work, source, typed, ivars, document)
+    require_relative "exit_constraints"
+    methods, headers = skeleton(app)
+    reader = ExitConstraints.new(app, document)
+    proofs = reader.proposals(source, methods, typed)
+    File.write("#{work}/exit-proofs.json", JSON.pretty_generate(proofs))
+    return document if proofs.empty?
+
+    extra = proofs.to_h do |key, (_, type)|
+      [key, [methods.fetch(key).text.delete_suffix(" -> untyped\n"), type]]
+    end
+    refresh = lambda do |results|
+      write_own(app, source.kinds, headers, results, ivars)
+      out, ok = sh(app, "bundle", "exec", "sigfactory", "rbs")
+      raise "sigfactory rbs failed: #{out}" unless ok
+    end
+    output = "#{work}/calls-exits.json"
+    accepted = false
+    begin
+      refresh.call(typed.merge(extra))
+      trial = scarp(app, output, calls: true)
+      again = ExitConstraints.new(app, trial)
+      return document unless reader.diagnostics == again.diagnostics
+      return document unless proofs == again.proposals(source, methods, typed)
+      return document unless ExitConstraints.preserves?(document, trial)
+
+      FileUtils.mv(output, "#{work}/calls-after.json")
+      typed.merge!(extra)
+      accepted = true
+      trial
+    ensure
+      refresh.call(typed) unless accepted
+    end
+  end
+
   def self.observations(converged, env = ENV)
     passes = {}
     %i[self_results isolated_results rescue_exits forward_results].each do |name|
@@ -481,6 +516,11 @@ module OwnResults
       previous = typed.size
       after = rescued(copy, work, source, typed, ivars, after)
       passes[:rescue_exits][:accepted] = typed.size - previous
+    end
+    if ENV["SIGFACTORY_EXIT_CONSTRAINTS"] == "1"
+      previous = typed.size
+      after = solve_exits(copy, work, source, typed, ivars, after) if converged
+      passes[:exit_constraints] = { enabled: true, status: converged ? "ran" : "not_converged", accepted: typed.size - previous }
     end
     after_lines = check_lines(copy, "#{work}/check-after.jsonl")
     if passes[:forward_results][:enabled]
