@@ -46,12 +46,13 @@ module OwnResults
   # The defs, the instance variable writes, and the class or module each
   # name is, of the app's Ruby files.
   class Source
-    attr_reader :rescues, :defs, :writes, :in_initialize, :kinds, :writers
+    attr_reader :tails, :rescues, :defs, :writes, :in_initialize, :kinds, :writers
 
     def initialize(root)
       @string_writes = Set.new
       @defs = {}
       @rescues = {}
+      @tails = {}
       @writes = Hash.new(0)
       @in_initialize = {}
       @kinds = {}
@@ -90,6 +91,10 @@ module OwnResults
         @defs[key] = @defs.key?(key) ? :twice : describe(node, path)
         if ENV["SIGFACTORY_INDEX_WRITE_VALUE"] == "1" && string_write_tail?(node)
           @string_writes << key
+        end
+        if ENV["SIGFACTORY_RESCUE_CALLERS"] == "1" && node.body.is_a?(Prism::StatementsNode)
+          tail = node.body.body.last
+          @tails[key] = tail if tail.is_a?(Prism::CallNode) && !tail.block && !tail.safe_navigation? && !tail.attribute_write?
         end
         @rescues[key] = node.body if node.body.is_a?(Prism::BeginNode) && node.body.rescue_clause
         node.compact_child_nodes.each { walk(_1, path, nesting, single, node) }
@@ -418,6 +423,23 @@ module OwnResults
     again = RescueExits.new(app, trial)
     stable = proofs.all? { |key, value| again.proof(source.defs.fetch(key).path, source.rescues.fetch(key)) == value }
     if stable && reader.diagnostics == again.diagnostics
+      if ENV["SIGFACTORY_RESCUE_CALLERS"] == "1"
+        require_relative "rescue_callers"
+        results = typed.merge(extra)
+        begin
+          verified = Dir.mktmpdir("callers", work) do |dir|
+            RescueCallers.settle(app, dir, source, results, ivars.dup, proofs, trial, output)
+          end
+        ensure
+          refresh.call(typed.merge(extra)) unless verified
+          warn "Rescue caller changes were discarded." unless verified
+        end
+        if verified
+          warn "rescue_callers accepted=#{results.size - typed.size - extra.size}"
+          extra = results
+          trial = verified
+        end
+      end
       typed.merge!(extra)
       FileUtils.mv(output, "#{work}/calls-after.json")
       trial
