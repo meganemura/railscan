@@ -49,6 +49,7 @@
 # failed pipeline dropped the gem's numbers too, and nothing turned red.
 
 require "json"
+require "digest"
 require_relative "last_stage"
 require_relative "kpi"
 require_relative "ledger"
@@ -74,9 +75,23 @@ module Numbers
   def self.of(target:, output:, status:, sigfactory:, started: nil, gem: nil, renamable: nil, full_check: nil, ledger: nil,
               full_check_tests: nil, trust: nil, finished: Time.now.utc)
     document = measured(target:, output:, status:, sigfactory:, started:, gem:, renamable:)
-    diagnostics = full_diagnostics(full_check)
+    parameter_run = nil
+    diagnostics = full_diagnostics(full_check) do |report|
+      if document.dig("gem", "status") == 0 && document["target_commit"] &&
+         report["target_commit"] == document["target_commit"] && report["types_from_bodies"] == true &&
+         report["check_templates"] == true && !report["check_tests"] && report["full_parameters"]
+        parameter_run = report["parameter_run"]
+        document["gem"]["full_parameters"] = report.fetch("full_parameters").except("slot_ids", "typed_slot_ids")
+      end
+    end
     document["full_check"] = full_numbers(full_check.fetch(:status), diagnostics) if full_check
-    tests = full_diagnostics(full_check_tests)
+    tests = full_diagnostics(full_check_tests) do |report|
+      if document.dig("gem", "status") == 0 && document["target_commit"] &&
+         report["target_commit"] == document["target_commit"] && report["types_from_bodies"] == true &&
+         report["check_templates"] == true && report["check_tests"] == true && report["tests_parameters"]
+        document["gem"]["tests_parameters"] = test_parameters(report, parameter_run)
+      end
+    end
     document["full_check_tests"] = full_numbers(full_check_tests.fetch(:status), tests).merge(seconds(full_check_tests)) if full_check_tests
     if full_check_tests && renamable && !document["renamable_tests"]
       document["renamable_tests"] = { "status" => 1, "log" => ["Missing test rename status"] }
@@ -91,6 +106,9 @@ module Numbers
   def self.missing(document)
     reasons = []
     reasons << "run.sh exited #{document["status"]}: #{stops(Array(document["log"])).join(" / ")}" unless document["status"].zero?
+    if (gem = document["gem"]) && (gem["status"] != 0 || !gem["own_results"])
+      reasons << "own results missing (gem status #{gem["status"]})"
+    end
     full = document["full_check"]
     if full.nil?
       reasons << "the gem's check with both switches on did not run (see the gem's status and log in the document)"
@@ -118,11 +136,22 @@ module Numbers
     found ? { "seconds" => found } : {}
   end
 
+  def self.test_parameters(report, parameter_run)
+    counts = report.fetch("tests_parameters")
+    return counts.slice("slots") unless parameter_run.is_a?(String) && !parameter_run.empty? && report["parameter_run"] == parameter_run
+
+    counts.slice("slots", "same_slots", "losses")
+  end
+
   def self.full_diagnostics(full_check)
     return nil unless full_check && full_check.fetch(:status).zero? && File.file?(full_check.fetch(:file))
 
-    rows = JSON.parse(File.read(full_check.fetch(:file))).fetch("diagnostics")
-    rows unless CheckCounts.stopped?(rows)
+    report = JSON.parse(File.read(full_check.fetch(:file)))
+    rows = report.fetch("diagnostics")
+    return if CheckCounts.stopped?(rows)
+
+    yield report if block_given?
+    rows
   end
 
   # A check that wrote no file counts as failed, so no count is read as zero.
@@ -157,6 +186,29 @@ module Numbers
   end
 
   # folder: own_results.rb's output; status: its exit status.
+  def self.parameter_comparison(folder, total, digest: nil)
+    path = File.join(folder, "parameter-comparison.json")
+    return unless File.file?(path) && total.is_a?(Integer)
+
+    payload = File.read(path)
+    return if digest && Digest::SHA256.hexdigest(payload) != digest
+
+    data = JSON.parse(payload)
+    return unless data.is_a?(Hash) && data["status"] == "complete" && data["total"] == total
+
+    counts = data["outcomes"]
+    keys = %w[typed refused unobserved missing gained]
+    return unless counts.is_a?(Hash) && keys.all? { counts[_1].is_a?(Integer) && counts[_1] >= 0 }
+    return unless counts.values_at(*keys.first(4)).sum == total && counts["gained"] <= counts["typed"]
+
+    effect = data["effects"]
+    status = effect["status"] if effect.is_a?(Hash)
+    status = "missing" unless %w[concurrent unchanged off].include?(status)
+    counts.slice(*keys).merge("total" => total, "other_inference" => status)
+  rescue JSON::ParserError
+    nil
+  end
+
   def self.gem_numbers(folder:, status:)
     summary = File.join(folder, "summary.json")
     return { "status" => status, "log" => log_tail(folder) } unless status.zero? && File.exist?(summary)
@@ -164,11 +216,14 @@ module Numbers
     lines = File.readlines(File.join(folder, "check-before.jsonl"), chomp: true).filter_map { JSON.parse(_1) rescue nil }
     own = JSON.parse(File.read(summary))
     { "status" => 0,
+      **own.slice("saved_parameters", "types_from_bodies", "passes"),
+      "parameter_pair" => own["parameter_comparison"],
       "check_lines" => lines.size,
       "check_lines_by_id" => lines.map { _1["id"] }.tally.sort.to_h,
       "untyped_calls" => own.fetch("untyped_calls").first,
       "untyped_roots" => own.fetch("untyped_roots"),
       "lines" => lines.map { _1.slice("path", "line", "column", "severity", "id", "message") },
+      "parameter_comparison" => (own["comparison_sha256"] && parameter_comparison(folder, own.dig("saved_parameters", "slots", "total"), digest: own["comparison_sha256"])),
       "own_results" => { "methods" => own.fetch("defs_in_checked_files"), "methods_typed" => own.fetch("methods_typed"),
                          "ivars" => own.fetch("ivars"), "ivars_typed" => own.fetch("ivars_typed"),
                          "untyped_calls" => own.fetch("untyped_calls").last, "check_lines" => own.fetch("check_lines").last } }

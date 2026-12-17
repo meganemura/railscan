@@ -182,13 +182,42 @@ module Dashboard
     badges(runs).each { |name, badge| File.write(File.join(folder, name), "#{JSON.generate(badge)}\n") }
   end
 
+  def self.parameter_count(value)
+    return "—" unless value && value["total"].positive? && value["missing"] < value["total"]
+
+    count = "#{value.fetch("typed")}/#{value.fetch("total")}"
+    value["missing"].zero? ? count : "#{count} (#{value["missing"]} missing)"
+  end
+
+  def self.parameters(runs)
+    rows = runs.reverse.flat_map do |run|
+      run.targets.map do |target, row|
+        data = row.dig("kpi", "parameters") if row["status"] == 0
+        counts = %w[off on partial tests same_slots].map { parameter_count(data&.fetch(_1, nil)) }
+        passes = data&.fetch("passes", nil)
+        settings = passes ? passes.sort.map { |name, state| "#{name}: #{state}" }.join(", ") : "—"
+        losses = data&.fetch("losses", nil)&.join(", ")
+        cells = [run.name, target, *counts, losses || "—", settings].map { "<td>#{h(_1)}</td>" }
+        "<tr>#{cells.join}</tr>"
+      end
+    end
+    <<~HTML
+      <section><h2>Typed parameters</h2>
+      <p>Typed / total slots. Body inference also changes return and instance variable types.
+      Full signatures cover a separate subset. Losses show confirmed typed to untyped changes only (zero-based positions). A dash means no evidence.</p>
+      <p lang="ja">本文推論は戻り型と変数にも影響します。部分測定は別母集団です。— は欠測です。</p>
+      <div class="wide"><table><thead><tr><th>Run</th><th>Target</th><th>Body off</th><th>Body on</th>
+      <th>Full (partial)</th><th>Tests (all)</th><th>Tests (same slots)</th><th>Lost types (tests signature)</th><th>Return inference passes</th></tr></thead><tbody>#{rows.join}</tbody></table></div></section>
+    HTML
+  end
+
   def self.page(runs)
     targets = targets(runs)
     last = runs.last
     body = if last.nil?
              "<p>No run has written KPIs yet.</p>"
            else
-             [summary(last), hero(runs, targets), SECTIONS.map { section(runs, targets, *_1) }.join, health(runs, targets)].join
+             [summary(last), hero(runs, targets), parameters(runs), SECTIONS.map { section(runs, targets, *_1) }.join, health(runs, targets)].join
            end
     <<~HTML
       <!DOCTYPE html>

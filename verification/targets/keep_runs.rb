@@ -120,7 +120,17 @@ def self.ran_at(run) = Time.strptime(run[0, 16], "%Y-%m-%dT%H%M%z")
       target = document.fetch("target")
       raise ArgumentError, "no target is named #{target}" unless target.match?(/\A[a-z0-9_-]+\z/)
 
-      File.write(File.join(place, "#{target}.json"), "#{JSON.pretty_generate(document)}\n")
+      path = File.join(place, "#{target}.json")
+      # A failed retry has its own numbers artifact. Do not replace the
+      # entire successful document or mix its values into the retry.
+      if File.file?(path) && (document.dig("gem", "status") != 0 || !document.dig("gem", "own_results"))
+        previous = JSON.parse(File.read(path))
+        if previous.dig("gem", "status") == 0 && previous.dig("gem", "own_results")
+          warn "Missing own results for #{target} in #{run}. Keeping the previous measurement."
+          next
+        end
+      end
+      File.write(path, "#{JSON.pretty_generate(document)}\n")
     end
   end
 

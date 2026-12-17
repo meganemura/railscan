@@ -74,6 +74,9 @@ module Kpi
       "check_tests" => tests,
       "everything_on" => everything_on(document, checked, tests, ran),
       "hand_written" => hand_written(target_dir, own, gem_why || missing(own, %w[methods_typed])),
+      "parameters" => parameters(gem, gem_why),
+      "parameter_comparison" => (gem_ok && gem["parameter_comparison"]) ||
+        nulls(%w[total typed refused unobserved missing gained other_inference], gem_why || "no complete comparison for these parameter slots"),
       "types" => types(own, gem_why || missing(own, %w[methods methods_typed ivars ivars_typed untyped_calls])),
       "refusals" => refusals(names, sets, renamable_why || missing(names, %w[refused groups refused_by_reason])),
       "read" => read(target_dir, calls, renamable_why),
@@ -172,6 +175,43 @@ module Kpi
     return merge(found, nulls(%w[methods_typed], why)) if why
 
     found.merge("methods_typed" => own.fetch("methods_typed"))
+  end
+
+  # Counts are scoped to a single successful run. Full signatures can
+  # cover only a subset of slots and never stand in for the on run.
+  def self.parameter_slots(counts)
+    return unless counts.is_a?(Hash)
+
+    total, typed, untyped, missing = counts.values_at("total", "typed", "untyped", "missing")
+    return unless [total, typed, untyped, missing].all? { _1.is_a?(Integer) && _1 >= 0 }
+    return unless typed + untyped + missing == total
+
+    counts.slice("total", "typed", "missing")
+  end
+
+  def self.parameters(gem, why)
+    return nulls(%w[off on partial], why) if why
+
+    saved = parameter_slots(gem.dig("saved_parameters", "slots"))
+    off = saved if gem["types_from_bodies"] == false
+    on = saved if gem["types_from_bodies"] == true
+    pair = gem["parameter_pair"] || gem["parameter_comparison"]
+    if off && pair && pair["total"] == off["total"] && pair["off"].is_a?(Hash) && pair["on"].is_a?(Hash)
+      total = pair.slice("total")
+      on = parameter_slots(pair["on"].merge(total)) if parameter_slots(pair["off"].merge(total)) == off
+    end
+    result = { "off" => off, "on" => on, "partial" => parameter_slots(gem.dig("full_parameters", "slots")) }
+    if (tests = gem["tests_parameters"])
+      result["tests"] = parameter_slots(tests["slots"])
+      matched = parameter_slots(tests["same_slots"])
+      if matched && result["partial"] && matched["total"] == result["partial"]["total"]
+        result["same_slots"] = matched
+        result["losses"] = tests["losses"] if tests["losses"]&.any?
+      end
+    end
+    result["reasons"] = result.select { |_, value| value.nil? }.transform_values { "no matching parameter measurement" }
+    result["passes"] = gem["passes"].transform_values { _1["status"] } if gem["passes"]
+    result
   end
 
   # D: with types from bodies on, the app's own methods and instance
