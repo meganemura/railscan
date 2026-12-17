@@ -53,6 +53,10 @@ on:
         description: Retry a direct update after return inference
         type: boolean
         default: false
+      memo_hashes:
+        description: Check memoized hash results
+        type: boolean
+        default: false
       rescue_exits:
         description: Check direct return calls in rescued methods after the normal rounds
         type: boolean
@@ -196,6 +200,7 @@ jobs:
       - name: Run the target
         env:
           MODE: ${{ matrix.mode }}
+          SIGFACTORY_MEMO_HASHES: ${{ inputs.memo_hashes && '1' || '0' }}
           SIGFACTORY_FORWARD_RESULTS: ${{ inputs.forward_results && '1' || '0' }}
           SIGFACTORY_SELF_RESULTS: ${{ inputs.self_results && '1' || '0' }}
           SIGFACTORY_ISOLATED_RESULTS: ${{ inputs.isolated_results && '1' || '0' }}
