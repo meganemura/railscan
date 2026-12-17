@@ -312,6 +312,11 @@ jobs:
                   echo "Enable rescue exits before resuming callers."
                   exit 1
                 fi
+                facts_runner="$PWD/verification/returns/rails_facts/snapshot.rb"
+                facts_out="$RUNNER_TEMP/signatures/rails-facts"
+                mkdir -p "$facts_out"
+                (cd "$app" && RAILS_ENV=test CI=true bundle exec ruby bin/rails runner "$facts_runner" "$facts_out/boot.json") || exit 1
+                test -s "$facts_out/boot.json" || exit 1
                 timed own_results ruby verification/targets/own_results.rb "$app" "$RUNNER_TEMP/own" >> "$RUNNER_TEMP/own.log" 2>&1 || gemstatus=$?
                 # own_results.rb works in a copy, so this is what the gem
                 # writes with its switches as the target has them.
