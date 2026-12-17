@@ -454,25 +454,46 @@ module OwnResults
     report = "#{work}/combined-parameters.json"
     File.write(report, JSON.generate(status: "missing"))
     Dir.mktmpdir("parameters", work) do |dir|
+      first = "#{dir}/first"
       candidate = "#{dir}/app"
       FileUtils.cp_r(base, candidate)
       script = File.expand_path("combined_parameters.rb", __dir__)
-      out, ok = sh(candidate, "bundle", "exec", "ruby", script, File.expand_path(original), "#{dir}/decisions.json")
+      out, ok = sh(candidate, "bundle", "exec", "ruby", script, File.expand_path(original), "#{dir}/decisions.json", first)
       raise "parameter inference failed: #{out}" unless ok
 
       result = JSON.parse(File.read("#{dir}/decisions.json"))
       if result["status"] == "confirmed"
-        output = "#{dir}/calls.json"
-        document = scarp(candidate, output, calls: true)
-        checked = check_lines(candidate, "#{dir}/check.jsonl")
-        diagnostics = ->(doc) { doc.fetch("files").map { _1.values_at("path", "status", "unchecked", "diagnostics") } }
-        if diagnostics.call(document) == diagnostics.call(before) && lines == checked && ForwardedResults.improves?(before, document)
+        # A later round must keep the calls that the first valid round
+        # typed, including repeated calls at a single site.
+        choices = []
+        if result.fetch("rounds").size > 1
+          count = result["rounds"].first
+          choices << [first, result.merge("parameters" => result.fetch("parameters").take(count), "rounds" => [count])]
+        end
+        choices << [candidate, result]
+        best = nil
+        choices.each_with_index do |(app, decision), index|
+          output = "#{dir}/calls-#{index}.json"
+          check = "#{dir}/check-#{index}.jsonl"
+          document = scarp(app, output, calls: true)
+          checked = check_lines(app, check)
+          diagnostics = ->(doc) { doc.fetch("files").map { _1.values_at("path", "status", "unchecked", "diagnostics") } }
+          next unless diagnostics.call(document) == diagnostics.call(before) && lines == checked
+          next unless ForwardedResults.improves?(best ? best.first : before, document)
+
+          best = [document, decision, app, output, check]
+        end
+        if best
+          document, decision, app, output, check = best
+          decision["later_round"] = "not_improved_or_diagnostics_changed" if app == first
           FileUtils.mv("#{base}/sig", "#{dir}/old")
-          FileUtils.mv("#{candidate}/sig", "#{base}/sig")
+          FileUtils.mv("#{app}/sig", "#{base}/sig")
+          # Frozen checks must see the claims of the regenerated headers.
+          FileUtils.mv("#{app}/.sigfactory/facts.json", "#{base}/.sigfactory/facts.json")
           FileUtils.mv(output, "#{work}/calls-after.json")
-          FileUtils.mv("#{dir}/check.jsonl", "#{work}/check-after.jsonl")
-          File.write(report, JSON.pretty_generate(result))
-          return [document, result]
+          FileUtils.mv(check, "#{work}/check-after.jsonl")
+          File.write(report, JSON.pretty_generate(decision))
+          return [document, decision]
         end
         result = { "status" => "not_improved_or_diagnostics_changed" }
       end
