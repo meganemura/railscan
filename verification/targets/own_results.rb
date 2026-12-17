@@ -28,6 +28,7 @@ require "open3"
 require "prism"
 require "rbs"
 require "set"
+require "tmpdir"
 require_relative "renamable"
 require_relative "rescue_exits"
 require_relative "../metrics/untyped_roots"
@@ -467,6 +468,41 @@ module OwnResults
     passes
   end
 
+  # Settle parameters last. A new run starts from the untouched app, so
+  # no accepted input survives a new caller by way of a previous header.
+  def self.combine_parameters(original, work, before, lines)
+    require_relative "forwarded_results"
+    base = "#{work}/app"
+    report = "#{work}/combined-parameters.json"
+    File.write(report, JSON.generate(status: "missing"))
+    Dir.mktmpdir("parameters", work) do |dir|
+      candidate = "#{dir}/app"
+      FileUtils.cp_r(base, candidate)
+      script = File.expand_path("combined_parameters.rb", __dir__)
+      out, ok = sh(candidate, "bundle", "exec", "ruby", script, File.expand_path(original), "#{dir}/decisions.json")
+      raise "parameter inference failed: #{out}" unless ok
+
+      result = JSON.parse(File.read("#{dir}/decisions.json"))
+      if result["status"] == "confirmed"
+        output = "#{dir}/calls.json"
+        document = scarp(candidate, output, calls: true)
+        checked = check_lines(candidate, "#{dir}/check.jsonl")
+        diagnostics = ->(doc) { doc.fetch("files").map { _1.values_at("path", "status", "unchecked", "diagnostics") } }
+        if diagnostics.call(document) == diagnostics.call(before) && lines == checked && ForwardedResults.improves?(before, document)
+          FileUtils.mv("#{base}/sig", "#{dir}/old")
+          FileUtils.mv("#{candidate}/sig", "#{base}/sig")
+          FileUtils.mv(output, "#{work}/calls-after.json")
+          FileUtils.mv("#{dir}/check.jsonl", "#{work}/check-after.jsonl")
+          File.write(report, JSON.pretty_generate(result))
+          return [document, result]
+        end
+        result = { "status" => "not_improved_or_diagnostics_changed" }
+      end
+      File.write(report, JSON.pretty_generate(result))
+      [before, result]
+    end
+  end
+
   def self.run(app, output)
 
     work = File.expand_path(output)
@@ -517,6 +553,9 @@ module OwnResults
         after = forwarded
         FileUtils.mv("#{work}/forwarded.json", "#{work}/calls-after.json")
       end
+    end
+    if converged && ENV["SIGFACTORY_COMBINED_PARAMETERS"] == "1"
+      after, passes[:combined_parameters] = combine_parameters(app, work, after, after_lines)
     end
     after_calls = untyped_calls(after)
     File.write("#{work}/typed.json", JSON.pretty_generate(methods: typed.transform_values(&:last), ivars: ivars.transform_keys { _1.join(" ") }))
