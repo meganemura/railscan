@@ -201,6 +201,7 @@ jobs:
         env:
           MODE: ${{ matrix.mode }}
           SIGFACTORY_FORWARD_RESULTS: ${{ inputs.forward_results && '1' || '0' }}
+          SIGFACTORY_INDEX_WRITE_VALUE: "1"
           SIGFACTORY_SELF_RESULTS: ${{ inputs.self_results && '1' || '0' }}
           SIGFACTORY_ISOLATED_RESULTS: ${{ inputs.isolated_results && '1' || '0' }}
           SIGFACTORY_RESCUE_CALLERS: ${{ inputs.rescue_callers && '1' || '0' }}
