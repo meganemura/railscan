@@ -206,6 +206,32 @@ module Renamable
     "#{owners.include?(declaration[/\A[^#.]+/]) ? "app" : "library"} method #{declaration} returns untyped"
   end
 
+  # Match exact call ranges, then ask the new verdict whether the other
+  # refusals also went away. A changed send alone never counts as a gain.
+  def self.parameter_changes(before, after)
+    calls = [before, after].map do |dir|
+      JSON.parse(File.read("#{dir}/calls.json")).fetch("files").flat_map do |file|
+        Array(file["calls"]).reject { CallGap.range(_1).any?(&:nil?) }.map { |c| [[file.fetch("path"), c.fetch("method_name"), *CallGap.range(c), !!c["built"]], c.fetch("kind")] }
+      end.group_by(&:first)
+    end
+    changed = calls.first.filter_map do |site, entries|
+      next unless entries.one? && entries.first.last == "untyped" && calls.last[site] == [[site, "typed"]]
+
+      site
+    end
+    places = JSON.parse(File.read("#{before}/free_refusals.json")).fetch("places")
+    verdicts = File.readlines("#{after}/verdicts.jsonl").map { JSON.parse(_1) }.group_by(&:first)
+    rows = places.filter_map do |target, refusals|
+      name = target.split(/[.#]/).last
+      hits = refusals.count { |path, line, *| changed.any? { |p, n, start, *| p == path && n == name && start == line } }
+      next if hits.zero?
+
+      answers = verdicts.fetch(target, [])
+      { target:, matching_lines: hits, other: refusals.size - hits, renamable: answers.one? ? answers.first[1] : nil }
+    end
+    { changed:, rows: }
+  end
+
   def self.run(run_folder, output, tydy:, workers: Etc.nprocessors)
     root = File.expand_path("checked", run_folder)
     abort "#{root} is not there: give the folder that targets/run.sh wrote" unless File.directory?(root)
@@ -508,11 +534,30 @@ if $PROGRAM_NAME == __FILE__
   OptionParser.new do |o|
     o.on("--tydy DIR") { options[:tydy] = File.expand_path(_1) }
     o.on("--top N", Integer) { options[:top] = _1 }
+    o.on("--parameters-off DIR") { options[:parameters_off] = File.expand_path(_1) }
     o.on("--summary-only") { options[:summary_only] = true }
     o.on("--workers N", Integer) { options[:workers] = _1 }
   end.parse!
   abort "usage: renamable.rb <run folder> <output folder> --tydy DIR [--top N] [--workers N]" unless ARGV.size == 2 && options[:tydy]
   run_folder, output = ARGV
+  marker = "#{run_folder}/parameter-mode"
+  mode = File.read(marker).strip if File.file?(marker)
+  if mode
+    abort "use an empty parameter output" if options[:summary_only] || (Dir.exist?(output) && !Dir.empty?(output))
+    pin = IO.popen(["git", "-C", "#{run_folder}/checked", "rev-parse", "HEAD"], &:read).strip
+    abort "missing pin" if pin.empty?
+    baseline = options[:parameters_off]
+    if mode == "parameters-on"
+      abort "need the matching --parameters-off output" unless baseline && File.read("#{baseline}/parameter-mode") == "parameters-off #{pin}"
+    end
+  end
   Renamable.run(run_folder, output, tydy: options[:tydy], **options.slice(:workers)) unless options[:summary_only]
   Renamable.summary(run_folder, output, top: options[:top])
+  if mode
+    if mode == "parameters-on"
+      changes = Renamable.parameter_changes(baseline, output)
+      File.write("#{output}/parameter-changes.json", JSON.pretty_generate(changes))
+    end
+    File.write("#{output}/parameter-mode", "#{mode} #{pin}")
+  end
 end

@@ -302,3 +302,62 @@ class NumbersTest < Minitest::Test
     end
   end
 end
+
+class ComparisonNumbersTest < Minitest::Test
+  def test_only_complete_comparisons_of_the_baseline_slots_count
+    Dir.mktmpdir do |dir|
+      path = "#{dir}/parameter-comparison.json"
+      assert_nil Numbers.parameter_comparison(dir, 3)
+      File.write(path, JSON.generate(status: "missing"))
+      assert_nil Numbers.parameter_comparison(dir, 3)
+      counts = { typed: 1, refused: 1, unobserved: 1, missing: 0, gained: 1 }
+      File.write(path, JSON.generate(status: "complete", total: 3, outcomes: counts))
+      assert_nil Numbers.parameter_comparison(dir, 2)
+      result = Numbers.parameter_comparison(dir, 3)
+      digest = Digest::SHA256.file("#{dir}/parameter-comparison.json").hexdigest
+      assert_equal result, Numbers.parameter_comparison(dir, 3, digest:)
+      assert_nil Numbers.parameter_comparison(dir, 3, digest: "0" * 64)
+      assert_equal counts.merge(total: 3, other_inference: "missing").transform_keys(&:to_s), result
+      gem = { "status" => 0, "parameter_comparison" => result }
+      read = -> { Kpi.of({ "gem" => gem }, renamable: nil, target_dir: nil, trust: nil)["parameter_comparison"] }
+      assert_equal result, read.call
+      gem["status"] = 1
+      assert_nil read.call["typed"]
+      assert_equal Kpi::GEM_FAILED, read.call.dig("reasons", "typed")
+    end
+  end
+end
+
+class ComparisonNumbersTest
+  def test_refreshing_the_control_does_not_pair_a_new_full_run_with_old_tests
+    Dir.mktmpdir do |dir|
+      output = RunFolder.write("#{dir}/run", last: [])
+      File.write("#{dir}/check-before.jsonl", "")
+      slots = { total: 1, typed: 1, untyped: 0, missing: 0 }
+      summary = { untyped_roots: {}, defs_in_checked_files: 1, methods_typed: 0, ivars: 0, ivars_typed: 0,
+                  untyped_calls: [1, 1], check_lines: [0, 0], saved_parameters: { slots: slots } }
+      control = { status: "complete", total: 1, outcomes: { typed: 1, refused: 0, unobserved: 0, missing: 0, gained: 0 } }
+      common = { target_commit: Numbers.target_commit("codetriage"), types_from_bodies: true, check_templates: true, diagnostics: [] }
+      full = { file: "#{dir}/full.json", status: 0 }
+      tests = { file: "#{dir}/tests.json", status: 0 }
+      read = lambda do |run|
+        payload = JSON.generate(control.merge(attempt: run))
+        File.write("#{dir}/parameter-comparison.json", payload)
+        File.write("#{dir}/summary.json", JSON.generate(summary.merge(comparison_sha256: Digest::SHA256.hexdigest(payload))))
+        File.write(full[:file], JSON.generate(common.merge(parameter_run: run, full_parameters: { slots: slots })))
+        Numbers.of(target: "codetriage", output:, status: 0, sigfactory: "a" * 40, gem: { folder: dir, status: 0 },
+                   full_check: full, full_check_tests: tests).fetch("kpi")
+      end
+      data = { slots: slots.merge(total: 2, untyped: 1), same_slots: slots.merge(typed: 0, untyped: 1), losses: ["Box#wrap"] }
+      File.write(tests[:file], JSON.generate(common.merge(parameter_run: "first", check_tests: true, tests_parameters: data)))
+      first = read.call("first")
+      assert_equal 1, first.dig("parameters", "partial", "typed")
+      assert_equal 0, first.dig("parameters", "same_slots", "typed")
+      assert_equal ["Box#wrap"], first.dig("parameters", "losses")
+      second = read.call("second")
+      assert_equal 1, second.dig("parameter_comparison", "typed")
+      assert_nil second.dig("parameters", "losses")
+      assert_nil second.dig("parameters", "same_slots")
+    end
+  end
+end

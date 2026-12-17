@@ -14,6 +14,8 @@
 # a bundle that holds sigfactory and scarp; the script runs both through
 # `bundle exec` there, and scarp must be on PATH. It never changes the
 # app: it works in <output folder>/app, a copy.
+# Set SIGFACTORY_COMPARE_PARAMETERS=1 to repeat the run with body
+# inference on in parameters-on and save parameter-comparison.json.
 #
 # How the checker is asked: a copy of the signatures declares each untyped
 # result, and each undeclared instance variable, as a class of its own
@@ -24,12 +26,15 @@
 # the skeletons and `sigfactory check` reads them.
 require "fileutils"
 require "json"
+require "digest"
 require "open3"
 require "prism"
 require "rbs"
 require "set"
 require_relative "renamable"
 require_relative "rescue_exits"
+require_relative "saved_parameters"
+require_relative "parameter_comparison"
 require_relative "../metrics/untyped_roots"
 
 module OwnResults
@@ -41,14 +46,14 @@ module OwnResults
 
   # What the text says of each def: how many returns it holds, whether its
   # body ends in one, and the place of its last statement.
-  Def = Struct.new(:returns, :ends_in_return, :path, :last, :last_node)
+  Def = Struct.new(:returns, :ends_in_return, :path, :last, :last_node, :parameters, :positional_names, :parameter_names, :line)
 
   # The defs, the instance variable writes, and the class or module each
   # name is, of the app's Ruby files.
   class Source
     attr_reader :rescues, :defs, :writes, :in_initialize, :kinds, :writers
 
-    def initialize(root)
+    def initialize(root, include_specs: false)
       @string_writes = Set.new
       @defs = {}
       @rescues = {}
@@ -56,7 +61,7 @@ module OwnResults
       @in_initialize = {}
       @kinds = {}
       @writers = Hash.new { |h, k| h[k] = Set.new }
-      Dir.glob("{app,lib,test}/**/*.rb", base: root).sort.each do |path|
+      Dir.glob(include_specs ? "{app,lib,test,spec}/**/*.rb" : "{app,lib,test}/**/*.rb", base: root).sort.each do |path|
         walk(Prism.parse(File.read(File.join(root, path))).value, path, [], false, nil)
       end
     end
@@ -116,7 +121,10 @@ module OwnResults
       end
       look.call(node.body) if node.body
       last = node.body.is_a?(Prism::StatementsNode) ? node.body.body.last : nil
-      Def.new(count, last.is_a?(Prism::ReturnNode), path, last && [last.location.start_line, last.location.start_character_column], last&.type)
+      params = node.parameters
+      positions = params ? params.requireds + params.optionals + params.posts : []
+      names = positions.map { _1.name if _1.respond_to?(:name) }
+      Def.new(count, last.is_a?(Prism::ReturnNode), path, last && [last.location.start_line, last.location.start_character_column], last&.type, SavedParameters.slots(params), names, SavedParameters.names(params), node.location.start_line)
     end
   end
 
@@ -174,6 +182,8 @@ module OwnResults
   end
 
   def self.scarp(dir, output, calls: false)
+    # A failed retry can leave the previous check's answer in place.
+    File.delete(output) if File.exist?(output)
     out, = sh(dir, "scarp", "check", "--severity-level=hint", "--format=json", *(calls ? ["--calls"] : []), "--output=#{output}")
     raise "scarp check wrote nothing in #{dir}:\n#{out.lines.last(10).join}" unless File.exist?(output)
 
@@ -445,13 +455,19 @@ module OwnResults
     passes
   end
 
-  def self.run(app, output)
 
+  def self.run(app, output, bodies: false)
     work = File.expand_path(output)
     FileUtils.mkdir_p(work)
+    # A failed run must not leave a previous run's totals for the report.
+    %w[summary.json typed.json report.json calls-after.json check-after.jsonl].each do |name|
+      path = File.join(work, name)
+      File.delete(path) if File.exist?(path)
+    end
     copy = "#{work}/app"
     FileUtils.rm_rf(copy)
     FileUtils.cp_r(app, copy)
+    ParameterComparison.enable(copy) if bodies
     source = Source.new(copy)
     before = scarp(copy, "#{work}/calls-before.json", calls: true)
     before_calls = untyped_calls(before)
@@ -464,6 +480,9 @@ module OwnResults
       wrote, seconds, asked, asked_ivars = round(copy, work, source, typed, ivars, number + 1)
       rounds << { round: number + 1, wrote:, seconds: seconds.round(1), asked:, asked_ivars: }
       break if wrote.zero?
+
+      # A later round can still widen or withdraw a result.
+      raise "return types still changed after #{ROUNDS} rounds" if number + 1 == ROUNDS
     end
     converged = rounds.last[:wrote].zero?
     passes = observations(converged)
@@ -500,11 +519,29 @@ module OwnResults
     File.write("#{work}/typed.json", JSON.pretty_generate(methods: typed.transform_values(&:last), ivars: ivars.transform_keys { _1.join(" ") }))
     checked = JSON.parse(File.read("#{work}/calls-after.json", encoding: "UTF-8")).fetch("files").to_set { _1.fetch("path") }
     summary = { converged:, passes:, rounds:, defs: source.defs.size, defs_in_checked_files: source.defs.count { |_, facts| facts != :twice && checked.include?(facts.path) }, methods_typed: typed.size,
+                saved_parameters: SavedParameters.count(copy, source.defs, checked),
                 ivars: source.writes.keys.count { _1[1] == :instance }, ivars_typed: ivars.size,
                 untyped_roots: roots, untyped_calls: [before_calls, after_calls], check_lines: [before_lines.size, after_lines.size] }
+    facts = "#{copy}/.sigfactory/facts.json"
+    if File.file?(facts)
+      summary[:types_from_bodies] = JSON.parse(File.read(facts))["types_from_bodies"]
+    end
     File.write("#{work}/summary.json", JSON.pretty_generate(summary))
     puts JSON.pretty_generate(summary)
-    Report.write(work, copy, source, typed, ivars)
+    report = Report.write(work, copy, source, typed, ivars)
+    yield after if block_given?
+    if !bodies && ENV["SIGFACTORY_COMPARE_PARAMETERS"] == "1"
+      ParameterComparison.run(app, work, source, checked, after)
+      # Only this invocation can attach a comparison to its summary.
+      payload = File.read("#{work}/parameter-comparison.json")
+      comparison = JSON.parse(payload)
+      if comparison["status"] == "complete"
+        summary[:parameter_comparison] = comparison.slice("total", "off", "on")
+        summary[:comparison_sha256] = Digest::SHA256.hexdigest(payload)
+        File.write("#{work}/summary.json", JSON.pretty_generate(summary))
+      end
+    end
+    report
   end
 
   # What the run changed, as a person reads it: the check lines that came
