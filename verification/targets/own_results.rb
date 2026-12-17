@@ -483,6 +483,12 @@ module OwnResults
       passes[:rescue_exits][:accepted] = typed.size - previous
     end
     after_lines = check_lines(copy, "#{work}/check-after.jsonl")
+    if converged && ENV["SIGFACTORY_MEMO_HASHES"] == "1"
+      require_relative "memo_hashes"
+      previous = typed.size
+      after = MemoHashes.apply(copy, work, source, typed, ivars, rounds.size, after, after_lines)
+      passes[:memo_hashes] = { enabled: true, status: "ran", accepted: typed.size - previous }
+    end
     if passes[:forward_results][:enabled]
       require_relative "forwarded_results"
       forwarded = ForwardedResults.apply(copy, work, source, typed, after, after_lines)
