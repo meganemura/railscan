@@ -53,6 +53,10 @@ on:
         description: Retry a direct update after return inference
         type: boolean
         default: false
+      combined_parameters:
+        description: Check parameter inference against combined results
+        type: boolean
+        default: false
       rescue_exits:
         description: Check direct return calls in rescued methods after the normal rounds
         type: boolean
@@ -196,6 +200,7 @@ jobs:
       - name: Run the target
         env:
           MODE: ${{ matrix.mode }}
+          SIGFACTORY_INDEX_WRITE_VALUE: "1"
           SIGFACTORY_FORWARD_RESULTS: ${{ inputs.forward_results && '1' || '0' }}
           SIGFACTORY_SELF_RESULTS: ${{ inputs.self_results && '1' || '0' }}
           SIGFACTORY_ISOLATED_RESULTS: ${{ inputs.isolated_results && '1' || '0' }}
@@ -302,7 +307,10 @@ jobs:
                   echo "sigfactory untyped failed ($1); see own.log"
               }
               if [[ $MODE == shipped-off ]]; then
+                export SIGFACTORY_COMBINED_PARAMETERS=${{ inputs.combined_parameters && '1' || '0' }}
+                echo "SIGFACTORY_COMBINED_PARAMETERS=$SIGFACTORY_COMBINED_PARAMETERS"
                 timed own_results ruby verification/targets/own_results.rb "$app" "$RUNNER_TEMP/own" >> "$RUNNER_TEMP/own.log" 2>&1 || gemstatus=$?
+                unset SIGFACTORY_COMBINED_PARAMETERS
                 # own_results.rb works in a copy, so this is what the gem
                 # writes with its switches as the target has them.
                 timed untyped_default keep_signatures default

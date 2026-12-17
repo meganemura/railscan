@@ -55,6 +55,10 @@ on:
         description: Retry a direct update after return inference
         type: boolean
         default: false
+      combined_parameters:
+        description: Check parameter inference against combined results
+        type: boolean
+        default: false
       rescue_exits:
         description: Check direct return calls in rescued methods after the normal rounds
         type: boolean
@@ -194,6 +198,7 @@ jobs:
       forward_results: ${{ inputs.forward_results || false }}
       self_results: ${{ inputs.self_results || false }}
       isolated_results: ${{ inputs.isolated_results || false }}
+      combined_parameters: ${{ inputs.combined_parameters || false }}
       rescue_exits: ${{ inputs.rescue_exits || false }}
       compare: ${{ inputs.compare || false }}
 
@@ -220,6 +225,7 @@ jobs:
       forward_results: ${{ inputs.forward_results || false }}
       self_results: ${{ inputs.self_results || false }}
       isolated_results: ${{ inputs.isolated_results || false }}
+      combined_parameters: ${{ inputs.combined_parameters || false }}
       rescue_exits: ${{ inputs.rescue_exits || false }}
 
   # What needs every target of the run: the table of the run's page, the
