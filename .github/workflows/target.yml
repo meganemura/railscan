@@ -41,6 +41,10 @@ on:
         description: kept runs with the kept conformance results and publishes; none runs the pipeline alone and publishes nothing
         type: string
         default: kept
+      respond_to_arms:
+        description: Measure conditional format selection
+        type: boolean
+        default: false
       forward_results:
         description: Check relation forwarding after return inference
         type: boolean
@@ -200,6 +204,7 @@ jobs:
       - name: Run the target
         env:
           MODE: ${{ matrix.mode }}
+          SIGFACTORY_RESPOND_TO: ${{ inputs.respond_to_arms && '1' || '0' }}
           SIGFACTORY_FORWARD_RESULTS: ${{ inputs.forward_results && '1' || '0' }}
           SIGFACTORY_SELF_RESULTS: ${{ inputs.self_results && '1' || '0' }}
           SIGFACTORY_ISOLATED_RESULTS: ${{ inputs.isolated_results && '1' || '0' }}
@@ -344,11 +349,14 @@ jobs:
                 fullstatus=0
                 revision=$(git -C "verification/targets/$TARGET" rev-parse HEAD)
                 mkdir -p "$RUNNER_TEMP/renamable"
+                echo "SIGFACTORY_RESPOND_TO=$SIGFACTORY_RESPOND_TO"
                 timed full_check ruby verification/targets/full_check.rb "$app" "$revision" "$RUNNER_TEMP/renamable/full_check.json" >> "$RUNNER_TEMP/own.log" 2>&1 ||
                   fullstatus=$?
                 full=(--full-check "$RUNNER_TEMP/renamable/full_check.json" "$fullstatus")
                 # The same with both switches on, which the check KPI reads.
                 timed untyped_full keep_signatures full
+                test "$fullstatus" = 0 || exit 1
+                cp "$app/.sigfactory/facts.json" "$app/.sigfactory/results.json" "$RUNNER_TEMP/signatures/full/"
                 # The tests as well, as a KPI of their own. Last again: it
                 # turns check_tests on in the copy.
                 testsstatus=0
