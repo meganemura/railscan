@@ -5,6 +5,8 @@
 require "minitest/autorun"
 require "tmpdir"
 require "fileutils"
+require "json"
+require "open3"
 
 class RenameAppTest < Minitest::Test
   def test_the_clone_keeps_the_template_and_uses_only_current_signatures
@@ -43,6 +45,22 @@ class RenameAppTest < Minitest::Test
       assert_equal ["#{dir}/tests/compiled scarp default"], File.readlines("#{app}/calls", chomp: true)
       assert_equal 'check "test", "spec"', File.read("#{dir}/tests/checked/Steepfile").chomp
       assert_empty File.read("#{app}/Steepfile")
+      FileUtils.mkdir_p(["#{app}/.sigfactory", "#{app}/sig/own_results"])
+      File.write("#{app}/sig/own_results/results.rbs", "class Order\nend\n")
+      [false, true].each do |on|
+        mode = on ? "parameters-on" : "parameters-off"
+        File.write("#{app}/.sigfactory/facts.json", JSON.generate(types_from_bodies: on, check_tests: false))
+        File.write("#{app}/calls", "")
+        system(env, "bash", File.join(__dir__, "rename_app.sh"), pin, app, "#{dir}/#{mode}", mode, exception: true)
+        assert_equal ["#{dir}/#{mode}/compiled scarp default"], File.readlines("#{app}/calls", chomp: true)
+        assert_equal mode, File.read("#{dir}/#{mode}/parameter-mode").strip
+        assert_equal "class Order\nend\n", File.read("#{dir}/#{mode}/checked/sig/own_results/results.rbs")
+      end
+      File.write("#{app}/.sigfactory/facts.json", JSON.generate(types_from_bodies: true, check_tests: true))
+      message, status = Open3.capture2e(env, "bash", File.join(__dir__, "rename_app.sh"), pin, app, "#{dir}/invalid", "parameters-on")
+      refute status.success?
+      assert_includes message, "test signatures"
+      refute Dir.exist?("#{dir}/invalid/checked")
 
       switches = { "shipped-on" => %w[types_from_bodies], "bare-on" => %w[types_from_bodies], "bare-off" => [],
                    "templates" => %w[check_templates], "templates-on" => %w[check_templates types_from_bodies] }
