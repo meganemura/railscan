@@ -420,7 +420,7 @@ jobs:
             for summary in "$own/summary.json" "$own/parameters-on/summary.json"; do
               jq -e '.converged==true' "$summary" >/dev/null
             done
-            for label in off control on; do
+            for label in off on control; do
               mode=parameters-off
               flags=()
               case "$label" in
@@ -429,14 +429,15 @@ jobs:
                 on) input="$own/parameters-on/app"; mode=parameters-on; flags=(--parameters-off "$RUNNER_TEMP/output-off") ;;
               esac
               run="$RUNNER_TEMP/run-$label"
+              echo "Checking rename input: $label"
               out="$RUNNER_TEMP/output-$label"
-              bash verification/targets/rename_app.sh "$PWD/verification/targets/$TARGET" "$input" "$run" "$mode" > "$RUNNER_TEMP/rename-$label.log" 2>&1
-              ruby verification/targets/renamable.rb "$run" "$out" --tydy "$PWD/tydy" "${flags[@]}" >> "$RUNNER_TEMP/rename-$label.log" 2>&1
+              bash verification/targets/rename_app.sh "$PWD/verification/targets/$TARGET" "$input" "$run" "$mode" > "$RUNNER_TEMP/rename-$label.log" 2>&1 || { keep_tail "$RUNNER_TEMP/rename-$label.log" "$carry/$label.log"; echo "Failed $label at $LINENO"; continue; }
+              ruby verification/targets/renamable.rb "$run" "$out" --tydy "$PWD/tydy" "${flags[@]}" >> "$RUNNER_TEMP/rename-$label.log" 2>&1 || { keep_tail "$RUNNER_TEMP/rename-$label.log" "$carry/$label.log"; echo "Failed $label at $LINENO"; continue; }
               mkdir "$carry/$label"
               cp "$out"/{summary.json,free_refusals.json,verdicts.jsonl,parameter-mode} "$carry/$label/"
+              if [[ $label == on ]]; then cp "$out/parameter-changes.json" "$carry/on/"; fi
             done
-            cp "$RUNNER_TEMP/output-on/parameter-changes.json" "$carry/on/"
-            ruby -r ./verification/targets/renamable -e 'puts JSON.generate(Renamable.parameter_changes(*ARGV))' "$RUNNER_TEMP/output-off" "$RUNNER_TEMP/output-control" > "$carry/control/parameter-changes.json"
+            if [[ -d $carry/control && -d $carry/off ]]; then ruby -r ./verification/targets/renamable -e 'puts JSON.generate(Renamable.parameter_changes(*ARGV))' "$RUNNER_TEMP/output-off" "$RUNNER_TEMP/output-control" > "$carry/control/parameter-changes.json"; fi
           fi
           printf '%s\n' "${extra[@]}" > "$carry/arguments"
           keep_tail "$RUNNER_TEMP/own.log" "$carry/own.log"
@@ -459,6 +460,7 @@ jobs:
             if [[ $folder == own && ${gemstatus:-1} != 0 ]]; then continue; fi
             if [[ -d $RUNNER_TEMP/$folder ]]; then cp -a "$RUNNER_TEMP/$folder" "$carry/$folder"; fi
           done
+          if [[ $MODE == shipped-off && $COMPARE_PARAMETERS == true ]]; then test -s "$carry/control/parameter-changes.json" && test -s "$carry/on/parameter-changes.json" || exit 1; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.compare && inputs.results == 'kept' && (matrix.mode != 'shipped-off' || matrix.part == 'gem')
         with:
