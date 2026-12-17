@@ -205,6 +205,7 @@ jobs:
         env:
           MODE: ${{ matrix.mode }}
           SIGFACTORY_FULL_PARAMETERS: ${{ inputs.full_parameters && '1' || '0' }}
+          SIGFACTORY_FULL_DECISIONS: "1"
           SIGFACTORY_FORWARD_RESULTS: ${{ inputs.forward_results && '1' || '0' }}
           SIGFACTORY_SELF_RESULTS: ${{ inputs.self_results && '1' || '0' }}
           SIGFACTORY_ISOLATED_RESULTS: ${{ inputs.isolated_results && '1' || '0' }}
