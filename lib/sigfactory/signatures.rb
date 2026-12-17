@@ -77,9 +77,12 @@ module Sigfactory
 
     # The methods Rails defines for an association that holds many records.
     # The reader's proxy also extends the association's extension modules.
+    # The writer replaces the records with any enumerable of them, so it
+    # takes a relation of the target as well: a relation hands each and the
+    # set operations replace runs on to its records.
     COLLECTION_METHODS = [
       ["%s", "() -> %{reader}"],
-      ["%s=", "(%{proxy} | ::Array[%{target}]) -> (%{proxy} | ::Array[%{target}])"]
+      ["%s=", "(%{proxy} | %{target}::ActiveRecord_Relation | ::Array[%{target}]) -> (%{proxy} | %{target}::ActiveRecord_Relation | ::Array[%{target}])"]
     ].freeze #: Array[[String, String]]
 
     DIRECTION = ":asc | :desc | :ASC | :DESC | \"asc\" | \"desc\" | \"ASC\" | \"DESC\"" #: String
@@ -1483,7 +1486,13 @@ module Sigfactory
 
             other if above.include?([other, kind]) || ancestors_of(other, singleton).include?([owner, kind])
           end
-          library = above.find { |ancestor, how| !found.key?([ancestor, how == :singleton, name]) && answers?(ancestor, how, name) }&.first
+          library, how = above.find { |ancestor, how| !found.key?([ancestor, how == :singleton, name]) && answers?(ancestor, how, name) }
+          # Research, on with SIGFACTORY_OVERRIDES=1: where no signature
+          # declares the method this one overrides, only the untyped
+          # skeleton sigfactory writes answers it, so any result the body
+          # gives fits it, and the body decides, as for a method of the
+          # app's own.
+          library = nil if library && how && ENV["SIGFACTORY_OVERRIDES"] == "1" && !@declared.answers?(library, how, name)
           Results::Method.new(owner: "::#{owner}", name: name, singleton: singleton, overloaded: false, declared: false,
                               family: family.sort.map { "::#{_1}" }, library: library)
         end
@@ -1933,6 +1942,9 @@ module Sigfactory
       #: (Array[Contracts::Standing], Array[Facts::TypedMethod]?) -> Hash[[String, String], String]
       def contracted(standing, answers)
         types = {} #: Hash[[String, String], String]
+        # The overloads of partial members, and the shape of their method.
+        parts = {} #: Hash[[String, String], [String, Array[String]]]
+        unheld = {} #: Hash[[String, String], [String, String, String, String?]]
         @answered = []
         @registered = {}
         standing.each do |stood|
@@ -1954,12 +1966,23 @@ module Sigfactory
               method = contracted_method(member.owner, member.name) or next
             end
             reason, fix = withheld(stood, member, method, answer)
-            if reason then leave(owner, "method #{"self." if singleton}#{member.name}", reason, fix)
+            # A partial member that does not hold leaves the method untyped
+            # only where no other value's overload holds.
+            if reason && member.partial then unheld[[member.owner, member.name]] ||= [owner, "method #{"self." if singleton}#{member.name}", reason, fix]
+            elsif reason then leave(owner, "method #{"self." if singleton}#{member.name}", reason, fix)
+            elsif member.partial
+              (parts[[member.owner, member.name]] ||= [member.shape, []]).last << member.type
             else
               types[[member.owner, member.name]] = member.type
             end
           end
         end
+        # A call that names no value of a partial member takes the
+        # untyped overload, last, so it is typed as the skeleton types it.
+        parts.each do |key, (shape, overloads)|
+          types[key] = [*overloads.uniq.sort, "#{shape} #{LIBRARY_BLOCK} -> untyped"].join(" | ")
+        end
+        unheld.each { |key, (owner, label, reason, fix)| leave(owner, label, reason, fix) unless parts.key?(key) }
         # A wrapper can lose its own type to another wrapper, and a member
         # loses it with a member it reads through. Drop a whole round at
         # once so the order of the answers cannot decide the reason. A
@@ -2135,7 +2158,8 @@ module Sigfactory
               method = contracted_method(guard.owner, name)
               answer = answers&.find { _1.owner == guard.owner && _1.name == name }
               member = Contracts::Member.new(owner: guard.owner, name:, gem: guard.gem, path: guard.path, shape:, type: "() -> untyped", defined_by: nil,
-                                             statement: nil, reads: nil, reaches: kept, writers: [], generator: guard.generator, expands: nil, answered_by: nil, by: [], registry: nil)
+                                             statement: nil, reads: nil, reaches: kept, writers: [], generator: guard.generator, expands: nil, answered_by: nil, by: [], registry: nil,
+                                             partial: false)
               reason = method ? withheld(stood, member, method, answer)&.first : "#{guard.owner} does not define #{name} in the app"
               [name, [reason, answer]]
             end
@@ -3838,7 +3862,7 @@ module Sigfactory
         keywords[association.name] ||= if target.nil?
           "untyped"
         elsif association.collection
-          "#{target}::ActiveRecord_Associations_CollectionProxy | ::Array[#{target}]"
+          "#{target}::ActiveRecord_Associations_CollectionProxy | #{target}::ActiveRecord_Relation | ::Array[#{target}]"
         else
           "#{target}?"
         end
