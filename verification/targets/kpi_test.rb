@@ -9,6 +9,51 @@ require_relative "run_folder"
 # The KPIs of a recorded run: every group, each number from the file the
 # run wrote, and null with the reason where the run has none.
 class KpiTest < Minitest::Test
+  def test_tests_parameters_need_the_same_run_for_a_loss
+    full = { "total" => 1, "typed" => 1, "untyped" => 0, "missing" => 0 }
+    matched = full.merge("typed" => 0, "untyped" => 1)
+    tests = { "slots" => matched.merge("typed" => 1, "total" => 2), "same_slots" => matched, "losses" => ["Box#wrap"] }
+    report = { "tests_parameters" => tests, "parameter_run" => "a" }
+    point = lambda do |run|
+      Kpi.parameters({ "full_parameters" => { "slots" => full }, "tests_parameters" => Numbers.test_parameters(report, run) }, nil)
+    end
+    assert_equal 2, point.call("b").dig("tests", "total")
+    refute point.call("b").key?("losses")
+    assert_equal 0, point.call("a").dig("same_slots", "typed")
+    assert_equal ["Box#wrap"], point.call("a").fetch("losses")
+    report.delete("parameter_run")
+    refute point.call(nil).key?("losses")
+  end
+
+  def test_parameter_measurements_keep_the_population_and_setting
+    Dir.mktmpdir do |dir|
+      File.write("#{dir}/check-before.jsonl", "")
+      off = { "typed" => 0, "untyped" => 3, "missing" => 1 }
+      on = { "typed" => 2, "untyped" => 2, "missing" => 0 }
+      pair = { "total" => 4, "off" => off, "on" => on }
+      summary = { "untyped_roots" => {}, "defs_in_checked_files" => 3, "methods_typed" => 2,
+                  "ivars" => 2, "ivars_typed" => 1, "untyped_calls" => [3, 2], "check_lines" => [1, 1],
+                  "types_from_bodies" => false, "saved_parameters" => { "slots" => off.merge("total" => 4) },
+                  "full_parameters" => { "slots" => on.merge("total" => 2, "untyped" => 0) } }
+      File.write("#{dir}/parameter-comparison.json", JSON.generate(pair))
+      measure = lambda do
+        File.write("#{dir}/summary.json", JSON.generate(summary))
+        gem = Numbers.gem_numbers(folder: dir, status: 0)
+        refute gem.key?("full_parameters")
+        Kpi.parameters(gem.merge(summary.slice("full_parameters")), nil)
+      end
+      assert_nil measure.call["on"], "an old comparison in the folder belongs to no current measurement"
+      summary["parameter_comparison"] = pair
+      point = measure.call
+      assert_equal [0, 2, 2], point.values_at("off", "on", "partial").map { _1["typed"] }
+      assert_equal [4, 4, 2], point.values_at("off", "on", "partial").map { _1["total"] }
+      pair["total"] = 3
+      assert_nil measure.call["on"]
+      summary.delete("types_from_bodies")
+      assert_nil measure.call["off"]
+    end
+  end
+
   TRUST = { "shipped_contracts" => 2 }.freeze
 
   def record(dir)

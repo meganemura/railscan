@@ -499,7 +499,13 @@ module OwnResults
     after_calls = untyped_calls(after)
     File.write("#{work}/typed.json", JSON.pretty_generate(methods: typed.transform_values(&:last), ivars: ivars.transform_keys { _1.join(" ") }))
     checked = JSON.parse(File.read("#{work}/calls-after.json", encoding: "UTF-8")).fetch("files").to_set { _1.fetch("path") }
-    summary = { converged:, passes:, rounds:, defs: source.defs.size, defs_in_checked_files: source.defs.count { |_, facts| facts != :twice && checked.include?(facts.path) }, methods_typed: typed.size,
+    # The reporting job may run elsewhere without the producer's environment.
+    facts = "#{copy}/.sigfactory/facts.json"
+    summary = { calls: after.fetch("files").sum { Array(_1["calls"]).size },
+                types_from_bodies: (JSON.parse(File.read(facts))["types_from_bodies"] if File.file?(facts)),
+                combined_parameters: ENV["SIGFACTORY_COMBINED_PARAMETERS"] == "1",
+                index_write_value: ENV["SIGFACTORY_INDEX_WRITE_VALUE"] == "1",
+                converged:, passes:, rounds:, defs: source.defs.size, defs_in_checked_files: source.defs.count { |_, facts| facts != :twice && checked.include?(facts.path) }, methods_typed: typed.size,
                 ivars: source.writes.keys.count { _1[1] == :instance }, ivars_typed: ivars.size,
                 untyped_roots: roots, untyped_calls: [before_calls, after_calls], check_lines: [before_lines.size, after_lines.size] }
     File.write("#{work}/summary.json", JSON.pretty_generate(summary))

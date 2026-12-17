@@ -60,7 +60,22 @@ class NumbersTest < Minitest::Test
       assert_equal line, gem["lines"].first
       assert_equal({ "methods" => 9, "methods_typed" => 4, "ivars" => 3, "ivars_typed" => 1, "untyped_calls" => 31, "check_lines" => 5 }, gem["own_results"])
       document = Numbers.of(target: "parcels", output:, status: 0, sigfactory: "a" * 40, gem: { folder: "#{dir}/own", status: 0 })
+      refute document["kpi"].key?("return_settings")
+      settings = %w[self_results isolated_results rescue_exits forward_results].to_h { [_1, _1 == "isolated_results"] }
+      path = "#{dir}/own/summary.json"
+      passes = settings.transform_values { { enabled: _1, accepted: 3 } }
+      File.write(path, JSON.generate(JSON.parse(File.read(path)).merge("passes" => passes, "calls" => 50, "types_from_bodies" => false)))
+      document = Numbers.of(target: "parcels", output:, status: 0, sigfactory: "a" * 40, gem: { folder: "#{dir}/own", status: 0 })
       KeepRuns.keep("#{dir}/kept", "2026-12-15T0300Z-abcdef0", [document])
+      history = JSON.parse(File.read("#{dir}/kept/kpi.jsonl"))
+      assert_equal 50, history.dig("targets", "parcels", "kpi", "types", "calls")
+      assert_equal false, history.dig("targets", "parcels", "kpi", "types", "types_from_bodies")
+      assert_equal settings, history.dig("targets", "parcels", "kpi", "return_settings")
+      [true, false].each do |enabled|
+        File.write(path, JSON.generate(JSON.parse(File.read(path)).merge("index_write_value" => enabled)))
+        measured = Numbers.gem_numbers(folder: "#{dir}/own", status: 0)
+        assert_equal settings.merge("index_write_value" => enabled), measured.fetch("return_settings")
+      end
       assert_includes File.read("#{dir}/kept/README.md"), "| 1 errors, 12 untyped; gem 2 lines, 40 untyped, methods 4/9, ivars 1/3 |"
     end
   end
@@ -267,6 +282,9 @@ class NumbersTest < Minitest::Test
         KeepRuns.keep_branch("#{dir}/kept", "claude/fix-crate", format("2026-12-16T%02d00Z-abcdef0", hour), [numbers(output)])
       end
       assert_equal KeepRuns::BRANCH_KEPT, Dir.children("#{dir}/kept/branches/claude-fix-crate").size
+      rows = File.readlines("#{dir}/kept/experiments.jsonl").map { JSON.parse(_1) }
+      assert_equal KeepRuns::BRANCH_KEPT, rows.size
+      assert_equal ["claude/fix-crate"], rows.map { _1.fetch("ref") }.uniq
       assert_raises(ArgumentError) { KeepRuns.keep_branch("#{dir}/kept", "../main", "2026-12-15T0300Z-abcdef0", [numbers(output)]) }
     end
   end

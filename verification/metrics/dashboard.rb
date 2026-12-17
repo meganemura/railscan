@@ -2,7 +2,7 @@
 
 # The dashboard of the KPIs that docs/metrics.md defines: kpi.jsonl from
 # the targets branch in, one static page and the README's badges out.
-#   ruby verification/metrics/dashboard.rb <kpi.jsonl> <folder>
+#   ruby verification/metrics/dashboard.rb <kpi.jsonl> <folder> [experiments.jsonl]
 # It reads nothing else and runs nothing, so the page is the same for the
 # same file. The page is one column, for a phone first: one line chart per
 # KPI, one line per target, the latest value of each target with its change
@@ -133,7 +133,7 @@ module Dashboard
   ].freeze
 
   # A run of one line of kpi.jsonl.
-  Run = Data.define(:name, :at, :sigfactory, :targets)
+  Run = Data.define(:name, :at, :sigfactory, :targets, :ref)
 
   def self.runs(text)
     text.each_line.filter_map do |line|
@@ -141,7 +141,7 @@ module Dashboard
 
       row = JSON.parse(line)
       Run.new(name: row.fetch("run"), at: Time.strptime(row.fetch("run")[0, 16], "%Y-%m-%dT%H%M%z"), sigfactory: row["sigfactory"],
-              targets: row.fetch("targets"))
+              targets: row.fetch("targets"), ref: row["ref"])
     end.sort_by(&:at)
   end
 
@@ -175,21 +175,127 @@ module Dashboard
     end
   end
 
-  def self.build(text, folder)
+  def self.build(text, folder, branches = "")
     runs = runs(text)
     FileUtils.mkdir_p(folder)
-    File.write(File.join(folder, "index.html"), page(runs))
+    File.write(File.join(folder, "index.html"), page(runs, runs(branches).select(&:ref)))
     badges(runs).each { |name, badge| File.write(File.join(folder, name), "#{JSON.generate(badge)}\n") }
   end
 
-  def self.page(runs)
+  def self.parameter_count(value)
+    return "—" unless value && value["total"].positive? && value["missing"] < value["total"]
+
+    count = "#{value.fetch("typed")}/#{value.fetch("total")}"
+    value["missing"].zero? ? count : "#{count} (#{value["missing"]} missing)"
+  end
+
+  def self.parameters(runs)
+    rows = runs.reverse.flat_map do |run|
+      run.targets.map do |target, row|
+        data = row.dig("kpi", "parameters") if row["status"] == 0
+        counts = %w[off on partial tests same_slots].map { parameter_count(data&.fetch(_1, nil)) }
+        passes = data&.fetch("passes", nil)
+        settings = passes ? passes.sort.map { |name, state| "#{name}: #{state}" }.join(", ") : "—"
+        losses = data&.fetch("losses", nil)&.join(", ")
+        cells = [run.ref ? "#{run.ref} · #{run.name}" : run.name, target, *counts, losses || "—", settings].map { "<td>#{h(_1)}</td>" }
+        "<tr>#{cells.join}</tr>"
+      end
+    end
+    <<~HTML
+      <section><h2>Typed parameters</h2>
+      <p>Typed / total slots. Body inference also changes return and instance variable types.
+      Full signatures cover a separate subset. Losses show confirmed typed to untyped changes only (zero-based positions). A dash means no evidence.</p>
+      <p lang="ja">本文推論は戻り型と変数にも影響します。部分測定は別母集団です。— は欠測です。</p>
+      <div class="wide"><table><thead><tr><th>Run</th><th>Target</th><th>Body off</th><th>Body on</th>
+      <th>Full (partial)</th><th>Tests (all)</th><th>Tests (same slots)</th><th>Lost types (tests signature)</th><th>Return inference passes</th></tr></thead><tbody>#{rows.join}</tbody></table></div></section>
+    HTML
+  end
+
+  def self.fraction(done, total, previous)
+    return "—" unless total.is_a?(Integer) && total.positive? && done.is_a?(Integer) && done.between?(0, total)
+
+    delta = done - previous if previous
+    suffix = delta ? " (#{delta.zero? ? '±0' : format('%+d', delta)})" : ""
+    "#{done}/#{total} · #{total - done} left#{suffix}"
+  end
+
+  # Compare within one target revision and population. Never fill gaps
+  # from another run or use a failed run as a previous observation.
+  def self.progress(runs, experiments)
+    blocks = targets(runs + experiments).map do |target|
+      previous = {}
+      rows = (runs + experiments).sort_by(&:at).filter_map do |run|
+        row = run.targets[target] or next
+        origin = run.ref ? "branch #{run.ref}" : "main"
+        stamp = [origin, run.name, run.sigfactory || "—"]
+        if row["status"] != 0 || !row["kpi"]
+          next "<tr><td>#{h(stamp.join(' · '))}</td><td colspan=\"10\">Failed or incomplete</td></tr>"
+        end
+
+        kpi = row.fetch("kpi")
+        types = kpi["types"] || {}
+        params = kpi["parameters"] || {}
+        rename = kpi["everything_on"] || {}
+        settings = return_settings(run, target)
+        body = types["types_from_bodies"]
+        switches = settings ? settings.sort.map { |name, on| "#{name}=#{on ? 'on' : 'off'}" }.join(", ") : "unknown"
+        switches += ", bodies=#{body.nil? ? 'unknown' : body}"
+        pin = kpi["target_commit"]
+        comparable = settings && settings.key?("combined_parameters") && pin && [true, false].include?(body)
+        measure = lambda do |kind, count, total|
+          key = [!!run.ref, pin, settings, body, kind, total]
+          prior = previous[key] if comparable
+          result = fraction(count, total, prior && prior.first < run.at && prior.last)
+          previous[key] = [run.at, count] if comparable && result != "—"
+          result
+        end
+        calls = types["calls"]
+        typed = calls - types["untyped_calls"] if calls && types["untyped_calls"]
+        arguments = %w[off on].map do |mode|
+          slots = params[mode]
+          value = if slots && slots["missing"] == 0
+                    measure.call(mode, slots["typed"], slots["total"])
+                  else
+                    parameter_count(slots)
+                  end
+          "#{mode} #{value}"
+        end
+        free = rename["methods"] - rename["fixed_names"] if rename["methods"] && rename["fixed_names"]
+        cells = [stamp.join(" · "), switches, measure.call(:returns, types["methods_typed"], types["methods"]),
+                 measure.call(:ivars, types["ivars_typed"], types["ivars"]), arguments.join(" / "),
+                 measure.call(:calls, typed, calls), fraction(rename["free_renamable"], free, nil),
+                 kpi.dig("hand_written", "signature_lines"), kpi.dig("check", "false"), rename["check_false"], nil]
+        "<tr>#{cells.map { |cell| "<td>#{h(cell || '—')}</td>" }.join}</tr>"
+      end
+      next if rows.empty?
+
+      <<~HTML
+        <details open class="progress"><summary>#{h(NAMES.fetch(target, target))}</summary><div class="wide"><table>
+        <thead><tr><th>Source · UTC · SHA</th><th>Settings</th><th>Returns</th><th>Instance variables</th>
+        <th>Arguments (body off / on)</th><th>Calls</th><th>tydy · everything on</th><th>Handwritten lines</th>
+        <th>False checks · app</th><th>False checks · everything on</th><th>Verified wrong renames</th></tr></thead>
+        <tbody>#{rows.reverse.join}</tbody></table></div></details>
+      HTML
+    end
+    return "" if blocks.compact.empty?
+
+    <<~HTML
+      <section><h2>Progress by target</h2>
+      <p>Each row is one run. Changes in parentheses compare matching settings, target revision and totals within main or retained branches.
+      Branch results never update the main charts or badges. A dash means unmeasured. False checks do not measure wrong renames.</p>
+      #{blocks.join}</section>
+    HTML
+  end
+
+  def self.page(runs, experiments = [])
     targets = targets(runs)
     last = runs.last
     body = if last.nil?
              "<p>No run has written KPIs yet.</p>"
            else
-             [summary(last), hero(runs, targets), SECTIONS.map { section(runs, targets, *_1) }.join, health(runs, targets)].join
+             [summary(last), hero(runs, targets), parameters((runs + experiments).sort_by(&:at)), SECTIONS.map { section(runs, targets, *_1) }.join, health(runs, targets)].join
            end
+    body = progress(runs, experiments) + body
     <<~HTML
       <!DOCTYPE html>
       <html lang="en">
@@ -312,24 +418,40 @@ module Dashboard
 
   def self.reason_of(lines) = lines.values.flatten.reverse.find(&:reason)&.reason
 
+  # These charts read the own pass. A historical run without the
+  # switches cannot serve as an all-disabled baseline.
+  def self.return_settings(run, target)
+    settings = run.targets.dig(target, "kpi", "return_settings")
+    required = %w[self_results isolated_results rescue_exits forward_results index_write_value]
+    return unless settings.is_a?(Hash) && (required - settings.keys).empty?
+    return unless settings.values.all? { _1 == true || _1 == false }
+
+    settings
+  end
+
   # The latest value of each line, with its change from the run before and
   # from a day before, or the reason it has none.
   def self.latest(runs, chart, lines)
+    own = chart.id.start_with?("types-") || chart.id == "check-bodies"
     rows = lines.filter_map do |target, points|
       point = points.last or next
       name = NAMES.fetch(target, target)
       cell = if point.value.nil?
                "<td colspan=\"3\" class=\"why\">#{point.failed ? 'failed' : 'not measured'}: #{h(point.reason)}</td>"
              else
-               before = points[0...-1].reverse.find(&:value)
-               day = points.reverse.find { _1.run.at <= point.run.at - DAY && _1.value }
+               settings = return_settings(point.run, target) if own
+               earlier = points[0...-1].reverse.select do |past|
+                 past.value && (!own || (settings && settings == return_settings(past.run, target)))
+               end
+               before = earlier.first
+               day = earlier.find { _1.run.at <= point.run.at - DAY }
                "<td class=\"num\">#{link(point, target, say(point.value, chart.format))}</td>" \
                  "<td class=\"num\">#{change(point, before, chart.format)}</td><td class=\"num\">#{change(point, day, chart.format)}</td>"
              end
       "<tr><th scope=\"row\"><span class=\"swatch #{target == 'sigfactory' ? 's0' : "s#{slot(targets(runs), target)}"}\"></span>" \
         "#{h(name)}</th>#{cell}</tr>"
     end
-    "<table><thead><tr><th></th><th>latest</th><th>vs last run</th><th>vs a day before</th></tr></thead><tbody>#{rows.join}</tbody></table>"
+    "<table><thead><tr><th></th><th>latest</th><th>vs last run#{own ? " (same settings)" : ""}</th><th>vs a day before#{own ? " (same settings)" : ""}</th></tr></thead><tbody>#{rows.join}</tbody></table>"
   end
 
   def self.link(point, target, text)
@@ -451,6 +573,8 @@ module Dashboard
     .why { color: var(--text-secondary); font-size: 0.9rem; }
     .bad { color: var(--bad); }
     .empty { color: var(--text-secondary); padding: 12px 0; }
+    .progress td { min-width: 8rem; white-space: normal; overflow-wrap: anywhere; }
+    .progress td:first-child { min-width: 16rem; }
     .wide { overflow-x: auto; }
     .wide table { font-size: 0.85rem; }
     th[scope=row] { white-space: nowrap; }
@@ -465,7 +589,7 @@ module Dashboard
 end
 
 if $PROGRAM_NAME == __FILE__
-  history, folder = ARGV
+  history, folder, branches = ARGV
   abort "usage: dashboard.rb <kpi.jsonl> <folder>" unless history && folder
-  Dashboard.build(File.read(history, encoding: "UTF-8"), folder)
+  Dashboard.build(File.read(history, encoding: "UTF-8"), folder, branches ? File.read(branches, encoding: "UTF-8") : "")
 end

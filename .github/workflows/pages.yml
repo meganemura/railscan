@@ -4,7 +4,7 @@ name: Pages
 # README's badges: after each Targets run on main, once a day, and by
 # hand. The numbers live in kpi.jsonl on the targets branch, which
 # keep_runs.rb writes; nothing is committed to main.
-# verification/metrics/dashboard.rb builds the page from that file alone.
+# verification/metrics/dashboard.rb builds the page from main and a separate snapshot of retained experiments.
 on:
   workflow_run:
     workflows: [Targets]
@@ -34,14 +34,19 @@ jobs:
       # and the page says that no run has written them yet.
       - name: Read the KPIs from the targets branch
         run: |
-          if git fetch --depth 1 origin targets && git cat-file -e FETCH_HEAD:kpi.jsonl; then
+          git fetch --depth 1 origin targets
+          if git cat-file -e FETCH_HEAD:kpi.jsonl; then
             git show FETCH_HEAD:kpi.jsonl > "$RUNNER_TEMP/kpi.jsonl"
           else
             : > "$RUNNER_TEMP/kpi.jsonl"
           fi
-          wc -l "$RUNNER_TEMP/kpi.jsonl"
+          if git cat-file -e FETCH_HEAD:experiments.jsonl; then
+            git show FETCH_HEAD:experiments.jsonl > "$RUNNER_TEMP/experiments.jsonl"
+          else
+            : > "$RUNNER_TEMP/experiments.jsonl"
+          fi
       - name: Build the page
-        run: ruby verification/metrics/dashboard.rb "$RUNNER_TEMP/kpi.jsonl" "$RUNNER_TEMP/site"
+        run: ruby verification/metrics/dashboard.rb "$RUNNER_TEMP/kpi.jsonl" "$RUNNER_TEMP/site" "$RUNNER_TEMP/experiments.jsonl"
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
           path: ${{ runner.temp }}/site

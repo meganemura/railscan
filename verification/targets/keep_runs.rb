@@ -105,6 +105,19 @@ def self.ran_at(run) = Time.strptime(run[0, 16], "%Y-%m-%dT%H%M%z")
     Dir.children(place).select { _1.match?(RUN) }.sort.reverse.drop(BRANCH_KEPT).each { FileUtils.rm_r(File.join(place, _1)) }
     newest = Dir.children(branches).to_h { [_1, Dir.children(File.join(branches, _1)).select { |run| run.match?(RUN) }.max.to_s] }
     newest.keys.sort_by { newest[_1] }.reverse.drop(BRANCHES).each { FileUtils.rm_r(File.join(branches, _1)) }
+    # A bounded snapshot of the retained experiments. Never append them
+    # to main's history, even when a ref has the same commit as a main run.
+    File.open(File.join(folder, "experiments.jsonl"), "w") do |out|
+      Dir[File.join(branches, "*", "*")].sort.each do |dir|
+        name = File.basename(dir)
+        next unless RUN.match?(name)
+
+        documents = Dir[File.join(dir, "*.json")].sort.map { JSON.parse(File.read(_1)) }
+        documents.group_by { [_1["ref"], _1["sigfactory"]] }.each do |(branch, _), group|
+          out.puts JSON.generate(line(name, group).merge("ref" => branch))
+        end
+      end
+    end
     File.join(place, run)
   end
 

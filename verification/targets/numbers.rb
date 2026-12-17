@@ -74,16 +74,37 @@ module Numbers
   def self.of(target:, output:, status:, sigfactory:, started: nil, gem: nil, renamable: nil, full_check: nil, ledger: nil,
               full_check_tests: nil, trust: nil, finished: Time.now.utc)
     document = measured(target:, output:, status:, sigfactory:, started:, gem:, renamable:)
-    diagnostics = full_diagnostics(full_check)
+    parameter_run = nil
+    diagnostics = full_diagnostics(full_check) do |report|
+      if document.dig("gem", "status") == 0 && document["target_commit"] &&
+         report["target_commit"] == document["target_commit"] && report["types_from_bodies"] == true &&
+         report["check_templates"] == true && !report["check_tests"] && report["full_parameters"]
+        parameter_run = report["parameter_run"]
+        document["gem"]["full_parameters"] = report.fetch("full_parameters").except("slot_ids", "typed_slot_ids")
+      end
+    end
     document["full_check"] = full_numbers(full_check.fetch(:status), diagnostics) if full_check
-    tests = full_diagnostics(full_check_tests)
+    tests = full_diagnostics(full_check_tests) do |report|
+      if document.dig("gem", "status") == 0 && document["target_commit"] &&
+         report["target_commit"] == document["target_commit"] && report["types_from_bodies"] == true &&
+         report["check_templates"] == true && report["check_tests"] == true && report["tests_parameters"]
+        document["gem"]["tests_parameters"] = test_parameters(report, parameter_run)
+      end
+    end
     document["full_check_tests"] = full_numbers(full_check_tests.fetch(:status), tests).merge(seconds(full_check_tests)) if full_check_tests
     if full_check_tests && renamable && !document["renamable_tests"]
       document["renamable_tests"] = { "status" => 1, "log" => ["Missing test rename status"] }
     end
-    document.merge("kpi" => Kpi.of(document, renamable: renamable&.fetch(:folder), target_dir: File.join(__dir__, target),
-                                             trust: trust || (@trust ||= Kpi.trust(ROOT)), finished:,
-                                             full_check: diagnostics, full_check_tests: tests, ledger: ledger && Ledger.read(ledger)))
+    kpi = Kpi.of(document, renamable: renamable&.fetch(:folder), target_dir: File.join(__dir__, target),
+                 trust: trust || (@trust ||= Kpi.trust(ROOT)), finished:,
+                 full_check: diagnostics, full_check_tests: tests, ledger: ledger && Ledger.read(ledger))
+    settings = document.dig("gem", "return_settings")
+    kpi["return_settings"] = settings if settings
+    kpi["target_commit"] = document["target_commit"]
+    if document.dig("gem", "status") == 0
+      kpi["types"].merge!(document.fetch("gem").slice("calls", "types_from_bodies"))
+    end
+    document.merge("kpi" => kpi)
   end
 
   # Why a document lacks the numbers a kept run must have: the pipeline's
@@ -118,11 +139,22 @@ module Numbers
     found ? { "seconds" => found } : {}
   end
 
+  def self.test_parameters(report, parameter_run)
+    counts = report.fetch("tests_parameters")
+    return counts.slice("slots") unless parameter_run.is_a?(String) && !parameter_run.empty? && report["parameter_run"] == parameter_run
+
+    counts.slice("slots", "same_slots", "losses")
+  end
+
   def self.full_diagnostics(full_check)
     return nil unless full_check && full_check.fetch(:status).zero? && File.file?(full_check.fetch(:file))
 
-    rows = JSON.parse(File.read(full_check.fetch(:file))).fetch("diagnostics")
-    rows unless CheckCounts.stopped?(rows)
+    report = JSON.parse(File.read(full_check.fetch(:file)))
+    rows = report.fetch("diagnostics")
+    return if CheckCounts.stopped?(rows)
+
+    yield report if block_given?
+    rows
   end
 
   # A check that wrote no file counts as failed, so no count is read as zero.
@@ -163,9 +195,13 @@ module Numbers
 
     lines = File.readlines(File.join(folder, "check-before.jsonl"), chomp: true).filter_map { JSON.parse(_1) rescue nil }
     own = JSON.parse(File.read(summary))
+    settings = own["passes"]&.transform_values { _1["enabled"] }
+    settings&.merge!(own.slice("index_write_value", "combined_parameters"))
     { "status" => 0,
+      **own.slice("calls", "saved_parameters", "types_from_bodies", "parameter_comparison", "passes"),
       "check_lines" => lines.size,
       "check_lines_by_id" => lines.map { _1["id"] }.tally.sort.to_h,
+      "return_settings" => settings,
       "untyped_calls" => own.fetch("untyped_calls").first,
       "untyped_roots" => own.fetch("untyped_roots"),
       "lines" => lines.map { _1.slice("path", "line", "column", "severity", "id", "message") },
