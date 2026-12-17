@@ -206,6 +206,7 @@ jobs:
           MODE: ${{ matrix.mode }}
           SIGFACTORY_FULL_PARAMETERS: ${{ inputs.full_parameters && '1' || '0' }}
           SIGFACTORY_FULL_DECISIONS: "1"
+          MEASURE_RENAMES: "1"
           SIGFACTORY_FORWARD_RESULTS: ${{ inputs.forward_results && '1' || '0' }}
           SIGFACTORY_SELF_RESULTS: ${{ inputs.self_results && '1' || '0' }}
           SIGFACTORY_ISOLATED_RESULTS: ${{ inputs.isolated_results && '1' || '0' }}
@@ -413,6 +414,30 @@ jobs:
           carry=$RUNNER_TEMP/gem-part
           if [[ -e $carry ]]; then mv "$carry" "$(mktemp -d "$RUNNER_TEMP/old.XXXXXX")/previous"; fi
           mkdir -p "$carry"
+          if [[ $MODE == shipped-off && $COMPARE_PARAMETERS == true && $gemstatus == 0 ]]; then
+            own="$RUNNER_TEMP/own"
+            jq -e '.control.status=="complete"' "$own/parameter-comparison.json" >/dev/null
+            for summary in "$own/summary.json" "$own/parameters-on/summary.json"; do
+              jq -e '.converged==true' "$summary" >/dev/null
+            done
+            for label in off control on; do
+              mode=parameters-off
+              flags=()
+              case "$label" in
+                off) input="$own/app" ;;
+                control) input="$own/control-copy" ;;
+                on) input="$own/parameters-on/app"; mode=parameters-on; flags=(--parameters-off "$RUNNER_TEMP/output-off") ;;
+              esac
+              run="$RUNNER_TEMP/run-$label"
+              out="$RUNNER_TEMP/output-$label"
+              bash verification/targets/rename_app.sh "$PWD/verification/targets/$TARGET" "$input" "$run" "$mode" > "$RUNNER_TEMP/rename-$label.log" 2>&1
+              ruby verification/targets/renamable.rb "$run" "$out" --tydy "$PWD/tydy" "${flags[@]}" >> "$RUNNER_TEMP/rename-$label.log" 2>&1
+              mkdir "$carry/$label"
+              cp "$out"/{summary.json,free_refusals.json,verdicts.jsonl,parameter-mode} "$carry/$label/"
+            done
+            cp "$RUNNER_TEMP/output-on/parameter-changes.json" "$carry/on/"
+            ruby -r ./verification/targets/renamable -e 'puts JSON.generate(Renamable.parameter_changes(*ARGV))' "$RUNNER_TEMP/output-off" "$RUNNER_TEMP/output-control" > "$carry/control/parameter-changes.json"
+          fi
           printf '%s\n' "${extra[@]}" > "$carry/arguments"
           keep_tail "$RUNNER_TEMP/own.log" "$carry/own.log"
           keep_tail "$RUNNER_TEMP/renamable.log" "$carry/renamable.log"

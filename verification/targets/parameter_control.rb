@@ -85,6 +85,7 @@ module OwnResults
         after = runner.scarp(copy, "#{dir}/after.json", calls: true)
         return { status: "diagnostics_changed" } unless diagnostics(before) == diagnostics(after)
 
+        FileUtils.cp_r(copy, File.join(work, "control-copy")) if ENV["MEASURE_RENAMES"] == "1"
         { status: "complete", parameters: gains.size, calls: ParameterComparison.changes(before, after) }
       end
     rescue StandardError => e
