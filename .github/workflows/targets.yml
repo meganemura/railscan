@@ -43,6 +43,10 @@ on:
         description: Check the saved results against a run with no saved results
         type: boolean
         default: false
+      full_parameters:
+        description: Count private parameter slots separately before and after enabling tests
+        type: boolean
+        default: false
       forward_results:
         description: Check relation forwarding after return inference
         type: boolean
@@ -57,6 +61,10 @@ on:
         default: false
       rescue_callers:
         description: Resume caller inference after proven rescue exits
+        type: boolean
+        default: false
+      compare_parameters:
+        description: Compare body inference in a separate copy of the kept gem run
         type: boolean
         default: false
       rescue_exits:
@@ -195,6 +203,8 @@ jobs:
       ref: ${{ needs.resolve.outputs.ref }}
       modes: ${{ inputs.compare && '["shipped-off","shipped-on","bare-off","bare-on","templates","templates-on"]' || '["shipped-off"]' }}
       results: kept
+      full_parameters: ${{ inputs.full_parameters || false }}
+      compare_parameters: ${{ inputs.compare_parameters || false }}
       forward_results: ${{ inputs.forward_results || false }}
       self_results: ${{ inputs.self_results || false }}
       isolated_results: ${{ inputs.isolated_results || false }}
@@ -222,6 +232,7 @@ jobs:
       sha: ${{ needs.resolve.outputs.sha }}
       run: ${{ needs.resolve.outputs.run }}
       results: none
+      full_parameters: ${{ inputs.full_parameters || false }}
       forward_results: ${{ inputs.forward_results || false }}
       self_results: ${{ inputs.self_results || false }}
       isolated_results: ${{ inputs.isolated_results || false }}

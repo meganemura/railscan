@@ -10,6 +10,22 @@ require_relative "renamable"
 
 class RenamableTest < Minitest::Test
   include Hegel::Syntax::Methods
+  def test_a_newly_typed_send_does_not_clear_another_refusal
+    Dir.mktmpdir do |dir|
+      call = { method_name: "stock", start: { line: 2, column: 0 }, end: { line: 2, column: 7 } }
+      %w[untyped typed].each do |kind|
+        Dir.mkdir("#{dir}/#{kind}")
+        File.write("#{dir}/#{kind}/calls.json", JSON.generate(files: [{ path: "shop.rb", calls: [call.merge(kind:)] }]))
+      end
+      targets = { "A#stock" => [["shop.rb", 2], ["view", 1]], "B#stock" => [["shop.rb", 2]] }
+      File.write("#{dir}/untyped/free_refusals.json", JSON.generate(places: targets))
+      File.write("#{dir}/typed/verdicts.jsonl", %Q(["A#stock",false,[]]\n["B#stock",true,[]]\n))
+      result = Renamable.parameter_changes("#{dir}/untyped", "#{dir}/typed")
+      assert_equal 1, result[:changed].size
+      assert_equal [[1, false], [0, true]], result[:rows].map { _1.values_at(:other, :renamable) }
+    end
+  end
+
 
   def test_the_first_free_refusals_partition_the_completed_answers
     view = { "reason" => "a template names price", "path" => "app/views/price.html.erb" }

@@ -8,6 +8,19 @@ app=${2:?initialized app}
 run=${3:?new run folder}
 mode=${4:?contract and body settings}
 case $mode in
+  parameters-off | parameters-on)
+    # Take the converged own copy, never the full or tests signatures.
+    ruby -rjson -e '
+      app, mode = ARGV
+      facts = JSON.parse(File.read(File.join(app, ".sigfactory/facts.json")))
+      abort "wrong parameter setting" unless facts.fetch("types_from_bodies") == (mode == "parameters-on")
+      abort "test signatures" unless facts.fetch("check_tests") == false
+      abort "missing own signatures" unless File.file?(File.join(app, "sig/own_results/results.rbs"))
+    ' "$app" "$mode"
+    if [[ -e $run/checked || -e $run/compiled || -e $run/parameter-mode ]]; then echo "use a fresh parameter run" >&2; exit 2; fi
+    mkdir -p "$run"
+    printf '%s\n' "$mode" > "$run/parameter-mode"
+    ;;
   shipped-off | shipped-on | bare-off | bare-on | templates | templates-on | tests) ;;
   *) echo "unknown rename setting: $mode" >&2; exit 2 ;;
 esac
@@ -16,7 +29,7 @@ esac
 # Reflect again, because a shipped contract changes what the gem asks for.
 # The tests setting follows full_check.rb --tests. Its facts, rounds
 # and signatures must stay together for the frozen check below.
-if [[ $mode != shipped-off && $mode != tests ]]; then
+if [[ $mode != shipped-off && $mode != tests && $mode != parameters-* ]]; then
   (
     cd "$app"
     # templates-on turns both switches on, as a user who wants every type
@@ -61,7 +74,7 @@ cp -R "$app/sig" "$checked/sig"
 # never sees.
 (
   cd "$app"
-  if [[ $mode == tests ]]; then
+  if [[ $mode == tests || $mode == parameters-* ]]; then
     SIGFACTORY_CHECKER=scarp bundle exec sigfactory checked --frozen "$run/compiled"
     cp "$run/compiled/Steepfile" "$checked/Steepfile"
   elif [[ $mode == templates* ]]; then

@@ -7,6 +7,23 @@ require_relative "dashboard"
 # The page and the badges from invented lines of kpi.jsonl: a number, a
 # number the run does not have, and a failed run.
 class DashboardTest < Minitest::Test
+  def test_parameter_rows_do_not_carry_a_count_to_another_run
+    data = { "off" => { "typed" => 0, "total" => 4, "missing" => 1 },
+             "partial" => { "typed" => 1, "total" => 2, "missing" => 0 },
+             "losses" => ["Box#< → untyped"],
+             "passes" => { "self_results" => "ran", "forward_results" => "disabled" } }
+    target = { "status" => 0, "kpi" => { "parameters" => data } }
+    rows = line("2026-12-15T0100Z-bbbbbbb", "box" => target) +
+           line("2026-12-16T0100Z-ccccccc", "box" => target.merge("status" => 1))
+    html = Dashboard.parameters(Dashboard.runs(rows))
+    assert_equal 1, html.scan("Box#\&lt; → untyped").size
+    assert_includes html, "<td>0/4 (1 missing)</td><td>—</td><td>1/2</td>"
+    assert_includes html, "forward_results: disabled, self_results: ran"
+    assert_includes html, "<td>box</td><td>—</td><td>—</td><td>—</td>"
+    assert_equal "—", Dashboard.parameter_count(data["off"].merge("missing" => 4))
+    refute_includes html, "0%"
+  end
+
   def test_a_request_for_a_type_counts_as_graded
     counts = { "places" => 4, "real" => 1, "false" => 0, "unsure" => 1, "asks" => 1, "ungraded" => 1 }
     assert_equal [0.75, nil], Dashboard.graded.call("check" => counts)
