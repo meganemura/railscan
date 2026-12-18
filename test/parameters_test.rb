@@ -319,6 +319,9 @@ class ParametersTest < Minitest::Test
     other = call("pack", [], line: 5, keywords: { "lid" => "bool" })
     assert_equal ["::String | bool", nil], P.types(rest, [named, bare, other]).to_h.fetch("options")
     assert_equal ["::Integer", nil], P.types(rest, [named, bare]).to_h.fetch("size")
+    assert_match(/no call passes it a keyword/, P.types(rest, [bare]).to_h.fetch("options").last)
+    anonymous = method("pack", [parameter("keyrest", "**")])
+    assert_empty P.types(anonymous, [named])
 
     trailing = method("pack", [parameter("opt", "options")])
     hashed = call("pack", [], keywords: { "offset" => "::Integer", "color" => "::String" })

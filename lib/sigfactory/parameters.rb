@@ -152,7 +152,8 @@ module Sigfactory
     #: (Method) -> Array[Facts::Parameter]
     def self.typed_parameters(method)
       kinds = keyword_rest ? TYPED_KINDS + ["keyrest"] : TYPED_KINDS
-      method.parameters.select { kinds.include?(_1.kind) && _1.name }
+      # An anonymous keyword rest (`**`) has no name to write a type for.
+      method.parameters.select { kinds.include?(_1.kind) && _1.name && (_1.kind != "keyrest" || _1.name.to_s.match?(/\A[a-z_]\w*\z/)) }
     end
 
     # The decisions for the parameters of the methods.
@@ -487,6 +488,7 @@ module Sigfactory
       typed.map do |parameter|
         name = parameter.name.to_s
         next [name, [nil, refused[name]]] if refused.key?(name)
+        next [name, [nil, "no call passes it a keyword, #{left}"]] if passed.fetch(name).empty?
 
         [name, Results.typed(Results.union(passed.fetch(name)), "its type", ", #{left}")]
       end
@@ -524,7 +526,7 @@ module Sigfactory
       return nil unless hashed || parameters.any? { _1.kind == "keyrest" } || (call.keywords.keys - keywords.map { _1.name.to_s }).empty?
 
       keywords.each { found[_1.name.to_s] = call.keywords[_1.name.to_s] }
-      if keyword_rest && (rest_keyword = parameters.find { _1.kind == "keyrest" && _1.name })
+      if keyword_rest && (rest_keyword = parameters.find { _1.kind == "keyrest" && _1.name.to_s.match?(/\A[a-z_]\w*\z/) })
         others = call.keywords.reject { |key, _| keywords.any? { _1.name.to_s == key } }.values
         found[rest_keyword.name.to_s] = others.empty? ? NO_KEYWORDS : Results.union(others)
       end
