@@ -26,6 +26,17 @@ module Sigfactory
     # The methods Rails defines for an association that holds one record.
     SINGULAR_METHODS: Array[[ String, String ]]
 
+    # The constructors among SINGULAR_METHODS, which Rails defines only for
+    # an association that is not polymorphic: such a one names no model to
+    # build. A def of the same name the model writes itself, as
+    # delegated_type's build_, comes from the model's own methods instead.
+    CONSTRUCTORS: Array[String]
+
+    # The methods Rails defines for an association that holds one record.
+    # @rbs association: Facts::Association
+    # : (Facts::Association) -> Array[[String, String]]
+    def self.singular_table: (Facts::Association) -> Array[[ String, String ]]
+
     # A belongs_to also says whether the record it holds changed.
     BELONGS_TO_METHODS: Array[[ String, String ]]
 
@@ -74,6 +85,10 @@ module Sigfactory
     # body the checker never reads. What it costs: a method object of two
     # parameters or more handed over with `&` gets that warning.
     LIBRARY_BLOCK: String
+
+    # The reads of a relation that give a Hash by the group's values where
+    # the relation is grouped.
+    GROUPED_READS: Array[String]
 
     # The self of a helper module, which Rails mixes into every view.
     VIEW: String
@@ -1067,9 +1082,17 @@ module Sigfactory
       # : (String) -> String?
       def sole_class: (String) -> String?
 
+      # The classes of the app that extend the module named, sorted, when
+      # there are several, no module does, and no library class is patched
+      # with it; nil otherwise.
+      # @rbs name: String
+      # : (String) -> Array[String]?
+      def extenders: (String) -> Array[String]?
+
       # The one library class that the app mixes the module named into, such
       # as ActiveRecord::Base for a concern an initializer includes there, when
-      # no class or module of the app's includes it; nil otherwise.
+      # no class or module of the app's includes it, or extends it where the
+      # module is extended; nil otherwise.
       # @rbs name: String
       # @rbs mixin: :includes | :extends
       # : (String, ?(:includes | :extends)) -> String?
@@ -1306,8 +1329,23 @@ module Sigfactory
       # @rbs member: Contracts::Member
       # @rbs method: Facts::Method
       # @rbs answer: Facts::TypedMethod?
-      # : (Contracts::Standing, Contracts::Member, Facts::Method, Facts::TypedMethod?) -> [String, String]?
-      def withheld: (Contracts::Standing, Contracts::Member, Facts::Method, Facts::TypedMethod?) -> [ String, String ]?
+      # @rbs answers: Array[Facts::TypedMethod]?
+      # : (Contracts::Standing, Contracts::Member, Facts::Method, Facts::TypedMethod?, ?Array[Facts::TypedMethod]?) -> [String, String]?
+      def withheld: (Contracts::Standing, Contracts::Member, Facts::Method, Facts::TypedMethod?, ?Array[Facts::TypedMethod]?) -> [ String, String ]?
+
+      # Where something answers a method the member's bodies call on self
+      # ahead of its owner, or the owner's def is not the one the contract
+      # read: the signatures declare the method on the owner, so the type
+      # would read through a def nobody checked. A module ahead counts only
+      # where by: names its own def of the same name, which the contract
+      # read; a module that by: names for another method, as an app that
+      # reopens ActionController::Instrumentation to define
+      # _extract_redirect_to_status there, holds a def nobody read.
+      # @rbs member: Contracts::Member
+      # @rbs answers: Array[Facts::TypedMethod]?
+      # @rbs premises: Array[Contracts::Premise]
+      # : (Contracts::Member, Array[Facts::TypedMethod]?, ?Array[Contracts::Premise]) -> String?
+      def displaced_call: (Contracts::Member, Array[Facts::TypedMethod]?, ?Array[Contracts::Premise]) -> String?
 
       # @rbs name: String
       # @rbs here: String
@@ -2258,6 +2296,13 @@ module Sigfactory
       # @rbs receiver: Symbol
       # : (Symbol) -> Array[String?]
       def query: (Symbol) -> Array[String?]
+
+      # Whether Reflect left the receiver's reads that a group changes
+      # untyped: the model's default scope reaches its class, its relation,
+      # and its proxy, and an association's scope the proxy alone.
+      # @rbs receiver: Symbol
+      # : (Symbol) -> bool
+      def grouped?: (Symbol) -> bool
 
       # The overloads of the registry entry a contract's member names for
       # the method (Contracts::Member#registry), which the gem builds from

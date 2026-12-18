@@ -169,6 +169,21 @@ module Sigfactory
     # : (String, Array[String], ?bare_outside: bool) -> Array[String]
     def self.calls: (String, Array[String], ?bare_outside: bool) -> Array[String]
 
+    # Whether the call runs its block with a self the test does not give,
+    # so a call with no receiver in it may reach a record: one that runs
+    # it on another object (instance_eval and its kin), one that makes a
+    # class or module of it, and a FactoryBot definition, whose attribute
+    # blocks and callbacks hand a name they do not answer on to the
+    # record they build. A def outside every block is a method of Object,
+    # which a record answers too.
+    # @rbs node: Prism::CallNode
+    # : (Prism::CallNode) -> bool
+    def self.other_self?: (Prism::CallNode) -> bool
+
+    # The calls whose block runs on the object they are called on, or on
+    # their argument, as self.
+    OTHER_SELF: Array[Symbol]
+
     # What each module the text opens can call on its self: every name its
     # body calls, writes through a call, defines, or spells as a symbol,
     # on any receiver, keyed by the module's name as written in its
@@ -377,6 +392,16 @@ module Sigfactory
     # : (String, ?hooks: Array[String]) -> Array[[String, String, String]]
     def self.attribute_readers: (String, ?hooks: Array[String]) -> Array[[ String, String, String ]]
 
+    # Each method an alias or alias_method makes of a def the text writes
+    # in the same class or module, where the def still holds its name:
+    # the owner, the alias, whether both are singleton methods, and the
+    # name of the def it copies. An alias is the def as it was, so where
+    # the name was written again after it, the alias is left out.
+    # @rbs text: String
+    # @rbs hooks: Array[String]
+    # : (String, ?hooks: Array[String]) -> Array[[String, String, bool, String]]
+    def self.aliases: (String, ?hooks: Array[String]) -> Array[[ String, String, bool, String ]]
+
     # Each instance method that Active Support's delegate makes and no
     # later def replaces: the owner, the method, the name it calls, the
     # target as written (`to:`), and whether it returns nil for a nil
@@ -474,6 +499,11 @@ module Sigfactory
       # attribute's reader.
       # : () -> Array[[String, String, String]]
       def attribute_readers: () -> Array[[ String, String, String ]]
+
+      # After read: the methods whose definition is a def written under
+      # another name that still holds it.
+      # : () -> Array[[String, String, bool, String]]
+      def aliases: () -> Array[[ String, String, bool, String ]]
 
       # After read: the instance methods whose definition is still a
       # delegate's.

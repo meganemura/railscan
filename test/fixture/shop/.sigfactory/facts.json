@@ -1,5 +1,5 @@
 {
-  "sigfactory": 68,
+  "sigfactory": 71,
   "read_from": "app",
   "ruby": "4.0",
   "rails": "8.1.4.1",
@@ -2199,6 +2199,7 @@
           "held": false,
           "collection": false,
           "inverse_of": false,
+          "polymorphic": true,
           "ids": null,
           "extensions": []
         }
@@ -2341,6 +2342,7 @@
           "held": false,
           "collection": true,
           "inverse_of": false,
+          "polymorphic": false,
           "ids": "order_ids",
           "extensions": [
             "Coupon::OrdersAssociationExtension"
@@ -2647,6 +2649,7 @@
           "held": false,
           "collection": true,
           "inverse_of": false,
+          "polymorphic": false,
           "ids": "order_ids",
           "extensions": [
             "OrderListing"
@@ -2663,6 +2666,7 @@
           "held": false,
           "collection": false,
           "inverse_of": false,
+          "polymorphic": false,
           "ids": null,
           "extensions": []
         },
@@ -2677,6 +2681,7 @@
           "held": false,
           "collection": true,
           "inverse_of": false,
+          "polymorphic": false,
           "ids": "line_item_ids",
           "extensions": []
         },
@@ -2691,6 +2696,7 @@
           "held": false,
           "collection": true,
           "inverse_of": false,
+          "polymorphic": false,
           "ids": "comment_ids",
           "extensions": []
         }
@@ -2956,6 +2962,7 @@
           "held": false,
           "collection": true,
           "inverse_of": false,
+          "polymorphic": false,
           "ids": "order_ids",
           "extensions": [
             "Coupon::OrdersAssociationExtension"
@@ -3197,6 +3204,7 @@
           "held": true,
           "collection": false,
           "inverse_of": false,
+          "polymorphic": false,
           "ids": null,
           "extensions": []
         }
@@ -4927,6 +4935,7 @@
           "held": false,
           "collection": false,
           "inverse_of": false,
+          "polymorphic": false,
           "ids": null,
           "extensions": []
         },
@@ -4941,6 +4950,7 @@
           "held": false,
           "collection": false,
           "inverse_of": false,
+          "polymorphic": false,
           "ids": null,
           "extensions": []
         },
@@ -4955,6 +4965,7 @@
           "held": false,
           "collection": true,
           "inverse_of": true,
+          "polymorphic": false,
           "ids": "line_item_ids",
           "extensions": []
         }
@@ -5586,6 +5597,7 @@
           "held": false,
           "collection": false,
           "inverse_of": false,
+          "polymorphic": false,
           "ids": null,
           "extensions": []
         }
@@ -5663,6 +5675,7 @@
           "held": false,
           "collection": true,
           "inverse_of": false,
+          "polymorphic": false,
           "ids": "scan_ids",
           "extensions": []
         }
@@ -84927,6 +84940,10 @@
       "nesting": []
     },
     {
+      "path": "::ActiveRecord::Core",
+      "nesting": []
+    },
+    {
       "path": "::ActiveRecord::Migration",
       "nesting": []
     },
@@ -86639,6 +86656,24 @@
       "path": "lib/active_record/connection_adapters/sqlite3/schema_statements.rb",
       "key": "ActiveRecord::ConnectionAdapters::SQLite3::SchemaStatements#create_table_definition@0",
       "digest": "f42a49164e20d6bc27aa5ee8f0b85f8cb6525a93c31cf881347b84af2e86822f",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/core.rb",
+      "key": "ActiveRecord::Core#blank?@0",
+      "digest": "fe1d4c4e9a81f51124d0c76e011d50374f142a4d9370f82eda0d13f371495548",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/core.rb",
+      "key": "ActiveRecord::Core#present?@0",
+      "digest": "999e3916df8648182ed569984d844df72461404c9d8b18ad0f47ef46e74888e5",
       "state": "active",
       "detail": null
     },
@@ -96353,6 +96388,17 @@
     },
     {
       "owner": "ActionController::Redirecting",
+      "name": "_extract_redirect_to_status",
+      "state": "defined",
+      "gem": "actionpack",
+      "path": "lib/action_controller/metal/redirecting.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": []
+    },
+    {
+      "owner": "ActionController::Redirecting",
       "name": "redirect_back_or_to",
       "state": "defined",
       "gem": "actionpack",
@@ -96580,6 +96626,28 @@
       "state": "defined",
       "gem": "activemodel",
       "path": "lib/active_model/validations.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": []
+    },
+    {
+      "owner": "ActiveRecord::Core",
+      "name": "blank?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": []
+    },
+    {
+      "owner": "ActiveRecord::Core",
+      "name": "present?",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/core.rb",
       "defined_as": "def",
       "defined_by": null,
       "reads": null,

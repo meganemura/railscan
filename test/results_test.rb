@@ -12,8 +12,8 @@ class ResultsTest < Minitest::Test
   OWNER = "::Parcel"
 
   # @rbs name: String
-  def method_of(name, singleton: false, overloaded: false, declared: false, family: [], library: nil, owner: OWNER)
-    R::Method.new(owner: owner, name: name, singleton: singleton, overloaded: overloaded, declared: declared, family: family, library: library)
+  def method_of(name, singleton: false, overloaded: false, declared: false, family: [], library: nil, owner: OWNER, bounds: nil)
+    R::Method.new(owner: owner, name: name, singleton: singleton, overloaded: overloaded, declared: declared, family: family, library: library, bounds: bounds)
   end
 
   def result(name, body, returns = [], line: 3, singleton: false, owner: OWNER, body_text: nil, built: false)
@@ -26,6 +26,23 @@ class ResultsTest < Minitest::Test
   end
 
   def decide(methods, results, **options) = R.decide(methods, results, **options).map { [_1.name, _1.type, _1.reason] }
+
+  def test_integer_memo_requires_the_old_value_too
+    method = method_of("weight")
+    memo = result("weight", "untyped", body_text: "@weight ||= 3")
+    variable = R::Variable.new(owner: OWNER, name: "@weight", type: "::Integer", reason: nil)
+    assert_nil R.decide([method], [memo]).first.type
+    ["::Integer", "::Integer | nil"].each do |type|
+      assert_equal "::Integer", R.decide([method], [memo], variables: [variable.with(type: type)]).first.type
+    end
+    [nil, "::String", "::String | ::Integer"].each do |type|
+      assert_nil R.decide([method], [memo], variables: [variable.with(type: type)]).first.type
+    end
+    ["@weight &&= 3", "@weight ||= x", "@other ||= 3", "f; @weight ||= 3"].each do |text|
+      assert_nil R.decide([method], [memo.with(body_text: text)], variables: [variable]).first.type
+    end
+    assert_nil R.decide([method], [memo.with(returns: ["::String"])], variables: [variable]).first.type
+  end
 
   def test_a_method_gets_the_union_of_its_body_and_its_returns
     assert_equal [["weight", "::Integer", nil], ["label", "::String | ::Symbol | nil", nil], ["lookup", "::Parcel", nil]],
@@ -230,8 +247,62 @@ class ResultsTest < Minitest::Test
   end
 
   def test_an_override_of_a_library_method_stays_untyped
-    assert_equal [["to_s", nil, "it overrides Object#to_s, which a signature declares, so sigfactory leaves its result untyped"]],
+    assert_equal [["to_s", nil, "it overrides Object#to_s, whose result a signature or a shipped contract gives, so sigfactory leaves its result untyped"]],
                  decide([method_of("to_s", library: "Object")], [result("to_s", "::String")])
+  end
+
+  def test_an_override_takes_its_body_where_the_declared_result_holds_it
+    decided = decide([method_of("to_s", library: "Object", bounds: [["::String"]]),
+                      method_of("==", library: "BasicObject", bounds: [["bool"]]),
+                      method_of("to_param", library: "ActiveModel::Conversion", bounds: [["::String", "nil"]]),
+                      method_of("perform", library: "ActiveJob::Execution", bounds: [["untyped"]]),
+                      method_of("as_json", library: "ActiveModel::Serializers::JSON", bounds: [["::Hash[::String, untyped]"]])],
+                     [result("to_s", "\"parcel\""), result("==", "false"), result("to_param", "::String"),
+                      result("perform", "::Parcel | nil"), result("as_json", "::Hash[::String, ::Integer]")])
+    assert_equal [["to_s", "\"parcel\"", nil], ["==", "false", nil], ["to_param", "::String", nil], ["perform", "::Parcel | nil", nil],
+                  ["as_json", "::Hash[::String, ::Integer]", nil]], decided
+  end
+
+  def test_an_override_stays_untyped_where_a_declared_result_does_not_hold_its_body
+    left = "so sigfactory leaves its result untyped"
+    decided = decide([method_of("to_s", library: "Object", bounds: [["::String"]]),
+                      method_of("count", library: "Enumerable", bounds: [["::Integer"], ["::Float"]]),
+                      method_of("hash", library: "Object", bounds: [["::Numeric"]]),
+                      method_of("first", library: "Enumerable")],
+                     [result("to_s", "::String | nil"), result("count", "::Integer"), result("hash", "::Integer"), result("first", "::Parcel")])
+    assert_equal [["to_s", nil, "its result would be `::String | nil`, which the result of Object#to_s does not hold for every overload, #{left}"],
+                  ["count", nil, "its result would be `::Integer`, which the result of Enumerable#count does not hold for every overload, #{left}"],
+                  ["hash", nil, "its result would be `::Integer`, which the result of Object#hash does not hold for every overload, #{left}"],
+                  ["first", nil, "it overrides Enumerable#first, whose result a signature or a shipped contract gives, #{left}"]], decided
+  end
+
+  def test_an_override_keeps_the_reason_its_body_gives
+    decided = decide([method_of("to_s", library: "Object", bounds: [["::String"]])], [result("to_s", "untyped")])
+    assert_equal [["to_s", nil, "the value its body ends with is untyped (the def at app/models/parcel.rb:3), so sigfactory leaves its result untyped"]], decided
+  end
+
+  def test_an_alias_returns_what_the_def_it_copies_returns
+    methods = [method_of("weight"), method_of("mass"), method_of("label"), method_of("tag"), method_of("make", singleton: true), method_of("build", singleton: true)]
+    results = [result("weight", "::Integer"), result("label", "untyped"), result("make", "::Parcel", singleton: true)]
+    aliases = { [OWNER, "mass", false] => "weight", [OWNER, "tag", false] => "label", [OWNER, "build", true] => "make" }
+    decided = decide(methods, results, aliases:)
+    assert_equal ["mass", "::Integer", nil], decided[1]
+    assert_equal ["tag", nil, "it is an alias of label, which stays untyped: the value its body ends with is untyped (the def at app/models/parcel.rb:3), so sigfactory leaves its result untyped"],
+                 decided[3]
+    assert_equal ["build", "::Parcel", nil], decided[5]
+  end
+
+  def test_an_alias_that_overrides_a_declared_method_keeps_its_reason
+    decided = decide([method_of("name"), method_of("to_s", library: "Object")], [result("name", "::String | nil")], aliases: { [OWNER, "to_s", false] => "name" })
+    assert_equal ["to_s", nil, "it overrides Object#to_s, whose result a signature or a shipped contract gives, so sigfactory leaves its result untyped"], decided[1]
+  end
+
+  def test_an_alias_answers_for_its_family
+    methods = [method_of("weight"), method_of("mass", family: ["::Letter"]), method_of("mass", owner: "::Letter", family: [OWNER])]
+    results = [result("weight", "::Integer"), result("mass", "::String", owner: "::Letter")]
+    decided = decide(methods, results, aliases: { [OWNER, "mass", false] => "weight" })
+    assert_nil decided[1][1]
+    assert_includes decided[1][2], "do not all get one result type"
   end
 
   def test_a_family_of_the_apps_gets_one_type_or_none

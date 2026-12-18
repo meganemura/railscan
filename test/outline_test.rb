@@ -219,6 +219,31 @@ class OutlineTest < Minitest::Test
     assert_equal [["::Shop", "@count"], ["::Shop", "@price"]], Sigfactory::Outline.attribute_writers(text)
   end
 
+  def test_an_alias_names_the_def_it_copies_while_the_def_holds_its_name
+    text = <<~RUBY
+      class Crate
+        def weight = 1
+        alias mass weight
+        alias_method :load, :weight
+        def label = "a"
+        alias tag label
+        def label = :b
+        alias heavy? missing
+        class << self
+          def make = new
+          alias build make
+        end
+      end
+      module Packing
+        def wrap = 1
+        alias cover wrap
+        def cover = 2
+      end
+    RUBY
+    assert_equal [["::Crate", "build", true, "make"], ["::Crate", "load", false, "weight"], ["::Crate", "mass", false, "weight"]],
+                 Sigfactory::Outline.aliases(text)
+  end
+
   def test_the_delegate_lines_a_text_leaves_in_place
     text = <<~RUBY
       class Shop
@@ -646,6 +671,17 @@ class OutlineTest < Minitest::Test
     assert_equal %w[process flush], Sigfactory::Outline.calls(text, %w[process flush])
     assert_equal %w[process flush], Sigfactory::Outline.calls(text, %w[process flush], bare_outside: false)
     assert_equal %w[flush], Sigfactory::Outline.calls(text.sub(/module Helpers.*end\n/m, ""), %w[process flush], bare_outside: false)
+  end
+
+  # A block that runs on another self, a FactoryBot definition, whose
+  # blocks hand a name on to the record they build, and a def outside
+  # every block, which every object answers, still count a bare call.
+  def test_calls_count_a_bare_call_whose_self_may_be_a_record
+    ["it { crate.instance_eval { process } }", "FactoryBot.define do\n  factory :crate do\n    after(:build) { process }\n  end\nend",
+     "Class.new(Crate) do\n  def again = process\nend", "def again = process", "describe Crate do\n  Crate.class_eval { process }\nend"].each do |text|
+      assert_equal %w[process], Sigfactory::Outline.calls(text, %w[process], bare_outside: false), text
+    end
+    assert_empty Sigfactory::Outline.calls("describe Crate do\n  def again = process\n  it { again }\nend", %w[process], bare_outside: false)
   end
 
   # A module can call on its self what its body calls, writes, defines,

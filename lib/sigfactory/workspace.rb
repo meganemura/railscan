@@ -16,8 +16,10 @@ require_relative "gem_calls"
 require_relative "init"
 require_relative "inputs"
 require_relative "outline"
+require_relative "reassigned"
 require_relative "parameters"
 require_relative "plain"
+require_relative "plain_shadows"
 require_relative "rake_files"
 require_relative "receivers"
 require_relative "replaced"
@@ -1184,7 +1186,7 @@ module Sigfactory
     #: (Project, Facts, Declarations, Array[Outline::Namespace], ?settled: Array[[String, String]]) -> Settled
     def settle(project, facts, declared, outlines, settled: [])
       checked = project.checked_files.select { _1.end_with?(".rb") }
-      key = results_key(facts, checked)
+      key = results_key(facts, checked + project.dependency_signatures)
       writes = written_variables(project.checked_files, facts)
       calls = module_calls(project.checked_files)
       if (kept = decisions(key))
@@ -1230,10 +1232,25 @@ module Sigfactory
       readers_written = written_readers(facts, declared)
       readers = checked.flat_map { |path| Outline.attribute_readers(File.read(File.join(@root, path), encoding: "UTF-8"), hooks: HOOKS) }
                        .to_h { |owner, name, variable| [[owner, name], variable] } #: Hash[[String, String], String]
+      # Off by default until it is measured, with declared overrides
+      # (SIGFACTORY_OVERRIDES_ALIASES=1): a method an alias makes returns
+      # what the def it copies returns (Outline.aliases).
+      aliases = {} #: Hash[[String, String, bool], String]
+      if ENV["SIGFACTORY_OVERRIDES_ALIASES"] == "1"
+        checked.each do |path|
+          Outline.aliases(File.read(File.join(@root, path), encoding: "UTF-8"), hooks: HOOKS).each { |owner, name, singleton, copied| aliases[[owner, name, singleton]] = copied }
+        end
+      end
       in_blocks = checked.flat_map { |path| Outline.block_defs(File.read(File.join(@root, path), encoding: "UTF-8"), once: RUNS_ONCE).map { "#{path}:#{_1}" } }
+      # The checker keeps a local at the type of its first write past a
+      # write it does not follow (Reassigned): the defs that read one stay
+      # untyped, and so does a value written or passed on a line that reads
+      # one, unless each round's types of the local's writes settle it.
+      reassigned = checked.to_h { |path| [path, Reassigned.scan(File.read(File.join(@root, path), encoding: "UTF-8"))] }
       reads = checked.flat_map { |path| Outline.variable_reads(File.read(File.join(@root, path), encoding: "UTF-8")).map { |line, written, read| [path, line, written, read] } } #: Array[[String, Integer, String, String]]
       texts = checked.to_h { |path| [path, File.read(File.join(@root, path), encoding: "UTF-8")] }
       hierarchy = receivers(texts.values, facts)
+      shadows = PlainShadows.new(texts, hierarchy) if plain?
       code = Assigned::Code.new(texts)
       # Research: the types of literal defaults (Parameters.literal_defaults).
       defaults = ENV["SIGFACTORY_LITERAL_DEFAULTS"] == "1" ? Parameters.literal_defaults(texts.values) : {} #: Hash[String, Hash[String, String]]
@@ -1252,9 +1269,34 @@ module Sigfactory
         changed = write_signatures(facts, declared, outlines, decisions, written: writes, calls:)
         touched |= changed
         project.reread_signatures(changed)
-        results = project.results(typed)
-        assignments = Replaced.applied(project.assignments(typed), replaced)
-        reached = project.calls(typed) + app_calls
+        literal_exits = Set.new #: Set[String]
+        results = project.is_a?(ScarpProject) ? project.results(typed, literal_exits: literal_exits) : project.results(typed)
+        # The same switch: an override of a method a signature declares
+        # takes its body's type where the declaration's
+        # result holds it (Results.fits?), so it reads what that result is.
+        # The checker reads the project's own signature files only once it
+        # has checked, so this waits for the first round's results.
+        if rounds.zero? && ENV["SIGFACTORY_OVERRIDES_ALIASES"] == "1"
+          methods = methods.map { |method| (library = method.library) ? method.with(bounds: project.declared_bounds(library, method.name, method.singleton)) : method }
+        end
+        unfollowed, unfollowed_lines = unfollowed_locals(project, reassigned, typed, literal_exits)
+        observed = project.calls(typed)
+        reasons = {} #: Hash[[String, Integer], String]
+        if shadows
+          reasons, affected = shadows.affected(results, observed)
+          unfollowed_lines.merge(affected)
+          results = results.map { reasons.key?([_1.path, _1.line]) ? _1.with(body: "untyped", input: nil) : _1 }
+        end
+        assignments = Replaced.applied(project.assignments(typed), replaced).map { unfollowed_lines.include?([_1.path, _1.line]) ? _1.with(type: "untyped") : _1 }
+        reached = observed.map do |call|
+          # An if keeps the block one value; `next call` made the checkers
+          # read a break of the block type unsolved.
+          if unfollowed_lines.include?([call.path, call.line])
+            call.with(arguments: call.arguments.map { [_1[0], "untyped"] }, keywords: call.keywords.transform_values { "untyped" }, spread: call.spread && "untyped")
+          else
+            call
+          end
+        end + app_calls
         gem_reached = reached
         unchecked = Parameters.words(project.failed.keys.select { checked.include?(_1) }.to_h { [_1, File.read(File.join(@root, _1), encoding: "UTF-8")] })
         rounds += 1
@@ -1267,14 +1309,25 @@ module Sigfactory
         variables += view_variables(texts, facts, variables, assignments)
         variables = foreign_writes(variables)
         found = Results::Decisions.new(
-          methods: Results.decide(methods, results, in_blocks: in_blocks, readers: readers, variables: variables, forwards: forwards, unforwarded: unforwarded,
+          methods: Results.decide(methods, results, in_blocks: in_blocks, unfollowed: unfollowed, readers: readers, variables: variables, forwards: forwards, unforwarded: unforwarded,
                                    class_forwards: class_forwards, class_unforwarded: class_unforwarded,
-                                   delegations: delegations, undelegated: undelegated, nil_answers: nil_methods, written: readers_written) +
+                                   delegations: delegations, undelegated: undelegated, nil_answers: nil_methods, written: readers_written, aliases: aliases) +
                    CurrentAttributes.decide(current, reached, names, unchecked, read_only: hash_reads),
           variables: variables,
           parameters: Parameters.decide(takers, reached, names, unchecked: unchecked, defaults: defaults) +
                       (@closed_world ? Parameters.decide_public(writer.own_publics, reached, names, closed_world_unread(checked).merge(unchecked), defaults: defaults) : [])
         )
+        unless reasons.empty?
+          withheld = {} #: Hash[[String, String, bool], String]
+          results.each do |row|
+            why = reasons.fetch([row.path, row.line], nil)
+            withheld[[row.owner.to_s, row.name, row.singleton]] = why if why
+          end
+          found = found.with(methods: found.methods.map do |row|
+            why = withheld.fetch([row.owner, row.name, row.singleton], nil)
+            why ? row.with(type: nil, reason: why, pure: false) : row
+          end)
+        end
         if Results.settled?(decisions, found)
           decisions = decisions.with(variables: Results.explain_concerns(decisions.variables, assignments, concerns))
           break
@@ -1295,6 +1348,46 @@ module Sigfactory
       Settled.new(decisions: decisions, rounds: rounds, touched: touched.sort, bounded: bounded)
     ensure
       project.returning_nil(false)
+    end
+
+    # The defs that read a local the checker does not follow, as
+    # "path:line", and the lines around its reads, by path: each local of
+    # Reassigned's, but those whose writes the checker typed at the type of
+    # the first one, in a def it reports nothing in. The diagnostics are
+    # asked for only in the files that hold such a local.
+    # @rbs project: Project | ScarpProject
+    # @rbs reassigned: Hash[String, Reassigned::Found]
+    # @rbs typed: Array[String]
+    # @rbs literal_exits: Set[String]
+    #: (Project | ScarpProject, Hash[String, Reassigned::Found], Array[String], Set[String]) -> [Array[String], Set[[String, Integer]]]
+    def unfollowed_locals(project, reassigned, typed, literal_exits)
+      found = reassigned.select { |path, each| typed.include?(path) && !each.checks.empty? }
+      none = {} #: Hash[[Integer, Integer], Reassigned::LocalWrite]
+      by_path = {} #: Hash[String, Hash[[Integer, Integer], Reassigned::LocalWrite]]
+      project.local_writes(found.keys).each { (by_path[_1.path] ||= {})[[_1.line, _1.column]] = _1 } unless found.empty?
+      candidates = found.to_h { |path, each| [path, Reassigned.followed(each.checks, by_path.fetch(path, none), Set.new)] }.reject { _2.empty? }
+      reported = {} #: Hash[String, Set[Integer]]
+      project.diagnostics(candidates.keys).each { |diagnostic, _| (reported[diagnostic.path] ||= Set.new) << diagnostic.line } unless candidates.empty?
+      kept = candidates.to_h { |path, checks| [path, Reassigned.followed(checks, by_path.fetch(path, none), reported.fetch(path, Set.new)).to_set] }
+      defs = [] #: Array[String]
+      lines = Set.new #: Set[[String, Integer]]
+      reassigned.each do |path, each|
+        open = each.checks.reject { kept.fetch(path, Set.new).include?(_1) }
+        defs.concat(open.map { "#{path}:#{_1.line}" }.uniq)
+        open.each { |check| check.lines.each { lines << [path, _1] } }
+      end
+      # A local whose write the checker typed while a part of the value is
+      # untyped carries the smaller type to every read (Reassigned.loose).
+      places = {} #: Hash[String, Set[[Integer, Integer]]]
+      project.local_writes(typed).each { (places[_1.path] ||= Set.new) << [_1.line, _1.column] if _1.loose }
+      places.each do |path, at|
+        held = Reassigned.loose(File.read(File.join(@root, path), encoding: "UTF-8"), at)
+        # A proven terminal literal does not take its type from the loose
+        # local. Keep every call and ivar hold, and every earlier hold.
+        defs.concat(held.defs.map { "#{path}:#{_1}" }.reject { literal_exits.include?(_1) })
+        held.lines.each { lines << [path, _1] }
+      end
+      [defs.uniq, lines]
     end
 
     # The variables of the view classes: what the controllers that render
@@ -1363,6 +1456,8 @@ module Sigfactory
       digest << "permitted-params\0" if ENV["SIGFACTORY_PERMITTED_PARAMS"] == "1"
       digest << "unsaved-to-param\0" if ENV["SIGFACTORY_UNSAVED_TO_PARAM"] == "1"
       digest << "module-variables\0" if ENV["SIGFACTORY_MODULE_VARIABLES"] == "1"
+      digest << "literal-exit\0" if ENV["SIGFACTORY_LITERAL_EXIT"] == "1"
+      digest << "overrides-aliases\0" if ENV["SIGFACTORY_OVERRIDES_ALIASES"] == "1"
       digest << "current-attributes\0" if ENV["SIGFACTORY_CURRENT_ATTRIBUTES"] == "1"
       digest << JSON.generate(facts.to_h) << "\0"
       own = Dir.glob("**/*.rb", base: File.dirname(__FILE__)).sort.map { File.join(File.dirname(__FILE__), _1) }

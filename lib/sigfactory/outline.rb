@@ -260,9 +260,9 @@ module Sigfactory
       return [] unless result.success?
 
       found = [] #: Array[String]
-      queue = [[result.value, false]] #: Array[[Prism::Node, bool]]
+      queue = [[result.value, false, false]] #: Array[[Prism::Node, bool, bool]]
       while (entry = queue.pop)
-        node, inside = entry
+        node, inside, blocked = entry
         if node.is_a?(Prism::CallNode)
           # bare_outside false leaves out a call with no receiver written
           # outside every class and module body, whose self is not an
@@ -273,11 +273,34 @@ module Sigfactory
             found << first.unescaped
           end
         end
-        within = inside || node.is_a?(Prism::ClassNode) || node.is_a?(Prism::ModuleNode) || node.is_a?(Prism::SingletonClassNode)
-        node.compact_child_nodes.each { queue << [_1, within] }
+        within = inside || node.is_a?(Prism::ClassNode) || node.is_a?(Prism::ModuleNode) || node.is_a?(Prism::SingletonClassNode) ||
+                 (node.is_a?(Prism::DefNode) && !blocked) || (node.is_a?(Prism::CallNode) && other_self?(node))
+        node.compact_child_nodes.each { queue << [_1, within, blocked || node.is_a?(Prism::BlockNode)] }
       end
       wanted & found
     end
+
+    # Whether the call runs its block with a self the test does not give,
+    # so a call with no receiver in it may reach a record: one that runs
+    # it on another object (instance_eval and its kin), one that makes a
+    # class or module of it, and a FactoryBot definition, whose attribute
+    # blocks and callbacks hand a name they do not answer on to the
+    # record they build. A def outside every block is a method of Object,
+    # which a record answers too.
+    # @rbs node: Prism::CallNode
+    #: (Prism::CallNode) -> bool
+    def self.other_self?(node)
+      return false unless node.block
+      return true if OTHER_SELF.include?(node.name)
+
+      receiver = node.receiver&.slice&.delete_prefix("::")
+      (%w[Class Module Struct].include?(receiver) && node.name == :new) || (receiver == "Data" && node.name == :define) ||
+        (receiver == "FactoryBot" && %i[define modify].include?(node.name))
+    end
+
+    # The calls whose block runs on the object they are called on, or on
+    # their argument, as self.
+    OTHER_SELF = %i[instance_eval instance_exec class_eval class_exec module_eval module_exec define_method define_singleton_method].freeze #: Array[Symbol]
 
     # What each module the text opens can call on its self: every name its
     # body calls, writes through a call, defines, or spells as a symbol,
@@ -809,6 +832,22 @@ module Sigfactory
       reader.attribute_readers
     end
 
+    # Each method an alias or alias_method makes of a def the text writes
+    # in the same class or module, where the def still holds its name:
+    # the owner, the alias, whether both are singleton methods, and the
+    # name of the def it copies. An alias is the def as it was, so where
+    # the name was written again after it, the alias is left out.
+    # @rbs text: String
+    # @rbs hooks: Array[String]
+    #: (String, ?hooks: Array[String]) -> Array[[String, String, bool, String]]
+    def self.aliases(text, hooks: [])
+      return [] unless text.include?("alias")
+
+      reader = Reader.new(hooks)
+      reader.read(Prism.parse(text).value)
+      reader.aliases
+    end
+
     # Each instance method that Active Support's delegate makes and no
     # later def replaces: the owner, the method, the name it calls, the
     # target as written (`to:`), and whether it returns nil for a nil
@@ -950,6 +989,22 @@ module Sigfactory
             found
           end
         end.sort_by { _1.join(" ") }
+      end
+
+      # After read: the methods whose definition is a def written under
+      # another name that still holds it.
+      #: () -> Array[[String, String, bool, String]]
+      def aliases
+        @found.values.flat_map do |builder|
+          builder.origins.filter_map do |key, origin|
+            singleton, name = key
+            next unless origin.is_a?(Array) && origin[0] == :def && origin[1] == singleton && origin[2] != name
+            next unless builder.origins[[singleton, origin[2]]].equal?(origin)
+
+            found = ["::#{builder.name}", name, singleton, origin[2].to_s] #: [String, String, bool, String]
+            found
+          end
+        end.sort_by { [_1[0], _1[1], _1[2] ? 1 : 0] }
       end
 
       # After read: the instance methods whose definition is still a
@@ -1271,7 +1326,9 @@ module Sigfactory
           elsif !singleton && ALWAYS_PRIVATE.include?(name) then "private"
           else frame.visibility
           end
-        origin = Object.new
+        # Each def is its own, and keeps the name it was written with, so an
+        # alias of it can say which def it copies (Outline.aliases).
+        origin = [:def, singleton, name, Object.new]
         put(frame.builder, singleton, name, visibility, parameters, origin)
         # A module function is also a public method of the module itself.
         put(frame.builder, true, name, "public", parameters, origin) if frame.module_function && !singleton
