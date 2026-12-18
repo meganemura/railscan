@@ -12,6 +12,7 @@ require_relative "contracts"
 require_relative "declarations"
 require_relative "facts"
 require_relative "false_signatures"
+require_relative "gem_calls"
 require_relative "init"
 require_relative "inputs"
 require_relative "outline"
@@ -77,6 +78,8 @@ module Sigfactory
       @unheld = nil
       # Research: the closed-world rule for public parameters (Parameters.decide_public).
       @closed_world = ENV["SIGFACTORY_CLOSED_WORLD"] == "1" #: bool
+      # Research: keyword rests and keywords as a Hash (Parameters.keyword_rest).
+      Parameters.keyword_rest = ENV["SIGFACTORY_KEYWORD_REST"] == "1"
       config = File.join(@root, Init::CONFIG)
       return unless File.file?(config)
 
@@ -1044,13 +1047,66 @@ module Sigfactory
             arguments = call["arguments"] || [] #: Array[untyped]
             keywords = call["keywords"] || {} #: Hash[String, untyped]
             Parameters::Call.new(path: "app:#{file}", line: line.to_i, name: name, kind: call["checked"] ? "typed" : "untyped", receiver: nil, receiver_type: nil,
-                                 reached: [target], arguments: arguments.map { ["app", _1.to_s] }, keywords: keywords.transform_values(&:to_s), spread: nil)
+                                 reached: [target], arguments: arguments.map { ["app", _1.to_s] }, keywords: keywords.transform_values(&:to_s), spread: call["spread"]&.to_s)
           end
           next made if row["complete"]
 
           open = row["open"]&.first.to_s
           [*made, Parameters::Call.new(path: "app:#{open}", line: 0, name: name, kind: "untyped", receiver: nil, receiver_type: nil, reached: [], arguments: [], keywords: {}, spread: nil)]
         end
+      end
+    end
+
+    # Research, for the derivation of a gem specialized to an app: the
+    # names the app's checked text may call by (a symbol or a string of a
+    # name its calls reach, and each call of the send family whose name is
+    # no literal), from the same file as app_calls. They open a public
+    # method of the gem as the gem's own names do.
+    #: () -> Array[Parameters::Name]
+    def app_names
+      path = ENV["SIGFACTORY_APP_CALLS"]
+      return [] if path.nil? || path.empty?
+
+      data = JSON.parse(File.read(path, encoding: "UTF-8")) #: Hash[String, untyped]
+      rows = data.dig("app", "names") || [] #: Array[Hash[String, untyped]]
+      rows.map do |row|
+        file, line = row["site"].to_s.split(":")
+        passes = row["passes"] #: Integer?
+        Parameters::Name.new(path: "app:#{file}", line: line.to_i, owner: row["owner"]&.to_s, name: row["name"]&.to_s, how: row["how"].to_s, passes: passes)
+      end
+    end
+
+    # Research, on only with SIGFACTORY_GEM_CALLS (a folder of the app, as
+    # sig/gems, that holds the signatures derived from the code of its
+    # gems): the app's calls into the classes and modules those files
+    # declare, written to .sigfactory/gem_calls.json for the derivation of
+    # each gem to read back (GemCalls).
+    # @rbs reached: Array[Parameters::Call]
+    # @rbs names: Array[Parameters::Name]
+    #: (Array[Parameters::Call], Array[Parameters::Name]) -> void
+    def write_gem_calls(reached, names)
+      folder = ENV["SIGFACTORY_GEM_CALLS"]
+      return if folder.nil? || folder.empty?
+
+      owners = Set.new #: Set[String]
+      Dir[File.join(@root, folder, "**", "*.rbs")].each do |file|
+        _, _, declarations = RBS::Parser.parse_signature(File.read(file, encoding: "UTF-8"))
+        declared_names(declarations, owners)
+      end
+      document = GemCalls.document(reached, names.reject { _1.path.start_with?("app:") }, owners)
+      FileUtils.mkdir_p(File.join(@root, ".sigfactory"))
+      File.write(File.join(@root, ".sigfactory", "gem_calls.json"), JSON.pretty_generate(document))
+    end
+
+    # @rbs declarations: Array[untyped]
+    # @rbs owners: Set[String]
+    #: (Array[untyped], Set[String]) -> void
+    def declared_names(declarations, owners)
+      declarations.each do |declaration|
+        next unless declaration.is_a?(RBS::AST::Declarations::Class) || declaration.is_a?(RBS::AST::Declarations::Module)
+
+        owners << declaration.name.absolute!.to_s
+        declared_names(declaration.members, owners)
       end
     end
 
@@ -1143,7 +1199,7 @@ module Sigfactory
       writer = Signatures::Writer.new(facts, declared, outlines, @contracts, written: writes, calls:)
       methods = writer.own_methods.reject { tag_element?(facts, outlines, _1) }
       takers = writer.own_parameters(templates: project.reads_templates?)
-      names = checked.flat_map { |path| Parameters.names_in(path, File.read(File.join(@root, path), encoding: "UTF-8")) }
+      names = checked.flat_map { |path| Parameters.names_in(path, File.read(File.join(@root, path), encoding: "UTF-8")) } + app_names
       modules = writer.own_modules
       related = writer.related_classes
       ancestors = writer.ancestor_classes
@@ -1191,6 +1247,7 @@ module Sigfactory
       # A file whose target the switch did not reach answers nothing, so
       # its methods stay untyped rather than lose a nil.
       typed = checked - project.without_nil(checked)
+      gem_reached = [] #: Array[Parameters::Call]
       loop do
         changed = write_signatures(facts, declared, outlines, decisions, written: writes, calls:)
         touched |= changed
@@ -1198,6 +1255,7 @@ module Sigfactory
         results = project.results(typed)
         assignments = Replaced.applied(project.assignments(typed), replaced)
         reached = project.calls(typed) + app_calls
+        gem_reached = reached
         unchecked = Parameters.words(project.failed.keys.select { checked.include?(_1) }.to_h { [_1, File.read(File.join(@root, _1), encoding: "UTF-8")] })
         rounds += 1
         written = assignments.map { [_1.owner.to_s, _1.name] }.uniq #: Array[[String, String]]
@@ -1233,6 +1291,7 @@ module Sigfactory
         decisions = found
       end
       write_decisions(key, decisions)
+      write_gem_calls(gem_reached, names)
       Settled.new(decisions: decisions, rounds: rounds, touched: touched.sort, bounded: bounded)
     ensure
       project.returning_nil(false)

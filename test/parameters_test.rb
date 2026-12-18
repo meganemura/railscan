@@ -307,4 +307,29 @@ class ParametersTest < Minitest::Test
     assert_equal ["::Integer | ::String", nil], P.types(optional, [short, full], found.fetch("::Crate#pack")).to_h.fetch("count")
     assert_match(/leaves it to its default/, P.types(optional, [short, full]).to_h.fetch("count").last)
   end
+
+  # Research (SIGFACTORY_KEYWORD_REST): a keyword rest takes the values of
+  # the keywords no other parameter names, and a method with no keyword
+  # parameter takes the keywords as a Hash, its last positional argument.
+  def test_keywords_reach_a_keyword_rest_and_a_trailing_hash
+    P.keyword_rest = true
+    rest = method("pack", [parameter("key", "size"), parameter("keyrest", "options")])
+    named = call("pack", [], keywords: { "size" => "::Integer", "color" => "::String" })
+    bare = call("pack", [], line: 4, keywords: { "size" => "::Integer" })
+    other = call("pack", [], line: 5, keywords: { "lid" => "bool" })
+    assert_equal ["::String | bool", nil], P.types(rest, [named, bare, other]).to_h.fetch("options")
+    assert_equal ["::Integer", nil], P.types(rest, [named, bare]).to_h.fetch("size")
+
+    trailing = method("pack", [parameter("opt", "options")])
+    hashed = call("pack", [], keywords: { "offset" => "::Integer", "color" => "::String" })
+    assert_equal ["::Hash[::Symbol, ::Integer | ::String]", nil], P.types(trailing, [hashed]).to_h.fetch("options")
+    lost = call("pack", [], line: 6, keywords: { "offset" => "untyped" })
+    assert_match(/is untyped/, P.types(trailing, [hashed, lost]).to_h.fetch("options").last)
+
+    P.keyword_rest = false
+    assert_match(/do not match/, P.types(trailing, [hashed]).to_h.fetch("options").last)
+    refute P.types(rest, [named]).to_h.key?("options")
+  ensure
+    P.keyword_rest = false
+  end
 end

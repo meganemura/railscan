@@ -851,6 +851,9 @@ module Sigfactory
       stage = 0
       spellable = true
       others = nil #: String?
+      # The type a keyword rest takes, where one was decided for it and no
+      # other keyword is folded into it.
+      rest_keywords = nil #: String?
       parameters.each do |parameter|
         raw = parameter.name
         name = raw && raw.match?(PARAMETER) ? " #{raw}" : ""
@@ -866,7 +869,9 @@ module Sigfactory
           else
             others ||= ""
           end
-        when "keyrest" then others = name
+        when "keyrest"
+          others = name
+          rest_keywords = types[raw.to_s] if raw
         end
         stage = [stage, { "opt" => 1, "rest" => 2 }.fetch(parameter.kind, 0)].max
       end
@@ -878,7 +883,8 @@ module Sigfactory
         keywords[keyword] = "?#{keyword}: #{type}"
       end
       list = positional + keywords.values
-      list << "**untyped#{others}" if others
+      folded = keywords.size < parameters.count { %w[keyreq key].include?(_1.kind) } || !options.empty?
+      list << "**#{rest_keywords && !folded ? Signatures.argument(rest_keywords) : "untyped"}#{others}" if others
       "(#{list.join(", ")})"
     end
 

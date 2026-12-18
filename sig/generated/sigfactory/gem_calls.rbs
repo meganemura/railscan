@@ -1,0 +1,33 @@
+# Generated from lib/sigfactory/gem_calls.rb with RBS::Inline
+
+module Sigfactory
+  # Research, on only with SIGFACTORY_GEM_CALLS: the app's calls into the
+  # gems whose signatures were derived from their own code (lemmas), as the
+  # derivation of each gem reads them back to type its public parameters
+  # from what this app passes (Workspace#app_calls on the gem's side). It is
+  # pure: the calls the checker reached, the names in the checked text, and
+  # the classes and modules the lemmas declare in; the document out. It
+  # knows no checker, no file, and no Rails.
+  #
+  # The document is a claim about every call the app makes, so a method is
+  # complete only when every call of its bare name in the checked code is
+  # one the checker resolved: a call it could not resolve may reach the
+  # method with arguments nobody saw. A symbol or a string of the name, and
+  # a call of the send family whose name is no literal, go with it as
+  # names, which the gem's side reads as Parameters reads its own. The
+  # digest names the whole document: a lemma derived from another one no
+  # longer stands for the app.
+  module GemCalls
+    # @rbs calls: Array[Parameters::Call]
+    # @rbs names: Array[Parameters::Name]
+    # @rbs owners: Set[String]
+    # : (Array[Parameters::Call], Array[Parameters::Name], Set[String]) -> Hash[String, untyped]
+    def self.document: (Array[Parameters::Call], Array[Parameters::Name], Set[String]) -> Hash[String, untyped]
+
+    # The class or module a target is a method of: "::A::B" of "::A::B#x"
+    # and of "::A::B.x".
+    # @rbs target: String
+    # : (String) -> String
+    def self.owner_of: (String) -> String
+  end
+end

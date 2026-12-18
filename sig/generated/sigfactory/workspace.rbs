@@ -458,6 +458,29 @@ module Sigfactory
     # : () -> Array[Parameters::Call]
     def app_calls: () -> Array[Parameters::Call]
 
+    # Research, for the derivation of a gem specialized to an app: the
+    # names the app's checked text may call by (a symbol or a string of a
+    # name its calls reach, and each call of the send family whose name is
+    # no literal), from the same file as app_calls. They open a public
+    # method of the gem as the gem's own names do.
+    # : () -> Array[Parameters::Name]
+    def app_names: () -> Array[Parameters::Name]
+
+    # Research, on only with SIGFACTORY_GEM_CALLS (a folder of the app, as
+    # sig/gems, that holds the signatures derived from the code of its
+    # gems): the app's calls into the classes and modules those files
+    # declare, written to .sigfactory/gem_calls.json for the derivation of
+    # each gem to read back (GemCalls).
+    # @rbs reached: Array[Parameters::Call]
+    # @rbs names: Array[Parameters::Name]
+    # : (Array[Parameters::Call], Array[Parameters::Name]) -> void
+    def write_gem_calls: (Array[Parameters::Call], Array[Parameters::Name]) -> void
+
+    # @rbs declarations: Array[untyped]
+    # @rbs owners: Set[String]
+    # : (Array[untyped], Set[String]) -> void
+    def declared_names: (Array[untyped], Set[String]) -> void
+
     # Research, for the derivation of a gem: the instance variables that
     # code outside Ruby writes, from the JSON file SIGFACTORY_FOREIGN_IVARS
     # names ({"names" => {"@x" => place}, "all" => reason or null}). A C

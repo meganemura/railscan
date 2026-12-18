@@ -130,6 +130,31 @@ module Sigfactory
     # rest, and a block stay untyped.
     TYPED_KINDS = %w[req opt keyreq key].freeze #: Array[String]
 
+    # Research, on only with SIGFACTORY_KEYWORD_REST=1: a keyword rest takes
+    # the union of the values of the keywords no other parameter names,
+    # and a method with no keyword parameter takes a call's keywords as one
+    # more positional argument, a Hash of Symbol keys, as Ruby passes them.
+    # @rbs self.@keyword_rest: bool
+    @keyword_rest = false
+    # A keyword rest that the call passes no keyword to: it adds nothing.
+    NO_KEYWORDS = "" #: String
+
+    #: () -> bool
+    def self.keyword_rest = @keyword_rest
+
+    # @rbs on: bool
+    #: (bool) -> void
+    def self.keyword_rest=(on)
+      @keyword_rest = on
+    end
+
+    # @rbs method: Method
+    #: (Method) -> Array[Facts::Parameter]
+    def self.typed_parameters(method)
+      kinds = keyword_rest ? TYPED_KINDS + ["keyrest"] : TYPED_KINDS
+      method.parameters.select { kinds.include?(_1.kind) && _1.name }
+    end
+
     # The decisions for the parameters of the methods.
     # @rbs methods: Array[Method]
     # @rbs calls: Array[Call]
@@ -140,7 +165,7 @@ module Sigfactory
     def self.decide(methods, calls, names, unchecked: {}, defaults: {})
       by_name = calls.group_by(&:name)
       methods.flat_map do |method|
-        typed = method.parameters.select { TYPED_KINDS.include?(_1.kind) && _1.name }
+        typed = typed_parameters(method)
         next [] if typed.empty?
 
         # A reason the checked code gives holds whichever checker read it,
@@ -179,7 +204,7 @@ module Sigfactory
     def self.decide_public(methods, calls, names, unread, defaults: {})
       by_name = calls.group_by(&:name)
       methods.flat_map do |method|
-        typed = method.parameters.select { TYPED_KINDS.include?(_1.kind) && _1.name }
+        typed = typed_parameters(method)
         next [] if typed.empty?
 
         place = unread.fetch(called_as(method), nil)
@@ -420,7 +445,7 @@ module Sigfactory
     #: (Method, Array[Call], ?Hash[String, String]) -> Array[[String, [String?, String?]]]
     def self.types(method, calls, defaults = {})
       left = "so sigfactory leaves it untyped"
-      typed = method.parameters.select { TYPED_KINDS.include?(_1.kind) && _1.name }
+      typed = typed_parameters(method)
       passed = typed.to_h { [_1.name.to_s, []] } #: Hash[String, Array[String]]
       refused = {} #: Hash[String, String]
       calls.sort_by { [_1.path, _1.line] }.each do |call|
@@ -444,7 +469,9 @@ module Sigfactory
         typed.each do |parameter|
           name = parameter.name.to_s
           type = matched[name]
-          if type.nil? && defaults.key?(name)
+          if type == NO_KEYWORDS
+            next
+          elsif type.nil? && defaults.key?(name)
             passed.fetch(name) << defaults.fetch(name)
           elsif type.nil?
             refused[name] ||= "the call at #{place} leaves it to its default, #{left}"
@@ -478,6 +505,11 @@ module Sigfactory
       optional = positional.select { _1.kind == "opt" }
       rest = positional.any? { _1.kind == "rest" }
       given = call.arguments.map(&:last)
+      named = parameters.select { %w[keyreq key keyrest].include?(_1.kind) }
+      # Ruby hands the keywords of a call to a method with no keyword
+      # parameter as one Hash, its last positional argument.
+      hashed = keyword_rest && named.empty? && !call.keywords.empty?
+      given += [keyword_hash(call.keywords.values)] if hashed
       required = leading.size + trailing.size
       return nil if given.size < required || (!rest && given.size > required + optional.size)
 
@@ -489,10 +521,25 @@ module Sigfactory
 
       keywords = parameters.select { %w[keyreq key].include?(_1.kind) }
       return nil if keywords.any? { _1.kind == "keyreq" && !call.keywords.key?(_1.name.to_s) }
-      return nil unless parameters.any? { _1.kind == "keyrest" } || (call.keywords.keys - keywords.map { _1.name.to_s }).empty?
+      return nil unless hashed || parameters.any? { _1.kind == "keyrest" } || (call.keywords.keys - keywords.map { _1.name.to_s }).empty?
 
       keywords.each { found[_1.name.to_s] = call.keywords[_1.name.to_s] }
+      if keyword_rest && (rest_keyword = parameters.find { _1.kind == "keyrest" && _1.name })
+        others = call.keywords.reject { |key, _| keywords.any? { _1.name.to_s == key } }.values
+        found[rest_keyword.name.to_s] = others.empty? ? NO_KEYWORDS : Results.union(others)
+      end
       found
+    end
+
+    # The type of the Hash a call's keywords make, untyped when one value
+    # is: a Hash of an untyped value would hide that value inside a type
+    # the checks of a parameter take as known.
+    # @rbs values: Array[String]
+    #: (Array[String]) -> String
+    def self.keyword_hash(values)
+      return "untyped" if values.any? { Results.arms(_1).include?("untyped") }
+
+      "::Hash[::Symbol, #{Results.union(values)}]"
     end
 
     # Research, on only with SIGFACTORY_LITERAL_DEFAULTS=1: the type of each
