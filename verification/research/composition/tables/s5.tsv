@@ -1,0 +1,1354 @@
+owner	singleton	name	slot	type	place
+::AboutController	false	about	return	nil	about_controller.rbs:21
+::AboutController	false	chat	return	::String	about_controller.rbs:22
+::AboutController	false	four_oh_four	return	::String	about_controller.rbs:23
+::AboutController	false	privacy	return	::String	about_controller.rbs:24
+::ApplicationController	false	agent_is_spider?	return	untyped	application_controller.rbs:36
+::ApplicationController	false	check_for_read_only_mode	return	::Integer | bool	application_controller.rbs:37
+::ApplicationController	false	clear_session_cookie	return	untyped	application_controller.rbs:38
+::ApplicationController	false	clear_session_cookie?	return	untyped	application_controller.rbs:39
+::ApplicationController	false	find_user_from_rss_token	return	untyped	application_controller.rbs:40
+::ApplicationController	false	mini_profiler	return	untyped	application_controller.rbs:41
+::ApplicationController	false	prepare_exception_notifier	return	untyped	application_controller.rbs:42
+::ApplicationController	false	refill_story_page_cache	return	::Array[::Story] | ::Array[untyped] | nil	application_controller.rbs:43
+::ApplicationController	false	refill_story_page_cache	story	untyped	application_controller.rbs:43
+::ApplicationController	false	refill_story_page_cache	is_moderator	untyped	application_controller.rbs:43
+::ApplicationController	false	refill_story_page_cache	topic_story_ids_was	untyped	application_controller.rbs:43
+::ApplicationController	false	remove_unknown_cookies	return	untyped	application_controller.rbs:44
+::ApplicationController	false	require_no_user_or_redirect	return	::Integer | nil	application_controller.rbs:45
+::ApplicationController	false	set_traffic_style	return	::Array[::Array[::Integer | ::Symbol | ::String]] | bool | nil	application_controller.rbs:46
+::ApplicationController	false	show_title_h1	return	bool	application_controller.rbs:47
+::ApplicationController	true	caches_page	return	untyped	application_controller.rbs:48
+::ApplicationController	true	caches_page	actions	untyped	application_controller.rbs:48
+::ApplicationHelper	false	avatar_img	return	untyped	application_helper.rbs:6
+::ApplicationHelper	false	avatar_img	user	untyped	application_helper.rbs:6
+::ApplicationHelper	false	avatar_img	size	untyped	application_helper.rbs:6
+::ApplicationHelper	false	caption_of_button	return	::String	application_helper.rbs:7
+::ApplicationHelper	false	caption_of_button	record	untyped	application_helper.rbs:7
+::ApplicationHelper	false	comment_score_for_user	return	untyped	application_helper.rbs:8
+::ApplicationHelper	false	comment_score_for_user	comment	untyped	application_helper.rbs:8
+::ApplicationHelper	false	comment_score_for_user	user	untyped	application_helper.rbs:8
+::ApplicationHelper	false	divider_tag	return	untyped	application_helper.rbs:9
+::ApplicationHelper	false	errors_for	return	untyped	application_helper.rbs:10
+::ApplicationHelper	false	errors_for	object	untyped	application_helper.rbs:10
+::ApplicationHelper	false	excerpt_fragment_around_link	return	untyped	application_helper.rbs:11
+::ApplicationHelper	false	excerpt_fragment_around_link	html	untyped	application_helper.rbs:11
+::ApplicationHelper	false	excerpt_fragment_around_link	url	untyped	application_helper.rbs:11
+::ApplicationHelper	false	filtered_tags	return	::Tag::ActiveRecord_Relation	application_helper.rbs:12
+::ApplicationHelper	false	how_long_ago_label	return	untyped	application_helper.rbs:13
+::ApplicationHelper	false	how_long_ago_label	time	untyped	application_helper.rbs:13
+::ApplicationHelper	false	how_long_ago_link	return	untyped	application_helper.rbs:14
+::ApplicationHelper	false	how_long_ago_link	url	untyped	application_helper.rbs:14
+::ApplicationHelper	false	how_long_ago_link	time	untyped	application_helper.rbs:14
+::ApplicationHelper	false	inline_avatar_for	return	untyped	application_helper.rbs:15
+::ApplicationHelper	false	inline_avatar_for	viewer	untyped	application_helper.rbs:15
+::ApplicationHelper	false	inline_avatar_for	user	untyped	application_helper.rbs:15
+::ApplicationHelper	false	link_post	return	untyped	application_helper.rbs:16
+::ApplicationHelper	false	link_post	button_label	untyped	application_helper.rbs:16
+::ApplicationHelper	false	link_post	link	untyped	application_helper.rbs:16
+::ApplicationHelper	false	link_post	options	untyped	application_helper.rbs:16
+::ApplicationHelper	false	link_to_different_page	return	untyped	application_helper.rbs:17
+::ApplicationHelper	false	link_to_different_page	text	untyped	application_helper.rbs:17
+::ApplicationHelper	false	link_to_different_page	path	untyped	application_helper.rbs:17
+::ApplicationHelper	false	link_to_different_page	options	untyped	application_helper.rbs:17
+::ApplicationHelper	false	page_count	return	untyped	application_helper.rbs:18
+::ApplicationHelper	false	page_count	record_count	untyped	application_helper.rbs:18
+::ApplicationHelper	false	page_count	entries_per_page	untyped	application_helper.rbs:18
+::ApplicationHelper	false	page_numbers_for_pagination	return	::Array[untyped]	application_helper.rbs:19
+::ApplicationHelper	false	page_numbers_for_pagination	max	untyped	application_helper.rbs:19
+::ApplicationHelper	false	page_numbers_for_pagination	cur	untyped	application_helper.rbs:19
+::ApplicationHelper	false	possible_flag_warning	return	untyped	application_helper.rbs:20
+::ApplicationHelper	false	possible_flag_warning	showing_user	untyped	application_helper.rbs:20
+::ApplicationHelper	false	possible_flag_warning	user	untyped	application_helper.rbs:20
+::ApplicationHelper	false	tag	return	untyped	application_helper.rbs:21
+::ApplicationHelper	false	tag	name	untyped	application_helper.rbs:21
+::ApplicationHelper	false	tag	options	untyped	application_helper.rbs:21
+::ApplicationHelper	false	tag	open	untyped	application_helper.rbs:21
+::ApplicationHelper	false	tag	escape	untyped	application_helper.rbs:21
+::ApplicationHelper	false	tag_link	return	untyped	application_helper.rbs:22
+::ApplicationHelper	false	tag_link	tag	untyped	application_helper.rbs:22
+::ApplicationHelper	false	tag_link	options	untyped	application_helper.rbs:22
+::ApplicationHelper	false	upvoter_score	return	untyped	application_helper.rbs:23
+::ApplicationHelper	false	upvoter_score	score	untyped	application_helper.rbs:23
+::ApplicationHelper	false	user_token_link	return	untyped	application_helper.rbs:24
+::ApplicationHelper	false	user_token_link	url	untyped	application_helper.rbs:24
+::ApplicationMailer	false	check_email_blocklist	return	bool | nil	application_mailer.rbs:7
+::Authenticatable	false	authenticate_user	return	bool	authenticatable.rbs:10
+::Authenticatable	false	require_logged_in_admin	return	::Integer | bool | nil	authenticatable.rbs:11
+::Authenticatable	false	require_logged_in_moderator	return	::Integer | bool | nil	authenticatable.rbs:12
+::Authenticatable	false	require_logged_in_user	return	::Integer | bool	authenticatable.rbs:13
+::Authenticatable	false	require_logged_in_user_or_400	return	bool	authenticatable.rbs:14
+::AvatarsController	false	cache_avatar!	return	0	avatars_controller.rbs:22
+::AvatarsController	false	cache_avatar!	user	::User	avatars_controller.rbs:22
+::AvatarsController	false	cache_avatar!	size	untyped	avatars_controller.rbs:22
+::AvatarsController	false	cache_avatar!	image	untyped	avatars_controller.rbs:22
+::AvatarsController	false	content_type_for	return	::String	avatars_controller.rbs:23
+::AvatarsController	false	content_type_for	data	untyped	avatars_controller.rbs:23
+::AvatarsController	false	expire	return	::Integer	avatars_controller.rbs:24
+::AvatarsController	false	show	return	untyped	avatars_controller.rbs:25
+::BackstopMailbox	false	process	return	untyped	backstop_mailbox.rbs:3
+::BanNotificationMailer	false	notify	return	::Mail::Message	ban_notification_mailer.rbs:3
+::BanNotificationMailer	false	notify	user	untyped	ban_notification_mailer.rbs:3
+::BanNotificationMailer	false	notify	banner	untyped	ban_notification_mailer.rbs:3
+::BanNotificationMailer	false	notify	reason	untyped	ban_notification_mailer.rbs:3
+::BannedIpsController	false	comment_text	return	::String	banned_ips_controller.rbs:21
+::BannedIpsController	false	comment_text	comment	::String | nil	banned_ips_controller.rbs:21
+::BannedIpsController	false	index	return	::Hash[::String, untyped] | ::Hash[untyped, untyped] | ::String | nil	banned_ips_controller.rbs:22
+::BannedIpsController	false	sort_ips	return	::Array[::Integer]	banned_ips_controller.rbs:23
+::BannedIpsController	false	sort_ips	cidr	::String | nil	banned_ips_controller.rbs:23
+::CabinetController	false	index	return	::String	cabinet_controller.rbs:20
+::CabinetHelper	false	as_user	return	nil	cabinet_helper.rbs:8
+::CabinetHelper	false	as_user	user	untyped	cabinet_helper.rbs:8
+::CabinetHelper	false	debug_render	return	untyped	cabinet_helper.rbs:9
+::CabinetHelper	false	debug_render	args	untyped	cabinet_helper.rbs:9
+::CachePageJob	false	perform	return	untyped	cache_page_job.rbs:3
+::CachePageJob	false	perform	path	untyped	cache_page_job.rbs:3
+::CategoriesController	false	category_params	return	untyped	categories_controller.rbs:22
+::CategoriesController	false	create	return	::Integer	categories_controller.rbs:23
+::CategoriesController	false	edit	return	bool	categories_controller.rbs:24
+::CategoriesController	false	new	return	bool	categories_controller.rbs:25
+::CategoriesController	false	update	return	::Integer	categories_controller.rbs:26
+::Category	false	edit_user_id	return	untyped	category.rbs:142
+::Category	false	edit_user_id=	return	untyped	category.rbs:143
+::Category	false	log_modifications	return	::Moderation	category.rbs:144
+::Category	false	to_param	return	::String	category.rbs:145
+::Comment	false	as_json	return	::Hash[untyped, untyped]	comment.rbs:535
+::Comment	false	as_json	_options	untyped	comment.rbs:535
+::Comment	false	assign_initial_attributes	return	::Integer	comment.rbs:536
+::Comment	false	breaks_speed_limit?	return	::ActiveModel::Error | bool	comment.rbs:537
+::Comment	false	comment=	return	untyped	comment.rbs:538
+::Comment	false	comment=	com	untyped	comment.rbs:538
+::Comment	false	current_flagged?	return	untyped	comment.rbs:539
+::Comment	false	current_reply	return	untyped	comment.rbs:540
+::Comment	false	current_reply=	return	untyped	comment.rbs:541
+::Comment	false	current_upvoted?	return	untyped	comment.rbs:542
+::Comment	false	current_vote	return	untyped	comment.rbs:543
+::Comment	false	current_vote=	return	untyped	comment.rbs:544
+::Comment	false	delete_by_moderator	return	bool	comment.rbs:545
+::Comment	false	delete_by_moderator	user	untyped	comment.rbs:545
+::Comment	false	delete_by_moderator	reason	untyped	comment.rbs:545
+::Comment	false	delete_for_user	return	true	comment.rbs:546
+::Comment	false	delete_for_user	user	untyped	comment.rbs:546
+::Comment	false	delete_for_user	reason	untyped	comment.rbs:546
+::Comment	false	depth_permits_reply?	return	bool	comment.rbs:547
+::Comment	false	enqueue_hotspot_index	return	untyped	comment.rbs:548
+::Comment	false	generated_markeddown_comment	return	untyped	comment.rbs:549
+::Comment	false	gone_text	return	::String	comment.rbs:550
+::Comment	false	has_been_edited?	return	untyped	comment.rbs:551
+::Comment	false	is_deletable_by_user?	return	bool	comment.rbs:552
+::Comment	false	is_deletable_by_user?	user	untyped	comment.rbs:552
+::Comment	false	is_disownable_by_user?	return	untyped	comment.rbs:553
+::Comment	false	is_disownable_by_user?	user	untyped	comment.rbs:553
+::Comment	false	is_editable_by_user?	return	untyped	comment.rbs:554
+::Comment	false	is_editable_by_user?	user	untyped	comment.rbs:554
+::Comment	false	is_flaggable?	return	untyped	comment.rbs:555
+::Comment	false	is_flaggable?	user	untyped	comment.rbs:555
+::Comment	false	is_gone?	return	bool	comment.rbs:556
+::Comment	false	is_undeletable_by_user?	return	bool	comment.rbs:557
+::Comment	false	is_undeletable_by_user?	user	untyped	comment.rbs:557
+::Comment	false	log_hat_use	return	true | nil	comment.rbs:558
+::Comment	false	mailing_list_message_id	return	::String	comment.rbs:559
+::Comment	false	mark_submitter	return	untyped	comment.rbs:560
+::Comment	false	markeddown_comment	return	untyped	comment.rbs:561
+::Comment	false	parents	return	untyped	comment.rbs:562
+::Comment	false	parsed_links	return	untyped	comment.rbs:563
+::Comment	false	previewing	return	untyped	comment.rbs:564
+::Comment	false	previewing=	return	untyped	comment.rbs:565
+::Comment	false	record_initial_upvote	return	untyped	comment.rbs:566
+::Comment	false	recreate_links	return	untyped	comment.rbs:567
+::Comment	false	show_score_to_user?	return	untyped	comment.rbs:568
+::Comment	false	show_score_to_user?	u	untyped	comment.rbs:568
+::Comment	false	to_param	return	::String	comment.rbs:569
+::Comment	false	undelete_for_user	return	bool	comment.rbs:570
+::Comment	false	undelete_for_user	user	untyped	comment.rbs:570
+::Comment	false	update_associated_caches	return	bool	comment.rbs:571
+::Comment	false	update_score_and_recalculate!	return	untyped	comment.rbs:572
+::Comment	false	validate_commenter_hasnt_flagged_parent	return	::ActiveModel::Error | nil	comment.rbs:573
+::Comment	false	vote_summary	return	untyped	comment.rbs:574
+::Comment	false	vote_summary=	return	untyped	comment.rbs:575
+::Comment	false	vote_summary_for_moderator	return	untyped	comment.rbs:576
+::Comment	false	vote_summary_for_user	return	untyped	comment.rbs:577
+::Comment	true	/	return	::Comment	comment.rbs:586
+::Comment	true	/	short_id	untyped	comment.rbs:586
+::Comment	true	confidence_for	return	::BigDecimal | ::Integer	comment.rbs:587
+::Comment	true	confidence_for	score	untyped	comment.rbs:587
+::Comment	true	confidence_for	flags	untyped	comment.rbs:587
+::Comment	true	recent_threads	return	untyped	comment.rbs:588
+::Comment	true	recent_threads	user	untyped	comment.rbs:588
+::Comment	true	regenerate_markdown	return	nil	comment.rbs:589
+::Comment	true	story_threads	return	untyped	comment.rbs:590
+::Comment	true	story_threads	stories	untyped	comment.rbs:590
+::Comment	true	tokenize	return	untyped	comment.rbs:591
+::Comment	true	tokenize	comments	untyped	comment.rbs:591
+::Comment::Tokens	false	count	return	untyped	comment/tokens.rbs:10
+::Comment::Tokens	false	terms	return	untyped	comment/tokens.rbs:11
+::CommentRedirectCache	true	delete	return	untyped	comment_redirect_cache.rbs:4
+::CommentRedirectCache	true	delete	short_ids	untyped	comment_redirect_cache.rbs:4
+::CommentRedirectCache	true	write	return	untyped	comment_redirect_cache.rbs:5
+::CommentRedirectCache	true	write	short_id	untyped	comment_redirect_cache.rbs:5
+::CommentRedirectCache	true	write	target_path	untyped	comment_redirect_cache.rbs:5
+::CommentStat	true	daily_fill!	return	untyped	comment_stat.rbs:86
+::CommentVoteHydrator	false	[]	return	untyped	comment_vote_hydrator.rbs:7
+::CommentVoteHydrator	false	[]	index	untyped	comment_vote_hydrator.rbs:7
+::CommentVoteHydrator	false	any?	return	untyped	comment_vote_hydrator.rbs:8
+::CommentVoteHydrator	false	any?	*	-	comment_vote_hydrator.rbs:8
+::CommentVoteHydrator	false	any?	**	-	comment_vote_hydrator.rbs:8
+::CommentVoteHydrator	false	each	return	untyped	comment_vote_hydrator.rbs:9
+::CommentVoteHydrator	false	each_thread	return	nil	comment_vote_hydrator.rbs:10
+::CommentVoteHydrator	false	each_thread	stories	untyped	comment_vote_hydrator.rbs:10
+::CommentVoteHydrator	false	empty?	return	untyped	comment_vote_hydrator.rbs:11
+::CommentVoteHydrator	false	empty?	*	-	comment_vote_hydrator.rbs:11
+::CommentVoteHydrator	false	empty?	**	-	comment_vote_hydrator.rbs:11
+::CommentVoteHydrator	false	first	return	untyped	comment_vote_hydrator.rbs:12
+::CommentVoteHydrator	false	hydrate	return	untyped	comment_vote_hydrator.rbs:13
+::CommentVoteHydrator	false	hydrate	comment	untyped	comment_vote_hydrator.rbs:13
+::CommentVoteHydrator	false	initialize	return	void	comment_vote_hydrator.rbs:14
+::CommentVoteHydrator	false	initialize	comments	untyped	comment_vote_hydrator.rbs:14
+::CommentVoteHydrator	false	initialize	user	untyped	comment_vote_hydrator.rbs:14
+::CommentVoteHydrator	false	last	return	untyped	comment_vote_hydrator.rbs:15
+::CommentVoteHydrator	false	length	return	untyped	comment_vote_hydrator.rbs:16
+::CommentVoteHydrator	false	length	*	-	comment_vote_hydrator.rbs:16
+::CommentVoteHydrator	false	length	**	-	comment_vote_hydrator.rbs:16
+::CommentVoteHydrator	false	size	return	untyped	comment_vote_hydrator.rbs:17
+::CommentVoteHydrator	false	size	*	-	comment_vote_hydrator.rbs:17
+::CommentVoteHydrator	false	size	**	-	comment_vote_hydrator.rbs:17
+::CommentVoteHydrator::StoryThreadWindow	false	[]	return	untyped	comment_vote_hydrator/story_thread_window.rbs:6
+::CommentVoteHydrator::StoryThreadWindow	false	[]	index	untyped	comment_vote_hydrator/story_thread_window.rbs:6
+::CommentVoteHydrator::StoryThreadWindow	false	each	return	untyped	comment_vote_hydrator/story_thread_window.rbs:7
+::CommentVoteHydrator::StoryThreadWindow	false	empty?	return	untyped	comment_vote_hydrator/story_thread_window.rbs:8
+::CommentVoteHydrator::StoryThreadWindow	false	first	return	untyped	comment_vote_hydrator/story_thread_window.rbs:9
+::CommentVoteHydrator::StoryThreadWindow	false	initialize	return	void	comment_vote_hydrator/story_thread_window.rbs:10
+::CommentVoteHydrator::StoryThreadWindow	false	initialize	hydrator	untyped	comment_vote_hydrator/story_thread_window.rbs:10
+::CommentVoteHydrator::StoryThreadWindow	false	initialize	from	untyped	comment_vote_hydrator/story_thread_window.rbs:10
+::CommentVoteHydrator::StoryThreadWindow	false	initialize	size	untyped	comment_vote_hydrator/story_thread_window.rbs:10
+::CommentVoteHydrator::StoryThreadWindow	false	last	return	untyped	comment_vote_hydrator/story_thread_window.rbs:11
+::CommentVoteHydrator::StoryThreadWindow	false	length	return	untyped	comment_vote_hydrator/story_thread_window.rbs:12
+::CommentVoteHydrator::StoryThreadWindow	false	size	return	untyped	comment_vote_hydrator/story_thread_window.rbs:13
+::CommentsController	false	create	return	::Integer | ::String | nil	comments_controller.rbs:23
+::CommentsController	false	delete	return	::String	comments_controller.rbs:24
+::CommentsController	false	disown	return	::Integer | ::String	comments_controller.rbs:25
+::CommentsController	false	edit	return	::String	comments_controller.rbs:26
+::CommentsController	false	find_comment	return	untyped	comments_controller.rbs:27
+::CommentsController	false	flag	return	::String	comments_controller.rbs:28
+::CommentsController	false	index	return	::String	comments_controller.rbs:29
+::CommentsController	false	preview	return	::String	comments_controller.rbs:30
+::CommentsController	false	preview	comment	untyped	comments_controller.rbs:30
+::CommentsController	false	redirect_from_short_id	return	untyped	comments_controller.rbs:31
+::CommentsController	false	render_created_comment	return	::Integer | ::String	comments_controller.rbs:32
+::CommentsController	false	render_created_comment	comment	untyped	comments_controller.rbs:32
+::CommentsController	false	render_created_comment	show_tree_lines	untyped	comments_controller.rbs:32
+::CommentsController	false	reply	return	::String | nil	comments_controller.rbs:33
+::CommentsController	false	show	return	::Integer | ::String	comments_controller.rbs:34
+::CommentsController	false	show_short_id	return	::String	comments_controller.rbs:35
+::CommentsController	false	undelete	return	::String	comments_controller.rbs:36
+::CommentsController	false	unvote	return	::Integer | ::String	comments_controller.rbs:37
+::CommentsController	false	update	return	::Integer | ::String | true	comments_controller.rbs:38
+::CommentsController	false	upvote	return	::Integer | ::String	comments_controller.rbs:39
+::CommentsController	false	upvoted	return	::String	comments_controller.rbs:40
+::CommentsController	false	user_comments	return	::String	comments_controller.rbs:41
+::CommentsController	false	user_threads	return	::CommentVoteHydrator | ::Integer	comments_controller.rbs:42
+::CreateStoryCardJob	false	perform	return	0 | nil	create_story_card_job.rbs:3
+::CreateStoryCardJob	false	perform	story	untyped	create_story_card_job.rbs:3
+::Diffbot	true	get_story_text	return	untyped	diffbot.rbs:5
+::Diffbot	true	get_story_text	url	untyped	diffbot.rbs:5
+::Diffbot	true	try_fetch_diffbot	return	untyped	diffbot.rbs:6
+::Diffbot	true	try_fetch_diffbot	url	untyped	diffbot.rbs:6
+::Domain	false	ban_by_user_for_reason!	return	true	domain.rbs:270
+::Domain	false	ban_by_user_for_reason!	banner	untyped	domain.rbs:270
+::Domain	false	ban_by_user_for_reason!	reason	untyped	domain.rbs:270
+::Domain	false	banned?	return	bool	domain.rbs:271
+::Domain	false	banned_at_and_reason_set_together	return	::ActiveModel::Error | nil	domain.rbs:272
+::Domain	false	find_or_create_origin	return	::Origin | nil	domain.rbs:273
+::Domain	false	find_or_create_origin	url	untyped	domain.rbs:273
+::Domain	false	n_submitters	return	untyped	domain.rbs:274
+::Domain	false	refresh_origins!	return	nil	domain.rbs:275
+::Domain	false	selector=	return	untyped	domain.rbs:276
+::Domain	false	selector=	s	untyped	domain.rbs:276
+::Domain	false	selector_regexp	return	::Regexp	domain.rbs:277
+::Domain	false	to_param	return	::String	domain.rbs:278
+::Domain	false	unban_by_user_for_reason!	return	true	domain.rbs:279
+::Domain	false	unban_by_user_for_reason!	banner	untyped	domain.rbs:279
+::Domain	false	unban_by_user_for_reason!	reason	untyped	domain.rbs:279
+::Domain	false	update_origins	return	nil	domain.rbs:280
+::Domain	false	valid_selector	return	::ActiveModel::Error | ::Regexp | nil	domain.rbs:281
+::Domain	true	/	return	::Domain	domain.rbs:283
+::Domain	true	/	domain	untyped	domain.rbs:283
+::EmailBlocklistValidation	false	email_blocklist	return	::ActiveModel::Error | nil	email_blocklist_validation.rbs:6
+::EmailBlocklistValidation	false	email_on_blocklist?	return	bool	email_blocklist_validation.rbs:7
+::EmailBlocklistValidation	false	email_on_blocklist?	email	untyped	email_blocklist_validation.rbs:7
+::EmailBlocklistValidation	true	email_on_blocklist?	return	untyped	email_blocklist_validation.rbs:8
+::EmailBlocklistValidation	true	email_on_blocklist?	email	untyped	email_blocklist_validation.rbs:8
+::EmailMessageMailer	false	notify	return	::Mail::Message	email_message_mailer.rbs:3
+::EmailMessageMailer	false	notify	message	untyped	email_message_mailer.rbs:3
+::EmailMessageMailer	false	notify	user	untyped	email_message_mailer.rbs:3
+::EmailModMailMessageMailer	false	notify	return	::Mail::Message	email_mod_mail_message_mailer.rbs:3
+::EmailModMailMessageMailer	false	notify	mod_mail_message	untyped	email_mod_mail_message_mailer.rbs:3
+::EmailModMailMessageMailer	false	notify	user	untyped	email_mod_mail_message_mailer.rbs:3
+::EmailReplyMailer	false	mention	return	::Mail::Message	email_reply_mailer.rbs:3
+::EmailReplyMailer	false	mention	comment	untyped	email_reply_mailer.rbs:3
+::EmailReplyMailer	false	mention	user	untyped	email_reply_mailer.rbs:3
+::EmailReplyMailer	false	reply	return	::Mail::Message	email_reply_mailer.rbs:4
+::EmailReplyMailer	false	reply	comment	untyped	email_reply_mailer.rbs:4
+::EmailReplyMailer	false	reply	user	untyped	email_reply_mailer.rbs:4
+::EmailReplyMailer	false	set_headers	return	untyped	email_reply_mailer.rbs:5
+::FetchEmailBlocklistJob	false	decode_response	return	::String | nil	fetch_email_blocklist_job.rbs:6
+::FetchEmailBlocklistJob	false	decode_response	response	untyped	fetch_email_blocklist_job.rbs:6
+::FetchEmailBlocklistJob	false	perform	return	::Integer	fetch_email_blocklist_job.rbs:7
+::FetchEmailBlocklistJob	false	request_blocklist	return	untyped	fetch_email_blocklist_job.rbs:8
+::FetchEmailBlocklistJob	false	valid_response?	return	bool	fetch_email_blocklist_job.rbs:9
+::FetchEmailBlocklistJob	false	valid_response?	blocklist	untyped	fetch_email_blocklist_job.rbs:9
+::FetchEmailBlocklistJob	false	write_blocklist	return	::Integer	fetch_email_blocklist_job.rbs:10
+::FetchEmailBlocklistJob	false	write_blocklist	email_blocklist_content	::String | nil	fetch_email_blocklist_job.rbs:10
+::FetchIanaTldsJob	false	decode_response	return	untyped	fetch_iana_tlds_job.rbs:5
+::FetchIanaTldsJob	false	decode_response	response	untyped	fetch_iana_tlds_job.rbs:5
+::FetchIanaTldsJob	false	perform	return	::Integer	fetch_iana_tlds_job.rbs:6
+::FetchIanaTldsJob	false	write_iana_tlds	return	::Integer	fetch_iana_tlds_job.rbs:7
+::FetchIanaTldsJob	false	write_iana_tlds	iana_tlds_content	untyped	fetch_iana_tlds_job.rbs:7
+::FetchIanaTldsJob	true	tlds	return	untyped	fetch_iana_tlds_job.rbs:8
+::FiltersController	false	index	return	untyped	filters_controller.rbs:22
+::FiltersController	false	update	return	::Integer	filters_controller.rbs:23
+::FlaggedCommenters	false	aggregates	return	untyped	flagged_commenters.rbs:5
+::FlaggedCommenters	false	avg_sum_flags	return	untyped	flagged_commenters.rbs:6
+::FlaggedCommenters	false	cache_time	return	untyped	flagged_commenters.rbs:7
+::FlaggedCommenters	false	check_list_for	return	untyped	flagged_commenters.rbs:8
+::FlaggedCommenters	false	check_list_for	showing_user	untyped	flagged_commenters.rbs:8
+::FlaggedCommenters	false	commenters	return	untyped	flagged_commenters.rbs:9
+::FlaggedCommenters	false	initialize	return	void	flagged_commenters.rbs:10
+::FlaggedCommenters	false	initialize	interval	untyped	flagged_commenters.rbs:10
+::FlaggedCommenters	false	initialize	cache_time	untyped	flagged_commenters.rbs:10
+::FlaggedCommenters	false	interval	return	untyped	flagged_commenters.rbs:11
+::FlaggedCommenters	false	period	return	untyped	flagged_commenters.rbs:12
+::FlaggedCommenters	false	stddev_sum_flags	return	untyped	flagged_commenters.rbs:13
+::FullTextSearch	true	[]	return	::Module	full_text_search.rbs:3
+::FullTextSearch	true	[]	cols	untyped	full_text_search.rbs:3
+::Github	true	enabled?	return	untyped	github.rbs:3
+::Github	true	oauth_auth_url	return	::String	github.rbs:4
+::Github	true	oauth_auth_url	state	untyped	github.rbs:4
+::Github	true	revoke_token	return	untyped	github.rbs:5
+::Github	true	revoke_token	token	untyped	github.rbs:5
+::Github	true	token_and_user_from_code	return	::Array[nil] | ::Array[untyped]	github.rbs:6
+::Github	true	token_and_user_from_code	code	untyped	github.rbs:6
+::Hat	false	assign_short_id	return	untyped	hat.rbs:265
+::Hat	false	doff_by_user_with_reason	return	true	hat.rbs:266
+::Hat	false	doff_by_user_with_reason	user	untyped	hat.rbs:266
+::Hat	false	doff_by_user_with_reason	reason	untyped	hat.rbs:266
+::Hat	false	log_moderation	return	true	hat.rbs:267
+::Hat	false	sanitized_link	return	untyped	hat.rbs:268
+::Hat	false	to_param	return	::String	hat.rbs:269
+::Hat	false	to_txt	return	::String	hat.rbs:270
+::HatRequest	false	approve_by_user_for_reason!	return	untyped	hat_request.rbs:196
+::HatRequest	false	approve_by_user_for_reason!	user	untyped	hat_request.rbs:196
+::HatRequest	false	approve_by_user_for_reason!	reason	untyped	hat_request.rbs:196
+::HatRequest	false	reject_by_user_for_reason!	return	untyped	hat_request.rbs:197
+::HatRequest	false	reject_by_user_for_reason!	user	untyped	hat_request.rbs:197
+::HatRequest	false	reject_by_user_for_reason!	reason	untyped	hat_request.rbs:197
+::HatRequest	false	rejection_comment	return	untyped	hat_request.rbs:198
+::HatRequest	false	rejection_comment=	return	untyped	hat_request.rbs:199
+::HatRequestsController	false	approve	return	untyped	hat_requests_controller.rbs:21
+::HatRequestsController	false	create	return	::Integer | ::String	hat_requests_controller.rbs:22
+::HatRequestsController	false	index	return	untyped	hat_requests_controller.rbs:23
+::HatRequestsController	false	new	return	::String	hat_requests_controller.rbs:24
+::HatRequestsController	false	reject	return	untyped	hat_requests_controller.rbs:25
+::HatsController	false	doff	return	::String	hats_controller.rbs:22
+::HatsController	false	doff_by_user	return	::Integer	hats_controller.rbs:23
+::HatsController	false	edit	return	::String	hats_controller.rbs:24
+::HatsController	false	find_hat!	return	untyped	hats_controller.rbs:25
+::HatsController	false	index	return	nil	hats_controller.rbs:26
+::HatsController	false	only_hat_user_or_moderator	return	::Integer | bool	hats_controller.rbs:27
+::HatsController	false	update_by_recreating	return	::Integer	hats_controller.rbs:28
+::HatsController	false	update_in_place	return	::Integer	hats_controller.rbs:29
+::HatsHelper	false	hat_text	return	untyped	hats_helper.rbs:8
+::HatsHelper	false	hat_text	hat	untyped	hats_helper.rbs:8
+::HatsHelper	false	hat_text	hl	untyped	hats_helper.rbs:8
+::HatsHelper	false	styled_hat	return	untyped	hats_helper.rbs:9
+::HatsHelper	false	styled_hat	hat	untyped	hats_helper.rbs:9
+::HiddenStory	true	hide_story_for_user	return	true | nil	hidden_story.rbs:146
+::HiddenStory	true	hide_story_for_user	story	untyped	hidden_story.rbs:146
+::HiddenStory	true	hide_story_for_user	user	untyped	hidden_story.rbs:146
+::HiddenStory	true	unhide_story_for_user	return	true | nil	hidden_story.rbs:147
+::HiddenStory	true	unhide_story_for_user	story	untyped	hidden_story.rbs:147
+::HiddenStory	true	unhide_story_for_user	user	untyped	hidden_story.rbs:147
+::HotspotDoc	false	recalculate	return	untyped	hotspot_doc.rbs:194
+::HotspotDoc	false	recalculate	weights	untyped	hotspot_doc.rbs:194
+::HotspotDoc	false	row	return	untyped	hotspot_doc.rbs:195
+::HotspotDoc	true	build_all	return	untyped	hotspot_doc.rbs:199
+::HotspotDoc	true	build_all	comments	untyped	hotspot_doc.rbs:199
+::HotspotDoc	true	build_all	bad_ids	untyped	hotspot_doc.rbs:199
+::HotspotDoc	true	build_all	weights	untyped	hotspot_doc.rbs:199
+::HotspotDoc	true	expire!	return	untyped	hotspot_doc.rbs:200
+::HotspotDoc	true	min_logit	return	untyped	hotspot_doc.rbs:201
+::HotspotDoc	true	rebuild!	return	nil	hotspot_doc.rbs:202
+::HotspotDoc	true	recalculate_all!	return	nil	hotspot_doc.rbs:203
+::HotspotDoc	true	sync!	return	untyped	hotspot_doc.rbs:204
+::HotspotDoc	true	sync!	comment	untyped	hotspot_doc.rbs:204
+::HotspotIndexJob	false	perform	return	::Array[untyped] | nil	hotspot_index_job.rbs:3
+::HotspotIndexJob	false	perform	comment	untyped	hotspot_index_job.rbs:3
+::HotspotRefreshJob	false	perform	return	nil	hotspot_refresh_job.rbs:3
+::HotspotRefreshJob	false	perform	from_scratch	untyped	hotspot_refresh_job.rbs:3
+::HotspotTerm	true	all_doc_frequencies	return	untyped	hotspot_term.rbs:90
+::HotspotTerm	true	all_doc_frequencies	terms	untyped	hotspot_term.rbs:90
+::HotspotTerm	true	log_odds	return	::Array[::Float]	hotspot_term.rbs:91
+::HotspotTerm	true	log_odds	bad	untyped	hotspot_term.rbs:91
+::HotspotTerm	true	log_odds	bad_total	untyped	hotspot_term.rbs:91
+::HotspotTerm	true	log_odds	good	untyped	hotspot_term.rbs:91
+::HotspotTerm	true	log_odds	good_total	untyped	hotspot_term.rbs:91
+::HotspotTerm	true	refresh!	return	nil	hotspot_term.rbs:92
+::HotspotTerm	true	weights	return	::Hash[untyped, untyped]	hotspot_term.rbs:93
+::HotspotTermCount	true	add!	return	untyped	hotspot_term_count.rbs:86
+::HotspotTermCount	true	add!	terms	untyped	hotspot_term_count.rbs:86
+::HotspotTermCount	true	reconcile!	return	untyped	hotspot_term_count.rbs:87
+::HotspotTermCount	true	reconcile!	deltas	untyped	hotspot_term_count.rbs:87
+::HotspotTermCount	true	remove!	return	untyped	hotspot_term_count.rbs:88
+::HotspotTermCount	true	remove!	terms	untyped	hotspot_term_count.rbs:88
+::HtmlEncoder	true	decode	return	untyped	html_encoder.rbs:4
+::HtmlEncoder	true	decode	encoded_string	untyped	html_encoder.rbs:4
+::HtmlEncoder	true	encode	return	untyped	html_encoder.rbs:5
+::HtmlEncoder	true	encode	string	untyped	html_encoder.rbs:5
+::HtmlEncoder	true	encode	type	untyped	html_encoder.rbs:5
+::InactiveUser	true	disown!	return	bool	inactive_user.rbs:3
+::InactiveUser	true	disown!	comment_or_story	untyped	inactive_user.rbs:3
+::InactiveUser	true	disown_all_by_author!	return	bool	inactive_user.rbs:4
+::InactiveUser	true	disown_all_by_author!	author	untyped	inactive_user.rbs:4
+::InactiveUser	true	inactive_user	return	::User	inactive_user.rbs:5
+::InactiveUser	true	refresh_counts!	return	bool	inactive_user.rbs:6
+::InactiveUser	true	refresh_counts!	user	untyped	inactive_user.rbs:6
+::InboxController	false	all	return	::String | nil	inbox_controller.rbs:22
+::InboxController	false	apply_current_vote	return	::CommentVoteHydrator	inbox_controller.rbs:23
+::InboxController	false	index	return	::Integer	inbox_controller.rbs:24
+::InboxController	false	set_page	return	::Integer | nil	inbox_controller.rbs:25
+::InboxController	false	unread	return	::String	inbox_controller.rbs:26
+::InboxController	false	update_read_at	return	untyped	inbox_controller.rbs:27
+::InboxMailbox	false	forcibly_convert_to_utf8	return	untyped	inbox_mailbox.rbs:5
+::InboxMailbox	false	forcibly_convert_to_utf8	string	nil	inbox_mailbox.rbs:5
+::InboxMailbox	false	parent	return	::Comment | ::Story | nil	inbox_mailbox.rbs:6
+::InboxMailbox	false	process	return	true	inbox_mailbox.rbs:7
+::InboxMailbox	false	required_info	return	untyped	inbox_mailbox.rbs:8
+::InboxMailbox	false	sending_user	return	::User | nil	inbox_mailbox.rbs:9
+::InboxMailbox	false	tidy	return	untyped	inbox_mailbox.rbs:10
+::InboxMailbox	false	tidy	body	untyped	inbox_mailbox.rbs:10
+::InboxMailbox	false	user_token	return	untyped	inbox_mailbox.rbs:11
+::IntervalHelper	false	time_interval	return	untyped	interval_helper.rbs:6
+::IntervalHelper	false	time_interval	param	untyped	interval_helper.rbs:6
+::IntervalHelper	true	interval_start	return	untyped	interval_helper.rbs:7
+::IntervalHelper	true	interval_start	length	untyped	interval_helper.rbs:7
+::Invitation	false	create_code	return	nil	invitation.rbs:246
+::Invitation	false	send_email	return	untyped	invitation.rbs:247
+::InvitationMailer	false	invitation	return	::Mail::Message	invitation_mailer.rbs:3
+::InvitationMailer	false	invitation	invitation	untyped	invitation_mailer.rbs:3
+::InvitationRequest	false	create_code	return	nil	invitation_request.rbs:228
+::InvitationRequest	false	markeddown_memo	return	untyped	invitation_request.rbs:229
+::InvitationRequest	false	send_email	return	untyped	invitation_request.rbs:230
+::InvitationRequest	true	verified_count	return	untyped	invitation_request.rbs:232
+::InvitationRequestMailer	false	invitation_request	return	::Mail::Message	invitation_request_mailer.rbs:3
+::InvitationRequestMailer	false	invitation_request	invitation_request	untyped	invitation_request_mailer.rbs:3
+::InvitationsController	false	build	return	::Integer | (::InvitationRequest & ::InvitationRequest::_Unsaved)	invitations_controller.rbs:23
+::InvitationsController	false	confirm_email	return	::Integer	invitations_controller.rbs:24
+::InvitationsController	false	create	return	::Integer | nil	invitations_controller.rbs:25
+::InvitationsController	false	create_by_request	return	::Integer | ::String	invitations_controller.rbs:26
+::InvitationsController	false	delete_request	return	::Integer	invitations_controller.rbs:27
+::InvitationsController	false	index	return	::Integer | ::InvitationRequest::ActiveRecord_Relation	invitations_controller.rbs:28
+::InvitationsController	false	send_for_request	return	::Integer	invitations_controller.rbs:29
+::Keystore	true	get	return	::Keystore | nil	keystore.rbs:87
+::Keystore	true	get	key	untyped	keystore.rbs:87
+::Keystore	true	increment_value_for	return	untyped	keystore.rbs:88
+::Keystore	true	increment_value_for	key	untyped	keystore.rbs:88
+::Keystore	true	increment_value_for	amount	untyped	keystore.rbs:88
+::Keystore	true	incremented_value_for	return	untyped	keystore.rbs:89
+::Keystore	true	incremented_value_for	key	untyped	keystore.rbs:89
+::Keystore	true	incremented_value_for	amount	untyped	keystore.rbs:89
+::Keystore	true	put	return	bool	keystore.rbs:90
+::Keystore	true	put	key	untyped	keystore.rbs:90
+::Keystore	true	put	value	untyped	keystore.rbs:90
+::Keystore	true	readthrough_cache	return	untyped	keystore.rbs:91
+::Keystore	true	readthrough_cache	key	untyped	keystore.rbs:91
+::Keystore	true	validate_input_key	return	nil	keystore.rbs:92
+::Keystore	true	validate_input_key	key	untyped	keystore.rbs:92
+::Keystore	true	value_for	return	::Integer | nil	keystore.rbs:93
+::Keystore	true	value_for	key	untyped	keystore.rbs:93
+::Link	false	url=	return	::Comment | ::Story | nil	link.rbs:220
+::Link	false	url=	u	untyped	link.rbs:220
+::Link	false	valid_url	return	::ActiveModel::Error | nil	link.rbs:222
+::Link	false	validate_from_presence_xor	return	::ActiveModel::Error | nil	link.rbs:223
+::Link	false	validate_only_one_to	return	::ActiveModel::Error | nil	link.rbs:224
+::Link	true	recreate_from_comment!	return	untyped	link.rbs:225
+::Link	true	recreate_from_comment!	c	untyped	link.rbs:225
+::Link	true	recreate_from_story!	return	untyped	link.rbs:226
+::Link	true	recreate_from_story!	s	untyped	link.rbs:226
+::Link	true	refresh_normalized_urls!	return	nil	link.rbs:227
+::LoginController	false	find_twofa_user	return	::User | nil	login_controller.rbs:23
+::LoginController	false	forgot_password	return	::String	login_controller.rbs:24
+::LoginController	false	index	return	untyped	login_controller.rbs:25
+::LoginController	false	login	return	untyped	login_controller.rbs:26
+::LoginController	false	logout	return	::Integer	login_controller.rbs:27
+::LoginController	false	reset_password	return	::String | nil	login_controller.rbs:28
+::LoginController	false	set_new_password	return	::Integer | ::String | nil	login_controller.rbs:29
+::LoginController	false	twofa	return	::Integer | nil	login_controller.rbs:30
+::LoginController	false	twofa_verify	return	::Integer	login_controller.rbs:31
+::Markdowner	true	convert_images_to_links	return	untyped	markdowner.rbs:5
+::Markdowner	true	convert_images_to_links	node	untyped	markdowner.rbs:5
+::Markdowner	true	link_username_mentions	return	nil	markdowner.rbs:6
+::Markdowner	true	link_username_mentions	node	untyped	markdowner.rbs:6
+::Markdowner	true	link_username_mentions	as_of	untyped	markdowner.rbs:6
+::Markdowner	true	rerender_db_markdown!	return	nil	markdowner.rbs:7
+::Markdowner	true	to_html	return	untyped	markdowner.rbs:8
+::Markdowner	true	to_html	text	untyped	markdowner.rbs:8
+::Markdowner	true	to_html	allow_images	untyped	markdowner.rbs:8
+::Markdowner	true	to_html	as_of	untyped	markdowner.rbs:8
+::Markdowner	true	to_raw	return	untyped	markdowner.rbs:9
+::Markdowner	true	to_raw	text	untyped	markdowner.rbs:9
+::Markdowner	true	walk_text_nodes	return	untyped	markdowner.rbs:10
+::Markdowner	true	walk_text_nodes	node	untyped	markdowner.rbs:10
+::Mastodon	true	accept_follow_request	return	nil	mastodon.rbs:5
+::Mastodon	true	accept_follow_request	id	untyped	mastodon.rbs:5
+::Mastodon	true	add_list_accounts	return	nil	mastodon.rbs:6
+::Mastodon	true	add_list_accounts	accts	untyped	mastodon.rbs:6
+::Mastodon	true	delete_post	return	untyped	mastodon.rbs:7
+::Mastodon	true	delete_post	story	untyped	mastodon.rbs:7
+::Mastodon	true	enabled?	return	untyped	mastodon.rbs:8
+::Mastodon	true	follow_account	return	nil	mastodon.rbs:9
+::Mastodon	true	follow_account	id	untyped	mastodon.rbs:9
+::Mastodon	true	get_account_id	return	untyped	mastodon.rbs:10
+::Mastodon	true	get_account_id	acct	untyped	mastodon.rbs:10
+::Mastodon	true	get_bot_credentials!	return	bool | nil	mastodon.rbs:11
+::Mastodon	true	get_follow_requests	return	untyped	mastodon.rbs:12
+::Mastodon	true	get_list_accounts	return	untyped	mastodon.rbs:13
+::Mastodon	true	post	return	untyped	mastodon.rbs:14
+::Mastodon	true	post	status	untyped	mastodon.rbs:14
+::Mastodon	true	remove_list_accounts	return	nil	mastodon.rbs:15
+::Mastodon	true	remove_list_accounts	ids	untyped	mastodon.rbs:15
+::Mastodon	true	unfollow_account	return	nil	mastodon.rbs:16
+::Mastodon	true	unfollow_account	id	untyped	mastodon.rbs:16
+::MastodonApp	false	oauth_auth_url	return	::String	mastodon_app.rbs:145
+::MastodonApp	false	oauth_auth_url	mastodon_state	untyped	mastodon_app.rbs:145
+::MastodonApp	false	redirect_uri	return	::String	mastodon_app.rbs:146
+::MastodonApp	false	register_app!	return	::ActiveModel::Error | true | nil	mastodon_app.rbs:147
+::MastodonApp	false	revoke_token	return	untyped	mastodon_app.rbs:148
+::MastodonApp	false	revoke_token	token	untyped	mastodon_app.rbs:148
+::MastodonApp	false	token_and_user_from_code	return	::ActiveModel::Error | ::Array[nil] | ::Array[untyped] | nil	mastodon_app.rbs:149
+::MastodonApp	false	token_and_user_from_code	code	untyped	mastodon_app.rbs:149
+::MastodonApp	true	find_or_register	return	::MastodonApp | (::MastodonApp & ::MastodonApp::_Unsaved) | nil	mastodon_app.rbs:151
+::MastodonApp	true	find_or_register	instance_name	untyped	mastodon_app.rbs:151
+::MastodonApp	true	sanitized_instance_name	return	untyped	mastodon_app.rbs:152
+::MastodonApp	true	sanitized_instance_name	instance_name	untyped	mastodon_app.rbs:152
+::MastodonSyncListJob	false	perform	return	nil	mastodon_sync_list_job.rbs:3
+::MastodonSyncListJob	false	perform	args	untyped	mastodon_sync_list_job.rbs:3
+::Message	false	as_json	return	untyped	message.rbs:301
+::Message	false	as_json	_options	untyped	message.rbs:301
+::Message	false	assign_short_id	return	untyped	message.rbs:302
+::Message	false	author_username	return	::String | nil	message.rbs:303
+::Message	false	check_for_both_deleted	return	untyped	message.rbs:304
+::Message	false	linkified_body	return	untyped	message.rbs:305
+::Message	false	plaintext_body	return	"" | ::String	message.rbs:306
+::Message	false	recipient_username	return	untyped	message.rbs:307
+::Message	false	recipient_username=	return	untyped	message.rbs:308
+::Message	false	recipient_username=	username	untyped	message.rbs:308
+::Message	false	to_param	return	::String	message.rbs:309
+::MessagesController	false	batch_delete	return	::Integer	messages_controller.rbs:23
+::MessagesController	false	create	return	::Integer | ::String	messages_controller.rbs:24
+::MessagesController	false	destroy	return	::Integer	messages_controller.rbs:25
+::MessagesController	false	find_message	return	bool	messages_controller.rbs:26
+::MessagesController	false	index	return	untyped	messages_controller.rbs:27
+::MessagesController	false	keep_as_new	return	::Integer	messages_controller.rbs:28
+::MessagesController	false	message_params	return	untyped	messages_controller.rbs:29
+::MessagesController	false	mod_note	return	::Integer	messages_controller.rbs:30
+::MessagesController	false	sent	return	::String	messages_controller.rbs:31
+::MessagesController	false	show	return	untyped	messages_controller.rbs:32
+::Mod::ActivitiesController	false	index	return	::ModActivity::ActiveRecord_Relation	mod/activities_controller.rbs:22
+::Mod::CommentsController	false	destroy	return	::Integer | ::String	mod/comments_controller.rbs:21
+::Mod::CommentsController	false	find_comment	return	::Comment | nil	mod/comments_controller.rbs:22
+::Mod::DomainsBanController	false	create_and_ban	return	::Integer | ::String	mod/domains_ban_controller.rbs:21
+::Mod::DomainsBanController	false	domain_params	return	untyped	mod/domains_ban_controller.rbs:22
+::Mod::DomainsBanController	false	find_or_initialize_domain	return	::Domain & ::Domain::_Unsaved	mod/domains_ban_controller.rbs:23
+::Mod::DomainsBanController	false	update	return	::Integer | ::String	mod/domains_ban_controller.rbs:24
+::Mod::DomainsController	false	create	return	::Integer | ::String	mod/domains_controller.rbs:22
+::Mod::DomainsController	false	domain_params	return	untyped	mod/domains_controller.rbs:23
+::Mod::DomainsController	false	edit	return	bool	mod/domains_controller.rbs:24
+::Mod::DomainsController	false	find_or_initialize_domain	return	::Domain & ::Domain::_Unsaved	mod/domains_controller.rbs:25
+::Mod::DomainsController	false	path_of_form	return	untyped	mod/domains_controller.rbs:26
+::Mod::DomainsController	false	path_of_form	domain	untyped	mod/domains_controller.rbs:26
+::Mod::DomainsController	false	update	return	::Integer | ::String	mod/domains_controller.rbs:27
+::Mod::DomainsController::HelperMethods	false	path_of_form	return	untyped	mod/domains_controller/helper_methods.rbs:9
+::Mod::DomainsController::HelperMethods	false	path_of_form	*	-	mod/domains_controller/helper_methods.rbs:9
+::Mod::DomainsController::HelperMethods	false	path_of_form	**	-	mod/domains_controller/helper_methods.rbs:9
+::Mod::FlaggedController	false	commenters	return	untyped	mod/flagged_controller.rbs:21
+::Mod::MailMessagesController	false	create	return	::Integer	mod/mail_messages_controller.rbs:21
+::Mod::MailMessagesController	false	mod_mail_message_params	return	untyped	mod/mail_messages_controller.rbs:22
+::Mod::MailsController	false	create	return	::Integer | ::String	mod/mails_controller.rbs:22
+::Mod::MailsController	false	edit	return	nil	mod/mails_controller.rbs:23
+::Mod::MailsController	false	index	return	untyped	mod/mails_controller.rbs:24
+::Mod::MailsController	false	mod_mail_params	return	untyped	mod/mails_controller.rbs:25
+::Mod::MailsController	false	new	return	::ModMail & ::ModMail::_Unsaved	mod/mails_controller.rbs:26
+::Mod::MailsController	false	new_mod_mail	return	::ModMail & ::ModMail::_Unsaved	mod/mails_controller.rbs:27
+::Mod::MailsController	false	parse_references_and_recipients	return	untyped	mod/mails_controller.rbs:28
+::Mod::MailsController	false	set_mod_mail	return	::ModMail | nil	mod/mails_controller.rbs:29
+::Mod::MailsController	false	show	return	untyped	mod/mails_controller.rbs:30
+::Mod::MailsController	false	update	return	::Integer | ::String	mod/mails_controller.rbs:31
+::Mod::ModController	false	default_periods	return	::Array[::String]	mod/mod_controller.rbs:21
+::Mod::ModController	false	period	return	untyped	mod/mod_controller.rbs:22
+::Mod::ModController	false	period	query	untyped	mod/mod_controller.rbs:22
+::Mod::ModInboxController	false	all	return	::Array[::String] | nil	mod/mod_inbox_controller.rbs:25
+::Mod::ModInboxController	false	apply_current_vote	return	::Array[::String] | nil	mod/mod_inbox_controller.rbs:26
+::Mod::ModInboxController	false	index	return	::Integer	mod/mod_inbox_controller.rbs:27
+::Mod::ModInboxController	false	notifications	return	untyped	mod/mod_inbox_controller.rbs:28
+::Mod::ModInboxController	false	set_kinds	return	untyped	mod/mod_inbox_controller.rbs:29
+::Mod::ModInboxController	false	set_page	return	::Integer | nil	mod/mod_inbox_controller.rbs:30
+::Mod::ModInboxController	false	unread	return	::String	mod/mod_inbox_controller.rbs:31
+::Mod::ModInboxController	false	update_read_at	return	untyped	mod/mod_inbox_controller.rbs:32
+::Mod::NotesController	false	create	return	::Integer	mod/notes_controller.rbs:22
+::Mod::NotesController	false	mod_note_params	return	untyped	mod/notes_controller.rbs:23
+::Mod::OriginsBanController	false	create_and_ban	return	::Integer | ::String	mod/origins_ban_controller.rbs:21
+::Mod::OriginsBanController	false	find_or_initialize_origin	return	::Origin & ::Origin::_Unsaved	mod/origins_ban_controller.rbs:22
+::Mod::OriginsBanController	false	origin_params	return	untyped	mod/origins_ban_controller.rbs:23
+::Mod::OriginsBanController	false	update	return	::Integer | ::String	mod/origins_ban_controller.rbs:24
+::Mod::OriginsController	false	edit	return	bool	mod/origins_controller.rbs:22
+::Mod::OriginsController	false	find_or_initialize_origin	return	::Origin & ::Origin::_Unsaved	mod/origins_controller.rbs:23
+::Mod::ReparentsController	false	create	return	::Integer	mod/reparents_controller.rbs:22
+::Mod::ReparentsController	false	load_user	return	::User	mod/reparents_controller.rbs:23
+::Mod::ReparentsController	false	new	return	bool	mod/reparents_controller.rbs:24
+::Mod::StoriesController	false	destroy	return	::Integer | ::String	mod/stories_controller.rbs:24
+::Mod::StoriesController	false	edit	return	untyped	mod/stories_controller.rbs:25
+::Mod::StoriesController	false	find_merge_topic	return	::Topic | nil	mod/stories_controller.rbs:26
+::Mod::StoriesController	false	save_with_topic_changes	return	bool	mod/stories_controller.rbs:27
+::Mod::StoriesController	false	story_params	return	untyped	mod/stories_controller.rbs:28
+::Mod::StoriesController	false	undelete	return	::Integer	mod/stories_controller.rbs:29
+::Mod::StoriesController	false	update	return	::Integer | ::String	mod/stories_controller.rbs:30
+::Mod::StoriesController	false	update_story_attributes	return	untyped	mod/stories_controller.rbs:31
+::Mod::TagsController	false	create	return	::Integer | ::String	mod/tags_controller.rbs:22
+::Mod::TagsController	false	edit	return	::String	mod/tags_controller.rbs:23
+::Mod::TagsController	false	new	return	::String	mod/tags_controller.rbs:24
+::Mod::TagsController	false	tag_params	return	untyped	mod/tags_controller.rbs:25
+::Mod::TagsController	false	update	return	::Integer	mod/tags_controller.rbs:26
+::ModActivity	true	create_for!	return	::ModActivity	mod_activity.rbs:157
+::ModActivity	true	create_for!	item	untyped	mod_activity.rbs:157
+::ModMail	false	assign_short_id	return	untyped	mod_mail.rbs:176
+::ModMail	false	comment_reference_short_ids	return	::String	mod_mail.rbs:177
+::ModMail	false	recipient_usernames	return	::String	mod_mail.rbs:178
+::ModMail	false	story_reference_short_ids	return	::String	mod_mail.rbs:179
+::ModMail	false	to_param	return	::String	mod_mail.rbs:180
+::ModMail	true	create_inviter_discussion!	return	::ModMail	mod_mail.rbs:182
+::ModMail	true	create_inviter_discussion!	user	untyped	mod_mail.rbs:182
+::ModMail	true	create_inviter_discussion!	message	untyped	mod_mail.rbs:182
+::ModMailMessage	false	linkified_message	return	untyped	mod_mail_message.rbs:167
+::ModMailMessage	false	plaintext_message	return	::String	mod_mail_message.rbs:168
+::ModMailMessagesController	false	create	return	::Integer	mod_mail_messages_controller.rbs:20
+::ModMailMessagesController	false	mod_mail_message_params	return	untyped	mod_mail_messages_controller.rbs:21
+::ModMailsController	false	index	return	untyped	mod_mails_controller.rbs:22
+::ModMailsController	false	show	return	untyped	mod_mails_controller.rbs:23
+::ModNote	false	generated_markeddown	return	untyped	mod_note.rbs:184
+::ModNote	false	markeddown_note	return	untyped	mod_note.rbs:185
+::ModNote	false	note=	return	untyped	mod_note.rbs:186
+::ModNote	false	note=	n	untyped	mod_note.rbs:186
+::ModNote	false	username	return	::String?	mod_note.rbs:190
+::ModNote	false	username	*	-	mod_note.rbs:190
+::ModNote	false	username	**	-	mod_note.rbs:190
+::ModNote	false	username=	return	::ActiveModel::Error | ::String | nil	mod_note.rbs:187
+::ModNote	false	username=	username	untyped	mod_note.rbs:187
+::ModNote	true	create_from_message	return	::ModNote	mod_note.rbs:191
+::ModNote	true	create_from_message	message	untyped	mod_note.rbs:191
+::ModNote	true	create_from_message	moderator	untyped	mod_note.rbs:191
+::ModNote	true	create_without_dupe!	return	untyped	mod_note.rbs:192
+::ModNote	true	create_without_dupe!	attrs	untyped	mod_note.rbs:192
+::ModNote	true	record_reparent!	return	untyped	mod_note.rbs:193
+::ModNote	true	record_reparent!	reparent_user	untyped	mod_note.rbs:193
+::ModNote	true	record_reparent!	mod	untyped	mod_note.rbs:193
+::ModNote	true	record_reparent!	reason	untyped	mod_note.rbs:193
+::ModNote	true	tattle_on_banned_login	return	::ModNote	mod_note.rbs:194
+::ModNote	true	tattle_on_banned_login	user	untyped	mod_note.rbs:194
+::ModNote	true	tattle_on_brigading!	return	untyped	mod_note.rbs:195
+::ModNote	true	tattle_on_brigading!	story	untyped	mod_note.rbs:195
+::ModNote	true	tattle_on_deactivated_login	return	::ModNote	mod_note.rbs:196
+::ModNote	true	tattle_on_deactivated_login	user	untyped	mod_note.rbs:196
+::ModNote	true	tattle_on_held!	return	untyped	mod_note.rbs:197
+::ModNote	true	tattle_on_held!	user	untyped	mod_note.rbs:197
+::ModNote	true	tattle_on_held!	reasons	untyped	mod_note.rbs:197
+::ModNote	true	tattle_on_held_login	return	::ModNote	mod_note.rbs:198
+::ModNote	true	tattle_on_held_login	user	untyped	mod_note.rbs:198
+::ModNote	true	tattle_on_invited	return	untyped	mod_note.rbs:199
+::ModNote	true	tattle_on_invited	redeemer	untyped	mod_note.rbs:199
+::ModNote	true	tattle_on_invited	invitation_code	untyped	mod_note.rbs:199
+::ModNote	true	tattle_on_max_depth_limit	return	untyped	mod_note.rbs:200
+::ModNote	true	tattle_on_max_depth_limit	user	untyped	mod_note.rbs:200
+::ModNote	true	tattle_on_max_depth_limit	parent_comment	untyped	mod_note.rbs:200
+::ModNote	true	tattle_on_story_domain!	return	untyped	mod_note.rbs:201
+::ModNote	true	tattle_on_story_domain!	story	untyped	mod_note.rbs:201
+::ModNote	true	tattle_on_story_domain!	reason	untyped	mod_note.rbs:201
+::ModNote	true	tattle_on_story_origin!	return	untyped	mod_note.rbs:202
+::ModNote	true	tattle_on_story_origin!	story	untyped	mod_note.rbs:202
+::ModNote	true	tattle_on_story_origin!	reason	untyped	mod_note.rbs:202
+::ModNote	true	tattle_on_traffic_attribution!	return	untyped	mod_note.rbs:203
+::ModNote	true	tattle_on_traffic_attribution!	story	untyped	mod_note.rbs:203
+::ModNotification	false	should_display?	return	untyped	mod_notification.rbs:225
+::ModNotification	true	notice!	return	::Array[untyped]	mod_notification.rbs:228
+::ModNotification	true	notice!	notifiable	untyped	mod_notification.rbs:228
+::ModNotification	true	notice!	reason	untyped	mod_notification.rbs:228
+::ModNotification	true	notice_comment	return	::Array[untyped] | nil	mod_notification.rbs:229
+::ModNotification	true	notice_comment	comment	untyped	mod_notification.rbs:229
+::ModNotification	true	notice_hotspot	return	::Array[untyped] | nil	mod_notification.rbs:230
+::ModNotification	true	notice_hotspot	comment	untyped	mod_notification.rbs:230
+::ModNotification	true	notice_hotspots!	return	nil	mod_notification.rbs:231
+::ModNotification	true	notice_story	return	::Array[untyped] | nil	mod_notification.rbs:232
+::ModNotification	true	notice_story	story	untyped	mod_notification.rbs:232
+::Moderation	false	one_foreign_key_present	return	::ActiveModel::Error | nil	moderation.rbs:399
+::Moderation	false	send_message_to_moderated	return	true | nil	moderation.rbs:400
+::ModerationsController	false	index	return	untyped	moderations_controller.rbs:23
+::ModerationsController	false	moderation_params	return	untyped	moderations_controller.rbs:24
+::Notification	false	is_high_quality?	return	untyped	notification.rbs:209
+::Notification	false	should_display?	return	bool | nil	notification.rbs:205
+::Notification	false	should_display_comment?	return	bool	notification.rbs:206
+::Notification	false	should_display_message?	return	bool	notification.rbs:207
+::Notification	false	user_wants_notification?	return	untyped	notification.rbs:210
+::NotifyCommentJob	false	deliver_comment_notifications	return	untyped	notify_comment_job.rbs:3
+::NotifyCommentJob	false	deliver_comment_notifications	comment	untyped	notify_comment_job.rbs:3
+::NotifyCommentJob	false	deliver_mention_notifications	return	untyped	notify_comment_job.rbs:4
+::NotifyCommentJob	false	deliver_mention_notifications	comment	untyped	notify_comment_job.rbs:4
+::NotifyCommentJob	false	deliver_reply_notifications	return	::Array[untyped]	notify_comment_job.rbs:5
+::NotifyCommentJob	false	deliver_reply_notifications	comment	untyped	notify_comment_job.rbs:5
+::NotifyCommentJob	false	notify_once	return	untyped	notify_comment_job.rbs:6
+::NotifyCommentJob	false	notify_once	user	untyped	notify_comment_job.rbs:6
+::NotifyCommentJob	false	notify_once	comment	untyped	notify_comment_job.rbs:6
+::NotifyCommentJob	false	perform	return	::Array[untyped]	notify_comment_job.rbs:7
+::NotifyCommentJob	false	perform	comments	untyped	notify_comment_job.rbs:7
+::NotifyCommentJob	false	users_following_thread	return	::Set[untyped]	notify_comment_job.rbs:8
+::NotifyCommentJob	false	users_following_thread	comment	untyped	notify_comment_job.rbs:8
+::NotifyMessageJob	false	deliver_message_notifications	return	untyped	notify_message_job.rbs:3
+::NotifyMessageJob	false	deliver_message_notifications	message	untyped	notify_message_job.rbs:3
+::NotifyMessageJob	false	perform	return	::Array[untyped]	notify_message_job.rbs:4
+::NotifyMessageJob	false	perform	messages	untyped	notify_message_job.rbs:4
+::NotifyModMailMessageJob	false	deliver_mod_mail_message_notifications	return	untyped	notify_mod_mail_message_job.rbs:3
+::NotifyModMailMessageJob	false	deliver_mod_mail_message_notifications	mod_mail_message	untyped	notify_mod_mail_message_job.rbs:3
+::NotifyModMailMessageJob	false	deliver_mod_mail_message_notifications	recipient	untyped	notify_mod_mail_message_job.rbs:3
+::NotifyModMailMessageJob	false	perform	return	::Array[untyped]	notify_mod_mail_message_job.rbs:4
+::NotifyModMailMessageJob	false	perform	mod_mail_messages	untyped	notify_mod_mail_message_job.rbs:4
+::Origin	false	ban_by_user_for_reason!	return	true	origin.rbs:255
+::Origin	false	ban_by_user_for_reason!	banner	untyped	origin.rbs:255
+::Origin	false	ban_by_user_for_reason!	reason	untyped	origin.rbs:255
+::Origin	false	banned?	return	bool	origin.rbs:256
+::Origin	false	banned_at_and_reason_set_together	return	::ActiveModel::Error | nil	origin.rbs:257
+::Origin	false	identifier=	return	::Domain | nil	origin.rbs:258
+::Origin	false	identifier=	s	untyped	origin.rbs:258
+::Origin	false	merge_into!	return	bool	origin.rbs:259
+::Origin	false	merge_into!	other	untyped	origin.rbs:259
+::Origin	false	n_submitters	return	untyped	origin.rbs:260
+::Origin	false	to_param	return	::String	origin.rbs:261
+::Origin	false	unban_by_user_for_reason!	return	true	origin.rbs:262
+::Origin	false	unban_by_user_for_reason!	banner	untyped	origin.rbs:262
+::Origin	false	unban_by_user_for_reason!	reason	untyped	origin.rbs:262
+::Origin	true	/	return	::Origin	origin.rbs:264
+::Origin	true	/	identifier	untyped	origin.rbs:264
+::OriginsController	false	for_domain	return	::Origin::ActiveRecord_Relation	origins_controller.rbs:22
+::PasswordResetMailer	false	password_reset_link	return	::Mail::Message	password_reset_mailer.rbs:3
+::PasswordResetMailer	false	password_reset_link	user	untyped	password_reset_mailer.rbs:3
+::PasswordResetMailer	false	password_reset_link	ip	untyped	password_reset_mailer.rbs:3
+::PrefillPageCacheJob	false	paths	return	::Array[untyped]	prefill_page_cache_job.rbs:3
+::PrefillPageCacheJob	false	perform	return	untyped	prefill_page_cache_job.rbs:4
+::Pushover	true	enabled?	return	untyped	pushover.rbs:3
+::Pushover	true	push	return	untyped	pushover.rbs:4
+::Pushover	true	push	user	untyped	pushover.rbs:4
+::Pushover	true	push	params	untyped	pushover.rbs:4
+::Pushover	true	subscription_url	return	::String	pushover.rbs:5
+::Pushover	true	subscription_url	params	untyped	pushover.rbs:5
+::ReadRibbon	false	bump	return	bool	read_ribbon.rbs:163
+::ReadRibbon	false	is_unread?	return	untyped	read_ribbon.rbs:164
+::ReadRibbon	false	is_unread?	comment	untyped	read_ribbon.rbs:164
+::ReadRibbon	false	unread_counts	return	untyped	read_ribbon.rbs:165
+::ReadRibbon	false	unread_counts	stories	untyped	read_ribbon.rbs:165
+::ReadRibbon	true	expire_old_ribbons!	return	untyped	read_ribbon.rbs:167
+::ReadRibbon	true	hide_replies_for	return	true | nil	read_ribbon.rbs:168
+::ReadRibbon	true	hide_replies_for	story_id	untyped	read_ribbon.rbs:168
+::ReadRibbon	true	hide_replies_for	user_id	untyped	read_ribbon.rbs:168
+::ReadRibbon	true	unhide_replies_for	return	true | nil	read_ribbon.rbs:169
+::ReadRibbon	true	unhide_replies_for	story_id	untyped	read_ribbon.rbs:169
+::ReadRibbon	true	unhide_replies_for	user_id	untyped	read_ribbon.rbs:169
+::RefillStoryPageCacheJob	false	perform	return	nil	refill_story_page_cache_job.rbs:3
+::ResticJob	false	perform	return	::FalseClass | ::NilClass | ::TrueClass	restic_job.rbs:3
+::ResticJob	false	perform	args	untyped	restic_job.rbs:3
+::Routes	true	comment_target_path	return	::String	routes.rbs:7
+::Routes	true	comment_target_path	comment	untyped	routes.rbs:7
+::Routes	true	comment_target_path	title	untyped	routes.rbs:7
+::Routes	true	comment_target_url	return	::String	routes.rbs:8
+::Routes	true	comment_target_url	comment	untyped	routes.rbs:8
+::Routes	true	comment_target_url	title	untyped	routes.rbs:8
+::Routes	true	default_url_options	return	untyped	routes.rbs:9
+::Routes	true	recognize	return	untyped	routes.rbs:10
+::Routes	true	recognize	url_or_path	untyped	routes.rbs:10
+::Routes	true	story_image_or_logo_url	return	untyped	routes.rbs:11
+::Routes	true	story_image_or_logo_url	story	untyped	routes.rbs:11
+::Routes	true	story_image_or_logo_url	options	untyped	routes.rbs:11
+::Routes	true	title_path	return	::String	routes.rbs:12
+::Routes	true	title_path	story	untyped	routes.rbs:12
+::Routes	true	title_path	anchor	untyped	routes.rbs:12
+::Routes	true	title_url	return	::String	routes.rbs:13
+::Routes	true	title_url	story	untyped	routes.rbs:13
+::Routes	true	title_url	anchor	untyped	routes.rbs:13
+::Routes	true	url_or_comments_path	return	untyped	routes.rbs:14
+::Routes	true	url_or_comments_path	story	untyped	routes.rbs:14
+::Routes	true	url_or_comments_path	options	untyped	routes.rbs:14
+::Routes	true	url_or_comments_url	return	untyped	routes.rbs:15
+::Routes	true	url_or_comments_url	story	untyped	routes.rbs:15
+::Routes	true	url_or_comments_url	options	untyped	routes.rbs:15
+::SavedStory	true	save_story_for_user	return	untyped	saved_story.rbs:166
+::SavedStory	true	save_story_for_user	story_id	untyped	saved_story.rbs:166
+::SavedStory	true	save_story_for_user	user_id	untyped	saved_story.rbs:166
+::Search	false	flatten_title	return	::String | nil	search.rbs:3
+::Search	false	flatten_title	tree	untyped	search.rbs:3
+::Search	false	initialize	return	void	search.rbs:4
+::Search	false	initialize	params	untyped	search.rbs:4
+::Search	false	initialize	user	untyped	search.rbs:4
+::Search	false	invalid	return	::Comment::ActiveRecord_Relation | ::Story::ActiveRecord_Relation	search.rbs:5
+::Search	false	invalid	reason	untyped	search.rbs:5
+::Search	false	invalid_because	return	untyped	search.rbs:6
+::Search	false	max_matches	return	::Integer	search.rbs:7
+::Search	false	order	return	untyped	search.rbs:8
+::Search	false	page	return	untyped	search.rbs:9
+::Search	false	page_count	return	untyped	search.rbs:10
+::Search	false	parse_tree	return	untyped	search.rbs:11
+::Search	false	per_page	return	::Integer	search.rbs:12
+::Search	false	perform!	return	untyped	search.rbs:13
+::Search	false	perform_comment_search!	return	::Comment::ActiveRecord_Relation | ::Story::ActiveRecord_Relation	search.rbs:14
+::Search	false	perform_story_search!	return	untyped	search.rbs:15
+::Search	false	q	return	untyped	search.rbs:16
+::Search	false	results	return	untyped	search.rbs:17
+::Search	false	results_count	return	untyped	search.rbs:18
+::Search	false	searched_model	return	singleton(::Comment) | singleton(::Story)	search.rbs:19
+::Search	false	searcher	return	untyped	search.rbs:20
+::Search	false	strip_operators	return	untyped	search.rbs:21
+::Search	false	strip_operators	s	untyped	search.rbs:21
+::Search	false	strip_short_terms	return	untyped	search.rbs:22
+::Search	false	strip_short_terms	s	untyped	search.rbs:22
+::Search	false	title_shortword?	return	untyped	search.rbs:23
+::Search	false	title_shortword?	tree	untyped	search.rbs:23
+::Search	false	to_param	return	untyped	search.rbs:24
+::Search	false	what	return	untyped	search.rbs:25
+::SearchController	false	ignore_searx	return	::String | nil	search_controller.rbs:22
+::SearchController	false	index	return	untyped	search_controller.rbs:23
+::SearchController	false	search_params	return	untyped	search_controller.rbs:24
+::SendWebmentionJob	false	endpoint_from_body	return	untyped	send_webmention_job.rbs:3
+::SendWebmentionJob	false	endpoint_from_body	html	untyped	send_webmention_job.rbs:3
+::SendWebmentionJob	false	endpoint_from_headers	return	untyped	send_webmention_job.rbs:4
+::SendWebmentionJob	false	endpoint_from_headers	header	untyped	send_webmention_job.rbs:4
+::SendWebmentionJob	false	perform	return	untyped	send_webmention_job.rbs:5
+::SendWebmentionJob	false	perform	story	untyped	send_webmention_job.rbs:5
+::SendWebmentionJob	false	send_webmention	return	untyped	send_webmention_job.rbs:6
+::SendWebmentionJob	false	send_webmention	source	untyped	send_webmention_job.rbs:6
+::SendWebmentionJob	false	send_webmention	target	untyped	send_webmention_job.rbs:6
+::SendWebmentionJob	false	send_webmention	endpoint	untyped	send_webmention_job.rbs:6
+::SendWebmentionJob	false	uri_to_absolute	return	untyped	send_webmention_job.rbs:7
+::SendWebmentionJob	false	uri_to_absolute	uri	untyped	send_webmention_job.rbs:7
+::SendWebmentionJob	false	uri_to_absolute	req_uri	untyped	send_webmention_job.rbs:7
+::SettingsController	false	deactivate	return	::Integer	settings_controller.rbs:23
+::SettingsController	false	github_auth	return	::Integer	settings_controller.rbs:24
+::SettingsController	false	github_callback	return	::Integer	settings_controller.rbs:25
+::SettingsController	false	github_disconnect	return	::Integer	settings_controller.rbs:26
+::SettingsController	false	index	return	untyped	settings_controller.rbs:27
+::SettingsController	false	mastodon_auth	return	::Integer	settings_controller.rbs:28
+::SettingsController	false	mastodon_authentication	return	nil	settings_controller.rbs:29
+::SettingsController	false	mastodon_callback	return	::Integer	settings_controller.rbs:30
+::SettingsController	false	mastodon_disconnect	return	::Integer	settings_controller.rbs:31
+::SettingsController	false	pushover_auth	return	::Integer	settings_controller.rbs:32
+::SettingsController	false	pushover_callback	return	::Integer	settings_controller.rbs:33
+::SettingsController	false	twofa	return	::String	settings_controller.rbs:34
+::SettingsController	false	twofa_auth	return	::Integer	settings_controller.rbs:35
+::SettingsController	false	twofa_enroll	return	::Integer | ::String	settings_controller.rbs:36
+::SettingsController	false	twofa_update	return	::Integer	settings_controller.rbs:37
+::SettingsController	false	twofa_verify	return	::Integer | nil	settings_controller.rbs:38
+::SettingsController	false	update	return	untyped	settings_controller.rbs:39
+::SettingsController	false	update_avatar_source	return	::Integer	settings_controller.rbs:40
+::SettingsController	false	user_params	return	untyped	settings_controller.rbs:41
+::ShortId	false	candidate_id	return	::ShortId::CandidateId	short_id.rbs:3
+::ShortId	false	generate	return	untyped	short_id.rbs:4
+::ShortId	false	generation_attempts	return	untyped	short_id.rbs:5
+::ShortId	false	generation_attempts=	return	untyped	short_id.rbs:6
+::ShortId	false	initialize	return	void	short_id.rbs:7
+::ShortId	false	initialize	klass	untyped	short_id.rbs:7
+::ShortId	false	klass	return	untyped	short_id.rbs:8
+::ShortId	false	klass=	return	untyped	short_id.rbs:9
+::ShortId::CandidateId	false	generate_id	return	::String	short_id/candidate_id.rbs:3
+::ShortId::CandidateId	false	id	return	untyped	short_id/candidate_id.rbs:4
+::ShortId::CandidateId	false	id=	return	untyped	short_id/candidate_id.rbs:5
+::ShortId::CandidateId	false	initialize	return	void	short_id/candidate_id.rbs:6
+::ShortId::CandidateId	false	initialize	klass	untyped	short_id/candidate_id.rbs:6
+::ShortId::CandidateId	false	klass	return	untyped	short_id/candidate_id.rbs:7
+::ShortId::CandidateId	false	klass=	return	untyped	short_id/candidate_id.rbs:8
+::ShortId::CandidateId	false	to_s	return	untyped	short_id/candidate_id.rbs:9
+::ShortId::CandidateId	false	valid?	return	untyped	short_id/candidate_id.rbs:10
+::SignupController	false	check_can_invite	return	::Integer | nil	signup_controller.rbs:23
+::SignupController	false	check_new_users	return	::Integer | nil	signup_controller.rbs:24
+::SignupController	false	index	return	::Integer | nil	signup_controller.rbs:25
+::SignupController	false	invite	return	::String	signup_controller.rbs:26
+::SignupController	false	invited	return	untyped	signup_controller.rbs:27
+::SignupController	false	signup	return	::Integer | ::String	signup_controller.rbs:28
+::SignupController	false	user_params	return	untyped	signup_controller.rbs:29
+::Sponge	false	cookies	return	untyped	sponge.rbs:8
+::Sponge	false	cookies	host	untyped	sponge.rbs:8
+::Sponge	false	debug	return	untyped	sponge.rbs:9
+::Sponge	false	debug=	return	untyped	sponge.rbs:10
+::Sponge	false	dputs	return	nil	sponge.rbs:11
+::Sponge	false	dputs	string	::String	sponge.rbs:11
+::Sponge	false	fetch	return	untyped	sponge.rbs:12
+::Sponge	false	fetch	url	untyped	sponge.rbs:12
+::Sponge	false	fetch	method	untyped	sponge.rbs:12
+::Sponge	false	fetch	fields	untyped	sponge.rbs:12
+::Sponge	false	fetch	raw_post_data	untyped	sponge.rbs:12
+::Sponge	false	fetch	headers	untyped	sponge.rbs:12
+::Sponge	false	fetch	limit	untyped	sponge.rbs:12
+::Sponge	false	get	return	untyped	sponge.rbs:13
+::Sponge	false	get	url	untyped	sponge.rbs:13
+::Sponge	false	initialize	return	void	sponge.rbs:14
+::Sponge	false	last_res	return	untyped	sponge.rbs:15
+::Sponge	false	last_res=	return	untyped	sponge.rbs:16
+::Sponge	false	max_body_bytes	return	untyped	sponge.rbs:17
+::Sponge	false	max_body_bytes=	return	untyped	sponge.rbs:18
+::Sponge	false	post	return	untyped	sponge.rbs:19
+::Sponge	false	post	url	untyped	sponge.rbs:19
+::Sponge	false	post	fields	untyped	sponge.rbs:19
+::Sponge	false	set_cookie	return	untyped	sponge.rbs:20
+::Sponge	false	set_cookie	host	untyped	sponge.rbs:20
+::Sponge	false	set_cookie	name	untyped	sponge.rbs:20
+::Sponge	false	set_cookie	val	untyped	sponge.rbs:20
+::Sponge	false	ssl_verify	return	untyped	sponge.rbs:21
+::Sponge	false	ssl_verify=	return	untyped	sponge.rbs:22
+::Sponge	false	timeout	return	untyped	sponge.rbs:23
+::Sponge	false	timeout=	return	untyped	sponge.rbs:24
+::Sponge	false	try_fetch	return	untyped	sponge.rbs:25
+::Sponge	false	try_fetch	url	untyped	sponge.rbs:25
+::Sponge	false	try_fetch	args	untyped	sponge.rbs:25
+::Stats	true	cache_key	return	::String	stats.rbs:6
+::Stats	true	cache_key	name	untyped	stats.rbs:6
+::Stats	true	cache_monthly_graph	return	untyped	stats.rbs:7
+::Stats	true	cache_monthly_graph	name	untyped	stats.rbs:7
+::Stats	true	cache_monthly_graph	opts	untyped	stats.rbs:7
+::Stats	true	fill_active_users_graph_cache	return	untyped	stats.rbs:8
+::Stats	true	fill_comments_graph_cache	return	untyped	stats.rbs:9
+::Stats	true	fill_stories_graph_cache	return	untyped	stats.rbs:10
+::Stats	true	fill_users_graph_cache	return	untyped	stats.rbs:11
+::Stats	true	fill_votes_graph_cache	return	untyped	stats.rbs:12
+::Stats	true	get_cached_graph	return	untyped	stats.rbs:13
+::Stats	true	get_cached_graph	name	untyped	stats.rbs:13
+::StatsController	false	index	return	::String	stats_controller.rbs:21
+::StoriesController	false	check_url_dupe	return	::String	stories_controller.rbs:28
+::StoriesController	false	create	return	untyped	stories_controller.rbs:29
+::StoriesController	false	destroy	return	::Integer	stories_controller.rbs:30
+::StoriesController	false	disown	return	::Integer | ::String	stories_controller.rbs:31
+::StoriesController	false	edit	return	::Integer | ::String	stories_controller.rbs:32
+::StoriesController	false	fetch_url_attributes	return	::String	stories_controller.rbs:33
+::StoriesController	false	find_user_story	return	bool | nil	stories_controller.rbs:34
+::StoriesController	false	flag	return	::String	stories_controller.rbs:35
+::StoriesController	false	for_domain	return	::String	stories_controller.rbs:36
+::StoriesController	false	for_origin	return	::String	stories_controller.rbs:37
+::StoriesController	false	get_from_cache	return	untyped	stories_controller.rbs:38
+::StoriesController	false	get_from_cache	opts	untyped	stories_controller.rbs:38
+::StoriesController	false	hide	return	::Integer | ::String | nil	stories_controller.rbs:39
+::StoriesController	false	load_user_votes	return	::CommentVoteHydrator	stories_controller.rbs:40
+::StoriesController	false	new	return	untyped	stories_controller.rbs:41
+::StoriesController	false	newest	return	::String	stories_controller.rbs:42
+::StoriesController	false	newest_by_user	return	::String	stories_controller.rbs:43
+::StoriesController	false	page	return	untyped	stories_controller.rbs:44
+::StoriesController	false	paginate	return	::Array[untyped]	stories_controller.rbs:45
+::StoriesController	false	paginate	scope	untyped	stories_controller.rbs:45
+::StoriesController	false	preview	return	::String	stories_controller.rbs:46
+::StoriesController	false	recent	return	::String	stories_controller.rbs:47
+::StoriesController	false	save	return	::Integer | ::String | nil	stories_controller.rbs:48
+::StoriesController	false	show	return	::Integer | ::String	stories_controller.rbs:49
+::StoriesController	false	story_params	return	untyped	stories_controller.rbs:50
+::StoriesController	false	track_story_reads	return	untyped	stories_controller.rbs:51
+::StoriesController	false	undelete	return	::Integer	stories_controller.rbs:52
+::StoriesController	false	unhide	return	::Integer | ::String | nil	stories_controller.rbs:53
+::StoriesController	false	unsave	return	::Integer | ::String | nil	stories_controller.rbs:54
+::StoriesController	false	unvote	return	::String	stories_controller.rbs:55
+::StoriesController	false	update	return	::Integer | ::String	stories_controller.rbs:56
+::StoriesController	false	update_resubmit_comment_attributes	return	untyped	stories_controller.rbs:57
+::StoriesController	false	update_story_attributes	return	untyped	stories_controller.rbs:58
+::StoriesController	false	upvote	return	::String	stories_controller.rbs:59
+::StoriesController	false	upvoted	return	::String	stories_controller.rbs:60
+::StoriesController	false	verify_user_can_submit_stories	return	::Integer | nil	stories_controller.rbs:61
+::StoriesHelper	false	show_guidelines?	return	bool	stories_helper.rbs:8
+::StoriesHelper	false	show_guidelines?	user	untyped	stories_helper.rbs:8
+::Story	false	accepting_comments?	return	untyped	story.rbs:737
+::Story	false	already_posted_recently?	return	bool	story.rbs:738
+::Story	false	archiveorg_url	return	::String	story.rbs:739
+::Story	false	as_json	return	::Hash[untyped, untyped]	story.rbs:740
+::Story	false	as_json	options	untyped	story.rbs:740
+::Story	false	assign_initial_attributes	return	untyped	story.rbs:741
+::Story	false	bust_comment_redirect_cache	return	untyped	story.rbs:742
+::Story	false	can_be_seen_by_user?	return	untyped	story.rbs:743
+::Story	false	can_be_seen_by_user?	user	untyped	story.rbs:743
+::Story	false	can_have_images?	return	untyped	story.rbs:744
+::Story	false	can_have_suggestions_from_user?	return	bool	story.rbs:745
+::Story	false	can_have_suggestions_from_user?	user	untyped	story.rbs:745
+::Story	false	canonical_target	return	untyped	story.rbs:846
+::Story	false	canonical_target	parsed	untyped	story.rbs:846
+::Story	false	check_already_posted_recently?	return	::ActiveModel::Error | nil	story.rbs:746
+::Story	false	check_not_banned_domain	return	::ActiveModel::Error | nil	story.rbs:747
+::Story	false	check_not_banned_origin	return	::ActiveModel::Error | nil	story.rbs:748
+::Story	false	check_not_brigading	return	untyped	story.rbs:749
+::Story	false	check_not_forge	return	::ActiveModel::Error | nil	story.rbs:750
+::Story	false	check_not_new_domain_from_new_user	return	::ModMail | nil	story.rbs:751
+::Story	false	check_not_pushcx_stream	return	::ActiveModel::Error | nil	story.rbs:752
+::Story	false	check_tags	return	::ActiveModel::Error | nil	story.rbs:753
+::Story	false	comments_anchor	return	::String	story.rbs:754
+::Story	false	comments_closing_soon?	return	untyped	story.rbs:755
+::Story	false	create_own_topic	return	bool	story.rbs:847
+::Story	false	current_flagged?	return	bool	story.rbs:756
+::Story	false	current_upvoted?	return	bool	story.rbs:757
+::Story	false	description=	return	untyped	story.rbs:758
+::Story	false	description=	desc	untyped	story.rbs:758
+::Story	false	description_or_story_text	return	untyped	story.rbs:759
+::Story	false	description_or_story_text	chars	untyped	story.rbs:759
+::Story	false	disownable_by_user?	return	untyped	story.rbs:760
+::Story	false	disownable_by_user?	user	untyped	story.rbs:760
+::Story	false	editing_from_suggestions	return	untyped	story.rbs:761
+::Story	false	editing_from_suggestions=	return	untyped	story.rbs:762
+::Story	false	editor	return	untyped	story.rbs:763
+::Story	false	editor=	return	untyped	story.rbs:764
+::Story	false	enqueue_sync_story_text	return	untyped	story.rbs:765
+::Story	false	fetched_attributes	return	untyped	story.rbs:766
+::Story	false	fetched_attributes_html	return	untyped	story.rbs:767
+::Story	false	fetched_attributes_pdf	return	untyped	story.rbs:768
+::Story	false	fetched_response=	return	untyped	story.rbs:769
+::Story	false	fetching_ip	return	untyped	story.rbs:770
+::Story	false	fetching_ip=	return	untyped	story.rbs:771
+::Story	false	fix_bogus_chars	return	bool	story.rbs:772
+::Story	false	generated_markeddown_description	return	untyped	story.rbs:773
+::Story	false	ghost_url	return	::String	story.rbs:774
+::Story	false	has_suggestions?	return	untyped	story.rbs:775
+::Story	false	header_anchor	return	::String	story.rbs:776
+::Story	false	headline	return	untyped	story.rbs:777
+::Story	false	headline?	return	untyped	story.rbs:778
+::Story	false	hider_count	return	untyped	story.rbs:779
+::Story	false	is_editable_by_user?	return	untyped	story.rbs:780
+::Story	false	is_editable_by_user?	user	untyped	story.rbs:780
+::Story	false	is_flaggable?	return	untyped	story.rbs:781
+::Story	false	is_flaggable?	user	untyped	story.rbs:781
+::Story	false	is_gone?	return	bool	story.rbs:782
+::Story	false	is_hidden_by_user?	return	bool	story.rbs:783
+::Story	false	is_hidden_by_user?	user	untyped	story.rbs:783
+::Story	false	is_recent?	return	untyped	story.rbs:784
+::Story	false	is_resubmit?	return	untyped	story.rbs:785
+::Story	false	is_saved_by_user?	return	bool	story.rbs:786
+::Story	false	is_saved_by_user?	user	untyped	story.rbs:786
+::Story	false	is_unavailable	return	bool	story.rbs:787
+::Story	false	is_unavailable=	return	nil	story.rbs:788
+::Story	false	is_unavailable=	what	untyped	story.rbs:788
+::Story	false	is_undeletable_by_user?	return	bool	story.rbs:789
+::Story	false	is_undeletable_by_user?	user	untyped	story.rbs:789
+::Story	false	latest_comment_id	return	untyped	story.rbs:790
+::Story	false	latest_comment_id=	return	untyped	story.rbs:791
+::Story	false	log_moderation	return	bool | nil	story.rbs:792
+::Story	false	mailing_list_message_id	return	::String	story.rbs:793
+::Story	false	mark_submitter	return	untyped	story.rbs:794
+::Story	false	markeddown_description	return	untyped	story.rbs:795
+::Story	false	moderation_reason	return	untyped	story.rbs:796
+::Story	false	moderation_reason=	return	untyped	story.rbs:797
+::Story	false	most_recent_similar	return	untyped	story.rbs:798
+::Story	false	negativity_class	return	::String	story.rbs:799
+::Story	false	new_user_acculturation_error	return	untyped	story.rbs:800
+::Story	false	new_user_acculturation_error=	return	untyped	story.rbs:801
+::Story	false	parsed_links	return	::Array[untyped]	story.rbs:802
+::Story	false	previewing	return	untyped	story.rbs:803
+::Story	false	previewing=	return	untyped	story.rbs:804
+::Story	false	public_similar_stories	return	untyped	story.rbs:805
+::Story	false	public_similar_stories	user	untyped	story.rbs:805
+::Story	false	record_initial_upvote	return	untyped	story.rbs:806
+::Story	false	recreate_links	return	untyped	story.rbs:807
+::Story	false	save_suggested_tags_for_user!	return	untyped	story.rbs:808
+::Story	false	save_suggested_tags_for_user!	new_tag_names_a	untyped	story.rbs:808
+::Story	false	save_suggested_tags_for_user!	user	untyped	story.rbs:808
+::Story	false	save_suggested_title_for_user!	return	::Array[[ untyped, untyped ]]	story.rbs:809
+::Story	false	save_suggested_title_for_user!	title	untyped	story.rbs:809
+::Story	false	save_suggested_title_for_user!	user	untyped	story.rbs:809
+::Story	false	send_referrer?	return	untyped	story.rbs:810
+::Story	false	set_domain_and_origin	return	::Origin | nil	story.rbs:811
+::Story	false	set_domain_and_origin	domain_name	untyped	story.rbs:811
+::Story	false	show_score_to_user?	return	untyped	story.rbs:812
+::Story	false	show_score_to_user?	u	untyped	story.rbs:812
+::Story	false	similar_stories	return	untyped	story.rbs:813
+::Story	false	subhead?	return	untyped	story.rbs:814
+::Story	false	submission_markdown	return	::String	story.rbs:815
+::Story	false	tag_changes	return	::Hash[::String, ::Array[untyped]]	story.rbs:816
+::Story	false	tags_was	return	untyped	story.rbs:817
+::Story	false	tags_was=	return	untyped	story.rbs:818
+::Story	false	title=	return	untyped	story.rbs:819
+::Story	false	title=	t	untyped	story.rbs:819
+::Story	false	title_as_slug	return	::String	story.rbs:820
+::Story	false	to_param	return	::String	story.rbs:821
+::Story	false	topic_change_action	return	untyped	story.rbs:822
+::Story	false	topic_change_action=	return	untyped	story.rbs:823
+::Story	false	topic_comments	return	::Comment::ActiveRecord_Relation	story.rbs:824
+::Story	false	update_cached_columns	return	untyped	story.rbs:825
+::Story	false	update_score_and_recalculate!	return	::Array[untyped] | nil	story.rbs:826
+::Story	false	url=	return	untyped	story.rbs:827
+::Story	false	url=	u	untyped	story.rbs:827
+::Story	false	url_is_editable_by_user?	return	untyped	story.rbs:828
+::Story	false	url_is_editable_by_user?	user	untyped	story.rbs:828
+::Story	false	valid_canonical_uri?	return	untyped	story.rbs:848
+::Story	false	valid_canonical_uri?	url	untyped	story.rbs:848
+::Story	false	vote_summary_for	return	::String	story.rbs:829
+::Story	false	vote_summary_for	user	untyped	story.rbs:829
+::Story	true	/	return	::Story	story.rbs:849
+::Story	true	/	short_id	untyped	story.rbs:849
+::Story	true	find_similar_by_url	return	::Story::ActiveRecord_Relation	story.rbs:850
+::Story	true	find_similar_by_url	url	untyped	story.rbs:850
+::Story	true	recalculate_all_hotnesses!	return	bool	story.rbs:851
+::Story	true	refresh_normalized_urls!	return	nil	story.rbs:852
+::StoryFinder	false	find_story	return	untyped	story_finder.rbs:10
+::StoryFinder	false	find_story!	return	nil	story_finder.rbs:11
+::StoryImage	false	add_logo	return	untyped	story_image.rbs:5
+::StoryImage	false	add_logo	image_data	untyped	story_image.rbs:5
+::StoryImage	false	exists?	return	untyped	story_image.rbs:6
+::StoryImage	false	fetch_url	return	untyped	story_image.rbs:7
+::StoryImage	false	fetch_url	url	untyped	story_image.rbs:7
+::StoryImage	false	find_card_image_url	return	untyped	story_image.rbs:8
+::StoryImage	false	find_card_image_url	url	untyped	story_image.rbs:8
+::StoryImage	false	generate	return	0 | nil	story_image.rbs:9
+::StoryImage	false	generate	url	untyped	story_image.rbs:9
+::StoryImage	false	generated_card_image	return	untyped	story_image.rbs:10
+::StoryImage	false	generated_card_image	url	untyped	story_image.rbs:10
+::StoryImage	false	initialize	return	void	story_image.rbs:11
+::StoryImage	false	initialize	short_id_or_story	untyped	story_image.rbs:11
+::StoryImage	false	path	return	untyped	story_image.rbs:12
+::StoryImageController	false	show	return	untyped	story_image_controller.rbs:20
+::StoryText	false	body=	return	untyped	story_text.rbs:133
+::StoryText	false	body=	s	untyped	story_text.rbs:133
+::StoryText	true	cached?	return	bool	story_text.rbs:135
+::StoryText	true	cached?	story	untyped	story_text.rbs:135
+::StoryText	true	sync!	return	true	story_text.rbs:136
+::StoryText	true	sync!	story	untyped	story_text.rbs:136
+::StoryUrlsController	false	all	return	::String	story_urls_controller.rbs:20
+::StoryUrlsController	false	latest	return	::Integer	story_urls_controller.rbs:21
+::SuggestionsController	false	create	return	::Integer | ::String	suggestions_controller.rbs:23
+::SuggestionsController	false	new	return	untyped	suggestions_controller.rbs:24
+::SyncStoryTextJob	false	perform	return	true	sync_story_text_job.rbs:3
+::SyncStoryTextJob	false	perform	story	untyped	sync_story_text_job.rbs:3
+::Tag	false	as_json	return	untyped	tag.rbs:323
+::Tag	false	can_be_applied_by?	return	untyped	tag.rbs:324
+::Tag	false	can_be_applied_by?	user	untyped	tag.rbs:324
+::Tag	false	category_name	return	::String | nil	tag.rbs:325
+::Tag	false	category_name=	return	::Category | nil	tag.rbs:326
+::Tag	false	category_name=	category	untyped	tag.rbs:326
+::Tag	false	css_class	return	::String	tag.rbs:327
+::Tag	false	edit_user_id	return	untyped	tag.rbs:328
+::Tag	false	edit_user_id=	return	untyped	tag.rbs:329
+::Tag	false	filtered_count	return	untyped	tag.rbs:330
+::Tag	false	filtered_count=	return	untyped	tag.rbs:331
+::Tag	false	log_modifications	return	::Moderation	tag.rbs:332
+::Tag	false	stories_count	return	untyped	tag.rbs:333
+::Tag	false	stories_count=	return	untyped	tag.rbs:334
+::Tag	false	to_param	return	::String	tag.rbs:335
+::Tag	false	user_can_filter?	return	untyped	tag.rbs:336
+::Tag	false	user_can_filter?	user	untyped	tag.rbs:336
+::Tag	true	all_with_filtered_counts_for	return	::Array[untyped]	tag.rbs:341
+::Tag	true	all_with_filtered_counts_for	user	untyped	tag.rbs:341
+::TagsController	false	index	return	::String	tags_controller.rbs:22
+::TimeAgoInWords	false	how_long_ago	return	::String	time_ago_in_words.rbs:3
+::TimeAgoInWords	false	how_long_ago	time	untyped	time_ago_in_words.rbs:3
+::TimeSeries	false	add_data	return	untyped	time_series.rbs:5
+::TimeSeries	false	add_data	data	untyped	time_series.rbs:5
+::TimeSeries	false	add_data	template	untyped	time_series.rbs:5
+::TimeSeries	false	data_with_extrapolated_month	return	::Array[untyped]	time_series.rbs:6
+::TimeSeries	false	data_with_extrapolated_month	data	untyped	time_series.rbs:6
+::TimeSeries	false	extrapolate	return	untyped	time_series.rbs:7
+::TimeSeries	false	extrapolate=	return	untyped	time_series.rbs:8
+::TimeSeries	false	format	return	::String	time_series.rbs:9
+::TimeSeries	false	format	x	untyped	time_series.rbs:9
+::TimeSeries	false	format	y	untyped	time_series.rbs:9
+::TimeSeries	false	format	description	untyped	time_series.rbs:9
+::TimeSeries	false	get_x_labels	return	untyped	time_series.rbs:10
+::TimeSeries	false	get_y_labels	return	untyped	time_series.rbs:11
+::TimeSeries	false	start_svg	return	untyped	time_series.rbs:12
+::Token	false	token=	return	untyped	token.rbs:6
+::Token	false	token=	new	untyped	token.rbs:6
+::Topic	false	as_json	return	untyped	topic.rbs:297
+::Topic	false	as_json	options	untyped	topic.rbs:297
+::Topic	false	bust_comment_redirect_cache	return	untyped	topic.rbs:298
+::Topic	false	bust_comment_redirect_cache	stories	untyped	topic.rbs:298
+::Topic	false	current_flagged?	return	bool	topic.rbs:299
+::Topic	false	current_upvoted?	return	bool	topic.rbs:300
+::Topic	false	headline	return	untyped	topic.rbs:301
+::Topic	false	merge!	return	untyped	topic.rbs:302
+::Topic	false	merge!	story	untyped	topic.rbs:302
+::Topic	false	merged_into_action	return	::String	topic.rbs:303
+::Topic	false	multi?	return	bool	topic.rbs:304
+::Topic	false	single?	return	bool	topic.rbs:305
+::Topic	false	stories_headline_first	return	::Story::ActiveRecord_Relation	topic.rbs:306
+::Topic	false	take	return	untyped	topic.rbs:307
+::Topic	false	take	story	untyped	topic.rbs:307
+::Topic	false	take	action	untyped	topic.rbs:307
+::Topic	false	unmerge!	return	untyped	topic.rbs:308
+::Topic	false	unmerge!	story	untyped	topic.rbs:308
+::Topic	false	update_cached_columns	return	untyped	topic.rbs:309
+::Topic	true	find_by_short_id	return	::Topic | nil	topic.rbs:311
+::Topic	true	find_by_short_id	short_id	untyped	topic.rbs:311
+::Topic	true	hotness_for	return	::BigDecimal	topic.rbs:312
+::Topic	true	hotness_for	score	untyped	topic.rbs:312
+::Topic	true	hotness_for	tags_hotness_mod	untyped	topic.rbs:312
+::Topic	true	hotness_for	link_from_author	untyped	topic.rbs:312
+::Topic	true	hotness_for	comment_points	untyped	topic.rbs:312
+::Topic	true	hotness_for	merged_score	untyped	topic.rbs:312
+::Topic	true	hotness_for	created_at	untyped	topic.rbs:312
+::TopicsController	false	active	return	::String	topics_controller.rbs:25
+::TopicsController	false	category	return	::String	topics_controller.rbs:26
+::TopicsController	false	get_from_cache	return	untyped	topics_controller.rbs:27
+::TopicsController	false	get_from_cache	opts	untyped	topics_controller.rbs:27
+::TopicsController	false	hidden	return	::String	topics_controller.rbs:28
+::TopicsController	false	index	return	::String	topics_controller.rbs:29
+::TopicsController	false	multi_tag	return	::String	topics_controller.rbs:30
+::TopicsController	false	page	return	untyped	topics_controller.rbs:31
+::TopicsController	false	paginate	return	::Array[untyped]	topics_controller.rbs:32
+::TopicsController	false	paginate	scope	::Topic::ActiveRecord_Relation	topics_controller.rbs:32
+::TopicsController	false	saved	return	::String	topics_controller.rbs:33
+::TopicsController	false	single_tag	return	::String	topics_controller.rbs:34
+::TopicsController	false	tags_with_description_for_rss	return	::String	topics_controller.rbs:35
+::TopicsController	false	tags_with_description_for_rss	tags	::Tag::ActiveRecord_Relation	topics_controller.rbs:35
+::TopicsController	false	top	return	::String | nil	topics_controller.rbs:36
+::TrafficHelper	true	cache_traffic!	return	bool	traffic_helper.rbs:9
+::TrafficHelper	true	cached_current_intensity	return	::Float | ::Integer	traffic_helper.rbs:10
+::TrafficHelper	true	current_activity	return	untyped	traffic_helper.rbs:11
+::TrafficHelper	true	current_intensity	return	untyped	traffic_helper.rbs:12
+::TrafficHelper	true	current_intensity	low	untyped	traffic_helper.rbs:12
+::TrafficHelper	true	current_intensity	high	untyped	traffic_helper.rbs:12
+::TrafficHelper	true	novelty_logo	return	::Symbol | nil	traffic_helper.rbs:13
+::TrafficHelper	true	traffic_range	return	untyped	traffic_helper.rbs:14
+::User	false	as_json	return	untyped	user.rbs:947
+::User	false	as_json	_options	untyped	user.rbs:947
+::User	false	authenticate_totp	return	untyped	user.rbs:948
+::User	false	authenticate_totp	code	untyped	user.rbs:948
+::User	false	avatar_path	return	untyped	user.rbs:949
+::User	false	avatar_path	size	untyped	user.rbs:949
+::User	false	avatar_url	return	untyped	user.rbs:950
+::User	false	avatar_url	size	untyped	user.rbs:950
+::User	false	ban_by_user_for_reason!	return	bool	user.rbs:951
+::User	false	ban_by_user_for_reason!	banner	untyped	user.rbs:951
+::User	false	ban_by_user_for_reason!	reason	untyped	user.rbs:951
+::User	false	banned_from_inviting?	return	bool	user.rbs:952
+::User	false	can_flag?	return	bool	user.rbs:953
+::User	false	can_flag?	obj	untyped	user.rbs:953
+::User	false	can_invite?	return	bool	user.rbs:954
+::User	false	can_offer_suggestions?	return	bool	user.rbs:955
+::User	false	can_see_invitation_requests?	return	bool	user.rbs:956
+::User	false	can_submit_stories?	return	bool	user.rbs:957
+::User	false	check_session_token	return	::String | nil	user.rbs:958
+::User	false	comments_deleted_count	return	0 | ::Integer	user.rbs:959
+::User	false	comments_posted_count	return	0 | ::Integer	user.rbs:960
+::User	false	create_mailing_list_token	return	::String | nil	user.rbs:961
+::User	false	create_rss_token	return	::String | nil	user.rbs:962
+::User	false	deactivate!	return	untyped	user.rbs:963
+::User	false	disable_2fa!	return	true	user.rbs:964
+::User	false	disable_invite_by_user_for_reason!	return	bool	user.rbs:965
+::User	false	disable_invite_by_user_for_reason!	disabler	untyped	user.rbs:965
+::User	false	disable_invite_by_user_for_reason!	reason	untyped	user.rbs:965
+::User	false	enable_invite_by_user!	return	bool	user.rbs:966
+::User	false	enable_invite_by_user!	mod	untyped	user.rbs:966
+::User	false	expire_avatar!	return	::Integer	user.rbs:967
+::User	false	fetched_avatar	return	untyped	user.rbs:968
+::User	false	fetched_avatar	size	untyped	user.rbs:968
+::User	false	good_riddance?	return	untyped	user.rbs:969
+::User	false	grant_moderatorship_by_user!	return	bool	user.rbs:970
+::User	false	grant_moderatorship_by_user!	user	untyped	user.rbs:970
+::User	false	has_2fa?	return	untyped	user.rbs:971
+::User	false	ids_replied_to	return	::Hash[untyped, true | false]	user.rbs:972
+::User	false	ids_replied_to	comment_ids	untyped	user.rbs:972
+::User	false	implicit_state	return	::String	user.rbs:973
+::User	false	inbox_count	return	untyped	user.rbs:974
+::User	false	initiate_password_reset_for_ip	return	untyped	user.rbs:975
+::User	false	initiate_password_reset_for_ip	ip	untyped	user.rbs:975
+::User	false	is_active?	return	bool	user.rbs:976
+::User	false	is_banned?	return	bool	user.rbs:977
+::User	false	is_heavy_self_promoter?	return	untyped	user.rbs:978
+::User	false	is_new?	return	bool	user.rbs:979
+::User	false	is_wiped?	return	bool	user.rbs:980
+::User	false	linkified_about	return	untyped	user.rbs:981
+::User	false	mod_inbox_count	return	untyped	user.rbs:982
+::User	false	most_common_story_tag	return	untyped	user.rbs:983
+::User	false	pushover!	return	untyped	user.rbs:984
+::User	false	pushover!	params	untyped	user.rbs:984
+::User	false	raw_about	return	untyped	user.rbs:985
+::User	false	recent_threads	return	untyped	user.rbs:986
+::User	false	recent_threads	amount	untyped	user.rbs:986
+::User	false	recent_threads	include_submitted_stories	untyped	user.rbs:986
+::User	false	recent_threads	for_user	untyped	user.rbs:986
+::User	false	recently_invited_by?	return	untyped	user.rbs:987
+::User	false	recently_invited_by?	user	untyped	user.rbs:987
+::User	false	refresh_counts!	return	bool	user.rbs:988
+::User	false	report_state_mismatch	return	untyped	user.rbs:989
+::User	false	report_state_mismatch	where	untyped	user.rbs:989
+::User	false	report_state_mismatch	expected_state	untyped	user.rbs:989
+::User	false	roll_session_token	return	::String	user.rbs:990
+::User	false	stories_deleted_count	return	0 | ::Integer	user.rbs:991
+::User	false	stories_submitted_count	return	0 | ::Integer	user.rbs:992
+::User	false	to_param	return	::String | nil	user.rbs:993
+::User	false	unban_by_user!	return	bool	user.rbs:994
+::User	false	unban_by_user!	unbanner	untyped	user.rbs:994
+::User	false	unban_by_user!	reason	untyped	user.rbs:994
+::User	false	validate_username_timeouts	return	::ActiveModel::Error | nil	user.rbs:995
+::User	false	votes_for_others	return	::Vote::ActiveRecord_Relation	user.rbs:996
+::User	true	/	return	::User	user.rbs:1008
+::User	true	/	username	untyped	user.rbs:1008
+::User	true	system_user	return	::User	user.rbs:1009
+::Username	true	rename!	return	untyped	username.rbs:137
+::Username	true	rename!	user	untyped	username.rbs:137
+::Username	true	rename!	from	untyped	username.rbs:137
+::Username	true	rename!	to	untyped	username.rbs:137
+::Username	true	rename!	by	untyped	username.rbs:137
+::Username	true	rename!	at	untyped	username.rbs:137
+::Username	true	rename!	reason	untyped	username.rbs:137
+::Username	true	username_regex_html	return	untyped	username.rbs:138
+::Username	true	username_regex_s	return	::String	username.rbs:139
+::UsernameAttribute	false	underscores_and_dashes_in_username	return	::ActiveModel::Error | nil	username_attribute.rbs:8
+::UsersController	false	ban	return	::Integer	users_controller.rbs:25
+::UsersController	false	disable_invitation	return	::Integer	users_controller.rbs:26
+::UsersController	false	enable_invitation	return	::Integer	users_controller.rbs:27
+::UsersController	false	load_showing_user	return	bool | nil	users_controller.rbs:28
+::UsersController	false	only_user_or_moderator	return	::Integer | bool	users_controller.rbs:29
+::UsersController	false	show	return	::String	users_controller.rbs:30
+::UsersController	false	standing	return	untyped	users_controller.rbs:31
+::UsersController	false	tree	return	::String	users_controller.rbs:32
+::UsersController	false	unban	return	::Integer	users_controller.rbs:33
+::UsersHelper	false	comments_posted_content	return	untyped	users_helper.rbs:8
+::UsersHelper	false	comments_posted_content	user	untyped	users_helper.rbs:8
+::UsersHelper	false	comments_posted_content	showing_user	untyped	users_helper.rbs:8
+::UsersHelper	false	self_or_mod	return	untyped	users_helper.rbs:9
+::UsersHelper	false	self_or_mod	showing_user	untyped	users_helper.rbs:9
+::UsersHelper	false	self_or_mod	user	untyped	users_helper.rbs:9
+::UsersHelper	false	stories_submitted_content	return	untyped	users_helper.rbs:10
+::UsersHelper	false	stories_submitted_content	user	untyped	users_helper.rbs:10
+::UsersHelper	false	stories_submitted_content	showing_user	untyped	users_helper.rbs:10
+::UsersHelper	false	styled_user_link	return	untyped	users_helper.rbs:11
+::UsersHelper	false	styled_user_link	user	untyped	users_helper.rbs:11
+::UsersHelper	false	styled_user_link	content	untyped	users_helper.rbs:11
+::UsersHelper	false	styled_user_link	html_options	untyped	users_helper.rbs:11
+::UsersHelper	false	user_karma	return	::String	users_helper.rbs:12
+::UsersHelper	false	user_karma	user	untyped	users_helper.rbs:12
+::UsersHelper	false	you_invited	return	untyped	users_helper.rbs:13
+::UsersHelper	false	you_invited	you	untyped	users_helper.rbs:13
+::UsersHelper	false	you_invited	user	untyped	users_helper.rbs:13
+::Utils	true	normalize	return	untyped	utils.rbs:5
+::Utils	true	normalize	url	untyped	utils.rbs:5
+::Utils	true	random_str	return	::String	utils.rbs:6
+::Utils	true	random_str	len	untyped	utils.rbs:6
+::Utils	true	silence_stream	return	untyped	utils.rbs:7
+::Utils	true	silence_stream	streams	untyped	utils.rbs:7
+::Vote	false	on_story?	return	untyped	vote.rbs:232
+::Vote	false	reason_text	return	untyped	vote.rbs:233
+::Vote	false	validate_flagger_hasnt_replied	return	::ActiveModel::Error | nil	vote.rbs:234
+::Vote	true	comment_vote_summaries	return	untyped	vote.rbs:240
+::Vote	true	comment_vote_summaries	comment_ids	untyped	vote.rbs:240
+::Vote	true	comment_votes_by_user_for_comment_ids_hash	return	::Hash[untyped, untyped]	vote.rbs:241
+::Vote	true	comment_votes_by_user_for_comment_ids_hash	user_id	untyped	vote.rbs:241
+::Vote	true	comment_votes_by_user_for_comment_ids_hash	comment_ids	untyped	vote.rbs:241
+::Vote	true	on	return	untyped	vote.rbs:242
+::Vote	true	on	vote	untyped	vote.rbs:242
+::Vote	true	on	user	untyped	vote.rbs:242
+::Vote	true	on	story	untyped	vote.rbs:242
+::Vote	true	on	comment	untyped	vote.rbs:242
+::Vote	true	on	reason	untyped	vote.rbs:242
+::Vote	true	on	update_counters	untyped	vote.rbs:242
+::Vote	true	story_votes_by_user_for_story_ids_hash	return	::Hash[untyped, untyped]	vote.rbs:243
+::Vote	true	story_votes_by_user_for_story_ids_hash	user_id	untyped	vote.rbs:243
+::Vote	true	story_votes_by_user_for_story_ids_hash	story_ids	untyped	vote.rbs:243
+::Vote	true	votes_by_user_for_stories_hash	return	::Hash[untyped, untyped]	vote.rbs:244
+::Vote	true	votes_by_user_for_stories_hash	user	untyped	vote.rbs:244
+::Vote	true	votes_by_user_for_stories_hash	stories	untyped	vote.rbs:244
+::WalCheckpointJob	false	checkpoint	return	untyped	wal_checkpoint_job.rbs:3
+::WalCheckpointJob	false	checkpoint	connection	untyped	wal_checkpoint_job.rbs:3
+::WalCheckpointJob	false	perform	return	untyped	wal_checkpoint_job.rbs:4
+::WalCheckpointJob	false	perform	args	untyped	wal_checkpoint_job.rbs:4

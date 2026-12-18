@@ -14,7 +14,7 @@ File.open(shim,"wx") do |file|
     ENV["BRIDGE_FACTS"] = raw
     ENV["BRIDGE_LOCATIONS"] = "#{token}.locations"
     load script
-    File.open("#{token}.raw","wx") { _1.write(File.binread(raw)) }
+    File.open("#{token}.raw","wbx") { _1.write(File.binread(raw)) }
   RUNNER
 end
 Sigfactory::Workspace.send(:remove_const,:RUNNER)
