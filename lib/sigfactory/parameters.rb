@@ -134,13 +134,18 @@ module Sigfactory
     # rest, and a block stay untyped.
     TYPED_KINDS = %w[req opt keyreq key].freeze #: Array[String]
 
+    # Research only. The receiver need not be typed. This premise therefore
+    # covers unseen overrides, proxies and changes after boot as well.
+    DIRECT_SEND = "each explicit send(name) dispatches directly without adding arguments or adapting the target" #: String
+
     # The decisions for the parameters of the methods.
+    # @rbs direct_send: bool
     # @rbs methods: Array[Method]
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
     # @rbs unchecked: Hash[String, String]
-    #: (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String]) -> Array[Decision]
-    def self.decide(methods, calls, names, unchecked: {})
+    #: (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String], ?direct_send: bool) -> Array[Decision]
+    def self.decide(methods, calls, names, unchecked: {}, direct_send: false)
       by_name = calls.group_by(&:name)
       methods.flat_map do |method|
         typed = method.parameters.select { TYPED_KINDS.include?(_1.kind) && _1.name }
@@ -149,7 +154,7 @@ module Sigfactory
         # A reason the checked code gives holds whichever checker read it,
         # so it comes before a file one checker gave no answer for: the
         # same code then gets the same reason from Steep and from scarp.
-        reason = method.open || opening(method, by_name, calls, names) || unread(method, unchecked)
+        reason = method.open || opening(method, by_name, calls, names, direct_send: direct_send) || unread(method, unchecked)
         if reason
           next typed.map { Decision.new(owner: method.owner, method: method.name, parameter: _1.name.to_s, type: nil, reason: reason) }
         end
@@ -323,6 +328,20 @@ module Sigfactory
       by_name.fetch(called_as(method), []).select { |call| call.kind == "typed" && call.reached.any? { targets.include?(_1) } }
     end
 
+    # Only the name is passed. Ruby rejects the call before binding a
+    # required positional argument. This says nothing about name lookup,
+    # invocation through a Method object, or whether a rename is safe.
+    # @rbs method: Method
+    # @rbs call: Call
+    #: (Method, Call) -> bool
+    def self.missing_value?(method, call)
+      return false unless call.name == "send" && call.arguments.size == 1 && call.arguments.first&.first == "lvar"
+      return false if call.spread || !call.keywords.empty? || method.name == "initialize"
+      return false unless call.kind == "untyped" || (call.kind == "typed" && call.reached == ["::Kernel#send"])
+
+      method.parameters.any? { _1.kind == "req" }
+    end
+
     # The first reason a call may reach the method without the checker
     # saying so, or nil when every call that can reach it is one the
     # checker resolved.
@@ -330,9 +349,10 @@ module Sigfactory
     # @rbs by_name: Hash[String, Array[Call]]
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
+    # @rbs direct_send: bool
     # @rbs any_receiver: bool
-    #: (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool) -> String?
-    def self.opening(method, by_name, calls, names, any_receiver: false)
+    #: (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool, ?direct_send: bool) -> String?
+    def self.opening(method, by_name, calls, names, any_receiver: false, direct_send: false)
       left = "so sigfactory leaves its parameters untyped"
       callers = method.callers.to_set
       named = names.find { %w[symbol string].include?(_1.how) && _1.name == method.name }
@@ -344,7 +364,10 @@ module Sigfactory
       dynamic = names.find { (_1.how == "dynamic" || (any_receiver && _1.how == "public")) && callers.include?(_1.owner.to_s) }
       return "a call at #{dynamic.path}:#{dynamic.line} names the method it calls at run time, #{left}" if dynamic
 
-      sent = calls.find { by_name_on_any?(_1, callers) && (any_receiver || !PUBLIC_BY_NAME.include?(_1.name)) }
+      sent = calls.find do |call|
+        by_name_on_any?(call, callers) && (any_receiver || !PUBLIC_BY_NAME.include?(call.name)) &&
+          !(direct_send && missing_value?(method, call))
+      end
       return "a call of #{sent.name} at #{sent.path}:#{sent.line} on a receiver that may be any object names its method at run time, #{left}" if sent
 
       initialize = method.name == "initialize"

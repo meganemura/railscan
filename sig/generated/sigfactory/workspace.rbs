@@ -42,6 +42,8 @@ module Sigfactory
 
     @closed_world: bool
 
+    @direct_send: bool
+
     @unheld: String?
 
     # The contracts given, less those that assume a premise the app says

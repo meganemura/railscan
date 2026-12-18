@@ -61,6 +61,7 @@ module Sigfactory
     attr_reader :contracts #: Array[Contracts::Contract]
 
     # @rbs @unheld: String?
+    # @rbs @direct_send: bool
     # @rbs @closed_world: bool
     # @rbs @closed_world_unread: Hash[String, String]?
     # @rbs @foreign: [Hash[String, String], String?]?
@@ -76,13 +77,15 @@ module Sigfactory
       @contracts = contracts
       @unheld = nil
       # Research: the closed-world rule for public parameters (Parameters.decide_public).
+      @direct_send = ENV["SIGFACTORY_DIRECT_SEND"] == "1" #: bool
       @closed_world = ENV["SIGFACTORY_CLOSED_WORLD"] == "1" #: bool
       config = File.join(@root, Init::CONFIG)
       return unless File.file?(config)
 
       withdrawn = Plain.withdrawn(File.read(config, encoding: "UTF-8"))
       @closed_world &&= !withdrawn.any? { _1.last == Parameters::CLOSED_WORLD }
-      @contracts, unknown = Contracts.withdraw(contracts, withdrawn.map(&:last) - [Parameters::CLOSED_WORLD])
+      @direct_send &&= !withdrawn.any? { _1.last == Parameters::DIRECT_SEND }
+      @contracts, unknown = Contracts.withdraw(contracts, withdrawn.map(&:last) - [Parameters::CLOSED_WORLD, Parameters::DIRECT_SEND])
       line = withdrawn.find { unknown.include?(_1.last) }&.first
       @unheld = "config/sigfactory.rb:#{line}: no type sigfactory ships assumes #{unknown.first.inspect}; copy the sentence from sigfactory assumed" if line
     rescue Plain::Unreadable => e
@@ -1189,7 +1192,7 @@ module Sigfactory
                                    delegations: delegations, undelegated: undelegated, nil_answers: nil_methods, written: readers_written) +
                    CurrentAttributes.decide(current, reached, names, unchecked, read_only: hash_reads),
           variables: variables,
-          parameters: Parameters.decide(takers, reached, names, unchecked: unchecked) +
+          parameters: Parameters.decide(takers, reached, names, unchecked: unchecked, direct_send: @direct_send) +
                       (@closed_world ? Parameters.decide_public(writer.own_publics, reached, names, closed_world_unread(checked).merge(unchecked)) : [])
         )
         if Results.settled?(decisions, found)
@@ -1301,6 +1304,7 @@ module Sigfactory
     #: (Facts, Array[String]) -> String
     def results_key(facts, checked)
       digest = Digest::SHA256.new
+      digest << "direct-send\0" if @direct_send
       digest << "index-write-value\0" if ENV["SIGFACTORY_INDEX_WRITE_VALUE"] == "1"
       digest << "relation-reads\0" if ENV["SIGFACTORY_RELATION_READS"] == "1"
       digest << "unsaved-bodies\0" if ENV["SIGFACTORY_UNSAVED_BODIES"] == "1"

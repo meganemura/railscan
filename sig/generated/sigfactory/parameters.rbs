@@ -178,13 +178,18 @@ module Sigfactory
     # rest, and a block stay untyped.
     TYPED_KINDS: Array[String]
 
+    # Research only. The receiver need not be typed. This premise therefore
+    # covers unseen overrides, proxies and changes after boot as well.
+    DIRECT_SEND: String
+
     # The decisions for the parameters of the methods.
+    # @rbs direct_send: bool
     # @rbs methods: Array[Method]
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
     # @rbs unchecked: Hash[String, String]
-    # : (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String]) -> Array[Decision]
-    def self.decide: (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String]) -> Array[Decision]
+    # : (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String], ?direct_send: bool) -> Array[Decision]
+    def self.decide: (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String], ?direct_send: bool) -> Array[Decision]
 
     # Research, on only with SIGFACTORY_CLOSED_WORLD=1: the parameters of
     # the app's public methods, from every call of the method's name in the
@@ -270,6 +275,14 @@ module Sigfactory
     # : (Method, Hash[String, Array[Call]]) -> Array[Call]
     def self.reaching: (Method, Hash[String, Array[Call]]) -> Array[Call]
 
+    # Only the name is passed. Ruby rejects the call before binding a
+    # required positional argument. This says nothing about name lookup,
+    # invocation through a Method object, or whether a rename is safe.
+    # @rbs method: Method
+    # @rbs call: Call
+    # : (Method, Call) -> bool
+    def self.missing_value?: (Method, Call) -> bool
+
     # The first reason a call may reach the method without the checker
     # saying so, or nil when every call that can reach it is one the
     # checker resolved.
@@ -277,9 +290,10 @@ module Sigfactory
     # @rbs by_name: Hash[String, Array[Call]]
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
+    # @rbs direct_send: bool
     # @rbs any_receiver: bool
-    # : (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool) -> String?
-    def self.opening: (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool) -> String?
+    # : (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool, ?direct_send: bool) -> String?
+    def self.opening: (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool, ?direct_send: bool) -> String?
 
     # Whether an unresolved call of new is written on a constant whose type
     # the checker still knows as one class that is none of the callers. Such
