@@ -135,8 +135,9 @@ module Sigfactory
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
     # @rbs unchecked: Hash[String, String]
-    #: (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String]) -> Array[Decision]
-    def self.decide(methods, calls, names, unchecked: {})
+    # @rbs defaults: Hash[String, Hash[String, String]]
+    #: (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String], ?defaults: Hash[String, Hash[String, String]]) -> Array[Decision]
+    def self.decide(methods, calls, names, unchecked: {}, defaults: {})
       by_name = calls.group_by(&:name)
       methods.flat_map do |method|
         typed = method.parameters.select { TYPED_KINDS.include?(_1.kind) && _1.name }
@@ -150,7 +151,7 @@ module Sigfactory
           next typed.map { Decision.new(owner: method.owner, method: method.name, parameter: _1.name.to_s, type: nil, reason: reason) }
         end
 
-        types(method, reaching(method, by_name)).map do |parameter, (type, why)|
+        types(method, reaching(method, by_name), defaults.fetch(target(method), NO_DEFAULTS)).map do |parameter, (type, why)|
           Decision.new(owner: method.owner, method: method.name, parameter: parameter, type: type, reason: why)
         end
       end
@@ -173,8 +174,9 @@ module Sigfactory
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
     # @rbs unread: Hash[String, String]
-    #: (Array[Method], Array[Call], Array[Name], Hash[String, String]) -> Array[Decision]
-    def self.decide_public(methods, calls, names, unread)
+    # @rbs defaults: Hash[String, Hash[String, String]]
+    #: (Array[Method], Array[Call], Array[Name], Hash[String, String], ?defaults: Hash[String, Hash[String, String]]) -> Array[Decision]
+    def self.decide_public(methods, calls, names, unread, defaults: {})
       by_name = calls.group_by(&:name)
       methods.flat_map do |method|
         typed = method.parameters.select { TYPED_KINDS.include?(_1.kind) && _1.name }
@@ -191,7 +193,7 @@ module Sigfactory
           next typed.map { Decision.new(owner: method.owner, method: method.name, parameter: _1.name.to_s, type: nil, reason: reason) }
         end
 
-        types(method, reaching(method, by_name)).map do |parameter, (type, why)|
+        types(method, reaching(method, by_name), defaults.fetch(target(method), NO_DEFAULTS)).map do |parameter, (type, why)|
           Decision.new(owner: method.owner, method: method.name, parameter: parameter, type: type, reason: why)
         end
       end
@@ -414,8 +416,9 @@ module Sigfactory
     # and the first reason it cannot be.
     # @rbs method: Method
     # @rbs calls: Array[Call]
-    #: (Method, Array[Call]) -> Array[[String, [String?, String?]]]
-    def self.types(method, calls)
+    # @rbs defaults: Hash[String, String]
+    #: (Method, Array[Call], ?Hash[String, String]) -> Array[[String, [String?, String?]]]
+    def self.types(method, calls, defaults = {})
       left = "so sigfactory leaves it untyped"
       typed = method.parameters.select { TYPED_KINDS.include?(_1.kind) && _1.name }
       passed = typed.to_h { [_1.name.to_s, []] } #: Hash[String, Array[String]]
@@ -441,7 +444,9 @@ module Sigfactory
         typed.each do |parameter|
           name = parameter.name.to_s
           type = matched[name]
-          if type.nil?
+          if type.nil? && defaults.key?(name)
+            passed.fetch(name) << defaults.fetch(name)
+          elsif type.nil?
             refused[name] ||= "the call at #{place} leaves it to its default, #{left}"
           elsif held.include?(type)
             refused[name] ||= "the value passed at #{place} is an instance variable that may be nil there, and a guard may hold it, which sigfactory notes only after the rounds, #{left}"
@@ -488,6 +493,77 @@ module Sigfactory
 
       keywords.each { found[_1.name.to_s] = call.keywords[_1.name.to_s] }
       found
+    end
+
+    # Research, on only with SIGFACTORY_LITERAL_DEFAULTS=1: the type of each
+    # optional parameter whose default is a literal, by the method's target
+    # and the parameter's name. A literal gives a value of one class every
+    # time the default runs, so a call that leaves the parameter to it
+    # passes that type. A method two defs in the texts give is left out,
+    # since its parameters may come from either. An interpolated string
+    # runs code, and Prism gives it another node, so it is not one.
+    LITERALS = {
+      Prism::IntegerNode => "::Integer", Prism::FloatNode => "::Float", Prism::StringNode => "::String",
+      Prism::SymbolNode => "::Symbol", Prism::TrueNode => "true", Prism::FalseNode => "false", Prism::NilNode => "nil"
+    }.freeze #: Hash[Class, String]
+
+    NO_DEFAULTS = {} #: Hash[String, String]
+
+    # @rbs texts: Array[String]
+    #: (Array[String]) -> Hash[String, Hash[String, String]]
+    def self.literal_defaults(texts)
+      found = {} #: Hash[String, Array[Hash[String, String]]]
+      texts.each { defaults_in(Prism.parse(_1).value, [], found) }
+      found.filter_map { |target, sets| [target, sets.first] if sets.size == 1 }.to_h
+    end
+
+    # @rbs node: Prism::Node
+    # @rbs nesting: Array[String]
+    # @rbs found: Hash[String, Array[Hash[String, String]]]
+    # @rbs singleton: bool
+    #: (Prism::Node, Array[String], Hash[String, Array[Hash[String, String]]], ?bool) -> void
+    def self.defaults_in(node, nesting, found, singleton = false)
+      case node
+      when Prism::ClassNode, Prism::ModuleNode
+        # A class written in a singleton class is a constant of that one,
+        # which no name of the nesting gives.
+        return if singleton
+
+        inner = nesting + [node.constant_path.slice.delete_prefix("::")]
+        node.compact_child_nodes.each { defaults_in(_1, inner, found) }
+        return
+      when Prism::SingletonClassNode
+        # A def in `class << self`, written in the body of a class or a
+        # module, is a class method of it; one in any other singleton
+        # class, or in one inside it, is not keyed here.
+        return if singleton || !node.expression.is_a?(Prism::SelfNode)
+
+        node.compact_child_nodes.each { defaults_in(_1, nesting, found, true) }
+        return
+      when Prism::DefNode
+        receiver = node.receiver
+        return if nesting.empty? || (receiver && (singleton || !receiver.is_a?(Prism::SelfNode)))
+
+        owner = "::#{nesting.join("::")}"
+        class_method = singleton || receiver
+        target = node.name == :initialize && !class_method ? "#{owner}.new" : "#{owner}#{class_method ? "." : "#"}#{node.name}"
+        defaults = {} #: Hash[String, String]
+        parameters = node.parameters
+        if parameters
+          [*parameters.optionals, *parameters.keywords].each do |parameter|
+            next unless parameter.is_a?(Prism::OptionalParameterNode) || parameter.is_a?(Prism::OptionalKeywordParameterNode)
+
+            value = parameter.value
+            type = LITERALS.fetch(value.class, nil)
+            next unless type
+
+            defaults[parameter.name.to_s] = type
+          end
+        end
+        (found[target] ||= []) << defaults
+        return
+      end
+      node.compact_child_nodes.each { defaults_in(_1, nesting, found, singleton) }
     end
 
     # The names in a text that something may call: each symbol and each

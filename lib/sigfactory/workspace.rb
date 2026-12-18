@@ -1179,6 +1179,8 @@ module Sigfactory
       texts = checked.to_h { |path| [path, File.read(File.join(@root, path), encoding: "UTF-8")] }
       hierarchy = receivers(texts.values, facts)
       code = Assigned::Code.new(texts)
+      # Research: the types of literal defaults (Parameters.literal_defaults).
+      defaults = ENV["SIGFACTORY_LITERAL_DEFAULTS"] == "1" ? Parameters.literal_defaults(texts.values) : {} #: Hash[String, Hash[String, String]]
       concerns = Assigned.concerns(code, facts.controllers, hierarchy)
       replaced = Replaced.writes(code, facts.controllers)
       decisions = Results::NONE
@@ -1212,8 +1214,8 @@ module Sigfactory
                                    delegations: delegations, undelegated: undelegated, nil_answers: nil_methods, written: readers_written) +
                    CurrentAttributes.decide(current, reached, names, unchecked, read_only: hash_reads),
           variables: variables,
-          parameters: Parameters.decide(takers, reached, names, unchecked: unchecked) +
-                      (@closed_world ? Parameters.decide_public(writer.own_publics, reached, names, closed_world_unread(checked).merge(unchecked)) : [])
+          parameters: Parameters.decide(takers, reached, names, unchecked: unchecked, defaults: defaults) +
+                      (@closed_world ? Parameters.decide_public(writer.own_publics, reached, names, closed_world_unread(checked).merge(unchecked), defaults: defaults) : [])
         )
         if Results.settled?(decisions, found)
           decisions = decisions.with(variables: Results.explain_concerns(decisions.variables, assignments, concerns))

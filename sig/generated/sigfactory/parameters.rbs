@@ -179,8 +179,9 @@ module Sigfactory
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
     # @rbs unchecked: Hash[String, String]
-    # : (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String]) -> Array[Decision]
-    def self.decide: (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String]) -> Array[Decision]
+    # @rbs defaults: Hash[String, Hash[String, String]]
+    # : (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String], ?defaults: Hash[String, Hash[String, String]]) -> Array[Decision]
+    def self.decide: (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String], ?defaults: Hash[String, Hash[String, String]]) -> Array[Decision]
 
     # Research, on only with SIGFACTORY_CLOSED_WORLD=1: the parameters of
     # the app's public methods, from every call of the method's name in the
@@ -199,8 +200,9 @@ module Sigfactory
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
     # @rbs unread: Hash[String, String]
-    # : (Array[Method], Array[Call], Array[Name], Hash[String, String]) -> Array[Decision]
-    def self.decide_public: (Array[Method], Array[Call], Array[Name], Hash[String, String]) -> Array[Decision]
+    # @rbs defaults: Hash[String, Hash[String, String]]
+    # : (Array[Method], Array[Call], Array[Name], Hash[String, String], ?defaults: Hash[String, Hash[String, String]]) -> Array[Decision]
+    def self.decide_public: (Array[Method], Array[Call], Array[Name], Hash[String, String], ?defaults: Hash[String, Hash[String, String]]) -> Array[Decision]
 
     # Whether a call that hands the method count positional arguments and
     # no keyword can run it, as Ruby matches them: a call with too few or
@@ -308,8 +310,9 @@ module Sigfactory
     # and the first reason it cannot be.
     # @rbs method: Method
     # @rbs calls: Array[Call]
-    # : (Method, Array[Call]) -> Array[[String, [String?, String?]]]
-    def self.types: (Method, Array[Call]) -> Array[[ String, [ String?, String? ] ]]
+    # @rbs defaults: Hash[String, String]
+    # : (Method, Array[Call], ?Hash[String, String]) -> Array[[String, [String?, String?]]]
+    def self.types: (Method, Array[Call], ?Hash[String, String]) -> Array[[ String, [ String?, String? ] ]]
 
     # The type each typed parameter gets from the call, nil for one the
     # call leaves to its default; nil for the whole when the arguments do
@@ -318,6 +321,28 @@ module Sigfactory
     # @rbs call: Call
     # : (Array[Facts::Parameter], Call) -> Hash[String, String?]?
     def self.match: (Array[Facts::Parameter], Call) -> Hash[String, String?]?
+
+    # Research, on only with SIGFACTORY_LITERAL_DEFAULTS=1: the type of each
+    # optional parameter whose default is a literal, by the method's target
+    # and the parameter's name. A literal gives a value of one class every
+    # time the default runs, so a call that leaves the parameter to it
+    # passes that type. A method two defs in the texts give is left out,
+    # since its parameters may come from either. An interpolated string
+    # runs code, and Prism gives it another node, so it is not one.
+    LITERALS: Hash[Class, String]
+
+    NO_DEFAULTS: Hash[String, String]
+
+    # @rbs texts: Array[String]
+    # : (Array[String]) -> Hash[String, Hash[String, String]]
+    def self.literal_defaults: (Array[String]) -> Hash[String, Hash[String, String]]
+
+    # @rbs node: Prism::Node
+    # @rbs nesting: Array[String]
+    # @rbs found: Hash[String, Array[Hash[String, String]]]
+    # @rbs singleton: bool
+    # : (Prism::Node, Array[String], Hash[String, Array[Hash[String, String]]], ?bool) -> void
+    def self.defaults_in: (Prism::Node, Array[String], Hash[String, Array[Hash[String, String]]], ?bool) -> void
 
     # The names in a text that something may call: each symbol and each
     # plain string written as an argument of a call or as a value, and each

@@ -276,4 +276,35 @@ class ParametersTest < Minitest::Test
     assert_match(/instance variable that may be nil there/, public_decide(found, [on_class, held]).fetch("item"))
     assert_match(/:pack at/, public_decide(found, [on_class], [P::Name.new(path: PATH, line: 7, owner: nil, name: "pack", how: "symbol", passes: nil)]).fetch("item"))
   end
+
+  # Research (SIGFACTORY_LITERAL_DEFAULTS): a call that leaves a parameter
+  # to a literal default passes the literal's class.
+  def test_a_literal_default_gives_its_type_to_a_call_that_leaves_the_parameter_to_it
+    text = <<~RUBY
+      class Crate
+        def pack(item, count = 1, label: "box", note: nil, at: Time.now); end
+        def self.make(size = :small); end
+        class << self
+          def open(lid = true); end
+          class Inner; def x(a = 1); end; end
+        end
+        def twice(a = 1); end
+      end
+      class Crate
+        def twice(a = "one"); end
+      end
+    RUBY
+    found = P.literal_defaults([text])
+    assert_equal({ "count" => "::Integer", "label" => "::String", "note" => "nil" }, found.fetch("::Crate#pack"))
+    assert_equal({ "size" => "::Symbol" }, found.fetch("::Crate.make"))
+    assert_equal({ "lid" => "true" }, found.fetch("::Crate.open"))
+    refute found.key?("::Crate#twice"), "two defs may each give the parameters"
+    refute(found.keys.any? { _1.include?("Inner") })
+
+    optional = method("pack", [parameter("req", "item"), parameter("opt", "count")])
+    short = call("pack", [["str", "::String"]])
+    full = call("pack", [["str", "::String"], ["str", "::String"]], line: 4)
+    assert_equal ["::Integer | ::String", nil], P.types(optional, [short, full], found.fetch("::Crate#pack")).to_h.fetch("count")
+    assert_match(/leaves it to its default/, P.types(optional, [short, full]).to_h.fetch("count").last)
+  end
 end
