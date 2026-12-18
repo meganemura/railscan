@@ -3,9 +3,11 @@
 set -eu
 dir=$(dirname "$(realpath "$0")")
 export SIGFACTORY_CHECKER=$2
-python3 - "$dir/delivery_state.rb" "$1" "$4" "$3" <<'PY'
-import resource,subprocess,sys,time
-start=time.monotonic()
-subprocess.run(["bundle","exec","ruby","-Ilib",*sys.argv[1:]],check=True)
-print("elapsed_s",time.monotonic()-start,"maxrss_kib",resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)
-PY
+if [[ -x /usr/bin/time ]] && /usr/bin/time -f '' true 2>/dev/null; then
+  exec /usr/bin/time -f 'elapsed_s %e maxrss_kib %M' -a -o /dev/stdout bundle exec ruby -Ilib "$dir/delivery_state.rb" "$1" "$4" "$3"
+fi
+ruby - "$dir/delivery_state.rb" "$1" "$4" "$3" <<'RB'
+start = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+system("bundle", "exec", "ruby", "-Ilib", *ARGV, exception: true)
+puts "elapsed_s #{Process.clock_gettime(Process::CLOCK_MONOTONIC) - start} maxrss_kib 欠測"
+RB
