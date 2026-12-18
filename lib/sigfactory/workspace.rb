@@ -63,6 +63,7 @@ module Sigfactory
     # @rbs @closed_world: bool
     # @rbs @closed_world_unread: Hash[String, String]?
     # @rbs @foreign: [Hash[String, String], String?]?
+    # @rbs @app_calls: Array[Parameters::Call]?
 
     # The contracts given, less those that assume a premise the app says
     # does not hold (`Sigfactory.does_not_hold` in config/sigfactory.rb):
@@ -1016,6 +1017,43 @@ module Sigfactory
       :bounded #: bool
     )
 
+    # Research, for the derivation of a gem specialized to an app: the
+    # app's checked calls into the gem, from the JSON file
+    # SIGFACTORY_APP_CALLS names (an app node, {"app" => {"methods" =>
+    # [{"target", "complete", "calls" => [{"site", "arguments",
+    # "keywords", "checked"}]}]}}). With the closed world on, the gem's
+    # public parameters then take what the app passes as well as what the
+    # gem passes itself. A method the app's calls do not settle (a call of
+    # its name the checker did not resolve) gets one unresolved call of
+    # its name, which keeps its parameters untyped. The types stand only
+    # for this set of calls: a call the app adds or changes withdraws them.
+    #: () -> Array[Parameters::Call]
+    def app_calls
+      path = ENV["SIGFACTORY_APP_CALLS"]
+      return [] if path.nil? || path.empty?
+
+      @app_calls ||= begin
+        data = JSON.parse(File.read(path, encoding: "UTF-8")) #: Hash[String, untyped]
+        methods = data.dig("app", "methods") || [] #: Array[Hash[String, untyped]]
+        methods.flat_map do |row|
+          target = row["target"].to_s
+          name = target[/[#.]([^#.]+)\z/, 1].to_s
+          calls = row["calls"] || [] #: Array[Hash[String, untyped]]
+          made = calls.map do |call|
+            file, line = call["site"].to_s.split(":")
+            arguments = call["arguments"] || [] #: Array[untyped]
+            keywords = call["keywords"] || {} #: Hash[String, untyped]
+            Parameters::Call.new(path: "app:#{file}", line: line.to_i, name: name, kind: call["checked"] ? "typed" : "untyped", receiver: nil, receiver_type: nil,
+                                 reached: [target], arguments: arguments.map { ["app", _1.to_s] }, keywords: keywords.transform_values(&:to_s), spread: nil)
+          end
+          next made if row["complete"]
+
+          open = row["open"]&.first.to_s
+          [*made, Parameters::Call.new(path: "app:#{open}", line: 0, name: name, kind: "untyped", receiver: nil, receiver_type: nil, reached: [], arguments: [], keywords: {}, spread: nil)]
+        end
+      end
+    end
+
     # Research, for the derivation of a gem: the instance variables that
     # code outside Ruby writes, from the JSON file SIGFACTORY_FOREIGN_IVARS
     # names ({"names" => {"@x" => place}, "all" => reason or null}). A C
@@ -1157,7 +1195,7 @@ module Sigfactory
         project.reread_signatures(changed)
         results = project.results(typed)
         assignments = Replaced.applied(project.assignments(typed), replaced)
-        reached = project.calls(typed)
+        reached = project.calls(typed) + app_calls
         unchecked = Parameters.words(project.failed.keys.select { checked.include?(_1) }.to_h { [_1, File.read(File.join(@root, _1), encoding: "UTF-8")] })
         rounds += 1
         written = assignments.map { [_1.owner.to_s, _1.name] }.uniq #: Array[[String, String]]
