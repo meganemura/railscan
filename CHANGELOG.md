@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `update_all` on a model, its relation, and its collection, and `delete_all` on a model and its relation, return `::Integer`, the count of rows the statement changed, where every database configuration and every model names SQLite3's adapter and the adapter answers each method on the way with Active Record's own def. The count is the adapter's, so with another adapter, or a module that the app or a gem puts ahead of one of those methods, they stay untyped. A collection's `delete_all` gives records or a count by its `dependent` option and stays untyped (facts format 73).
 - Body inference leaves a result untyped where the checker dropped an untyped member from a union, as a branch that returns an untyped value beside one it typed. The union the checker printed claimed less than the method returns.
 - A named scope whose body ends with `where` called with only a splat or a keyword splat, such as `where(*conditions)` or `where(**{})`, is untyped, with the reason: with nothing to pass, `where` gives a WhereChain, not the relation. The facts are read again (format 72).
 - A method the app defines with `define_method` or `alias_method` and a string, or with `attr`, `attr_reader`, or `attr_accessor`, now counts as the app's own `raise`, `fail`, `render`, `redirect_to`, or `head` too, and so does one defined under a name the text does not spell: a call of the name no longer ends the path, guards a request, or stops a render there.

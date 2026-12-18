@@ -219,6 +219,7 @@ class ::Customer < ::ApplicationRecord
   def self.has_one: (:last_order, ^() [self: ::Order::ActiveRecord_Relation] -> untyped, **untyped) -> void
                   | ...
   def self.newest_first: (*untyped, **untyped) -> ::Customer::ActiveRecord_Relation
+  def self.delete_all: () -> ::Integer
   def self.find_each: (?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped) { (::Customer) -> void } -> nil | (?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped) -> ::Enumerator[::Customer, nil]
   def self.find_in_batches: (?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped) { (::Array[::Customer]) -> void } -> nil | (?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped) -> ::Enumerator[::Array[::Customer], nil]
   def self.first: () -> ::Customer? | (::Integer) -> ::Array[::Customer]
@@ -228,6 +229,7 @@ class ::Customer < ::ApplicationRecord
   def self.last!: () -> ::Customer
   def self.take: () -> ::Customer? | (::Integer) -> ::Array[::Customer]
   def self.take!: () -> ::Customer
+  def self.update_all: (untyped) -> ::Integer
   def self.find_signed: (untyped signed_id, ?purpose: untyped, ?on_rotation: untyped) -> ::Customer?
   def self.or: (::Customer::ActiveRecord_Relation) -> ::Customer::ActiveRecord_Relation
   def self.none: () -> ::Customer::ActiveRecord_Relation
@@ -333,6 +335,7 @@ class ::Customer::ActiveRecord_Relation < ::ActiveRecord::Relation
   include ::Enumerable[::Customer]
 
   def newest_first: (*untyped, **untyped) -> ::Customer::ActiveRecord_Relation
+  def delete_all: () -> ::Integer
   def each: () { (::Customer) -> void } -> ::Array[::Customer] | () -> ::Enumerator[::Customer, ::Array[::Customer]]
   def find_each: (?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped) { (::Customer) -> void } -> nil | (?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped) -> ::Enumerator[::Customer, nil]
   def find_in_batches: (?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped) { (::Array[::Customer]) -> void } -> nil | (?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped) -> ::Enumerator[::Array[::Customer], nil]
@@ -343,6 +346,7 @@ class ::Customer::ActiveRecord_Relation < ::ActiveRecord::Relation
   def last!: () -> ::Customer
   def take: () -> ::Customer? | (::Integer) -> ::Array[::Customer]
   def take!: () -> ::Customer
+  def update_all: (untyped) -> ::Integer
   def find_signed: (untyped signed_id, ?purpose: untyped, ?on_rotation: untyped) -> ::Customer?
   def or: (::Customer::ActiveRecord_Relation) -> ::Customer::ActiveRecord_Relation
   def none: () -> ::Customer::ActiveRecord_Relation
@@ -468,6 +472,7 @@ class ::Customer::ActiveRecord_Associations_CollectionProxy < ::ActiveRecord::As
   def last!: () -> ::Customer
   def take: () -> ::Customer? | (::Integer) -> ::Array[::Customer]
   def take!: () -> ::Customer
+  def update_all: (untyped) -> ::Integer
   def find_signed: (untyped signed_id, ?purpose: untyped, ?on_rotation: untyped) -> ::Customer?
   def or: (::Customer::ActiveRecord_Relation) -> ::Customer::ActiveRecord_Relation
   def none: () -> ::Customer::ActiveRecord_Relation
