@@ -189,6 +189,191 @@
             "renamable": 1
           }
         }
+      },
+      "writebook": {
+        "target_commit": "45422f2d243e364d9ec69baae28eafca5f330164",
+        "status": 1,
+        "gem": {
+          "status": 0,
+          "check_lines": 23,
+          "untyped_calls": 1045,
+          "own_results": {
+            "methods": 540,
+            "methods_typed": 242,
+            "ivars": 60,
+            "ivars_typed": 13,
+            "untyped_calls": 962,
+            "check_lines": 39
+          }
+        },
+        "renamable": {
+          "status": 0,
+          "asked": 542,
+          "renamable": 182,
+          "renamable_with_other_assumptions": 79,
+          "fixed_names": 78,
+          "free_renamable": 261,
+          "template_lines": 248
+        },
+        "renamable_tests": {
+          "status": 0,
+          "asked": 542,
+          "fixed_names": 72,
+          "free_renamable": 342
+        },
+        "kpi": {
+          "version": 1,
+          "rename": {
+            "methods": null,
+            "fixed_names": null,
+            "renamable": null,
+            "free_renamable": null,
+            "share_of_all": null,
+            "share_of_free": null,
+            "reasons": {
+              "methods": "the run failed, so it has no numbers",
+              "fixed_names": "the run failed, so it has no numbers",
+              "renamable": "the run failed, so it has no numbers",
+              "free_renamable": "the run failed, so it has no numbers",
+              "share_of_all": "the run failed, so it has no numbers",
+              "share_of_free": "the run failed, so it has no numbers"
+            },
+            "goal_share_of_free": 0.9
+          },
+          "check": {
+            "lines": 51,
+            "places": 51,
+            "real": 1,
+            "false": 18,
+            "unsure": 7,
+            "asks": 2,
+            "ungraded": 23,
+            "switches_off": null,
+            "types_from_bodies": null,
+            "reasons": {
+              "switches_off": "the run failed, so it has no numbers",
+              "types_from_bodies": "the run failed, so it has no numbers"
+            }
+          },
+          "check_tests": {
+            "lines": 177,
+            "places": 177,
+            "real": 0,
+            "false": 30,
+            "unsure": 83,
+            "asks": 5,
+            "ungraded": 59
+          },
+          "everything_on": {
+            "methods": null,
+            "fixed_names": null,
+            "renamable": null,
+            "free_renamable": null,
+            "share_of_all": null,
+            "share_of_free": null,
+            "goal_share_of_free": 0.9,
+            "switches": [
+              "types_from_bodies",
+              "check_templates",
+              "check_tests"
+            ],
+            "check_real": 1,
+            "check_false": 48,
+            "check_unsure": 90,
+            "check_asks": 7,
+            "check_lines": 228,
+            "check_places": 228,
+            "check_ungraded": 82,
+            "seconds": 138.1,
+            "check_db": null,
+            "reasons": {
+              "methods": "the run failed, so it has no numbers",
+              "fixed_names": "the run failed, so it has no numbers",
+              "renamable": "the run failed, so it has no numbers",
+              "free_renamable": "the run failed, so it has no numbers",
+              "share_of_all": "the run failed, so it has no numbers",
+              "share_of_free": "the run failed, so it has no numbers",
+              "check_db": "no run turns check_db on yet"
+            }
+          },
+          "hand_written": {
+            "signature_lines": 0,
+            "methods_typed": null,
+            "reasons": {
+              "methods_typed": "the run failed, so it has no numbers"
+            }
+          },
+          "types": {
+            "methods": null,
+            "methods_typed": null,
+            "ivars": null,
+            "ivars_typed": null,
+            "untyped_calls": null,
+            "reasons": {
+              "methods": "the run failed, so it has no numbers",
+              "methods_typed": "the run failed, so it has no numbers",
+              "ivars": "the run failed, so it has no numbers",
+              "ivars_typed": "the run failed, so it has no numbers",
+              "untyped_calls": "the run failed, so it has no numbers"
+            }
+          },
+          "refusals": {
+            "refused": null,
+            "by_group": null,
+            "by_reason": null,
+            "freed_if_one_kind_went_away": null,
+            "reasons": {
+              "refused": "the run failed, so it has no numbers",
+              "by_group": "the run failed, so it has no numbers",
+              "by_reason": "the run failed, so it has no numbers",
+              "freed_if_one_kind_went_away": "the run failed, so it has no numbers"
+            }
+          },
+          "read": {
+            "ruby_files": 248,
+            "templates": null,
+            "templates_compiled": null,
+            "routes_compiled": null,
+            "reasons": {
+              "templates": "only the templates mode of a compare run compiles the templates",
+              "templates_compiled": "only the templates mode of a compare run compiles the templates",
+              "routes_compiled": "the checker does not read routes compiled yet",
+              "ruby_files_read": "the run failed, so it has no numbers"
+            },
+            "ruby_files_read": null
+          },
+          "trust": {
+            "shipped_contracts": 152,
+            "contracts": 112,
+            "lean_models": 91,
+            "lean_theorems": 324,
+            "lean_sorry": 0,
+            "lean_axioms": 0,
+            "premises": {
+              "marker": 69,
+              "unclaimed": 0,
+              "undeclared": 0,
+              "unobserved": 0
+            }
+          },
+          "speed": {
+            "rbs_cold_seconds": null,
+            "rbs_warm_seconds": null,
+            "check_seconds": null,
+            "stage_seconds": 686.0,
+            "job_seconds": 832,
+            "reasons": {
+              "rbs_cold_seconds": "the run does not time sigfactory's own commands yet",
+              "rbs_warm_seconds": "the run does not time sigfactory's own commands yet",
+              "check_seconds": "the run does not time sigfactory's own commands yet"
+            }
+          },
+          "health": {
+            "run": 1,
+            "gem": 0,
+            "renamable": 0
+          }
+        }
       }
     }
   },
