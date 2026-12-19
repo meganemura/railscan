@@ -1474,9 +1474,11 @@ module Sigfactory
 
     # Ruby's own attribute writers whose names a checked text writes as
     # literals, for SIGFACTORY_LITERAL_DEFINES. A name from input, a class
-    # that defines method_missing, a writer a define_method can replace,
+    # that defines method_missing, a writer a checked text can replace,
     # and a writer whose file the checker does not read stay out: the
     # text does not settle those, or reading them is a different switch.
+    # Boot's attribute_writer flag is the method that ran, not a
+    # replacement the text can still run.
     # @rbs facts: Facts
     # @rbs checked: Array[String]
     #: (Facts, Array[String]) -> Set[[String, String]]
@@ -1484,17 +1486,9 @@ module Sigfactory
       return Set.new unless ENV["SIGFACTORY_LITERAL_DEFINES"] == "1"
 
       texts = checked.select { _1.end_with?(".rb") }.to_h { |path| [path, File.read(File.join(@root, path), encoding: "UTF-8")] }
-      missing = Set.new #: Set[String]
-      replaced = Set.new #: Set[[String, String]]
-      texts.each_value do |text|
-        Outline.unsettled(text, hooks: HOOKS).each do |_, owner, what, _|
-          next unless owner
+      missing, replaced, open_owners, open_names, open_all, prepended = writer_replacements(texts)
+      return Set.new if open_all
 
-          missing << owner if what == "method_missing"
-          name = what[/\Amethod (\S+) \(define(?:_singleton)?_method\)\z/, 1]
-          replaced << ["::#{owner}", name] if name
-        end
-      end
       live = Set.new #: Set[[String, String]]
       [*facts.namespaces, *outlines(facts, checked)].each do |space|
         space.defined_methods.each do |method|
@@ -1508,9 +1502,148 @@ module Sigfactory
         end
       end
       named.select do |owner, name|
-        live.include?([owner, name]) && !missing.include?(owner.delete_prefix("::")) && !replaced.include?([owner, name])
+        live.include?([owner, name]) && !missing.include?(owner.delete_prefix("::")) &&
+          !replaced.include?([owner, name]) && !open_owners.include?(owner) && !open_names.include?(name) &&
+          !prepended.include?(owner.split("::").last.to_s)
       end.to_set
     end
+
+    DEFINERS = %w[define_method define_singleton_method] #: Array[String]
+    SENDS = %i[send public_send __send__] #: Array[Symbol]
+    EVALS = %i[class_eval module_eval class_exec module_exec] #: Array[Symbol]
+
+    # What the checked texts can still do to a writer: method_missing
+    # owners, replaced [owner, name] pairs, owners or names a computed
+    # replacement can reach, whether every writer is open, and prepended
+    # class names.
+    # @rbs texts: Hash[String, String]
+    #: (Hash[String, String]) -> [Set[String], Set[[String, String]], Set[String], Set[String], bool, Array[String]]
+    def writer_replacements(texts)
+      missing = Set.new #: Set[String]
+      replaced = Set.new #: Set[[String, String]]
+      open_owners = Set.new #: Set[String]
+      open_names = Set.new #: Set[String]
+      open_all = false
+      prepended = texts.each_value.flat_map { Outline.prepended(_1) }.uniq
+      texts.each_value do |text|
+        parsed = Prism.parse(text)
+        unless parsed.success?
+          open_all = true
+          next
+        end
+
+        walk_writer_replacements(parsed.value, nil, missing, replaced, open_owners, open_names) { open_all = true }
+      end
+      [missing, replaced, open_owners, open_names, open_all, prepended]
+    end
+
+    # @rbs node: Prism::Node
+    # @rbs owner: String?
+    # @rbs missing: Set[String]
+    # @rbs replaced: Set[[String, String]]
+    # @rbs open_owners: Set[String]
+    # @rbs open_names: Set[String]
+    #: (Prism::Node, String?, Set[String], Set[[String, String]], Set[String], Set[String]) { () -> void } -> void
+    def walk_writer_replacements(node, owner, missing, replaced, open_owners, open_names, &open_all)
+      case node
+      when Prism::ClassNode, Prism::ModuleNode
+        name = Outline.written(node.constant_path)
+        inner = name && (name.start_with?("::") || owner.nil? ? name.delete_prefix("::") : "#{owner}::#{name}")
+        node.compact_child_nodes.each { walk_writer_replacements(_1, inner, missing, replaced, open_owners, open_names, &open_all) }
+        return
+      when Prism::DefNode
+        if node.name == :method_missing
+          owner ? missing << owner : open_all.call
+        end
+      when Prism::AliasMethodNode
+        note_alias(owner, Outline.literal_name(node.new_name), Outline.literal_name(node.old_name), open_owners, replaced, &open_all)
+      when Prism::CallNode
+        note_writer_call(node, owner, open_owners, open_names, replaced, &open_all)
+        block = node.block
+        if EVALS.include?(node.name) && block.is_a?(Prism::BlockNode)
+          target = receiver_name(node.receiver, owner)
+          node.compact_child_nodes.each do |child|
+            next if child.equal?(block)
+
+            walk_writer_replacements(child, owner, missing, replaced, open_owners, open_names, &open_all)
+          end
+          block.compact_child_nodes.each { walk_writer_replacements(_1, target, missing, replaced, open_owners, open_names, &open_all) }
+          return
+        end
+      end
+      node.compact_child_nodes.each { walk_writer_replacements(_1, owner, missing, replaced, open_owners, open_names, &open_all) }
+    end
+
+    # @rbs node: Prism::CallNode
+    # @rbs owner: String?
+    # @rbs open_owners: Set[String]
+    # @rbs open_names: Set[String]
+    # @rbs replaced: Set[[String, String]]
+    #: (Prism::CallNode, String?, Set[String], Set[String], Set[[String, String]]) { () -> void } -> void
+    def note_writer_call(node, owner, open_owners, open_names, replaced, &open_all)
+      args = node.arguments&.arguments || []
+      if DEFINERS.include?(node.name.to_s)
+        note_define(receiver_name(node.receiver, owner), Outline.literal_name(args.first), open_owners, open_names, replaced, &open_all)
+      elsif node.name == :alias_method
+        note_alias(receiver_name(node.receiver, owner), Outline.literal_name(args[0]), Outline.literal_name(args[1]), open_owners, replaced, &open_all)
+      elsif SENDS.include?(node.name)
+        sent = Outline.literal_name(args.first)
+        if sent.nil?
+          target = receiver_name(node.receiver, owner)
+          target ? open_owners << absolute_owner(target) : open_all.call
+        elsif DEFINERS.include?(sent)
+          note_define(receiver_name(node.receiver, owner), Outline.literal_name(args[1]), open_owners, open_names, replaced, &open_all)
+        elsif sent == "alias_method"
+          note_alias(receiver_name(node.receiver, owner), Outline.literal_name(args[1]), Outline.literal_name(args[2]), open_owners, replaced, &open_all)
+        end
+      end
+    end
+
+    # @rbs target: String?
+    # @rbs name: String?
+    # @rbs open_owners: Set[String]
+    # @rbs open_names: Set[String]
+    # @rbs replaced: Set[[String, String]]
+    #: (String?, String?, Set[String], Set[String], Set[[String, String]]) { () -> void } -> void
+    def note_define(target, name, open_owners, open_names, replaced, &open_all)
+      if name
+        target ? replaced << [absolute_owner(target), name] : open_names << name
+      elsif target
+        open_owners << absolute_owner(target)
+      else
+        open_all.call
+      end
+    end
+
+    # @rbs target: String?
+    # @rbs left: String?
+    # @rbs right: String?
+    # @rbs open_owners: Set[String]
+    # @rbs replaced: Set[[String, String]]
+    #: (String?, String?, String?, Set[String], Set[[String, String]]) { () -> void } -> void
+    def note_alias(target, left, right, open_owners, replaced, &open_all)
+      if left.nil? || right.nil?
+        target ? open_owners << absolute_owner(target) : open_all.call
+        return
+      end
+
+      [left, right].each do |name|
+        target ? replaced << [absolute_owner(target), name] : open_all.call
+      end
+    end
+
+    # @rbs receiver: Prism::Node?
+    # @rbs owner: String?
+    #: (Prism::Node?, String?) -> String?
+    def receiver_name(receiver, owner)
+      return owner if receiver.nil? || receiver.is_a?(Prism::SelfNode)
+
+      Outline.written(receiver)&.delete_prefix("::")
+    end
+
+    # @rbs name: String
+    #: (String) -> String
+    def absolute_owner(name) = name.start_with?("::") ? name : "::#{name}"
 
     # The lines where the checker reads self as a record that may not be
     # saved, by path, as Project#unsaved_at takes them.

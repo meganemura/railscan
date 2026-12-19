@@ -106,4 +106,186 @@ class LiteralDefinesTest < Minitest::Test
       assert_equal "nil", note["type"]
     end
   end
+
+  def test_a_replacement_the_text_can_still_run_stays_untyped
+    Shop.require!(self)
+    probes = [
+      [<<~ORDER, nil],
+        class Order
+          attr_accessor :parcel
+          name = :parcel=
+          define_method(name) { |_value| nil } if ENV["PROBE_REPLACE"]
+        end
+      ORDER
+      [<<~ORDER, <<~TEST]
+        class Order
+          attr_accessor :parcel
+        end
+      ORDER
+        name = :parcel=
+        Order.define_method(name) { |_value| nil } if ENV["PROBE_REPLACE"]
+      TEST
+    ]
+    probes.each do |order, test|
+      Dir.mktmpdir do |dir|
+        Shop.copy(dir, database: true)
+        File.write(File.join(dir, Sigfactory::Init::CONFIG), "\nSigfactory.types_from_bodies = true\n", mode: "a")
+        File.open(File.join(dir, "app/models/order.rb"), "a") do |file|
+          file.puts
+          file.puts order
+        end
+        File.write(File.join(dir, "test/models/order_replace_test.rb"), test) if test
+        ENV["SIGFACTORY_LITERAL_DEFINES"] = "1"
+        status, out, err = Shop.sigfactory(dir, "rbs")
+        assert_equal 0, status, [out, err].join
+        facts = JSON.parse(File.read(File.join(dir, ".sigfactory/facts.json")))
+        method = facts.fetch("namespaces").find { _1["name"] == "Order" }.fetch("defined_methods").find { _1["name"] == "parcel=" }
+        assert method["attribute_writer"], method
+        writer = JSON.parse(File.read(File.join(dir, ".sigfactory/results.json"))).fetch("methods").find { _1["owner"] == "::Order" && _1["name"] == "parcel=" }
+        assert_nil writer["type"], writer
+        refute_includes File.read(File.join(dir, "sig/sigfactory/order.rbs")), "def parcel=: [Value]"
+      end
+    end
+  end
+
+  def test_replacements_the_text_does_not_settle_stay_untyped
+    Shop.require!(self)
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir, database: true)
+      File.write(File.join(dir, Sigfactory::Init::CONFIG), "\nSigfactory.types_from_bodies = true\n", mode: "a")
+      File.open(File.join(dir, "app/models/order.rb"), "a") do |file|
+        file.puts <<~RUBY
+
+          class Order
+            attr_accessor :parcel
+          end
+        RUBY
+      end
+      {
+        "held_box.rb" => <<~RUBY,
+          class HeldBox
+            attr_accessor :parcel
+          end
+        RUBY
+        "computed_box.rb" => <<~RUBY,
+          class ComputedBox
+            field = :parcel
+            attr_writer field
+          end
+        RUBY
+        "override_box.rb" => <<~RUBY,
+          class OverrideBox
+            attr_accessor :parcel
+            def parcel=(value)
+              @parcel = value
+              nil
+            end
+          end
+        RUBY
+        "missing_box.rb" => <<~RUBY,
+          class MissingBox
+            attr_accessor :parcel
+            def method_missing(...)
+              super
+            end
+          end
+        RUBY
+        "literal_box.rb" => <<~RUBY,
+          class LiteralBox
+            attr_accessor :parcel
+            define_method(:parcel=) { |_value| nil }
+          end
+        RUBY
+        "string_box.rb" => <<~RUBY,
+          class StringBox
+            attr_accessor :parcel
+            define_method("parcel=") { |_value| nil }
+          end
+        RUBY
+        "loaded_box.rb" => <<~RUBY,
+          class LoadedBox
+            attr_accessor :parcel
+            name = :parcel=
+            define_method(name) { |_value| nil }
+          end
+        RUBY
+        "sent_box.rb" => <<~RUBY,
+          class SentBox
+            attr_accessor :parcel
+            send(:define_method, :parcel=) { |_value| nil }
+          end
+        RUBY
+        "parent_box.rb" => <<~RUBY,
+          class ParentBox
+            attr_accessor :parcel
+          end
+
+          class ChildBox < ParentBox
+            def parcel=(value)
+              @parcel = value
+              nil
+            end
+          end
+        RUBY
+        "stamp_box.rb" => <<~RUBY,
+          module Stamp
+            def parcel=(value)
+              nil
+            end
+          end
+
+          class StampBox
+            prepend Stamp
+            attr_accessor :parcel
+          end
+        RUBY
+        "alias_box.rb" => <<~RUBY,
+          class AliasBox
+            attr_accessor :parcel
+            alias copy= parcel=
+          end
+        RUBY
+        "public_box.rb" => <<~RUBY,
+          class PublicBox
+            attr_accessor :parcel
+            public_send(:define_method, :parcel=) { |_value| nil }
+          end
+        RUBY
+        "singleton_box.rb" => <<~RUBY
+          class SingletonBox
+            attr_accessor :parcel
+            name = :parcel=
+            define_singleton_method(name) { |_value| nil } if ENV["PROBE_REPLACE"]
+          end
+        RUBY
+      }.each { |name, text| File.write(File.join(dir, "app/models", name), text) }
+      File.write(File.join(dir, "app/models/test_missing_box.rb"), <<~RUBY)
+        class TestMissingBox
+          attr_accessor :parcel
+        end
+      RUBY
+      File.write(File.join(dir, "test/models/test_missing_box_test.rb"), <<~RUBY)
+        class TestMissingBox
+          def method_missing(...)
+            super
+          end
+        end
+      RUBY
+      ENV["SIGFACTORY_LITERAL_DEFINES"] = "1"
+      status, out, err = Shop.sigfactory(dir, "rbs")
+      assert_equal 0, status, [out, err].join
+      decisions = JSON.parse(File.read(File.join(dir, ".sigfactory/results.json"))).fetch("methods")
+      held = decisions.find { _1["owner"] == "::Order" && _1["name"] == "parcel=" }
+      assert_equal "Value", held["type"], held
+      %w[ComputedBox OverrideBox MissingBox LiteralBox StringBox LoadedBox SentBox ParentBox ChildBox StampBox AliasBox PublicBox SingletonBox TestMissingBox HeldBox].each do |owner|
+        next if owner == "HeldBox"
+
+        row = decisions.find { _1["owner"] == "::#{owner}" && _1["name"] == "parcel=" }
+        assert row, owner
+        refute_equal "Value", row["type"], row
+      end
+      kept = decisions.find { _1["owner"] == "::HeldBox" && _1["name"] == "parcel=" }
+      assert_equal "Value", kept["type"], kept
+    end
+  end
 end

@@ -541,13 +541,71 @@ module Sigfactory
 
     # Ruby's own attribute writers whose names a checked text writes as
     # literals, for SIGFACTORY_LITERAL_DEFINES. A name from input, a class
-    # that defines method_missing, a writer a define_method can replace,
+    # that defines method_missing, a writer a checked text can replace,
     # and a writer whose file the checker does not read stay out: the
     # text does not settle those, or reading them is a different switch.
+    # Boot's attribute_writer flag is the method that ran, not a
+    # replacement the text can still run.
     # @rbs facts: Facts
     # @rbs checked: Array[String]
     # : (Facts, Array[String]) -> Set[[String, String]]
     def literal_writers: (Facts, Array[String]) -> Set[[ String, String ]]
+
+    DEFINERS: Array[String]
+
+    SENDS: Array[Symbol]
+
+    EVALS: Array[Symbol]
+
+    # What the checked texts can still do to a writer: method_missing
+    # owners, replaced [owner, name] pairs, owners or names a computed
+    # replacement can reach, whether every writer is open, and prepended
+    # class names.
+    # @rbs texts: Hash[String, String]
+    # : (Hash[String, String]) -> [Set[String], Set[[String, String]], Set[String], Set[String], bool, Array[String]]
+    def writer_replacements: (Hash[String, String]) -> [ Set[String], Set[[ String, String ]], Set[String], Set[String], bool, Array[String] ]
+
+    # @rbs node: Prism::Node
+    # @rbs owner: String?
+    # @rbs missing: Set[String]
+    # @rbs replaced: Set[[String, String]]
+    # @rbs open_owners: Set[String]
+    # @rbs open_names: Set[String]
+    # : (Prism::Node, String?, Set[String], Set[[String, String]], Set[String], Set[String]) { () -> void } -> void
+    def walk_writer_replacements: (Prism::Node, String?, Set[String], Set[[ String, String ]], Set[String], Set[String]) { () -> void } -> void
+
+    # @rbs node: Prism::CallNode
+    # @rbs owner: String?
+    # @rbs open_owners: Set[String]
+    # @rbs open_names: Set[String]
+    # @rbs replaced: Set[[String, String]]
+    # : (Prism::CallNode, String?, Set[String], Set[String], Set[[String, String]]) { () -> void } -> void
+    def note_writer_call: (Prism::CallNode, String?, Set[String], Set[String], Set[[ String, String ]]) { () -> void } -> void
+
+    # @rbs target: String?
+    # @rbs name: String?
+    # @rbs open_owners: Set[String]
+    # @rbs open_names: Set[String]
+    # @rbs replaced: Set[[String, String]]
+    # : (String?, String?, Set[String], Set[String], Set[[String, String]]) { () -> void } -> void
+    def note_define: (String?, String?, Set[String], Set[String], Set[[ String, String ]]) { () -> void } -> void
+
+    # @rbs target: String?
+    # @rbs left: String?
+    # @rbs right: String?
+    # @rbs open_owners: Set[String]
+    # @rbs replaced: Set[[String, String]]
+    # : (String?, String?, String?, Set[String], Set[[String, String]]) { () -> void } -> void
+    def note_alias: (String?, String?, String?, Set[String], Set[[ String, String ]]) { () -> void } -> void
+
+    # @rbs receiver: Prism::Node?
+    # @rbs owner: String?
+    # : (Prism::Node?, String?) -> String?
+    def receiver_name: (Prism::Node?, String?) -> String?
+
+    # @rbs name: String
+    # : (String) -> String
+    def absolute_owner: (String) -> String
 
     # The lines where the checker reads self as a record that may not be
     # saved, by path, as Project#unsaved_at takes them.
