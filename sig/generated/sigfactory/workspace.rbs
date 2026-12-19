@@ -539,6 +539,16 @@ module Sigfactory
     # : (String) -> Results::Decisions?
     def decisions: (String) -> Results::Decisions?
 
+    # Ruby's own attribute writers whose names a checked text writes as
+    # literals, for SIGFACTORY_LITERAL_DEFINES. A name from input, a class
+    # that defines method_missing, a writer a define_method can replace,
+    # and a writer whose file the checker does not read stay out: the
+    # text does not settle those, or reading them is a different switch.
+    # @rbs facts: Facts
+    # @rbs checked: Array[String]
+    # : (Facts, Array[String]) -> Set[[String, String]]
+    def literal_writers: (Facts, Array[String]) -> Set[[ String, String ]]
+
     # The lines where the checker reads self as a record that may not be
     # saved, by path, as Project#unsaved_at takes them.
     # @rbs checked: Array[String]

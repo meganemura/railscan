@@ -137,6 +137,25 @@ class ResultsTest < Minitest::Test
                         in_blocks: ["app/models/parcel.rb:9"])
   end
 
+  def test_a_literal_attribute_writer_returns_the_value_it_was_given
+    writers = Set[[OWNER, "label="]]
+    left = "the checker read no def of it, as with define_method or a file the check does not read, so sigfactory leaves its result untyped"
+    assert_equal [["label=", nil, left]], decide([method_of("label=")], [])
+    assert_equal [["label=", "Value", nil]], decide([method_of("label=")], [], writers: writers)
+    child = method_of("label=", owner: "::GiftParcel", family: [OWNER])
+    parent = method_of("label=", family: ["::GiftParcel"])
+    family = "the methods of its family (::GiftParcel, ::Parcel) do not all get one result type, so sigfactory leaves its result untyped"
+    # Typing the parent writer as Value would still disagree with the
+    # child's def, and the family rule would drop both. Leaving the
+    # writer untyped is today's result for that pair.
+    assert_equal [["label=", nil, left], ["label=", nil, family]],
+                 decide([parent, child], [result("label=", "::Integer", owner: "::GiftParcel")], writers: writers)
+    both = Set[[OWNER, "label="], ["::GiftParcel", "label="]]
+    twin = method_of("label=", owner: "::GiftParcel", family: [OWNER])
+    assert_equal [["label=", "Value", nil], ["label=", "Value", nil]],
+                 decide([parent, twin], [], writers: both)
+  end
+
   def test_an_attribute_reader_gets_the_type_of_its_variable
     untyped = "the value written at app/models/parcel.rb:5 is untyped, so sigfactory leaves it untyped"
     variables = [R::Variable.new(owner: OWNER, name: "@label", type: "::String", reason: nil),

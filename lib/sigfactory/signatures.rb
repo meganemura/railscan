@@ -3573,6 +3573,12 @@ module Sigfactory
           @writer.from_body(@name, method) if own && !initialize
           @writer.from_calls(@name, method) if own
           result = initialize ? "void" : @writer.result_type(@name, method) || "untyped"
+          # The rounds give Ruby's writer the type variable of its argument
+          # (SIGFACTORY_LITERAL_DEFINES). RBS needs that variable on the
+          # method, and the parameter is the same value.
+          if result == Results::WRITER_VALUE && method.attribute_writer && !method.singleton
+            next "#{head}[Value] (Value) #{block} -> Value"
+          end
           written = "#{head}#{Signatures.parameters(method.parameters, types: @writer.parameter_types(@name, method))} #{block} -> #{result}"
           written = Signatures.pure(written) if visibility.empty? && @writer.pure_result?(@name, method)
           own ? "#{@writer.delegate_link(@name, method)}#{written}" : written

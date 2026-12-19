@@ -2,6 +2,7 @@
 # rbs_inline: enabled
 
 require "rbs"
+require "set"
 
 module Sigfactory
   # The result type of each method of the app's own, and the type of each
@@ -231,9 +232,14 @@ module Sigfactory
     # whether it is a singleton method, to the name of the def of its owner
     # it copies, where the text settles that (Outline.aliases). It has no
     # def for the checker to read, and returns what that def returns.
+    #
+    # writers holds Ruby's own attribute writers the checked texts name
+    # with a literal, where SIGFACTORY_LITERAL_DEFINES is on. Each returns
+    # the value it was given.
     # @rbs aliases: Hash[[String, String, bool], String]
-    #: (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[String, String], String], ?variables: Array[Variable], ?forwards: Hash[[String, String], [String, String]], ?unforwarded: Hash[[String, String], String], ?class_forwards: Hash[[String, String], [String, String]], ?class_unforwarded: Hash[[String, String], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[String, String], String], ?aliases: Hash[[String, String, bool], String]) -> Array[Decision]
-    def self.decide(methods, results, in_blocks: [], unfollowed: [], readers: {}, variables: [], forwards: {}, unforwarded: {}, class_forwards: {}, class_unforwarded: {}, delegations: [], undelegated: nil, nil_answers: Set.new, written: {}, aliases: {})
+    # @rbs writers: Set[[String, String]]
+    #: (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[String, String], String], ?variables: Array[Variable], ?forwards: Hash[[String, String], [String, String]], ?unforwarded: Hash[[String, String], String], ?class_forwards: Hash[[String, String], [String, String]], ?class_unforwarded: Hash[[String, String], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[String, String], String], ?aliases: Hash[[String, String, bool], String], ?writers: Set[[String, String]]) -> Array[Decision]
+    def self.decide(methods, results, in_blocks: [], unfollowed: [], readers: {}, variables: [], forwards: {}, unforwarded: {}, class_forwards: {}, class_unforwarded: {}, delegations: [], undelegated: nil, nil_answers: Set.new, written: {}, aliases: {}, writers: Set.new)
       read = results.group_by { [_1.owner, _1.name, _1.singleton] }
       held = variables.to_h { [[_1.owner, _1.name], _1] } #: Hash[[String, String], Variable]
       blocks = in_blocks.to_set
@@ -241,7 +247,7 @@ module Sigfactory
       decided = methods.filter_map do |method|
         next if method.declared || method.overloaded || (method.name == "initialize" && !method.singleton)
 
-        type, reason = verdict(method, read.fetch([method.owner, method.name, method.singleton], []), blocks, readers:, variables: held, unfollowed: reassigned)
+        type, reason = verdict(method, read.fetch([method.owner, method.name, method.singleton], []), blocks, readers:, variables: held, unfollowed: reassigned, writers:)
         [method, Decision.new(owner: method.owner, name: method.name, singleton: method.singleton, type: type, reason: reason, pure: false)]
       end #: Array[[Method, Decision]]
       types = decided.to_h { |pair| [[pair[0].owner, pair[0].name, pair[0].singleton], pair[1].type] } #: Hash[[String, String, bool], String?]
@@ -409,6 +415,12 @@ module Sigfactory
       decision.with(type: nil, reason: "it returns what #{name} returns, which stays untyped: #{called.reason}")
     end
 
+    # Research, on only with SIGFACTORY_LITERAL_DEFINES=1: Ruby's own
+    # attribute writer returns the value it was given, so the result is
+    # that argument. The type variable is the exact result: the argument
+    # has no one type of its own.
+    WRITER_VALUE = "Value" #: String
+
     # Ruby's own attribute reader returns its instance variable, so its
     # result is the type decided for the variable, or untyped for the
     # variable's reason.
@@ -431,8 +443,9 @@ module Sigfactory
     # @rbs readers: Hash[[String, String], String]
     # @rbs variables: Hash[[String, String], Variable]
     # @rbs unfollowed: Set[String]
-    #: (Method, Array[Result], Set[String], ?readers: Hash[[String, String], String], ?variables: Hash[[String, String], Variable], ?unfollowed: Set[String]) -> [String?, String?]
-    def self.verdict(method, defs, blocks, readers: {}, variables: {}, unfollowed: Set.new)
+    # @rbs writers: Set[[String, String]]
+    #: (Method, Array[Result], Set[String], ?readers: Hash[[String, String], String], ?variables: Hash[[String, String], Variable], ?unfollowed: Set[String], ?writers: Set[[String, String]]) -> [String?, String?]
+    def self.verdict(method, defs, blocks, readers: {}, variables: {}, unfollowed: Set.new, writers: Set.new)
       left = "so sigfactory leaves its result untyped"
       if method.library
         overridden = "#{method.library}#{method.singleton ? "." : "#"}#{method.name}"
@@ -444,13 +457,19 @@ module Sigfactory
         # app's class gets what the body gives. Both hold when every arm
         # of the body's type is one the declaration's result holds, for
         # each overload a caller may pick.
-        type, reason = verdict(method.with(library: nil, bounds: nil), defs, blocks, readers:, variables:, unfollowed:)
+        type, reason = verdict(method.with(library: nil, bounds: nil), defs, blocks, readers:, variables:, unfollowed:, writers:)
         return [type, reason] unless type
         return [type, nil] if bounds.all? { fits?(type, _1) }
 
         return [nil, "its result would be `#{type}`, which the result of #{overridden} does not hold for every overload, #{left}"]
       end
       return reader(method, readers.fetch([method.owner, method.name]), variables) if defs.empty? && !method.singleton && readers.key?([method.owner, method.name])
+      # A writer of the family that a def replaces would disagree with
+      # Value, and the family rule would then drop the def's own type.
+      if defs.empty? && writers.include?([method.owner, method.name]) &&
+         method.family.none? { |other| !writers.include?([other, method.name]) }
+        return typed(WRITER_VALUE, "its result", ", #{left}")
+      end
       return [nil, "the checker read no def of it, as with define_method or a file the check does not read, #{left}"] if defs.empty?
       return [nil, "the app's files define it #{defs.size} times, #{left}"] if defs.size > 1
 

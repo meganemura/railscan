@@ -1237,6 +1237,7 @@ module Sigfactory
       readers_written = written_readers(facts, declared)
       readers = checked.flat_map { |path| Outline.attribute_readers(File.read(File.join(@root, path), encoding: "UTF-8"), hooks: HOOKS) }
                        .to_h { |owner, name, variable| [[owner, name], variable] } #: Hash[[String, String], String]
+      writers = literal_writers(facts, checked)
       # Off by default until it is measured, with declared overrides
       # (SIGFACTORY_OVERRIDES_ALIASES=1): a method an alias makes returns
       # what the def it copies returns (Outline.aliases).
@@ -1351,7 +1352,8 @@ module Sigfactory
         found = Results::Decisions.new(
           methods: Results.decide(methods, results, in_blocks: in_blocks, unfollowed: unfollowed, readers: readers, variables: variables, forwards: forwards, unforwarded: unforwarded,
                                    class_forwards: class_forwards, class_unforwarded: class_unforwarded,
-                                   delegations: delegations, undelegated: undelegated, nil_answers: nil_methods, written: readers_written, aliases: aliases) +
+                                   delegations: delegations, undelegated: undelegated, nil_answers: nil_methods, written: readers_written, aliases: aliases,
+                                   writers: writers) +
                    CurrentAttributes.decide(current, reached, names, unchecked, read_only: hash_reads),
           variables: variables,
           parameters: Parameters.decide(takers, reached, names, unchecked: unchecked) +
@@ -1470,6 +1472,46 @@ module Sigfactory
       nil
     end
 
+    # Ruby's own attribute writers whose names a checked text writes as
+    # literals, for SIGFACTORY_LITERAL_DEFINES. A name from input, a class
+    # that defines method_missing, a writer a define_method can replace,
+    # and a writer whose file the checker does not read stay out: the
+    # text does not settle those, or reading them is a different switch.
+    # @rbs facts: Facts
+    # @rbs checked: Array[String]
+    #: (Facts, Array[String]) -> Set[[String, String]]
+    def literal_writers(facts, checked)
+      return Set.new unless ENV["SIGFACTORY_LITERAL_DEFINES"] == "1"
+
+      texts = checked.select { _1.end_with?(".rb") }.to_h { |path| [path, File.read(File.join(@root, path), encoding: "UTF-8")] }
+      missing = Set.new #: Set[String]
+      replaced = Set.new #: Set[[String, String]]
+      texts.each_value do |text|
+        Outline.unsettled(text, hooks: HOOKS).each do |_, owner, what, _|
+          next unless owner
+
+          missing << owner if what == "method_missing"
+          name = what[/\Amethod (\S+) \(define(?:_singleton)?_method\)\z/, 1]
+          replaced << ["::#{owner}", name] if name
+        end
+      end
+      live = Set.new #: Set[[String, String]]
+      [*facts.namespaces, *outlines(facts, checked)].each do |space|
+        space.defined_methods.each do |method|
+          live << ["::#{space.name.delete_prefix("::")}", method.name] if method.attribute_writer && !method.singleton
+        end
+      end
+      named = Set.new #: Set[[String, String]]
+      texts.each_value do |text|
+        Outline.attribute_writers(text, hooks: HOOKS).each do |owner, variable|
+          named << [owner.start_with?("::") ? owner : "::#{owner}", "#{variable.delete_prefix("@")}="]
+        end
+      end
+      named.select do |owner, name|
+        live.include?([owner, name]) && !missing.include?(owner.delete_prefix("::")) && !replaced.include?([owner, name])
+      end.to_set
+    end
+
     # The lines where the checker reads self as a record that may not be
     # saved, by path, as Project#unsaved_at takes them.
     # @rbs checked: Array[String]
@@ -1487,7 +1529,7 @@ module Sigfactory
     # leave a kept decision of the other setting in place.
     KEYED_SWITCHES = %w[
       SIGFACTORY_ATTRIBUTE_WRITER SIGFACTORY_CALL_SHAPES SIGFACTORY_CLASS_METHODS SIGFACTORY_CLOSED_WORLD SIGFACTORY_CURRENT_ATTRIBUTES SIGFACTORY_FOREIGN_IVARS
-      SIGFACTORY_INDEX_WRITE_VALUE SIGFACTORY_LAST_STATEMENT SIGFACTORY_LITERAL_EXIT SIGFACTORY_MODULE_VARIABLES SIGFACTORY_OVERRIDES_ALIASES
+      SIGFACTORY_INDEX_WRITE_VALUE SIGFACTORY_LAST_STATEMENT SIGFACTORY_LITERAL_DEFINES SIGFACTORY_LITERAL_EXIT SIGFACTORY_MODULE_VARIABLES SIGFACTORY_OVERRIDES_ALIASES
       SIGFACTORY_PERMITTED_PARAMS SIGFACTORY_RELATION_READS SIGFACTORY_RESPOND_TO SIGFACTORY_TEST_SELF
       SIGFACTORY_UNSAVED_BODIES SIGFACTORY_UNSAVED_TO_PARAM
     ].freeze #: Array[String]
