@@ -2062,6 +2062,17 @@ module Sigfactory
       # this to literal replacements so the RHS cannot need the old value.
       if body.type == :begin && body.children.last.type == :lvar
         name = body.children.last.children.first
+        # With no intervening expression, even a write nested inside an
+        # earlier branch cannot supply this final read. Keep the check on
+        # the replacement itself. Never use the old local in its RHS.
+        last_write = body.children[-2]
+        if ENV["SIGFACTORY_TERMINAL_LOCAL"] == "1" && pending.one? && last_write&.type == :lvasgn && last_write.children.first == name
+          rhs = last_write.children[1]
+          literal = rhs&.type == :int || (rhs&.type == :array && !rhs.children.empty? && rhs.children.all? { |item| item.type == :int })
+          if literal && within(body).all? { |part| %i[begin if lvar lvasgn int array].include?(part.type) }
+            writes[name] = [last_write]
+          end
+        end
         replacement = body.children.reverse.find do |stmt|
           stmt.type == :lvasgn && stmt.children.first == name &&
             %i[int str sym nil true false].include?(stmt.children[1]&.type)

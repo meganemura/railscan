@@ -184,6 +184,13 @@ module Sigfactory
     # : (String, Set[[Integer, Integer]]) -> Found
     def self.loose: (String, Set[[ Integer, Integer ]]) -> Found
 
+    # A fresh replacement at the last read cannot carry any loose earlier
+    # value. Exclude any alternate exit, call or captured frame. Keep all
+    # holds on intermediate arguments, fields and writes.
+    # @rbs text: String
+    # : (String) -> Hash[Integer, String]
+    def self.replacements: (String) -> Hash[Integer, String]
+
     # The locals of a body that may hold what a loose local holds: the loose
     # ones, and each one a write gives a value that reads one of them, as
     # `copy = data`. The checker carries the smaller type through the copy

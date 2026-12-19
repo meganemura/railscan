@@ -196,6 +196,49 @@ def self.loose(text, places)
   Found.new(defs: defs.sort, lines: lines, checks: [])
 end
 
+    # A fresh replacement at the last read cannot carry any loose earlier
+    # value. Exclude any alternate exit, call or captured frame. Keep all
+    # holds on intermediate arguments, fields and writes.
+    # @rbs text: String
+    #: (String) -> Hash[Integer, String]
+    def self.replacements(text)
+      result = Prism.parse(text)
+      found = {} #: Hash[Integer, String]
+      return found unless result.success?
+
+      seen = Set.new #: Set[Integer]
+      queue = [result.value] #: Array[Prism::Node]
+      while (node = queue.pop)
+        queue.concat(node.compact_child_nodes)
+        next unless node.is_a?(Prism::DefNode)
+        line = node.location.start_line
+        unless seen.add?(line)
+          found.delete(line)
+          next
+        end
+        next if node.parameters && !node.parameters.compact_child_nodes.all? { _1.is_a?(Prism::RequiredParameterNode) }
+        body = node.body
+        next unless body.is_a?(Prism::StatementsNode)
+        write, read = body.body.last(2)
+        next unless write.is_a?(Prism::LocalVariableWriteNode) && read.is_a?(Prism::LocalVariableReadNode) && write.name == read.name
+
+        value = write.value
+        type = if value.is_a?(Prism::IntegerNode)
+                 "::Integer"
+               elsif value.is_a?(Prism::ArrayNode) && !value.elements.empty? && value.elements.all? { _1.is_a?(Prism::IntegerNode) }
+                 "::Array[::Integer]"
+               end
+        next unless type
+
+        parts = [body] #: Array[Prism::Node]
+        parts.each { |part| parts.concat(part.compact_child_nodes) }
+        next unless parts.all? { |part| %i[statements_node local_variable_write_node local_variable_read_node integer_node array_node if_node else_node].include?(part.type) }
+
+        found[line] = type
+      end
+      found
+    end
+
     # The locals of a body that may hold what a loose local holds: the loose
     # ones, and each one a write gives a value that reads one of them, as
     # `copy = data`. The checker carries the smaller type through the copy

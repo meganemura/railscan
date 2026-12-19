@@ -1165,6 +1165,17 @@ module Sigfactory
         project.reread_signatures(changed)
         literal_exits = Set.new #: Set[String]
         results = project.is_a?(ScarpProject) ? project.results(typed, literal_exits: literal_exits) : project.results(typed)
+        if ENV["SIGFACTORY_TERMINAL_LOCAL"] == "1"
+          results.group_by(&:path).each do |path, rows|
+            candidates = rows.group_by(&:line).select { |_, entries| entries.one? && entries.first&.returns == [] }
+            next if candidates.empty?
+
+            text = File.read(File.join(@root, path), encoding: "UTF-8")
+            Reassigned.replacements(text).each do |line, type|
+              literal_exits << "#{path}:#{line}" if candidates[line]&.first&.body == type
+            end
+          end
+        end
         unfollowed, unfollowed_lines = unfollowed_locals(project, reassigned, typed, literal_exits)
         observed = project.calls(typed)
         reasons = {} #: Hash[[String, Integer], String]
@@ -1340,6 +1351,7 @@ module Sigfactory
       digest << "permitted-params\0" if ENV["SIGFACTORY_PERMITTED_PARAMS"] == "1"
       digest << "unsaved-to-param\0" if ENV["SIGFACTORY_UNSAVED_TO_PARAM"] == "1"
       digest << "module-variables\0" if ENV["SIGFACTORY_MODULE_VARIABLES"] == "1"
+      digest << "terminal-local\0" if ENV["SIGFACTORY_TERMINAL_LOCAL"] == "1"
       digest << "literal-exit\0" if ENV["SIGFACTORY_LITERAL_EXIT"] == "1"
       digest << "current-attributes\0" if ENV["SIGFACTORY_CURRENT_ATTRIBUTES"] == "1"
       digest << JSON.generate(facts.to_h) << "\0"
