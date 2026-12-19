@@ -1,0 +1,20 @@
+--- on/lib/sigfactory/workspace.rb	2026-12-19 08:26:48.253001484 +0900
++++ fixed/lib/sigfactory/workspace.rb	2026-12-19 08:28:50.528328305 +0900
+@@ -1143,10 +1143,16 @@
+       # what the def it copies returns (Outline.aliases).
+       aliases = {} #: Hash[[String, String, bool], String]
+       if ENV["SIGFACTORY_OVERRIDES_ALIASES"] == "1"
++        conflicts = Set.new
+         checked.each do |path|
+-          Outline.aliases(File.read(File.join(@root, path), encoding: "UTF-8"), hooks: HOOKS).each { |owner, name, singleton, copied| aliases[[owner, name, singleton]] = copied }
++          Outline.aliases(File.read(File.join(@root, path), encoding: "UTF-8"), hooks: HOOKS).each do |owner, name, singleton, copied|
++            key = [owner, name, singleton]
++            conflicts << key if aliases.key?(key) && aliases[key] != copied
++            aliases[key] = copied
++          end
+         end
+       end
++      conflicts.each { |key| aliases.delete(key) } if ENV["SIGFACTORY_OVERRIDES_ALIASES"] == "1"
+       in_blocks = checked.flat_map { |path| Outline.block_defs(File.read(File.join(@root, path), encoding: "UTF-8"), once: RUNS_ONCE).map { "#{path}:#{_1}" } }
+       # The checker keeps a local at the type of its first write past a
+       # write it does not follow (Reassigned): the defs that read one stay

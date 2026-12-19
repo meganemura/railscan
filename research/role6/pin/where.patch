@@ -1,0 +1,22 @@
+--- main/lib/sigfactory/scope_bodies.rb	2026-12-19 06:29:14.049896531 +0900
++++ fix/sigfactory/scope_bodies.rb	2026-12-19 06:34:39.751986165 +0900
+@@ -271,6 +271,19 @@
+     def self.relation(node, scopes, model = nil)
+       unknown = "its body ends with `#{node.slice}`, which sigfactory does not know to give a relation"
+       return unknown if node.block || node.safe_navigation?
++      if node.name == :where
++        args = node.arguments&.arguments || []
++        certain = args.any? do |arg|
++          case arg
++          when Prism::SplatNode
++            value = arg.expression
++            value.is_a?(Prism::ArrayNode) && value.elements.any? { |e| !e.is_a?(Prism::SplatNode) }
++          when Prism::KeywordHashNode then arg.elements.any? { |e| e.is_a?(Prism::AssocNode) }
++          else true
++          end
++        end
++        return unknown unless certain
++      end
+ 
+       name = node.name.to_s
+       receiver = node.receiver

@@ -1,0 +1,28 @@
+--- main/lib/sigfactory/scarp_project.rb	2026-12-19 08:26:41.307337656 +0900
++++ hashfix/lib/sigfactory/scarp_project.rb	2026-12-19 08:30:00.963604294 +0900
+@@ -482,6 +482,25 @@
+         entries = file["locals"] || []
+         containers = entries.select { self.class.holds_elements?(_1.fetch("type")) }.map { [_1.dig("start", "line"), _1.dig("start", "column")] }
+         handed = containers.empty? ? Set.new : self.class.handed_writes(File.read(File.join(@root, path), encoding: "UTF-8"), self.class.calls_from(file), containers.to_set)
++        unless containers.empty?
++          tree = Prism.parse_file(File.join(@root, path))
++          tree.value.breadth_first_search do |node|
++            if node.is_a?(Prism::LocalVariableWriteNode) && node.value.is_a?(Prism::HashNode)
++              uncertain = node.value.elements.any? do |e|
++                next false unless e.is_a?(Prism::AssocNode)
++                value = e.value
++                value = value.body.body.first while value.is_a?(Prism::ParenthesesNode) && value.body.is_a?(Prism::StatementsNode) && value.body.body.one?
++                next false unless value.is_a?(Prism::IfNode)
++                branches = [value.statements, value.subsequent&.statements]
++                branches.compact.any? { |arm| !self.class.literal?(arm.body.last) }
++              end
++              if uncertain
++                handed << [node.location.start_line, node.location.start_column]
++              end
++            end
++            false
++          end
++        end
+         entries.map do |entry|
+           place = [entry.dig("start", "line"), entry.dig("start", "column")]
+           Reassigned::LocalWrite.new(path: path, line: place[0], column: place[1],

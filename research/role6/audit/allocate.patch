@@ -1,0 +1,50 @@
+--- a/lib/sigfactory/assigned.rb
++++ b/lib/sigfactory/assigned.rb
+@@ -162,6 +162,7 @@
+       # @rbs files: Hash[String, String]
+       #: (Hash[String, String]) -> void
+       def initialize(files)
++        @raw_allocators = Set.new
+         @classes = {}
+         @modules = {}
+         @module_reads = Set.new
+@@ -171,6 +172,20 @@
+         files.sort.each do |path, text|
+           tree = Prism.parse(text).value
+           visit(tree, [], path, nil)
++          work = [[tree,nil]]
++          work.each do |node, owner|
++            if Prism::ClassNode === node || Prism::ModuleNode === node
++              owner = node.constant_path.slice.split("::").last
++            end
++            if Prism::CallNode === node && node.name == :allocate
++              who = node.receiver
++              @raw_allocators << case who
++              when nil, Prism::SelfNode then owner
++              when Prism::ConstantReadNode, Prism::ConstantPathNode then who.slice.split("::").last
++              end
++            end
++            node.compact_child_nodes.each { |child| work << [child,owner] }
++          end
+           fetches(tree)
+         end
+         @written = {} #: Hash[String, Set[Symbol]]
+@@ -186,6 +201,10 @@
+ 
+       # Whether a text of the app defines a method of the name anywhere.
+       #: (Symbol) -> bool
++      def bypass?(owner)
++        @raw_allocators.include?(nil) || family(owner).any? { |n| @raw_allocators.include?(n.split("::").last) }
++      end
++
+       def defines?(name) = @defined.include?(name)
+ 
+       # The names a text defines a method under: a def, wherever it is
+@@ -541,6 +560,7 @@
+       # constructor can establish a value for all those callers.
+       #: (bool) -> Variable
+       def variable(plain)
++        return verdict(nil,nil,"explicit allocation can bypass initialization") if @code.bypass?(@owner)
+         constructor = @code.find(@owner, :initialize)&.last
+         if constructor && Code.writes(constructor.node).include?(@name)
+           flow = Flow.new(self, @owner, @name, halts: false)

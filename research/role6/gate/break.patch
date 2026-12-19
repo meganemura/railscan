@@ -1,0 +1,50 @@
+--- main/lib/sigfactory/project.rb	2026-12-19 07:27:57.460011465 +0900
++++ trial/lib/sigfactory/project.rb	2026-12-19 07:30:07.266797369 +0900
+@@ -1476,7 +1476,7 @@
+     #: (Array[Parameters::Call], untyped, Hash[untyped, untyped]) -> Array[Parameters::Call]
+     def hold_loop_arguments(calls, root, parents)
+       nodes = [root, *parents.keys]
+-      return calls unless nodes.any? { %i[while until while_post until_post for].include?(_1.type) }
++      return calls unless nodes.any? { %i[while until while_post until_post for break].include?(_1.type) }
+ 
+       held = Set.new #: Set[[Integer, String, Integer]]
+       nodes.each do |node|
+@@ -2088,6 +2088,21 @@
+     # @rbs value: untyped
+     # @rbs parents: Hash[untyped, untyped]
+     #: (untyped, Hash[untyped, untyped]) -> bool
++    def carried_break?(block)
++      pending = [block.children.last]
++      until pending.empty?
++        n = pending.pop
++        next unless n.is_a?(::Parser::AST::Node)
++        case n.type
++        when :break then return true
++        when :block, :numblock, :itblock then pending << n.children.first
++        when :while, :until, :while_post, :until_post, :def, :defs, :class, :module, :sclass then next
++        when :for then pending << n.children[1]
++        else pending.concat(n.children)
++        end
++      end
++      false
++    end
+     def loop_source?(value, parents)
+       pending = [value] #: Array[untyped]
+       seen = Set.new #: Set[Symbol]
+@@ -2121,6 +2136,7 @@
+         when :send, :csend, :return, :hash, :kwargs, :pair, :kwsplat, :block_pass, :super
+           pending.concat(parts)
+         when :block, :numblock, :itblock
++          return true if carried_break?(part)
+           pending << parts.first << parts.last
+         when :or, :and, :rescue, :or_asgn, :and_asgn, :array, :splat then pending.concat(parts)
+         end
+@@ -2180,7 +2196,7 @@
+       when :array, :splat then member = true
+       when :or, :and, :rescue, :return then nil
+       when :block, :numblock, :itblock
+-        return true if check.call(node)
++        return true if carried_break?(node) || check.call(node)
+         # A fold can return the initial accumulator or a later block value.
+         # A generic instantiation from the initial argument alone misses
+         # a block result which the checker has left unknown.

@@ -1,0 +1,22 @@
+--- loops/lib/sigfactory/project.rb	2026-12-19 05:23:20.100504704 +0900
++++ trial/lib/sigfactory/project.rb	2026-12-19 05:24:36.927656606 +0900
+@@ -2036,6 +2036,7 @@
+         case part.type
+         when :while, :until, :while_post, :until_post, :for
+           return true if partial_exit?(part, ->(_) { false })
++        when :send, :csend then pending << parts.first if parts[1] == :itself
+         when :lvar
+           next unless seen.add?(parts.first)
+ 
+@@ -2120,7 +2121,10 @@
+ 
+         parts = [parts.last]
+         member = true
+-      when :send, :csend then return check.call(node)
++      when :send, :csend
++        return true if check.call(node)
++        return false unless parts[1] == :itself
++        parts = [parts.first]
+       else return member && node.type == :cvar && check.call(node)
+       end
+       parts.any? { partial_exit?(_1, check, member) }

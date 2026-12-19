@@ -1,0 +1,22 @@
+--- a/lib/sigfactory/assigned.rb
++++ b/lib/sigfactory/assigned.rb
+@@ -202,8 +202,17 @@
+             name = child.new_name
+             found << name.unescaped.to_sym if name.is_a?(Prism::SymbolNode)
+           when Prism::CallNode
+-            first = child.arguments&.arguments&.first
+-            found << first.unescaped.to_sym if %i[define_method alias_method].include?(child.name) && first.is_a?(Prism::SymbolNode)
++            args = child.arguments&.arguments || []
++            keys = case child.name
++                   when :define_method, :alias_method, :define_singleton_method then args.take(1)
++                   when :attr_reader, :attr_accessor, :attr then args
++                   else []
++                   end
++            keys.each do |arg|
++              if Prism::SymbolNode === arg || Prism::StringNode === arg
++                found << arg.unescaped.to_sym
++              end
++            end
+           end
+           pending.concat(child.compact_child_nodes)
+         end

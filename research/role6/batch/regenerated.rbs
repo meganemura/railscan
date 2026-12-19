@@ -1,0 +1,1157 @@
+# Generated from lib/sigfactory/project.rb with RBS::Inline
+
+module Sigfactory
+  # Takes the errors Steep logs while it checks a file, while a caller
+  # collects them: Steep rescues an error of its own in a node or a file,
+  # logs it as FATAL with its backtrace, and types the node or the file
+  # as untyped. The caller says which file it was and why, and the log
+  # stays quiet.
+  module SteepErrors
+    KEY: Symbol
+
+    # Steep's own, which logs the error with its backtrace.
+    LOGGED: Method
+
+    # Runs the block with each error Steep logs put in errors instead.
+    # @rbs errors: Array[Exception]
+    # @rbs &: () -> untyped
+    # : (Array[Exception]) { () -> untyped } -> untyped
+    def self.collect: (Array[Exception]) { () -> untyped } -> untyped
+
+    # Keeps the error where a caller collects them, else logs it as Steep
+    # does.
+    # @rbs exn: Exception
+    # @rbs options: untyped
+    # : (Exception, **untyped) -> void
+    def self.log: (Exception, **untyped) -> void
+  end
+
+  # Type checks a project from its Steepfile, in process, the way `steep
+  # check` does, and hands back each diagnostic with the registry call it
+  # sits on. Steep's type check service is not a public API, so this file is
+  # the one place that touches it. ScarpProject answers the same from scarp.
+  class Project
+    @steepfile: String
+
+    @libraries: Array[String]
+
+    @tests: bool
+
+    @apart: bool
+
+    @db: bool
+
+    @tasks: bool
+
+    @config_files: bool
+
+    @scripts: bool
+
+    @known: ^(String) -> bool
+
+    @self_of: ^(String) -> String?
+
+    @instance_of: ^(String) -> String?
+
+    @unsaved_at: Hash[String, Hash[Integer, String]]
+
+    @held_at: Hash[String, Hash[Integer, [ String, String ]]]
+
+    @guarded_at: Hash[String, Hash[Integer, String]]
+
+    @raking: bool
+
+    @templates: Hash[String, Templates::Read]
+
+    @loaded: bool
+
+    @checked: Set[Pathname]
+
+    @failed: Hash[String, String]
+
+    @unmarked: String?
+
+    @alias_builder: untyped
+
+    # The diagnostics about a call's arguments. Any other diagnostic is about
+    # something else, even when it sits inside the arguments.
+    ARGUMENT_DIAGNOSTICS: Array[String]
+
+    # A key or a value reaches its call through these nodes only.
+    ARGUMENT_PARTS: Array[Symbol]
+
+    SEVERITIES: Hash[Integer, String]
+
+    # What Steep reports when it raised while it checked a node, and when a
+    # file did not parse. Its default severities hide both.
+    UNEXPECTED: String
+
+    NO_METHOD: String
+
+    SYNTAX: String
+
+    # The ids of what sigfactory reports about code Steep did not check.
+    NOT_CHECKED: String
+
+    UNTYPED_CALL: String
+
+    # The nodes that name a parameter, of a method or of a block.
+    PARAMETERS: Array[Symbol]
+
+    # The nodes that give a local variable a value: a parameter, an
+    # assignment, and a pattern.
+    BINDINGS: Array[Symbol]
+
+    # What Steep says of a def that no signature declares.
+    UNDECLARED_DEFINITION: String
+
+    # The nodes that open a scope of local variables of their own. A block
+    # shares the variables of the scope around it.
+    LOCAL_SCOPES: Array[Symbol]
+
+    # The app has no Steepfile, so there is nothing to type check.
+    class NoSteepfile < StandardError
+    end
+
+    # Two libraries declare one name, so no signature loads and no file is
+    # checked. The message names them and the way to leave one out.
+    class LibraryConflict < StandardError
+    end
+
+    attr_reader root: String
+
+    # The libraries the project reads that its Steepfile does not name.
+    attr_reader added_libraries: Array[String]
+
+    # The files Steep raised an error on when it last checked them, by
+    # path, each with what it raised and where. Steep gives the code it
+    # raised on, or the whole file, no typing, and says nothing of what
+    # that code calls or writes, so none of the file's answers are whole.
+    attr_reader failed: Hash[String, String]
+
+    # Why the checker does not read test/ and spec/, db/, or the app's other
+    # Ruby, although the app turns check_tests, check_db, or check_scripts
+    # on, nil when it reads them or every switch is off.
+    attr_reader tests_unread: String?
+
+    # @rbs root: String
+    def initialize: (String root) -> void
+
+    # Reads the signatures of the libraries named too, as if the Steepfile
+    # named them, in each target that uses no RBS collection: the booted
+    # app says which standard libraries it has loaded, and the Steepfile,
+    # which init writes once, cannot. A collection's lock already names the
+    # standard libraries of the bundle, some by signatures of its own, and
+    # the same library from two places is declared twice. The file on disk
+    # stays as it is: both checkers read the text made here.
+    # @rbs libraries: Array[String]
+    # : (Array[String]) -> void
+    def reading: (Array[String]) -> void
+
+    # Reads the app's test/ and spec/ too, in the one target that checks
+    # app/, or as the Steepfile says again: config/sigfactory.rb turns
+    # check_tests on, so an app need not change its own Steepfile, which
+    # init writes once and never owns. With apart, the facts hold what a
+    # test helper's require mixes in, and the tests get a target of their
+    # own that reads it (with_tests). Whether it changed what the checker
+    # reads.
+    # @rbs on: bool
+    # @rbs apart: bool
+    # : (bool, ?apart: bool) -> bool
+    def checking_tests: (bool, ?apart: bool) -> bool
+
+    # Reads the app's db/ too, in the same target as the tests, as
+    # config/sigfactory.rb's check_db says. Whether it changed what the
+    # checker reads.
+    # @rbs on: bool
+    # : (bool) -> bool
+    def checking_db: (bool) -> bool
+
+    # Reads the app's other Ruby too (Project#scripts), in the same target
+    # as the tests, as config/sigfactory.rb's check_scripts says. Whether it
+    # changed what the checker reads.
+    # @rbs on: bool
+    # @rbs config: bool
+    # @rbs tasks: bool
+    # : (bool, ?tasks: bool, ?config: bool) -> bool
+    def checking_scripts: (bool, ?tasks: bool, ?config: bool) -> bool
+
+    # Reads the Steepfile with Steep's `implicitly_returns_nil!` in every
+    # target, or as the app wrote it again. The rounds of types from bodies
+    # read with the switch on: a call of a method whose signature RBS marks
+    # `%a{implicitly-returns-nil}` (`Hash#[]`, `Array#first`, `Module#name`)
+    # can return nil, and a type written from the value must say so. The
+    # check reads the app's own setting, so what it reports is the app's.
+    # @rbs on: bool
+    # : (bool) -> void
+    def returning_nil: (bool) -> void
+
+    # The checked files of the targets that read a call that can return
+    # nil without nil, while the switch is on: a target the Steepfile's
+    # text does not show under its name, as one made in a loop, does not
+    # get it, and the types of its files cannot be written.
+    # @rbs paths: Array[String]
+    # : (Array[String]) -> Array[String]
+    def without_nil: (Array[String]) -> Array[String]
+
+    # Of the libraries named, the ones some target reads the signatures of:
+    # the Steepfile names it, reading added it, or the target's RBS
+    # collection locks it.
+    # @rbs names: Array[String]
+    # : (Array[String]) -> Array[String]
+    def read_libraries: (Array[String]) -> Array[String]
+
+    # Names the classes and modules the signatures declare, so the checker
+    # reads a def in a block that Ruby runs on one of them as that one's
+    # (Implements). Until then it reads every file as it is.
+    # self_of gives the self of the methods of such a block, and
+    # instance_of the instance a callback block of a class or a concern
+    # runs on.
+    # @rbs known: ^(String) -> bool
+    # @rbs self_of: ^(String) -> String?
+    # @rbs instance_of: ^(String) -> String?
+    # : (^(String) -> bool, ^(String) -> String?, ?^(String) -> String?) -> void
+    def implementing: (^(String) -> bool, ^(String) -> String?, ?^(String) -> String?) -> void
+
+    # Names the lines where a def or a block that runs before its model's
+    # row is written opens, by path, each with the type of that model's
+    # record when it may not be saved. The checker then reads self there
+    # as that record, so a column the row would hold can be nil.
+    # @rbs notes: Hash[String, Hash[Integer, String]]
+    # : (Hash[String, Hash[Integer, String]]) -> void
+    def unsaved_at: (Hash[String, Hash[Integer, String]]) -> void
+
+    # Names the lines of defs that read an instance variable only where it
+    # holds a value, by path, each with the variable's name and its type
+    # without nil (Guarded). The checker then reads it so in that def.
+    # @rbs notes: Hash[String, Hash[Integer, [String, String]]]
+    # : (Hash[String, Hash[Integer, [String, String]]]) -> void
+    def held_at: (Hash[String, Hash[Integer, [ String, String ]]]) -> void
+
+    # Names the lines of defs that every way in reaches only after a
+    # library's guard, by path, each with the type of self there: the
+    # controller and the guard's interface, whose reader has no nil
+    # (Guards). The checker then reads the reader so in that def.
+    # @rbs notes: Hash[String, Hash[Integer, String]]
+    # : (Hash[String, Hash[Integer, String]]) -> void
+    def guarded_at: (Hash[String, Hash[Integer, String]]) -> void
+
+    # Hands the checker the app's templates, each read as a method body of
+    # its view at a path of its own (Templates). Until then it reads none.
+    # @rbs reads: Array[Templates::Read]
+    # : (Array[Templates::Read]) -> void
+    def templating: (Array[Templates::Read]) -> void
+
+    # Has the checker read each Rake file as the body of a method of
+    # RakeFiles::MAIN, whose signature includes the modules Rake extends
+    # main with, where on is true. Until then it reads them as they are.
+    # @rbs on: bool
+    # : (bool) -> void
+    def raking: (bool) -> void
+
+    # The Rake files the checker reads as they are though raking is on,
+    # each with the reason.
+    # : () -> Hash[String, String]
+    def rake_files_unwrapped: () -> Hash[String, String]
+
+    # The text the checker reads for a Ruby file, a path from the root.
+    # The notes about unsaved records go in first: Implements leaves a
+    # line that has a note already.
+    # @rbs path: String
+    # : (String) -> String
+    def source: (String) -> String
+
+    # The text with test/ and spec/ where check_tests is on, db/ where
+    # check_db is on, and the app's other Ruby where check_scripts is on,
+    # checked by the target that checks app/. A Steepfile with no such
+    # target, with two, or whose text does not show its block under its
+    # name gets none, with the reason: a guess could check them with the
+    # signatures of another target.
+    # @rbs text: String
+    # : (String) -> String
+    def with_tests: (String) -> String
+
+    # The Steepfile a rename tool reads: the checker's, with every Ruby
+    # file of the app that it does not read checked too, whatever the
+    # switches say. A rename must see each call of a name, and a call the
+    # checker cannot type only stops the rename there; the check reads the
+    # extra files only where a switch turns them on, since their lines are
+    # not all true yet.
+    # : () -> String
+    def steepfile_for_renames: () -> String
+
+    # The text with the given kinds of files checked by the target that
+    # checks app/, and why it has none of them, if so. A folder the app
+    # does not have, or a file a target checks already, is left out.
+    # @rbs text: String
+    # @rbs tests: bool
+    # @rbs db: bool
+    # @rbs scripts: bool
+    # : (String, tests: bool, db: bool, scripts: bool) -> [String, String?]
+    def widen: (String, tests: bool, db: bool, scripts: bool) -> [ String, String? ]
+
+    # Folders at the top that hold no Ruby of the app's own, or Ruby another
+    # switch reads: the tests (check_tests), db/ (check_db), the signatures,
+    # and what a tool writes or installs.
+    NOT_SCRIPTS: Array[String]
+
+    # Ruby files Bundler or sigfactory reads, not the app: checking them
+    # would ask for their DSL, which no signature of the app declares.
+    TOOL_FILES: Array[String]
+
+    # The app's Ruby that none of app/, lib/, the tests, or db/ holds, as
+    # paths from the root: config/ (the routes and the initializers), the
+    # Rake tasks, the Rakefile, config.ru, a script under bin/ or script/
+    # whose first line runs Ruby, and any other Ruby at the top. Each is a
+    # path of its own, not a folder, because Steep reads only `.rb` in a
+    # folder and a Rake task or a script has no such extension. A path a
+    # glob would read as a pattern is left out, since the Steepfile names
+    # patterns.
+    # @rbs pattern: String
+    # : (?String) -> Array[String]
+    def scripts: (?String) -> Array[String]
+
+    # The target that checks test/ and spec/ where the test helpers' requires
+    # mixed something in, and the signatures of what they mixed in, which
+    # only that target reads.
+    TESTS_TARGET: String
+
+    TEST_SIGNATURES: String
+
+    # The project of the app at root, checked by scarp where its gem and
+    # its binary are there, and by Steep anywhere else.
+    # @rbs root: String
+    # : (String) -> Project
+    def self.open: (String) -> Project
+
+    # Every error and warning of the given files, paths from the root, or of
+    # every file the Steepfile names, with the call each argument diagnostic
+    # sits on. Code Steep did not check comes as an error whatever the
+    # Steepfile says, because Steep reports it as a hint or not at all and a
+    # run that hides it looks clean. With untyped, each call Steep could not
+    # check because its receiver is untyped comes as a warning too.
+    # @rbs paths: Array[String]
+    # @rbs untyped: bool
+    # : (?Array[String], ?untyped: bool) -> Array[[Diagnostic, (Call | Read)?]]
+    def diagnostics: (?Array[String], ?untyped: bool) -> Array[[ Diagnostic, (Call | Read)? ]]
+
+    # Every Ruby file some target of the Steepfile type checks, by its path
+    # from the root, found as Steep finds them: by the check patterns.
+    # : () -> Array[String]
+    def checked_files: () -> Array[String]
+
+    # Whether some target of the Steepfile reads the signature file.
+    # @rbs path: String
+    # : (String) -> bool
+    def reads?: (String) -> bool
+
+    # Whether the checker reads the app's templates, as `templating` hands them.
+    # : () -> bool
+    def reads_templates?: () -> bool
+
+    # The library signatures (core, the Steepfile's libraries, and the RBS
+    # collection) of each target that reads the signature file, or of every
+    # target when none does: what a signature written there can name. A
+    # signature directory the Steepfile names outside sig/, such as one that
+    # holds a dependency's signatures, is read as a library too: what it
+    # declares is not the project's own claim, and a skeleton that declared
+    # a constant again beside it would make the environment fail.
+    # @rbs path: String
+    # : (String) -> Array[RBS::EnvironmentLoader]
+    def libraries: (String) -> Array[RBS::EnvironmentLoader]
+
+    # Enumerate files as the target does. Loading a whole prefix would
+    # pick up the generated skeleton itself for signature ".".
+    # : () -> Hash[String, Array[String]]
+    def external_signatures: () -> Hash[String, Array[String]]
+
+    # : () -> Array[String]
+    def dependency_signatures: () -> Array[String]
+
+    # What keeps Steep from reading the RBS collection a target uses, nil
+    # when nothing does or no target uses one. Without the collection there
+    # are no Rails signatures, and every model call is an error.
+    # : () -> String?
+    def missing_collection: () -> String?
+
+    # Every call, in the given files or in every file the Steepfile checks,
+    # to a query method that only Active Record answers, with at least one
+    # argument: a call with none names nothing sigfactory checks. Each comes
+    # with what Steep knows of its receiver.
+    # @rbs paths: Array[String]
+    # @rbs roots: bool
+    # : (?Array[String], ?roots: bool) -> Array[Query]
+    def queries: (?Array[String], ?roots: bool) -> Array[Query]
+
+    # The diagnostics with each one in a template at the template's place,
+    # or at line 0 and saying so where the handler did not keep the line.
+    # The method a template is read as and the code the handler writes for
+    # itself are not the app's, so what the checker says of them is left out.
+    # @rbs found: Array[[Diagnostic, (Call | Read)?]]
+    # : (Array[[Diagnostic, (Call | Read)?]]) -> Array[[Diagnostic, (Call | Read)?]]
+    def in_templates: (Array[[ Diagnostic, (Call | Read)? ]]) -> Array[[ Diagnostic, (Call | Read)? ]]
+
+    # A diagnostic or a query in a template at the template's own path and
+    # place, so a line never names the text the checker read in its stead.
+    # : (Diagnostic) -> Diagnostic
+    # : (Query) -> Query
+    def in_template: (Diagnostic) -> Diagnostic
+                   | (Query) -> Query
+
+    # Every def Steep type checked in the given files, or in every file the
+    # Steepfile checks, with the type it gave the body and each return value.
+    # Reuses the typing from an earlier check rather than checking again.
+    # @rbs paths: Array[String]
+    # : (?Array[String]) -> Array[Results::Result]
+    def results: (?Array[String]) -> Array[Results::Result]
+
+    # Every write to an instance variable Steep type checked in the given
+    # files, or in every file the Steepfile checks, with the type of the
+    # written value. Reuses the typing from an earlier check.
+    # @rbs paths: Array[String]
+    # : (?Array[String]) -> Array[Results::Assignment]
+    def assignments: (?Array[String]) -> Array[Results::Assignment]
+
+    # Every write to a local variable Steep type checked in the given files,
+    # or in every file the Steepfile checks, with the type of the written
+    # value, untyped where an untyped part made it. Reassigned reads them to
+    # say when the checker's type of a local holds past a write in a block
+    # or a loop. Reuses the typing from an earlier check.
+    # @rbs paths: Array[String]
+    # : (?Array[String]) -> Array[Reassigned::LocalWrite]
+    def local_writes: (?Array[String]) -> Array[Reassigned::LocalWrite]
+
+    # Every call Steep type checked in the given files, or in every file the
+    # Steepfile checks, with the methods it reached and the type of each
+    # argument. Reuses the typing from an earlier check.
+    # @rbs paths: Array[String]
+    # : (?Array[String]) -> Array[Parameters::Call]
+    def calls: (?Array[String]) -> Array[Parameters::Call]
+
+    # The files as the calls JSON of a rename tool reads them: each file's
+    # path, whether the checker read it, and each call with where it is,
+    # the declarations it reached, and the types of its receiver and its
+    # value, and the file's diagnostics. A file the checker does not read
+    # has the status unread. Unlike calls, it answers for templates too.
+    # @rbs paths: Array[String]
+    # : (Array[String]) -> Array[Hash[String, untyped]]
+    def call_files: (Array[String]) -> Array[Hash[String, untyped]]
+
+    # Only the generated signatures can change between rounds. Every
+    # source may use a changed type, so check all the sources again.
+    # @rbs paths: Array[String]
+    # : (Array[String]) -> void
+    def reread_signatures: (Array[String]) -> void
+
+    # A project that answers results and assignments, reading the files
+    # as this one does: this one.
+    # : () -> Project
+    def answering_results: () -> Project
+
+    # Reads the files again before the next answer, as after sigfactory
+    # wrote signatures: results and assignments reuse the last check
+    # otherwise.
+    # : () -> void
+    def reread: () -> void
+
+    # Reads the files as the other project does: the same Steepfile's text
+    # with the libraries it added, the same notes, and the same templates.
+    # @rbs other: Project
+    # : (Project) -> self
+    def read_as: (Project) -> self
+
+    # The Steepfile as the checker reads it, including the switches.
+    # : () -> String
+    def steepfile_text: () -> String
+
+    # : () -> [^(String) -> bool, ^(String) -> String?, ^(String) -> String?]
+    def implemented: () -> [ ^(String) -> bool, ^(String) -> String?, ^(String) -> String? ]
+
+    # : () -> Hash[String, Templates::Read]
+    def templates: () -> Hash[String, Templates::Read]
+
+    # : () -> Hash[String, Hash[Integer, String]]
+    def unsaved_notes: () -> Hash[String, Hash[Integer, String]]
+
+    # : () -> Hash[String, Hash[Integer, [String, String]]]
+    def held_notes: () -> Hash[String, Hash[Integer, [ String, String ]]]
+
+    # : () -> Hash[String, Hash[Integer, String]]
+    def guarded_notes: () -> Hash[String, Hash[Integer, String]]
+
+    private
+
+    # The Steep project of a Steepfile's text. Untyped here: the signatures
+    # sigfactory ships name nothing of Steep's.
+    # @rbs text: String
+    # : (String) -> untyped
+    def steep_of: (String) -> untyped
+
+    # Built on first use: it reads every signature of the Steepfile's
+    # libraries, which a project that only answers about the Steepfile, or
+    # one scarp checks, never needs.
+    # : () -> untyped
+    def service: () -> untyped
+
+    public
+
+    # What keeps the libraries' signatures from loading together, as a
+    # sentence, or nil. It loads them as Steep does, which takes seconds, so
+    # it is asked only once a checker has failed.
+    # : () -> String?
+    def library_conflict: () -> String?
+
+    private
+
+    # @rbs error: RBS::DuplicatedDeclarationError
+    # : (RBS::DuplicatedDeclarationError) -> String
+    def conflict: (RBS::DuplicatedDeclarationError) -> String
+
+    # Who wrote the signature file at a path: Ruby's own signatures, a gem
+    # through the RBS collection or its own sig/, or the app.
+    # @rbs path: String
+    # : (String) -> String
+    def owner_of: (String) -> String
+
+    # @rbs path: Pathname
+    # @rbs roots: bool
+    # : (Pathname, roots: bool) -> Array[Query]
+    def source_queries: (Pathname, roots: bool) -> Array[Query]
+
+    # @rbs node: untyped
+    # : (untyped) -> bool
+    def query?: (untyped) -> bool
+
+    # @rbs path: Pathname
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # @rbs context: ^(untyped) -> untyped
+    # : (Pathname, untyped, untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Query?
+    def query_of: (Pathname, untyped, untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Query?
+
+    # Where an untyped receiver's type is lost. A call on an untyped
+    # receiver is untyped too, so a chain of them is followed back to where
+    # it starts.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # @rbs context: ^(untyped) -> untyped
+    # : (untyped, untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
+    def origin_of: (untyped, untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
+
+    # An instance variable has no declared type when Steep's environment
+    # there holds none for it: what Steep itself reads it from.
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # @rbs context: ^(untyped) -> untyped
+    # : (untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
+    def instance_variable_origin: (untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
+
+    # A local variable is a parameter of its method when the method's
+    # parameters name it, no block between them names it, and nothing in
+    # the method assigns it: its value is then the one the method was
+    # called with, of the type the method's signature gives it.
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # @rbs context: ^(untyped) -> untyped
+    # : (untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
+    def local_origin: (untyped, Hash[untyped, untyped], ^(untyped) -> untyped) -> Origin
+
+    # A parameter of a block holds what the method the block is passed to
+    # yields, so its type is lost there: on the receiver, when the call's
+    # receiver is untyped and the checker knows no method, or in the
+    # method's own signature, which gives the block untyped. nil for any
+    # other local, and for a block parameter that the block assigns.
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # @rbs typing: untyped
+    # : (untyped, Hash[untyped, untyped], untyped) -> Origin?
+    def block_origin: (untyped, Hash[untyped, untyped], untyped) -> Origin?
+
+    # The block whose parameters bind a local variable, when that is where
+    # its value comes from: the block does not assign it.
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, Hash[untyped, untyped]) -> untyped
+    def binding_block: (untyped, Hash[untyped, untyped]) -> untyped
+
+    # or the class or module body it lives in; a block shares the variables
+    # of the scope around it. A variable bound there more than once, as a
+    # reassigned parameter is, can hold two values, so it gets none.
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, Hash[untyped, untyped]) -> Array[String]
+    def local_calls: (untyped, Hash[untyped, untyped]) -> Array[String]
+
+    # What the instance methods of a class or module, in this file, call on
+    # one of its instance variables. One that two places assign can hold
+    # two values, so it gets none, and so does one read outside an instance
+    # method, which may be the class's own.
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, Hash[untyped, untyped]) -> Array[String]
+    def instance_variable_calls: (untyped, Hash[untyped, untyped]) -> Array[String]
+
+    # Whether the node runs as an instance method: a def, or the block of
+    # a test, setup, or teardown in a class body, which Rails runs on the
+    # test, where setup is the usual place to assign what a test reads.
+    # @rbs node: untyped
+    # : (untyped) -> bool
+    def instance_method?: (untyped) -> bool
+
+    # Every node of a scope, in the order written. A method, class, or
+    # module inside it is listed and not entered: it has a scope of its own.
+    # @rbs scope: untyped
+    # : (untyped) -> Array[untyped]
+    def within: (untyped) -> Array[untyped]
+
+    # The names of the methods called on the variable, each once.
+    # @rbs nodes: Array[untyped]
+    # @rbs type: Symbol
+    # @rbs name: Symbol
+    # : (Array[untyped], Symbol, Symbol) -> Array[String]
+    def calls_on: (Array[untyped], Symbol, Symbol) -> Array[String]
+
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, Hash[untyped, untyped]) -> bool
+    def parameter?: (untyped, Hash[untyped, untyped]) -> bool
+
+    # @rbs node: untyped
+    # : (untyped) -> Array[Symbol]
+    def parameter_names: (untyped) -> Array[Symbol]
+
+    # @rbs node: untyped
+    # @rbs name: Symbol
+    # : (untyped, Symbol) -> bool
+    def assigns?: (untyped, Symbol) -> bool
+
+    # The method Steep called, as it spells it, when it found one and the
+    # arguments fit; nil otherwise.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # : (untyped, untyped) -> String?
+    def called_method: (untyped, untyped) -> String?
+
+    # @rbs self_type: untyped
+    # @rbs name: Symbol
+    # : (untyped, Symbol) -> String?
+    def method_name: (untyped, Symbol) -> String?
+
+    # The receiver a call or a block's call is sent to, nil for anything
+    # else and for a call to self.
+    # @rbs node: untyped
+    # : (untyped) -> untyped
+    def receiver_node: (untyped) -> untyped
+
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # : (untyped, untyped) -> bool
+    def untyped?: (untyped, untyped) -> bool
+
+    # A compound assignment keeps the value on its parent. A target in
+    # a parallel assignment has no value of its own in the syntax tree.
+    # : (untyped, untyped) -> untyped
+    def written_value: (untyped, untyped) -> untyped
+
+    # Follow only inputs the checker marked untyped. The two checkers
+    # store their evidence in different places: on the expression or on
+    # the call that reads it. A missing answer proves nothing.
+    # @rbs node: untyped
+    # @rbs &unknown: (untyped, untyped, Integer?) -> bool
+    # : (untyped) { (untyped, untyped, Integer?) -> bool } -> String?
+    def unknown_write_input: (untyped) { (untyped, untyped, Integer?) -> bool } -> String?
+
+    # Follow only positions that can supply the result. A condition or an
+    # earlier statement can be untyped without making the result untyped.
+    # Both checkers report the type of a call and of its receiver.
+    # @rbs node: untyped
+    # @rbs evidence: ^(untyped) -> [bool, bool]
+    # : (untyped, ^(untyped) -> [bool, bool]) -> String?
+    def unknown_input: (untyped, ^(untyped) -> [ bool, bool ]) -> String?
+
+    # The source of the expression a method body ends with, on one line, or
+    # nil when the body is empty.
+    # @rbs node: untyped
+    # : (untyped) -> String?
+    def body_text_of: (untyped) -> String?
+
+    # Whether the value the body ends with, or a value it returns, is a
+    # hash the code builds with its keys written out (built_hash?).
+    # @rbs node: untyped
+    # : (untyped) -> bool
+    def ends_built?: (untyped) -> bool
+
+    # The values of the returns of a body, not of a def or lambda inside it.
+    # @rbs node: untyped
+    # : (untyped) -> Array[untyped]
+    def returned_values: (untyped) -> Array[untyped]
+
+    # Whether a value is a hash literal, a merge or merge! onto a value, or
+    # a value that ends with one of those (the last expression of a begin,
+    # either branch of an if, the value of ||=). The checker widens the
+    # keys of such a hash to Symbol, and Results then leaves it untyped.
+    # @rbs node: untyped
+    # : (untyped) -> bool
+    def built_hash?: (untyped) -> bool
+
+    # The source of a node on one line: a chain broken over lines joins up
+    # again at its dots.
+    # @rbs node: untyped
+    # : (untyped) -> String
+    def one_line: (untyped) -> String
+
+    # : () -> Hash[Pathname, Array[untyped]]
+    def load: () -> Hash[Pathname, Array[untyped]]
+
+    # Loads the project once and checks each selected Ruby file that has not
+    # been checked since the last load, so results and assignments share one
+    # pass with diagnostics or with each other.
+    # @rbs paths: Array[String]
+    # : (Array[String]) -> Array[Pathname]
+    def checked_sources: (Array[String]) -> Array[Pathname]
+
+    # @rbs path: Pathname
+    # : (Pathname) -> Array[Results::Result]
+    def source_results: (Pathname) -> Array[Results::Result]
+
+    # The kinds of call Steep's typing records, as Parameters names them.
+    CALL_KINDS: Hash[String, String]
+
+    # One call as the calls JSON writes it. Steep keeps a call with a
+    # block on the block node, and its place spans the block.
+    # @rbs node: untyped
+    # @rbs call: untyped
+    # : (untyped, untyped) -> Hash[String, untyped]
+    def call_entry: (untyped, untyped) -> Hash[String, untyped]
+
+    # @rbs path: Pathname
+    # : (Pathname) -> Array[Parameters::Call]
+    def source_calls: (Pathname) -> Array[Parameters::Call]
+
+    # A loop can lose the value of break before a private call sees it.
+    # On a shared line, pool risks for the same selector and slot.
+    # @rbs calls: Array[Parameters::Call]
+    # @rbs root: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (Array[Parameters::Call], untyped, Hash[untyped, untyped]) -> Array[Parameters::Call]
+    def hold_loop_arguments: (Array[Parameters::Call], untyped, Hash[untyped, untyped]) -> Array[Parameters::Call]
+
+    # The call as Parameters reads it. Steep records a call with a block on
+    # the block, and a call it could not read as unknown.
+    # @rbs path: String
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (String, untyped, untyped, Hash[untyped, untyped]) -> Parameters::Call
+    def call_site: (String, untyped, untyped, Hash[untyped, untyped]) -> Parameters::Call
+
+    # Whether a def sits directly inside a `class << self` scope. Steep's
+    # source index records those defs as InstanceMethodName, so the scope
+    # settles singleton.
+    # @rbs node: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, Hash[untyped, untyped]) -> bool
+    def in_sclass?: (untyped, Hash[untyped, untyped]) -> bool
+
+    # The type of each return value that returns from the def whose body is
+    # node, in source order. A plain block returns from the enclosing def; a
+    # lambda or a nested def returns from itself.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, untyped, Hash[untyped, untyped]) -> Array[String]
+    def return_types_of: (untyped, untyped, Hash[untyped, untyped]) -> Array[String]
+
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs found: Array[String]
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, untyped, Array[String], Hash[untyped, untyped]) -> void
+    def collect_returns: (untyped, untyped, Array[String], Hash[untyped, untyped]) -> void
+
+    # @rbs node: untyped
+    # : (untyped) -> bool
+    def lambda_block?: (untyped) -> bool
+
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, untyped, Hash[untyped, untyped]) -> String
+    def return_value_type: (untyped, untyped, Hash[untyped, untyped]) -> String
+
+    # @rbs path: Pathname
+    # : (Pathname) -> Array[Results::Assignment]
+    def source_assignments: (Pathname) -> Array[Results::Assignment]
+
+    # @rbs path: String
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # @rbs const_owners: Hash[untyped, String]
+    # @rbs def_owners: Hash[untyped, String]
+    # @rbs owner: String?
+    # @rbs within: String?
+    # @rbs singleton: bool
+    # @rbs found: Array[Results::Assignment]
+    # : (String, untyped, untyped, Hash[untyped, untyped], Hash[untyped, String], Hash[untyped, String], String?, String?, bool, Array[Results::Assignment]) -> void
+    def collect_assignments: (String, untyped, untyped, Hash[untyped, untyped], Hash[untyped, String], Hash[untyped, String], String?, String?, bool, Array[Results::Assignment]) -> void
+
+    # @rbs path: String
+    # @rbs node: untyped
+    # @rbs name: String
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # @rbs owner: String?
+    # @rbs within: String?
+    # @rbs singleton: bool
+    # @rbs found: Array[Results::Assignment]
+    # @rbs built: bool
+    # : (String, untyped, String, untyped, Hash[untyped, untyped], String?, String?, bool, Array[Results::Assignment], ?built: bool) -> void
+    def record_assignment: (String, untyped, String, untyped, Hash[untyped, untyped], String?, String?, bool, Array[Results::Assignment], ?built: bool) -> void
+
+    # @rbs path: Pathname
+    # : (Pathname) -> Array[Reassigned::LocalWrite]
+    def source_local_writes: (Pathname) -> Array[Reassigned::LocalWrite]
+
+    # @rbs path: Pathname
+    # : (Pathname) -> Array[[Diagnostic, (Call | Read)?]]
+    def signature_diagnostics: (Pathname) -> Array[[ Diagnostic, (Call | Read)? ]]
+
+    # @rbs path: Pathname
+    # @rbs untyped: bool
+    # : (Pathname, untyped: bool) -> Array[[Diagnostic, (Call | Read)?]]
+    def source_diagnostics: (Pathname, untyped: bool) -> Array[[ Diagnostic, (Call | Read)? ]]
+
+    # A file Steep has no typing for: it did not parse, or Steep raised on it
+    # and checked none of it.
+    # @rbs path: Pathname
+    # @rbs diagnostics: Array[untyped]
+    # : (Pathname, Array[untyped]) -> Diagnostic
+    def not_checked_file: (Pathname, Array[untyped]) -> Diagnostic
+
+    # Checks the file, and keeps what Steep raised on it, if anything.
+    # @rbs path: Pathname
+    # @rbs target: untyped
+    # : (Pathname, untyped) -> untyped
+    def typecheck: (Pathname, untyped) -> untyped
+
+    # What Steep raised and the method it raised in, as a clause.
+    # @rbs error: Exception
+    # : (Exception) -> String
+    def self.raised: (Exception) -> String
+
+    # @rbs path: Pathname
+    # @rbs line: Integer
+    # @rbs column: Integer
+    # @rbs message: String
+    # : (Pathname, Integer, Integer, String) -> Diagnostic
+    def not_checked: (Pathname, Integer, Integer, String) -> Diagnostic
+
+    # Each call whose receiver Steep types as untyped, so it checks neither
+    # the method nor its arguments. The message names the method, so the
+    # shelf counts the calls of each method apart.
+    # @rbs path: Pathname
+    # @rbs typing: untyped
+    # : (Pathname, untyped) -> Array[Diagnostic]
+    def untyped_calls: (Pathname, untyped) -> Array[Diagnostic]
+
+    # @rbs location: untyped
+    # : (untyped) -> [Integer, Integer]
+    def start_of: (untyped) -> [ Integer, Integer ]
+
+    # @rbs path: Pathname
+    # @rbs line: Integer
+    # @rbs column: Integer
+    # @rbs severity: String
+    # @rbs diagnostic: untyped
+    # : (Pathname, Integer, Integer, String, untyped) -> Diagnostic
+    def build: (Pathname, Integer, Integer, String, untyped) -> Diagnostic
+
+    # The read a refused call sits on, when its receiver is a call with no
+    # argument, which a reader is: in `title.strip`, the read of title.
+    # @rbs diagnostic: untyped
+    # @rbs typing: untyped
+    # : (untyped, untyped) -> Read?
+    def read_of: (untyped, untyped) -> Read?
+
+    # The registry call an argument diagnostic is about: the call itself,
+    # or the call whose argument, keyword, or value the diagnostic names.
+    # @rbs diagnostic: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # @rbs self_type: ^(untyped) -> String?
+    # : (untyped, untyped, Hash[untyped, untyped], ^(untyped) -> String?) -> Call?
+    def call_of: (untyped, untyped, Hash[untyped, untyped], ^(untyped) -> String?) -> Call?
+
+    # @rbs node: untyped
+    # : (untyped) -> bool
+    def call?: (untyped) -> bool
+
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs self_type: ^(untyped) -> String?
+    # : (untyped, untyped, ^(untyped) -> String?) -> Call?
+    def call: (untyped, untyped, ^(untyped) -> String?) -> Call?
+
+    # What Steep knows at a node: the type of self, the types of the
+    # variables, and the method around it. Steep keeps the context of one
+    # place only, the cursor it is given, so the file is checked again with
+    # the cursor on the node.
+    # @rbs path: Pathname
+    # @rbs target: untyped
+    # @rbs content: String
+    # @rbs node: untyped
+    # : (Pathname, untyped, String, untyped) -> untyped
+    def context_at: (Pathname, untyped, String, untyped) -> untyped
+
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # : (untyped, untyped) -> Array[Argument]
+    def arguments_of: (untyped, untyped) -> Array[Argument]
+
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # : (untyped, untyped) -> String
+    def type_of: (untyped, untyped) -> String
+
+    # Start at each exit and follow only local reads supplying its value.
+    # Pool writes across branches and shadowing. Rebinding can cost precision,
+    # but a later write must not clear a risk on another path.
+    # @rbs body: untyped
+    # @rbs check: ^(untyped, bool) -> bool
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, Hash[untyped, untyped], ^(untyped, bool) -> bool) -> bool
+    def partial_result?: (untyped, Hash[untyped, untyped], ^(untyped, bool) -> bool) -> bool
+
+    # Follow only values that can supply a write. A captured local may
+    # refer to any of its writes, including ones in a sibling block.
+    # @rbs value: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, Hash[untyped, untyped]) -> bool
+    def loop_source?: (untyped, Hash[untyped, untyped]) -> bool
+
+    # A bare break supplies nil even when the call normally returns self.
+    # Nested blocks and loops establish their own jump targets.
+    # : (Array[untyped], bool) -> bool
+    def escaping_break?: (Array[untyped], bool) -> bool
+
+    # A reported result can omit a refused call, a bottom call which
+    # returns by break, or a member of a literal. Walk value positions,
+    # not predicates or discarded statements.
+    # @rbs node: untyped
+    # @rbs check: ^(untyped) -> bool
+    # @rbs member: bool
+    # : (untyped, ^(untyped) -> bool, ?bool) -> bool
+    def partial_exit?: (untyped, ^(untyped) -> bool, ?bool) -> bool
+
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # : (untyped, untyped) -> bool
+    def partial_call?: (untyped, untyped) -> bool
+
+    # The type Steep gives the value of a body. Steep types `@x ||= value`
+    # on the write it makes, and leaves the whole expression without a type.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, untyped, Hash[untyped, untyped]) -> String
+    def body_type: (untyped, untyped, Hash[untyped, untyped]) -> String
+
+    # Ruby evaluates the literal once and keeps it as the assignment
+    # value on normal completion. An explicit call of []= has no such
+    # operator and can return whatever the writer chooses.
+    # @rbs node: untyped
+    # : (untyped) -> bool
+    def string_index_write?: (untyped) -> bool
+
+    # The type Steep gives a value, or untyped when a call in it chose one
+    # of several overloads by an untyped argument: Steep takes the first
+    # overload an untyped argument fits, so the type would hold for that
+    # overload alone, as `Array(x)` gives the empty tuple of `Array(nil)`.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, untyped, Hash[untyped, untyped]) -> String
+    def value_type: (untyped, untyped, Hash[untyped, untyped]) -> String
+
+    # Whether a value the node can end with is untyped. Steep joins the
+    # branches of `if x then y end` with untyped y into nil, so the type
+    # of the whole would leave out every value y can be, and the elements
+    # of a hash literal the same way (lossy_hash?).
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, untyped, ?Hash[untyped, untyped]) -> bool
+    def untyped_part?: (untyped, untyped, ?Hash[untyped, untyped]) -> bool
+
+    # Whether a hash literal holds a key, a value, or a `**` the checker did
+    # not type where its own type names a part it did type. Steep's type of
+    # such a literal joins only the typed ones: `{ "a" => 1, "b" => x }`
+    # with x untyped is `::Hash[::String, ::Integer]`, so every value read
+    # from it would leave out what x can be. Where the joined part is
+    # untyped itself, as the values of `{ a: x }` in
+    # `::Hash[::Symbol, untyped]`, nothing was left out. A literal of
+    # another type, such as a record, is held to every element.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, untyped, ?Hash[untyped, untyped]) -> bool
+    def lossy_hash?: (untyped, untyped, ?Hash[untyped, untyped]) -> bool
+
+    # Whether the key and the value of a hash literal's own type are
+    # typed: both false where the literal is `::Hash[untyped, untyped]` or
+    # untyped, both true where it is not a `::Hash` at all.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # : (untyped, untyped) -> [bool, bool]
+    def hash_parts: (untyped, untyped) -> [ bool, bool ]
+
+    # Whether a value is read from a hash literal that left out an untyped
+    # element (lossy_hash?): the literal itself, a local whose last write
+    # is one, or a call on such a value, as `h["b"]` or `h.values`.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, untyped, Hash[untyped, untyped]) -> bool
+    def read_from_lossy_hash?: (untyped, untyped, Hash[untyped, untyped]) -> bool
+
+    # Whether an element of a hash literal can hold a value the checker
+    # did not type: its own type is untyped, or a value it can end with
+    # is, as the untyped branch of `x ? x : 2`, which Steep joins into
+    # `::Integer`.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, untyped, Hash[untyped, untyped]) -> bool
+    def untyped_element?: (untyped, untyped, Hash[untyped, untyped]) -> bool
+
+    # A node the checker has no type for counts as untyped.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # : (untyped, untyped) -> bool
+    def untyped_or_unread?: (untyped, untyped) -> bool
+
+    # Steep may drop an untyped branch when it joins two types. A local
+    # then carries the smaller type to a return. Look back to its last
+    # direct write in the enclosing statements, stopping at a new scope.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, untyped, Hash[untyped, untyped]) -> bool
+    def lost_branch?: (untyped, untyped, Hash[untyped, untyped]) -> bool
+
+    # Whether the node calls a method on the local with an argument the
+    # checker did not type, as `h["v"] = x`, `h.store("v", x)`, or
+    # `h << x`: the method may keep the value in the object the local
+    # holds, and the local keeps its type. A nested def, class, or module
+    # holds other locals.
+    # @rbs node: untyped
+    # @rbs name: Symbol
+    # @rbs typing: untyped
+    # : (untyped, Symbol, untyped) -> bool
+    def handed_untyped?: (untyped, Symbol, untyped) -> bool
+
+    # Whether a type holds elements whose type a stored value can widen:
+    # a class instance with type arguments, a tuple, or a record, alone or
+    # in a union.
+    # @rbs type: untyped
+    # : (untyped) -> bool
+    def holds_elements?: (untyped) -> bool
+
+    # Whether a block's parameters name the local, so the block's reads
+    # are of its own local.
+    # @rbs args: untyped
+    # @rbs name: Symbol
+    # : (untyped, Symbol) -> bool
+    def declares?: (untyped, Symbol) -> bool
+
+    # Whether a call in the node passes an untyped argument to a method
+    # whose overloads that the call's shape can reach return different
+    # types (Overloads.agree?). Where they all return one type, Steep's
+    # type holds whichever of them it picked.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs block: bool
+    # : (untyped, untyped, ?block: bool) -> bool
+    def overload_by_untyped?: (untyped, untyped, ?block: bool) -> bool
+
+    # Whether the node writes a local variable outside a nested def, class,
+    # or module, a write in a block included: the block may run before the
+    # next statement.
+    # @rbs node: untyped
+    # : (untyped) -> bool
+    def writes_local?: (untyped) -> bool
+
+    # What a call passes, as Overloads reads it.
+    # @rbs arguments: Array[untyped]
+    # @rbs block: bool
+    # : (Array[untyped], bool) -> Overloads::Call
+    def call_shape: (Array[untyped], bool) -> Overloads::Call
+
+    # Each overload of a method as Overloads reads it. An overload that uses
+    # type parameters of its own returns what each call makes of them, so
+    # its text says nothing alone: it is written as returning a type no
+    # other overload can, and so disagrees with every other one.
+    # A member that ends in `| ...`, as bigdecimal adds Float#+, keeps the
+    # overloads written before it, and the call reaches those too: reading
+    # the member alone would let the added overload stand for all of them.
+    # So such a member is read as the whole method the definition builder
+    # makes, and where that cannot be read, as an overload that takes
+    # anything and agrees with nothing.
+    # @rbs member: untyped
+    # @rbs name: untyped
+    # : (untyped, ?untyped) -> Array[Overloads::Overload]
+    def overloads_of: (untyped, ?untyped) -> Array[Overloads::Overload]
+
+    # Every overload of the method a call reached, as the definition builder
+    # joins the declarations of it; nil when the builder cannot say.
+    # @rbs name: untyped
+    # : (untyped) -> Array[untyped]?
+    def method_types_of: (untyped) -> Array[untyped]?
+
+    # @rbs overloads: Array[untyped]
+    # : (Array[untyped]) -> Array[Overloads::Overload]
+    def overload_values: (Array[untyped]) -> Array[Overloads::Overload]
+
+    # Whether an overload's type parameters reach what it takes or returns.
+    # Signatures tags the arms of a column method with type parameters that
+    # the arm names nowhere (Signatures.column_tags); such an arm returns
+    # the type it says.
+    # @rbs method_type: untyped
+    # : (untyped) -> bool
+    def generic?: (untyped) -> bool
+
+    # A type with every alias in it written out, so two overloads that
+    # name one type by two names agree. A recursive alias is left as it is
+    # past a few steps.
+    # @rbs type: untyped
+    # @rbs depth: Integer
+    # : (untyped, ?Integer) -> untyped
+    def expanded_alias: (untyped, ?Integer) -> untyped
+
+    # : () -> untyped
+    def alias_builder: () -> untyped
+
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # : (untyped, untyped) -> bool
+    def untyped_argument?: (untyped, untyped) -> bool
+
+    # Whether Steep gave the value untyped. A node Steep kept no type for,
+    # such as a literal in the keywords of a call, is not one.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # : (untyped, untyped) -> bool
+    def untyped_value?: (untyped, untyped) -> bool
+
+    # @rbs node: untyped
+    # : (untyped) -> [Integer, Integer]
+    def place: (untyped) -> [ Integer, Integer ]
+
+    # @rbs root: untyped
+    # : (untyped) -> Hash[untyped, untyped]
+    def parents_of: (untyped) -> Hash[untyped, untyped]
+  end
+end

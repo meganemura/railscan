@@ -1,0 +1,111 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 672b99da..c199e350 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,6 +2,7 @@
+ 
+ ## [Unreleased]
+ 
++- Body inference keeps the type of a literal assigned to a local immediately before the method ends by reading it, even if a previous value came from a loop with a break.
+ - Body inference leaves a result untyped where the checker dropped an untyped member from a union, as a branch that returns an untyped value beside one it typed. The union the checker printed claimed less than the method returns.
+ - A named scope whose body ends with `where` called with only a splat or a keyword splat, such as `where(*conditions)` or `where(**{})`, is untyped, with the reason: with nothing to pass, `where` gives a WhereChain, not the relation. The facts are read again (format 72).
+ - A method the app defines with `define_method` or `alias_method` and a string, or with `attr`, `attr_reader`, or `attr_accessor`, now counts as the app's own `raise`, `fail`, `render`, `redirect_to`, or `head` too, and so does one defined under a name the text does not spell: a call of the name no longer ends the path, guards a request, or stops a render there.
+diff --git a/lib/sigfactory/project.rb b/lib/sigfactory/project.rb
+index 8b561a7f..f498ad12 100644
+--- a/lib/sigfactory/project.rb
++++ b/lib/sigfactory/project.rb
+@@ -2030,6 +2030,7 @@ module Sigfactory
+       writes = {} #: Hash[Symbol, Array[untyped]]
+       pending = [body] #: Array[untyped]
+       has_loop = false
++      has_return = false
+       stack = [[body, true]] #: Array[[untyped, bool]]
+       until stack.empty?
+         node, outer = stack.pop
+@@ -2037,6 +2038,7 @@ module Sigfactory
+         next if LOCAL_SCOPES.include?(node.type)
+ 
+         has_loop = true if %i[while until while_post until_post for break].include?(node.type)
++        has_return = true if node.type == :return
+         # A call typed bot can hide the rest of a sequence (for example
+         # loop can finish on StopIteration). A later expression may run.
+         if outer && %i[send csend block numblock itblock].include?(node.type) && check.call(node, true)
+@@ -2052,10 +2054,6 @@ module Sigfactory
+         outer = false if lambda_block?(node)
+         node.children.each { |child| stack << [child, !!outer] }
+       end
+-      # Even a typed call can carry a missing break value through its
+-      # receiver or an argument. Follow only dependencies of exits.
+-      return true if has_loop && pending.any? { loop_source?(_1, parents) }
+-
+       # At a final direct read, a preceding unconditional assignment
+       # replaces older values. Keep every nested or later write. Restrict
+       # this to literal replacements so the RHS cannot need the old value.
+@@ -2070,9 +2068,16 @@ module Sigfactory
+           known = writes[name] || []
+           if known.all? { |w| w.equal?(replacement) || earlier.any? { _1.equal?(w) } }
+             writes[name] = [replacement]
++            # Only an adjacent literal kills every older loop value.
++            # A return can bypass it, even in a block named lambda.
++            has_loop = false if !has_return && replacement.equal?(body.children[-2])
+           end
+         end
+       end
++      # Even a typed call can carry a missing break value through its
++      # receiver or an argument. Follow only dependencies of exits.
++      return true if has_loop && pending.any? { loop_source?(_1, parents) }
++
+       follow = ->(part) {
+         pending.concat(writes.delete(part.children.first) || []) if %i[lvar ivar gvar].include?(part.type)
+         check.call(part, false)
+diff --git a/test/block_break_test.rb b/test/block_break_test.rb
+index 4a9d17e7..a2132503 100644
+--- a/test/block_break_test.rb
++++ b/test/block_break_test.rb
+@@ -34,6 +34,33 @@ class BlockBreakTest < Minitest::Test
+             x = [1].each { break "s" }
+             accept(x)
+           end
++          def replaced
++            x = [1].each { break "s" }
++            x = 42
++            x
++          end
++          def early(flag)
++            x = [1].each { break "s" }
++            return x if flag
++            x = 42
++            x
++          end
++          def branch(flag)
++            x = [1].each { break "s" }
++            x = 42 if flag
++            x
++          end
++          def different
++            x = [1].each { break "s" }
++            y = 42
++            x
++          end
++          def captured
++            x = [1].each { break "s" }
++            x = 42
++            [1].each { x = [2].each { break } }
++            x
++          end
+           def size = @size ||= 3
+           private
+           def accept(v) = v
+@@ -47,10 +74,10 @@ class BlockBreakTest < Minitest::Test
+       rbs = File.read(File.join(root, "sig/sigfactory/hidden.rbs"))
+       refute_includes rbs, "@a:"
+       assert_includes rbs, "accept: (untyped v)"
+-      %w[init read bare reverse direct param wrapper packed].each do |name|
++      %w[init read bare reverse direct param wrapper packed early branch different captured].each do |name|
+         assert_match(/def #{name}: .* -> untyped$/, rbs)
+       end
+-      %w[after size].each { |name| assert_match(/def #{name}: .* -> ::Integer$/, rbs) }
++      %w[after size replaced].each { |name| assert_match(/def #{name}: .* -> ::Integer$/, rbs) }
+       %w[control inner].each { |name| assert_match(/def #{name}: .* -> ::Array\[::Integer\]$/, rbs) }
+     end
+   end
