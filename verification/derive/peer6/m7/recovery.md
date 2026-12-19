@@ -56,3 +56,23 @@ h12_input.tsv is a normalized transcription from the Integrator's
 revert). It is not the original TSV. All 37 entries retain distinct
 identities and remain pending with an empty evidence map. This is an
 adapter test, not the primary classification or a recovery count.
+
+## Effects and cache writers
+
+RecoveryEffects.lean states the two open premises as hypotheses.
+
+    lean -o "$LEAN_PATH/Recovery.olean" "$d/Recovery.lean"
+    lean "$d/RecoveryEffects.lean"
+
+`maintainEffects` extends `maintain` to a step that runs Ruby code before
+the install. The middle bytes may depend on the state after that code.
+The target keeps `ok` when each step's code keeps it (`interpolation_effects`)
+and each install whose fixed ends can produce the target writes an `ok`
+value. `hookStep` shows the premise is needed: the name `ab` misses the
+target `t`, yet the code that builds it writes 42 to `t`.
+
+`writesKeepSlot` and `hitsFromSlot` give the `hits` hypothesis of
+`memoUnion` from an inventory of every writer of the slot (`cache_hits`).
+The last example shows the premise is needed: an outside writer stores a
+string, and a truthy hit returns it although both arms name Integer.
+Neither theorem says that an inventory is complete. That stays an input.
