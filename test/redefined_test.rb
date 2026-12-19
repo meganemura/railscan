@@ -145,6 +145,10 @@ class RedefinedTest < Minitest::Test
     "mattr_writer" => "module Box\n  def self.x=(value)\n    1\n  end\n  mattr_writer :x\nend\n",
     "alias_attribute" => "class Box\n  def x_changed? = 1\n  alias_attribute :x, :y\nend\n",
     "attribute" => "class Box\n  def x = 1\n  attribute :x, :integer\nend\n",
+    "eval of an instruction sequence" => "class Box\n  def x = 1\nend\nRubyVM::InstructionSequence.compile(code).eval\n",
+    "result of a template" => "class Box\n  def x = 1\nend\nERB.new(code).result\n",
+    "load of a computed path" => "class Box\n  def x = 1\nend\nload File.join(dir, name)\n",
+    "send of load of a computed path" => "class Box\n  def x = 1\nend\nKernel.send(:load, path)\n",
     "module_function before a def" => "module Box\n  def self.x = 1\n  module_function\n  def x = 2\nend\n",
     "send of module_function" => "module Box\n  def self.x = 1\n  send(:module_function)\n  def x = 2\nend\n",
     "computed send before a def" => "module Box\n  def self.x = 1\n  send(name)\n  def x = 2\nend\n",
@@ -165,6 +169,9 @@ class RedefinedTest < Minitest::Test
   # The same macros leave other names, the other side, and defs after
   # them alone.
   KEPT = {
+    "require of a literal path" => "class Box\n  def x = 1\nend\nrequire \"json\"\n",
+    "result with no template" => "class Box\n  def x = 1\nend\nreport.result\n",
+    "load of data" => "class Box\n  def x = 1\nend\nMarshal.load(data)\n",
     "define_method of a method object of another method" => "module Box\n  def self.x = 1\n  def x = 2\n  define_method(:esc, Kernel.instance_method(:format))\n  esc :x\nend\n",
     "module_function in another body" => "module Box\n  def self.x = 1\n  module_function\n  class Inner\n    def x = 2\n  end\nend\n",
     "delegate of another name" => "class Box\n  def x = 1\n  delegate :y, to: :other\nend\n",
