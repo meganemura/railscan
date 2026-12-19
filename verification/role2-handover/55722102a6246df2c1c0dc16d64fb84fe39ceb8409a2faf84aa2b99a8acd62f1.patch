@@ -1,0 +1,247 @@
+diff --git a/lib/sigfactory/receiver_paths.rb b/lib/sigfactory/receiver_paths.rb
+index dc687e5a..18abbfd1 100644
+--- a/lib/sigfactory/receiver_paths.rb
++++ b/lib/sigfactory/receiver_paths.rb
+@@ -107,7 +107,7 @@ module Sigfactory
+       when :ensure then lost?(children.first, joined)
+       when :if, :case, :case_match then children.drop(1).any? { lost?(_1, true) }
+       when :rescue, :and, :or then children.any? { lost?(_1, true) }
+-      when :lvar then local(node, joined)
++      when :lvar then local(node, joined) && !same_origin?(node)
+       when :send, :csend
+         (joined && !@known.call(node)) || lost?(children.first) ||
+           children.drop(2).any? { lost?(_1) }
+@@ -165,6 +165,125 @@ module Sigfactory
+       joined && !@known.call(read)
+     end
+ 
++    # For a read after conditional writes, try both truth values of
++    # one unchanged formal. Require the same checked constructor at the
++    # read on every reachable path. A call as predicate, a changed
++    # predicate, or any unsupported statement invalidates this proof.
++    #: (untyped) -> bool
++    def same_origin?(read)
++      cursor = read
++      guards = [] #: Array[[untyped, bool]]
++      while (parent = @parents[cursor])
++        break if parent.type == :begin && parent.children.size > 1
++        case parent.type
++        when :begin then return false unless parent.children.one?
++        when :send, :csend then return false unless parent.children.first.equal?(cursor)
++        when :if
++          test, yes, no = parent.children
++          return false unless yes.equal?(cursor) || no.equal?(cursor)
++          guards << [test, yes.equal?(cursor)]
++        else return false
++        end
++        cursor = parent
++      end
++      return false unless parent && (definition = @parents[parent]) && definition.type == :def
++      params = definition.children[1].children
++      return false unless params.all? { _1.type == :arg }
++      names = params.map { _1.children.first }
++      return false if names.include?(read.children.first)
++      results = [] #: Array[untyped]
++      [true, false].each do |truth|
++        replay = LocalReplay.new(names, truth, @known)
++        parent.children.each do |statement|
++          break if statement.equal?(cursor)
++          return false unless replay.statement(statement)
++        end
++        next unless guards.all? { |test, arm| replay.branch(test) == arm }
++        results << replay.values[read.children.first]
++      end
++      !results.empty? && results.first != nil && results.uniq.size == 1
++    rescue LocalReplay::Unsupported
++      false
++    end
++
++    class LocalReplay
++      class Unsupported < StandardError; end
++
++      # @rbs @names: Array[Symbol]
++      # @rbs @truth: bool
++      # @rbs @known: ^(untyped) -> bool
++      # @rbs @predicate: Symbol?
++
++      attr_reader :values #: Hash[Symbol, untyped]
++
++      #: (Array[Symbol], bool, ^(untyped) -> bool) -> void
++      def initialize(names, truth, known)
++        @names = names
++        @truth = truth
++        @known = known
++        @values = {} #: Hash[Symbol, untyped]
++        @predicate = nil
++      end
++
++      #: (untyped) -> bool
++      def branch(test)
++        name = test.children.first
++        raise Unsupported unless test.type == :lvar && @names.include?(name)
++        @predicate ||= name
++        raise Unsupported unless @predicate == name
++        @truth
++      end
++
++      #: (untyped) -> bool
++      def statement(node)
++        left, right, other = node.children
++        case node.type
++        when :lvasgn
++          return false if @names.include?(left)
++          @values[left] = value(right)
++        when :if
++          arm = branch(left) ? right : other
++          return !arm || statement(arm)
++        when :masgn
++          return false unless left.type == :mlhs && right.type == :array
++          return false unless left.children.size == right.children.size
++          return false unless left.children.all? { _1.type == :lvasgn && !@names.include?(_1.children.first) }
++          # Evaluate every RHS before changing any of the names.
++          items = right.children.map { value(_1) }
++          left.children.each_with_index { |dest, i| @values[dest.children.first] = items[i] }
++        when :block
++          # Even zero or repeated invocations preserve the state.
++          return false unless right.children.empty? && other && other.type == :lvasgn
++          return false unless left.type == :send && left.children.size == 2 && left.children[1] == :each
++          collection = left.children.first
++          return false unless collection && collection.type == :array && collection.children.all? { _1.type == :int }
++          before = @values.dup
++          return statement(other) && before == @values
++        else return false
++        end
++        true
++      end
++
++      #: (untyped) -> untyped
++      def value(node)
++        left, right, other = node.children
++        case node.type
++        when :lvar then @values[left]
++        when :begin
++          raise Unsupported unless node.children.one?
++          value(left)
++        when :if
++          arm = branch(left) ? right : other
++          value(arm) if arm
++        when :send
++          raise Unsupported unless left && left.type == :const && !left.children.first &&
++                                   right == :new && node.children.size == 2
++          node if @known.call(node)
++        else raise Unsupported
++        end
++      end
++    end
++
+     #: (untyped, Symbol) -> bool
+     def binds?(node, name)
+       return false unless node.is_a?(::Parser::AST::Node)
+diff --git a/sig/generated/sigfactory/receiver_paths.rbs b/sig/generated/sigfactory/receiver_paths.rbs
+index 8821f88f..3c1c59a1 100644
+--- a/sig/generated/sigfactory/receiver_paths.rbs
++++ b/sig/generated/sigfactory/receiver_paths.rbs
+@@ -49,6 +49,40 @@ module Sigfactory
+     # : (untyped, bool) -> bool
+     def local: (untyped, bool) -> bool
+ 
++    # For a read after conditional writes, try both truth values of
++    # one unchanged formal. Require the same checked constructor at the
++    # read on every reachable path. A call as predicate, a changed
++    # predicate, or any unsupported statement invalidates this proof.
++    # : (untyped) -> bool
++    def same_origin?: (untyped) -> bool
++
++    class LocalReplay
++      class Unsupported < StandardError
++      end
++
++      @names: Array[Symbol]
++
++      @truth: bool
++
++      @known: ^(untyped) -> bool
++
++      @predicate: Symbol?
++
++      attr_reader values: Hash[Symbol, untyped]
++
++      # : (Array[Symbol], bool, ^(untyped) -> bool) -> void
++      def initialize: (Array[Symbol], bool, ^(untyped) -> bool) -> void
++
++      # : (untyped) -> bool
++      def branch: (untyped) -> bool
++
++      # : (untyped) -> bool
++      def statement: (untyped) -> bool
++
++      # : (untyped) -> untyped
++      def value: (untyped) -> untyped
++    end
++
+     # : (untyped, Symbol) -> bool
+     def binds?: (untyped, Symbol) -> bool
+ 
+diff --git a/test/receiver_paths_test.rb b/test/receiver_paths_test.rb
+index 8d1bb2c1..a15a7a4a 100644
+--- a/test/receiver_paths_test.rb
++++ b/test/receiver_paths_test.rb
+@@ -75,6 +75,58 @@ class ReceiverPathsTest < Minitest::Test
+     end
+   end
+ 
++  def test_stable_predicate_and_simultaneous_writes
++    rhs = ["Token.new", "other", "(flag ? Token.new : other)", "(flag ? other : Token.new)"]
++    prefix = ["", "v = other; ", "v = Token.new; "]
++    variants = [
++      "v = %s; v.stamp", "v = %s; v = Token.new; v.stamp",
++      "v = %s; z = v; z.stamp", "v = %s; z = v; v = Token.new; z.stamp",
++      "if (v = %s); v.stamp; else; 1; end",
++      "v = %s; [1].map { v.stamp }.first",
++      "v = Token.new; [1].each { v = %s }; v.stamp",
++      "v = Token.new; [1].each { |v| v = %s }; v.stamp",
++      "v = %s; [1].each { |v| v = Token.new }; v.stamp",
++      "v = Token.new; v = %s if flag; v.stamp",
++      "v = %s; v = Token.new unless flag; v.stamp",
++      "v = %s; (flag ? v : Token.new).stamp",
++      "v = %s; z = Token.new; v, z = z, v; z.stamp",
++      "v = %s; [v].first.stamp"
++    ]
++    cases = prefix.product(rhs, variants).each_with_index.to_h do |(start, value, template), index|
++      ["probe_#{index}", start + (template % value)]
++    end
++    cases["reassigned"] = "v = flag ? Token.new : other; flag = true; (flag ? v : Token.new).stamp"
++    cases["different"] = "v = flag ? Token.new : other; (other ? v : Token.new).stamp"
++    source = <<~SRC
++      class Token
++        def stamp = 1
++      end
++      class Collector
++        #{cases.map { |name, body| "def #{name}(flag, other); #{body}; end" }.join("\n  ")}
++      end
++    SRC
++    signature = <<~RBS
++      class Token
++        def stamp: () -> Integer
++      end
++      class Collector
++        #{cases.keys.map { |name| "def #{name}: (bool, untyped) -> untyped" }.join("\n  ")}
++      end
++    RBS
++    scope = Module.new
++    scope.module_eval(source)
++    outside = Object.new
++    def outside.stamp = :foreign
++    instance = scope::Collector.new
++    check(source, signature) do |rows, _|
++      cases.each do |name, body|
++        results = [true, false].map { instance.public_send(name, _1, outside) }
++        expected = results.include?(:foreign) ? "untyped" : "::Integer"
++        assert_equal expected, rows.fetch(name).body, body
++      end
++    end
++  end
++
+   def test_permit_requires_every_receiver
+     source = <<~SRC
+       class Filter

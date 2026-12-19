@@ -1,0 +1,385 @@
+diff --git a/lib/sigfactory/normal_exit.rb b/lib/sigfactory/normal_exit.rb
+new file mode 100644
+index 00000000..e6fb03df
+--- /dev/null
++++ b/lib/sigfactory/normal_exit.rb
+@@ -0,0 +1,63 @@
++# frozen_string_literal: true
++# rbs_inline: enabled
++
++module Sigfactory
++  # A normal result independent of a preceding overload choice. The
++  # checker still decides the call target and checks the arguments.
++  # No local, field, explicit return or diagnostic takes its type here.
++  module NormalExit
++    # Only contract domains reviewed for independence of argument values.
++    # In particular, a streaming render need not return a string.
++    OWNER = "ActionController::Instrumentation"
++    #: Hash[String, String]
++    RETURNS = { "redirect_to" => "::Integer", "render" => "::String" }.freeze
++
++    # @rbs facts: Facts
++    # @rbs writer: Signatures::Writer
++    #: (Facts, Signatures::Writer) -> Hash[String, String]
++    def self.available(facts, writer)
++      observed = (facts.typed_methods || []).select { _1.owner == OWNER }.group_by(&:name)
++      RETURNS.select do |name, type|
++        rows = observed[name]
++        next false unless rows && rows.one?
++
++        row = rows.fetch(0)
++        next false unless row.state == "defined" && row.ahead.empty?
++
++        method = Facts::Method.new(name: name, singleton: false, visibility: "public", parameters: [])
++        writer.contract_type(OWNER, method) == "(*untyped) -> #{type}"
++      end
++    end
++
++    # @rbs entry: Hash[String, untyped]
++    # @rbs owner: String
++    # @rbs name: String
++    # @rbs type: String
++    #: (Hash[String, untyped], String, String, String) -> bool
++    def self.exact?(entry, owner, name, type)
++      args = entry["arguments"]
++      !entry["built"] && entry["kind"] == "typed" && entry["receiver"].nil? &&
++        entry["receiver_type"] == "self" && entry["self_type"] == owner &&
++        entry["method_name"] == name && entry["method_decls"] == ["::#{OWNER}##{name}"] &&
++        entry["return_type"] == type && Hash === entry["keywords"] && entry["keywords"].empty? &&
++        Array === entry["keyword_splats"] && entry["keyword_splats"].empty? &&
++        Array === args && args.one? && args.first["type"] == "::String"
++    end
++
++    # @rbs body: untyped
++    #: (untyped) -> untyped
++    def self.tail(body)
++      return unless body && body.type == :begin
++      pending = [body] #: Array[untyped]
++      pending.each do |node|
++        return if %i[block numblock itblock rescue ensure retry redo break next return yield super zsuper def defs class module sclass].include?(node.type)
++        pending.concat(node.children.grep(::Parser::AST::Node))
++      end
++      last = body.children.last
++      return unless last && last.type == :send && last.children.size == 3
++      receiver, _, arg = last.children
++      return unless receiver.nil? && %i[str dstr].include?(arg.type)
++      last
++    end
++  end
++end
+diff --git a/lib/sigfactory/scarp_project.rb b/lib/sigfactory/scarp_project.rb
+index 946f0902..c8ab797b 100644
+--- a/lib/sigfactory/scarp_project.rb
++++ b/lib/sigfactory/scarp_project.rb
+@@ -9,6 +9,7 @@ require "tempfile"
+ require "tmpdir"
+ require_relative "project"
+ require_relative "format_arms"
++require_relative "normal_exit"
+ 
+ module Sigfactory
+   # A project that scarp type checks: a checker that reports what Steep
+@@ -213,8 +214,9 @@ module Sigfactory
+     end
+ 
+     # @rbs paths: Array[String]
+-    #: (?Array[String]) -> Array[Results::Result]
+-    def results(paths = [])
++    # @rbs normal_exit: Hash[String, String]?
++    #: (?Array[String], ?normal_exit: Hash[String, String]?) -> Array[Results::Result]
++    def results(paths = [], normal_exit: nil)
+       files = files_with_results
+       files.keys.sort.flat_map do |path|
+         file = files.fetch(path)
+@@ -225,6 +227,7 @@ module Sigfactory
+         root, parents = tree(path)
+         texts, inputs, unknown = body_ends_in(file, root, parents)
+         rows = self.class.results_from(file, inputs: inputs, unknown: unknown, body_texts: texts, built: built_ends_in(root, parents))
++        rows = with_normal_exits(file, rows, root, parents, unknown, normal_exit) if normal_exit && root
+         rows = with_format_arms(file, rows, root, parents) if root && ENV["SIGFACTORY_RESPOND_TO"] == "1"
+         next rows unless root && ENV["SIGFACTORY_INDEX_WRITE_VALUE"] == "1"
+ 
+@@ -245,6 +248,38 @@ module Sigfactory
+       end
+     end
+ 
++    # Only substitute a call answer when the body agrees with it and the
++    # ambiguity flag is the sole reason for holding the result back.
++    # @rbs file: Hash[String, untyped]
++    # @rbs rows: Array[Results::Result]
++    # @rbs root: untyped
++    # @rbs parents: Hash[untyped, untyped]
++    # @rbs unknown: Set[[Integer, String, bool]]
++    # @rbs available: Hash[String, String]
++    #: (Hash[String, untyped], Array[Results::Result], untyped, Hash[untyped, untyped], Set[[Integer, String, bool]], Hash[String, String]) -> Array[Results::Result]
++    def with_normal_exits(file, rows, root, parents, unknown, available)
++      nodes = [root, *parents.keys].select { _1.type == :def }.group_by { [_1.location.line, _1.children.first.to_s] }
++      calls = (file["calls"] || []).group_by { |entry| range_in(entry) }
++      rows.each_with_index.map do |row, i|
++        next row unless row.body == "untyped" && !row.built && !row.singleton && row.owner && row.returns.empty?
++        next row if unknown.include?([row.line, row.name, false])
++        entry = file.fetch("results").fetch(i)
++        next row unless entry["chosen_by_untyped"] && !entry["untyped_branch"]
++        definitions = nodes[[row.line, row.name]]
++        next row unless definitions && definitions.one?
++
++        last = NormalExit.tail(definitions.first.children.last) or next row
++        name = last.children[1].to_s
++        type = available[name] or next row
++        next row unless entry["body_type"] == type
++        key = range_of(last) or next row
++        hits = calls[key]
++        next row unless hits && hits.one? && NormalExit.exact?(hits.first, row.owner, name, type)
++
++        row.with(body: type)
++      end
++    end
++
+     # A research rule, on only with SIGFACTORY_RESPOND_TO=1: a def that
+     # ends with a respond_to block takes the union of its arms
+     # (FormatArms). It stands on no shipped contract yet.
+diff --git a/lib/sigfactory/workspace.rb b/lib/sigfactory/workspace.rb
+index 764982ca..509037c2 100644
+--- a/lib/sigfactory/workspace.rb
++++ b/lib/sigfactory/workspace.rb
+@@ -1104,6 +1104,7 @@ module Sigfactory
+       # column there gives what the column holds before the save.
+       project.unsaved_at(unsaved_notes(checked, facts)) if ENV["SIGFACTORY_UNSAVED_BODIES"] == "1"
+       writer = Signatures::Writer.new(facts, declared, outlines, @contracts, written: writes, calls:)
++      normal_exit = NormalExit.available(facts, writer) if ENV["SIGFACTORY_NORMAL_EXIT"] == "1"
+       methods = writer.own_methods.reject { tag_element?(facts, outlines, _1) }
+       takers = writer.own_parameters(templates: project.reads_templates?)
+       names = checked.flat_map { |path| Parameters.names_in(path, File.read(File.join(@root, path), encoding: "UTF-8")) }
+@@ -1161,7 +1162,11 @@ module Sigfactory
+         changed = write_signatures(facts, declared, outlines, decisions, written: writes, calls:)
+         touched |= changed
+         project.reread_signatures(changed)
+-        results = project.results(typed)
++        results = if normal_exit && !normal_exit.empty? && ScarpProject === project
++                    project.results(typed, normal_exit:)
++                  else
++                    project.results(typed)
++                  end
+         unfollowed, unfollowed_lines = unfollowed_locals(project, reassigned, typed)
+         assignments = Replaced.applied(project.assignments(typed), replaced).map { unfollowed_lines.include?([_1.path, _1.line]) ? _1.with(type: "untyped") : _1 }
+         reached = project.calls(typed).map do |call|
+@@ -1308,6 +1313,7 @@ module Sigfactory
+       digest << "unsaved-to-param\0" if ENV["SIGFACTORY_UNSAVED_TO_PARAM"] == "1"
+       digest << "module-variables\0" if ENV["SIGFACTORY_MODULE_VARIABLES"] == "1"
+       digest << "current-attributes\0" if ENV["SIGFACTORY_CURRENT_ATTRIBUTES"] == "1"
++      digest << "normal-exit\0" if ENV["SIGFACTORY_NORMAL_EXIT"] == "1"
+       digest << JSON.generate(facts.to_h) << "\0"
+       own = Dir.glob("**/*.rb", base: File.dirname(__FILE__)).sort.map { File.join(File.dirname(__FILE__), _1) }
+       files = [*Declarations.app_files(@root), Init::STEEPFILE, "rbs_collection.lock.yaml", *checked].uniq
+diff --git a/sig/generated/sigfactory/normal_exit.rbs b/sig/generated/sigfactory/normal_exit.rbs
+new file mode 100644
+index 00000000..34d90bd4
+--- /dev/null
++++ b/sig/generated/sigfactory/normal_exit.rbs
+@@ -0,0 +1,31 @@
++# Generated from lib/sigfactory/normal_exit.rb with RBS::Inline
++
++module Sigfactory
++  # A normal result independent of a preceding overload choice. The
++  # checker still decides the call target and checks the arguments.
++  # No local, field, explicit return or diagnostic takes its type here.
++  module NormalExit
++    # Only contract domains reviewed for independence of argument values.
++    # In particular, a streaming render need not return a string.
++    OWNER: ::String
++
++    # : Hash[String, String]
++    RETURNS: untyped
++
++    # @rbs facts: Facts
++    # @rbs writer: Signatures::Writer
++    # : (Facts, Signatures::Writer) -> Hash[String, String]
++    def self.available: (Facts, Signatures::Writer) -> Hash[String, String]
++
++    # @rbs entry: Hash[String, untyped]
++    # @rbs owner: String
++    # @rbs name: String
++    # @rbs type: String
++    # : (Hash[String, untyped], String, String, String) -> bool
++    def self.exact?: (Hash[String, untyped], String, String, String) -> bool
++
++    # @rbs body: untyped
++    # : (untyped) -> untyped
++    def self.tail: (untyped) -> untyped
++  end
++end
+diff --git a/sig/generated/sigfactory/scarp_project.rbs b/sig/generated/sigfactory/scarp_project.rbs
+index fc59dd71..59448519 100644
+--- a/sig/generated/sigfactory/scarp_project.rbs
++++ b/sig/generated/sigfactory/scarp_project.rbs
+@@ -99,8 +99,20 @@ module Sigfactory
+     def queries: (?Array[String], ?roots: bool) -> Array[Query]
+ 
+     # @rbs paths: Array[String]
+-    # : (?Array[String]) -> Array[Results::Result]
+-    def results: (?Array[String]) -> Array[Results::Result]
++    # @rbs normal_exit: Hash[String, String]?
++    # : (?Array[String], ?normal_exit: Hash[String, String]?) -> Array[Results::Result]
++    def results: (?Array[String], ?normal_exit: Hash[String, String]?) -> Array[Results::Result]
++
++    # Only substitute a call answer when the body agrees with it and the
++    # ambiguity flag is the sole reason for holding the result back.
++    # @rbs file: Hash[String, untyped]
++    # @rbs rows: Array[Results::Result]
++    # @rbs root: untyped
++    # @rbs parents: Hash[untyped, untyped]
++    # @rbs unknown: Set[[Integer, String, bool]]
++    # @rbs available: Hash[String, String]
++    # : (Hash[String, untyped], Array[Results::Result], untyped, Hash[untyped, untyped], Set[[Integer, String, bool]], Hash[String, String]) -> Array[Results::Result]
++    def with_normal_exits: (Hash[String, untyped], Array[Results::Result], untyped, Hash[untyped, untyped], Set[[ Integer, String, bool ]], Hash[String, String]) -> Array[Results::Result]
+ 
+     # A research rule, on only with SIGFACTORY_RESPOND_TO=1: a def that
+     # ends with a respond_to block takes the union of its arms
+diff --git a/test/hegel/normal_exit_test.rb b/test/hegel/normal_exit_test.rb
+new file mode 100644
+index 00000000..c851307e
+--- /dev/null
++++ b/test/hegel/normal_exit_test.rb
+@@ -0,0 +1,32 @@
++# frozen_string_literal: true
++
++require "test_helper"
++require "sigfactory/normal_exit"
++require "hegel"
++
++# Every part of the observed edge participates in withdrawal, even
++# when a different target happens to give the same result type.
++class NormalExitPropertyTest < Minitest::Test
++  include Hegel::Syntax::Methods
++
++  def test_an_incompatible_observation_withdraws_the_edge
++    Hegel.test(test_cases: 80, seed: 22) do |tc|
++      name, type = tc.draw(booleans) ? ["redirect_to", "::Integer"] : ["render", "::String"]
++      owner = "::Controller"
++      target = "::ActionController::Instrumentation##{name}"
++      evidence = {
++        "kind" => "typed", "receiver" => nil, "receiver_type" => "self", "self_type" => owner,
++        "method_name" => name, "method_decls" => [target], "return_type" => type,
++        "arguments" => [{ "type" => "::String" }], "keywords" => {}, "keyword_splats" => []
++      }
++      assert Sigfactory::NormalExit.exact?(evidence, owner, name, type)
++      changes = {
++        "built" => true, "kind" => "error", "receiver" => "lvar", "receiver_type" => "untyped",
++        "self_type" => "::Other", "method_name" => "other", "method_decls" => [target, "::Other##{name}"],
++        "return_type" => "untyped", "arguments" => [{ "type" => "untyped" }],
++        "keywords" => { "stream" => "true" }, "keyword_splats" => ["untyped"]
++      }.select { tc.draw(booleans) }
++      assert_equal changes.empty?, Sigfactory::NormalExit.exact?(evidence.merge(changes), owner, name, type)
++    end
++  end
++end
+diff --git a/test/normal_exit_shop_test.rb b/test/normal_exit_shop_test.rb
+new file mode 100644
+index 00000000..d62cdf52
+--- /dev/null
++++ b/test/normal_exit_shop_test.rb
+@@ -0,0 +1,61 @@
++# frozen_string_literal: true
++# A discarded overload choice cannot change a subsequent unconditional
++# result. A local that escapes the choice must still be left unknown.
++require_relative "test_helper"
++
++class NormalExitShopTest < Minitest::Test
++  def test_independent_redirect
++    old = ENV["SIGFACTORY_NORMAL_EXIT"]
++    checker = ENV["SIGFACTORY_CHECKER"]
++    skip unless Sigfactory::ScarpProject.available?
++    ENV["SIGFACTORY_CHECKER"] = "scarp"
++    Dir.mktmpdir do |dir|
++      Shop.copy(dir, database: true)
++      File.write(File.join(dir, Sigfactory::Init::CONFIG), "\nSigfactory.types_from_bodies = true\n", mode: "a")
++      config = File.join(dir, "config/application.rb")
++      File.write(config, File.read(config).sub('require "rails"', "require \"rails\"\nrequire \"action_controller/railtie\""))
++      FileUtils.mkdir_p(File.join(dir, "app/controllers"))
++      File.write(File.join(dir, "app/controllers/messages_controller.rb"), <<~'APP')
++        class MessagesController < ActionController::Base
++          def publish
++            count = Integer("1", exception: params[:strict])
++            redirect_to "/inbox/#{count}"
++          end
++
++          def preview
++            count = Integer("1", exception: params[:strict])
++            render "inbox/#{count}"
++          end
++
++          def count
++            value = Integer("1", exception: params[:strict])
++            value
++          end
++
++          def rejected(value)
++            count = Integer("1", exception: params[:strict])
++            return value if params[:other]
++            redirect_to "/inbox/#{count}"
++          end
++        end
++      APP
++      arms = %w[0 1 0].map do |mode|
++        ENV["SIGFACTORY_NORMAL_EXIT"] = mode
++        status, out, err = Shop.sigfactory(dir, "rbs")
++        assert_equal 0, status, out + err
++        text = File.read(File.join(dir, "sig/sigfactory/messages_controller.rbs"))
++        assert_match(/def count: .* -> untyped$/, text)
++        assert_match(/def rejected: .* -> untyped$/, text)
++        text
++      end
++      assert_equal arms.first, arms.last
++      assert_match(/def preview: .* -> untyped$/, arms.first)
++      assert_match(/def preview: .* -> ::String$/, arms[1])
++      assert_match(/def publish: .* -> untyped$/, arms.first)
++      assert_match(/def publish: .* -> ::Integer$/, arms[1])
++    end
++  ensure
++    ENV["SIGFACTORY_NORMAL_EXIT"] = old
++    ENV["SIGFACTORY_CHECKER"] = checker
++  end
++end
+diff --git a/test/normal_exit_test.rb b/test/normal_exit_test.rb
+new file mode 100644
+index 00000000..4fcd783d
+--- /dev/null
++++ b/test/normal_exit_test.rb
+@@ -0,0 +1,37 @@
++# frozen_string_literal: true
++
++require "test_helper"
++require "sigfactory/normal_exit"
++
++class NormalExitTest < Minitest::Test
++  Observation = Data.define(:owner, :name, :state, :ahead)
++  Boot = Data.define(:typed_methods)
++  Contract = Data.define(:signature) do
++    def contract_type(owner, method)
++      signature if owner == "ActionController::Instrumentation" && method.name == "redirect_to"
++    end
++  end
++
++  def test_all_premises_must_stand
++    row = Observation.new("ActionController::Instrumentation", "redirect_to", "defined", [])
++    contract = Contract.new("(*untyped) -> ::Integer")
++    assert_equal({ "redirect_to" => "::Integer" }, Sigfactory::NormalExit.available(Boot.new([row]), contract))
++    [nil, [], [row, row], [row.with(ahead: ["Child"])], [row.with(state: "missing")],
++     [row.with(owner: "Other")]].each do |rows|
++      assert_empty Sigfactory::NormalExit.available(Boot.new(rows), contract)
++    end
++    [nil, "(::String) -> ::Integer", "(*untyped) -> ::Integer?"].each do |signature|
++      assert_empty Sigfactory::NormalExit.available(Boot.new([row]), Contract.new(signature))
++    end
++  end
++
++  def test_only_a_direct_final_call_with_one_literal_string
++    parse = ->(source) { Steep::Source.new_parser.parse(Parser::Source::Buffer.new("sample", 1, source: source)) }
++    refute_nil Sigfactory::NormalExit.tail(parse.call('x = f; redirect_to "/home"'))
++    ['redirect_to path', 'render "feed", stream: true', 'other.redirect_to "/"', 'redirect_to "/" if ok',
++     'redirect_to("/", &block)', 'render(*xs)', 'return x if ready; redirect_to "/"',
++     'each { break }; redirect_to "/"', 'begin; redirect_to "/"; rescue; nil; end'].each do |tail|
++      assert_nil Sigfactory::NormalExit.tail(parse.call("x = f; #{tail}")), tail
++    end
++  end
++end

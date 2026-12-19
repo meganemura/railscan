@@ -1,0 +1,9 @@
+Historical snapshots only. Never apply to production. Use an isolated git index.
+Read trees.tsv in order. Every reference other than '-' identifies <sha256>.patch
+(the remove-list is newline-separated text). For each row read-tree parent,
+resolving earlier local tip IDs to their reconstructed tree. Apply delta with
+git apply --cached. Replace verification/inference entirely by the role2-flow tree
+2aa6323b55cafc3ad71e2f9520d56d5b21e36193 subtree.
+Remove the paths in remove-list, apply corrections with git apply --cached,
+then check git write-tree against tree. The four workspace rows include
+unstaged work. These deltas describe alternatives, not an integration order.

@@ -1,0 +1,77 @@
+diff --git a/lib/sigfactory/normal_exit.rb b/lib/sigfactory/normal_exit.rb
+index e6fb03df..ba06a2d5 100644
+--- a/lib/sigfactory/normal_exit.rb
++++ b/lib/sigfactory/normal_exit.rb
+@@ -7,10 +7,10 @@ module Sigfactory
+   # No local, field, explicit return or diagnostic takes its type here.
+   module NormalExit
+     # Only contract domains reviewed for independence of argument values.
+-    # In particular, a streaming render need not return a string.
++    # In particular, render_to_body can return an array even under the standard render.
+     OWNER = "ActionController::Instrumentation"
+     #: Hash[String, String]
+-    RETURNS = { "redirect_to" => "::Integer", "render" => "::String" }.freeze
++    RETURNS = { "redirect_to" => "::Integer" }.freeze
+ 
+     # @rbs facts: Facts
+     # @rbs writer: Signatures::Writer
+@@ -55,7 +55,8 @@ module Sigfactory
+       end
+       last = body.children.last
+       return unless last && last.type == :send && last.children.size == 3
+-      receiver, _, arg = last.children
++      receiver, name, arg = last.children
++      return unless RETURNS.key?(name.to_s)
+       return unless receiver.nil? && %i[str dstr].include?(arg.type)
+       last
+     end
+diff --git a/sig/generated/sigfactory/normal_exit.rbs b/sig/generated/sigfactory/normal_exit.rbs
+index 34d90bd4..00c68d9e 100644
+--- a/sig/generated/sigfactory/normal_exit.rbs
++++ b/sig/generated/sigfactory/normal_exit.rbs
+@@ -6,7 +6,7 @@ module Sigfactory
+   # No local, field, explicit return or diagnostic takes its type here.
+   module NormalExit
+     # Only contract domains reviewed for independence of argument values.
+-    # In particular, a streaming render need not return a string.
++    # In particular, render_to_body can return an array even under the standard render.
+     OWNER: ::String
+ 
+     # : Hash[String, String]
+diff --git a/test/normal_exit_shop_test.rb b/test/normal_exit_shop_test.rb
+index d62cdf52..cb74826a 100644
+--- a/test/normal_exit_shop_test.rb
++++ b/test/normal_exit_shop_test.rb
+@@ -17,6 +17,10 @@ class NormalExitShopTest < Minitest::Test
+       FileUtils.mkdir_p(File.join(dir, "app/controllers"))
+       File.write(File.join(dir, "app/controllers/messages_controller.rb"), <<~'APP')
+         class MessagesController < ActionController::Base
++          def render_to_body(*)
++            ["x"]
++          end
++
+           def publish
+             count = Integer("1", exception: params[:strict])
+             redirect_to "/inbox/#{count}"
+@@ -50,7 +54,7 @@ class NormalExitShopTest < Minitest::Test
+       end
+       assert_equal arms.first, arms.last
+       assert_match(/def preview: .* -> untyped$/, arms.first)
+-      assert_match(/def preview: .* -> ::String$/, arms[1])
++      assert_match(/def preview: .* -> untyped$/, arms[1])
+       assert_match(/def publish: .* -> untyped$/, arms.first)
+       assert_match(/def publish: .* -> ::Integer$/, arms[1])
+     end
+diff --git a/test/normal_exit_test.rb b/test/normal_exit_test.rb
+index 4fcd783d..5693a1bc 100644
+--- a/test/normal_exit_test.rb
++++ b/test/normal_exit_test.rb
+@@ -28,7 +28,7 @@ class NormalExitTest < Minitest::Test
+   def test_only_a_direct_final_call_with_one_literal_string
+     parse = ->(source) { Steep::Source.new_parser.parse(Parser::Source::Buffer.new("sample", 1, source: source)) }
+     refute_nil Sigfactory::NormalExit.tail(parse.call('x = f; redirect_to "/home"'))
+-    ['redirect_to path', 'render "feed", stream: true', 'other.redirect_to "/"', 'redirect_to "/" if ok',
++    ['render "feed"', 'redirect_to path', 'render "feed", stream: true', 'other.redirect_to "/"', 'redirect_to "/" if ok',
+      'redirect_to("/", &block)', 'render(*xs)', 'return x if ready; redirect_to "/"',
+      'each { break }; redirect_to "/"', 'begin; redirect_to "/"; rescue; nil; end'].each do |tail|
+       assert_nil Sigfactory::NormalExit.tail(parse.call("x = f; #{tail}")), tail

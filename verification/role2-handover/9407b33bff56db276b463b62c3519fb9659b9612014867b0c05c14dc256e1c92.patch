@@ -1,0 +1,164 @@
+diff --git a/lib/sigfactory/collection_flow.rb b/lib/sigfactory/collection_flow.rb
+index dff942d9..9981c7f9 100644
+--- a/lib/sigfactory/collection_flow.rb
++++ b/lib/sigfactory/collection_flow.rb
+@@ -57,8 +57,10 @@ module Sigfactory
+             edges << [to, from] if from
+           when Prism::CallNode
+             formals = params[node.name]
++            bound = Set.new #: Set[Prism::Node]
+             if formals && (node.receiver.nil? || node.receiver.is_a?(Prism::SelfNode))
+               bindings(node, formals).each do |target, actual|
++                bound << actual
+                 source = reference(fn.name, actual)
+                 edges << [source, target] if source
+                 if actual.is_a?(Prism::ArrayNode)
+@@ -67,7 +69,27 @@ module Sigfactory
+                 end
+               end
+             end
++            node.arguments&.arguments&.each do |arg|
++              escaped = [arg] #: Array[Prism::Node]
++              escaped.each do |part|
++                if part.is_a?(Prism::KeywordHashNode) || part.is_a?(Prism::AssocNode) ||
++                   part.is_a?(Prism::SplatNode) || part.is_a?(Prism::AssocSplatNode)
++                  escaped.concat(part.compact_child_nodes)
++                elsif !bound.include?(part)
++                  ref = reference(fn.name, part)
++                  changed << ref if ref
++                end
++              end
++            end
+             receiver = reference(fn.name, node.receiver)
++            if receiver && %i[tap then yield_self].include?(node.name) && node.block
++              alias_name = yielded(node.block)
++              if alias_name
++                edges << [receiver, "#{fn.name}:#{alias_name}"]
++              else
++                changed << receiver
++              end
++            end
+             changed << receiver if receiver && MUTATORS.include?(node.name)
+           end
+         end
+@@ -103,6 +125,22 @@ module Sigfactory
+       end
+     end
+ 
++    # @rbs block: Prism::Node
++    #: (Prism::Node) -> Symbol?
++    def yielded(block)
++      return unless block.is_a?(Prism::BlockNode)
++
++      params = block.parameters
++      return :_1 if params.is_a?(Prism::NumberedParametersNode)
++      return unless params.is_a?(Prism::BlockParametersNode)
++
++      args = params.parameters
++      return unless args && args.compact_child_nodes.one?
++
++      arg = args.requireds.first
++      arg.name if arg.is_a?(Prism::RequiredParameterNode)
++    end
++
+     # @rbs call: Prism::CallNode
+     # @rbs params: Prism::ParametersNode
+     #: (Prism::CallNode, Prism::ParametersNode) -> Array[[String, Prism::Node]]
+@@ -132,7 +170,13 @@ module Sigfactory
+       when Prism::LocalVariableReadNode then "#{method}:#{node.name}"
+       when Prism::InstanceVariableReadNode, Prism::InstanceVariableOrWriteNode, Prism::InstanceVariableWriteNode then node.name.to_s
+       when Prism::CallNode
+-        node.name.to_s if (node.receiver.nil? || node.receiver.is_a?(Prism::SelfNode)) && !node.arguments && !node.block
++        # A send can return its receiver even through an unknown wrapper.
++        # Follow that possible alias until a disjoint result is proved.
++        if node.receiver.nil? || node.receiver.is_a?(Prism::SelfNode)
++          node.name.to_s
++        else
++          reference(method, node.receiver)
++        end
+       end
+     end
+ 
+diff --git a/sig/generated/sigfactory/collection_flow.rbs b/sig/generated/sigfactory/collection_flow.rbs
+index 3a3068b4..840098b8 100644
+--- a/sig/generated/sigfactory/collection_flow.rbs
++++ b/sig/generated/sigfactory/collection_flow.rbs
+@@ -24,6 +24,10 @@ module Sigfactory
+     # : (Array[Assigned::Def]) -> void
+     def scan: (Array[Assigned::Def]) -> void
+ 
++    # @rbs block: Prism::Node
++    # : (Prism::Node) -> Symbol?
++    def yielded: (Prism::Node) -> Symbol?
++
+     # @rbs call: Prism::CallNode
+     # @rbs params: Prism::ParametersNode
+     # : (Prism::CallNode, Prism::ParametersNode) -> Array[[String, Prism::Node]]
+diff --git a/test/collection_flow_test.rb b/test/collection_flow_test.rb
+index 13d4cdfb..cb8d1840 100644
+--- a/test/collection_flow_test.rb
++++ b/test/collection_flow_test.rb
+@@ -7,7 +7,45 @@ class CollectionFlowTest < Minitest::Test
+       FileUtils.mkdir_p(File.join(root, "lib"))
+       File.write(File.join(root, "sample.gemspec"), "Gem::Specification.new { |s| s.name = 'sample' }")
+       File.write(File.join(root, "lib/sample.rb"), <<~'APP')
++        class Same
++          def add(x)
++            scopes.itself << x
++          end
++          def last = scopes.last
++          private
++          def scopes
++            @scopes ||= [nil]
++          end
++        end
++        class Chain
++          def add(x)
++            copy = scopes.then { |s| s }
++            copy << x
++          end
++          def last = scopes.last
++          private
++          def scopes
++            @scopes ||= [nil]
++          end
++        end
++        class Hidden
++          def add(x)
++            scopes.tap { |a| a << x }
++          end
++          def last = scopes.last
++          private
++          def scopes
++            @scopes ||= [nil]
++          end
++        end
+         class Sample
++          def escape(target)
++            target.consume(stack)
++          end
++          def latest = stack.last
++          def stack
++            @stack ||= [nil]
++          end
+           def enter(value)
+             scopes.push(value)
+             scopes << :frame
+@@ -63,6 +101,17 @@ class CollectionFlowTest < Minitest::Test
+       assert_equal 0, status, err
+       path = File.join(root, "sig/sigfactory/sample.rbs")
+       text = File.read(path)
++      %w[same chain].each do |name|
++        generated = File.read(File.join(root, "sig/sigfactory/#{name}.rbs"))
++        assert_match(/def last: .* -> untyped$/, generated)
++        refute_includes generated, "@scopes:"
++      end
++      hidden = File.read(File.join(root, "sig/sigfactory/hidden.rbs"))
++      assert_match(/def last: .* -> untyped$/, hidden)
++      assert_match(/def add: .* -> untyped$/, hidden)
++      refute_includes hidden, "@scopes:"
++      refute_includes text, "@stack:"
++      assert_match(/def latest: .* -> untyped$/, text)
+       assert_match(/def enter_alias: .* -> ::String$/, text)
+       assert_match(/def extract_string: .* -> untyped$/, text)
+       refute_includes text, "@scopes:"

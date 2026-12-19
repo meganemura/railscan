@@ -1,0 +1,109 @@
+diff --git a/lib/sigfactory/scarp_project.rb b/lib/sigfactory/scarp_project.rb
+index 0e2b0a50..2b01138b 100644
+--- a/lib/sigfactory/scarp_project.rb
++++ b/lib/sigfactory/scarp_project.rb
+@@ -218,8 +218,9 @@ module Sigfactory
+     end
+ 
+     # @rbs paths: Array[String]
+-    #: (?Array[String]) -> Array[Results::Result]
+-    def results(paths = [])
++    # @rbs literal_exits: Set[String]?
++    #: (?Array[String], ?literal_exits: Set[String]?) -> Array[Results::Result]
++    def results(paths = [], literal_exits: nil)
+       files = files_with_results
+       files.keys.sort.flat_map do |path|
+         file = files.fetch(path)
+@@ -230,7 +231,20 @@ module Sigfactory
+         root, parents = tree(path)
+         texts, inputs, unknown = body_ends_in(file, root, parents)
+         rows = self.class.results_from(file, inputs: inputs, unknown: unknown, body_texts: texts, built: built_ends_in(root, parents))
+-        rows = with_literal_exits(file, rows, root, parents, unknown) if root && ENV["SIGFACTORY_LITERAL_EXIT"] == "1"
++        if root && ENV["SIGFACTORY_LITERAL_EXIT"] == "1"
++          original = rows
++          rows = with_literal_exits(file, rows, root, parents, unknown)
++          if literal_exits
++            # A hold is keyed by line. A second def there must not share
++            # the proof of the independent terminal literal.
++            counts = original.map(&:line).tally
++            rows.each_with_index do |row, i|
++              next if row.body == original.fetch(i).body || counts[row.line] != 1
++
++              literal_exits << "#{row.path}:#{row.line}"
++            end
++          end
++        end
+         rows = with_format_arms(file, rows, root, parents) if root && ENV["SIGFACTORY_RESPOND_TO"] == "1"
+         next rows unless root && ENV["SIGFACTORY_INDEX_WRITE_VALUE"] == "1"
+ 
+diff --git a/lib/sigfactory/workspace.rb b/lib/sigfactory/workspace.rb
+index 1229a634..bcd86d08 100644
+--- a/lib/sigfactory/workspace.rb
++++ b/lib/sigfactory/workspace.rb
+@@ -1161,8 +1161,9 @@ module Sigfactory
+         changed = write_signatures(facts, declared, outlines, decisions, written: writes, calls:)
+         touched |= changed
+         project.reread_signatures(changed)
+-        results = project.results(typed)
+-        unfollowed, unfollowed_lines = unfollowed_locals(project, reassigned, typed)
++        literal_exits = Set.new #: Set[String]
++        results = project.is_a?(ScarpProject) ? project.results(typed, literal_exits: literal_exits) : project.results(typed)
++        unfollowed, unfollowed_lines = unfollowed_locals(project, reassigned, typed, literal_exits)
+         assignments = Replaced.applied(project.assignments(typed), replaced).map { unfollowed_lines.include?([_1.path, _1.line]) ? _1.with(type: "untyped") : _1 }
+         reached = project.calls(typed).map do |call|
+           # An if keeps the block one value; `next call` made the checkers
+@@ -1221,8 +1222,9 @@ module Sigfactory
+     # @rbs project: Project | ScarpProject
+     # @rbs reassigned: Hash[String, Reassigned::Found]
+     # @rbs typed: Array[String]
+-    #: (Project | ScarpProject, Hash[String, Reassigned::Found], Array[String]) -> [Array[String], Set[[String, Integer]]]
+-    def unfollowed_locals(project, reassigned, typed)
++    # @rbs literal_exits: Set[String]
++    #: (Project | ScarpProject, Hash[String, Reassigned::Found], Array[String], Set[String]) -> [Array[String], Set[[String, Integer]]]
++    def unfollowed_locals(project, reassigned, typed, literal_exits)
+       found = reassigned.select { |path, each| typed.include?(path) && !each.checks.empty? }
+       none = {} #: Hash[[Integer, Integer], Reassigned::LocalWrite]
+       by_path = {} #: Hash[String, Hash[[Integer, Integer], Reassigned::LocalWrite]]
+@@ -1244,7 +1246,9 @@ module Sigfactory
+       project.local_writes(typed).each { (places[_1.path] ||= Set.new) << [_1.line, _1.column] if _1.loose }
+       places.each do |path, at|
+         held = Reassigned.loose(File.read(File.join(@root, path), encoding: "UTF-8"), at)
+-        defs.concat(held.defs.map { "#{path}:#{_1}" })
++        # A proven terminal literal does not take its type from the loose
++        # local. Keep every call and ivar hold, and every earlier hold.
++        defs.concat(held.defs.map { "#{path}:#{_1}" }.reject { literal_exits.include?(_1) })
+         held.lines.each { lines << [path, _1] }
+       end
+       [defs.uniq, lines]
+diff --git a/sig/generated/sigfactory/scarp_project.rbs b/sig/generated/sigfactory/scarp_project.rbs
+index d013ee57..53e3ecbf 100644
+--- a/sig/generated/sigfactory/scarp_project.rbs
++++ b/sig/generated/sigfactory/scarp_project.rbs
+@@ -101,8 +101,9 @@ module Sigfactory
+     def queries: (?Array[String], ?roots: bool) -> Array[Query]
+ 
+     # @rbs paths: Array[String]
+-    # : (?Array[String]) -> Array[Results::Result]
+-    def results: (?Array[String]) -> Array[Results::Result]
++    # @rbs literal_exits: Set[String]?
++    # : (?Array[String], ?literal_exits: Set[String]?) -> Array[Results::Result]
++    def results: (?Array[String], ?literal_exits: Set[String]?) -> Array[Results::Result]
+ 
+     # An independent terminal literal survives an earlier overload choice.
+     # @rbs file: Hash[String, untyped]
+diff --git a/sig/generated/sigfactory/workspace.rbs b/sig/generated/sigfactory/workspace.rbs
+index 28bf09a8..e4a5e7dd 100644
+--- a/sig/generated/sigfactory/workspace.rbs
++++ b/sig/generated/sigfactory/workspace.rbs
+@@ -488,8 +488,9 @@ module Sigfactory
+     # @rbs project: Project | ScarpProject
+     # @rbs reassigned: Hash[String, Reassigned::Found]
+     # @rbs typed: Array[String]
+-    # : (Project | ScarpProject, Hash[String, Reassigned::Found], Array[String]) -> [Array[String], Set[[String, Integer]]]
+-    def unfollowed_locals: (Project | ScarpProject, Hash[String, Reassigned::Found], Array[String]) -> [ Array[String], Set[[ String, Integer ]] ]
++    # @rbs literal_exits: Set[String]
++    # : (Project | ScarpProject, Hash[String, Reassigned::Found], Array[String], Set[String]) -> [Array[String], Set[[String, Integer]]]
++    def unfollowed_locals: (Project | ScarpProject, Hash[String, Reassigned::Found], Array[String], Set[String]) -> [ Array[String], Set[[ String, Integer ]] ]
+ 
+     # The variables of the view classes: what the controllers that render
+     # a template wrote before each render. A controller hands its

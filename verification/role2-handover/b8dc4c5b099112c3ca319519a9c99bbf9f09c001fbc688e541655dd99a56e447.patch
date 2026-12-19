@@ -1,0 +1,68 @@
+diff --git a/lib/sigfactory/assigned.rb b/lib/sigfactory/assigned.rb
+index ef3483cb..57299944 100644
+--- a/lib/sigfactory/assigned.rb
++++ b/lib/sigfactory/assigned.rb
+@@ -154,8 +154,7 @@ module Sigfactory
+       attr_reader :module_reads #: Set[Symbol]
+ 
+       # @rbs @written: Hash[String, Set[Symbol]]
+-      # @rbs @order: Hash[String, Integer]
+-      # @rbs @children: Hash[String, Array[String]]
++      # @rbs @families: Hash[String, Array[String]]
+       # @rbs @readers: Hash[String?, Set[Symbol]]
+       # @rbs @fetched: Set[Symbol]
+       # @rbs @fetches_any: bool
+@@ -174,14 +173,10 @@ module Sigfactory
+           visit(tree, [], path, nil)
+           fetches(tree)
+         end
+-        # Record one edge per class after all reopenings. Keep the previous
+-        # traversal order even when a subclass occurs before its parent.
+-        @order = {}
+-        @children = {}
+-        @classes.each do |name, body|
+-          @order[name] = @order.size
+-          parent = body.superclass
+-          (@children[parent] ||= []) << name if parent
++        # Reopenings are complete. Index descendants once in source order.
++        @families = {}
++        @classes.each_key do |name|
++          chain(name).each { |host| (@families[host] ||= []) << name }
+         end
+         @written = {} #: Hash[String, Set[Symbol]]
+       end
+@@ -295,18 +290,7 @@ module Sigfactory
+ 
+       # The class and every class the texts derive from it.
+       #: (String) -> Array[String]
+-      def family(owner)
+-        found = Set.new #: Set[String]
+-        pending = [owner]
+-        until pending.empty?
+-          current = pending.pop or break
+-          next unless found.add?(current)
+-
+-          pending.concat(@children.fetch(current, []))
+-        end
+-        found.delete(owner) unless @classes.key?(owner)
+-        found.sort_by { @order.fetch(_1) }
+-      end
++      def family(owner) = @families.fetch(owner, []).dup
+ 
+       #: (String, String) -> bool
+       def descends?(name, owner) = chain(name).include?(owner)
+diff --git a/sig/generated/sigfactory/assigned.rbs b/sig/generated/sigfactory/assigned.rbs
+index 3ff18b2f..8bd0e7c7 100644
+--- a/sig/generated/sigfactory/assigned.rbs
++++ b/sig/generated/sigfactory/assigned.rbs
+@@ -143,9 +143,7 @@ module Sigfactory
+ 
+       @readers: Hash[String?, Set[Symbol]]
+ 
+-      @children: Hash[String, Array[String]]
+-
+-      @order: Hash[String, Integer]
++      @families: Hash[String, Array[String]]
+ 
+       @written: Hash[String, Set[Symbol]]
+ 

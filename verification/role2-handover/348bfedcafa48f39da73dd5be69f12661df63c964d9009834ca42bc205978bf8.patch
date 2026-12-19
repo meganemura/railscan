@@ -1,0 +1,291 @@
+diff --git a/lib/sigfactory/scarp_project.rb b/lib/sigfactory/scarp_project.rb
+index 1db77c00..946f0902 100644
+--- a/lib/sigfactory/scarp_project.rb
++++ b/lib/sigfactory/scarp_project.rb
+@@ -225,7 +225,6 @@ module Sigfactory
+         root, parents = tree(path)
+         texts, inputs, unknown = body_ends_in(file, root, parents)
+         rows = self.class.results_from(file, inputs: inputs, unknown: unknown, body_texts: texts, built: built_ends_in(root, parents))
+-        rows = with_literal_exits(file, rows, root, parents, unknown) if root && ENV["SIGFACTORY_LITERAL_EXIT"] == "1"
+         rows = with_format_arms(file, rows, root, parents) if root && ENV["SIGFACTORY_RESPOND_TO"] == "1"
+         next rows unless root && ENV["SIGFACTORY_INDEX_WRITE_VALUE"] == "1"
+ 
+@@ -246,40 +245,6 @@ module Sigfactory
+       end
+     end
+ 
+-    # An independent terminal literal survives an earlier overload choice.
+-    # @rbs file: Hash[String, untyped]
+-    # @rbs rows: Array[Results::Result]
+-    # @rbs root: untyped
+-    # @rbs parents: Hash[untyped, untyped]
+-    # @rbs unknown: Set[[Integer, String, bool]]
+-    #: (Hash[String, untyped], Array[Results::Result], untyped, Hash[untyped, untyped], Set[[Integer, String, bool]]) -> Array[Results::Result]
+-    def with_literal_exits(file, rows, root, parents, unknown)
+-      nodes = [root, *parents.keys].select { _1.type == :def }.group_by { [_1.location.line, _1.children.first.to_s] }
+-      rows.each_with_index.map do |row, i|
+-        next row unless row.body == "untyped" && !row.built && !row.singleton && row.owner && row.returns.empty?
+-        next row if unknown.include?([row.line, row.name, false])
+-        entry = file.fetch("results").fetch(i)
+-        next row unless entry["chosen_by_untyped"] && !entry["untyped_branch"]
+-        definitions = nodes[[row.line, row.name]]
+-        next row unless definitions && definitions.one?
+-
+-        body = definitions.first.children.last
+-        next row unless body && body.type == :begin
+-
+-        pending = [body] #: Array[untyped]
+-        pending.each { |node| pending.concat(node.children.grep(::Parser::AST::Node)) }
+-        next row if pending.any? { |node| %i[block numblock itblock rescue ensure retry redo break next return yield super zsuper def defs class module sclass].include?(node.type) }
+-
+-        last = body.children.last
+-        next row unless last
+-
+-        type = { str: "::String", dstr: "::String", int: "::Integer", sym: "::Symbol", float: "::Float" }[last.type]
+-        next row unless type && entry["body_type"] == type
+-
+-        row.with(body: type)
+-      end
+-    end
+-
+     # A research rule, on only with SIGFACTORY_RESPOND_TO=1: a def that
+     # ends with a respond_to block takes the union of its arms
+     # (FormatArms). It stands on no shipped contract yet.
+diff --git a/lib/sigfactory/signatures.rb b/lib/sigfactory/signatures.rb
+index 3c55ae5e..d61d6103 100644
+--- a/lib/sigfactory/signatures.rb
++++ b/lib/sigfactory/signatures.rb
+@@ -583,6 +583,9 @@ module Sigfactory
+       mixins = mixins_of(facts)
+       # A module of the checked code may mix in another as well.
+       outlines.each { mixins[_1.name] = mixins.fetch(_1.name, []) | _1.includes.map { |found| resolve(found, known) } }
++      # The default self type of a module is Object. For an ancestor
++      # of Object that would point back to its own host.
++      roots = facts.read_from == "text" ? (mixins.fetch("Object", []) | mixins.fetch("Kernel", [])) : [] #: Array[String]
+       outlines.group_by(&:name).each do |name, parts|
+         read = combine(parts.map { resolved(_1, known, routed, facts.indexed, mixins) })
+         own = namespaces.fetch(name, nil)
+@@ -603,7 +606,12 @@ module Sigfactory
+           outside[name] = library.with(namespace: grown.with(includes: grown.includes | read.includes, extends: grown.extends | read.extends),
+                                        app_methods: library.app_methods + written)
+         else
+-          namespaces[name] = read.with(self_type: patched_base(facts, declared, read))
++          base = if read.kind == "module" && mixes_in?(roots, name, mixins)
++                   "BasicObject"
++                 else
++                   patched_base(facts, declared, read)
++                 end
++          namespaces[name] = read.with(self_type: base)
+         end
+       end
+       facts.with(namespaces: namespaces.values.sort_by(&:name), outside: facts.outside&.map { outside.fetch(_1.namespace.name, _1) })
+@@ -1155,7 +1163,11 @@ module Sigfactory
+       # Whether sigfactory gives the module named a self type.
+       # @rbs name: String
+       #: (String) -> bool
+-      def self_typed?(name) = !@facts.namespace(name)&.self_type.nil?
++      def self_typed?(name)
++        type = @facts.namespace(name)&.self_type
++        # A module with the default Object self already meets BasicObject.
++        !type.nil? && !(@facts.read_from == "text" && type == "BasicObject")
++      end
+ 
+       # Whether the class named descends from a controller class of Rails,
+       # through the app's own classes.
+diff --git a/lib/sigfactory/workspace.rb b/lib/sigfactory/workspace.rb
+index 4dfc3d40..764982ca 100644
+--- a/lib/sigfactory/workspace.rb
++++ b/lib/sigfactory/workspace.rb
+@@ -1307,7 +1307,6 @@ module Sigfactory
+       digest << "permitted-params\0" if ENV["SIGFACTORY_PERMITTED_PARAMS"] == "1"
+       digest << "unsaved-to-param\0" if ENV["SIGFACTORY_UNSAVED_TO_PARAM"] == "1"
+       digest << "module-variables\0" if ENV["SIGFACTORY_MODULE_VARIABLES"] == "1"
+-      digest << "literal-exit\0" if ENV["SIGFACTORY_LITERAL_EXIT"] == "1"
+       digest << "current-attributes\0" if ENV["SIGFACTORY_CURRENT_ATTRIBUTES"] == "1"
+       digest << JSON.generate(facts.to_h) << "\0"
+       own = Dir.glob("**/*.rb", base: File.dirname(__FILE__)).sort.map { File.join(File.dirname(__FILE__), _1) }
+diff --git a/sig/generated/sigfactory/scarp_project.rbs b/sig/generated/sigfactory/scarp_project.rbs
+index 2fda6afc..fc59dd71 100644
+--- a/sig/generated/sigfactory/scarp_project.rbs
++++ b/sig/generated/sigfactory/scarp_project.rbs
+@@ -102,15 +102,6 @@ module Sigfactory
+     # : (?Array[String]) -> Array[Results::Result]
+     def results: (?Array[String]) -> Array[Results::Result]
+ 
+-    # An independent terminal literal survives an earlier overload choice.
+-    # @rbs file: Hash[String, untyped]
+-    # @rbs rows: Array[Results::Result]
+-    # @rbs root: untyped
+-    # @rbs parents: Hash[untyped, untyped]
+-    # @rbs unknown: Set[[Integer, String, bool]]
+-    # : (Hash[String, untyped], Array[Results::Result], untyped, Hash[untyped, untyped], Set[[Integer, String, bool]]) -> Array[Results::Result]
+-    def with_literal_exits: (Hash[String, untyped], Array[Results::Result], untyped, Hash[untyped, untyped], Set[[ Integer, String, bool ]]) -> Array[Results::Result]
+-
+     # A research rule, on only with SIGFACTORY_RESPOND_TO=1: a def that
+     # ends with a respond_to block takes the union of its arms
+     # (FormatArms). It stands on no shipped contract yet.
+diff --git a/test/literal_exit_shop_test.rb b/test/literal_exit_shop_test.rb
+deleted file mode 100644
+index 041d1537..00000000
+--- a/test/literal_exit_shop_test.rb
++++ /dev/null
+@@ -1,111 +0,0 @@
+-# frozen_string_literal: true
+-# A discarded overload choice cannot change a subsequent unconditional
+-# result. A local that escapes the choice must still be left unknown.
+-require_relative "test_helper"
+-
+-class LiteralExitShopTest < Minitest::Test
+-  def test_independent_literal
+-    old = ENV["SIGFACTORY_LITERAL_EXIT"]
+-    checker = ENV["SIGFACTORY_CHECKER"]
+-    skip unless Sigfactory::ScarpProject.available?
+-    ENV["SIGFACTORY_CHECKER"] = "scarp"
+-    Dir.mktmpdir do |dir|
+-      Shop.copy(dir, database: true)
+-      File.write(File.join(dir, Sigfactory::Init::CONFIG), "\nSigfactory.types_from_bodies = true\n", mode: "a")
+-      config = File.join(dir, "config/application.rb")
+-      File.write(config, File.read(config).sub('require "rails"', "require \"rails\"\nrequire \"action_controller/railtie\""))
+-      FileUtils.mkdir_p(File.join(dir, "app/controllers"))
+-      File.write(File.join(dir, "app/controllers/messages_controller.rb"), <<~'APP')
+-        class MessagesController < ActionController::Base
+-          def render_to_body(*)
+-            ["x"]
+-          end
+-
+-          def label
+-            count = Integer("1", exception: params[:strict])
+-            "inbox/#{count}"
+-          end
+-
+-          def fixed
+-            Integer("1", exception: params[:strict])
+-            "fixed"
+-          end
+-
+-          def earlier(value)
+-            Integer("1", exception: params[:strict])
+-            return value if params[:other]
+-            "fixed"
+-          end
+-
+-          def ordinal
+-            Integer("1", exception: params[:strict])
+-            42
+-          end
+-
+-          def fraction
+-            Integer("1", exception: params[:strict])
+-            0.5
+-          end
+-
+-          def marker
+-            Integer("1", exception: params[:strict])
+-            :ready
+-          end
+-
+-          def publish
+-            count = Integer("1", exception: params[:strict])
+-            redirect_to "/inbox/#{count}"
+-          end
+-
+-          def preview
+-            count = Integer("1", exception: params[:strict])
+-            render "inbox/#{count}"
+-          end
+-
+-          def count
+-            value = Integer("1", exception: params[:strict])
+-            value
+-          end
+-
+-          def rejected(value)
+-            count = Integer("1", exception: params[:strict])
+-            return value if params[:other]
+-            redirect_to "/inbox/#{count}"
+-          end
+-
+-          private
+-
+-          def _extract_redirect_to_status(*)
+-            "302"
+-          end
+-        end
+-      APP
+-      arms = %w[0 1 0].map do |mode|
+-        ENV["SIGFACTORY_LITERAL_EXIT"] = mode
+-        status, out, err = Shop.sigfactory(dir, "rbs")
+-        assert_equal 0, status, out + err
+-        text = File.read(File.join(dir, "sig/sigfactory/messages_controller.rbs"))
+-        assert_match(/def earlier: .* -> untyped$/, text)
+-        assert_match(/def count: .* -> untyped$/, text)
+-        assert_match(/def rejected: .* -> untyped$/, text)
+-        text
+-      end
+-      %w[label fixed].each do |name|
+-        assert_match(/def #{name}: .* -> untyped$/, arms.first)
+-        assert_match(/def #{name}: .* -> ::String$/, arms[1])
+-      end
+-      { ordinal: "Integer", fraction: "Float", marker: "Symbol" }.each do |name, type|
+-        assert_match(/def #{name}: .* -> untyped$/, arms.first)
+-        assert_match(/def #{name}: .* -> ::#{type}$/, arms[1])
+-      end
+-      assert_equal arms.first, arms.last
+-      assert_match(/def preview: .* -> untyped$/, arms.first)
+-      assert_match(/def preview: .* -> untyped$/, arms[1])
+-      assert_match(/def publish: .* -> untyped$/, arms.first)
+-      assert_match(/def publish: .* -> untyped$/, arms[1])
+-    end
+-  ensure
+-    ENV["SIGFACTORY_LITERAL_EXIT"] = old
+-    ENV["SIGFACTORY_CHECKER"] = checker
+-  end
+-end
+diff --git a/test/plain_ancestors_test.rb b/test/plain_ancestors_test.rb
+new file mode 100644
+index 00000000..2e2d203f
+--- /dev/null
++++ b/test/plain_ancestors_test.rb
+@@ -0,0 +1,42 @@
++# frozen_string_literal: true
++
++require "test_helper"
++
++class PlainAncestorsTest < Minitest::Test
++  def test_an_object_mixin_has_no_implicit_object_ancestor
++    Dir.mktmpdir do |root|
++      FileUtils.mkdir_p(File.join(root, "lib"))
++      File.write(File.join(root, "sample.gemspec"), "Gem::Specification.new { |s| s.name = 'sample' }")
++      File.write(File.join(root, "lib/sample.rb"), <<~'APP')
++        module Inner
++          def label = "x"
++        end
++        module Extension
++          include Inner
++        end
++        class Object
++          include Extension
++        end
++        module Separate
++          include Inner
++          def copied = label
++        end
++        class Sample
++          def ordinary = "typed"
++        end
++      APP
++      status, _, err = Shop.sigfactory(root, "init")
++      assert_equal 0, status, err
++      File.write(File.join(root, "config/sigfactory.rb"), "Sigfactory.types_from_bodies = true\n")
++      status, _, err = Shop.sigfactory(root, "rbs")
++      assert_equal 0, status, err
++      %w[inner extension].each do |file|
++        assert_includes File.read(File.join(root, "sig/sigfactory/#{file}.rbs")), ": ::BasicObject"
++      end
++      separate = File.read(File.join(root, "sig/sigfactory/separate.rbs"))
++      assert_includes separate, "include ::Inner"
++      refute_includes separate, ": ::BasicObject"
++      assert_match(/def ordinary: .* -> ::String$/, File.read(File.join(root, "sig/sigfactory/sample.rbs")))
++    end
++  end
++end

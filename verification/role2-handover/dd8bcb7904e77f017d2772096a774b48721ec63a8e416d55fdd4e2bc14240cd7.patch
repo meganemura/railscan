@@ -1,0 +1,23 @@
+diff --git a/verification/inference/private_forwarding.rb b/verification/inference/private_forwarding.rb
+index 7e3b5acb..be26426a 100644
+--- a/verification/inference/private_forwarding.rb
++++ b/verification/inference/private_forwarding.rb
+@@ -5,7 +5,7 @@ require "prism"
+ # Discovery only. Capture direct forwards and list missing evidence;
+ # this index alone never discharges dispatch, reachability, or exposure.
+ class PrivateForwarding
+-  Edge = Data.define(:caller, :callee, :line, :source, :reason, :location, :foreign)
++  Edge = Data.define(:caller, :callee, :line, :source, :reason)
+ 
+   def self.index(source, private_names)
+     program = Prism.parse(source)
+@@ -47,8 +47,7 @@ class PrivateForwarding
+                elsif @rebound || @dynamic
+                  :mutable_frame
+                end
+-      @results << Edge.new(@definition.name, node.name, node.location.start_line, input&.slice, reason,
+-        node.location, !!node.receiver && !(Prism::SelfNode === node.receiver))
++      @results << Edge.new(@definition.name, node.name, node.location.start_line, input&.slice, reason)
+     end
+   end
+ 

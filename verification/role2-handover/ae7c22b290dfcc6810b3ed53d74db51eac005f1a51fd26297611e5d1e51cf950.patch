@@ -1,0 +1,81 @@
+diff --git a/lib/sigfactory/signatures.rb b/lib/sigfactory/signatures.rb
+index c0cb3a3b..338f0282 100644
+--- a/lib/sigfactory/signatures.rb
++++ b/lib/sigfactory/signatures.rb
+@@ -2590,15 +2590,10 @@ module Sigfactory
+           *given.filter_map do |method|
+             next if method.name.include?("`")
+ 
+-            # Directory ownership alone cannot rule out another renderer.
+-            # Require the same verified answer in every booted app view.
++            # An arbitrary recipient of HelperMethods need not use this
++            # controller. Only a single-owner template has this binding.
+             type = if view && @helper_forwards && view.forwarders.include?(method.name)
+-                     candidate = result_type(view.owner.delete_prefix("::"), method)
+-                     if candidate && @facts.views.all? { |v| v.forwarders.include?(method.name) && result_type(v.owner.delete_prefix("::"), method) == candidate }
+-                       candidate
+-                     elsif candidate
+-                       leave(name, "helper #{method.name}", "the booted views do not all have the same verified forwarding result")
+-                     end
++                     result_type(view.owner.delete_prefix("::"), method)
+                    end
+             "def #{Signatures.method_name(method.name)}: #{Signatures.parameters(method.parameters)} #{BLOCK} -> #{type || "untyped"}"
+           end
+diff --git a/lib/sigfactory/workspace.rb b/lib/sigfactory/workspace.rb
+index 3357f6b5..aa62ed72 100644
+--- a/lib/sigfactory/workspace.rb
++++ b/lib/sigfactory/workspace.rb
+@@ -1015,10 +1015,9 @@ module Sigfactory
+         generated = delegations.to_set { [_1.owner, _1.name] }
+         # A helper module can be mixed into a presenter with an arbitrary
+         # controller. A delegate result belongs only to the owned view.
+-        recipients = facts.namespaces.flat_map { |ns| ns.includes + ns.prepends + ns.extends }.to_set
+         forwards.delete_if do |helper, target|
+           holder = helper[0].delete_prefix("::")
+-          mixed = recipients.include?(holder)
++          mixed = facts.namespaces.any? { |ns| ns.includes.include?(holder) || ns.prepends.include?(holder) || ns.extends.include?(holder) }
+           next false unless generated.include?(target) || mixed
+           unforwarded[helper] = "the helper module has no fixed controller outside its owning view"
+           true
+diff --git a/test/types_from_bodies_test.rb b/test/types_from_bodies_test.rb
+index 0e92cb30..632278e3 100644
+--- a/test/types_from_bodies_test.rb
++++ b/test/types_from_bodies_test.rb
+@@ -166,37 +166,6 @@ class TypesFromBodiesTest < Minitest::Test
+     end
+   RUBY
+ 
+-  def test_another_renderer_can_disagree_despite_the_template_folder
+-    Shop.require!(self)
+-    Dir.mktmpdir do |dir|
+-      Shop.copy(dir, database: true)
+-      Probe.write(dir, "app/views/receipt_mailer/receipt.html.erb", "<%= score.abs %> <%= token %>\n")
+-      mailer = File.join(dir, "app/mailers/receipt_mailer.rb")
+-      File.write(mailer, File.read(mailer).sub("  private", <<~SRC))
+-        helper_method :score, :token
+-        def score = 3
+-        def token = "shop"
+-        private
+-      SRC
+-      Probe.write(dir, "app/mailers/other_mailer.rb", <<~SRC)
+-        class OtherMailer < ActionMailer::Base
+-          helper_method :score, :token
+-          def score = 7
+-          def token = 5
+-          def preview
+-            render_to_string(template: "receipt_mailer/receipt", formats: [:html])
+-          end
+-        end
+-      SRC
+-      File.write(File.join(dir, Sigfactory::Init::CONFIG), "\nSigfactory.types_from_bodies = true\n", mode: "a")
+-      status, _out, err = Shop.sigfactory(dir, "rbs")
+-      assert_equal 0, status, err
+-      owned = section_of(File.read(File.join(dir, "sig/sigfactory/_views.rbs")), "class ::Sigfactory::Views::ReceiptMailer")
+-      assert_match(/-> ::Integer\z/, line_of(owned, "score"))
+-      assert_match(/-> untyped\z/, line_of(owned, "token"))
+-    end
+-  end
+-
+   def test_only_the_surviving_helper_follows_its_delegate
+     Shop.require!(self)
+     Dir.mktmpdir do |dir|

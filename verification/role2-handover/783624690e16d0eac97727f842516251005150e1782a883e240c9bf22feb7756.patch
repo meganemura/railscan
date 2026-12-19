@@ -1,0 +1,718 @@
+diff --git a/lib/sigfactory/project.rb b/lib/sigfactory/project.rb
+index 2da691fa..67ecf167 100644
+--- a/lib/sigfactory/project.rb
++++ b/lib/sigfactory/project.rb
+@@ -1422,7 +1422,7 @@ module Sigfactory
+       return [] unless typing && root
+ 
+       parents = parents_of(root)
+-      flow = ReceiverPaths.new(parents, ->(part) { type_of(part, typing) != "untyped" })
++      flow = ReceiverPaths.new(parents, ->(part) { type_of(part, typing) != "untyped" }) { |part| type_of(part, typing) }
+       [root, *parents.keys].select { %i[send csend].include?(_1.type) }
+                            .sort_by { [_1.location.expression.begin_pos, _1.location.expression.end_pos] }
+                            .map { flow.guard(call_site(path.to_s, _1, typing, parents), _1) }
+@@ -1945,7 +1945,7 @@ module Sigfactory
+ 
+     #: (untyped, untyped, Hash[untyped, untyped]) -> bool
+     def receiver_loss?(node, typing, parents)
+-      ReceiverPaths.new(parents, ->(part) { type_of(part, typing) != "untyped" }).through_send?(node)
++      ReceiverPaths.new(parents, ->(part) { type_of(part, typing) != "untyped" }) { |part| type_of(part, typing) }.through_send?(node)
+     end
+ 
+     # Whether a value the node can end with is untyped. Steep joins the
+diff --git a/lib/sigfactory/receiver_paths.rb b/lib/sigfactory/receiver_paths.rb
+index 10630274..bff7d42b 100644
+--- a/lib/sigfactory/receiver_paths.rb
++++ b/lib/sigfactory/receiver_paths.rb
+@@ -10,21 +10,24 @@ module Sigfactory
+   class ReceiverPaths
+     # @rbs @parents: Hash[untyped, untyped]
+     # @rbs @known: ^(untyped) -> bool
+-    # @rbs @typed_argument: (^(untyped, Integer) -> bool)?
++    # @rbs @reported: (^(untyped) -> String?)?
+     # @rbs @memo: Hash[untyped, bool]
++    # @rbs @yields: Hash[untyped, Hash[Symbol, bool]]
+     # @rbs @positions: Hash[untyped, Integer]
+     # @rbs @writes: Hash[untyped, Hash[Symbol, Array[Integer]]]
+     # @rbs @joined: Hash[untyped, bool]
+ 
+-    #: (Hash[untyped, untyped], ^(untyped) -> bool) ?{ (untyped, Integer) -> bool } -> void
+-    def initialize(parents, known, &typed_argument)
+-      @typed_argument = typed_argument
++    #: (Hash[untyped, untyped], ^(untyped) -> bool) ?{ (untyped) -> String? } -> void
++    def initialize(parents, known, &reported)
++      @reported = reported
+       @parents = parents
+       @known = known
+       @memo = {} #: Hash[untyped, bool]
+       @memo.compare_by_identity
+       @joined = {} #: Hash[untyped, bool]
+       @joined.compare_by_identity
++      @yields = {} #: Hash[untyped, Hash[Symbol, bool]]
++      @yields.compare_by_identity
+       @positions = {} #: Hash[untyped, Integer]
+       @positions.compare_by_identity
+       @writes = {} #: Hash[untyped, Hash[Symbol, Array[Integer]]]
+@@ -178,37 +181,47 @@ module Sigfactory
+     # An exact suffix can be popped. Once an operation might reorder
+     # or shorten the array, retain any uncertainty without a position.
+     class YieldBuffer
+-      # @rbs @tail: Array[bool]
++      # @rbs @ranges: Array[[Integer, Integer]]
++      # @rbs @exact: bool
+       # @rbs @unknown: bool
+       attr_reader :floor #: Integer
+ 
+       # @rbs @literal: untyped
++      # @rbs @elements: Array[String]
+ 
+-      #: (untyped) -> void
+-      def initialize(literal)
++      #: (untyped, Array[String]) -> void
++      def initialize(literal, elements)
++        @elements = elements
+         @literal = literal
+-        @floor = literal.children.size
+-        @tail = [] #: Array[bool]
++        @exact = literal.children.none? { _1.type == :splat }
++        @floor = @exact ? literal.children.size : 0
++        @ranges = [] #: Array[[Integer, Integer]]
+         @unknown = false
+       end
+ 
++      #: (String?) -> bool
++      def admits?(value)
++        !value.nil? && @elements.include?(value)
++      end
++
+       #: (bool, bool) -> void
+       def write(unknown, linear)
+         if linear
++          @ranges << [@floor, @floor + 1] if unknown
+           @floor += 1
+-          @tail << unknown
+         else
+           @unknown ||= unknown
+         end
+       end
+ 
+       #: () -> bool
+-      def unsafe? = @unknown || @tail.any?
++      def unsafe? = @unknown || !@ranges.empty?
+ 
+       #: () -> void
+       def invalidate
+         @unknown = unsafe?
+-        @tail.clear
++        @ranges.clear
++        @exact = false
+         @floor = 0
+       end
+ 
+@@ -220,15 +233,43 @@ module Sigfactory
+           invalidate
+           @unknown = true
+         else
+-          @tail.clear
+-          @floor = 0
++          @ranges.clear
++          @exact = !literal || literal.children.none? { _1.type == :splat }
++          @floor = literal && @exact ? literal.children.size : 0
+         end
+       end
+ 
+       #: () -> void
+       def pop
+-        @tail.pop
+-        @floor -= 1 if @floor.positive?
++        return unless @floor.positive?
++        @floor -= 1
++        if (last = @ranges.last) && last[1] > @floor
++          last[0] == @floor ? @ranges.pop : last[1] = @floor
++        end
++      end
++
++      # Foreign cells form half-open intervals. Space depends on the
++      # number of edits, including for a very large literal index.
++      #: (Integer, Integer, Integer, bool) -> void
++      def splice(start, removed, count, unknown)
++        unless @exact && start >= 0 && removed >= 0 && count >= 0
++          invalidate
++          @unknown = true
++          return
++        end
++        rest = start + removed
++        shift = count - removed
++        updated = [] #: Array[[Integer, Integer]]
++        @ranges.each do |lo, hi|
++          updated << [lo, [hi, start].min] if lo < start
++        end
++        updated << [@floor, start] if start > @floor && !admits?("nil")
++        updated << [start, start + count] if unknown && count.positive?
++        @ranges.each do |lo, hi|
++          updated << [[lo, rest].max + shift, hi + shift] if hi > rest
++        end
++        @ranges = updated
++        @floor = start + count + [@floor - rest, 0].max
+       end
+     end
+ 
+@@ -237,6 +278,16 @@ module Sigfactory
+     # made after the read, on later iterations of this very block.
+     #: (untyped, Symbol) -> bool
+     def unsafe_yield?(block, formal)
++      # Every read of this binding has the same entry and loop effects.
++      # Equal-looking blocks on opposite sides of a write remain distinct.
++      cache = @yields[block] ||= {} #: Hash[Symbol, bool]
++      return cache.fetch(formal) if cache.key?(formal)
++      cache[formal] = true
++      cache[formal] = inspect_yield(block, formal)
++    end
++
++    #: (untyped, Symbol) -> bool
++    def inspect_yield(block, formal)
+       call = block.children.first
+       return false unless call.type == :send && call.children.size == 2
+       return false unless %i[each map collect each_with_index].include?(call.children[1])
+@@ -253,40 +304,155 @@ module Sigfactory
+       end
+       list = @parents[cursor]
+       return false unless list && list.type == :begin
+-      arrays = {} #: Hash[Symbol, YieldBuffer]
++      # Keep the alternatives of alias assignments separate. Joining by
++      # name loses swaps and can hide writes through a conditional alias.
++      paths = [[]] #: Array[Array[untyped]]
+       list.children.each do |item|
+         break if item.equal?(cursor)
++        source = item.children.last
+         if item.type == :lvasgn
+-          name, source = item.children
+-          arrays.delete(name) unless source && source.type == :lvar && source.children.first == name
++          source = source.children.first while source && source.type == :begin && source.children.size == 1
++        end
++        if item.type == :lvasgn && source && source.type == :if
++          return true if paths.size >= 4
++          test, yes, no = source.children
++          paths = paths.flat_map do |prefix|
++            [yes, no].map { |arm| prefix + [test, item.updated(nil, [item.children.first, arm])] }
++          end
++        elsif item.type == :if && item.children.drop(1).any? { |arm| arm && %i[lvasgn masgn].include?(arm.type) }
++          return true if paths.size >= 4
++          test, yes, no = item.children
++          paths = paths.flat_map { |prefix| [prefix + [test, yes].compact, prefix + [test, no].compact] }
++        else
++          paths.each { _1 << item }
++        end
++      end
++      paths.any? { unsafe_iteration?(_1, block, receiver.children.first, formal) }
++    end
++
++    #: (Array[untyped], untyped, Symbol, Symbol) -> bool
++    def unsafe_iteration?(prefix, block, name, formal)
++      arrays = {} #: Hash[Symbol, YieldBuffer]
++      prefix.each do |item|
++        if item.type == :lvasgn
++          dest, source = item.children
+           next unless source
+-          if source.type == :array
+-            arrays[name] = YieldBuffer.new(source)
+-          elsif source.type == :lvar && (prior = arrays[source.children.first])
+-            arrays[name] = prior
+-          else
+-            append_effect(source, arrays, true)
++          # Evaluate the RHS before rebinding, including literal elements.
++          append_effect(source, arrays, true)
++          value = array_source(source, arrays)
++          if value
++            arrays[dest] = value
++          elsif (previous = arrays[dest])
++            previous.write(true, false)
+           end
+         elsif item.type == :masgn && item.children.last.type == :array
+           lhs, rhs = item.children
++          append_effect(rhs, arrays, false)
+           if lhs.children.size == rhs.children.size && lhs.children.all? { _1.type == :lvasgn } &&
+              rhs.children.all? { %i[lvar nil].include?(_1.type) }
+             saved = rhs.children.map { |value| arrays[value.children.first] if value.type == :lvar }
+             lhs.children.each_with_index do |dest, i|
+               key = dest.children.first
+               buffer = saved[i]
+-              buffer ? arrays[key] = buffer : arrays.delete(key)
++              if buffer
++                arrays[key] = buffer
++              else
++                arrays.delete(key)
++              end
+             end
++          else
++            unknown_array_effect(rhs, arrays)
+           end
+         else
+           append_effect(item, arrays, true)
+         end
+       end
+-      target = arrays[receiver.children.first]
++      target = arrays[name]
+       return false unless target
+-      # No alias is killed on a conditional path.
+-      append_effect(block.children.last, arrays, false)
+-      target.unsafe?
++      # A name bound by the block is not an alias of its receiver.
++      arrays.delete(formal)
++      body = block.children.last
++      statements = body.type == :begin ? body.children : [body]
++      unless statements.any? { _1.type == :lvasgn }
++        append_effect(body, arrays, false)
++        return target.unsafe?
++      end
++      loop_writes?(statements, arrays, target)
++    end
++
++    # The iteration holds an object even when the name used to start
++    # it is rebound. Project the store to aliases of that object. A
++    # fresh array cannot refer to it; other guards are unconstrained.
++    #: (Array[untyped], Hash[Symbol, YieldBuffer], YieldBuffer) -> bool
++    def loop_writes?(statements, arrays, target)
++      aliases = arrays.select { |_, store| store.equal?(target) }
++      seen = {} #: Hash[untyped, bool]
++      loop do
++        return true if target.unsafe?
++        key = [aliases.keys.sort, target.floor]
++        return false if seen.key?(key)
++        return true if seen.size >= 32
++        seen[key] = true
++        statements.each do |step|
++          if step.type == :lvasgn
++            name, rhs = step.children
++            return true unless rhs
++            if rhs.type == :array
++              return true unless rhs.children.all? { element_origin(_1) }
++              append_effect(rhs, aliases, false)
++              aliases.delete(name)
++            elsif rhs.type == :lvar
++              if aliases.key?(rhs.children.first)
++                aliases[name] = target
++              else
++                aliases.delete(name)
++              end
++            else
++              return true
++            end
++          else
++            append_effect(step, aliases, false)
++          end
++        end
++      end
++    end
++
++    #: (untyped, Hash[Symbol, YieldBuffer]) -> YieldBuffer?
++    def array_source(node, arrays)
++      return unless node
++      left, op = node.children
++      case node.type
++      when :array then YieldBuffer.new(node, node.children.filter_map { element_origin(_1) })
++      when :lvar then arrays[left]
++      when :begin then array_source(node.children.last, arrays)
++      when :send
++        array_source(left, arrays) if %i[<< push append unshift prepend insert concat replace fill].include?(op)
++      when :block
++        array_source(left.children.first, arrays) if left.type == :send && left.children[1] == :tap
++      end
++    end
++
++    # A known value can still disagree with the inferred element type.
++    # Require evidence for the same nominal origin as a literal element.
++    #: (untyped) -> String?
++    def element_origin(value)
++      case value.type
++      when :begin then element_origin(value.children.last) if value.children.last
++      when :nil then "nil"
++      when :false then "::FalseClass"
++      when :true then "::TrueClass"
++      when :int then "::Integer"
++      when :str then "::String"
++      when :sym then "::Symbol"
++      when :send, :lvar
++        if value.type == :send
++          receiver, method = value.children
++          return unless receiver && receiver.type == :const && method == :new && @known.call(value)
++          return "::#{receiver.children.last}" if !@reported && !receiver.children.first
++        end
++        type = @reported&.call(value)
++        type if type && type.match?(/\A(?:::[A-Z]\w*)+\z/)
++      end
+     end
+ 
+     #: (untyped, Hash[Symbol, YieldBuffer], bool) -> void
+@@ -311,8 +477,18 @@ module Sigfactory
+         append_effect(left, arrays, definite)
+         append_effect(op, arrays, false)
+         append_effect(arg, arrays, false)
++      when :lvasgn, :masgn
++        # A nested assignment not consumed by the path replay can
++        # rebind a captured name for subsequent writes.
++        unknown_array_effect(node, arrays)
++        node.children.each { append_effect(_1, arrays, false) }
+       when :block, :numblock, :itblock
+-        append_effect(left, arrays, false)
++        if %i[send csend].include?(left.type) && left.children[1] == :fill
++          unknown_array_effect(left, arrays)
++        end
++        unless left.type == :send && left.children.drop(1) == [:each]
++          append_effect(left, arrays, false)
++        end
+         inner = arrays.dup
+         if node.type == :block
+           inner.delete_if { |name, _| binds?(op, name) }
+@@ -336,6 +512,7 @@ module Sigfactory
+           return
+         end
+         append_effect(left, arrays, false)
++        return if op == :pop && node.children.size == 3 && arg.type == :int && arg.children.first == 0
+         values = node.children.drop(2)
+         values.each { append_effect(_1, arrays, false) }
+         values.pop if values.last&.type == :block_pass && values.last.children.first&.type == :nil
+@@ -352,26 +529,77 @@ module Sigfactory
+           end
+         end
+         unless left && left.type == :lvar && %i[<< push append unshift prepend insert []= concat replace fill].include?(op)
+-          return if left && left.type == :lvar && op == :length && values.empty?
++          if left && left.type == :lvar && values.empty?
++            return if %i[length size empty? dup].include?(op)
++            if %i[reverse! rotate!].include?(op)
++              arrays[left.children.first]&.invalidate
++              return
++            end
++          end
+           return if op == :== && left && left.type == :send && left.children[1] == :length && values.all? { _1.type == :int }
+           unknown_array_effect(node, arrays)
+           return
+         end
+         store = arrays[left.children.first] or return
++        if %i[[]= insert fill].include?(op)
++          indexed_write(store, op, values, definite)
++          return
++        end
+         linear = definite && %i[<< push append].include?(op) && values.none? { _1.type == :splat }
+         store.invalidate unless linear
+-        values.each_with_index do |value, i|
+-          next if op == :insert && i.zero?
+-          next if op == :[]= && i < values.size - 1
+-          typed = value.type == :lvar && @typed_argument&.call(node, i)
+-          unknown = typed ? lost?(value) : lost?(value, true)
+-          store.write(unknown, linear)
++        values.each do |value|
++          if op == :concat && value.type == :array
++            value.children.each { store.write(!store.admits?(element_origin(_1)), false) }
++          else
++            store.write(!store.admits?(element_origin(value)) || lost?(value), linear)
++          end
+         end
+       else
+         node.children.each { append_effect(_1, arrays, false) }
+       end
+     end
+ 
++    # All argument effects have already been evaluated. Index and
++    # length are not themselves elements. Inserting no arguments is
++    # a no-op, but a zero-length slice can still pad with nil.
++    #: (YieldBuffer, Symbol, Array[untyped], bool) -> void
++    def indexed_write(store, method, args, definite)
++      if definite && args.none? { %i[splat block_pass].include?(_1.type) }
++        first, second, third = args
++        unsafe = ->(value) { !store.admits?(element_origin(value)) || lost?(value) }
++        if method == :fill && first
++          if args.size == 1
++            store.splice(0, store.floor, store.floor, unsafe.call(first))
++            return
++          elsif second.type == :int && args.size <= 3 && (!third || third.type == :int)
++            start = second.children.first
++            start = store.floor if !third && start > store.floor
++            count = third ? third.children.first : store.floor - start
++            store.splice(start, count, count, unsafe.call(first))
++            return
++          end
++        elsif first && first.type == :int
++          index = first.children.first
++          if method == :insert
++            values = args.drop(1)
++            store.splice(index, 0, values.size, values.any? { unsafe.call(_1) }) unless values.empty?
++            return
++          elsif args.size == 2
++            store.splice(index, 1, 1, unsafe.call(second))
++            return
++          elsif args.size == 3 && second.type == :int && third.type == :array
++            items = third.children
++            unless items.any? { _1.type == :splat }
++              store.splice(index, second.children.first, items.size, items.any? { unsafe.call(_1) })
++              return
++            end
++          end
++        end
++      end
++      store.invalidate
++      store.write(true, false)
++    end
++
+     #: (untyped, Hash[Symbol, YieldBuffer]) -> void
+     def unknown_array_effect(node, arrays)
+       return unless node.is_a?(::Parser::AST::Node)
+diff --git a/lib/sigfactory/scarp_project.rb b/lib/sigfactory/scarp_project.rb
+index 744ea34f..13d30872 100644
+--- a/lib/sigfactory/scarp_project.rb
++++ b/lib/sigfactory/scarp_project.rb
+@@ -546,10 +546,12 @@ module Sigfactory
+         next false unless %i[send csend].include?(part.type)
+         type = entry_of(file, part)&.fetch("return_type", nil)
+         !!type && type != "untyped"
+-      }) do |send_node, index|
+-        entry = entry_of(file, send_node)
+-        type = entry&.dig("arguments", index, "type")
+-        !!type && type != "untyped"
++      }) do |part|
++        next entry_of(file, part)&.fetch("return_type", nil) if part.type == :send
++        parent = parents[part]
++        next unless parent && parent.type == :send
++        index = parent.children.drop(2).index { _1.equal?(part) }
++        entry_of(file, parent)&.dig("arguments", index, "type") if index
+       end
+     end
+ 
+diff --git a/sig/generated/sigfactory/receiver_paths.rbs b/sig/generated/sigfactory/receiver_paths.rbs
+index 72d5beac..c18ab3a7 100644
+--- a/sig/generated/sigfactory/receiver_paths.rbs
++++ b/sig/generated/sigfactory/receiver_paths.rbs
+@@ -13,16 +13,18 @@ module Sigfactory
+ 
+     @positions: Hash[untyped, Integer]
+ 
++    @yields: Hash[untyped, Hash[Symbol, bool]]
++
+     @memo: Hash[untyped, bool]
+ 
+-    @typed_argument: (^(untyped, Integer) -> bool)?
++    @reported: (^(untyped) -> String?)?
+ 
+     @known: ^(untyped) -> bool
+ 
+     @parents: Hash[untyped, untyped]
+ 
+-    # : (Hash[untyped, untyped], ^(untyped) -> bool) ?{ (untyped, Integer) -> bool } -> void
+-    def initialize: (Hash[untyped, untyped], ^(untyped) -> bool) ?{ (untyped, Integer) -> bool } -> void
++    # : (Hash[untyped, untyped], ^(untyped) -> bool) ?{ (untyped) -> String? } -> void
++    def initialize: (Hash[untyped, untyped], ^(untyped) -> bool) ?{ (untyped) -> String? } -> void
+ 
+     # : (untyped, ?bool) -> bool
+     def lost?: (untyped, ?bool) -> bool
+@@ -54,14 +56,20 @@ module Sigfactory
+     # An exact suffix can be popped. Once an operation might reorder
+     # or shorten the array, retain any uncertainty without a position.
+     class YieldBuffer
+-      # @rbs @tail: Array[bool]
++      # @rbs @ranges: Array[[Integer, Integer]]
++      # @rbs @exact: bool
+       # @rbs @unknown: bool
+       attr_reader floor: Integer
+ 
+       @literal: untyped
+ 
+-      # : (untyped) -> void
+-      def initialize: (untyped) -> void
++      @elements: Array[String]
++
++      # : (untyped, Array[String]) -> void
++      def initialize: (untyped, Array[String]) -> void
++
++      # : (String?) -> bool
++      def admits?: (String?) -> bool
+ 
+       # : (bool, bool) -> void
+       def write: (bool, bool) -> void
+@@ -79,6 +87,11 @@ module Sigfactory
+ 
+       # : () -> void
+       def pop: () -> void
++
++      # Foreign cells form half-open intervals. Space depends on the
++      # number of edits, including for a very large literal index.
++      # : (Integer, Integer, Integer, bool) -> void
++      def splice: (Integer, Integer, Integer, bool) -> void
+     end
+ 
+     # A typed block argument may come from the original array type even
+@@ -87,9 +100,35 @@ module Sigfactory
+     # : (untyped, Symbol) -> bool
+     def unsafe_yield?: (untyped, Symbol) -> bool
+ 
++    # : (untyped, Symbol) -> bool
++    def inspect_yield: (untyped, Symbol) -> bool
++
++    # : (Array[untyped], untyped, Symbol, Symbol) -> bool
++    def unsafe_iteration?: (Array[untyped], untyped, Symbol, Symbol) -> bool
++
++    # The iteration holds an object even when the name used to start
++    # it is rebound. Project the store to aliases of that object. A
++    # fresh array cannot refer to it; other guards are unconstrained.
++    # : (Array[untyped], Hash[Symbol, YieldBuffer], YieldBuffer) -> bool
++    def loop_writes?: (Array[untyped], Hash[Symbol, YieldBuffer], YieldBuffer) -> bool
++
++    # : (untyped, Hash[Symbol, YieldBuffer]) -> YieldBuffer?
++    def array_source: (untyped, Hash[Symbol, YieldBuffer]) -> YieldBuffer?
++
++    # A known value can still disagree with the inferred element type.
++    # Require evidence for the same nominal origin as a literal element.
++    # : (untyped) -> String?
++    def element_origin: (untyped) -> String?
++
+     # : (untyped, Hash[Symbol, YieldBuffer], bool) -> void
+     def append_effect: (untyped, Hash[Symbol, YieldBuffer], bool) -> void
+ 
++    # All argument effects have already been evaluated. Index and
++    # length are not themselves elements. Inserting no arguments is
++    # a no-op, but a zero-length slice can still pad with nil.
++    # : (YieldBuffer, Symbol, Array[untyped], bool) -> void
++    def indexed_write: (YieldBuffer, Symbol, Array[untyped], bool) -> void
++
+     # : (untyped, Hash[Symbol, YieldBuffer]) -> void
+     def unknown_array_effect: (untyped, Hash[Symbol, YieldBuffer]) -> void
+ 
+diff --git a/test/receiver_paths_test.rb b/test/receiver_paths_test.rb
+index eeeee68a..863cfa9a 100644
+--- a/test/receiver_paths_test.rb
++++ b/test/receiver_paths_test.rb
+@@ -261,9 +261,106 @@ class ReceiverPathsTest < Minitest::Test
+     check_iteration_cases(cases)
+   end
+ 
+-  def check_iteration_cases(cases)
+-    source = +"class Ticket; end\nclass Relay\n"
+-    signature = +"class Ticket\nend\nclass Relay\n  def consume: (untyped) -> untyped\n"
++  def test_array_bindings_and_shadowing
++    writes = [
++      "c = [(a << other; Ticket.new)]", "b,c = nil, (a << other; nil)",
++      "c = (a << other; nil)", "a = a.push(other)", "a = (a << other; a)",
++      "b = a; a = b.tap { |z| z << other }", "a.push(other) if other", "a[0] = other if other",
++      "a = [Ticket.new, other]", "b = a; c = b; c << other",
++      "b = a if other; b << other", "b = [Ticket.new]; b = a if other; b << other",
++      "b = [Ticket.new]; a = b if other; b << other", "b = [Ticket.new]; b, a = a, b if other; b << other",
++      "a.define_singleton_method(:pop) { nil }; a << other; a.pop",
++      "b = [Ticket.new]; c = (other ? a : b); c << other",
++      "b = [Ticket.new]; a.each { |x| b = a if other; b << other if b.length == 1 }",
++      "a << Ticket.new; b = [Ticket.new]; a.each { |x| b << other if b.length == 2; b = a }",
++      "b = a; b.reverse!", "a.length", "a.size", "a.each { |x| x }", "a.dup", "a.empty?"
++    ]
++    reads = ["a.each { |x| consume(x) }", "a.each { |a| consume(a) }"]
++    cases = writes.product(reads).each_with_index.to_h do |(write, read), index|
++      ["probe_#{index}", "a = [Ticket.new]; #{write}; #{read}"]
++    end
++    check_iteration_cases(cases)
++  end
++
++  def test_yielded_elements_must_match_the_literal_origin
++    writes = ["a << value", "b.push(value)", "b << value if a.length == 1",
++              "b.push(value).pop(0)", "a << value; a.pop", "a.push((b << value; Ticket.new)); a.pop"]
++    values = ["Ticket.new", "Foreign.new", "other", "nil", "false"]
++    cases = writes.product(values).each_with_index.to_h do |(write, value), index|
++      ["probe_#{index}", "a = [Ticket.new]; b = a; #{write.gsub("value", value)}; a.each { |x| consume(x) }"]
++    end
++    check_iteration_cases(cases)
++  end
++
++  def test_identical_iterations_on_opposite_sides_of_a_write
++    source = <<~SRC
++      class Ticket; end
++      class Relay
++        def run(other)
++          a = [Ticket.new]
++          a.each { |x| consume(x); consume(x) }
++          a << other
++          a.each { |x| consume(x); consume(x) }
++        end
++        def consume(x) = x
++      end
++    SRC
++    signature = <<~RBS
++      class Ticket
++      end
++      class Relay
++        def run: (untyped) -> untyped
++        def consume: (untyped) -> untyped
++      end
++    RBS
++    check(source, signature) do |_, _, calls|
++      inputs = calls.select { _1.name == "consume" }.sort_by(&:line)
++      assert_equal %w[::Ticket ::Ticket untyped untyped], inputs.map { _1.arguments.first.last }
++    end
++  end
++
++  def test_captured_binding_does_not_replace_the_object_being_iterated
++    edits = ["", "a = [Foreign.new]", "b = [Foreign.new]", "b = a", "a = b"]
++    cases = {}
++    edits.product(%w[a b], %w[a b], %w[a b], ["nil", "Foreign.new", "other"]).each do |edit, src, dst, guard, value|
++      cases["probe_#{cases.size}"] = "a = [Ticket.new]; b = a; #{src}.each { |x| consume(x); #{edit}; " \
++                                   "#{dst} << #{value} if #{guard}.length == 1 }"
++    end
++    check_iteration_cases(cases, expected_limits: 12)
++  end
++
++  def test_indexed_writes_account_for_implicit_nil
++    cases = {}
++    [1, 2, 3].product((0..5).to_a, %w[a b (a) ((b))]).each do |size, i, dst|
++      contents = Array.new(size, "Ticket.new").join(", ")
++      ["[#{i}] = Ticket.new", "[#{i},0] = []", ".insert(#{i}, Ticket.new)",
++       ".fill(Ticket.new, #{i}, 1)", ".fill(Ticket.new, #{i}, 0)",
++       ".insert(#{i})", ".fill { other }"].each do |write|
++        cases["gap_#{cases.size}"] = "a=[#{contents}]; b=a; #{dst}#{write}; a.each { |x| consume(x) }"
++      end
++    end
++    check_iteration_cases(cases.to_a, limit: 8)
++  end
++
++  def test_sparse_edits_split_and_shift_foreign_intervals
++    buffer = Sigfactory::ReceiverPaths::YieldBuffer.new(Struct.new(:children).new([]), [])
++    index = 10**12
++    buffer.splice(index, 1, 1, false)
++    assert_equal index + 1, buffer.floor
++    assert buffer.unsafe?
++    buffer.splice(1, index - 2, 1, false)
++    assert_equal 4, buffer.floor
++    buffer.splice(0, 1, 0, false)
++    buffer.pop
++    assert buffer.unsafe?
++    buffer.pop
++    refute buffer.unsafe?
++    assert_equal 1, buffer.floor
++  end
++
++  def check_iteration_cases(cases, expected_limits: 0, limit: 5)
++    source = +"class Ticket; end\nclass Foreign; end\nclass Relay\n"
++    signature = +"class Ticket\nend\nclass Foreign\nend\nclass Relay\n  def consume: (untyped) -> untyped\n"
+     cases.each do |name, code|
+       source << "  def #{name}(other); #{code}; end\n"
+       signature << "  def #{name}: (untyped) -> untyped\n"
+@@ -274,16 +371,22 @@ class ReceiverPathsTest < Minitest::Test
+     scope.module_eval(source)
+     relay = scope::Relay.new
+     observed = []
+-    relay.define_singleton_method(:consume) { |item| observed << item.class }
++    relay.define_singleton_method(:consume) do |item|
++      throw :limit, true if observed.size >= limit
++      observed << item.class
++    end
+     check(source, signature) do |_, _, calls|
+       inputs = calls.select { _1.name == "consume" }.sort_by(&:line)
+       assert_equal cases.size, inputs.size
++      limits = 0
+       cases.zip(inputs).each do |(name, code), call|
+         observed.clear
+-        relay.public_send(name, :outside)
+-        expected = observed.include?(Symbol) ? "untyped" : "::Ticket"
++        limited = catch(:limit) { relay.public_send(name, :outside); false }
++        limits += 1 if limited
++        expected = (limited || observed.any? { _1 != scope::Ticket }) ? "untyped" : "::Ticket"
+         assert_equal expected, call.arguments.first.last, code
+       end
++      assert_equal expected_limits, limits
+     end
+   end
+ 

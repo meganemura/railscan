@@ -1,0 +1,1813 @@
+diff --git a/.github/workflows/target.yml b/.github/workflows/target.yml
+index ed87407c..194802eb 100644
+--- a/.github/workflows/target.yml
++++ b/.github/workflows/target.yml
+@@ -49,10 +49,6 @@ on:
+         description: Check methods that return self
+         type: boolean
+         default: false
+-      exit_constraints:
+-        description: Solve normal branch exits after return inference
+-        type: boolean
+-        default: false
+       isolated_results:
+         description: Retry a direct update after return inference
+         type: boolean
+@@ -203,7 +199,6 @@ jobs:
+           SIGFACTORY_FORWARD_RESULTS: ${{ inputs.forward_results && '1' || '0' }}
+           SIGFACTORY_SELF_RESULTS: ${{ inputs.self_results && '1' || '0' }}
+           SIGFACTORY_ISOLATED_RESULTS: ${{ inputs.isolated_results && '1' || '0' }}
+-          SIGFACTORY_EXIT_CONSTRAINTS: ${{ inputs.exit_constraints && '1' || '0' }}
+           SIGFACTORY_RESCUE_EXITS: ${{ inputs.rescue_exits }}
+           PART: ${{ matrix.part }}
+           TARGET: ${{ inputs.target }}
+diff --git a/.github/workflows/targets.yml b/.github/workflows/targets.yml
+index 60b2a270..ecdc6797 100644
+--- a/.github/workflows/targets.yml
++++ b/.github/workflows/targets.yml
+@@ -51,10 +51,6 @@ on:
+         description: Check methods that return self
+         type: boolean
+         default: false
+-      exit_constraints:
+-        description: Solve normal branch exits after return inference
+-        type: boolean
+-        default: false
+       isolated_results:
+         description: Retry a direct update after return inference
+         type: boolean
+@@ -198,7 +194,6 @@ jobs:
+       forward_results: ${{ inputs.forward_results || false }}
+       self_results: ${{ inputs.self_results || false }}
+       isolated_results: ${{ inputs.isolated_results || false }}
+-      exit_constraints: ${{ inputs.exit_constraints || false }}
+       rescue_exits: ${{ inputs.rescue_exits || false }}
+       compare: ${{ inputs.compare || false }}
+ 
+@@ -225,7 +220,6 @@ jobs:
+       forward_results: ${{ inputs.forward_results || false }}
+       self_results: ${{ inputs.self_results || false }}
+       isolated_results: ${{ inputs.isolated_results || false }}
+-      exit_constraints: ${{ inputs.exit_constraints || false }}
+       rescue_exits: ${{ inputs.rescue_exits || false }}
+ 
+   # What needs every target of the run: the table of the run's page, the
+diff --git a/lib/sigfactory/project.rb b/lib/sigfactory/project.rb
+index d8f76ffa..2da691fa 100644
+--- a/lib/sigfactory/project.rb
++++ b/lib/sigfactory/project.rb
+@@ -10,6 +10,7 @@ require_relative "registry"
+ require_relative "results"
+ require_relative "nil_reads"
+ require_relative "overloads"
++require_relative "receiver_paths"
+ require_relative "signatures"
+ require_relative "steepfile"
+ require_relative "templates"
+@@ -1421,9 +1422,10 @@ module Sigfactory
+       return [] unless typing && root
+ 
+       parents = parents_of(root)
++      flow = ReceiverPaths.new(parents, ->(part) { type_of(part, typing) != "untyped" })
+       [root, *parents.keys].select { %i[send csend].include?(_1.type) }
+                            .sort_by { [_1.location.expression.begin_pos, _1.location.expression.end_pos] }
+-                           .map { call_site(path.to_s, _1, typing, parents) }
++                           .map { flow.guard(call_site(path.to_s, _1, typing, parents), _1) }
+     end
+ 
+     # The call as Parameters reads it. Steep records a call with a block on
+@@ -1642,7 +1644,7 @@ module Sigfactory
+     #: (String, untyped, String, untyped, Hash[untyped, untyped], String?, String?, bool, Array[Results::Assignment], ?built: bool) -> void
+     def record_assignment(path, node, name, typing, parents, owner, within, singleton, found, built: built_hash?(node.children[1]))
+       value = node.children[1]
+-      type = overload_by_untyped?(node, typing) || untyped_part?(value, typing, parents) ? "untyped" : typing.type_of(node: node).to_s
++      type = receiver_loss?(value, typing, parents) || overload_by_untyped?(node, typing) || untyped_part?(value, typing, parents) ? "untyped" : typing.type_of(node: node).to_s
+       # Outside a def, self is the class or module itself.
+       input = nil #: String?
+       if type == "untyped"
+@@ -1938,7 +1940,12 @@ module Sigfactory
+     # @rbs parents: Hash[untyped, untyped]
+     #: (untyped, untyped, Hash[untyped, untyped]) -> String
+     def value_type(node, typing, parents)
+-      overload_by_untyped?(node, typing) || untyped_part?(node, typing, parents) ? "untyped" : type_of(node, typing)
++      receiver_loss?(node, typing, parents) || overload_by_untyped?(node, typing) || untyped_part?(node, typing, parents) ? "untyped" : type_of(node, typing)
++    end
++
++    #: (untyped, untyped, Hash[untyped, untyped]) -> bool
++    def receiver_loss?(node, typing, parents)
++      ReceiverPaths.new(parents, ->(part) { type_of(part, typing) != "untyped" }).through_send?(node)
+     end
+ 
+     # Whether a value the node can end with is untyped. Steep joins the
+diff --git a/lib/sigfactory/receiver_paths.rb b/lib/sigfactory/receiver_paths.rb
+new file mode 100644
+index 00000000..8bdaafac
+--- /dev/null
++++ b/lib/sigfactory/receiver_paths.rb
+@@ -0,0 +1,612 @@
++# frozen_string_literal: true
++# rbs_inline: enabled
++
++module Sigfactory
++  # A checker can join a known value and an unknown one into the known
++  # type alone. The result of sending to that type can look exact too.
++  # Look through the send to the alternatives that supplied its receiver.
++  # A later unconditional write replaces earlier evidence, but a write
++  # inside a conditional cannot do so.
++  class ReceiverPaths
++    # @rbs @parents: Hash[untyped, untyped]
++    # @rbs @known: ^(untyped) -> bool
++    # @rbs @typed_argument: (^(untyped, Integer) -> bool)?
++    # @rbs @memo: Hash[untyped, bool]
++    # @rbs @positions: Hash[untyped, Integer]
++    # @rbs @writes: Hash[untyped, Hash[Symbol, Array[Integer]]]
++    # @rbs @joined: Hash[untyped, bool]
++
++    #: (Hash[untyped, untyped], ^(untyped) -> bool) ?{ (untyped, Integer) -> bool } -> void
++    def initialize(parents, known, &typed_argument)
++      @typed_argument = typed_argument
++      @parents = parents
++      @known = known
++      @memo = {} #: Hash[untyped, bool]
++      @memo.compare_by_identity
++      @joined = {} #: Hash[untyped, bool]
++      @joined.compare_by_identity
++      @positions = {} #: Hash[untyped, Integer]
++      @positions.compare_by_identity
++      @writes = {} #: Hash[untyped, Hash[Symbol, Array[Integer]]]
++      @writes.compare_by_identity
++    end
++
++    #: (untyped, ?bool) -> bool
++    def lost?(node, joined = false)
++      return false unless node.is_a?(::Parser::AST::Node)
++      cache = joined ? @joined : @memo
++      return cache.fetch(node) if cache.key?(node)
++      cache[node] = true
++      cache[node] = inspect_value(node, joined)
++    end
++
++    # Only introduce the additional check at a send. The checkers
++    # already examine ordinary alternatives of the result itself.
++    #: (untyped) -> bool
++    def through_send?(node)
++      return false unless node.is_a?(::Parser::AST::Node)
++      parts = node.children
++      case node.type
++      when :send, :csend, :lvar then lost?(node)
++      when :begin, :kwbegin, :when, :in_pattern, :resbody then through_send?(parts.last)
++      when :if, :case, :case_match then parts.drop(1).any? { through_send?(_1) }
++      when :ensure then through_send?(parts.first)
++      when :block, :numblock, :itblock then lost?(node)
++      when :lvasgn, :ivasgn then through_send?(parts[1])
++      when :and, :or, :rescue, :return, :array, :hash, :kwargs, :pair, :splat, :kwsplat then parts.any? { through_send?(_1) }
++      else false
++      end
++    end
++
++    #: (untyped) -> bool
++    def lost_return?(node)
++      return false unless node.is_a?(::Parser::AST::Node)
++      return false if %i[def defs class module sclass lambda].include?(node.type)
++      return through_send?(node) if node.type == :return
++      node.children.any? { lost_return?(_1) }
++    end
++
++    # Parameter inference must not reuse a result that was withdrawn,
++    # or rely on a target picked from just one side of the receiver.
++    #: (Parameters::Call, untyped) -> Parameters::Call
++    def guard(call, node)
++      return call unless node && call.kind == "typed"
++      if lost?(node.children.first)
++        return call.with(kind: "untyped", receiver_type: "untyped", reached: [])
++      end
++      inputs = node.children.drop(2)
++      return call if inputs.empty?
++      position = 0
++      args = call.arguments.dup
++      keys = call.keywords.dup
++      inputs.each do |arg|
++        case arg.type
++        when :kwargs
++          arg.children.each do |pair|
++            next unless pair.type == :pair && pair.children.first.type == :sym
++            name = pair.children.first.children.first.to_s
++            keys[name] = "untyped" if keys.key?(name) && lost?(pair.children.last)
++          end
++        when :splat, :block_pass, :forwarded_args, :forwarded_restarg, :forwarded_kwrestarg
++          next
++        else
++          entry = args[position]
++          args[position] = [entry[0], "untyped"] if entry && lost?(arg)
++          position += 1
++        end
++      end
++      call.with(arguments: args, keywords: keys)
++    end
++
++    private
++
++    #: (untyped, bool) -> bool
++    def inspect_value(node, joined)
++      children = node.children
++      case node.type
++      when :begin, :kwbegin, :when, :in_pattern, :resbody then lost?(children.last, joined)
++      when :lvasgn, :ivasgn then lost?(children[1], joined)
++      when :ensure then lost?(children.first, joined)
++      when :if
++        children.drop(1).any? { lost?(_1, true) } && !same_origin?(node)
++      when :case, :case_match then children.drop(1).any? { lost?(_1, true) }
++      when :rescue, :and, :or then children.any? { lost?(_1, true) }
++      when :lvar then local(node, joined) && !same_origin?(node)
++      when :send, :csend
++        (joined && !@known.call(node)) || lost?(children.first) ||
++          children.drop(2).any? { lost?(_1) }
++      when :block, :numblock, :itblock
++        # The result can contain a block value (map) or be a break
++        # value. A check of just the method call misses both paths.
++        lost?(children.first, joined) || lost?(children.last) || lost_jump?(children.last)
++      when :return, :break, :next, :array, :hash, :kwargs, :pair, :splat, :kwsplat then children.any? { lost?(_1, joined) }
++      when :int, :float, :sym, :str, :dstr, :true, :false, :nil, :self then false
++      else joined && !@known.call(node)
++      end
++    end
++
++    #: (untyped) -> bool
++    def lost_jump?(node)
++      return false unless node.is_a?(::Parser::AST::Node)
++      return false if %i[def defs class module sclass block numblock itblock].include?(node.type)
++      return lost?(node) if %i[break next].include?(node.type)
++      node.children.any? { lost_jump?(_1) }
++    end
++
++    #: (untyped, bool) -> bool
++    def local(read, joined)
++      name = read.children.first
++      part = read
++      while (parent = @parents[part])
++        break if %i[def defs class module sclass].include?(parent.type)
++        # A block argument owns the name even when an outer local has
++        # an earlier write with exactly that spelling.
++        if %i[block numblock itblock].include?(parent.type) && parent.children.last.equal?(part)
++          bound = case parent.type
++                  when :block then binds?(parent.children[1], name)
++                  when :numblock then name.to_s.match?(/\A_[1-9]\z/)
++                  else name == :it
++                  end
++          if bound
++            return true if unsafe_yield?(parent, name)
++            break
++          end
++        end
++        if %i[begin kwbegin if and or send csend array hash kwargs pair].include?(parent.type)
++          prior = previous_write(parent, part, name)
++          if prior
++            prior = prior.children.first while prior.type == :begin && prior.children.size == 1
++            if prior.type == :lvasgn && prior.children.first == name
++              return lost?(prior.children[1], joined)
++            end
++            # Do not cross a conditional assignment as though the
++            # previous straight-line write were the only possible one.
++            if prior.type == :if
++              sides = prior.children.drop(1)
++              if sides.all? { |arm| arm && arm.type == :lvasgn && arm.children.first == name }
++                return sides.any? { lost?(_1.children[1], true) }
++              end
++            end
++            return true
++          end
++        end
++        part = parent
++      end
++      joined && !@known.call(read)
++    end
++
++    # An exact suffix can be popped. Once an operation might reorder
++    # or shorten the array, retain any uncertainty without a position.
++    class YieldBuffer
++      # @rbs @tail: Array[bool]
++      # @rbs @unknown: bool
++      attr_reader :floor #: Integer
++
++      # @rbs @literal: untyped
++
++      #: (untyped) -> void
++      def initialize(literal)
++        @literal = literal
++        @floor = literal.children.size
++        @tail = [] #: Array[bool]
++        @unknown = false
++      end
++
++      #: (bool, bool) -> void
++      def write(unknown, linear)
++        if linear
++          @floor += 1
++          @tail << unknown
++        else
++          @unknown ||= unknown
++        end
++      end
++
++      #: () -> bool
++      def unsafe? = @unknown || @tail.any?
++
++      #: () -> void
++      def invalidate
++        @unknown = unsafe?
++        @tail.clear
++        @floor = 0
++      end
++
++      # A missed effect must not be erased by a later reset. Discard
++      # only the suffix still known to consist of direct pushes.
++      #: (untyped) -> void
++      def overwrite(literal)
++        if literal && literal != @literal
++          invalidate
++          @unknown = true
++        else
++          @tail.clear
++          @floor = 0
++        end
++      end
++
++      #: () -> void
++      def pop
++        @tail.pop
++        @floor -= 1 if @floor.positive?
++      end
++    end
++
++    # A typed block argument may come from the original array type even
++    # after an unknown value was appended. Array#each can visit appends
++    # made after the read, on later iterations of this very block.
++    #: (untyped, Symbol) -> bool
++    def unsafe_yield?(block, formal)
++      call = block.children.first
++      return false unless call.type == :send && call.children.size == 2
++      return false unless %i[each map collect each_with_index].include?(call.children[1])
++      if call.children[1] == :each_with_index
++        first = block.type == :block ? block.children[1].children.first : nil
++        return false unless first ? binds?(first, formal) : formal == :_1
++      end
++      receiver = call.children.first
++      return false unless receiver
++      return false unless receiver.type == :lvar
++      cursor = block
++      while (outer = @parents[cursor]) && %i[return lvasgn].include?(outer.type)
++        cursor = outer
++      end
++      list = @parents[cursor]
++      return false unless list && list.type == :begin
++      # Keep the alternatives of alias assignments separate. Joining by
++      # name loses swaps and can hide writes through a conditional alias.
++      paths = [[]] #: Array[Array[untyped]]
++      list.children.each do |item|
++        break if item.equal?(cursor)
++        if item.type == :if && item.children.drop(1).any? { |arm| arm && %i[lvasgn masgn].include?(arm.type) }
++          return true if paths.size >= 4
++          test, yes, no = item.children
++          paths = paths.flat_map { |prefix| [prefix + [test, yes].compact, prefix + [test, no].compact] }
++        else
++          paths.each { _1 << item }
++        end
++      end
++      paths.any? { unsafe_iteration?(_1, block, receiver.children.first, formal) }
++    end
++
++    #: (Array[untyped], untyped, Symbol, Symbol) -> bool
++    def unsafe_iteration?(prefix, block, name, formal)
++      arrays = {} #: Hash[Symbol, YieldBuffer]
++      prefix.each do |item|
++        if item.type == :lvasgn
++          dest, source = item.children
++          next unless source
++          # Evaluate the RHS before rebinding, including literal elements.
++          append_effect(source, arrays, true)
++          value = array_source(source, arrays)
++          if value
++            arrays[dest] = value
++          elsif (previous = arrays[dest])
++            previous.write(true, false)
++          end
++        elsif item.type == :masgn && item.children.last.type == :array
++          lhs, rhs = item.children
++          append_effect(rhs, arrays, false)
++          if lhs.children.size == rhs.children.size && lhs.children.all? { _1.type == :lvasgn } &&
++             rhs.children.all? { %i[lvar nil].include?(_1.type) }
++            saved = rhs.children.map { |value| arrays[value.children.first] if value.type == :lvar }
++            lhs.children.each_with_index do |dest, i|
++              key = dest.children.first
++              buffer = saved[i]
++              if buffer
++                arrays[key] = buffer
++              else
++                arrays.delete(key)
++              end
++            end
++          else
++            unknown_array_effect(rhs, arrays)
++          end
++        else
++          append_effect(item, arrays, true)
++        end
++      end
++      target = arrays[name]
++      return false unless target
++      # A name bound by the block is not an alias of its receiver.
++      arrays.delete(formal)
++      append_effect(block.children.last, arrays, false)
++      target.unsafe?
++    end
++
++    #: (untyped, Hash[Symbol, YieldBuffer]) -> YieldBuffer?
++    def array_source(node, arrays)
++      return unless node
++      left, op = node.children
++      case node.type
++      when :array then YieldBuffer.new(node)
++      when :lvar then arrays[left]
++      when :begin then array_source(node.children.last, arrays)
++      when :send
++        array_source(left, arrays) if %i[<< push append unshift prepend insert concat replace fill].include?(op)
++      when :block
++        array_source(left.children.first, arrays) if left.type == :send && left.children[1] == :tap
++      end
++    end
++
++    #: (untyped, Hash[Symbol, YieldBuffer], bool) -> void
++    def append_effect(node, arrays, definite)
++      return unless node.is_a?(::Parser::AST::Node)
++      left, op, arg = node.children
++      case node.type
++      when :begin
++        node.children.each { append_effect(_1, arrays, false) }
++      when :if
++        # The predicate always runs, even when the arm does not.
++        # Extra children such as &expr are evaluated before dispatch.
++        if !arg && left.type == :send && left.children.size == 3 && left.children[1] == :==
++          lhs, _, rhs = left.children
++          if lhs && lhs.type == :send && lhs.children.drop(1) == [:length] && rhs && rhs.type == :int
++            object = lhs.children.first
++            if object && object.type == :lvar && (store = arrays[object.children.first])
++              return if store.floor > rhs.children.first
++            end
++          end
++        end
++        append_effect(left, arrays, definite)
++        append_effect(op, arrays, false)
++        append_effect(arg, arrays, false)
++      when :block, :numblock, :itblock
++        unless left.type == :send && left.children.drop(1) == [:each]
++          append_effect(left, arrays, false)
++        end
++        inner = arrays.dup
++        if node.type == :block
++          inner.delete_if { |name, _| binds?(op, name) }
++          param = op.children.first
++          receiver = left.children.first
++          if left.children[1] == :tap && receiver && receiver.type == :lvar &&
++             param && (buffer = arrays[receiver.children.first])
++            inner[param.children.first] = buffer
++          end
++        end
++        append_effect(arg, inner, false)
++      when :send, :csend
++        # Walk the evaluation order, including arguments which do not
++        # contribute a value to the result (indices and block passes).
++        left = left.children.first while left && left.type == :begin && left.children.size == 1
++        if definite && op == :pop && node.children.size == 2 && left && left.type == :send &&
++           %i[<< push append].include?(left.children[1]) && (receiver = left.children.first) &&
++           receiver.type == :lvar && (buffer = arrays[receiver.children.first])
++          append_effect(left, arrays, true)
++          buffer.pop
++          return
++        end
++        append_effect(left, arrays, false)
++        values = node.children.drop(2)
++        values.each { append_effect(_1, arrays, false) }
++        values.pop if values.last&.type == :block_pass && values.last.children.first&.type == :nil
++        if definite && left && left.type == :lvar && (target = arrays[left.children.first])
++          if op == :pop && node.children.size == 2
++            target.pop
++            return
++          elsif op == :clear && node.children.size == 2
++            target.overwrite(nil)
++            return
++          elsif op == :replace && values.one? && values.first.type == :array
++            target.overwrite(values.first)
++            return
++          end
++        end
++        unless left && left.type == :lvar && %i[<< push append unshift prepend insert []= concat replace fill].include?(op)
++          if left && left.type == :lvar && values.empty?
++            return if %i[length size empty? dup].include?(op)
++            if %i[reverse! rotate!].include?(op)
++              arrays[left.children.first]&.invalidate
++              return
++            end
++          end
++          return if op == :== && left && left.type == :send && left.children[1] == :length && values.all? { _1.type == :int }
++          unknown_array_effect(node, arrays)
++          return
++        end
++        store = arrays[left.children.first] or return
++        linear = definite && %i[<< push append].include?(op) && values.none? { _1.type == :splat }
++        store.invalidate unless linear
++        values.each_with_index do |value, i|
++          next if op == :insert && i.zero?
++          next if op == :[]= && i < values.size - 1
++          typed = value.type == :lvar && @typed_argument&.call(node, i)
++          unknown = typed ? lost?(value) : lost?(value, true)
++          store.write(unknown, linear)
++        end
++      else
++        node.children.each { append_effect(_1, arrays, false) }
++      end
++    end
++
++    #: (untyped, Hash[Symbol, YieldBuffer]) -> void
++    def unknown_array_effect(node, arrays)
++      return unless node.is_a?(::Parser::AST::Node)
++      if node.type == :lvar && (store = arrays[node.children.first])
++        store.invalidate
++        store.write(true, false)
++      else
++        node.children.each { unknown_array_effect(_1, arrays) }
++      end
++    end
++
++    # For a read after conditional writes, try both truth values of
++    # one input, tracking copies and writes to its local names.
++    # Require the same checked constructor at the
++    # read on every reachable path. An unknown predicate or unsupported
++    # statement invalidates this proof.
++    #: (untyped) -> bool
++    def same_origin?(read)
++      cursor = read
++      guards = [] #: Array[[untyped, bool]]
++      while (parent = @parents[cursor])
++        break if parent.type == :begin && parent.children.size > 1
++        case parent.type
++        when :begin then return false unless parent.children.one?
++        when :send, :csend then return false unless parent.children.first.equal?(cursor)
++        when :if
++          test, yes, no = parent.children
++          return false unless yes.equal?(cursor) || no.equal?(cursor)
++          guards << [test, yes.equal?(cursor)]
++        else return false
++        end
++        cursor = parent
++      end
++      return false unless parent && (definition = @parents[parent]) && definition.type == :def
++      params = definition.children[1].children
++      return false unless params.all? { _1.type == :arg }
++      names = params.map { _1.children.first }
++      return false if read.type == :lvar && names.include?(read.children.first)
++      results = [] #: Array[untyped]
++      [true, false].each do |truth|
++        replay = LocalReplay.new(names, truth, @known)
++        parent.children.each do |statement|
++          break if statement.equal?(cursor)
++          return false unless replay.statement(statement)
++        end
++        next unless guards.all? { |test, arm| replay.branch(test) == arm }
++        results << replay.value(read)
++      end
++      results.first.is_a?(::Parser::AST::Node) && results.uniq.size == 1
++    rescue LocalReplay::Unsupported
++      false
++    end
++
++    class LocalReplay
++      class Unsupported < StandardError; end
++
++      # @rbs @truth: bool
++      # @rbs @known: ^(untyped) -> bool
++      # @rbs @predicate: Symbol?
++
++      attr_reader :values #: Hash[Symbol, untyped]
++
++      #: (Array[Symbol], bool, ^(untyped) -> bool) -> void
++      def initialize(names, truth, known)
++        @truth = truth
++        @known = known
++        @values = {} #: Hash[Symbol, untyped]
++        # Symbols denote the original inputs, even after a local copy.
++        names.each { @values[_1] = _1 }
++        @predicate = nil
++      end
++
++      #: (untyped) -> bool
++      def branch(test)
++        raise Unsupported unless test.type == :lvar
++        truth_of(@values[test.children.first])
++      end
++
++      #: (untyped) -> bool
++      def truth_of(origin)
++        return origin if origin == true || origin == false
++        raise Unsupported unless origin.is_a?(Symbol)
++        @predicate ||= origin
++        raise Unsupported unless @predicate == origin
++        @truth
++      end
++
++      #: (untyped) -> bool
++      def statement(node)
++        left, right, other = node.children
++        case node.type
++        when :lvasgn
++          @values[left] = value(right)
++        when :and_asgn, :or_asgn
++          return false unless left.type == :lvasgn
++          name = left.children.first
++          @values[name] = value(right) if truth_of(@values[name]) == (node.type == :and_asgn)
++        when :if
++          arm = branch(left) ? right : other
++          return !arm || statement(arm)
++        when :masgn
++          return false unless left.type == :mlhs && right.type == :array
++          return false unless left.children.size == right.children.size
++          return false unless left.children.all? { _1.type == :lvasgn }
++          # Evaluate every RHS before changing any of the names.
++          items = right.children.map { value(_1) }
++          left.children.each_with_index { |dest, i| @values[dest.children.first] = items[i] }
++        when :block
++          # Even zero or repeated invocations preserve the state.
++          return false unless right.children.empty? && other && other.type == :lvasgn
++          return false unless left.type == :send && left.children.size == 2 && left.children[1] == :each
++          collection = left.children.first
++          return false unless collection && collection.type == :array && collection.children.all? { _1.type == :int }
++          before = @values.dup
++          return statement(other) && before == @values
++        else return false
++        end
++        true
++      end
++
++      #: (untyped) -> untyped
++      def value(node)
++        left, right, other = node.children
++        case node.type
++        when :true then true
++        when :false then false
++        when :lvar then @values[left]
++        when :begin
++          raise Unsupported unless node.children.one?
++          value(left)
++        when :if
++          arm = branch(left) ? right : other
++          value(arm) if arm
++        when :send
++          raise Unsupported unless left && left.type == :const && !left.children.first &&
++                                   right == :new && node.children.size == 2
++          node if @known.call(node)
++        else raise Unsupported
++        end
++      end
++    end
++
++    #: (untyped, Symbol) -> bool
++    def binds?(node, name)
++      return false unless node.is_a?(::Parser::AST::Node)
++      return node.children.any? { binds?(_1, name) } if %i[args mlhs procarg0].include?(node.type) &&
++                                                        node.children.first.is_a?(::Parser::AST::Node)
++      node.children.first == name
++    end
++
++    # Index each statement list once. Offsets are positions of direct
++    # children, not source lines: one line can hold several assignments.
++    #: (untyped, untyped, Symbol) -> untyped
++    def previous_write(parent, part, name)
++      writes = @writes[parent] ||= begin
++        by_name = {} #: Hash[Symbol, Array[Integer]]
++        parent.children.each_with_index do |statement, index|
++          next unless statement.is_a?(::Parser::AST::Node)
++          @positions[statement] = index
++          # Both arms follow the predicate. Neither follows its sibling.
++          next if parent.type == :if && index.positive?
++          index_writes(statement, index, by_name)
++        end
++        by_name
++      end
++      sites = writes[name] or return nil
++      stop = @positions.fetch(part)
++      limit = sites.bsearch_index { _1 >= stop } || sites.size
++      parent.children[sites.fetch(limit - 1)] if limit.positive?
++    end
++
++    #: (untyped, Integer, Hash[Symbol, Array[Integer]], ?Array[untyped]) -> void
++    def index_writes(node, index, by_name, bindings = [])
++      return unless node.is_a?(::Parser::AST::Node)
++      return if %i[def defs class module sclass].include?(node.type)
++      if node.type == :block
++        call, args, body = node.children
++        index_writes(call, index, by_name, bindings)
++        index_writes(args, index, by_name, bindings)
++        index_writes(body, index, by_name, bindings + [args])
++        return
++      end
++      if node.type == :lvasgn
++        name = node.children.first
++        (by_name[name] ||= []) << index unless bindings.any? { binds?(_1, name) }
++      end
++      node.children.each { index_writes(_1, index, by_name, bindings) }
++    end
++  end
++end
+diff --git a/lib/sigfactory/scarp_project.rb b/lib/sigfactory/scarp_project.rb
+index d7f9c6aa..744ea34f 100644
+--- a/lib/sigfactory/scarp_project.rb
++++ b/lib/sigfactory/scarp_project.rb
+@@ -132,8 +132,8 @@ module Sigfactory
+     # The calls of a file of the document, as Parameters reads them. A
+     # call scarp builds for the checker's own use is no call of the code.
+     # @rbs file: Hash[String, untyped]
+-    #: (Hash[String, untyped]) -> Array[Parameters::Call]
+-    def self.calls_from(file)
++    #: (Hash[String, untyped], ?flow: ReceiverPaths?, ?nodes: Hash[untyped, untyped]) -> Array[Parameters::Call]
++    def self.calls_from(file, flow: nil, nodes: {})
+       path = file.fetch("path")
+       (file["calls"] || []).reject { _1["built"] }.sort_by { [_1.dig("start", "line"), _1.dig("start", "column"), _1.dig("end", "line"), _1.dig("end", "column")] }.map do |entry|
+         kind = entry["kind"] || "unknown"
+@@ -149,12 +149,13 @@ module Sigfactory
+         end
+         spread ||= "a keyword splat" unless (entry["keyword_splats"] || []).empty?
+         receiver = entry["receiver"]
+-        Parameters::Call.new(
++        call = Parameters::Call.new(
+           path: path, line: entry.dig("start", "line"), name: entry.fetch("method_name"), kind: kind,
+           receiver: receiver && receiver["node"], receiver_type: receiver && entry["receiver_type"],
+           reached: kind == "typed" ? (entry["method_decls"] || []).uniq.sort : [],
+           arguments: arguments, keywords: (entry["keywords"] || {}).transform_values { _1 || "untyped" }, spread: spread
+         )
++        flow ? flow.guard(call, nodes[entry]) : call
+       end
+     end
+ 
+@@ -206,6 +207,24 @@ module Sigfactory
+         root, parents = tree(path)
+         texts, inputs, unknown = body_ends_in(file, root, parents)
+         rows = self.class.results_from(file, inputs: inputs, unknown: unknown, body_texts: texts, built: built_ends_in(root, parents))
++        if root
++          flow = receiver_paths(file, parents)
++          blocked = Set.new #: Set[[Integer, String]]
++          returned = Set.new #: Set[[Integer, String]]
++          [root, *parents.keys].each do |node|
++            next unless %i[def defs].include?(node.type)
++            key = [node.location.line, node.children[node.type == :def ? 0 : 1].to_s] #: [Integer, String]
++            body = node.children.last
++            blocked << key if flow.through_send?(body)
++            returned << key if flow.lost_return?(body)
++          end
++          rows = rows.map do |row|
++            key = [row.line, row.name] #: [Integer, String]
++            row = row.with(body: "untyped") if blocked.include?(key)
++            row = row.with(returns: row.returns.map { "untyped" }) if returned.include?(key)
++            row
++          end
++        end
+         next rows unless root && ENV["SIGFACTORY_INDEX_WRITE_VALUE"] == "1"
+ 
+         writes = Set.new #: Set[[Integer, Integer, String]]
+@@ -235,7 +254,15 @@ module Sigfactory
+         next [] if @templates.key?(path)
+ 
+         root, parents = tree(path)
+-        self.class.assignments_from(file, built: built_writes_in(root, parents), inputs: write_inputs(file, root, parents))
++        rows = self.class.assignments_from(file, built: built_writes_in(root, parents), inputs: write_inputs(file, root, parents))
++        next rows unless root
++        flow = receiver_paths(file, parents)
++        blocked = Set.new #: Set[[Integer, String]]
++        [root, *parents.keys].each do |node|
++          next unless node.type == :ivasgn && flow.through_send?(node.children[1])
++          blocked << [node.location.line, node.children.first.to_s]
++        end
++        rows.map { |row| blocked.include?([row.line, row.name]) ? row.with(type: "untyped") : row }
+       end
+     end
+ 
+@@ -248,11 +275,17 @@ module Sigfactory
+         next [] unless file["kind"] == "ruby" && file["status"] == "typed" && (paths.empty? || paths.include?(path))
+         next [] if @templates.key?(path)
+ 
+-        if ENV["SIGFACTORY_INDEX_WRITE_VALUE"] == "1"
+-          root, parents = tree(path)
+-          file = with_index_arguments(file, root, parents) if root
++        root, parents = tree(path)
++        next self.class.calls_from(file) unless root
++        file = with_index_arguments(file, root, parents) if ENV["SIGFACTORY_INDEX_WRITE_VALUE"] == "1"
++        nodes = {} #: Hash[untyped, untyped]
++        nodes.compare_by_identity
++        [root, *parents.keys].each do |node|
++          next unless %i[send csend].include?(node.type)
++          entry = entry_of(file, node)
++          nodes[entry] = node if entry
+         end
+-        self.class.calls_from(file)
++        self.class.calls_from(file, flow: receiver_paths(file, parents), nodes: nodes)
+       end
+     end
+ 
+@@ -507,6 +540,19 @@ module Sigfactory
+       end
+     end
+ 
++    #: (Hash[String, untyped], Hash[untyped, untyped]) -> ReceiverPaths
++    def receiver_paths(file, parents)
++      ReceiverPaths.new(parents, ->(part) {
++        next false unless %i[send csend].include?(part.type)
++        type = entry_of(file, part)&.fetch("return_type", nil)
++        !!type && type != "untyped"
++      }) do |send_node, index|
++        entry = entry_of(file, send_node)
++        type = entry&.dig("arguments", index, "type")
++        !!type && type != "untyped"
++      end
++    end
++
+     # The parser's tree of a file and each node's parent, read once a check.
+     # @rbs path: String
+     #: (String) -> [untyped, Hash[untyped, untyped]]
+@@ -553,7 +599,7 @@ module Sigfactory
+ 
+         entry.merge("arguments" => [args.first.merge("type" => "::String")])
+       end
+-      file.merge("calls" => calls)
++      file.except("sends").merge("calls" => calls)
+     end
+ 
+     # The document's call of a send of the tree, by its range and name. A
+diff --git a/sig/generated/sigfactory/project.rbs b/sig/generated/sigfactory/project.rbs
+index a7e168bd..2e4d1afe 100644
+--- a/sig/generated/sigfactory/project.rbs
++++ b/sig/generated/sigfactory/project.rbs
+@@ -908,6 +908,9 @@ module Sigfactory
+     # : (untyped, untyped, Hash[untyped, untyped]) -> String
+     def value_type: (untyped, untyped, Hash[untyped, untyped]) -> String
+ 
++    # : (untyped, untyped, Hash[untyped, untyped]) -> bool
++    def receiver_loss?: (untyped, untyped, Hash[untyped, untyped]) -> bool
++
+     # Whether a value the node can end with is untyped. Steep joins the
+     # branches of `if x then y end` with untyped y into nil, so the type
+     # of the whole would leave out every value y can be.
+diff --git a/sig/generated/sigfactory/receiver_paths.rbs b/sig/generated/sigfactory/receiver_paths.rbs
+new file mode 100644
+index 00000000..5c9b37db
+--- /dev/null
++++ b/sig/generated/sigfactory/receiver_paths.rbs
+@@ -0,0 +1,149 @@
++# Generated from lib/sigfactory/receiver_paths.rb with RBS::Inline
++
++module Sigfactory
++  # A checker can join a known value and an unknown one into the known
++  # type alone. The result of sending to that type can look exact too.
++  # Look through the send to the alternatives that supplied its receiver.
++  # A later unconditional write replaces earlier evidence, but a write
++  # inside a conditional cannot do so.
++  class ReceiverPaths
++    @joined: Hash[untyped, bool]
++
++    @writes: Hash[untyped, Hash[Symbol, Array[Integer]]]
++
++    @positions: Hash[untyped, Integer]
++
++    @memo: Hash[untyped, bool]
++
++    @typed_argument: (^(untyped, Integer) -> bool)?
++
++    @known: ^(untyped) -> bool
++
++    @parents: Hash[untyped, untyped]
++
++    # : (Hash[untyped, untyped], ^(untyped) -> bool) ?{ (untyped, Integer) -> bool } -> void
++    def initialize: (Hash[untyped, untyped], ^(untyped) -> bool) ?{ (untyped, Integer) -> bool } -> void
++
++    # : (untyped, ?bool) -> bool
++    def lost?: (untyped, ?bool) -> bool
++
++    # Only introduce the additional check at a send. The checkers
++    # already examine ordinary alternatives of the result itself.
++    # : (untyped) -> bool
++    def through_send?: (untyped) -> bool
++
++    # : (untyped) -> bool
++    def lost_return?: (untyped) -> bool
++
++    # Parameter inference must not reuse a result that was withdrawn,
++    # or rely on a target picked from just one side of the receiver.
++    # : (Parameters::Call, untyped) -> Parameters::Call
++    def guard: (Parameters::Call, untyped) -> Parameters::Call
++
++    private
++
++    # : (untyped, bool) -> bool
++    def inspect_value: (untyped, bool) -> bool
++
++    # : (untyped) -> bool
++    def lost_jump?: (untyped) -> bool
++
++    # : (untyped, bool) -> bool
++    def local: (untyped, bool) -> bool
++
++    # An exact suffix can be popped. Once an operation might reorder
++    # or shorten the array, retain any uncertainty without a position.
++    class YieldBuffer
++      # @rbs @tail: Array[bool]
++      # @rbs @unknown: bool
++      attr_reader floor: Integer
++
++      @literal: untyped
++
++      # : (untyped) -> void
++      def initialize: (untyped) -> void
++
++      # : (bool, bool) -> void
++      def write: (bool, bool) -> void
++
++      # : () -> bool
++      def unsafe?: () -> bool
++
++      # : () -> void
++      def invalidate: () -> void
++
++      # A missed effect must not be erased by a later reset. Discard
++      # only the suffix still known to consist of direct pushes.
++      # : (untyped) -> void
++      def overwrite: (untyped) -> void
++
++      # : () -> void
++      def pop: () -> void
++    end
++
++    # A typed block argument may come from the original array type even
++    # after an unknown value was appended. Array#each can visit appends
++    # made after the read, on later iterations of this very block.
++    # : (untyped, Symbol) -> bool
++    def unsafe_yield?: (untyped, Symbol) -> bool
++
++    # : (Array[untyped], untyped, Symbol, Symbol) -> bool
++    def unsafe_iteration?: (Array[untyped], untyped, Symbol, Symbol) -> bool
++
++    # : (untyped, Hash[Symbol, YieldBuffer]) -> YieldBuffer?
++    def array_source: (untyped, Hash[Symbol, YieldBuffer]) -> YieldBuffer?
++
++    # : (untyped, Hash[Symbol, YieldBuffer], bool) -> void
++    def append_effect: (untyped, Hash[Symbol, YieldBuffer], bool) -> void
++
++    # : (untyped, Hash[Symbol, YieldBuffer]) -> void
++    def unknown_array_effect: (untyped, Hash[Symbol, YieldBuffer]) -> void
++
++    # For a read after conditional writes, try both truth values of
++    # one input, tracking copies and writes to its local names.
++    # Require the same checked constructor at the
++    # read on every reachable path. An unknown predicate or unsupported
++    # statement invalidates this proof.
++    # : (untyped) -> bool
++    def same_origin?: (untyped) -> bool
++
++    class LocalReplay
++      class Unsupported < StandardError
++      end
++
++      @truth: bool
++
++      @known: ^(untyped) -> bool
++
++      @predicate: Symbol?
++
++      attr_reader values: Hash[Symbol, untyped]
++
++      # : (Array[Symbol], bool, ^(untyped) -> bool) -> void
++      def initialize: (Array[Symbol], bool, ^(untyped) -> bool) -> void
++
++      # : (untyped) -> bool
++      def branch: (untyped) -> bool
++
++      # : (untyped) -> bool
++      def truth_of: (untyped) -> bool
++
++      # : (untyped) -> bool
++      def statement: (untyped) -> bool
++
++      # : (untyped) -> untyped
++      def value: (untyped) -> untyped
++    end
++
++    # : (untyped, Symbol) -> bool
++    def binds?: (untyped, Symbol) -> bool
++
++    # Index each statement list once. Offsets are positions of direct
++    # children, not source lines: one line can hold several assignments.
++    # : (untyped, untyped, Symbol) -> untyped
++    def previous_write: (untyped, untyped, Symbol) -> untyped
++
++    # : (untyped, Integer, Hash[Symbol, Array[Integer]], ?Array[untyped]) -> void
++    def index_writes: (untyped, Integer, Hash[Symbol, Array[Integer]], ?Array[untyped]) -> void
++  end
++end
+diff --git a/sig/generated/sigfactory/scarp_project.rbs b/sig/generated/sigfactory/scarp_project.rbs
+index c1b80f61..2390ed87 100644
+--- a/sig/generated/sigfactory/scarp_project.rbs
++++ b/sig/generated/sigfactory/scarp_project.rbs
+@@ -72,8 +72,8 @@ module Sigfactory
+     # The calls of a file of the document, as Parameters reads them. A
+     # call scarp builds for the checker's own use is no call of the code.
+     # @rbs file: Hash[String, untyped]
+-    # : (Hash[String, untyped]) -> Array[Parameters::Call]
+-    def self.calls_from: (Hash[String, untyped]) -> Array[Parameters::Call]
++    # : (Hash[String, untyped], ?flow: ReceiverPaths?, ?nodes: Hash[untyped, untyped]) -> Array[Parameters::Call]
++    def self.calls_from: (Hash[String, untyped], ?flow: ReceiverPaths?, ?nodes: Hash[untyped, untyped]) -> Array[Parameters::Call]
+ 
+     # @rbs paths: Array[String]
+     # @rbs untyped: bool
+@@ -189,6 +189,9 @@ module Sigfactory
+     # : (String, String, Hash[String, String], Set[String]) -> void
+     def mirror: (String, String, Hash[String, String], Set[String]) -> void
+ 
++    # : (Hash[String, untyped], Hash[untyped, untyped]) -> ReceiverPaths
++    def receiver_paths: (Hash[String, untyped], Hash[untyped, untyped]) -> ReceiverPaths
++
+     # The parser's tree of a file and each node's parent, read once a check.
+     # @rbs path: String
+     # : (String) -> [untyped, Hash[untyped, untyped]]
+diff --git a/test/hegel/receiver_paths_test.rb b/test/hegel/receiver_paths_test.rb
+new file mode 100644
+index 00000000..b41e32c9
+--- /dev/null
++++ b/test/hegel/receiver_paths_test.rb
+@@ -0,0 +1,44 @@
++# frozen_string_literal: true
++
++require "test_helper"
++require "hegel"
++
++# A short sequential oracle for many reads and writes on the same line.
++# Equal Parser nodes in different positions must not share a supplier.
++class ReceiverPathsPropertyTest < Minitest::Test
++  include Hegel::Syntax::Methods
++
++  def test_each_read_uses_the_latest_reaching_write
++    Hegel.test(test_cases: 100, seed: 1522) do |tc|
++      unknown = { "v" => false, "w" => false }
++      statements = ["v = Left.new", "w = Left.new"]
++      expected = []
++      12.times do
++        dest = tc.draw(sampled_from(%w[v w]))
++        other = dest == "v" ? "w" : "v"
++        rhs, lost = tc.draw(sampled_from([
++          ["Left.new", false], ["flag ? Left.new : Right.new", false],
++          ["flag ? x : Left.new", true], ["flag ? Right.new : x", true],
++          [other, unknown.fetch(other)]
++        ]))
++        statements << "#{dest} = #{rhs}" << "v.stamp" << "w.stamp"
++        unknown[dest] = lost
++        expected.concat(unknown.values)
++      end
++      source = "def run(flag, x); #{statements.join('; ')}; end"
++      tree = Steep::Source.new_parser.parse(Parser::Source::Buffer.new("test", 1, source: source))
++      parents = {}.compare_by_identity
++      queue = [tree]
++      queue.each do |node|
++        node.children.grep(Parser::AST::Node).each do |child|
++          parents[child] = node
++          queue << child
++        end
++      end
++      paths = Sigfactory::ReceiverPaths.new(parents, ->(part) { part.type == :send })
++      reads = tree.children.last.children.select { _1.type == :send }
++      assert_equal expected, reads.map { paths.through_send?(_1) }, source
++      assert_equal expected.reverse, reads.reverse.map { paths.through_send?(_1) }, source
++    end
++  end
++end
+diff --git a/test/receiver_paths_test.rb b/test/receiver_paths_test.rb
+new file mode 100644
+index 00000000..5156c00c
+--- /dev/null
++++ b/test/receiver_paths_test.rb
+@@ -0,0 +1,321 @@
++# frozen_string_literal: true
++
++require "test_helper"
++
++class ReceiverPathsTest < Minitest::Test
++  def test_value_and_receiver
++    bodies = {
++      map: "[1].map { (flag ? Left.new : external).stamp }.first",
++      predicate: "v = Left.new; if (v = flag ? Left.new : external); v.stamp; end",
++      alternate: "v = Left.new; if flag; v = external; 1; else; v.stamp; end",
++      assigned_test: "v = external; if (v = Left.new); v.stamp; else; 1; end",
++      captured: "v = Left.new; [external].each { |z| v = z }; v.stamp",
++      shadow_after: "v = Left.new; [external].each { |v| v = external }; v.stamp",
++      shadow_nested: "v = Left.new; [external].each { |v| [1].each { v = external } }; v.stamp",
++      shadow: "v = Left.new; [external].map { |v| (flag ? Left.new : v).stamp }.first",
++      breaks: "[1].each { break (flag ? Left.new : external).stamp if external }",
++      projected: "[1].map { flag ? Left.new : external }.first.stamp",
++      next_value: "[1].map { next (flag ? Left.new : external).stamp if external; 1 }.first",
++      direct: "(flag ? Left.new : external).stamp",
++      write: "@value = (flag ? Left.new : external).stamp",
++      returned: "return (flag ? Left.new : external).stamp",
++      pair: "return 1, (flag ? Left.new : external).stamp",
++      array: "[(flag ? Left.new : external).stamp]",
++      keyword: "named(arg: (flag ? Left.new : external).stamp)",
++      positional: "copy((flag ? Left.new : external).stamp)",
++      stored: "v = (flag ? Left.new : external).stamp; v",
++      generic: "copy(flag ? Left.new : external).stamp",
++      reverse: "(flag ? external : Right.new).stamp",
++      chain: "item = flag ? Left.new : external; other = item; other.stamp",
++      unsupported: "item = Left.new; item = external if flag; item.stamp",
++      local: "item = flag ? Left.new : external; item.stamp",
++      single: "Left.new.stamp",
++      union: "(flag ? Left.new : Right.new).stamp",
++      known: "item = Left.new; item.stamp",
++      overwritten: "item = flag ? Left.new : external; item = Left.new; item.stamp"
++    }
++    source = <<~SRC
++      class Left
++        def stamp = 1
++      end
++      class Right
++        def stamp = "two"
++      end
++      class Recorder
++        def named(arg:) = arg
++        def copy(x) = x
++        #{bodies.map { |name, body| "def #{name}(flag, external); #{body}; end" }.join("\n  ")}
++      end
++    SRC
++    signature = <<~RBS
++      class Left
++        def stamp: () -> ::Integer
++      end
++      class Right
++        def stamp: () -> ::String
++      end
++      class Recorder
++        def named: [T] (arg: T) -> T
++        def copy: [T] (T) -> T
++        #{bodies.keys.map { |name| "def #{name}: (untyped, untyped) -> untyped" }.join("\n  ")}
++      end
++    RBS
++    check(source, signature) do |rows, writes, calls|
++      %w[map projected next_value predicate captured shadow breaks direct reverse local chain unsupported write generic stored array keyword positional].each do |name|
++        assert_equal "untyped", rows.fetch(name).body, name
++      end
++      assert_equal ["untyped"], rows.fetch("returned").returns
++      assert_equal ["untyped"], rows.fetch("pair").returns
++      assert_equal ["untyped"], calls.select { _1.name == "named" }.map { _1.keywords["arg"] }
++      assert_equal ["untyped", "untyped"], calls.select { _1.name == "copy" }.map { _1.arguments.first.last }
++      assert_equal ["untyped"], writes.map(&:type)
++      %w[single known overwritten alternate assigned_test shadow_after shadow_nested].each { assert_equal "::Integer", rows.fetch(_1).body }
++      assert_includes rows.fetch("union").body, "::String"
++      assert_includes rows.fetch("union").body, "::Integer"
++    end
++  end
++
++  def test_stable_predicate_and_simultaneous_writes
++    rhs = ["Token.new", "other", "(flag ? Token.new : other)", "(flag ? other : Token.new)"]
++    prefix = ["", "v = other; ", "v = Token.new; "]
++    variants = [
++      "v = %s; v.stamp", "v = %s; v = Token.new; v.stamp",
++      "v = %s; z = v; z.stamp", "v = %s; z = v; v = Token.new; z.stamp",
++      "if (v = %s); v.stamp; else; 1; end",
++      "v = %s; [1].map { v.stamp }.first",
++      "v = Token.new; [1].each { v = %s }; v.stamp",
++      "v = Token.new; [1].each { |v| v = %s }; v.stamp",
++      "v = %s; [1].each { |v| v = Token.new }; v.stamp",
++      "v = Token.new; v = %s if flag; v.stamp",
++      "v = %s; v = Token.new unless flag; v.stamp",
++      "v = %s; (flag ? v : Token.new).stamp",
++      "v = %s; z = Token.new; v, z = z, v; z.stamp",
++      "v = %s; [v].first.stamp"
++    ]
++    cases = prefix.product(rhs, variants).each_with_index.to_h do |(start, value, template), index|
++      ["probe_#{index}", start + (template % value)]
++    end
++    cases["reassigned"] = "v = flag ? Token.new : other; flag = true; (flag ? v : Token.new).stamp"
++    cases["different"] = "v = flag ? Token.new : other; (other ? v : Token.new).stamp"
++    check_probes(cases)
++  end
++
++  def test_predicate_writes
++    prefix = ["v = (flag ? Token.new : other); ", "v = (flag ? other : Token.new); "]
++    writes = [
++      "", "flag = !flag;", "flag = true;", "flag = false;", "flag = other;",
++      "flag, other = other, flag;", "flag = !flag if flag;", "[1].each { flag = !flag };",
++      "flip = flag; flag = !flip;", "flag ||= other;", "flag &&= false;",
++      "v, flag = v, !flag;", "binding.local_variable_set(:flag, !flag);"
++    ]
++    uses = [
++      "(flag ? v : Token.new).stamp", "(flag ? Token.new : v).stamp",
++      "v = Token.new if flag; v.stamp", "v = Token.new unless flag; v.stamp"
++    ]
++    cases = {}
++    deferred = []
++    prefix.product(writes, uses).each_with_index do |(start, write, use), index|
++      name = "probe_#{index}"
++      cases[name] = start + write + " " + use
++      # A successful run cannot justify relying on a dynamic operator,
++      # binding mutation or the truth of an arbitrary second input.
++      deferred << name unless ["", "flag = true;", "flag = false;", "flag &&= false;"].include?(write)
++    end
++    cases["saved"] = "v = flag ? Token.new : other; saved = flag; flag = false; v = Token.new unless saved; v.stamp"
++    cases["changed"] = "v = flag ? Token.new : other; saved = flag; flag = true; v = Token.new unless flag; v.stamp"
++    check_probes(cases, deferred)
++  end
++
++  def check_probes(cases, deferred = [])
++    source = <<~SRC
++      class Token
++        def stamp = 1
++      end
++      class Collector
++        #{cases.map { |name, body| "def #{name}(flag, other); #{body}; end" }.join("\n  ")}
++      end
++    SRC
++    signature = <<~RBS
++      class Token
++        def stamp: () -> Integer
++      end
++      class Collector
++        #{cases.keys.map { |name| "def #{name}: (bool, untyped) -> untyped" }.join("\n  ")}
++      end
++    RBS
++    scope = Module.new
++    scope.module_eval(source)
++    outside = Object.new
++    def outside.stamp = :foreign
++    instance = scope::Collector.new
++    check(source, signature) do |rows, _|
++      cases.each do |name, body|
++        results = [true, false].map { instance.public_send(name, _1, outside) }
++        expected = (results.include?(:foreign) || deferred.include?(name)) ? "untyped" : "::Integer"
++        assert_equal expected, rows.fetch(name).body, body
++      end
++    end
++  end
++
++  def test_permit_requires_every_receiver
++    source = <<~SRC
++      class Filter
++        def direct = params.permit(:name)
++        def mix(flag, x) = (flag ? params : x).permit(:name)
++        def reverse(flag, x) = (flag ? x : params).permit(:name)
++        def local(flag, x)
++          p = flag ? x : params
++          p.permit(:name)
++        end
++      end
++    SRC
++    signature = <<~RBS
++      module ActionController
++        class Parameters
++          def permit: (*Symbol) -> ::ActionController::Parameters
++        end
++      end
++      class Filter
++        def params: () -> ::ActionController::Parameters
++        def direct: () -> untyped
++        def mix: (untyped, untyped) -> untyped
++        def reverse: (untyped, untyped) -> untyped
++        def local: (untyped, untyped) -> untyped
++      end
++    RBS
++    check(source, signature) do |rows, _|
++      assert_equal "::ActionController::Parameters", rows.fetch("direct").body
++      %w[mix reverse local].each { assert_equal "untyped", rows.fetch(_1).body }
++    end
++  end
++
++  def test_each_revisits_appends_even_after_a_send
++    mutations = {
++      direct: ["a << other", "", true],
++      copied: ["b = a; b << other", "", true],
++      during: ["", "a << other if a.length == 1", true],
++      captured: ["b = a", "b << other if b.length == 1", true],
++      rebound: ["b = a; b = [Ticket.new]; b << other", "", false],
++      unrelated: ["b = [Ticket.new]; b << other", "", false],
++      length: ["b = a; b << Ticket.new", "a << other if a.length == 1", false],
++      shortened: ["a << Ticket.new; a.pop", "a << other if a.length == 1", true],
++      supplied: ["a << other", "", false]
++    }
++    source = +"class Ticket; end\nclass Relay\n"
++    signature = +"class Ticket\nend\nclass Relay\n  def consume: (untyped) -> untyped\n"
++    mutations.each do |name, (prefix, suffix, _)|
++      source << "  def #{name}(other); a = [Ticket.new]; #{prefix}; a.each { |x| consume(x); #{suffix} }; end\n"
++      signature << "  def #{name}: (#{name == :supplied ? "Ticket" : "untyped"}) -> untyped\n"
++    end
++    source << "  def consume(x) = x\nend\n"
++    signature << "end\n"
++    check(source, signature) do |_, _, calls|
++      inputs = calls.select { _1.name == "consume" }.sort_by(&:line)
++      assert_equal mutations.size, inputs.size
++      mutations.zip(inputs).each do |(name, (_, _, unsafe)), call|
++        assert_equal unsafe ? "untyped" : "::Ticket", call.arguments.first.last, name.to_s
++      end
++    end
++  end
++
++  def test_array_edits_and_iteration_modes
++    writes = [
++      "a << other", "a.append(other)", "a.push(other)", "a.unshift(other)",
++      "a[0] = other", "a.concat([other])", "a.replace([other])", "a.insert(0, other)",
++      "b = a; b << other", "b, c = a, nil; b << other", "a << other if other",
++      "a << other unless other.nil?", "a << other; a = [Ticket.new]", "a.clear; a << other",
++      "a << other; a.pop", "a << Ticket.new"
++    ]
++    reads = [
++      "a.each { |x| consume(x) }", "a.map { |x| consume(x) }",
++      "a.each_with_index { |x, i| consume(x) }", "return a.each { |x| consume(x) }",
++      "a.each { consume(_1) }", "a.each { |x| y = x; consume(y) }"
++    ]
++    cases = writes.product(reads).each_with_index.to_h do |(write, read), index|
++      ["probe_#{index}", "a = [Ticket.new]; #{write}; #{read}"]
++    end
++    check_iteration_cases(cases)
++  end
++
++  def test_argument_and_predicate_effects
++    cases = {}
++    [0, 1, 2].product(%w[a b], [false, true], [false, true]).each do |n, name, injected, inside|
++      extra = injected ? ", &(#{name} << other if #{name}.length == 1; nil)" : ""
++      edit = "a << Ticket.new if a.length.==(#{n}#{extra})"
++      body = inside ? "a.each { |x| consume(x); #{edit} }" : "#{edit}; a.each { |x| consume(x) }"
++      cases["probe_#{cases.size}"] = "a = [Ticket.new]; b = a; #{body}"
++    end
++    [
++      "a.push((b << other; Ticket.new)); a.pop",
++      "a << Ticket.new if (b << other; false)",
++      "a << Ticket.new if a.length.==(0, &(b << other; nil))",
++      "a[0] = (b << other; Ticket.new)",
++      "b.push(other).pop(0)", "a << other; a.push(&nil); a.pop",
++      "(a << other).pop", "a << other; a.reverse!; a.pop",
++      "a << other; a.clear; a << Ticket.new", "a.tap { |z| z << other }",
++      "1.times { a << other }", "[other].each { |v| a << v }",
++      "a.concat([other]).reverse!", "a.fill(other)", "a.map! { other }"
++    ].each do |edit|
++      cases["probe_#{cases.size}"] = "a = [Ticket.new]; b = a; #{edit}; a.each { |x| consume(x) }"
++    end
++    check_iteration_cases(cases)
++  end
++
++  def test_array_bindings_and_shadowing
++    writes = [
++      "c = [(a << other; Ticket.new)]", "b,c = nil, (a << other; nil)",
++      "c = (a << other; nil)", "a = a.push(other)", "a = (a << other; a)",
++      "b = a; a = b.tap { |z| z << other }", "a.push(other) if other", "a[0] = other if other",
++      "a = [Ticket.new, other]", "b = a; c = b; c << other",
++      "b = a if other; b << other", "b = [Ticket.new]; b = a if other; b << other",
++      "b = [Ticket.new]; a = b if other; b << other", "b = [Ticket.new]; b, a = a, b if other; b << other",
++      "a.define_singleton_method(:pop) { nil }; a << other; a.pop",
++      "b = a; b.reverse!", "a.length", "a.size", "a.each { |x| x }", "a.dup", "a.empty?"
++    ]
++    reads = ["a.each { |x| consume(x) }", "a.each { |a| consume(a) }"]
++    cases = writes.product(reads).each_with_index.to_h do |(write, read), index|
++      ["probe_#{index}", "a = [Ticket.new]; #{write}; #{read}"]
++    end
++    check_iteration_cases(cases)
++  end
++
++  def check_iteration_cases(cases)
++    source = +"class Ticket; end\nclass Relay\n"
++    signature = +"class Ticket\nend\nclass Relay\n  def consume: (untyped) -> untyped\n"
++    cases.each do |name, code|
++      source << "  def #{name}(other); #{code}; end\n"
++      signature << "  def #{name}: (untyped) -> untyped\n"
++    end
++    source << "  def consume(x) = x\nend\n"
++    signature << "end\n"
++    scope = Module.new
++    scope.module_eval(source)
++    relay = scope::Relay.new
++    observed = []
++    relay.define_singleton_method(:consume) { |item| observed << item.class }
++    check(source, signature) do |_, _, calls|
++      inputs = calls.select { _1.name == "consume" }.sort_by(&:line)
++      assert_equal cases.size, inputs.size
++      cases.zip(inputs).each do |(name, code), call|
++        observed.clear
++        relay.public_send(name, :outside)
++        expected = observed.include?(Symbol) ? "untyped" : "::Ticket"
++        assert_equal expected, call.arguments.first.last, code
++      end
++    end
++  end
++
++  def check(source, signature)
++    Dir.mktmpdir do |root|
++      File.write("#{root}/Steepfile", "target :app do\n  signature 'source.rbs'\n  check 'sample.rb'\nend\n")
++      File.write("#{root}/source.rbs", signature)
++      File.write("#{root}/sample.rb", source)
++      checkers = [Sigfactory::Project]
++      checkers << Sigfactory::ScarpProject if Sigfactory::ScarpProject.results_supported?
++      checkers.each do |checker|
++        project = checker.new(root)
++        yield project.results(["sample.rb"]).to_h { [_1.name, _1] }, project.assignments(["sample.rb"]), project.calls(["sample.rb"])
++      end
++    end
++  end
++end
+diff --git a/verification/targets/exit_constraints.rb b/verification/targets/exit_constraints.rb
+deleted file mode 100644
+index a88329b8..00000000
+--- a/verification/targets/exit_constraints.rb
++++ /dev/null
+@@ -1,147 +0,0 @@
+-# frozen_string_literal: true
+-
+-# Recover normal exits hidden by simultaneous probes. A missing branch
+-# contributes nil. A missing proof blocks the entire method.
+-require_relative "rescue_exits"
+-
+-module OwnResults
+-  class ExitConstraints < RescueExits
+-    # Require the same call sites, preserving each known dispatch and
+-    # result. A gain elsewhere cannot compensate for a lost position.
+-    def self.preserves?(before, after)
+-      sites = lambda do |doc|
+-        doc.fetch("files").flat_map do |file|
+-          Array(file["calls"]).map do |call|
+-            [[file["path"], call["start"], call["end"], call["method_name"]], call]
+-          end
+-        end
+-      end
+-      old = sites.call(before)
+-      fresh = sites.call(after)
+-      return false unless old.map(&:first).tally == fresh.map(&:first).tally
+-
+-      [false, true].all? do |exact|
+-        known = lambda do |rows|
+-          rows.filter_map do |site, call|
+-            next unless call["kind"] == "typed"
+-            next if exact && call["return_type"] == "untyped"
+-            [site, call["method_decls"], exact && call["return_type"]]
+-          end.tally
+-        end
+-        counts = known.call(fresh)
+-        known.call(old).all? { |key, n| counts.fetch(key, 0) >= n }
+-      end
+-    end
+-
+-    def initialize(app, document)
+-      super
+-      @unique = document.fetch("files").map { _1.fetch("path") }.tally
+-    end
+-
+-    def solve(path, method)
+-      file = @files[path]
+-      return unless @unique[path] == 1 && file["status"] == "typed"
+-      return unless method.body.is_a?(Prism::StatementsNode)
+-
+-      # Only top-level guard returns and structural tail returns are
+-      # consumed below. Reject an escape hidden in any other expression.
+-      prefix = method.body.body.dup
+-      tail = prefix.pop
+-      values = []
+-      prefix.each do |statement|
+-        next unless OwnResults.early_exit?(statement)
+-
+-        return unless statement.is_a?(Prism::IfNode) || statement.is_a?(Prism::UnlessNode)
+-        return if alternate(statement) || OwnResults.early_exit?(statement.predicate)
+-        arm = statement.statements&.body
+-        return unless arm&.one? && arm.first.is_a?(Prism::ReturnNode)
+-
+-        values.concat(leaves(arm.first))
+-      end
+-      values.concat(leaves(tail))
+-      exits = values.map do |node|
+-        return if node && OwnResults.early_exit?(node)
+-
+-        case node
+-        when nil, Prism::NilNode then [:literal, "nil"]
+-        when Prism::StringNode, Prism::InterpolatedStringNode then [:literal, "::String"]
+-        when Prism::IntegerNode then [:literal, "::Integer"]
+-        when Prism::TrueNode then [:literal, "true"]
+-        when Prism::FalseNode then [:literal, "false"]
+-        else
+-          # A declaration may say nothing about out-of-domain inputs.
+-          return unless node.is_a?(Prism::CallNode) && !node.arguments
+-          send_at(file, node) or return
+-        end
+-      end
+-      types = exits.map(&:last) - ["bot"]
+-      [exits, OwnResults.union(types)] unless types.empty?
+-    end
+-
+-    def proposals(source, methods, typed)
+-      proposals = {}
+-      source.defs.group_by { |_, facts| facts.path unless facts == :twice }.each do |path, entries|
+-        next unless path
+-        keys = entries.map(&:first).to_set - typed.keys
+-        next if keys.empty?
+-
+-        tree = Prism.parse_file(File.join(@app, path))
+-        next unless tree.success?
+-        tree.value.statements.body.grep(Prism::ClassNode).each do |klass|
+-          next unless klass.constant_path.is_a?(Prism::ConstantReadNode) && klass.body.is_a?(Prism::StatementsNode)
+-          klass.body.body.grep(Prism::DefNode).each do |method|
+-            next if method.receiver || method.name == :initialize || method.name.to_s.end_with?("=")
+-
+-            key = "::#{klass.constant_path.name}##{method.name}"
+-            line = methods[key]
+-            next unless keys.include?(key) && line && !line.overloaded && line.text.end_with?(" -> untyped\n")
+-            proof = solve(path, method)
+-            proposals[key] = proof if proof
+-          end
+-        end
+-      end
+-      proposals
+-    end
+-
+-    private
+-
+-    def alternate(node)
+-      node.is_a?(Prism::UnlessNode) ? node.else_clause : node.subsequent
+-    end
+-
+-    # Leave unsupported expressions intact. They cannot match a typed
+-    # call at the same span. Never drop an unrecognised arm.
+-    def leaves(node)
+-      case node
+-      when Prism::StatementsNode
+-        return [node] if node.body[0...-1].any? { OwnResults.early_exit?(_1) }
+-        leaves(node.body.last)
+-      when Prism::ElseNode
+-        leaves(node.statements)
+-      when Prism::IfNode, Prism::UnlessNode
+-        return [node] if OwnResults.early_exit?(node.predicate)
+-        leaves(node.statements) + leaves(alternate(node))
+-      when Prism::CaseNode
+-        return [node] if node.predicate && OwnResults.early_exit?(node.predicate)
+-        arms = node.conditions.flat_map do |arm|
+-          return [node] if arm.conditions.any? { OwnResults.early_exit?(_1) }
+-          leaves(arm.statements)
+-        end
+-        arms + leaves(node.else_clause)
+-      when Prism::ReturnNode
+-        args = node.arguments&.arguments || []
+-        args.size <= 1 ? leaves(args.first) : [node]
+-      when Prism::LocalVariableWriteNode, Prism::InstanceVariableWriteNode
+-        leaves(node.value)
+-      when Prism::CallNode
+-        if node.attribute_write? && !node.safe_navigation? && !node.block && !OwnResults.early_exit?(node)
+-          rhs = node.arguments&.arguments&.last
+-          return leaves(rhs) if rhs
+-        end
+-        [node]
+-      else
+-        [node]
+-      end
+-    end
+-  end
+-end
+diff --git a/verification/targets/exit_constraints_test.rb b/verification/targets/exit_constraints_test.rb
+deleted file mode 100644
+index 1643669f..00000000
+--- a/verification/targets/exit_constraints_test.rb
++++ /dev/null
+@@ -1,170 +0,0 @@
+-# frozen_string_literal: true
+-
+-# Exercise normal exits and rejected evidence without booting Rails.
+-require "minitest/autorun"
+-require "hegel"
+-require_relative "own_results"
+-require_relative "exit_constraints"
+-
+-class ExitConstraintsTest < Minitest::Test
+-  include Hegel::Syntax::Methods
+-
+-  def solve(body)
+-    tree = Prism.parse("def pick(x); #{body}; end")
+-    assert_empty tree.errors
+-    file = { "path" => "cart.rb", "status" => "typed" }
+-    OwnResults::ExitConstraints.new(".", { "files" => [file] }).solve("cart.rb", tree.value.statements.body.first)&.last
+-  end
+-
+-  def test_unknown_is_not_an_absent_else
+-    assert_equal "(::Integer | nil)", solve("1 unless x")
+-    assert_equal "(nil | ::String | ::Integer)", solve('return if x; case x; when 1; @a = "a"; else 2; end')
+-    assert_equal "::String", solve('x[0] = "fruit"')
+-    assert_equal "(false | true)", solve("if x; return false; else true; end")
+-    Hegel.test(test_cases: 30, seed: 54) do |tc|
+-      n = tc.draw(integers(min_value: 1, max_value: 10))
+-      arms = (1..n).map { |i| "when #{i}; #{i}" }
+-      assert_equal "::Integer", solve("case x; #{arms.join('; ')}; else 0; end")
+-      arms[tc.draw(integers(min_value: 0, max_value: n - 1))] += "; x"
+-      assert_nil solve("case x; #{arms.join('; ')}; else 0; end")
+-    end
+-  end
+-
+-  def test_escapes_external_values_and_conditional_writes
+-    ['return x if x; 1', 'x.each { return x }; 1', 'x&.label = "a"', 'x ||= 1',
+-     'begin; 1; ensure; return x; end', 'return *x', 'x ? 1 : !x', 'eval(x); 1',
+-     'if x; return x; 1; else 2; end', 'x[0] = x', 'x.foo = 1, 2'].each do |body|
+-      assert_nil solve(body), body
+-    end
+-  end
+-
+-  def test_losing_one_call_cannot_be_paid_for_by_another
+-    doc = ->(*calls) { { "files" => [{ "path" => "cart.rb", "calls" => calls }] } }
+-    call = { "kind" => "typed", "method_decls" => ["::Cart#cost"], "return_type" => "::Integer" }
+-    open_call = call.merge("return_type" => "untyped")
+-    check = OwnResults::ExitConstraints.method(:preserves?)
+-    assert check.call(doc[open_call], doc[call])
+-    refute check.call(doc[call], doc[open_call])
+-    refute check.call(doc[call, open_call], doc[call, call.merge("kind" => "error")])
+-    refute check.call(doc[call], doc[call.merge("start" => { "line" => 1 })])
+-  end
+-end
+-
+-# The usual probe has no fallthrough mismatch when all arms return.
+-# Only signature regeneration is substituted, to isolate the checker.
+-class ExitComparisonTest < Minitest::Test
+-  def test_all_returns_reach_the_caller_and_a_changed_check_rolls_back
+-    Dir.mktmpdir do |work|
+-      app = "#{work}/shop"
+-      FileUtils.mkdir_p("#{app}/app")
+-      FileUtils.mkdir_p("#{app}/sig/sigfactory")
+-      File.write("#{app}/Steepfile", <<~FILE)
+-        target :shop do
+-          signature "sig"
+-          check "app"
+-        end
+-      FILE
+-      File.write("#{app}/app/cart.rb", <<~SRC)
+-        class Cart
+-          def pack(x)
+-            return if x.nil?
+-            if x
+-              return "a"
+-            else
+-              return "b"
+-            end
+-          end
+-          def count(x)
+-            pack(x)&.size
+-          end
+-        end
+-      SRC
+-      file = "#{app}/sig/sigfactory/cart.rbs"
+-      original = <<~RBS
+-        class ::Cart
+-          def pack: (untyped x) -> untyped
+-          def count: (untyped x) -> untyped
+-        end
+-      RBS
+-      File.write(file, original)
+-      runner = OwnResults.dup
+-      runner.define_singleton_method(:sh) do |dir, *cmd|
+-        next OwnResults.sh(dir, *cmd) unless cmd.last == "rbs"
+-
+-        members = File.read("#{dir}/sig/own_results/results.rbs").scan(/def (\w+):/).flatten
+-        File.write(file, original.lines.reject { |line| members.any? { line.include?("def #{_1}:") } }.join)
+-        ["", true]
+-      end
+-      source = OwnResults::Source.new(app)
+-      typed = {}
+-      assert_equal 0, runner.round(app, work, source, typed, {}, 1).first
+-      before = runner.scarp(app, "#{work}/calls-after.json", calls: true)
+-      changed = Marshal.load(Marshal.dump(before))
+-      changed["files"].first["diagnostics"] << { "code" => "extra" }
+-      assert_same changed, runner.solve_exits(app, work, source, typed, {}, changed)
+-      assert_empty typed
+-      assert_equal original, File.read(file)
+-      after = runner.solve_exits(app, work, source, typed, {}, before)
+-      assert_equal({ "::Cart#pack" => "(nil | ::String)" }, typed.transform_values(&:last))
+-      assert_equal 2, OwnResults.untyped_calls(before)
+-      assert_equal 1, OwnResults.untyped_calls(after)
+-      assert_equal ["::String#size"], after["files"].flat_map { Array(_1["calls"]) }.find { _1["method_name"] == "size" }["method_decls"]
+-    end
+-  end
+-end
+-
+-# A call record can survive a declaration change in an incremental
+-# client. Rebuild the proof against the current declaration each time.
+-class ExitDependencyTest < Minitest::Test
+-  def test_retract_and_recover_at_the_same_call
+-    Dir.mktmpdir do |app|
+-      FileUtils.mkdir_p("#{app}/app")
+-      FileUtils.mkdir_p("#{app}/sig/sigfactory")
+-      File.write("#{app}/app/cart.rb", "class Cart\n def label(x)\n x ? title : 'none'\n end\nend")
+-      source = OwnResults::Source.new(app)
+-      call = { "method_name" => "title", "start" => { "line" => 3, "column" => 5 },
+-               "end" => { "line" => 3, "column" => 10 }, "kind" => "typed",
+-               "return_type" => "::String", "method_decls" => ["::Cart#title"] }
+-      doc = { "files" => [{ "path" => "app/cart.rb", "status" => "typed", "calls" => [call] }] }
+-      types = %w[::String untyped ::String].map do |type|
+-        File.write("#{app}/sig/sigfactory/cart.rbs", <<~RBS)
+-          class ::Cart
+-            def label: (untyped) -> untyped
+-            def title: () -> #{type}
+-          end
+-        RBS
+-        reader = OwnResults::ExitConstraints.new(app, doc)
+-        reader.proposals(source, OwnResults.skeleton(app).first, {}).dig("::Cart#label", 1)
+-      end
+-      assert_equal ["::String", nil, "::String"], types
+-    end
+-  end
+-
+-  class Basket
+-    def initialize
+-      @rows = { a: { name: "pear" } }
+-    end
+-
+-    def each
+-      @rows.each do |_, row|
+-        @row = row
+-        yield self
+-      end
+-    end
+-
+-    def name = @row[:name]
+-  end
+-
+-  def test_the_return_of_each_exposes_a_writable_alias
+-    basket = Basket.new
+-    names = []
+-    shared = basket.each { |item| names << item.name }
+-    shared[:a] = { name: false }
+-    basket.each { |item| names << item.name }
+-    assert_equal ["pear", false], names
+-
+-    method = Prism.parse("def name = @row[:name]").value.statements.body.first
+-    doc = { "files" => [{ "path" => "cart.rb", "status" => "typed" }] }
+-    assert_nil OwnResults::ExitConstraints.new(".", doc).solve("cart.rb", method)
+-  end
+-end
+diff --git a/verification/targets/own_results.rb b/verification/targets/own_results.rb
+index 3df6eccb..21c38d86 100644
+--- a/verification/targets/own_results.rb
++++ b/verification/targets/own_results.rb
+@@ -428,41 +428,6 @@ module OwnResults
+     end
+   end
+ 
+-  def self.solve_exits(app, work, source, typed, ivars, document)
+-    require_relative "exit_constraints"
+-    methods, headers = skeleton(app)
+-    reader = ExitConstraints.new(app, document)
+-    proofs = reader.proposals(source, methods, typed)
+-    File.write("#{work}/exit-proofs.json", JSON.pretty_generate(proofs))
+-    return document if proofs.empty?
+-
+-    extra = proofs.to_h do |key, (_, type)|
+-      [key, [methods.fetch(key).text.delete_suffix(" -> untyped\n"), type]]
+-    end
+-    refresh = lambda do |results|
+-      write_own(app, source.kinds, headers, results, ivars)
+-      out, ok = sh(app, "bundle", "exec", "sigfactory", "rbs")
+-      raise "sigfactory rbs failed: #{out}" unless ok
+-    end
+-    output = "#{work}/calls-exits.json"
+-    accepted = false
+-    begin
+-      refresh.call(typed.merge(extra))
+-      trial = scarp(app, output, calls: true)
+-      again = ExitConstraints.new(app, trial)
+-      return document unless reader.diagnostics == again.diagnostics
+-      return document unless proofs == again.proposals(source, methods, typed)
+-      return document unless ExitConstraints.preserves?(document, trial)
+-
+-      FileUtils.mv(output, "#{work}/calls-after.json")
+-      typed.merge!(extra)
+-      accepted = true
+-      trial
+-    ensure
+-      refresh.call(typed) unless accepted
+-    end
+-  end
+-
+   def self.observations(converged, env = ENV)
+     passes = {}
+     %i[self_results isolated_results rescue_exits forward_results].each do |name|
+@@ -517,11 +482,6 @@ module OwnResults
+       after = rescued(copy, work, source, typed, ivars, after)
+       passes[:rescue_exits][:accepted] = typed.size - previous
+     end
+-    if ENV["SIGFACTORY_EXIT_CONSTRAINTS"] == "1"
+-      previous = typed.size
+-      after = solve_exits(copy, work, source, typed, ivars, after) if converged
+-      passes[:exit_constraints] = { enabled: true, status: converged ? "ran" : "not_converged", accepted: typed.size - previous }
+-    end
+     after_lines = check_lines(copy, "#{work}/check-after.jsonl")
+     if passes[:forward_results][:enabled]
+       require_relative "forwarded_results"
+diff --git a/verification/targets/result_switches_test.rb b/verification/targets/result_switches_test.rb
+index ae8c24b5..e3d50685 100644
+--- a/verification/targets/result_switches_test.rb
++++ b/verification/targets/result_switches_test.rb
+@@ -5,7 +5,7 @@ require "minitest/autorun"
+ require "yaml"
+ 
+ class ResultSwitchesTest < Minitest::Test
+-  SWITCHES = %w[forward_results self_results isolated_results exit_constraints rescue_exits].freeze
++  SWITCHES = %w[forward_results self_results isolated_results rescue_exits].freeze
+ 
+   def setup
+     dir = File.expand_path("../../.github/workflows", __dir__)

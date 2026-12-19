@@ -1,0 +1,551 @@
+diff --git a/lib/sigfactory/delegate_evidence.rb b/lib/sigfactory/delegate_evidence.rb
+index a48e8958..b7a4fa3f 100644
+--- a/lib/sigfactory/delegate_evidence.rb
++++ b/lib/sigfactory/delegate_evidence.rb
+@@ -11,7 +11,6 @@ module Sigfactory
+     NAME = Module.instance_method(:name) #: UnboundMethod
+ 
+     # @rbs @calls: Array[[Module, UnboundMethod, String, String]]
+-    # @rbs @results: Array[[Module, UnboundMethod, String, String, bool]]
+     # @rbs @delegate: UnboundMethod?
+     # @rbs @generate: UnboundMethod?
+     # @rbs @engine: Module?
+@@ -19,7 +18,6 @@ module Sigfactory
+     #: () -> void
+     def initialize
+       @calls = [] #: Array[[Module, UnboundMethod, String, String]]
+-      @results = []
+       @delegate = nil
+       @generate = nil
+       @engine = nil
+@@ -70,7 +68,6 @@ module Sigfactory
+     rescue NameError, ArgumentError, NotImplementedError
+       stop
+       @calls.clear
+-      @results.clear
+     end
+ 
+     # @rbs @outer: TracePoint?
+@@ -97,8 +94,7 @@ module Sigfactory
+ 
+       frame = event.binding or return
+       return unless frame.local_variable_get(:owner).equal?(owner)
+-      return if frame.local_variable_get(:private)
+-      nullable = !!frame.local_variable_get(:allow_nil)
++      return if frame.local_variable_get(:private) || frame.local_variable_get(:allow_nil)
+ 
+       receiver = frame.local_variable_get(:to)
+       methods = frame.local_variable_get(:methods)
+@@ -112,41 +108,13 @@ module Sigfactory
+         method = LOOKUP.bind_call(owner, name)
+         next unless method.owner.equal?(owner) && units.include?(RubyVM::InstructionSequence.of(method))
+ 
+-        @results << [owner, method, receiver.to_s, original.to_s, nullable]
+-        @calls << [owner, method, receiver.to_s, original.to_s] unless nullable
++        @calls << [owner, method, receiver.to_s, original.to_s]
+       end
+     rescue NameError
+       # A different generator or a hook may have removed a name.
+       nil
+     end
+ 
+-    # Only the installed generation is a witness. A class discarded by
+-    # the loader, another def on the same line or an alias is insufficient.
+-    #: () -> Array[Hash[Symbol, untyped]]
+-    def results
+-      engine = @engine
+-      return [] unless engine && @delegate == LOOKUP.bind_call(Module, :delegate) && @generate == LOOKUP.bind_call(engine, :generate)
+-
+-      @results.filter_map do |owner, method, to, original, nullable|
+-        name = NAME.bind_call(owner)
+-        next unless name && name.match?(/\A[A-Z]\w*(?:::[A-Z]\w*)*\z/)
+-        next unless method == LOOKUP.bind_call(owner, method.name)
+-        current = Object #: Module
+-        name.split("::").each do |part|
+-          break unless current.const_defined?(part, false) && !current.autoload?(part, false)
+-          child = current.const_get(part, false)
+-          break unless child.is_a?(Module)
+-          current = child
+-        end
+-        next unless current.equal?(owner)
+-        { owner: "::#{name}", name: method.name.to_s, to: to, method: original, allow_nil: nullable }
+-      rescue NameError
+-        next
+-      end.uniq
+-    rescue NameError
+-      []
+-    end
+-
+     # A collection reader must still be the one Rails installed. An
+     # override on the model can return an unrelated object.
+     # @rbs models: Array[untyped]
+diff --git a/lib/sigfactory/facts.rb b/lib/sigfactory/facts.rb
+index 92b1c0d3..f71fb044 100644
+--- a/lib/sigfactory/facts.rb
++++ b/lib/sigfactory/facts.rb
+@@ -30,7 +30,6 @@ module Sigfactory
+     :referenced, #: Array[Facts::Reference]?
+     :indexed, #: Hash[String, String]
+     :delegate_links, #: Hash[String, String]
+-    :delegate_results, #: Array[Facts::InstalledDelegate]
+     :installations, #: Hash[String, String]
+     :libraries, #: Facts::Libraries?
+     :bodies, #: Array[Facts::Body]?
+@@ -578,14 +577,6 @@ end
+     # the app's helper modules they mix in, by name, nearest first, and the
+     # methods helper_method hands them from the controller. owner is the
+     # controller or the mailer, as "::Name".
+-    InstalledDelegate = Data.define(
+-      :owner, #: String
+-      :name, #: String
+-      :to, #: String
+-      :method, #: String
+-      :allow_nil #: bool
+-    )
+-
+     View = Data.define(
+       :owner, #: String
+       :helpers, #: Array[String]
+@@ -850,7 +841,6 @@ end
+         referenced: referenced&.map(&:to_h),
+         indexed: indexed,
+         delegate_links: delegate_links,
+-        **(delegate_results.empty? ? {} : { delegate_results: delegate_results.map(&:to_h) }),
+         installations: installations,
+         libraries: libraries&.to_h,
+         bodies: bodies&.map(&:to_h),
+@@ -937,10 +927,6 @@ end
+           outside: self["outside"].value.nil? ? nil : each("outside") { Outside.new(library: _1.optional("library", String), namespace: _1["namespace"].namespace, app_methods: _1.each("app_methods") { |method| method.defined_method }) },
+           referenced: self["referenced"].value.nil? ? nil : each("referenced") { Reference.new(path: _1.fetch("path", String), nesting: _1.each("nesting") { |name| name.as(String) }) },
+           indexed: fetch("indexed", Hash).to_h { |text, name| [text, Reader.new(name, "facts.indexed[#{text.inspect}]").as(String)] },
+-          delegate_results: fetch_keys.include?("delegate_results") ? each("delegate_results") do |row|
+-            InstalledDelegate.new(owner: row.fetch("owner", String), name: row.fetch("name", String), to: row.fetch("to", String),
+-                                  method: row.fetch("method", String), allow_nil: row.boolean("allow_nil"))
+-          end : [],
+           delegate_links: fetch("delegate_links", Hash).to_h { |text, name| [text, Reader.new(name, "facts.delegate_links[#{text.inspect}]").as(String)] },
+           installations: fetch("installations", Hash).to_h { |text, name| [text, Reader.new(name, "facts.installations[#{text.inspect}]").as(String)] },
+           libraries: self["libraries"].value.nil? ? nil : self["libraries"].then { |found| Libraries.new(asked: found.each("asked") { _1.as(String) }, loaded: found.each("loaded") { _1.as(String) }, read: found.each("read") { _1.as(String) }) },
+diff --git a/lib/sigfactory/reflect.rb b/lib/sigfactory/reflect.rb
+index 7484ac65..7b86a015 100644
+--- a/lib/sigfactory/reflect.rb
++++ b/lib/sigfactory/reflect.rb
+@@ -352,7 +352,7 @@ def self.spec_constants = @spec_constants
+         forwarding = HelperEvidence.new
+       end
+       evidence = nil #: DelegateEvidence?
+-      if Sigfactory.trace_delegates || Sigfactory.types_from_bodies
++      if Sigfactory.trace_delegates
+         require_relative "delegate_evidence"
+         evidence = DelegateEvidence.new
+       end
+@@ -419,10 +419,6 @@ def self.spec_constants = @spec_constants
+       # app holds them by now.
+       expansions = expansions(asked["typed_methods"], asked["expansions"])
+       object = application_object
+-      proxy_links = {} #: Hash[String, String]
+-      delegate_results = [] #: Array[Hash[Symbol, untyped]]
+-      proxy_links = evidence.links(models) if evidence && Sigfactory.trace_delegates
+-      delegate_results = evidence.results if evidence && Sigfactory.types_from_bodies
+       facts = {
+         sigfactory: 67,
+         read_from: "app",
+@@ -444,8 +440,7 @@ def self.spec_constants = @spec_constants
+                                                                     typed + enclosing + expanded_classes(expansions) + [*object&.fetch(:superclass)]),
+         referenced: referenced,
+         indexed: indexed(reader, referenced || []),
+-        delegate_links: proxy_links,
+-        delegate_results: delegate_results,
++        delegate_links: evidence&.links(models) || {},
+         installations: installations(root, inputs),
+         libraries: libraries,
+         bodies: nil,
+diff --git a/lib/sigfactory/results.rb b/lib/sigfactory/results.rb
+index 9df700f0..72a42083 100644
+--- a/lib/sigfactory/results.rb
++++ b/lib/sigfactory/results.rb
+@@ -217,10 +217,19 @@ module Sigfactory
+         type, reason = verdict(method, read.fetch([method.owner, method.name, method.singleton], []), blocks, readers:, variables: held)
+         [method, Decision.new(owner: method.owner, name: method.name, singleton: method.singleton, type: type, reason: reason, pure: false)]
+       end #: Array[[Method, Decision]]
+-      # Body verdicts are local evidence. A peer generated by Rails can
+-      # still be waiting for a target. Compare families only once all
+-      # reachable generated results have settled.
+-      kept = decided.map(&:last)
++      types = decided.to_h { |pair| [[pair[0].owner, pair[0].name, pair[0].singleton], pair[1].type] } #: Hash[[String, String, bool], String?]
++      kept = decided.map do |pair|
++        method = pair[0]
++        decision = pair[1]
++        next decision if method.family.empty? || decision.type.nil?
++
++        family = [method.owner, *method.family].sort
++        agreed = family.map { types[[_1, method.name, method.singleton]] }
++        next decision if agreed.none?(&:nil?) && agreed.uniq.size == 1
++
++        decision.with(type: nil, reason: "the methods of its family (#{family.join(", ")}) do not all get one result type, so sigfactory leaves its result untyped")
++      end #: Array[Decision]
++      return kept if forwards.empty? && unforwarded.empty? && class_forwards.empty? && class_unforwarded.empty? && delegations.empty?
+ 
+       # Start generated methods without assumptions. Discover both edges
+       # of a delegate as its receiver settles. A helper can itself depend
+@@ -269,10 +278,7 @@ module Sigfactory
+           else
+             next
+           end
+-        deps.each do |dep|
+-          # Model readers supplied by written have no method decision.
+-          (users[dep] ||= Set.new) << id if final.key?(dep)
+-        end
++        deps.each { |dep| (users[dep] ||= Set.new) << id }
+         final[id] = answer
+         queue.concat(users.fetch(id, Set.new).to_a) if answer.type
+       end
+@@ -302,17 +308,6 @@ module Sigfactory
+           revoked << user
+         end
+       end
+-      # Equality of return types does not imply repeatable reads.
+-      # Invalidate that separate property along the same reverse edges.
+-      unstable = users.keys.reject { final[_1]&.pure }
+-      unstable.each do |id|
+-        users.fetch(id, Set.new).each do |user|
+-          decision = final.fetch(user)
+-          next unless decision.pure
+-          final[user] = decision.with(pure: false)
+-          unstable << user
+-        end
+-      end
+       kept.map { final.fetch([_1.owner, _1.name, _1.singleton]) }
+     end
+ 
+diff --git a/lib/sigfactory/signatures.rb b/lib/sigfactory/signatures.rb
+index c0cb3a3b..8bdcd64f 100644
+--- a/lib/sigfactory/signatures.rb
++++ b/lib/sigfactory/signatures.rb
+@@ -869,7 +869,6 @@ module Sigfactory
+       # @rbs @record_hosts: Set[String]?
+       # @rbs @column_tags: Hash[bool, Hash[String, Integer]]
+       # @rbs @tested: Hash[String, String]
+-      # @rbs @helper_forwards: bool
+       # @rbs @mailer_forwards: bool
+       # @rbs @delegates: bool
+       # @rbs @string_ids: bool
+@@ -916,7 +915,6 @@ module Sigfactory
+         group_rules = contracts.select { (_1.helper_tests + _1.routed_tests).intersect?(modules) }
+         held = Contracts.standing(group_rules, libraries.flat_map(&:group_bodies)).select(&:stands?).map(&:contract)
+         untested = Contracts.untested(contracts, facts.bodies, VIEW_TEST_CASE)
+-        @helper_forwards = Contracts.unforwarded(contracts, facts.bodies, "AbstractController::Helpers::ClassMethods#helper_method").nil?
+         @mailer_forwards = Contracts.unforwarded(contracts, facts.bodies, "ActionMailer::Base::<<self#method_missing").nil?
+         @delegates = Contracts.unforwarded(contracts, facts.bodies, "Module#delegate").nil?
+         @string_ids = Contracts.standing(contracts.select(&:string_ids), facts.bodies).any?(&:stands?)
+@@ -2542,7 +2540,7 @@ module Sigfactory
+           common_view(name, views.select { owners.include?(_1.owner) }) if name.start_with?(Templates::SHARED)
+         end
+         owned = views.map do |view|
+-          view_class("#{Templates::VIEWS}#{view.owner}", view.helpers, view.helper_methods, route_helpers_of(view), view)
++          view_class("#{Templates::VIEWS}#{view.owner}", view.helpers, view.helper_methods, route_helpers_of(view))
+         end
+         namespaces = views.flat_map do |view|
+           parts = view.owner.delete_prefix("::").split("::")
+@@ -2579,8 +2577,8 @@ module Sigfactory
+       # @rbs helpers: Array[String]
+       # @rbs given: Array[Facts::Method]
+       # @rbs routes: Array[String]
+-      #: (String, Array[String], Array[Facts::Method], Array[String], ?Facts::View?) -> String
+-      def view_class(name, helpers, given, routes, view = nil)
++      #: (String, Array[String], Array[Facts::Method], Array[String]) -> String
++      def view_class(name, helpers, given, routes)
+         lines = [
+           # The variables a template reads, which ViewVariables types from
+           # the controllers that render it.
+@@ -2590,17 +2588,7 @@ module Sigfactory
+           *given.filter_map do |method|
+             next if method.name.include?("`")
+ 
+-            # Directory ownership alone cannot rule out another renderer.
+-            # Require the same verified answer in every booted app view.
+-            type = if view && @helper_forwards && view.forwarders.include?(method.name)
+-                     candidate = result_type(view.owner.delete_prefix("::"), method)
+-                     if candidate && @facts.views.all? { |v| v.forwarders.include?(method.name) && result_type(v.owner.delete_prefix("::"), method) == candidate }
+-                       candidate
+-                     elsif candidate
+-                       leave(name, "helper #{method.name}", "the booted views do not all have the same verified forwarding result")
+-                     end
+-                   end
+-            "def #{Signatures.method_name(method.name)}: #{Signatures.parameters(method.parameters)} #{BLOCK} -> #{type || "untyped"}"
++            "def #{Signatures.method_name(method.name)}: #{Signatures.parameters(method.parameters)} #{BLOCK} -> untyped"
+           end
+         ]
+         "class #{name} < ::#{VIEW}\n#{Signatures.indent(lines)}\nend\n"
+diff --git a/lib/sigfactory/workspace.rb b/lib/sigfactory/workspace.rb
+index 3357f6b5..5186c063 100644
+--- a/lib/sigfactory/workspace.rb
++++ b/lib/sigfactory/workspace.rb
+@@ -252,7 +252,7 @@ module Sigfactory
+       facts = Facts.new(
+         read_from: "text", ruby: Inputs::RUBY, rails: "", inputs: Inputs.read(@root, [*Inputs::PLAIN, *Inputs::SIGNATURES]),
+         routes: empty, route_extensions: empty, route_helpers: empty, namespaces: empty, models: empty, tableless: empty, unloaded: empty,
+-        outside: (empty if declared), referenced: referenced, indexed: {}, installations: {}, delegate_links: {}, delegate_results: [], libraries: libraries, bodies: nil, typed_methods: nil, expansions: nil,
++        outside: (empty if declared), referenced: referenced, indexed: {}, installations: {}, delegate_links: {}, libraries: libraries, bodies: nil, typed_methods: nil, expansions: nil,
+         patches: empty, views: empty, controllers: empty, templates: empty, config_options: empty, load_hooks: empty, answers: empty,
+         types_from_bodies: switches.fetch("types_from_bodies"), check_templates: switches.fetch("check_templates"), check_tests: switches.fetch("check_tests"), check_db: switches.fetch("check_db"), check_tasks: switches.fetch("check_tasks"), check_scripts: switches.fetch("check_scripts"), check_config: switches.fetch("check_config"), spec_constants: switches.fetch("spec_constants"),
+         untyped_constants: empty, constants: empty, anonymous_concerns: empty, application_object: nil, test_libraries: nil, rake_files: nil
+@@ -1010,28 +1010,6 @@ module Sigfactory
+         end
+       end
+       undelegated = delegations.empty? ? nil : Contracts.unforwarded(@contracts, facts.bodies, DELEGATE)
+-      if facts.read_from == "app"
+-        installed = facts.delegate_results.group_by { [_1.owner, _1.name] }
+-        generated = delegations.to_set { [_1.owner, _1.name] }
+-        # A helper module can be mixed into a presenter with an arbitrary
+-        # controller. A delegate result belongs only to the owned view.
+-        recipients = facts.namespaces.flat_map { |ns| ns.includes + ns.prepends + ns.extends }.to_set
+-        forwards.delete_if do |helper, target|
+-          holder = helper[0].delete_prefix("::")
+-          mixed = recipients.include?(holder)
+-          next false unless generated.include?(target) || mixed
+-          unforwarded[helper] = "the helper module has no fixed controller outside its owning view"
+-          true
+-        end
+-        delegations.each do |link|
+-          delegate_key = [link.owner, link.name] #: [String, String]
+-          actual = installed.fetch(delegate_key, [])
+-          seen = actual.first
+-          next if actual.one? && seen && seen.method == link.method && seen.to == link.to &&
+-                  seen.allow_nil == link.allow_nil
+-          unforwarded[delegate_key] = "the booted delegate does not have a verified implementation"
+-        end
+-      end
+       nil_methods = nil_answers(facts, declared, delegations.map(&:method).uniq)
+       readers_written = written_readers(facts, declared)
+       readers = checked.flat_map { |path| Outline.attribute_readers(File.read(File.join(@root, path), encoding: "UTF-8"), hooks: HOOKS) }
+diff --git a/sig/generated/sigfactory/delegate_evidence.rbs b/sig/generated/sigfactory/delegate_evidence.rbs
+index 1c281d40..3cfe5c84 100644
+--- a/sig/generated/sigfactory/delegate_evidence.rbs
++++ b/sig/generated/sigfactory/delegate_evidence.rbs
+@@ -12,8 +12,6 @@ module Sigfactory
+ 
+     @calls: Array[[ Module, UnboundMethod, String, String ]]
+ 
+-    @results: Array[[ Module, UnboundMethod, String, String, bool ]]
+-
+     @delegate: UnboundMethod?
+ 
+     @generate: UnboundMethod?
+@@ -46,11 +44,6 @@ module Sigfactory
+     # : (TracePoint, Module, Array[untyped]) -> void
+     def capture: (TracePoint, Module, Array[untyped]) -> void
+ 
+-    # Only the installed generation is a witness. A class discarded by
+-    # the loader, another def on the same line or an alias is insufficient.
+-    # : () -> Array[Hash[Symbol, untyped]]
+-    def results: () -> Array[Hash[Symbol, untyped]]
+-
+     # A collection reader must still be the one Rails installed. An
+     # override on the model can return an unrelated object.
+     # @rbs models: Array[untyped]
+diff --git a/sig/generated/sigfactory/facts.rbs b/sig/generated/sigfactory/facts.rbs
+index aa4ec838..da341db8 100644
+--- a/sig/generated/sigfactory/facts.rbs
++++ b/sig/generated/sigfactory/facts.rbs
+@@ -41,8 +41,6 @@ module Sigfactory
+ 
+     attr_reader delegate_links(): Hash[String, String]
+ 
+-    attr_reader delegate_results(): Array[Facts::InstalledDelegate]
+-
+     attr_reader installations(): Hash[String, String]
+ 
+     attr_reader libraries(): Facts::Libraries?
+@@ -93,12 +91,12 @@ module Sigfactory
+ 
+     attr_reader rake_files(): Facts::RakeFiles?
+ 
+-    def self.new: (String read_from, String ruby, String rails, Inputs inputs, Array[String] route_extensions, Array[String] route_helpers, Array[Facts::Route] routes, Array[Facts::Namespace] namespaces, Array[String] constants, Array[Facts::Model] models, Array[Facts::Tableless] tableless, Array[String] unloaded, Array[Facts::Outside]? outside, Array[Facts::Reference]? referenced, Hash[String, String] indexed, Hash[String, String] delegate_links, Array[Facts::InstalledDelegate] delegate_results, Hash[String, String] installations, Facts::Libraries? libraries, Array[Facts::Body]? bodies, Array[Facts::TypedMethod]? typed_methods, Hash[String, Array[Hash[String, String]]]? expansions, Array[Facts::Patch] patches, Array[Facts::View] views, Array[Facts::Controller] controllers, Array[Facts::Template] templates, Array[String] config_options, Array[Facts::LoadHook] load_hooks, Array[Facts::Answer] answers, bool types_from_bodies, bool check_templates, bool check_tests, bool check_db, bool check_tasks, bool check_scripts, bool check_config, bool spec_constants, Array[String] untyped_constants, Array[Facts::AnonymousConcern] anonymous_concerns, Facts::ApplicationObject? application_object, Array[Facts::TestLibrary]? test_libraries, Facts::RakeFiles? rake_files) -> instance
+-                | (read_from: String, ruby: String, rails: String, inputs: Inputs, route_extensions: Array[String], route_helpers: Array[String], routes: Array[Facts::Route], namespaces: Array[Facts::Namespace], constants: Array[String], models: Array[Facts::Model], tableless: Array[Facts::Tableless], unloaded: Array[String], outside: Array[Facts::Outside]?, referenced: Array[Facts::Reference]?, indexed: Hash[String, String], delegate_links: Hash[String, String], delegate_results: Array[Facts::InstalledDelegate], installations: Hash[String, String], libraries: Facts::Libraries?, bodies: Array[Facts::Body]?, typed_methods: Array[Facts::TypedMethod]?, expansions: Hash[String, Array[Hash[String, String]]]?, patches: Array[Facts::Patch], views: Array[Facts::View], controllers: Array[Facts::Controller], templates: Array[Facts::Template], config_options: Array[String], load_hooks: Array[Facts::LoadHook], answers: Array[Facts::Answer], types_from_bodies: bool, check_templates: bool, check_tests: bool, check_db: bool, check_tasks: bool, check_scripts: bool, check_config: bool, spec_constants: bool, untyped_constants: Array[String], anonymous_concerns: Array[Facts::AnonymousConcern], application_object: Facts::ApplicationObject?, test_libraries: Array[Facts::TestLibrary]?, rake_files: Facts::RakeFiles?) -> instance
++    def self.new: (String read_from, String ruby, String rails, Inputs inputs, Array[String] route_extensions, Array[String] route_helpers, Array[Facts::Route] routes, Array[Facts::Namespace] namespaces, Array[String] constants, Array[Facts::Model] models, Array[Facts::Tableless] tableless, Array[String] unloaded, Array[Facts::Outside]? outside, Array[Facts::Reference]? referenced, Hash[String, String] indexed, Hash[String, String] delegate_links, Hash[String, String] installations, Facts::Libraries? libraries, Array[Facts::Body]? bodies, Array[Facts::TypedMethod]? typed_methods, Hash[String, Array[Hash[String, String]]]? expansions, Array[Facts::Patch] patches, Array[Facts::View] views, Array[Facts::Controller] controllers, Array[Facts::Template] templates, Array[String] config_options, Array[Facts::LoadHook] load_hooks, Array[Facts::Answer] answers, bool types_from_bodies, bool check_templates, bool check_tests, bool check_db, bool check_tasks, bool check_scripts, bool check_config, bool spec_constants, Array[String] untyped_constants, Array[Facts::AnonymousConcern] anonymous_concerns, Facts::ApplicationObject? application_object, Array[Facts::TestLibrary]? test_libraries, Facts::RakeFiles? rake_files) -> instance
++                | (read_from: String, ruby: String, rails: String, inputs: Inputs, route_extensions: Array[String], route_helpers: Array[String], routes: Array[Facts::Route], namespaces: Array[Facts::Namespace], constants: Array[String], models: Array[Facts::Model], tableless: Array[Facts::Tableless], unloaded: Array[String], outside: Array[Facts::Outside]?, referenced: Array[Facts::Reference]?, indexed: Hash[String, String], delegate_links: Hash[String, String], installations: Hash[String, String], libraries: Facts::Libraries?, bodies: Array[Facts::Body]?, typed_methods: Array[Facts::TypedMethod]?, expansions: Hash[String, Array[Hash[String, String]]]?, patches: Array[Facts::Patch], views: Array[Facts::View], controllers: Array[Facts::Controller], templates: Array[Facts::Template], config_options: Array[String], load_hooks: Array[Facts::LoadHook], answers: Array[Facts::Answer], types_from_bodies: bool, check_templates: bool, check_tests: bool, check_db: bool, check_tasks: bool, check_scripts: bool, check_config: bool, spec_constants: bool, untyped_constants: Array[String], anonymous_concerns: Array[Facts::AnonymousConcern], application_object: Facts::ApplicationObject?, test_libraries: Array[Facts::TestLibrary]?, rake_files: Facts::RakeFiles?) -> instance
+ 
+-    def self.members: () -> [ :read_from, :ruby, :rails, :inputs, :route_extensions, :route_helpers, :routes, :namespaces, :constants, :models, :tableless, :unloaded, :outside, :referenced, :indexed, :delegate_links, :delegate_results, :installations, :libraries, :bodies, :typed_methods, :expansions, :patches, :views, :controllers, :templates, :config_options, :load_hooks, :answers, :types_from_bodies, :check_templates, :check_tests, :check_db, :check_tasks, :check_scripts, :check_config, :spec_constants, :untyped_constants, :anonymous_concerns, :application_object, :test_libraries, :rake_files ]
++    def self.members: () -> [ :read_from, :ruby, :rails, :inputs, :route_extensions, :route_helpers, :routes, :namespaces, :constants, :models, :tableless, :unloaded, :outside, :referenced, :indexed, :delegate_links, :installations, :libraries, :bodies, :typed_methods, :expansions, :patches, :views, :controllers, :templates, :config_options, :load_hooks, :answers, :types_from_bodies, :check_templates, :check_tests, :check_db, :check_tasks, :check_scripts, :check_config, :spec_constants, :untyped_constants, :anonymous_concerns, :application_object, :test_libraries, :rake_files ]
+ 
+-    def members: () -> [ :read_from, :ruby, :rails, :inputs, :route_extensions, :route_helpers, :routes, :namespaces, :constants, :models, :tableless, :unloaded, :outside, :referenced, :indexed, :delegate_links, :delegate_results, :installations, :libraries, :bodies, :typed_methods, :expansions, :patches, :views, :controllers, :templates, :config_options, :load_hooks, :answers, :types_from_bodies, :check_templates, :check_tests, :check_db, :check_tasks, :check_scripts, :check_config, :spec_constants, :untyped_constants, :anonymous_concerns, :application_object, :test_libraries, :rake_files ]
++    def members: () -> [ :read_from, :ruby, :rails, :inputs, :route_extensions, :route_helpers, :routes, :namespaces, :constants, :models, :tableless, :unloaded, :outside, :referenced, :indexed, :delegate_links, :installations, :libraries, :bodies, :typed_methods, :expansions, :patches, :views, :controllers, :templates, :config_options, :load_hooks, :answers, :types_from_bodies, :check_templates, :check_tests, :check_db, :check_tasks, :check_scripts, :check_config, :spec_constants, :untyped_constants, :anonymous_concerns, :application_object, :test_libraries, :rake_files ]
+   end
+ 
+   class Facts
+@@ -864,25 +862,6 @@ module Sigfactory
+     # the app's helper modules they mix in, by name, nearest first, and the
+     # methods helper_method hands them from the controller. owner is the
+     # controller or the mailer, as "::Name".
+-    class InstalledDelegate < Data
+-      attr_reader owner(): String
+-
+-      attr_reader name(): String
+-
+-      attr_reader to(): String
+-
+-      attr_reader method(): String
+-
+-      attr_reader allow_nil(): bool
+-
+-      def self.new: (String owner, String name, String to, String method, bool allow_nil) -> instance
+-                  | (owner: String, name: String, to: String, method: String, allow_nil: bool) -> instance
+-
+-      def self.members: () -> [ :owner, :name, :to, :method, :allow_nil ]
+-
+-      def members: () -> [ :owner, :name, :to, :method, :allow_nil ]
+-    end
+-
+     class View < Data
+       attr_reader owner(): String
+ 
+diff --git a/sig/generated/sigfactory/signatures.rbs b/sig/generated/sigfactory/signatures.rbs
+index 64c68406..be2d3822 100644
+--- a/sig/generated/sigfactory/signatures.rbs
++++ b/sig/generated/sigfactory/signatures.rbs
+@@ -570,8 +570,6 @@ module Sigfactory
+ 
+       @tested: Hash[String, String]
+ 
+-      @helper_forwards: bool
+-
+       @mailer_forwards: bool
+ 
+       @delegates: bool
+@@ -1325,8 +1323,8 @@ module Sigfactory
+       # @rbs helpers: Array[String]
+       # @rbs given: Array[Facts::Method]
+       # @rbs routes: Array[String]
+-      # : (String, Array[String], Array[Facts::Method], Array[String], ?Facts::View?) -> String
+-      def view_class: (String, Array[String], Array[Facts::Method], Array[String], ?Facts::View?) -> String
++      # : (String, Array[String], Array[Facts::Method], Array[String]) -> String
++      def view_class: (String, Array[String], Array[Facts::Method], Array[String]) -> String
+ 
+       # The options set on Rails.application.config, a reader and a writer
+       # each, untyped: Rails answers them by method_missing, and what each
+diff --git a/test/hegel/signatures_test.rb b/test/hegel/signatures_test.rb
+index 3a8217c3..921368a7 100644
+--- a/test/hegel/signatures_test.rb
++++ b/test/hegel/signatures_test.rb
+@@ -153,7 +153,7 @@ class SignaturesPropertyTest < Minitest::Test
+       unloaded: [], outside: [], referenced: [], indexed: {}, views: [], controllers: [], templates: [], config_options: [], load_hooks: [], patches: [],
+       bodies: nil, typed_methods: nil, expansions: nil,
+       libraries: tc.draw(booleans) ? nil : Sigfactory::Facts::Libraries.new(asked: LIBRARIES, loaded: tc.draw(subsequences(LIBRARIES)), read: tc.draw(subsequences(LIBRARIES))),
+-      answers: [], types_from_bodies: false, check_templates: false, check_tests: false, check_db: false, check_tasks: false, check_scripts: false, check_config: false, spec_constants: false, untyped_constants: [], constants: [], installations: {}, delegate_links: {}, delegate_results: [], anonymous_concerns: [], application_object: nil, test_libraries: nil, rake_files: nil
++      answers: [], types_from_bodies: false, check_templates: false, check_tests: false, check_db: false, check_tasks: false, check_scripts: false, check_config: false, spec_constants: false, untyped_constants: [], constants: [], installations: {}, delegate_links: {}, anonymous_concerns: [], application_object: nil, test_libraries: nil, rake_files: nil
+     )
+   end
+ 
+@@ -424,7 +424,7 @@ class SignaturesPropertyTest < Minitest::Test
+       ]
+       facts = Sigfactory::Facts.new(read_from: "app", ruby: "4.0", rails: "8.1.4.1", inputs: Sigfactory::Inputs.new(digest: "0" * 64, patterns: ["db/schema.rb"], files: { "db/schema.rb" => "1" * 64 }),
+                                  routes: [], route_extensions: [], route_helpers: [], namespaces: namespaces, models: [model], tableless: [], unloaded: [], outside: [],
+-                                 referenced: [], indexed: {}, libraries: nil, bodies: nil, typed_methods: nil, expansions: nil, views: [], controllers: [], templates: [], config_options: [], load_hooks: [], patches: [], answers: [], types_from_bodies: false, check_templates: false, check_tests: false, check_db: false, check_tasks: false, check_scripts: false, check_config: false, spec_constants: false, untyped_constants: [], constants: [], installations: {}, delegate_links: {}, delegate_results: [], anonymous_concerns: [], application_object: nil, test_libraries: nil, rake_files: nil)
++                                 referenced: [], indexed: {}, libraries: nil, bodies: nil, typed_methods: nil, expansions: nil, views: [], controllers: [], templates: [], config_options: [], load_hooks: [], patches: [], answers: [], types_from_bodies: false, check_templates: false, check_tests: false, check_db: false, check_tasks: false, check_scripts: false, check_config: false, spec_constants: false, untyped_constants: [], constants: [], installations: {}, delegate_links: {}, anonymous_concerns: [], application_object: nil, test_libraries: nil, rake_files: nil)
+       text = Sigfactory::Signatures.of(facts, Sigfactory::Declarations.new).fetch("order.rbs")
+       decls = RBS::Parser.parse_signature(text)[2]
+       record, unsaved = %w[_Record _Unsaved].map do |name|
+diff --git a/test/results_test.rb b/test/results_test.rb
+index 540a1ffc..f590edb1 100644
+--- a/test/results_test.rb
++++ b/test/results_test.rb
+@@ -268,26 +268,6 @@ class ResultsTest < Minitest::Test
+     assert rows.take(3).all? { _1.reason && !_1.pure }
+   end
+ 
+-  def test_body_and_generated_family_settle_before_validation
+-    peer = "::SpecialParcel"
+-    methods = [method_of("label", family: [peer]), method_of("label", owner: peer, family: [OWNER]),
+-               method_of("display", owner: "::Box")]
+-    links = [R::Delegation.new(owner: peer, name: "label", method: "name", to: "user", allow_nil: false),
+-             R::Delegation.new(owner: "::Box", name: "display", method: "label", to: "account", allow_nil: false)]
+-    written = { [peer,"user"] => "::Account", ["::Account","name"] => "::String", ["::Box","account"] => peer }
+-    methods.permutation do |order|
+-      ok = R.decide(order, [result("label","::String")], delegations: links, written:)
+-      assert_equal ["::String"] * 3, ok.map(&:type)
+-      refute ok.any?(&:pure), "the direct body can change between calls"
+-      ["::Integer", "untyped"].each do |other|
+-        rejected = R.decide(order, [result("label",other)], delegations: links, written:)
+-        assert rejected.all? { !_1.type && !_1.pure && _1.reason }
+-      end
+-      missing = R.decide(order, [result("label","::String")], delegations: links, written: written.except(["::Account","name"]))
+-      assert missing.none?(&:type)
+-    end
+-  end
+-
+   def test_a_family_of_the_apps_gets_one_type_or_none
+     methods = [method_of("label", family: ["::Letter"]), method_of("label", owner: "::Letter", family: [OWNER])]
+     agreed = [result("label", "::String"), result("label", "::String", owner: "::Letter")]
+diff --git a/test/types_from_bodies_test.rb b/test/types_from_bodies_test.rb
+index 0e92cb30..2d946296 100644
+--- a/test/types_from_bodies_test.rb
++++ b/test/types_from_bodies_test.rb
+@@ -166,50 +166,16 @@ class TypesFromBodiesTest < Minitest::Test
+     end
+   RUBY
+ 
+-  def test_another_renderer_can_disagree_despite_the_template_folder
+-    Shop.require!(self)
+-    Dir.mktmpdir do |dir|
+-      Shop.copy(dir, database: true)
+-      Probe.write(dir, "app/views/receipt_mailer/receipt.html.erb", "<%= score.abs %> <%= token %>\n")
+-      mailer = File.join(dir, "app/mailers/receipt_mailer.rb")
+-      File.write(mailer, File.read(mailer).sub("  private", <<~SRC))
+-        helper_method :score, :token
+-        def score = 3
+-        def token = "shop"
+-        private
+-      SRC
+-      Probe.write(dir, "app/mailers/other_mailer.rb", <<~SRC)
+-        class OtherMailer < ActionMailer::Base
+-          helper_method :score, :token
+-          def score = 7
+-          def token = 5
+-          def preview
+-            render_to_string(template: "receipt_mailer/receipt", formats: [:html])
+-          end
+-        end
+-      SRC
+-      File.write(File.join(dir, Sigfactory::Init::CONFIG), "\nSigfactory.types_from_bodies = true\n", mode: "a")
+-      status, _out, err = Shop.sigfactory(dir, "rbs")
+-      assert_equal 0, status, err
+-      owned = section_of(File.read(File.join(dir, "sig/sigfactory/_views.rbs")), "class ::Sigfactory::Views::ReceiptMailer")
+-      assert_match(/-> ::Integer\z/, line_of(owned, "score"))
+-      assert_match(/-> untyped\z/, line_of(owned, "token"))
+-    end
+-  end
+-
+   def test_only_the_surviving_helper_follows_its_delegate
+     Shop.require!(self)
+     Dir.mktmpdir do |dir|
+       Shop.copy(dir, database: true)
+       Probe.write(dir, "app/models/shelf_card.rb", CARD)
+-      Probe.write(dir, "app/views/receipt_mailer/receipt.html.erb", "<%= card_title.upcase %>\n")
+       mailer = File.join(dir, "app/mailers/receipt_mailer.rb")
+       File.write(mailer, File.read(mailer).sub("  private", <<~SRC))
+         delegate :title, to: :card
+         delegate :title, to: :card, prefix: true
+-        delegate :title, to: :card, prefix: :old
+-        helper_method :title, :card_title, :old_title
+-        define_method(:old_title) { |*args, **kw, &blk| :foreign }
++        helper_method :title, :card_title
+         _helpers.module_eval { define_method(:title) { |*args, **kw, &blk| :foreign } }
+         def card = ShelfCard.new
+         private
+@@ -218,15 +184,8 @@ class TypesFromBodiesTest < Minitest::Test
+       status, _out, err = Shop.sigfactory(dir, "rbs")
+       assert_equal 0, status, err
+       helpers = File.read(File.join(dir, "sig/sigfactory/receipt_mailer/helper_methods.rbs"))
+-      actual = File.read(File.join(dir, "sig/sigfactory/receipt_mailer.rbs"))
+-      assert_match(/-> untyped\z/, line_of(actual, "old_title"))
+-      assert_match(/-> untyped\z/, line_of(helpers, "old_title"))
+       assert_match(/-> untyped\z/, line_of(helpers, "title"))
+-      assert_match(/-> untyped\z/, line_of(helpers, "card_title"))
+-      owned = section_of(File.read(File.join(dir, "sig/sigfactory/_views.rbs")), "class ::Sigfactory::Views::ReceiptMailer")
+-      assert_match(/-> ::String\z/, line_of(owned, "card_title"))
+-      assert_match(/-> untyped\z/, line_of(owned, "title"))
+-      assert_match(/-> untyped\z/, line_of(owned, "old_title"))
++      assert_match(/-> ::String\z/, line_of(helpers, "card_title"))
+       assert_match(/-> ::String\z/, line_of(helpers, "store_name"))
+     end
+   end

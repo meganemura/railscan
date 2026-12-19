@@ -1,0 +1,402 @@
+diff --git a/lib/sigfactory/assigned.rb b/lib/sigfactory/assigned.rb
+index 0bc4da87..a00ae0a6 100644
+--- a/lib/sigfactory/assigned.rb
++++ b/lib/sigfactory/assigned.rb
+@@ -154,6 +154,8 @@ module Sigfactory
+       attr_reader :module_reads #: Set[Symbol]
+ 
+       # @rbs @written: Hash[String, Set[Symbol]]
++      # @rbs @allocations: Set[String?]
++      # @rbs @readers: Hash[String?, Set[Symbol]]
+       # @rbs @fetched: Set[Symbol]
+       # @rbs @fetches_any: bool
+ 
+@@ -163,12 +165,15 @@ module Sigfactory
+         @classes = {}
+         @modules = {}
+         @module_reads = Set.new
++        @allocations = Set.new
++        @readers = {}
+         @fetched = Set.new
+         @fetches_any = false
+         files.sort.each do |path, text|
+           tree = Prism.parse(text).value
+           visit(tree, [], path, nil)
+           fetches(tree)
++          allocations(tree, nil)
+         end
+         @written = {} #: Hash[String, Set[Symbol]]
+       end
+@@ -241,6 +246,87 @@ module Sigfactory
+         @written[owner] = names
+       end
+ 
++      # A call to allocate can hand an instance to a reader without ever
++      # entering initialize. A factory inherited from a superclass can
++      # allocate any of its descendants. An unresolved receiver stays open.
++      #: (String) -> bool
++      def bypass?(owner)
++        @allocations.any? do |host|
++          next true unless host && @classes.key?(host)
++
++          @classes.each_key.any? do |candidate|
++            candidate.end_with?(host) && (descends?(owner, candidate) || descends?(candidate, owner))
++          end
++        end
++      end
++
++      #: (Prism::Node, String?) -> void
++      def allocations(node, host)
++        case node
++        when Prism::ClassNode
++          host = absolute(node.constant_path.slice, host ? [host] : [])
++        when Prism::ModuleNode, Prism::BlockNode, Prism::SingletonClassNode
++          host = nil
++        when Prism::DefNode
++          host = nil unless node.receiver.is_a?(Prism::SelfNode)
++        when Prism::SymbolNode, Prism::StringNode
++          # A method handle can travel to an unknown caller or bind to a
++          # different class. The name alone gives no reliable receiver.
++          @allocations << nil if node.unescaped == "allocate"
++        when Prism::CallNode
++          if node.name == :allocate
++            receiver = node.receiver
++            if receiver.nil? || receiver.is_a?(Prism::SelfNode)
++              @allocations << host
++            elsif receiver.is_a?(Prism::ConstantReadNode) || receiver.is_a?(Prism::ConstantPathNode)
++              @allocations << absolute(receiver.slice, [])
++            else
++              @allocations << nil
++            end
++          end
++        end
++        node.compact_child_nodes.each { allocations(_1, host) }
++      end
++
++      # A visibility modifier, conditional or a loop can wrap a reader.
++      # A block may run with a different self.
++      #: (Prism::Node, String?) -> void
++      def readers(node, owner)
++        case node
++        when Prism::ClassNode, Prism::ModuleNode, Prism::SingletonClassNode, Prism::DefNode then return
++        when Prism::BlockNode then owner = nil
++        when Prism::CallNode then reader(node, owner)
++        end
++        node.compact_child_nodes.each { readers(_1, owner) }
++      end
++
++      # These calls install methods whose bodies have no Prism read node.
++      # A module can supply such a method to more than one class.
++      #: (Prism::CallNode, String?) -> void
++      def reader(node, owner)
++        return unless %i[attr attr_reader attr_accessor].include?(node.name)
++
++        host = node.receiver.nil? || node.receiver.is_a?(Prism::SelfNode) ? owner : nil
++        names = (@readers[host] ||= Set.new)
++        node.arguments&.arguments&.each do |arg|
++          case arg
++          when Prism::SymbolNode, Prism::StringNode then names << :"@#{arg.unescaped}"
++          when Prism::TrueNode, Prism::FalseNode then next
++          else names << :*
++          end
++        end
++      end
++
++      #: (String, Symbol) -> bool
++      def reader?(owner, name)
++        return false if @readers.empty?
++
++        @readers.any? do |host, names|
++          (names.include?(name) || names.include?(:*)) &&
++            (!host || descends?(owner, host) || descends?(host, owner))
++        end
++      end
++
+       # The class and every class the texts derive from it.
+       #: (String) -> Array[String]
+       def family(owner) = @classes.keys.select { descends?(_1, owner) }
+@@ -360,6 +446,9 @@ module Sigfactory
+               concern.defs[node.name] = Def.new(node:, path:, visibility: :public)
+             end
+           end
++        when Prism::CallNode
++          reader(node, nil) if owner.nil?
++          node.compact_child_nodes.each { visit(_1, nesting, path, owner) }
+         else node.compact_child_nodes.each { visit(_1, nesting, path, owner) }
+         end
+       end
+@@ -376,6 +465,7 @@ module Sigfactory
+             body.defs[child.name] = Def.new(node: child, path:, visibility:)
+             next
+           end
++          readers(child, owner)
+           if child.is_a?(Prism::CallNode) && child.receiver.nil? && %i[private protected public].include?(child.name)
+             arguments = child.arguments&.arguments || []
+             visibility = child.name if arguments.empty?
+@@ -454,10 +544,20 @@ module Sigfactory
+       def variable(plain)
+         constructor = @code.find(@owner, :initialize)&.last
+         if constructor && Code.writes(constructor.node).include?(@name)
++          return verdict(nil, nil, "allocate can bypass initialize") if @code.bypass?(@owner)
++
+           flow = Flow.new(self, @owner, @name, halts: false)
++          if reader?
++            # A descendant can expose the reader without running this initializer.
++            unless @code.family(@owner).all? { @code.find(_1, :initialize)&.last == constructor }
++              return verdict(nil, nil, "a subclass can skip the write in initialize")
++            end
++            flow.run(constructor.node.parameters, false)
++          end
+           after = flow.run(constructor.node.body, false)
+           return verdict(nil, nil, nil) if flow.unsettled.empty? && !flow.early_return && after == true
+         end
++        return verdict(nil, nil, "a generated reader can run before a write") if @code.reader?(@owner, @name)
+         return verdict(nil, nil, "initialize does not settle every read") if plain && !only_replaced?
+ 
+         family = @code.family(@owner)
+@@ -515,6 +615,9 @@ module Sigfactory
+       #: ([String, Symbol], bool) -> void
+       def called(key, written) = @calls[key] << written
+ 
++      #: () -> bool
++      def reader? = @code.reader?(@owner, @name)
++
+       # Whether some text can fetch the value without a read the flow sees.
+       #: () -> bool
+       def fetched? = @code.fetches?(@name)
+@@ -727,6 +830,9 @@ module Sigfactory
+         when Prism::BlockNode, Prism::LambdaNode
+           step(node.body, state)
+           state
++        when Prism::SelfNode, Prism::SuperNode, Prism::ForwardingSuperNode, Prism::YieldNode
++          @unsettled << node.location if !state && @verdict.reader?
++          node.compact_child_nodes.inject(state) { |at, child| step(child, at) }
+         when Prism::DefNode then state
+         when Prism::CallNode then call(node, state)
+         else node.compact_child_nodes.inject(state) { |at, child| step(child, at) }
+@@ -753,6 +859,8 @@ module Sigfactory
+         return at unless on_self
+         return :gone if node.receiver.nil? && (@halts ? HALTS : ENDS).include?(node.name)
+ 
++        # A helper can call the reader before the first write.
++        @unsettled << node.location if !at && @verdict.reader?
+         key = @verdict.target(@klass, node.name) or return at
+         @verdict.called(key, at == true)
+         at == true || @verdict.writes?(@klass, node.name, @halts) ? true : at
+diff --git a/sig/generated/sigfactory/assigned.rbs b/sig/generated/sigfactory/assigned.rbs
+index 582d3aea..ad799e0d 100644
+--- a/sig/generated/sigfactory/assigned.rbs
++++ b/sig/generated/sigfactory/assigned.rbs
+@@ -141,6 +141,10 @@ module Sigfactory
+ 
+       @fetched: Set[Symbol]
+ 
++      @readers: Hash[String?, Set[Symbol]]
++
++      @allocations: Set[String?]
++
+       @written: Hash[String, Set[Symbol]]
+ 
+       # @rbs files: Hash[String, String]
+@@ -172,6 +176,28 @@ module Sigfactory
+       # : (String) -> Set[Symbol]
+       def written: (String) -> Set[Symbol]
+ 
++      # A call to allocate can hand an instance to a reader without ever
++      # entering initialize. A factory inherited from a superclass can
++      # allocate any of its descendants. An unresolved receiver stays open.
++      # : (String) -> bool
++      def bypass?: (String) -> bool
++
++      # : (Prism::Node, String?) -> void
++      def allocations: (Prism::Node, String?) -> void
++
++      # A visibility modifier, conditional or a loop can wrap a reader.
++      # A block may run with a different self.
++      # : (Prism::Node, String?) -> void
++      def readers: (Prism::Node, String?) -> void
++
++      # These calls install methods whose bodies have no Prism read node.
++      # A module can supply such a method to more than one class.
++      # : (Prism::CallNode, String?) -> void
++      def reader: (Prism::CallNode, String?) -> void
++
++      # : (String, Symbol) -> bool
++      def reader?: (String, Symbol) -> bool
++
+       # The class and every class the texts derive from it.
+       # : (String) -> Array[String]
+       def family: (String) -> Array[String]
+@@ -266,6 +292,9 @@ module Sigfactory
+       # : ([String, Symbol], bool) -> void
+       def called: ([ String, Symbol ], bool) -> void
+ 
++      # : () -> bool
++      def reader?: () -> bool
++
+       # Whether some text can fetch the value without a read the flow sees.
+       # : () -> bool
+       def fetched?: () -> bool
+diff --git a/test/assigned_test.rb b/test/assigned_test.rb
+index e8f70033..7d30630c 100644
+--- a/test/assigned_test.rb
++++ b/test/assigned_test.rb
+@@ -296,4 +296,57 @@ class AssignedTest < Minitest::Test
+     refute stamp.settled?
+     assert_equal "a module reads it", stamp.reason
+   end
++
++  def test_a_generated_reader_can_run_before_the_first_write
++    ["attr_reader :label", "self.attr_accessor 'label'", "attr :label", "private attr_reader :label",
++     "attr_reader :other, :label", "attr_reader key", "attr_reader :label if enabled"].each do |declaration|
++      src = "class C; #{declaration}; def put; @label = 1; end; end"
++      refute Sigfactory::Assigned.variables({ "c.rb" => src }, []).fetch(0).settled?, declaration
++    end
++    ["alias title label", "alias_method :title, :label"].each do |rename|
++      src = "class C; attr_reader :label; #{rename}; def initialize; title; @label = 1; end; end"
++      refute Sigfactory::Assigned.variables({ "c.rb" => src }, []).fetch(0).settled?, rename
++    end
++    early = "class C; attr_reader :label; def initialize; label; @label = 1; end; end"
++    refute Sigfactory::Assigned.variables({ "c.rb" => early }, []).fetch(0).settled?
++    ["def initialize; inspect_label; @label = 1; end; def inspect_label = label",
++     "def initialize(value = label); @label = 1; end",
++     "def initialize; hand_off(self); @label = 1; end",
++     "def initialize; super; @label = 1; end"].each do |init|
++      src = "class C; attr_reader :label; #{init}; end"
++      refute Sigfactory::Assigned.variables({ "c.rb" => src }, []).fetch(0).settled?, init
++    end
++    child = "class C; attr_reader :label; def initialize; @label = 1; end; end; class D < C; def initialize; end; end"
++    refute Sigfactory::Assigned.variables({ "c.rb" => child }, []).fetch(0).settled?
++    ["class Child < C; attr_reader :label; end", "module M; attr_reader :label; end"].each do |extra|
++      src = "class C; def put; @label = 1; end; end; #{extra}"
++      refute Sigfactory::Assigned.variables({ "c.rb" => src }, []).fetch(0).settled?
++    end
++  end
++
++  def test_a_generated_reader_keeps_an_initialized_or_unrelated_field_settled
++    ["class C; attr_reader :label; def initialize; @label = 1; end; end",
++     "class C; attr_reader :label; def initialize(value); @label = value; label; end; end",
++     "class C; attr_writer :label; def put; @label = 1; end; end",
++     "class C; def put; @label = 1; end; end; class D; attr_reader :label; end"].each do |src|
++      assert Sigfactory::Assigned.variables({ "c.rb" => src }, []).fetch(0).settled?
++    end
++  end
++
++  def test_allocate_can_skip_the_constructor_write
++    src = 'class Hidden; attr_reader :label; def initialize; @label = "ok"; end; def read = @label; end; end'
++    ["class Hidden; def self.blank = allocate; end", "Hidden.allocate", "Hidden.send(:allocate)",
++     "class Hidden; def self.blank = public_method(:allocate).call; end",
++     "class Hidden; def self.blank = Class.instance_method(:allocate).bind_call(self); end",
++     "class Hidden; def self.blank = method('allocate').call; end",
++     "class Hidden; class << self; alias blank allocate; end; end",
++     "[Hidden].map(&:allocate)",
++     "class Child < Hidden; end; Child.allocate", "klass.allocate"].each do |path|
++      [true, false].each do |plain|
++        refute Sigfactory::Assigned.variables({ "c.rb" => src + "; " + path }, [], plain:).fetch(0).settled?, path
++      end
++    end
++    other = "class Other; def self.blank = allocate; end"
++    assert Sigfactory::Assigned.variables({ "c.rb" => src + "; " + other }, []).fetch(0).settled?
++  end
+ end
+diff --git a/test/generated_reader_shop_test.rb b/test/generated_reader_shop_test.rb
+new file mode 100644
+index 00000000..36da4f75
+--- /dev/null
++++ b/test/generated_reader_shop_test.rb
+@@ -0,0 +1,50 @@
++# frozen_string_literal: true
++
++require "test_helper"
++
++class GeneratedReaderShopTest < Minitest::Test
++  CARD = <<~RUBY
++    class ContactCard
++      attr_reader :label
++      alias title label
++
++      def label=(candidate)
++        if ::String === candidate
++          @label = candidate
++        end
++      end
++
++      def display
++        label&.upcase
++      end
++
++      def submit
++        self.label = "web"
++      end
++    end
++  RUBY
++
++  def test_a_reader_can_observe_nil_before_the_first_successful_write
++    scope = Module.new
++    scope.module_eval(CARD)
++    card = scope.const_get(:ContactCard).new
++    assert_nil card.label
++    card.label = 1
++    assert_nil card.title
++    card.submit
++    assert_equal "WEB", card.display
++
++    Shop.require!(self)
++    Dir.mktmpdir do |dir|
++      Shop.copy(dir, database: true)
++      Probe.write(dir, "app/models/contact_card.rb", CARD)
++      File.write(File.join(dir, Sigfactory::Init::CONFIG), "\nSigfactory.types_from_bodies = true\n", mode: "a")
++      status, out, err = Shop.sigfactory(dir, "rbs")
++      assert_equal 0, status, out + err
++      written = File.read(File.join(dir, "sig/sigfactory/contact_card.rbs"))
++      assert_includes written, "@label: ::String | nil"
++      assert_includes written, "def label: () ?{ (?) -> untyped } -> (::String | nil)"
++      assert_includes written, "def title: () ?{ (?) -> untyped } -> (::String | nil)"
++    end
++  end
++end
+diff --git a/test/plain_project_test.rb b/test/plain_project_test.rb
+index 6e9e1010..a6cdee08 100644
+--- a/test/plain_project_test.rb
++++ b/test/plain_project_test.rb
+@@ -245,6 +245,40 @@ class PlainProjectTest < Minitest::Test
+     end
+   end
+ 
++  def test_allocate_bypasses_the_write_in_initialize
++    assert_cold_reader("allocate")
++  end
++
++  def test_a_handle_to_allocate_bypasses_the_write_in_initialize
++    assert_cold_reader("public_method(:allocate).call")
++  end
++
++  def assert_cold_reader(factory)
++    Dir.mktmpdir do |root|
++      File.write(File.join(root, "crate.gemspec"), GEMSPEC)
++      FileUtils.mkdir_p(File.join(root, "lib"))
++      File.write(File.join(root, "lib/crate.rb"), <<~RUBY)
++        class Hidden
++          attr_reader :label
++          def initialize
++            @label = "ok"
++          end
++          def self.blank = #{factory}
++          def read = @label
++        end
++      RUBY
++      status, _, err = Shop.sigfactory(root, "init")
++      assert_equal 0, status, err
++      File.write(File.join(root, "config/sigfactory.rb"), "Sigfactory.types_from_bodies = true\n")
++      status, _, err = Shop.sigfactory(root, "rbs")
++      assert_equal 0, status, err
++      sig = File.read(File.join(root, "sig/sigfactory/hidden.rbs"))
++      assert_includes sig, "@label: ::String | nil"
++      assert_includes sig, "def label: () ?{ (?) -> untyped } -> (::String | nil)"
++      assert_includes sig, "def read: () ?{ (?) -> untyped } -> (::String | nil)"
++    end
++  end
++
+   # A plain project boots no Rails, so `tag.x` is the project's own
+   # method and no tag builder of Action View: reopening that class there
+   # names what no signature declares, and the checker reads nothing.

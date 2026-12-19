@@ -1,0 +1,165 @@
+diff --git a/lib/sigfactory/receiver_paths.rb b/lib/sigfactory/receiver_paths.rb
+index 10f41667..799555eb 100644
+--- a/lib/sigfactory/receiver_paths.rb
++++ b/lib/sigfactory/receiver_paths.rb
+@@ -168,7 +168,7 @@ module Sigfactory
+     end
+ 
+     # For a read after conditional writes, try both truth values of
+-    # one input, tracking copies and writes to its local names.
++    # up to two inputs, tracking copies and writes to its local names.
+     # Require the same checked constructor at the
+     # read on every reachable path. An unknown predicate or unsupported
+     # statement invalidates this proof.
+@@ -195,14 +195,21 @@ module Sigfactory
+       names = params.map { _1.children.first }
+       return false if read.type == :lvar && names.include?(read.children.first)
+       results = [] #: Array[untyped]
+-      [true, false].each do |truth|
++      # Split only when a second independent input is actually read.
++      pending = [[true], [false]] #: Array[Array[bool]]
++      while (truth = pending.pop)
+         replay = LocalReplay.new(names, truth, @known)
+-        parent.children.each do |statement|
+-          break if statement.equal?(cursor)
+-          return false unless replay.statement(statement)
++        begin
++          parent.children.each do |statement|
++            break if statement.equal?(cursor)
++            return false unless replay.statement(statement)
++          end
++          next unless guards.all? { |test, arm| replay.branch(test) == arm }
++          results << replay.value(read)
++        rescue LocalReplay::Split
++          return false if truth.size >= 2
++          pending << (truth + [true]) << (truth + [false])
+         end
+-        next unless guards.all? { |test, arm| replay.branch(test) == arm }
+-        results << replay.value(read)
+       end
+       results.first.is_a?(::Parser::AST::Node) && results.uniq.size == 1
+     rescue LocalReplay::Unsupported
+@@ -212,20 +219,22 @@ module Sigfactory
+     class LocalReplay
+       class Unsupported < StandardError; end
+ 
+-      # @rbs @truth: bool
++      class Split < StandardError; end
++
++      # @rbs @truth: Array[bool]
+       # @rbs @known: ^(untyped) -> bool
+-      # @rbs @predicate: Symbol?
++      # @rbs @facts: Hash[Symbol, bool]
+ 
+       attr_reader :values #: Hash[Symbol, untyped]
+ 
+-      #: (Array[Symbol], bool, ^(untyped) -> bool) -> void
++      #: (Array[Symbol], Array[bool], ^(untyped) -> bool) -> void
+       def initialize(names, truth, known)
+         @truth = truth
+         @known = known
+         @values = {} #: Hash[Symbol, untyped]
+         # Symbols denote the original inputs, even after a local copy.
+         names.each { @values[_1] = _1 }
+-        @predicate = nil
++        @facts = {} #: Hash[Symbol, bool]
+       end
+ 
+       #: (untyped) -> bool
+@@ -238,9 +247,10 @@ module Sigfactory
+       def truth_of(origin)
+         return origin if origin == true || origin == false
+         raise Unsupported unless origin.is_a?(Symbol)
+-        @predicate ||= origin
+-        raise Unsupported unless @predicate == origin
+-        @truth
++        @facts.fetch(origin) do
++          raise Split if @facts.size == @truth.size
++          @facts[origin] = @truth.fetch(@facts.size)
++        end
+       end
+ 
+       #: (untyped) -> bool
+diff --git a/sig/generated/sigfactory/receiver_paths.rbs b/sig/generated/sigfactory/receiver_paths.rbs
+index 7dbf1e78..36be713f 100644
+--- a/sig/generated/sigfactory/receiver_paths.rbs
++++ b/sig/generated/sigfactory/receiver_paths.rbs
+@@ -50,7 +50,7 @@ module Sigfactory
+     def local: (untyped, bool) -> bool
+ 
+     # For a read after conditional writes, try both truth values of
+-    # one input, tracking copies and writes to its local names.
++    # up to two inputs, tracking copies and writes to its local names.
+     # Require the same checked constructor at the
+     # read on every reachable path. An unknown predicate or unsupported
+     # statement invalidates this proof.
+@@ -61,16 +61,19 @@ module Sigfactory
+       class Unsupported < StandardError
+       end
+ 
+-      @truth: bool
++      class Split < StandardError
++      end
++
++      @truth: Array[bool]
+ 
+       @known: ^(untyped) -> bool
+ 
+-      @predicate: Symbol?
++      @facts: Hash[Symbol, bool]
+ 
+       attr_reader values: Hash[Symbol, untyped]
+ 
+-      # : (Array[Symbol], bool, ^(untyped) -> bool) -> void
+-      def initialize: (Array[Symbol], bool, ^(untyped) -> bool) -> void
++      # : (Array[Symbol], Array[bool], ^(untyped) -> bool) -> void
++      def initialize: (Array[Symbol], Array[bool], ^(untyped) -> bool) -> void
+ 
+       # : (untyped) -> bool
+       def branch: (untyped) -> bool
+diff --git a/test/receiver_paths_test.rb b/test/receiver_paths_test.rb
+index 1de97306..82157822 100644
+--- a/test/receiver_paths_test.rb
++++ b/test/receiver_paths_test.rb
+@@ -117,15 +117,24 @@ class ReceiverPathsTest < Minitest::Test
+     prefix.product(writes, uses).each_with_index do |(start, write, use), index|
+       name = "probe_#{index}"
+       cases[name] = start + write + " " + use
+-      # A successful run cannot justify relying on a dynamic operator,
+-      # binding mutation or the truth of an arbitrary second input.
+-      deferred << name unless ["", "flag = true;", "flag = false;", "flag &&= false;"].include?(write)
++      # All ! calls (including the binding and block cases) are dynamic.
++      deferred << name if write.include?("!")
+     end
+     cases["saved"] = "v = flag ? Token.new : other; saved = flag; flag = false; v = Token.new unless saved; v.stamp"
+     cases["changed"] = "v = flag ? Token.new : other; saved = flag; flag = true; v = Token.new unless flag; v.stamp"
+     check_probes(cases, deferred)
+   end
+ 
++  def test_independent_input_paths
++    # The second input may be false even when the first is true.
++    check_probes({
++      "saved" => "v = flag ? Token.new : other; a = flag; flag = other; v = Token.new unless a; v.stamp",
++      "swapped" => "v = flag ? Token.new : other; flag, other = other, flag; v = Token.new unless other; v.stamp",
++      "independent" => "v = flag ? Token.new : other; flag, other = other, flag; v = Token.new unless flag; v.stamp",
++      "falsy" => "v = flag ? other : Token.new; v = Token.new if other; v.stamp"
++    })
++  end
++
+   def check_probes(cases, deferred = [])
+     source = <<~SRC
+       class Token
+@@ -150,7 +159,12 @@ class ReceiverPathsTest < Minitest::Test
+     instance = scope::Collector.new
+     check(source, signature) do |rows, _|
+       cases.each do |name, body|
+-        results = [true, false].map { instance.public_send(name, _1, outside) }
++        results = [true, false].product([outside, false, nil]).map do |flag, input|
++          instance.public_send(name, flag, input)
++        rescue NoMethodError => error
++          raise unless error.name == :stamp
++          :foreign
++        end
+         expected = (results.include?(:foreign) || deferred.include?(name)) ? "untyped" : "::Integer"
+         assert_equal expected, rows.fetch(name).body, body
+       end

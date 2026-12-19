@@ -1,0 +1,202 @@
+diff --git a/lib/sigfactory/receiver_paths.rb b/lib/sigfactory/receiver_paths.rb
+index caecd907..9482c268 100644
+--- a/lib/sigfactory/receiver_paths.rb
++++ b/lib/sigfactory/receiver_paths.rb
+@@ -13,7 +13,6 @@ module Sigfactory
+     # @rbs @reported: (^(untyped) -> String?)?
+     # @rbs @memo: Hash[untyped, bool]
+     # @rbs @yields: Hash[untyped, Hash[Symbol, bool]]
+-    # @rbs @prefixes: Hash[untyped, [Integer, Hash[Symbol, YieldBuffer]]]
+     # @rbs @positions: Hash[untyped, Integer]
+     # @rbs @writes: Hash[untyped, Hash[Symbol, Array[Integer]]]
+     # @rbs @joined: Hash[untyped, bool]
+@@ -29,8 +28,6 @@ module Sigfactory
+       @joined.compare_by_identity
+       @yields = {} #: Hash[untyped, Hash[Symbol, bool]]
+       @yields.compare_by_identity
+-      @prefixes = {} #: Hash[untyped, [Integer, Hash[Symbol, YieldBuffer]]]
+-      @prefixes.compare_by_identity
+       @positions = {} #: Hash[untyped, Integer]
+       @positions.compare_by_identity
+       @writes = {} #: Hash[untyped, Hash[Symbol, Array[Integer]]]
+@@ -337,20 +334,8 @@ module Sigfactory
+       # Keep the alternatives of alias assignments separate. Joining by
+       # name loses swaps and can hide writes through a conditional alias.
+       paths = [[]] #: Array[Array[untyped]]
+-      # Cache one forward frontier per statement list. Remove it before
+-      # replay so a nested query cannot inspect a half-applied update.
+-      frontier = @prefixes.delete(list)
+-      unless @positions.key?(cursor)
+-        list.children.each_with_index { |statement, i| @positions[statement] = i }
+-      end
+-      stop = @positions.fetch(cursor)
+-      start = 0
+-      initial = {} #: Hash[Symbol, YieldBuffer]
+-      if frontier && frontier[0] <= stop
+-        start, initial = frontier
+-      end
+-      (start...stop).each do |i|
+-        item = list.children.fetch(i)
++      list.children.each do |item|
++        break if item.equal?(cursor)
+         source = item.children.last
+         if item.type == :lvasgn
+           source = source.children.first while source && source.type == :begin && source.children.size == 1
+@@ -369,47 +354,12 @@ module Sigfactory
+           paths.each { _1 << item }
+         end
+       end
+-      paths.any? do |prefix|
+-        arrays = paths.one? ? initial : fork_heap(initial)
+-        next true unless replay_prefix(prefix, arrays)
+-        if paths.one?
+-          @prefixes[list] = [stop, arrays]
+-          roots = {} #: Hash[Symbol, YieldBuffer]
+-          collect_roots(block, arrays, roots)
+-          arrays = fork_heap(roots)
+-        end
+-        unsafe_iteration?(arrays, block, receiver.children.first, formal)
+-      end
+-    end
+-
+-    # Restrict the query snapshot, never the saved prefix. Include
+-    # assignment destinations and every heap edge reachable from a root.
+-    #: (untyped, Hash[Symbol, YieldBuffer], Hash[Symbol, YieldBuffer]) -> void
+-    def collect_roots(node, arrays, roots)
+-      return unless node.is_a?(::Parser::AST::Node)
+-      if %i[lvar lvasgn].include?(node.type) && (cell = arrays[node.children.first])
+-        roots[node.children.first] = cell
+-      end
+-      node.children.each { collect_roots(_1, arrays, roots) }
+-    end
+-
+-    # The block may change any reachable cell. Preserve sharing inside
+-    # each snapshot, but never share mutable cells across snapshots.
+-    #: (Hash[Symbol, YieldBuffer]) -> Hash[Symbol, YieldBuffer]
+-    def fork_heap(arrays)
+-      copies = {} #: Hash[YieldBuffer, YieldBuffer]
+-      pending = arrays.values
+-      while (cell = pending.pop)
+-        next if copies.key?(cell)
+-        copies[cell] = cell.copy_buffer
+-        pending.concat(cell.slots.values)
+-      end
+-      copies.each_value { |copy| copy.slots.transform_values! { |item| copies.fetch(item) } }
+-      arrays.transform_values { |cell| copies.fetch(cell) }
++      paths.any? { unsafe_iteration?(_1, block, receiver.children.first, formal) }
+     end
+ 
+-    #: (Array[untyped], Hash[Symbol, YieldBuffer]) -> bool
+-    def replay_prefix(prefix, arrays)
++    #: (Array[untyped], untyped, Symbol, Symbol) -> bool
++    def unsafe_iteration?(prefix, block, name, formal)
++      arrays = {} #: Hash[Symbol, YieldBuffer]
+       prefix.each do |item|
+         if item.type == :lvasgn
+           dest, source = item.children
+@@ -423,7 +373,7 @@ module Sigfactory
+           end
+         elsif item.type == :block && item.children.first.type == :send &&
+               item.children.first.children.drop(1) == [:each] && contains_binding?(item.children.last)
+-          return false unless replay_each(item, arrays)
++          return true unless replay_each(item, arrays)
+         elsif item.type == :masgn && item.children.last.type == :array
+           lhs, rhs = item.children
+           append_effect(rhs, arrays, false)
+@@ -446,11 +396,6 @@ module Sigfactory
+           append_effect(item, arrays, true)
+         end
+       end
+-      true
+-    end
+-
+-    #: (Hash[Symbol, YieldBuffer], untyped, Symbol, Symbol) -> bool
+-    def unsafe_iteration?(arrays, block, name, formal)
+       target = arrays[name]
+       return false unless target
+       # A name bound by the block is not an alias of its receiver.
+@@ -767,8 +712,7 @@ module Sigfactory
+         unless left.type == :send && left.children.drop(1) == [:each]
+           append_effect(left, arrays, false)
+         end
+-        inner = {} #: Hash[Symbol, YieldBuffer]
+-        collect_roots(arg, arrays, inner)
++        inner = arrays.dup
+         if node.type == :block
+           inner.delete_if { |name, _| binds?(op, name) }
+           param = op.children.first
+diff --git a/sig/generated/sigfactory/receiver_paths.rbs b/sig/generated/sigfactory/receiver_paths.rbs
+index edf4508f..98a81b93 100644
+--- a/sig/generated/sigfactory/receiver_paths.rbs
++++ b/sig/generated/sigfactory/receiver_paths.rbs
+@@ -13,8 +13,6 @@ module Sigfactory
+ 
+     @positions: Hash[untyped, Integer]
+ 
+-    @prefixes: Hash[untyped, [ Integer, Hash[Symbol, YieldBuffer] ]]
+-
+     @yields: Hash[untyped, Hash[Symbol, bool]]
+ 
+     @memo: Hash[untyped, bool]
+@@ -119,21 +117,8 @@ module Sigfactory
+     # : (untyped, Symbol) -> bool
+     def inspect_yield: (untyped, Symbol) -> bool
+ 
+-    # Restrict the query snapshot, never the saved prefix. Include
+-    # assignment destinations and every heap edge reachable from a root.
+-    # : (untyped, Hash[Symbol, YieldBuffer], Hash[Symbol, YieldBuffer]) -> void
+-    def collect_roots: (untyped, Hash[Symbol, YieldBuffer], Hash[Symbol, YieldBuffer]) -> void
+-
+-    # The block may change any reachable cell. Preserve sharing inside
+-    # each snapshot, but never share mutable cells across snapshots.
+-    # : (Hash[Symbol, YieldBuffer]) -> Hash[Symbol, YieldBuffer]
+-    def fork_heap: (Hash[Symbol, YieldBuffer]) -> Hash[Symbol, YieldBuffer]
+-
+-    # : (Array[untyped], Hash[Symbol, YieldBuffer]) -> bool
+-    def replay_prefix: (Array[untyped], Hash[Symbol, YieldBuffer]) -> bool
+-
+-    # : (Hash[Symbol, YieldBuffer], untyped, Symbol, Symbol) -> bool
+-    def unsafe_iteration?: (Hash[Symbol, YieldBuffer], untyped, Symbol, Symbol) -> bool
++    # : (Array[untyped], untyped, Symbol, Symbol) -> bool
++    def unsafe_iteration?: (Array[untyped], untyped, Symbol, Symbol) -> bool
+ 
+     # : (untyped) -> bool
+     def contains_binding?: (untyped) -> bool
+diff --git a/test/receiver_paths_test.rb b/test/receiver_paths_test.rb
+index 75521979..eb0c9737 100644
+--- a/test/receiver_paths_test.rb
++++ b/test/receiver_paths_test.rb
+@@ -400,33 +400,6 @@ class ReceiverPathsTest < Minitest::Test
+     check_iteration_cases(cases)
+   end
+ 
+-  def test_prefix_replay_is_independent_of_read_order
+-    source = <<~RUBY
+-      def run(other)
+-        a = [Ticket.new]
+-        b = [a]
+-        a.each { |x| consume(x) }
+-        b.first << other
+-        a.each { |x| consume(x) }
+-        b.first.pop
+-        a.each { |x| consume(x) }
+-        c = other ? b : [a]
+-        c.first << other
+-        a.each { |x| consume(x) }
+-      end
+-    RUBY
+-    tree = Steep::Source.new_parser.parse(Parser::Source::Buffer.new("order", 1, source: source))
+-    parents = Sigfactory::Project.allocate.send(:parents_of, tree)
+-    reads = parents.keys.select { _1.type == :send && _1.children[1] == :consume }.sort_by { _1.location.expression.begin_pos }
+-    assert_equal 4, reads.size
+-    reads.each_index.to_a.permutation do |order|
+-      flow = Sigfactory::ReceiverPaths.new(parents, ->(n) { n.type == :send && n.children[1] == :new })
+-      order.each do |i|
+-        assert_equal i.odd?, flow.lost?(reads[i].children.last), order.inspect
+-      end
+-    end
+-  end
+-
+   def test_cyclic_reference_escape_terminates
+     empty = Struct.new(:children).new([])
+     first = Sigfactory::ReceiverPaths::YieldBuffer.new(empty, [])

@@ -1,0 +1,324 @@
+diff --git a/lib/sigfactory/facts.rb b/lib/sigfactory/facts.rb
+index de4fa31f..f4a2c140 100644
+--- a/lib/sigfactory/facts.rb
++++ b/lib/sigfactory/facts.rb
+@@ -95,8 +95,7 @@ module Sigfactory
+       :singleton, #: bool
+       :visibility, #: String
+       :parameters, #: Array[Parameter]
+-      :attribute_writer, #: bool
+-      :class_variable_writer #: bool
++      :attribute_writer #: bool
+     )
+ 
+     class Method
+@@ -105,9 +104,8 @@ module Sigfactory
+       # @rbs visibility: String
+       # @rbs parameters: Array[Parameter]
+       # @rbs attribute_writer: bool
+-      # @rbs class_variable_writer: bool
+-      #: (name: String, singleton: bool, visibility: String, parameters: Array[Parameter], ?attribute_writer: bool, ?class_variable_writer: bool) -> void
+-      def initialize(name:, singleton:, visibility:, parameters:, attribute_writer: false, class_variable_writer: false) = super
++      #: (name: String, singleton: bool, visibility: String, parameters: Array[Parameter], ?attribute_writer: bool) -> void
++      def initialize(name:, singleton:, visibility:, parameters:, attribute_writer: false) = super
+ 
+       # The method as facts.json writes it, each parameter as
+       # Method#parameters gives it.
+@@ -115,7 +113,6 @@ module Sigfactory
+       def to_json_value
+         row = to_h.merge(parameters: parameters.map { [_1.kind, _1.name].compact })
+         row.delete(:attribute_writer) unless attribute_writer
+-        row.delete(:class_variable_writer) unless class_variable_writer
+         row
+       end
+     end
+@@ -1056,7 +1053,6 @@ end
+           name: fetch("name", String),
+           singleton: boolean("singleton"),
+           visibility: one_of("visibility", VISIBILITIES),
+-          class_variable_writer: as(Hash).key?("class_variable_writer") && boolean("class_variable_writer"),
+           attribute_writer: as(Hash).key?("attribute_writer") && boolean("attribute_writer"),
+           parameters: each("parameters") { _1.parameter }
+         )
+diff --git a/lib/sigfactory/outline.rb b/lib/sigfactory/outline.rb
+index 2fe27ca5..2b0c5e02 100644
+--- a/lib/sigfactory/outline.rb
++++ b/lib/sigfactory/outline.rb
+@@ -1286,7 +1286,7 @@ module Sigfactory
+       # @rbs origin: Object
+       #: (Builder, bool, String, String, Array[Facts::Parameter], Object) -> void
+       def put(builder, singleton, name, visibility, parameters, origin)
+-        builder.defined[[singleton, name]] = Facts::Method.new(name: name, singleton: singleton, visibility: visibility, attribute_writer: false, class_variable_writer: false, parameters: parameters)
++        builder.defined[[singleton, name]] = Facts::Method.new(name: name, singleton: singleton, visibility: visibility, attribute_writer: false, parameters: parameters)
+         builder.origins[[singleton, name]] = origin
+       end
+ 
+diff --git a/lib/sigfactory/reflect.rb b/lib/sigfactory/reflect.rb
+index e9bc6554..313008f4 100644
+--- a/lib/sigfactory/reflect.rb
++++ b/lib/sigfactory/reflect.rb
+@@ -4092,24 +4092,6 @@ def self.spec_constants = @spec_constants
+         (defined_methods(chain, anywhere: true).map(&key) - defined_methods(chain, app: true).map(&key)).sort
+       end
+ 
+-      # Active Support installs a Ruby method at the macro's source
+-      # location. Neither the location nor its parameter name identifies
+-      # the body. Require the complete instruction sequence: load the
+-      # only argument, keep a copy, store and return. No rescue or call.
+-      # @rbs method: untyped
+-      # @rbs name: Symbol
+-      #: (untyped, Symbol) -> bool
+-      def class_variable_writer?(method, name)
+-        return false unless defined?(RubyVM::InstructionSequence) && method.parameters == [[:req, :val]]
+-
+-        code = RubyVM::InstructionSequence.of(method)&.to_a
+-        return false unless code && code.size == 14 && code[9] == :method && code[10] == [:val] &&
+-                            code[11] == { lead_num: 1 } && code[12].empty?
+-
+-        body = code[13].grep(Array)
+-        body == [[:getlocal_WC_0, 3], [:dup], [:setclassvariable, :"@@#{name.to_s.delete_suffix('=')}", 0], [:leave]]
+-      end
+-
+       # The methods the chain defines in the app's own files, or anywhere.
+       # app takes every file under the app's root for the app's own, also
+       # one the autoloaders do not read, such as an initializer: the checker
+@@ -4147,10 +4129,6 @@ def self.spec_constants = @spec_constants
+                    defined?(RubyVM::InstructionSequence) && !RubyVM::InstructionSequence.of(method)
+                   entry[:attribute_writer] = true
+                 end
+-                if !anywhere && !app && file && name.to_s.match?(/\A[a-z_]\w*=\z/) &&
+-                   method.owner.equal?(holder) && method.original_name == name && class_variable_writer?(method, name)
+-                  entry[:class_variable_writer] = true
+-                end
+                 found[[singleton, name]] ||= entry
+               end
+             end
+diff --git a/lib/sigfactory/signatures.rb b/lib/sigfactory/signatures.rb
+index 0bed9ac2..cc65bb4c 100644
+--- a/lib/sigfactory/signatures.rb
++++ b/lib/sigfactory/signatures.rb
+@@ -815,7 +815,7 @@ module Sigfactory
+         else
+           visibility = same.map(&:visibility).uniq.size == 1 ? same.first.visibility : "public"
+           parameters = same.map(&:parameters).uniq.size == 1 ? same.first.parameters : ANY_PARAMETERS
+-          same.first.with(visibility: visibility, parameters: parameters, attribute_writer: false, class_variable_writer: false)
++          same.first.with(visibility: visibility, parameters: parameters, attribute_writer: false)
+         end
+       end
+       parts.first.with(
+@@ -1762,21 +1762,6 @@ module Sigfactory
+         end
+       end
+ 
+-      # A class object also sees methods inherited on its singleton
+-      # class, including the modules each ancestor extends.
+-      # @rbs owner: String
+-      # @rbs name: String
+-      #: (String, String) -> bool
+-      def sole_class_writer?(owner, name)
+-        @facts.namespaces.none? do |space|
+-          chain = lineage([space.name])
+-          chain.include?(owner) && chain.any? do |at|
+-            (at != owner && own_singleton_method?(at, name)) ||
+-              lineage(@facts.namespace(at)&.extends || []).any? { instance_method?(_1, name) }
+-          end
+-        end
+-      end
+-
+       # Whether the class or module itself gives its instances the method:
+       # the booted app reports it there, or a signature declares it.
+       # @rbs owner: String
+@@ -2132,7 +2117,7 @@ module Sigfactory
+ 
+               # The model's class answers with a def its facts do not list,
+               # so the app's answer gives the def's parameters.
+-              method = Facts::Method.new(name: member.name, singleton: singleton, visibility: "public", attribute_writer: false, class_variable_writer: false, parameters: answer&.parameters || [])
++              method = Facts::Method.new(name: member.name, singleton: singleton, visibility: "public", attribute_writer: false, parameters: answer&.parameters || [])
+               @answered << [member.owner, member.name]
+               @registered[[member.owner, member.name]] = member.registry if member.registry
+             else
+@@ -3448,13 +3433,6 @@ module Sigfactory
+           # The gem's own methods of a module the app opens are no app's
+           # methods to decide, though the skeleton declares them.
+           own = !@writer.outside?(@name) && !@namespace.gem_method?(method)
+-          if own && method.class_variable_writer && ENV["SIGFACTORY_CLASS_VARIABLE_WRITER"] == "1" &&
+-             method.name.match?(/\A[a-z_]\w*=\z/) && method.parameters.one? &&
+-             method.parameters.first.kind == "req" && method.parameters.first.name == "val" &&
+-             block == BLOCK && !@writer.result_type(@name, method) && @writer.parameter_types(@name, method).empty? &&
+-             (method.singleton ? @writer.sole_class_writer?(@name, method.name) : @writer.sole_writer?(@name, method.name))
+-            next "#{head}[Value] (Value val) #{block} -> Value"
+-          end
+           # Ruby's own writer returns the very argument, including nil.
+           # This says nothing about a subsequent read or other writers.
+           if own && method.attribute_writer && ENV["SIGFACTORY_ATTRIBUTE_WRITER"] == "1" &&
+diff --git a/lib/sigfactory/workspace.rb b/lib/sigfactory/workspace.rb
+index 74afc6cd..84978bfe 100644
+--- a/lib/sigfactory/workspace.rb
++++ b/lib/sigfactory/workspace.rb
+@@ -948,7 +948,7 @@ module Sigfactory
+     def tag_builder(names)
+       Outline::Namespace.new(
+         name: TAG_BUILDER, kind: "class", superclass: nil, includes: [], extends: [], constants: [], private_constants: [], record: nil, ran: [], tests: nil,
+-        defined_methods: names.map { Facts::Method.new(name: _1, singleton: false, visibility: "public", attribute_writer: false, class_variable_writer: false, parameters: TAG_PARAMETERS) }
++        defined_methods: names.map { Facts::Method.new(name: _1, singleton: false, visibility: "public", attribute_writer: false, parameters: TAG_PARAMETERS) }
+       )
+     end
+ 
+@@ -1314,7 +1314,6 @@ module Sigfactory
+       files = [*Declarations.app_files(@root), Init::STEEPFILE, "rbs_collection.lock.yaml", *checked].uniq
+       files.each { |path| digest << path << "\0" << (File.file?(File.join(@root, path)) ? File.read(File.join(@root, path), mode: "rb") : "") << "\0" }
+       own.each { |path| digest << File.read(path, mode: "rb") << "\0" }
+-      digest << "class-variable-writer\0" if ENV["SIGFACTORY_CLASS_VARIABLE_WRITER"] == "1"
+       digest.hexdigest
+     end
+ 
+diff --git a/sig/generated/sigfactory/facts.rbs b/sig/generated/sigfactory/facts.rbs
+index c2a59792..62dc0439 100644
+--- a/sig/generated/sigfactory/facts.rbs
++++ b/sig/generated/sigfactory/facts.rbs
+@@ -164,14 +164,12 @@ module Sigfactory
+ 
+       attr_reader attribute_writer(): bool
+ 
+-      attr_reader class_variable_writer(): bool
++      def self.new: (String name, bool singleton, String visibility, Array[Parameter] parameters, bool attribute_writer) -> instance
++                  | (name: String, singleton: bool, visibility: String, parameters: Array[Parameter], attribute_writer: bool) -> instance
+ 
+-      def self.new: (String name, bool singleton, String visibility, Array[Parameter] parameters, bool attribute_writer, bool class_variable_writer) -> instance
+-                  | (name: String, singleton: bool, visibility: String, parameters: Array[Parameter], attribute_writer: bool, class_variable_writer: bool) -> instance
++      def self.members: () -> [ :name, :singleton, :visibility, :parameters, :attribute_writer ]
+ 
+-      def self.members: () -> [ :name, :singleton, :visibility, :parameters, :attribute_writer, :class_variable_writer ]
+-
+-      def members: () -> [ :name, :singleton, :visibility, :parameters, :attribute_writer, :class_variable_writer ]
++      def members: () -> [ :name, :singleton, :visibility, :parameters, :attribute_writer ]
+     end
+ 
+     class Method
+@@ -180,9 +178,8 @@ module Sigfactory
+       # @rbs visibility: String
+       # @rbs parameters: Array[Parameter]
+       # @rbs attribute_writer: bool
+-      # @rbs class_variable_writer: bool
+-      # : (name: String, singleton: bool, visibility: String, parameters: Array[Parameter], ?attribute_writer: bool, ?class_variable_writer: bool) -> void
+-      def initialize: (name: String, singleton: bool, visibility: String, parameters: Array[Parameter], ?attribute_writer: bool, ?class_variable_writer: bool) -> void
++      # : (name: String, singleton: bool, visibility: String, parameters: Array[Parameter], ?attribute_writer: bool) -> void
++      def initialize: (name: String, singleton: bool, visibility: String, parameters: Array[Parameter], ?attribute_writer: bool) -> void
+ 
+       # The method as facts.json writes it, each parameter as
+       # Method#parameters gives it.
+diff --git a/sig/generated/sigfactory/reflect.rbs b/sig/generated/sigfactory/reflect.rbs
+index cc58a1f0..a1d5969c 100644
+--- a/sig/generated/sigfactory/reflect.rbs
++++ b/sig/generated/sigfactory/reflect.rbs
+@@ -1717,15 +1717,6 @@ module Sigfactory
+       # : (Array[untyped]) -> Array[String]
+       def gem_methods: (Array[untyped]) -> Array[String]
+ 
+-      # Active Support installs a Ruby method at the macro's source
+-      # location. Neither the location nor its parameter name identifies
+-      # the body. Require the complete instruction sequence: load the
+-      # only argument, keep a copy, store and return. No rescue or call.
+-      # @rbs method: untyped
+-      # @rbs name: Symbol
+-      # : (untyped, Symbol) -> bool
+-      def class_variable_writer?: (untyped, Symbol) -> bool
+-
+       # The methods the chain defines in the app's own files, or anywhere.
+       # app takes every file under the app's root for the app's own, also
+       # one the autoloaders do not read, such as an initializer: the checker
+diff --git a/sig/generated/sigfactory/signatures.rbs b/sig/generated/sigfactory/signatures.rbs
+index 38133ac1..afa98f82 100644
+--- a/sig/generated/sigfactory/signatures.rbs
++++ b/sig/generated/sigfactory/signatures.rbs
+@@ -1022,13 +1022,6 @@ module Sigfactory
+       # : (String, String) -> bool
+       def sole_writer?: (String, String) -> bool
+ 
+-      # A class object also sees methods inherited on its singleton
+-      # class, including the modules each ancestor extends.
+-      # @rbs owner: String
+-      # @rbs name: String
+-      # : (String, String) -> bool
+-      def sole_class_writer?: (String, String) -> bool
+-
+       # Whether the class or module itself gives its instances the method:
+       # the booted app reports it there, or a signature declares it.
+       # @rbs owner: String
+diff --git a/test/class_variable_writer_test.rb b/test/class_variable_writer_test.rb
+deleted file mode 100644
+index 08ba54ac..00000000
+--- a/test/class_variable_writer_test.rb
++++ /dev/null
+@@ -1,71 +0,0 @@
+-# frozen_string_literal: true
+-
+-require "test_helper"
+-require "sigfactory/reflect"
+-require "hegel"
+-
+-# Prove a relation between one write and its normal value. Reading the
+-# same class variable later can observe a different writer or nil.
+-class ClassVariableWriterTest < Minitest::Test
+-  include Hegel::Syntax::Methods
+-
+-  def test_generated_writers_and_overrides
+-    old = ENV["SIGFACTORY_CLASS_VARIABLE_WRITER"]
+-    Shop.require!(self)
+-    Dir.mktmpdir do |dir|
+-      Shop.copy(dir, database: true)
+-      File.write(File.join(dir, "app/models/shipment.rb"), <<~APP)
+-        class Shipment
+-          mattr_accessor :carrier
+-          cattr_accessor :route, default: nil
+-          mattr_accessor :tracking
+-          def tracking=(val)
+-            @@tracking = val
+-            nil
+-          end
+-        end
+-        class SpecialShipment < Shipment
+-          def self.route=(val)
+-            false
+-          end
+-        end
+-      APP
+-      results = [nil, "1", nil].map do |flag|
+-        ENV["SIGFACTORY_CLASS_VARIABLE_WRITER"] = flag
+-        status, out, err = Shop.sigfactory(dir, "rbs")
+-        assert_equal 0, status, out + err
+-        text = File.read(File.join(dir, "sig/sigfactory/shipment.rbs"))
+-        expected = flag ? "[Value] (Value val) ?{ (?) -> untyped } -> Value" : "(untyped val)"
+-        assert_includes text, "def carrier=: #{expected}"
+-        assert_includes text, "def self.carrier=: #{expected}"
+-        assert_includes text, "def route=: #{expected}"
+-        assert_includes text, "def self.tracking=: #{expected}"
+-        assert_includes text, "def self.route=: (untyped val)"
+-        assert_includes text, "def tracking=: (untyped val)"
+-        assert_match(/def carrier: .* -> untyped$/, text)
+-        RBS::Parser.parse_signature(text)
+-        text
+-      end
+-      assert_equal results.first, results.last
+-    end
+-  ensure
+-    ENV["SIGFACTORY_CLASS_VARIABLE_WRITER"] = old
+-  end
+-
+-  def test_body_identity_and_replacement
+-    reader = Sigfactory::Reflect::Namespaces.allocate
+-    Hegel.test(test_cases: 24, seed: 31) do |tc|
+-      field = tc.draw(sampled_from(%i[route box note]))
+-      klass = Class.new
+-      klass.class_eval("def #{field}=(val); @@#{field} = val; end", __FILE__, __LINE__)
+-      check = -> { reader.send(:class_variable_writer?, klass.instance_method(:"#{field}="), :"#{field}=") }
+-      assert check.call
+-      value = tc.draw(sampled_from([nil, false, 0, "book"]))
+-      actual = klass.new.public_send(:"#{field}=", value)
+-      value.nil? ? assert_nil(actual) : assert_same(value, actual)
+-      body = tc.draw(sampled_from(["@@other = val", "@@#{field} = val; nil", "@@#{field} = val.to_s", "val"]))
+-      klass.class_eval("def #{field}=(val); #{body}; end", __FILE__, __LINE__)
+-      refute check.call
+-    end
+-  end
+-end

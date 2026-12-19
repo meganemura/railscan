@@ -1,0 +1,75 @@
+diff --git a/lib/sigfactory/receiver_paths.rb b/lib/sigfactory/receiver_paths.rb
+index 20f06fab..84c33915 100644
+--- a/lib/sigfactory/receiver_paths.rb
++++ b/lib/sigfactory/receiver_paths.rb
+@@ -471,7 +471,7 @@ module Sigfactory
+     end
+ 
+     # Preserve the receiver object across name changes. Only straight-line
+-    # copies and length-guarded pushes have a replayable exit environment.
++    # copies, fresh literals and length-guarded pushes are replayable.
+     # The bound limits analysis work, never the set of runtime iterations.
+     #: (untyped, Hash[Symbol, YieldBuffer]) -> bool
+     def replay_each(block, arrays)
+@@ -488,9 +488,16 @@ module Sigfactory
+         return false if index >= 32
+         steps.each do |step|
+           left, right, alternate = step.children
+-          if step.type == :lvasgn && right && right.type == :lvar
++          if step.type == :lvasgn && right && %i[lvar array].include?(right.type)
+             old = arrays[left]
+-            source = arrays[right.children.first]
++            if right.type == :array
++              # Re-evaluate each iteration. Never reuse a previous
++              # allocation, even at the same syntactic site.
++              return false unless right.children.all? do |value|
++                value.type == :send && value.children.size == 2 && element_origin(value)
++              end
++            end
++            source = assigned_array(right, arrays)
+             return false unless old && source && (old.equal?(source) ||
+               (old.origins.size == 1 && old.origins == source.origins))
+             arrays[left] = source
+diff --git a/sig/generated/sigfactory/receiver_paths.rbs b/sig/generated/sigfactory/receiver_paths.rbs
+index edf4508f..895c34e5 100644
+--- a/sig/generated/sigfactory/receiver_paths.rbs
++++ b/sig/generated/sigfactory/receiver_paths.rbs
+@@ -139,7 +139,7 @@ module Sigfactory
+     def contains_binding?: (untyped) -> bool
+ 
+     # Preserve the receiver object across name changes. Only straight-line
+-    # copies and length-guarded pushes have a replayable exit environment.
++    # copies, fresh literals and length-guarded pushes are replayable.
+     # The bound limits analysis work, never the set of runtime iterations.
+     # : (untyped, Hash[Symbol, YieldBuffer]) -> bool
+     def replay_each: (untyped, Hash[Symbol, YieldBuffer]) -> bool
+diff --git a/test/receiver_paths_test.rb b/test/receiver_paths_test.rb
+index 1c2cda1e..ef5ee6c3 100644
+--- a/test/receiver_paths_test.rb
++++ b/test/receiver_paths_test.rb
+@@ -480,17 +480,23 @@ class ReceiverPathsTest < Minitest::Test
+   end
+ 
+   def test_rebinding_in_an_earlier_iteration_reaches_the_next_reader
++    check_existing_or_fresh_binding(false, 24)
++    check_existing_or_fresh_binding(true, 22)
++  end
++
++  def check_existing_or_fresh_binding(fresh, limits)
+     names = %w[a b]
+     cases = []
+     (1..3).to_a.product(names, names, names, names, (1..3).to_a, [true, false], names).each do |size, src, dst, guard, bind, n, early, read|
+       contents = Array.new(size, "Ticket.new").join(", ")
+-      edit = "b = #{bind}"
++      rhs = fresh ? "[#{Array.new(bind == 'a' ? 1 : 2, 'Ticket.new').join(',')}]" : bind
++      edit = "b = #{rhs}"
+       push = "#{dst} << other if #{guard}.length == #{n}"
+       body = early ? "#{edit}; #{push}" : "#{push}; #{edit}"
+       code = "a = [Ticket.new]; a=[#{contents}]; b=[Ticket.new]; #{src}.each { |x| #{body} }; #{read}.each { |x| consume(x) }"
+       cases << ["prior_#{cases.size}", code]
+     end
+-    check_iteration_cases(cases, expected_limits: 24, limit: 20, bound_prefix: true)
++    check_iteration_cases(cases, expected_limits: limits, limit: 20, bound_prefix: true)
+   end
+ 
+   def check_iteration_cases(cases, expected_limits: 0, limit: 5, bound_prefix: false, mutator: false, opaque_delivery: false)

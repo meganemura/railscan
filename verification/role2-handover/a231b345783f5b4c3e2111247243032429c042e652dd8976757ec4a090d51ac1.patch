@@ -1,0 +1,238 @@
+diff --git a/lib/sigfactory/receiver_paths.rb b/lib/sigfactory/receiver_paths.rb
+index df9dd000..44655b36 100644
+--- a/lib/sigfactory/receiver_paths.rb
++++ b/lib/sigfactory/receiver_paths.rb
+@@ -354,41 +354,43 @@ module Sigfactory
+       end
+     end
+ 
+-    # Follow a tested name backwards through pure assignments only.
+-    # A call, a write with effects, or another unsupported expression
+-    # stops the proof and leaves both alternatives to inspect.
++    # Trace both sides of an equality backwards. A test on a saved
++    # copy can constrain the original name until one of them is rebound.
++    # An effect ends the pure interval, even if an older test matches.
+     #: (Array[untyped], Symbol) -> bool?
+     def known_branch(prefix, name)
++      facts = {} #: Hash[Symbol, bool]
+       prefix.reverse_each do |item|
+         if item.is_a?(PathTest)
+           return item.arm if item.name == name
++          facts[item.name] = item.arm
+           next
+         end
+         dest, source = item.children
+         if item.type == :lvasgn && source && %i[lvar true false nil].include?(source.type)
+-          next unless dest == name
+-          return source.type == :true unless source.type == :lvar
+-          name = source.children.first
++          guard = facts.delete(dest)
++          if source.type == :lvar
++            key = source.children.first
++            facts[key] = guard unless guard.nil?
++            name = key if dest == name
++          elsif dest == name
++            return source.type == :true
++          end
+         elsif item.type == :masgn && source.type == :array &&
+               dest.children.size == source.children.size &&
+               dest.children.all? { _1.type == :lvasgn } && source.children.all? { _1.type == :lvar }
+-          index = dest.children.rindex { _1.children.first == name }
+-          name = source.children.fetch(index).children.first if index
++          copies = {} #: Hash[Symbol, Symbol]
++          dest.children.each_with_index { |write, i| copies[write.children.first] = source.children.fetch(i).children.first }
++          name = copies.fetch(name, name)
++          facts = facts.transform_keys { |k| copies.fetch(k, k) }
+         else
+           return nil
+         end
++        return facts.fetch(name) if facts.key?(name)
+       end
+       nil
+     end
+ 
+-    #: (untyped, Symbol?) -> bool
+-    def unsafe_once?(node, name)
+-      return false unless node.is_a?(::Parser::AST::Node)
+-      return true if node.type == :redo || node.type == :retry
+-      return true if name && node.children.first == name
+-      node.children.any? { unsafe_once?(_1, name) }
+-    end
+-
+     # Collect evaluations that must precede this read, from the method
+     # entry inwards. A sibling arm does not dominate the read. An outer
+     # loop can contribute a back edge, so only accept a single visit.
+@@ -414,7 +416,7 @@ module Sigfactory
+           return unless first && second.equal?(cursor) && parent.children.size == 3
+           groups << [first]
+         when :block
+-          return unless last.equal?(cursor) && !binds?(second, name) &&
++          return unless cursor.equal?(block) && last.equal?(cursor) && !binds?(second, name) &&
+                         first.type == :send && first.children.size == 2
+           collection, op = first.children
+           return unless collection
+@@ -422,21 +424,6 @@ module Sigfactory
+                  (op == :each && collection.type == :array && collection.children.one? &&
+                   collection.children.first.type != :splat)
+           return unless once
+-          unless cursor.equal?(block)
+-            # Even a single yield can restart with redo. Exclude back
+-            # edges and any use of a potentially shadowing formal.
+-            return unless cursor.type == :begin && second.type == :args
+-            return unless op == :times || collection.children.first.type == :int
+-            return unless second.children.size <= 1
+-            param = second.children.first
+-            if param
+-              param = param.children.first if param.type == :procarg0 && param.children.one? &&
+-                                              param.children.first.is_a?(::Parser::AST::Node)
+-              return unless %i[arg procarg0].include?(param.type) && param.children.one? &&
+-                            param.children.first.is_a?(Symbol)
+-            end
+-            return if unsafe_once?(cursor, param&.children&.first)
+-          end
+           groups << [collection]
+         else return
+         end
+diff --git a/sig/generated/sigfactory/receiver_paths.rbs b/sig/generated/sigfactory/receiver_paths.rbs
+index 7f7e6d84..a0295529 100644
+--- a/sig/generated/sigfactory/receiver_paths.rbs
++++ b/sig/generated/sigfactory/receiver_paths.rbs
+@@ -140,9 +140,6 @@ module Sigfactory
+     # : (Array[untyped], Symbol) -> bool?
+     def known_branch: (Array[untyped], Symbol) -> bool?
+ 
+-    # : (untyped, Symbol?) -> bool
+-    def unsafe_once?: (untyped, Symbol?) -> bool
+-
+     # Collect evaluations that must precede this read, from the method
+     # entry inwards. A sibling arm does not dominate the read. An outer
+     # loop can contribute a back edge, so only accept a single visit.
+diff --git a/test/receiver_paths_test.rb b/test/receiver_paths_test.rb
+index 78887266..786adb20 100644
+--- a/test/receiver_paths_test.rb
++++ b/test/receiver_paths_test.rb
+@@ -480,25 +480,88 @@ class ReceiverPathsTest < Minitest::Test
+     check_iteration_cases(cases)
+   end
+ 
+-  def test_single_yield_replays_only_unshadowed_prefixes
+-    cases = []
+-    ["a << V", "b=a; b << V", "a.push(V)"].product(
+-      ["other", "Ticket.new", "nil"], ["1.times { BODY }", "[1].each { |i| BODY }"],
+-      ["a.replace([Ticket.new])", "a.replace([other])", "a.replace([Ticket.new]); a << other",
+-       "a.replace([Ticket.new]); b=a; b << other"]
+-    ).each do |edit, value, wrap, reset|
+-      body = "#{reset}; a.each { |x| consume(x) }"
+-      cases << ["once_#{cases.size}", "a=[Ticket.new]; #{edit.sub('V', value)}; #{wrap.sub('BODY', body)}"]
+-    end
+-    # Flattening through the shadow would overwrite the wrong array.
+-    cases << ["shadow", "a=[Ticket.new]; b=a; a << other; [[]].each { |b| b.replace([Ticket.new]); a.each { |x| consume(x) } }"]
+-    cases << ["hidden", "a=[Ticket.new]; b=a; a << other; 1.times { |b| b=[Ticket.new]; a.each { |x| consume(x) } }"]
+-    cases << ["repeat", "a=[Ticket.new]; 2.times { a.each { |x| consume(x) }; a << other }"]
+-    ["1.times { BODY }", "[1].each { |i| BODY }"].product(["a << other", "b=a; b << other", "a.push(nil)"]).each do |wrap, edit|
+-      body = "nil; a.each { |x| consume(x) }; if a.length==1; #{edit}; redo; end"
+-      cases << ["redo_#{cases.size}", "a=[Ticket.new]; #{wrap.sub('BODY', body)}"]
++  def test_refinement_replays_suffix_or_changes_replace
++    source = <<~RUBY
++      class Ticket; end
++      module Repeat
++        refine Integer do
++          def times
++            yield 1
++            yield 1
++          end
++        end
++        refine Array do
++          def replace(items)
++            self
++          end
++        end
++      end
++      class Relay
++        using Repeat
++        def twice(other)
++          a=[Ticket.new]; 1.times { nil; a.each { |x| consume(x) }; a << other }
++        end
++        def no_reset(other)
++          a=[Ticket.new]; a << other; 1.times { a.replace([Ticket.new]); a.each { |x| consume(x) } }
++        end
++      end
++    RUBY
++    scope = Module.new
++    scope.module_eval(source)
++    relay = scope::Relay.new
++    seen = []
++    relay.define_singleton_method(:consume) { |item| seen << item }
++    [:twice, :no_reset].each do |name|
++      seen.clear
++      relay.public_send(name, :outside)
++      assert_includes seen, :outside
++    end
++    signature = "class Ticket\nend\nclass Relay\n def twice: (untyped) -> untyped\n def no_reset: (untyped) -> untyped\n def consume: (untyped) -> untyped\nend\n"
++    check(source, signature) do |_, _, calls|
++      assert_equal ["untyped", "untyped"], calls.select { _1.name == "consume" }.map { _1.arguments.first.last }
++    end
++  end
++
++  module IgnoreReset
++    refine Array do
++      def replace(_items) = self
++    end
++  end
++
++  module GeneratedSource
++    using IgnoreReset
++    def self.install(scope, source)
++      scope.module_eval(source, "sample.rb", 1)
++    end
++  end
++
++  def test_same_source_inherits_different_lexical_environments
++    cases = ["a << V", "b=a; b << V", "a.push(V)"].product(
++      ["other", "nil", "Ticket.new"], ["1.times", "[1].each"]
++    )
++    source = +"class Ticket; end\nclass Relay\n"
++    signature = +"class Ticket\nend\nclass Relay\n def consume: (untyped) -> untyped\n"
++    cases.each_with_index do |(edit, value, wrap), i|
++      source << " def run#{i}(other); a=[Ticket.new]; #{edit.sub('V', value)}; #{wrap} { a.replace([Ticket.new]); a.each { |x| consume(x) } }; end\n"
++      signature << " def run#{i}: (untyped) -> untyped\n"
++    end
++    source << "end\n"
++    signature << "end\n"
++    [false, true].each do |generated|
++      scope = Module.new
++      generated ? GeneratedSource.install(scope, source) : scope.module_eval(source, "sample.rb", 1)
++      relay = scope::Relay.new
++      seen = []
++      relay.define_singleton_method(:consume) { |item| seen << item }
++      cases.each_with_index do |(_, value, _), i|
++        seen.clear
++        relay.public_send("run#{i}", :outside)
++        assert_equal (generated && value != "Ticket.new"), seen.any? { !_1.is_a?(scope::Ticket) }
++      end
++    end
++    check(source, signature) do |_, _, calls|
++      assert_equal ["untyped"] * cases.size, calls.select { _1.name == "consume" }.map { _1.arguments.first.last }
+     end
+-    check_iteration_cases(cases)
+   end
+ 
+   def test_explicit_frame_escape
+@@ -565,6 +628,17 @@ class ReceiverPathsTest < Minitest::Test
+     check_iteration_cases(cases, two_flags: true, limit: 10)
+   end
+ 
++  def test_guard_and_target_share_a_previous_value
++    cases = []
++    edits = ["", "flag=gate", "gate=flag", "saved=gate", "flag=false", "flag=true",
++             "flag,gate=gate,flag", "saved,flag=gate,saved", "saved,saved=flag,gate"]
++    %w[saved flag].product(%w[saved flag gate], edits).each do |p, q, edit|
++      choices = "saved=flag; c=#{p} ? a : b; #{edit}; d=#{q} ? b : a"
++      cases << ["saved_#{cases.size}", "a=[Ticket.new]; b=[Ticket.new]; #{choices}; d << other; c.each { |x| consume(x) }"]
++    end
++    check_iteration_cases(cases, two_flags: true, limit: 10)
++  end
++
+   def test_cyclic_reference_escape_terminates
+     empty = Struct.new(:children).new([])
+     first = Sigfactory::ReceiverPaths::YieldBuffer.new(empty, [])

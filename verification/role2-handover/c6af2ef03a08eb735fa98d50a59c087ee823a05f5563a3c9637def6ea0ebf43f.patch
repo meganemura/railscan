@@ -1,0 +1,372 @@
+diff --git a/lib/sigfactory/receiver_paths.rb b/lib/sigfactory/receiver_paths.rb
+index 799555eb..a1203f22 100644
+--- a/lib/sigfactory/receiver_paths.rb
++++ b/lib/sigfactory/receiver_paths.rb
+@@ -10,13 +10,15 @@ module Sigfactory
+   class ReceiverPaths
+     # @rbs @parents: Hash[untyped, untyped]
+     # @rbs @known: ^(untyped) -> bool
++    # @rbs @typed_argument: (^(untyped, Integer) -> bool)?
+     # @rbs @memo: Hash[untyped, bool]
+     # @rbs @positions: Hash[untyped, Integer]
+     # @rbs @writes: Hash[untyped, Hash[Symbol, Array[Integer]]]
+     # @rbs @joined: Hash[untyped, bool]
+ 
+-    #: (Hash[untyped, untyped], ^(untyped) -> bool) -> void
+-    def initialize(parents, known)
++    #: (Hash[untyped, untyped], ^(untyped) -> bool) ?{ (untyped, Integer) -> bool } -> void
++    def initialize(parents, known, &typed_argument)
++      @typed_argument = typed_argument
+       @parents = parents
+       @known = known
+       @memo = {} #: Hash[untyped, bool]
+@@ -140,9 +142,15 @@ module Sigfactory
+         # A block argument owns the name even when an outer local has
+         # an earlier write with exactly that spelling.
+         if %i[block numblock itblock].include?(parent.type) && parent.children.last.equal?(part)
+-          break if parent.type == :block && binds?(parent.children[1], name)
+-          break if parent.type == :numblock && name.to_s.match?(/\A_[1-9]\z/)
+-          break if parent.type == :itblock && name == :it
++          bound = case parent.type
++                  when :block then binds?(parent.children[1], name)
++                  when :numblock then name.to_s.match?(/\A_[1-9]\z/)
++                  else name == :it
++                  end
++          if bound
++            return true if unsafe_yield?(parent)
++            break
++          end
+         end
+         if %i[begin kwbegin if and or send csend array hash kwargs pair].include?(parent.type)
+           prior = previous_write(parent, part, name)
+@@ -167,8 +175,94 @@ module Sigfactory
+       joined && !@known.call(read)
+     end
+ 
++    # A typed block argument may come from the original array type even
++    # after an unknown value was appended. Array#each can visit appends
++    # made after the read, on later iterations of this very block.
++    #: (untyped) -> bool
++    def unsafe_yield?(block)
++      call = block.children.first
++      return false unless call.type == :send && call.children.drop(1) == [:each]
++      receiver = call.children.first
++      return false unless receiver
++      return false unless receiver.type == :lvar
++      list = @parents[block]
++      return false unless list && list.type == :begin
++      arrays = {} #: Hash[Symbol, [Integer, bool]]
++      list.children.each do |item|
++        break if item.equal?(block)
++        if item.type == :lvasgn
++          name, source = item.children
++          arrays.delete(name) unless source && source.type == :lvar && source.children.first == name
++          next unless source
++          if source.type == :array
++            arrays[name] = [source.children.size, false]
++          elsif source.type == :lvar && (prior = arrays[source.children.first])
++            arrays[name] = prior
++          else
++            append_effect(source, arrays, true)
++          end
++        else
++          append_effect(item, arrays, true)
++        end
++      end
++      target = arrays[receiver.children.first]
++      return false unless target
++      # No alias is killed on a conditional path.
++      append_effect(block.children.last, arrays, false)
++      target[1]
++    end
++
++    #: (untyped, Hash[Symbol, [Integer, bool]], bool) -> void
++    def append_effect(node, arrays, definite)
++      return unless node.is_a?(::Parser::AST::Node)
++      left, op, arg = node.children
++      case node.type
++      when :begin
++        node.children.each { append_effect(_1, arrays, false) }
++      when :if
++        if !arg && left.type == :send && left.children[1] == :==
++          lhs, _, rhs = left.children
++          if lhs && lhs.type == :send && lhs.children.drop(1) == [:length] && rhs && rhs.type == :int
++            object = lhs.children.first
++            if object && object.type == :lvar && (store = arrays[object.children.first])
++              return if store[0] > rhs.children.first
++            end
++          end
++        end
++        append_effect(op, arrays, false)
++        append_effect(arg, arrays, false)
++      when :send
++        unless left && left.type == :lvar && %i[<< push append].include?(op)
++          # pop, shift or an escape through an argument invalidates the
++          # lower bound. A later length test can become true again.
++          forget_lengths(node, arrays)
++          return
++        end
++        store = arrays[left.children.first] or return
++        values = node.children.drop(2)
++        values.each_with_index do |value, i|
++          # A checker may report argument types only at the outer send.
++          typed = value.type == :lvar && @typed_argument&.call(node, i)
++          store[1] = true if typed ? lost?(value) : lost?(value, true)
++        end
++        store[0] += values.size if definite && values.none? { _1.type == :splat }
++      else
++        forget_lengths(node, arrays)
++      end
++    end
++
++    #: (untyped, Hash[Symbol, [Integer, bool]]) -> void
++    def forget_lengths(node, arrays)
++      return unless node.is_a?(::Parser::AST::Node)
++      if node.type == :lvar && (store = arrays[node.children.first])
++        store[0] = 0
++      else
++        node.children.each { forget_lengths(_1, arrays) }
++      end
++    end
++
+     # For a read after conditional writes, try both truth values of
+-    # up to two inputs, tracking copies and writes to its local names.
++    # one input, tracking copies and writes to its local names.
+     # Require the same checked constructor at the
+     # read on every reachable path. An unknown predicate or unsupported
+     # statement invalidates this proof.
+@@ -195,21 +289,14 @@ module Sigfactory
+       names = params.map { _1.children.first }
+       return false if read.type == :lvar && names.include?(read.children.first)
+       results = [] #: Array[untyped]
+-      # Split only when a second independent input is actually read.
+-      pending = [[true], [false]] #: Array[Array[bool]]
+-      while (truth = pending.pop)
++      [true, false].each do |truth|
+         replay = LocalReplay.new(names, truth, @known)
+-        begin
+-          parent.children.each do |statement|
+-            break if statement.equal?(cursor)
+-            return false unless replay.statement(statement)
+-          end
+-          next unless guards.all? { |test, arm| replay.branch(test) == arm }
+-          results << replay.value(read)
+-        rescue LocalReplay::Split
+-          return false if truth.size >= 2
+-          pending << (truth + [true]) << (truth + [false])
++        parent.children.each do |statement|
++          break if statement.equal?(cursor)
++          return false unless replay.statement(statement)
+         end
++        next unless guards.all? { |test, arm| replay.branch(test) == arm }
++        results << replay.value(read)
+       end
+       results.first.is_a?(::Parser::AST::Node) && results.uniq.size == 1
+     rescue LocalReplay::Unsupported
+@@ -219,22 +306,20 @@ module Sigfactory
+     class LocalReplay
+       class Unsupported < StandardError; end
+ 
+-      class Split < StandardError; end
+-
+-      # @rbs @truth: Array[bool]
++      # @rbs @truth: bool
+       # @rbs @known: ^(untyped) -> bool
+-      # @rbs @facts: Hash[Symbol, bool]
++      # @rbs @predicate: Symbol?
+ 
+       attr_reader :values #: Hash[Symbol, untyped]
+ 
+-      #: (Array[Symbol], Array[bool], ^(untyped) -> bool) -> void
++      #: (Array[Symbol], bool, ^(untyped) -> bool) -> void
+       def initialize(names, truth, known)
+         @truth = truth
+         @known = known
+         @values = {} #: Hash[Symbol, untyped]
+         # Symbols denote the original inputs, even after a local copy.
+         names.each { @values[_1] = _1 }
+-        @facts = {} #: Hash[Symbol, bool]
++        @predicate = nil
+       end
+ 
+       #: (untyped) -> bool
+@@ -247,10 +332,9 @@ module Sigfactory
+       def truth_of(origin)
+         return origin if origin == true || origin == false
+         raise Unsupported unless origin.is_a?(Symbol)
+-        @facts.fetch(origin) do
+-          raise Split if @facts.size == @truth.size
+-          @facts[origin] = @truth.fetch(@facts.size)
+-        end
++        @predicate ||= origin
++        raise Unsupported unless @predicate == origin
++        @truth
+       end
+ 
+       #: (untyped) -> bool
+diff --git a/lib/sigfactory/scarp_project.rb b/lib/sigfactory/scarp_project.rb
+index 2d071646..744ea34f 100644
+--- a/lib/sigfactory/scarp_project.rb
++++ b/lib/sigfactory/scarp_project.rb
+@@ -546,7 +546,11 @@ module Sigfactory
+         next false unless %i[send csend].include?(part.type)
+         type = entry_of(file, part)&.fetch("return_type", nil)
+         !!type && type != "untyped"
+-      })
++      }) do |send_node, index|
++        entry = entry_of(file, send_node)
++        type = entry&.dig("arguments", index, "type")
++        !!type && type != "untyped"
++      end
+     end
+ 
+     # The parser's tree of a file and each node's parent, read once a check.
+diff --git a/sig/generated/sigfactory/receiver_paths.rbs b/sig/generated/sigfactory/receiver_paths.rbs
+index 36be713f..ec91e6b2 100644
+--- a/sig/generated/sigfactory/receiver_paths.rbs
++++ b/sig/generated/sigfactory/receiver_paths.rbs
+@@ -15,12 +15,14 @@ module Sigfactory
+ 
+     @memo: Hash[untyped, bool]
+ 
++    @typed_argument: (^(untyped, Integer) -> bool)?
++
+     @known: ^(untyped) -> bool
+ 
+     @parents: Hash[untyped, untyped]
+ 
+-    # : (Hash[untyped, untyped], ^(untyped) -> bool) -> void
+-    def initialize: (Hash[untyped, untyped], ^(untyped) -> bool) -> void
++    # : (Hash[untyped, untyped], ^(untyped) -> bool) ?{ (untyped, Integer) -> bool } -> void
++    def initialize: (Hash[untyped, untyped], ^(untyped) -> bool) ?{ (untyped, Integer) -> bool } -> void
+ 
+     # : (untyped, ?bool) -> bool
+     def lost?: (untyped, ?bool) -> bool
+@@ -49,8 +51,20 @@ module Sigfactory
+     # : (untyped, bool) -> bool
+     def local: (untyped, bool) -> bool
+ 
++    # A typed block argument may come from the original array type even
++    # after an unknown value was appended. Array#each can visit appends
++    # made after the read, on later iterations of this very block.
++    # : (untyped) -> bool
++    def unsafe_yield?: (untyped) -> bool
++
++    # : (untyped, Hash[Symbol, [Integer, bool]], bool) -> void
++    def append_effect: (untyped, Hash[Symbol, [ Integer, bool ]], bool) -> void
++
++    # : (untyped, Hash[Symbol, [Integer, bool]]) -> void
++    def forget_lengths: (untyped, Hash[Symbol, [ Integer, bool ]]) -> void
++
+     # For a read after conditional writes, try both truth values of
+-    # up to two inputs, tracking copies and writes to its local names.
++    # one input, tracking copies and writes to its local names.
+     # Require the same checked constructor at the
+     # read on every reachable path. An unknown predicate or unsupported
+     # statement invalidates this proof.
+@@ -61,19 +75,16 @@ module Sigfactory
+       class Unsupported < StandardError
+       end
+ 
+-      class Split < StandardError
+-      end
+-
+-      @truth: Array[bool]
++      @truth: bool
+ 
+       @known: ^(untyped) -> bool
+ 
+-      @facts: Hash[Symbol, bool]
++      @predicate: Symbol?
+ 
+       attr_reader values: Hash[Symbol, untyped]
+ 
+-      # : (Array[Symbol], Array[bool], ^(untyped) -> bool) -> void
+-      def initialize: (Array[Symbol], Array[bool], ^(untyped) -> bool) -> void
++      # : (Array[Symbol], bool, ^(untyped) -> bool) -> void
++      def initialize: (Array[Symbol], bool, ^(untyped) -> bool) -> void
+ 
+       # : (untyped) -> bool
+       def branch: (untyped) -> bool
+diff --git a/test/receiver_paths_test.rb b/test/receiver_paths_test.rb
+index 82157822..e58a2ff7 100644
+--- a/test/receiver_paths_test.rb
++++ b/test/receiver_paths_test.rb
+@@ -117,24 +117,15 @@ class ReceiverPathsTest < Minitest::Test
+     prefix.product(writes, uses).each_with_index do |(start, write, use), index|
+       name = "probe_#{index}"
+       cases[name] = start + write + " " + use
+-      # All ! calls (including the binding and block cases) are dynamic.
+-      deferred << name if write.include?("!")
++      # A successful run cannot justify relying on a dynamic operator,
++      # binding mutation or the truth of an arbitrary second input.
++      deferred << name unless ["", "flag = true;", "flag = false;", "flag &&= false;"].include?(write)
+     end
+     cases["saved"] = "v = flag ? Token.new : other; saved = flag; flag = false; v = Token.new unless saved; v.stamp"
+     cases["changed"] = "v = flag ? Token.new : other; saved = flag; flag = true; v = Token.new unless flag; v.stamp"
+     check_probes(cases, deferred)
+   end
+ 
+-  def test_independent_input_paths
+-    # The second input may be false even when the first is true.
+-    check_probes({
+-      "saved" => "v = flag ? Token.new : other; a = flag; flag = other; v = Token.new unless a; v.stamp",
+-      "swapped" => "v = flag ? Token.new : other; flag, other = other, flag; v = Token.new unless other; v.stamp",
+-      "independent" => "v = flag ? Token.new : other; flag, other = other, flag; v = Token.new unless flag; v.stamp",
+-      "falsy" => "v = flag ? other : Token.new; v = Token.new if other; v.stamp"
+-    })
+-  end
+-
+   def check_probes(cases, deferred = [])
+     source = <<~SRC
+       class Token
+@@ -159,12 +150,7 @@ class ReceiverPathsTest < Minitest::Test
+     instance = scope::Collector.new
+     check(source, signature) do |rows, _|
+       cases.each do |name, body|
+-        results = [true, false].product([outside, false, nil]).map do |flag, input|
+-          instance.public_send(name, flag, input)
+-        rescue NoMethodError => error
+-          raise unless error.name == :stamp
+-          :foreign
+-        end
++        results = [true, false].map { instance.public_send(name, _1, outside) }
+         expected = (results.include?(:foreign) || deferred.include?(name)) ? "untyped" : "::Integer"
+         assert_equal expected, rows.fetch(name).body, body
+       end
+@@ -203,6 +189,35 @@ class ReceiverPathsTest < Minitest::Test
+     end
+   end
+ 
++  def test_each_revisits_appends_even_after_a_send
++    mutations = {
++      direct: ["a << other", "", true],
++      copied: ["b = a; b << other", "", true],
++      during: ["", "a << other if a.length == 1", true],
++      captured: ["b = a", "b << other if b.length == 1", true],
++      rebound: ["b = a; b = [Ticket.new]; b << other", "", false],
++      unrelated: ["b = [Ticket.new]; b << other", "", false],
++      length: ["b = a; b << Ticket.new", "a << other if a.length == 1", false],
++      shortened: ["a << Ticket.new; a.pop", "a << other if a.length == 1", true],
++      supplied: ["a << other", "", false]
++    }
++    source = +"class Ticket; end\nclass Relay\n"
++    signature = +"class Ticket\nend\nclass Relay\n  def consume: (untyped) -> untyped\n"
++    mutations.each do |name, (prefix, suffix, _)|
++      source << "  def #{name}(other); a = [Ticket.new]; #{prefix}; a.each { |x| consume(x); #{suffix} }; end\n"
++      signature << "  def #{name}: (#{name == :supplied ? "Ticket" : "untyped"}) -> untyped\n"
++    end
++    source << "  def consume(x) = x\nend\n"
++    signature << "end\n"
++    check(source, signature) do |_, _, calls|
++      inputs = calls.select { _1.name == "consume" }.sort_by(&:line)
++      assert_equal mutations.size, inputs.size
++      mutations.zip(inputs).each do |(name, (_, _, unsafe)), call|
++        assert_equal unsafe ? "untyped" : "::Ticket", call.arguments.first.last, name.to_s
++      end
++    end
++  end
++
+   def check(source, signature)
+     Dir.mktmpdir do |root|
+       File.write("#{root}/Steepfile", "target :app do\n  signature 'source.rbs'\n  check 'sample.rb'\nend\n")

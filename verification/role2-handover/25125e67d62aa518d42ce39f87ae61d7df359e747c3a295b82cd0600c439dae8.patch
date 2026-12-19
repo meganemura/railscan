@@ -1,0 +1,454 @@
+diff --git a/.github/workflows/target.yml b/.github/workflows/target.yml
+index 194802eb..ed87407c 100644
+--- a/.github/workflows/target.yml
++++ b/.github/workflows/target.yml
+@@ -49,6 +49,10 @@ on:
+         description: Check methods that return self
+         type: boolean
+         default: false
++      exit_constraints:
++        description: Solve normal branch exits after return inference
++        type: boolean
++        default: false
+       isolated_results:
+         description: Retry a direct update after return inference
+         type: boolean
+@@ -199,6 +203,7 @@ jobs:
+           SIGFACTORY_FORWARD_RESULTS: ${{ inputs.forward_results && '1' || '0' }}
+           SIGFACTORY_SELF_RESULTS: ${{ inputs.self_results && '1' || '0' }}
+           SIGFACTORY_ISOLATED_RESULTS: ${{ inputs.isolated_results && '1' || '0' }}
++          SIGFACTORY_EXIT_CONSTRAINTS: ${{ inputs.exit_constraints && '1' || '0' }}
+           SIGFACTORY_RESCUE_EXITS: ${{ inputs.rescue_exits }}
+           PART: ${{ matrix.part }}
+           TARGET: ${{ inputs.target }}
+diff --git a/.github/workflows/targets.yml b/.github/workflows/targets.yml
+index ecdc6797..60b2a270 100644
+--- a/.github/workflows/targets.yml
++++ b/.github/workflows/targets.yml
+@@ -51,6 +51,10 @@ on:
+         description: Check methods that return self
+         type: boolean
+         default: false
++      exit_constraints:
++        description: Solve normal branch exits after return inference
++        type: boolean
++        default: false
+       isolated_results:
+         description: Retry a direct update after return inference
+         type: boolean
+@@ -194,6 +198,7 @@ jobs:
+       forward_results: ${{ inputs.forward_results || false }}
+       self_results: ${{ inputs.self_results || false }}
+       isolated_results: ${{ inputs.isolated_results || false }}
++      exit_constraints: ${{ inputs.exit_constraints || false }}
+       rescue_exits: ${{ inputs.rescue_exits || false }}
+       compare: ${{ inputs.compare || false }}
+ 
+@@ -220,6 +225,7 @@ jobs:
+       forward_results: ${{ inputs.forward_results || false }}
+       self_results: ${{ inputs.self_results || false }}
+       isolated_results: ${{ inputs.isolated_results || false }}
++      exit_constraints: ${{ inputs.exit_constraints || false }}
+       rescue_exits: ${{ inputs.rescue_exits || false }}
+ 
+   # What needs every target of the run: the table of the run's page, the
+diff --git a/verification/targets/exit_constraints.rb b/verification/targets/exit_constraints.rb
+new file mode 100644
+index 00000000..a88329b8
+--- /dev/null
++++ b/verification/targets/exit_constraints.rb
+@@ -0,0 +1,147 @@
++# frozen_string_literal: true
++
++# Recover normal exits hidden by simultaneous probes. A missing branch
++# contributes nil. A missing proof blocks the entire method.
++require_relative "rescue_exits"
++
++module OwnResults
++  class ExitConstraints < RescueExits
++    # Require the same call sites, preserving each known dispatch and
++    # result. A gain elsewhere cannot compensate for a lost position.
++    def self.preserves?(before, after)
++      sites = lambda do |doc|
++        doc.fetch("files").flat_map do |file|
++          Array(file["calls"]).map do |call|
++            [[file["path"], call["start"], call["end"], call["method_name"]], call]
++          end
++        end
++      end
++      old = sites.call(before)
++      fresh = sites.call(after)
++      return false unless old.map(&:first).tally == fresh.map(&:first).tally
++
++      [false, true].all? do |exact|
++        known = lambda do |rows|
++          rows.filter_map do |site, call|
++            next unless call["kind"] == "typed"
++            next if exact && call["return_type"] == "untyped"
++            [site, call["method_decls"], exact && call["return_type"]]
++          end.tally
++        end
++        counts = known.call(fresh)
++        known.call(old).all? { |key, n| counts.fetch(key, 0) >= n }
++      end
++    end
++
++    def initialize(app, document)
++      super
++      @unique = document.fetch("files").map { _1.fetch("path") }.tally
++    end
++
++    def solve(path, method)
++      file = @files[path]
++      return unless @unique[path] == 1 && file["status"] == "typed"
++      return unless method.body.is_a?(Prism::StatementsNode)
++
++      # Only top-level guard returns and structural tail returns are
++      # consumed below. Reject an escape hidden in any other expression.
++      prefix = method.body.body.dup
++      tail = prefix.pop
++      values = []
++      prefix.each do |statement|
++        next unless OwnResults.early_exit?(statement)
++
++        return unless statement.is_a?(Prism::IfNode) || statement.is_a?(Prism::UnlessNode)
++        return if alternate(statement) || OwnResults.early_exit?(statement.predicate)
++        arm = statement.statements&.body
++        return unless arm&.one? && arm.first.is_a?(Prism::ReturnNode)
++
++        values.concat(leaves(arm.first))
++      end
++      values.concat(leaves(tail))
++      exits = values.map do |node|
++        return if node && OwnResults.early_exit?(node)
++
++        case node
++        when nil, Prism::NilNode then [:literal, "nil"]
++        when Prism::StringNode, Prism::InterpolatedStringNode then [:literal, "::String"]
++        when Prism::IntegerNode then [:literal, "::Integer"]
++        when Prism::TrueNode then [:literal, "true"]
++        when Prism::FalseNode then [:literal, "false"]
++        else
++          # A declaration may say nothing about out-of-domain inputs.
++          return unless node.is_a?(Prism::CallNode) && !node.arguments
++          send_at(file, node) or return
++        end
++      end
++      types = exits.map(&:last) - ["bot"]
++      [exits, OwnResults.union(types)] unless types.empty?
++    end
++
++    def proposals(source, methods, typed)
++      proposals = {}
++      source.defs.group_by { |_, facts| facts.path unless facts == :twice }.each do |path, entries|
++        next unless path
++        keys = entries.map(&:first).to_set - typed.keys
++        next if keys.empty?
++
++        tree = Prism.parse_file(File.join(@app, path))
++        next unless tree.success?
++        tree.value.statements.body.grep(Prism::ClassNode).each do |klass|
++          next unless klass.constant_path.is_a?(Prism::ConstantReadNode) && klass.body.is_a?(Prism::StatementsNode)
++          klass.body.body.grep(Prism::DefNode).each do |method|
++            next if method.receiver || method.name == :initialize || method.name.to_s.end_with?("=")
++
++            key = "::#{klass.constant_path.name}##{method.name}"
++            line = methods[key]
++            next unless keys.include?(key) && line && !line.overloaded && line.text.end_with?(" -> untyped\n")
++            proof = solve(path, method)
++            proposals[key] = proof if proof
++          end
++        end
++      end
++      proposals
++    end
++
++    private
++
++    def alternate(node)
++      node.is_a?(Prism::UnlessNode) ? node.else_clause : node.subsequent
++    end
++
++    # Leave unsupported expressions intact. They cannot match a typed
++    # call at the same span. Never drop an unrecognised arm.
++    def leaves(node)
++      case node
++      when Prism::StatementsNode
++        return [node] if node.body[0...-1].any? { OwnResults.early_exit?(_1) }
++        leaves(node.body.last)
++      when Prism::ElseNode
++        leaves(node.statements)
++      when Prism::IfNode, Prism::UnlessNode
++        return [node] if OwnResults.early_exit?(node.predicate)
++        leaves(node.statements) + leaves(alternate(node))
++      when Prism::CaseNode
++        return [node] if node.predicate && OwnResults.early_exit?(node.predicate)
++        arms = node.conditions.flat_map do |arm|
++          return [node] if arm.conditions.any? { OwnResults.early_exit?(_1) }
++          leaves(arm.statements)
++        end
++        arms + leaves(node.else_clause)
++      when Prism::ReturnNode
++        args = node.arguments&.arguments || []
++        args.size <= 1 ? leaves(args.first) : [node]
++      when Prism::LocalVariableWriteNode, Prism::InstanceVariableWriteNode
++        leaves(node.value)
++      when Prism::CallNode
++        if node.attribute_write? && !node.safe_navigation? && !node.block && !OwnResults.early_exit?(node)
++          rhs = node.arguments&.arguments&.last
++          return leaves(rhs) if rhs
++        end
++        [node]
++      else
++        [node]
++      end
++    end
++  end
++end
+diff --git a/verification/targets/exit_constraints_test.rb b/verification/targets/exit_constraints_test.rb
+new file mode 100644
+index 00000000..1643669f
+--- /dev/null
++++ b/verification/targets/exit_constraints_test.rb
+@@ -0,0 +1,170 @@
++# frozen_string_literal: true
++
++# Exercise normal exits and rejected evidence without booting Rails.
++require "minitest/autorun"
++require "hegel"
++require_relative "own_results"
++require_relative "exit_constraints"
++
++class ExitConstraintsTest < Minitest::Test
++  include Hegel::Syntax::Methods
++
++  def solve(body)
++    tree = Prism.parse("def pick(x); #{body}; end")
++    assert_empty tree.errors
++    file = { "path" => "cart.rb", "status" => "typed" }
++    OwnResults::ExitConstraints.new(".", { "files" => [file] }).solve("cart.rb", tree.value.statements.body.first)&.last
++  end
++
++  def test_unknown_is_not_an_absent_else
++    assert_equal "(::Integer | nil)", solve("1 unless x")
++    assert_equal "(nil | ::String | ::Integer)", solve('return if x; case x; when 1; @a = "a"; else 2; end')
++    assert_equal "::String", solve('x[0] = "fruit"')
++    assert_equal "(false | true)", solve("if x; return false; else true; end")
++    Hegel.test(test_cases: 30, seed: 54) do |tc|
++      n = tc.draw(integers(min_value: 1, max_value: 10))
++      arms = (1..n).map { |i| "when #{i}; #{i}" }
++      assert_equal "::Integer", solve("case x; #{arms.join('; ')}; else 0; end")
++      arms[tc.draw(integers(min_value: 0, max_value: n - 1))] += "; x"
++      assert_nil solve("case x; #{arms.join('; ')}; else 0; end")
++    end
++  end
++
++  def test_escapes_external_values_and_conditional_writes
++    ['return x if x; 1', 'x.each { return x }; 1', 'x&.label = "a"', 'x ||= 1',
++     'begin; 1; ensure; return x; end', 'return *x', 'x ? 1 : !x', 'eval(x); 1',
++     'if x; return x; 1; else 2; end', 'x[0] = x', 'x.foo = 1, 2'].each do |body|
++      assert_nil solve(body), body
++    end
++  end
++
++  def test_losing_one_call_cannot_be_paid_for_by_another
++    doc = ->(*calls) { { "files" => [{ "path" => "cart.rb", "calls" => calls }] } }
++    call = { "kind" => "typed", "method_decls" => ["::Cart#cost"], "return_type" => "::Integer" }
++    open_call = call.merge("return_type" => "untyped")
++    check = OwnResults::ExitConstraints.method(:preserves?)
++    assert check.call(doc[open_call], doc[call])
++    refute check.call(doc[call], doc[open_call])
++    refute check.call(doc[call, open_call], doc[call, call.merge("kind" => "error")])
++    refute check.call(doc[call], doc[call.merge("start" => { "line" => 1 })])
++  end
++end
++
++# The usual probe has no fallthrough mismatch when all arms return.
++# Only signature regeneration is substituted, to isolate the checker.
++class ExitComparisonTest < Minitest::Test
++  def test_all_returns_reach_the_caller_and_a_changed_check_rolls_back
++    Dir.mktmpdir do |work|
++      app = "#{work}/shop"
++      FileUtils.mkdir_p("#{app}/app")
++      FileUtils.mkdir_p("#{app}/sig/sigfactory")
++      File.write("#{app}/Steepfile", <<~FILE)
++        target :shop do
++          signature "sig"
++          check "app"
++        end
++      FILE
++      File.write("#{app}/app/cart.rb", <<~SRC)
++        class Cart
++          def pack(x)
++            return if x.nil?
++            if x
++              return "a"
++            else
++              return "b"
++            end
++          end
++          def count(x)
++            pack(x)&.size
++          end
++        end
++      SRC
++      file = "#{app}/sig/sigfactory/cart.rbs"
++      original = <<~RBS
++        class ::Cart
++          def pack: (untyped x) -> untyped
++          def count: (untyped x) -> untyped
++        end
++      RBS
++      File.write(file, original)
++      runner = OwnResults.dup
++      runner.define_singleton_method(:sh) do |dir, *cmd|
++        next OwnResults.sh(dir, *cmd) unless cmd.last == "rbs"
++
++        members = File.read("#{dir}/sig/own_results/results.rbs").scan(/def (\w+):/).flatten
++        File.write(file, original.lines.reject { |line| members.any? { line.include?("def #{_1}:") } }.join)
++        ["", true]
++      end
++      source = OwnResults::Source.new(app)
++      typed = {}
++      assert_equal 0, runner.round(app, work, source, typed, {}, 1).first
++      before = runner.scarp(app, "#{work}/calls-after.json", calls: true)
++      changed = Marshal.load(Marshal.dump(before))
++      changed["files"].first["diagnostics"] << { "code" => "extra" }
++      assert_same changed, runner.solve_exits(app, work, source, typed, {}, changed)
++      assert_empty typed
++      assert_equal original, File.read(file)
++      after = runner.solve_exits(app, work, source, typed, {}, before)
++      assert_equal({ "::Cart#pack" => "(nil | ::String)" }, typed.transform_values(&:last))
++      assert_equal 2, OwnResults.untyped_calls(before)
++      assert_equal 1, OwnResults.untyped_calls(after)
++      assert_equal ["::String#size"], after["files"].flat_map { Array(_1["calls"]) }.find { _1["method_name"] == "size" }["method_decls"]
++    end
++  end
++end
++
++# A call record can survive a declaration change in an incremental
++# client. Rebuild the proof against the current declaration each time.
++class ExitDependencyTest < Minitest::Test
++  def test_retract_and_recover_at_the_same_call
++    Dir.mktmpdir do |app|
++      FileUtils.mkdir_p("#{app}/app")
++      FileUtils.mkdir_p("#{app}/sig/sigfactory")
++      File.write("#{app}/app/cart.rb", "class Cart\n def label(x)\n x ? title : 'none'\n end\nend")
++      source = OwnResults::Source.new(app)
++      call = { "method_name" => "title", "start" => { "line" => 3, "column" => 5 },
++               "end" => { "line" => 3, "column" => 10 }, "kind" => "typed",
++               "return_type" => "::String", "method_decls" => ["::Cart#title"] }
++      doc = { "files" => [{ "path" => "app/cart.rb", "status" => "typed", "calls" => [call] }] }
++      types = %w[::String untyped ::String].map do |type|
++        File.write("#{app}/sig/sigfactory/cart.rbs", <<~RBS)
++          class ::Cart
++            def label: (untyped) -> untyped
++            def title: () -> #{type}
++          end
++        RBS
++        reader = OwnResults::ExitConstraints.new(app, doc)
++        reader.proposals(source, OwnResults.skeleton(app).first, {}).dig("::Cart#label", 1)
++      end
++      assert_equal ["::String", nil, "::String"], types
++    end
++  end
++
++  class Basket
++    def initialize
++      @rows = { a: { name: "pear" } }
++    end
++
++    def each
++      @rows.each do |_, row|
++        @row = row
++        yield self
++      end
++    end
++
++    def name = @row[:name]
++  end
++
++  def test_the_return_of_each_exposes_a_writable_alias
++    basket = Basket.new
++    names = []
++    shared = basket.each { |item| names << item.name }
++    shared[:a] = { name: false }
++    basket.each { |item| names << item.name }
++    assert_equal ["pear", false], names
++
++    method = Prism.parse("def name = @row[:name]").value.statements.body.first
++    doc = { "files" => [{ "path" => "cart.rb", "status" => "typed" }] }
++    assert_nil OwnResults::ExitConstraints.new(".", doc).solve("cart.rb", method)
++  end
++end
+diff --git a/verification/targets/own_results.rb b/verification/targets/own_results.rb
+index 21c38d86..3df6eccb 100644
+--- a/verification/targets/own_results.rb
++++ b/verification/targets/own_results.rb
+@@ -428,6 +428,41 @@ module OwnResults
+     end
+   end
+ 
++  def self.solve_exits(app, work, source, typed, ivars, document)
++    require_relative "exit_constraints"
++    methods, headers = skeleton(app)
++    reader = ExitConstraints.new(app, document)
++    proofs = reader.proposals(source, methods, typed)
++    File.write("#{work}/exit-proofs.json", JSON.pretty_generate(proofs))
++    return document if proofs.empty?
++
++    extra = proofs.to_h do |key, (_, type)|
++      [key, [methods.fetch(key).text.delete_suffix(" -> untyped\n"), type]]
++    end
++    refresh = lambda do |results|
++      write_own(app, source.kinds, headers, results, ivars)
++      out, ok = sh(app, "bundle", "exec", "sigfactory", "rbs")
++      raise "sigfactory rbs failed: #{out}" unless ok
++    end
++    output = "#{work}/calls-exits.json"
++    accepted = false
++    begin
++      refresh.call(typed.merge(extra))
++      trial = scarp(app, output, calls: true)
++      again = ExitConstraints.new(app, trial)
++      return document unless reader.diagnostics == again.diagnostics
++      return document unless proofs == again.proposals(source, methods, typed)
++      return document unless ExitConstraints.preserves?(document, trial)
++
++      FileUtils.mv(output, "#{work}/calls-after.json")
++      typed.merge!(extra)
++      accepted = true
++      trial
++    ensure
++      refresh.call(typed) unless accepted
++    end
++  end
++
+   def self.observations(converged, env = ENV)
+     passes = {}
+     %i[self_results isolated_results rescue_exits forward_results].each do |name|
+@@ -482,6 +517,11 @@ module OwnResults
+       after = rescued(copy, work, source, typed, ivars, after)
+       passes[:rescue_exits][:accepted] = typed.size - previous
+     end
++    if ENV["SIGFACTORY_EXIT_CONSTRAINTS"] == "1"
++      previous = typed.size
++      after = solve_exits(copy, work, source, typed, ivars, after) if converged
++      passes[:exit_constraints] = { enabled: true, status: converged ? "ran" : "not_converged", accepted: typed.size - previous }
++    end
+     after_lines = check_lines(copy, "#{work}/check-after.jsonl")
+     if passes[:forward_results][:enabled]
+       require_relative "forwarded_results"
+diff --git a/verification/targets/result_switches_test.rb b/verification/targets/result_switches_test.rb
+index e3d50685..ae8c24b5 100644
+--- a/verification/targets/result_switches_test.rb
++++ b/verification/targets/result_switches_test.rb
+@@ -5,7 +5,7 @@ require "minitest/autorun"
+ require "yaml"
+ 
+ class ResultSwitchesTest < Minitest::Test
+-  SWITCHES = %w[forward_results self_results isolated_results rescue_exits].freeze
++  SWITCHES = %w[forward_results self_results isolated_results exit_constraints rescue_exits].freeze
+ 
+   def setup
+     dir = File.expand_path("../../.github/workflows", __dir__)

@@ -1,0 +1,328 @@
+diff --git a/lib/sigfactory/collection_flow.rb b/lib/sigfactory/collection_flow.rb
+index 38ffd0ba..dff942d9 100644
+--- a/lib/sigfactory/collection_flow.rb
++++ b/lib/sigfactory/collection_flow.rb
+@@ -8,6 +8,10 @@ module Sigfactory
+   # A container type at construction is not evidence for its contents
+   # after mutation. Keep aliases of local and memoized literals together.
+   class CollectionFlow
++    # @rbs @literal: Set[Prism::Node]
++    # @rbs @keys: Set[[String, Integer, String, String]]
++    # @rbs @hashes: Set[[String, Integer, String, Integer]]
++
+     MUTATORS = %i[push << append prepend unshift insert concat replace []= fill map! collect!].freeze #: Array[Symbol]
+ 
+     attr_reader :defs #: Set[[String, Integer]]
+@@ -18,6 +22,8 @@ module Sigfactory
+     def initialize(code)
+       @defs = Set.new
+       @lines = Set.new
++      @literal = Set.new #: Set[Prism::Node]
++      @keys = Set.new #: Set[[String, Integer, String, String]]
+       @hashes = Set.new #: Set[[String, Integer, String, Integer]]
+       (code.classes.values + code.modules.values).each { scan(_1.defs.values) }
+     end
+@@ -29,10 +35,12 @@ module Sigfactory
+       arrays = Set.new #: Set[String]
+       changed = Set.new #: Set[String]
+       uses = {} #: Hash[Assigned::Def, Set[String]]
++      params = methods.to_h { [_1.node.name, _1.node.parameters] }
+       methods.each do |entry|
+         fn = entry.node
+         nodes = [fn] #: Array[Prism::Node]
+         nodes.each { nodes.concat(_1.compact_child_nodes) }
++        literals(fn)
+         hashes(entry.path, nodes)
+         reads = Set.new #: Set[String]
+         uses[entry] = reads
+@@ -48,6 +56,17 @@ module Sigfactory
+             from = reference(fn.name, node.value)
+             edges << [to, from] if from
+           when Prism::CallNode
++            formals = params[node.name]
++            if formals && (node.receiver.nil? || node.receiver.is_a?(Prism::SelfNode))
++              bindings(node, formals).each do |target, actual|
++                source = reference(fn.name, actual)
++                edges << [source, target] if source
++                if actual.is_a?(Prism::ArrayNode)
++                  arrays << target
++                  reads << target
++                end
++              end
++            end
+             receiver = reference(fn.name, node.receiver)
+             changed << receiver if receiver && MUTATORS.include?(node.name)
+           end
+@@ -84,6 +103,27 @@ module Sigfactory
+       end
+     end
+ 
++    # @rbs call: Prism::CallNode
++    # @rbs params: Prism::ParametersNode
++    #: (Prism::CallNode, Prism::ParametersNode) -> Array[[String, Prism::Node]]
++    def bindings(call, params)
++      pairs = [] #: Array[[String, Prism::Node]]
++      call.arguments&.arguments&.each_with_index do |actual, i|
++        if actual.is_a?(Prism::KeywordHashNode)
++          actual.elements.each do |pair|
++            next unless pair.is_a?(Prism::AssocNode) && pair.key.is_a?(Prism::SymbolNode)
++
++            key = pair.key.unescaped
++            pairs << ["#{call.name}:#{key}", pair.value] if params.keywords.any? { _1.name.to_s == key }
++          end
++        else
++          formal = params.requireds[i]
++          pairs << ["#{call.name}:#{formal.name}", actual] if formal.is_a?(Prism::RequiredParameterNode)
++        end
++      end
++      pairs
++    end
++
+     # @rbs method: Symbol
+     # @rbs node: Prism::Node?
+     #: (Symbol, Prism::Node?) -> String?
+@@ -96,6 +136,47 @@ module Sigfactory
+       end
+     end
+ 
++    # Only a prefix of distinct assignments to fresh locals, before any
++    # branch or call. A hash with any other value is still uncertain.
++    # @rbs fn: Prism::DefNode
++    #: (Prism::DefNode) -> void
++    def literals(fn)
++      body = fn.body
++      return unless body.is_a?(Prism::StatementsNode) && !fn.parameters
++
++      names = Set.new #: Set[Symbol]
++      body.body.each do |step|
++        return unless step.is_a?(Prism::LocalVariableWriteNode) && !names.include?(step.name)
++
++        value = step.value
++        if value.is_a?(Prism::HashNode)
++          call = body.body.last
++          return unless body.body[-2].equal?(step) && call.is_a?(Prism::CallNode) && !call.receiver && !call.block
++
++          args = call.arguments
++          return unless args && args.arguments.one?
++
++          actual = args.arguments.first
++          return unless actual.is_a?(Prism::LocalVariableReadNode) && actual.name == step.name
++          known = value.elements.all? do |pair|
++            pair.is_a?(Prism::AssocNode) && %i[symbol_node string_node].include?(pair.key.type) &&
++              (scalar?(pair.value) || (pair.value.is_a?(Prism::LocalVariableReadNode) && names.include?(pair.value.name)))
++          end
++          @literal << value if known
++          return
++        end
++        return unless scalar?(value)
++
++        names << step.name
++      end
++    end
++
++    # @rbs node: Prism::Node
++    #: (Prism::Node) -> bool
++    def scalar?(node)
++      %i[integer_node float_node symbol_node string_node true_node false_node nil_node].include?(node.type)
++    end
++
+     # An untyped value can disappear from the inferred union of a hash.
+     # Preserve unrelated arguments and independently typed scalar literals.
+     # @rbs path: String
+@@ -113,6 +194,13 @@ module Sigfactory
+         next unless node.is_a?(Prism::CallNode)
+ 
+         node.arguments&.arguments&.each_with_index do |arg, index|
++          if arg.is_a?(Prism::KeywordHashNode)
++            arg.elements.each do |pair|
++              next unless pair.is_a?(Prism::AssocNode) && pair.key.is_a?(Prism::SymbolNode)
++
++              @keys << [path, node.location.start_line, node.name.to_s, pair.key.unescaped] if uncertain?(pair.value, sources)
++            end
++          end
+           @hashes << [path, node.location.start_line, node.name.to_s, index] if uncertain?(arg, sources)
+         end
+       end
+@@ -125,9 +213,9 @@ module Sigfactory
+       case node
+       when Prism::LocalVariableReadNode then sources.include?(node.name)
+       when Prism::HashNode
+-        node.elements.any? do |pair|
++        !@literal.include?(node) && node.elements.any? do |pair|
+           !pair.is_a?(Prism::AssocNode) || !%i[symbol_node string_node].include?(pair.key.type) ||
+-            !%i[integer_node float_node symbol_node string_node true_node false_node nil_node].include?(pair.value.type)
++            !scalar?(pair.value)
+         end
+       else false
+       end
+@@ -136,7 +224,7 @@ module Sigfactory
+     # @rbs call: Parameters::Call
+     #: (Parameters::Call) -> Parameters::Call
+     def arguments(call)
+-      return call if @hashes.empty? || call.arguments.empty?
++      return call if @hashes.empty? && @keys.empty?
+ 
+       args = call.arguments.each_with_index.map do |pair, i|
+         if @hashes.include?([call.path, call.line, call.name, i])
+@@ -145,7 +233,11 @@ module Sigfactory
+           pair
+         end
+       end
+-      call.with(arguments: args)
++      keywords = call.keywords.dup
++      call.keywords.each_key do |key|
++        keywords[key] = "untyped" if @keys.include?([call.path, call.line, call.name, key])
++      end
++      call.with(arguments: args, keywords: keywords)
+     end
+   end
+ end
+diff --git a/sig/generated/sigfactory/collection_flow.rbs b/sig/generated/sigfactory/collection_flow.rbs
+index a9742ada..3a3068b4 100644
+--- a/sig/generated/sigfactory/collection_flow.rbs
++++ b/sig/generated/sigfactory/collection_flow.rbs
+@@ -4,6 +4,12 @@ module Sigfactory
+   # A container type at construction is not evidence for its contents
+   # after mutation. Keep aliases of local and memoized literals together.
+   class CollectionFlow
++    @literal: Set[Prism::Node]
++
++    @keys: Set[[ String, Integer, String, String ]]
++
++    @hashes: Set[[ String, Integer, String, Integer ]]
++
+     MUTATORS: Array[Symbol]
+ 
+     attr_reader defs: Set[[ String, Integer ]]
+@@ -18,11 +24,26 @@ module Sigfactory
+     # : (Array[Assigned::Def]) -> void
+     def scan: (Array[Assigned::Def]) -> void
+ 
++    # @rbs call: Prism::CallNode
++    # @rbs params: Prism::ParametersNode
++    # : (Prism::CallNode, Prism::ParametersNode) -> Array[[String, Prism::Node]]
++    def bindings: (Prism::CallNode, Prism::ParametersNode) -> Array[[ String, Prism::Node ]]
++
+     # @rbs method: Symbol
+     # @rbs node: Prism::Node?
+     # : (Symbol, Prism::Node?) -> String?
+     def reference: (Symbol, Prism::Node?) -> String?
+ 
++    # Only a prefix of distinct assignments to fresh locals, before any
++    # branch or call. A hash with any other value is still uncertain.
++    # @rbs fn: Prism::DefNode
++    # : (Prism::DefNode) -> void
++    def literals: (Prism::DefNode) -> void
++
++    # @rbs node: Prism::Node
++    # : (Prism::Node) -> bool
++    def scalar?: (Prism::Node) -> bool
++
+     # An untyped value can disappear from the inferred union of a hash.
+     # Preserve unrelated arguments and independently typed scalar literals.
+     # @rbs path: String
+diff --git a/test/collection_flow_test.rb b/test/collection_flow_test.rb
+index 9aa1165e..13d4cdfb 100644
+--- a/test/collection_flow_test.rb
++++ b/test/collection_flow_test.rb
+@@ -72,4 +72,100 @@ class CollectionFlowTest < Minitest::Test
+       assert_match(/def annotate: \(untyped request, untyped data\)/, text)
+     end
+   end
++
++  def test_arguments_across_methods
++    Dir.mktmpdir do |root|
++      FileUtils.mkdir_p(File.join(root, "lib"))
++      File.write(File.join(root, "sample.gemspec"), "Gem::Specification.new { |s| s.name = 'sample' }")
++      File.write(File.join(root, "lib/sample.rb"), <<~'APP')
++        class Sample
++          def current_scope
++            scope = scopes.last
++            [nil, :frame].include?(scope) ? "document" : scope
++          end
++
++          def add_item(value)
++            mutate(scopes, value)
++          end
++
++          def fresh(value)
++            append(list: [nil], item: value)
++          end
++
++          def record(request)
++            data = { count: 1, discriminator: request.id }
++            keyword(data: data)
++          end
++
++          def known
++            count = 2
++            data = { count: count, other: 1 }
++            show(data)
++          end
++
++          def changed
++            count = 2
++            data = { count: count, other: 1 }
++            data[:other] = external
++            after_write(data)
++          end
++
++          def unknown
++            count = 2
++            count = external
++            data = { count: count, other: 1 }
++            other(data)
++          end
++
++          private
++
++          def append(list:, item:)
++            list << item
++          end
++
++          def after_write(data)
++            data
++          end
++
++          def other(data)
++            data
++          end
++
++          def show(data)
++            data
++          end
++
++          def keyword(data:)
++            data
++          end
++
++          def mutate(list, item)
++            list.push(item)
++          end
++
++          def scopes
++            @scopes ||= [nil]
++          end
++        end
++      APP
++      status, _, err = Shop.sigfactory(root, "init")
++      assert_equal 0, status, err
++      File.write(File.join(root, "config/sigfactory.rb"), "Sigfactory.types_from_bodies = true\n")
++      status, _, err = Shop.sigfactory(root, "rbs")
++      assert_equal 0, status, err
++      path = File.join(root, "sig/sigfactory/sample.rbs")
++      text = File.read(path)
++      refute_includes text, "@scopes:"
++      assert_match(/def fresh: .* -> untyped$/, text)
++      assert_match(/def append: \(list: untyped, item: untyped\)/, text)
++      assert_match(/def mutate: \(untyped list, untyped item\)/, text)
++      assert_match(/def current_scope: .* -> untyped$/, text)
++      assert_match(/def keyword: \(data: untyped\)/, text)
++      assert_match(/def record: .* -> untyped$/, text)
++      assert_match(/def after_write: \(untyped data\)/, text)
++      assert_match(/def other: \(untyped data\)/, text)
++      assert_match(/def known: .* -> ::Hash\[::Symbol, ::Integer\]$/, text)
++      assert_match(/def show: \(::Hash\[::Symbol, ::Integer\] data\)/, text)
++    end
++  end
+ end

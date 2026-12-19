@@ -1,0 +1,222 @@
+diff --git a/lib/sigfactory/receiver_paths.rb b/lib/sigfactory/receiver_paths.rb
+index 3efa4459..a2ac2747 100644
+--- a/lib/sigfactory/receiver_paths.rb
++++ b/lib/sigfactory/receiver_paths.rb
+@@ -205,9 +205,6 @@ module Sigfactory
+       #: () -> bool
+       def exact? = @exact
+ 
+-      #: () -> bool
+-      def unexposed? = !@unknown
+-
+       #: () -> Array[String]
+       def origins = @elements.size == @literal.children.size ? @elements.uniq : []
+ 
+@@ -443,7 +440,6 @@ module Sigfactory
+     #: (Array[untyped], Hash[Symbol, YieldBuffer]) -> bool
+     def replay_prefix(prefix, arrays)
+       prefix.each do |item|
+-        return false if exposes_frame?(item, arrays)
+         if item.type == :lvasgn
+           dest, source = item.children
+           next unless source
+@@ -482,28 +478,6 @@ module Sigfactory
+       true
+     end
+ 
+-    # An opaque recipient can retain the block and read its binding,
+-    # including locals assigned only after the call. Tracking just the
+-    # block result or the buffers already allocated is insufficient.
+-    #: (untyped, Hash[Symbol, YieldBuffer]) -> bool
+-    def exposes_frame?(node, arrays)
+-      return false unless node.is_a?(::Parser::AST::Node)
+-      if %i[block numblock itblock].include?(node.type)
+-        send_node = node.children.first
+-        return true unless send_node.type == :send
+-        receiver, method = send_node.children
+-        return true unless receiver
+-        literal = receiver.type == :array
+-        tracked = receiver.type == :lvar && arrays[receiver.children.first]&.unexposed?
+-        return true unless ((literal || tracked) &&
+-          %i[each each_index each_with_index tap then collect map fill map!].include?(method)) ||
+-          (receiver.type == :int && method == :times)
+-        # Captured names can be shadowed or rebound before a nested call.
+-        return node.children.any? { exposes_frame?(_1, {}) }
+-      end
+-      node.children.any? { exposes_frame?(_1, arrays) }
+-    end
+-
+     #: (Hash[Symbol, YieldBuffer], untyped, Symbol, Symbol) -> bool
+     def unsafe_iteration?(arrays, block, name, formal)
+       target = arrays[name]
+@@ -511,7 +485,6 @@ module Sigfactory
+       # A name bound by the block is not an alias of its receiver.
+       arrays.delete(formal)
+       body = block.children.last
+-      return true if exposes_frame?(body, arrays)
+       statements = body.type == :begin ? body.children : [body]
+       unless statements.any? { _1.type == :lvasgn }
+         append_effect(body, arrays, false)
+@@ -666,17 +639,13 @@ module Sigfactory
+           end
+           return target
+         end
+-      when :block, :numblock, :itblock
++      when :block
+         if left.type == :send && left.children.size == 2 && (receiver = left.children.first) &&
+            receiver.type == :lvar && (input = arrays[receiver.children.first]) &&
+-           %i[each each_index tap then map collect].include?(left.children[1])
+-          if node.type != :block || op.children.empty? ||
+-             (op.children.one? && %i[arg procarg0].include?(op.children.first.type))
+-            params = node.type == :block ? op : (node.type == :numblock ? :_1 : :it)
+-            return nil if left.children[1] == :then && (!body || body.type == :nil)
+-            result = block_identity(input, left.children[1], params, body, arrays)
+-            return result if result
+-          end
++           %i[each each_index tap then map collect].include?(left.children[1]) &&
++           op.children.one? && body && %i[arg procarg0].include?(op.children.first.type)
++          result = block_identity(input, left.children[1], op, body, arrays)
++          return result if result
+           if left.children[1] == :each
+             # A fallthrough each may return its receiver. Any break
+             # may supply a different object, so do not alias strongly.
+@@ -684,7 +653,7 @@ module Sigfactory
+             return
+           end
+         end
+-        if node.type == :block && left.type == :send && left.children.drop(1) == [:tap] && left.children.first &&
++        if left.type == :send && left.children.drop(1) == [:tap] && left.children.first &&
+            op.children.one? && body && body.type == :send && body.children[1] == :<< &&
+            (param = body.children.first) && param.type == :lvar && binds?(op, param.children.first) &&
+            body.children.size == 3 && %i[lvar nil true false send].include?(body.children.last.type)
+@@ -709,13 +678,13 @@ module Sigfactory
+     # even when normal completion produces a fresh container.
+     #: (untyped) -> Array[untyped]?
+     def block_exits(node)
+-      return unless %i[block numblock itblock].include?(node.type)
++      return unless node.type == :block
+       call, params, body = node.children
+       return unless call.type == :send && call.children.size == 2 &&
+                     %i[each each_index tap then map collect].include?(call.children[1]) &&
+                     body && body.type == :begin && body.children.size == 2
+       branch, last = body.children
+-      return unless %i[lvar nil].include?(last.type) && branch.type == :if &&
++      return unless last.type == :lvar && branch.type == :if &&
+                     branch.children.first.type == :lvar && !branch.children.last
+       jump = branch.children[1]
+       return unless jump && jump.type == :break && jump.children.one? && jump.children.first.type == :lvar
+@@ -726,15 +695,6 @@ module Sigfactory
+     # normal completion, next and break before permitting a strong edit.
+     #: (YieldBuffer, Symbol, untyped, untyped, Hash[Symbol, YieldBuffer]) -> YieldBuffer?
+     def block_identity(input, method, params, body, arrays)
+-      if !body || body.type == :nil
+-        return input if %i[each each_index tap].include?(method)
+-        # An empty map produces a fresh container of nil values.
+-        detached = input.copy_buffer
+-        detached.slots.clear
+-        detached.invalidate
+-        detached.write(true, false)
+-        return detached
+-      end
+       called = %i[tap then].include?(method) || input.floor.positive?
+       if body.type == :break && body.children.one? && called
+         value = body.children.first
+@@ -1186,7 +1146,6 @@ module Sigfactory
+ 
+     #: (untyped, Symbol) -> bool
+     def binds?(node, name)
+-      return node == name if node.is_a?(Symbol)
+       return false unless node.is_a?(::Parser::AST::Node)
+       return node.children.any? { binds?(_1, name) } if %i[args mlhs procarg0].include?(node.type) &&
+                                                         node.children.first.is_a?(::Parser::AST::Node)
+diff --git a/sig/generated/sigfactory/receiver_paths.rbs b/sig/generated/sigfactory/receiver_paths.rbs
+index d7a42561..e165011b 100644
+--- a/sig/generated/sigfactory/receiver_paths.rbs
++++ b/sig/generated/sigfactory/receiver_paths.rbs
+@@ -72,9 +72,6 @@ module Sigfactory
+       # : () -> bool
+       def exact?: () -> bool
+ 
+-      # : () -> bool
+-      def unexposed?: () -> bool
+-
+       # : () -> Array[String]
+       def origins: () -> Array[String]
+ 
+@@ -141,12 +138,6 @@ module Sigfactory
+     # : (Array[untyped], Hash[Symbol, YieldBuffer]) -> bool
+     def replay_prefix: (Array[untyped], Hash[Symbol, YieldBuffer]) -> bool
+ 
+-    # An opaque recipient can retain the block and read its binding,
+-    # including locals assigned only after the call. Tracking just the
+-    # block result or the buffers already allocated is insufficient.
+-    # : (untyped, Hash[Symbol, YieldBuffer]) -> bool
+-    def exposes_frame?: (untyped, Hash[Symbol, YieldBuffer]) -> bool
+-
+     # : (Hash[Symbol, YieldBuffer], untyped, Symbol, Symbol) -> bool
+     def unsafe_iteration?: (Hash[Symbol, YieldBuffer], untyped, Symbol, Symbol) -> bool
+ 
+diff --git a/test/receiver_paths_test.rb b/test/receiver_paths_test.rb
+index 794fcaae..b5bc70eb 100644
+--- a/test/receiver_paths_test.rb
++++ b/test/receiver_paths_test.rb
+@@ -468,30 +468,6 @@ class ReceiverPathsTest < Minitest::Test
+     check_iteration_cases(cases, both_truths: true)
+   end
+ 
+-  def test_implicit_block_exit_aliases
+-    cases = []
+-    methods = %w[each each_index tap then map collect]
+-    bodies = ["", "_1", "break a", "break a if other; nil", "next _1"]
+-    methods.product(bodies, ["", "a=[Ticket.new];"], ["other", "Ticket.new", "Foreign.new", "nil", "false"]).each do |method, body, reset, value|
+-      setup = "a=[Ticket.new]; b=a.#{method} { #{body} }; #{reset}"
+-      write = method == "then" && body.empty? ? "b << #{value} if b" : "b << #{value}"
+-      cases << ["implicit_#{cases.size}", "#{setup} #{write}; a.each { |x| consume(x) }"]
+-    end
+-    check_iteration_cases(cases)
+-  end
+-
+-  def test_retained_block_can_expose_later_assignments
+-    cases = []
+-    results = ["a", "b", "a << Ticket.new", "b.push(Ticket.new)", "a.dup", "a << Ticket.new; nil",
+-               "nil", "next a", "next a.dup", "other ? b : nil", "[a]", "[a.dup]"]
+-    results.product(["", "a=[Ticket.new];"], ["", "a.pop; a << Ticket.new;"]).each do |expr, reset, after|
+-      edit = "b=a; other.each { |x| #{expr} }; #{reset} #{after} other.fire;"
+-      cases << ["capture_#{cases.size}", "a=[Ticket.new]; #{edit} a.each { |x| consume(x) }"]
+-    end
+-    cases << ["later", "other.each { nil }; a=[Ticket.new]; other.fire; a.each { |x| consume(x) }"]
+-    check_iteration_cases(cases, retained: true, limit: 10)
+-  end
+-
+   def test_cyclic_reference_escape_terminates
+     empty = Struct.new(:children).new([])
+     first = Sigfactory::ReceiverPaths::YieldBuffer.new(empty, [])
+@@ -552,7 +528,7 @@ class ReceiverPathsTest < Minitest::Test
+     check_iteration_cases(cases, expected_limits: limits, limit: 20, bound_prefix: true)
+   end
+ 
+-  def check_iteration_cases(cases, expected_limits: 0, limit: 5, bound_prefix: false, mutator: false, opaque_delivery: false, both_truths: false, retained: false)
++  def check_iteration_cases(cases, expected_limits: 0, limit: 5, bound_prefix: false, mutator: false, opaque_delivery: false, both_truths: false)
+     source = +"class Ticket; end\nclass Foreign; end\nclass Relay\n"
+     signature = +"class Ticket\nend\nclass Foreign\nend\nclass Relay\n  def consume: (untyped) -> untyped\n"
+     cases.each do |name, code|
+@@ -567,19 +543,6 @@ class ReceiverPathsTest < Minitest::Test
+     inject = false
+     relay.define_singleton_method(:deliver) { |value| @held << (inject ? :outside : value) }
+     outside = :outside
+-    if retained
+-      outside = Object.new
+-      def outside.each(&block)
+-        @saved = block
+-        result = block.call(:ok)
+-        return unless result.is_a?(Array)
+-        result = result.first if result.first.is_a?(Array)
+-        result << self << self
+-      end
+-      def outside.fire
+-        @saved.binding.local_variable_get(:a) << self
+-      end
+-    end
+     if mutator
+       outside = Object.new
+       def outside.mutate(container)
