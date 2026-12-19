@@ -63,6 +63,7 @@ module Sigfactory
   # sits on. Steep's type check service is not a public API, so this file is
   # the one place that touches it. ScarpProject answers the same from scarp.
   class Project
+    # @rbs @plain_inference: bool
     # @rbs @steepfile: String
     # @rbs @libraries: Array[String]
     # @rbs @tests: bool
@@ -151,6 +152,7 @@ module Sigfactory
 
     # @rbs root: String
     def initialize(root) #: void
+      @plain_inference = false
       @root = File.expand_path(root)
       raise NoSteepfile, "there is no Steepfile in #{@root}" unless File.file?(File.join(@root, "Steepfile"))
 
@@ -401,6 +403,7 @@ module Sigfactory
       return RakeFiles.wrap(text).first || text if @raking && RakeFiles.file?(path)
       return text unless path.end_with?(".rb")
 
+      text = without_hints(text) if @plain_inference
       notes = @unsaved_at[path]
       text = Implements.noted(text, notes) if notes
       guarded = @guarded_at[path]
@@ -790,6 +793,16 @@ module Sigfactory
     #: () -> String
     def steepfile_text = @steepfile
 
+    # A gem's own hints are still checked, but are not premises for inferring its signatures.
+    #: (bool) -> void
+    def plain_inference(on)
+      return if @plain_inference == on
+
+      @plain_inference = on
+      @service = nil
+      reread
+    end
+
     protected
 
     #: () -> [^(String) -> bool, ^(String) -> String?, ^(String) -> String?]
@@ -808,6 +821,21 @@ module Sigfactory
     def guarded_notes = @guarded_at
 
     private
+
+    #: (String) -> String
+    def without_hints(text)
+      return text unless text.include?("#:") || text.include?("@rbs")
+
+      bytes = text.b
+      Prism.parse(text).comments.each do |comment|
+        next unless comment.is_a?(Prism::InlineComment)
+        loc = comment.location
+        next unless loc.slice.match?(/\A#(?:\s*:|\s*@rbs\b)/)
+
+        bytes[loc.start_offset, loc.length] = "#" + " " * (loc.length - 1)
+      end
+      bytes.force_encoding(text.encoding)
+    end
 
     # The Steep project of a Steepfile's text. Untyped here: the signatures
     # sigfactory ships name nothing of Steep's.
