@@ -1,0 +1,1 @@
+- `sigfactory rbs` reuses one `Signatures::Writer` across the rounds of `Workspace#settle` instead of rebuilding it on every round, cutting about 16% off `sigfactory rbs` on the shop fixture with identical signatures and decisions.

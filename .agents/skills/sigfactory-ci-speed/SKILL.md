@@ -74,13 +74,14 @@ Shapes that gave real gains before:
 - Work done for every item when only some need it, such as a digest of every method body. Compute it on the first read.
 - The same file parsed or the same path resolved many times in a run. Keep the result for the run.
 - A child process run again with the same inputs, such as the type checker inside one round. Reuse its answer while a digest of all its inputs is the same.
+- A writer or builder constructed from the same facts, declarations, outlines, and contracts on every round of `settle` (`Signatures::Writer#files_for` reuses one `Writer` across rounds and reuses round 0's `writer.files` directly, cutting `sigfactory rbs` on the shop fixture from 1.98s to 1.67s).
 - Tests that one machine runs in a row. `bin/test --shard=I/N` splits them over N machines, and the times file deals the slow ones out first.
 
 Measure each change alone. Drop one that does not move the number, even if it looks faster.
 
 ## 5. Prove the results did not change
 
-1. Compare the output of the reproduced run before and after the change: `diff -r` of `sig/sigfactory/`, and `cmp` of `.sigfactory/results.json`.
+1. Compare the output of the reproduced run before and after the change: `diff -r` of `sig/sigfactory/`, and `diff -u` of `.sigfactory/results.json` (only the top-level `"key"` line changes when `lib/` changes, because `results_key` hashes `lib/sigfactory/`; every method, variable, and parameter entry must stay identical).
 2. Run the whole suite once: `bundle exec bin/test`.
 3. Run `bundle exec rbs-inline --output=sig/generated lib` and `bundle exec steep check`, and commit the regenerated `sig/generated/` with the change.
 
@@ -97,6 +98,7 @@ Measure each change alone. Drop one that does not move the number, even if it lo
 - A `Data` instance is frozen. A memo on one needs a holder made outside it.
 - A cache of many small files on a network folder is slow and can hit the folder's file limit. Keep such caches on the local disk, as `bin/probe` does by default (`~/.cache/sigfactory/probe`).
 - A PR's CI runs on the merge with its base. A speed number from your branch alone can differ from what CI shows after a rebase.
+- When reusing `Signatures::Writer` across rounds (`files_for`), clear `@models`: `Model` memoizes its rendered `@parts`, which include method return types from `@results`, so keeping `@models` across decisions hands back stale model signatures.
 
 ## Improve this skill
 
