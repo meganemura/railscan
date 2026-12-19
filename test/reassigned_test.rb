@@ -229,6 +229,18 @@ class ReassignedTest < Minitest::Test
     assert_empty followed.("bool")
   end
 
+  # The checker reads a test through parentheses, the value of a write, and
+  # a subject in parentheses, so each of these narrows x (and y).
+  def test_a_test_through_parentheses_or_a_write_still_narrows
+    text = <<~RUBY
+      def a(xs, x) = (return 0 unless (x).is_a?(Integer); xs.each { x = 1 }; x)
+      def b(xs, x) = (return 0 unless (y = x).is_a?(Integer); xs.each { y = 1 }; y)
+      def c(xs, x) = (return 0 unless Integer === (x); xs.each { x = 1 }; x)
+    RUBY
+    checks = Sigfactory::Reassigned.scan(text).checks
+    assert_equal [], checks.reject { _1.first.nil? }.map(&:name)
+  end
+
   # A later write the checker follows must hold the first write's type
   # exactly: the checker carries the last followed type into the block,
   # so `x = nil` after `x = name_or_nil` leaves nil where the block writes
