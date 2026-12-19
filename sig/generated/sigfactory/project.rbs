@@ -1059,12 +1059,27 @@ module Sigfactory
 
     # Whether a value is read from a hash literal that left out an untyped
     # element (lossy_hash?): the literal itself, a local whose last write
-    # is one, or a call on such a value, as `h["b"]` or `h.values`.
+    # is one, an array literal that holds one, or a call on such a value,
+    # as `h["b"]`, `h.values`, or `h.tap { }`, with a block or without:
+    # `tap`, `each`, and `keep_if` give their receiver back. A call that
+    # is passed such a value gives it back where the call's type holds the
+    # value's type, as a method typed `[T] (T) -> T` does.
     # @rbs node: untyped
     # @rbs typing: untyped
     # @rbs parents: Hash[untyped, untyped]
     # : (untyped, untyped, Hash[untyped, untyped]) -> bool
     def read_from_lossy_hash?: (untyped, untyped, Hash[untyped, untyped]) -> bool
+
+    # Whether a call is passed a value read from a lossy hash literal and
+    # may give it back: the call's type holds the argument's type, as the
+    # type a parameter bound to the argument does, or to a keyword's
+    # value. A call or an argument the checker has no type for counts as
+    # giving it back.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, untyped, Hash[untyped, untyped]) -> bool
+    def passes_lossy_hash?: (untyped, untyped, Hash[untyped, untyped]) -> bool
 
     # Whether an element of a hash literal can hold a value the checker
     # did not type: its own type is untyped, or a value it can end with

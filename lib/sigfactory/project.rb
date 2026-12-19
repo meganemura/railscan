@@ -2471,7 +2471,11 @@ module Sigfactory
 
     # Whether a value is read from a hash literal that left out an untyped
     # element (lossy_hash?): the literal itself, a local whose last write
-    # is one, or a call on such a value, as `h["b"]` or `h.values`.
+    # is one, an array literal that holds one, or a call on such a value,
+    # as `h["b"]`, `h.values`, or `h.tap { }`, with a block or without:
+    # `tap`, `each`, and `keep_if` give their receiver back. A call that
+    # is passed such a value gives it back where the call's type holds the
+    # value's type, as a method typed `[T] (T) -> T` does.
     # @rbs node: untyped
     # @rbs typing: untyped
     # @rbs parents: Hash[untyped, untyped]
@@ -2482,9 +2486,36 @@ module Sigfactory
       case node.type
       when :hash then lossy_hash?(node, typing, parents)
       when :lvar then lost_branch?(node, typing, parents)
-      when :send, :csend then read_from_lossy_hash?(node.children[0], typing, parents)
+      when :send, :csend then read_from_lossy_hash?(node.children[0], typing, parents) || passes_lossy_hash?(node, typing, parents)
+      when :block, :numblock, :itblock then read_from_lossy_hash?(node.children[0], typing, parents)
+      when :array then node.children.any? { read_from_lossy_hash?(_1.type == :splat ? _1.children[0] : _1, typing, parents) }
       when :begin, :kwbegin then read_from_lossy_hash?(node.children.last, typing, parents)
       else false
+      end
+    end
+
+    # Whether a call is passed a value read from a lossy hash literal and
+    # may give it back: the call's type holds the argument's type, as the
+    # type a parameter bound to the argument does, or to a keyword's
+    # value. A call or an argument the checker has no type for counts as
+    # giving it back.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    #: (untyped, untyped, Hash[untyped, untyped]) -> bool
+    def passes_lossy_hash?(node, typing, parents)
+      passed = node.children.drop(2).grep(::Parser::AST::Node).flat_map do |argument|
+        values = %i[hash kwargs].include?(argument.type) ? argument.children.select { _1.type == :pair }.map { _1.children[1] } : [] #: Array[untyped]
+        [argument, *values]
+      end
+      passed.any? do |argument|
+        next false unless read_from_lossy_hash?(argument, typing, parents)
+
+        begin
+          typing.type_of(node: node).to_s.include?(typing.type_of(node: argument).to_s)
+        rescue Steep::Typing::UnknownNodeError
+          true
+        end
       end
     end
 

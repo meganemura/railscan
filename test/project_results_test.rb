@@ -720,6 +720,56 @@ end
     end
   end
 
+  # A call gives such a literal back where it returns its receiver, as
+  # `tap`, `each`, and `keep_if` do with their blocks, or where its type
+  # holds the type of the literal it is passed, as a method typed
+  # `[T] (T) -> T` does, positional or keyword. An array literal that
+  # holds such a literal holds what it left out. A call on a literal that
+  # left nothing out keeps its type.
+  def test_a_call_cannot_give_back_a_hash_that_left_out_an_untyped_element
+    with_probe_shop do |dir|
+      File.write(File.join(dir, PATH), <<~CODE)
+        class ProbeGiven
+          def tapped(x) = { "a" => x, "b" => 1 }.tap { }
+          def each_pair(x) = { "a" => x, "b" => 1 }.each_pair { }
+          def kept(x) = { "a" => x, "b" => 1 }.keep_if { true }
+          def passed(x) = pass({ "a" => x, "b" => 1 })
+          def keyed(x) = key(given: { "a" => x, "b" => 1 })
+          def listed(x) = [{ "a" => x, "b" => 1 }].first
+          def counted(x) = count({ "a" => x, "b" => 1 })
+          def plain = { "a" => "s", "b" => 1 }.tap { }
+          def pass(h) = h
+          def key(given:) = given
+          def count(h) = h.size
+          def initialize(x) = @h = { "a" => x, "b" => 1 }.tap { }
+        end
+      CODE
+      File.write(File.join(dir, "sig/probe_result.rbs"), <<~SIG)
+        class ProbeGiven
+          def pass: [T] (T) -> T
+          def key: [T] (given: T) -> T
+          def count: (untyped) -> ::Integer
+          def tapped: (untyped) -> untyped
+          def each_pair: (untyped) -> untyped
+          def kept: (untyped) -> untyped
+          def passed: (untyped) -> untyped
+          def keyed: (untyped) -> untyped
+          def listed: (untyped) -> untyped
+          def counted: (untyped) -> untyped
+          def plain: () -> untyped
+          def initialize: (untyped) -> void
+        end
+      SIG
+      project = Sigfactory::Project.new(dir)
+      project.reading(Shop.facts.libraries&.loaded || [])
+      results = project.results([PATH]).to_h { [_1.name, _1.body] }
+      %w[tapped each_pair kept passed keyed listed].each { assert_equal "untyped", results[_1], _1 }
+      assert_equal "::Integer", results["counted"]
+      assert_equal "::Hash[::String, (::String | ::Integer)]", results["plain"]
+      assert_equal [["@h", "untyped"]], project.assignments([PATH]).map { [_1.name, _1.type] }
+    end
+  end
+
   # A hash keeps what its elements can be only where the checker saw
   # them: an element that ends with an untyped branch, a value stored
   # later through a call on the local, and a write read inside a block.
