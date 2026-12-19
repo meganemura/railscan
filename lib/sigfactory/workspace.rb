@@ -1181,7 +1181,7 @@ module Sigfactory
         if shadows
           reasons, affected = shadows.affected(results, observed)
           unfollowed_lines.merge(affected)
-          results = results.map { reasons.key?([_1.path, _1.line]) ? _1.with(body: "untyped", input: nil) : _1 }
+          results = results.map { reasons.key?([_1.path, _1.line]) ? _1.with(body: "untyped", input: nil, memo: nil) : _1 }
         end
         assignments = Replaced.applied(project.assignments(typed), replaced).map { unfollowed_lines.include?([_1.path, _1.line]) ? _1.with(type: "untyped") : _1 }
         reached = observed.map do |call|
@@ -1341,7 +1341,7 @@ module Sigfactory
     # leave a kept decision of the other setting in place.
     KEYED_SWITCHES = %w[
       SIGFACTORY_ATTRIBUTE_WRITER SIGFACTORY_CLASS_METHODS SIGFACTORY_CLOSED_WORLD SIGFACTORY_CURRENT_ATTRIBUTES SIGFACTORY_FOREIGN_IVARS
-      SIGFACTORY_INDEX_WRITE_VALUE SIGFACTORY_LAST_STATEMENT SIGFACTORY_LITERAL_EXIT SIGFACTORY_MODULE_VARIABLES
+      SIGFACTORY_INDEX_WRITE_VALUE SIGFACTORY_LAST_STATEMENT SIGFACTORY_LITERAL_EXIT SIGFACTORY_MEMO_RESULTS SIGFACTORY_MODULE_VARIABLES
       SIGFACTORY_PERMITTED_PARAMS SIGFACTORY_RELATION_READS SIGFACTORY_RESPOND_TO SIGFACTORY_TEST_SELF
       SIGFACTORY_UNSAVED_BODIES SIGFACTORY_UNSAVED_TO_PARAM
     ].freeze #: Array[String]

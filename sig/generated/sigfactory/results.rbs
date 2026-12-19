@@ -19,7 +19,10 @@ module Sigfactory
     # text Steep prints. The owner is absolute ("::Shop::Order"), nil where
     # the def has none. built is true when the value the body ends with, or
     # a value it returns, is a hash the code builds with its keys written
-    # out: a literal, or a merge of one.
+    # out: a literal, or a merge of one. memo is the type of y where the
+    # body is `@x ||= y` alone, which ends with @x as it was when that is
+    # neither nil nor false; body is then untyped, and the variable's type
+    # decides the rest (Results.verdict).
     class Result < Data
       attr_reader path(): String
 
@@ -41,12 +44,14 @@ module Sigfactory
 
       attr_reader built(): bool
 
-      def self.new: (String path, Integer line, String? owner, String name, bool singleton, String body, String? input, String? body_text, Array[String] returns, bool built) -> instance
-                  | (path: String, line: Integer, owner: String?, name: String, singleton: bool, body: String, input: String?, body_text: String?, returns: Array[String], built: bool) -> instance
+      attr_reader memo(): String?
 
-      def self.members: () -> [ :path, :line, :owner, :name, :singleton, :body, :input, :body_text, :returns, :built ]
+      def self.new: (String path, Integer line, String? owner, String name, bool singleton, String body, String? input, String? body_text, Array[String] returns, bool built, String? memo) -> instance
+                  | (path: String, line: Integer, owner: String?, name: String, singleton: bool, body: String, input: String?, body_text: String?, returns: Array[String], built: bool, memo: String?) -> instance
 
-      def members: () -> [ :path, :line, :owner, :name, :singleton, :body, :input, :body_text, :returns, :built ]
+      def self.members: () -> [ :path, :line, :owner, :name, :singleton, :body, :input, :body_text, :returns, :built, :memo ]
+
+      def members: () -> [ :path, :line, :owner, :name, :singleton, :body, :input, :body_text, :returns, :built, :memo ]
     end
 
     class Result
@@ -60,8 +65,9 @@ module Sigfactory
       # @rbs body_text: String?
       # @rbs returns: Array[String]
       # @rbs built: bool
-      # : (path: String, line: Integer, owner: String?, name: String, singleton: bool, body: String, body_text: String?, returns: Array[String], ?input: String?, ?built: bool) -> void
-      def initialize: (path: String, line: Integer, owner: String?, name: String, singleton: bool, body: String, body_text: String?, returns: Array[String], ?input: String?, ?built: bool) -> void
+      # @rbs memo: String?
+      # : (path: String, line: Integer, owner: String?, name: String, singleton: bool, body: String, body_text: String?, returns: Array[String], ?input: String?, ?built: bool, ?memo: String?) -> void
+      def initialize: (path: String, line: Integer, owner: String?, name: String, singleton: bool, body: String, body_text: String?, returns: Array[String], ?input: String?, ?built: bool, ?memo: String?) -> void
     end
 
     # A write of an instance variable, with the type of the value. within
@@ -497,6 +503,12 @@ module Sigfactory
     # @rbs type: String
     # : (String) -> String?
     def self.unwritten: (String) -> String?
+
+    # The part of one arm of a union that is neither nil nor false, as
+    # arms: an optional loses its nil, bool becomes true.
+    # @rbs arm: String
+    # : (String) -> Array[String]
+    def self.truthy: (String) -> Array[String]
 
     # The union of the types, the same whatever order they come in, with
     # each arm once and nil last.

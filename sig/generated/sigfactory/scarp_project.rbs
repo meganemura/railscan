@@ -110,8 +110,9 @@ module Sigfactory
     # @rbs unknown: Set[[Integer, String, bool]]
     # @rbs body_texts: Hash[[Integer, String, bool], String?]
     # @rbs built: Set[[Integer, String, bool]]
-    # : (Hash[String, untyped], ?inputs: Hash[[Integer, String, bool], String?], ?unknown: Set[[Integer, String, bool]], ?body_texts: Hash[[Integer, String, bool], String?], ?built: Set[[Integer, String, bool]]) -> Array[Results::Result]
-    def self.results_from: (Hash[String, untyped], ?inputs: Hash[[ Integer, String, bool ], String?], ?unknown: Set[[ Integer, String, bool ]], ?body_texts: Hash[[ Integer, String, bool ], String?], ?built: Set[[ Integer, String, bool ]]) -> Array[Results::Result]
+    # @rbs memos: Hash[[Integer, String, bool], String]
+    # : (Hash[String, untyped], ?inputs: Hash[[Integer, String, bool], String?], ?unknown: Set[[Integer, String, bool]], ?body_texts: Hash[[Integer, String, bool], String?], ?built: Set[[Integer, String, bool]], ?memos: Hash[[Integer, String, bool], String]) -> Array[Results::Result]
+    def self.results_from: (Hash[String, untyped], ?inputs: Hash[[ Integer, String, bool ], String?], ?unknown: Set[[ Integer, String, bool ]], ?body_texts: Hash[[ Integer, String, bool ], String?], ?built: Set[[ Integer, String, bool ]], ?memos: Hash[[ Integer, String, bool ], String]) -> Array[Results::Result]
 
     # @rbs file: Hash[String, untyped]
     # @rbs built: Set[[Integer, String]]
@@ -232,6 +233,23 @@ module Sigfactory
     # @rbs parents: Hash[untyped, untyped]
     # : (Hash[String, untyped], untyped, untyped) -> [Hash[[Integer, String, bool], String?], Hash[[Integer, String, bool], String?], Set[[Integer, String, bool]]]
     def body_ends_in: (Hash[String, untyped], untyped, untyped) -> [ Hash[[ Integer, String, bool ], String?], Hash[[ Integer, String, bool ], String?], Set[[ Integer, String, bool ]] ]
+
+    # Whether a node the document reports is one whose type leaves out an
+    # untyped value, as partial_result? asks: a local written from an
+    # untyped branch or an overload an untyped argument chose, or a call
+    # the document did not type.
+    # @rbs file: Hash[String, untyped]
+    # : (Hash[String, untyped]) -> ^(untyped, bool) -> bool
+    def partial_check: (Hash[String, untyped]) -> ^(untyped, bool) -> bool
+
+    # The type of y for each def whose body is `@x ||= y` alone, with y
+    # typed whole, keyed as body_ends_in, from the type the document gives
+    # the write (Project#memo_type).
+    # @rbs file: Hash[String, untyped]
+    # @rbs root: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (Hash[String, untyped], untyped, Hash[untyped, untyped]) -> Hash[[Integer, String, bool], String]
+    def memo_ends_in: (Hash[String, untyped], untyped, Hash[untyped, untyped]) -> Hash[[ Integer, String, bool ], String]
 
     # The defs in the parsed tree whose body ends with, or returns, a hash
     # the code builds with its keys written out, keyed as body_ends_in.

@@ -971,6 +971,60 @@ end
     end
   end
 
+  # A body that is `@x ||= y` alone carries y's type beside the untyped
+  # body, so the variable's type can decide the rest. y must be typed
+  # whole, and nothing else may end the body.
+  def test_a_memo_body_carries_the_type_of_its_value
+    with_probe_shop do |dir|
+      File.write(File.join(dir, PATH), <<~CODE)
+        class ProbeLoose
+          def label
+            @label ||= "tea"
+          end
+
+          def loose(item)
+            @loose ||= item.price
+          end
+
+          def branch(item)
+            @branch ||= item ? "tea" : item.price
+          end
+
+          def tail
+            touch
+            @tail ||= "tea"
+          end
+
+          def touch = nil
+        end
+      CODE
+      File.write(File.join(dir, "sig/probe_result.rbs"), <<~SIG)
+        class ProbeLoose
+          @label: ::String
+          @loose: untyped
+          @branch: untyped
+          @tail: ::String
+          def label: () -> untyped
+          def loose: (untyped) -> untyped
+          def branch: (untyped) -> untyped
+          def tail: () -> untyped
+          def touch: () -> nil
+        end
+      SIG
+      checkers = [Sigfactory::Project]
+      checkers << Sigfactory::ScarpProject if Sigfactory::ScarpProject.results_supported?
+      checkers.each do |checker|
+        project = checker.new(dir)
+        project.reading(Shop.facts.libraries&.loaded || [])
+        ENV["SIGFACTORY_MEMO_RESULTS"] = "1"
+        rows = project.results([PATH]).to_h { [_1.name, [_1.body, _1.memo]] }
+        assert_equal({ "label" => ["untyped", "::String"], "loose" => ["untyped", nil], "branch" => ["untyped", nil], "tail" => ["untyped", nil], "touch" => ["nil", nil] }, rows, checker.name)
+      ensure
+        ENV.delete("SIGFACTORY_MEMO_RESULTS")
+      end
+    end
+  end
+
   private
 
   def with_probe_shop

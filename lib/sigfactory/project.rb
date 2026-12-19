@@ -1420,7 +1420,8 @@ module Sigfactory
               name: method_name.method_name.to_s, singleton: singleton, body: body,
               body_text: body_text_of(body_node), input: input,
               returns: return_types_of(body_node, typing, parents),
-              built: ends_built?(body_node)
+              built: ends_built?(body_node),
+              memo: memo_type(body_node, typing, parents)
             )
           ]
         end
@@ -2202,6 +2203,24 @@ module Sigfactory
       else return member && node.type == :cvar && check.call(node)
       end
       parts.any? { partial_exit?(_1, check, member) }
+    end
+
+    # The type of y where a body is `@x ||= y` alone, with y typed whole:
+    # Steep types the write, so the body's own type leaves out @x as it was.
+    # nil for any other body.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    #: (untyped, untyped, Hash[untyped, untyped]) -> String?
+    def memo_type(node, typing, parents)
+      return nil unless ENV["SIGFACTORY_MEMO_RESULTS"] == "1"
+      return nil unless node.is_a?(::Parser::AST::Node) && node.type == :or_asgn && node.children[0].type == :ivasgn
+
+      value = node.children[1]
+      return nil if partial_result?(value, parents, ->(n, bottom) { bottom ? type_of(n, typing) == "bot" : partial_call?(n, typing) })
+
+      type = value_type(node.children[0], typing, parents)
+      type == "untyped" || type == "bot" ? nil : type
     end
 
     # @rbs node: untyped

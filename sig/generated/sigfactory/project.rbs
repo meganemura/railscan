@@ -946,6 +946,15 @@ module Sigfactory
     # : (untyped, ^(untyped) -> bool, ?bool) -> bool
     def partial_exit?: (untyped, ^(untyped) -> bool, ?bool) -> bool
 
+    # The type of y where a body is `@x ||= y` alone, with y typed whole:
+    # Steep types the write, so the body's own type leaves out @x as it was.
+    # nil for any other body.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (untyped, untyped, Hash[untyped, untyped]) -> String?
+    def memo_type: (untyped, untyped, Hash[untyped, untyped]) -> String?
+
     # @rbs node: untyped
     # @rbs typing: untyped
     # : (untyped, untyped) -> bool

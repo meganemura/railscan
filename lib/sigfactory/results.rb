@@ -22,7 +22,10 @@ module Sigfactory
     # text Steep prints. The owner is absolute ("::Shop::Order"), nil where
     # the def has none. built is true when the value the body ends with, or
     # a value it returns, is a hash the code builds with its keys written
-    # out: a literal, or a merge of one.
+    # out: a literal, or a merge of one. memo is the type of y where the
+    # body is `@x ||= y` alone, which ends with @x as it was when that is
+    # neither nil nor false; body is then untyped, and the variable's type
+    # decides the rest (Results.verdict).
     Result = Data.define(
       :path, #: String
       :line, #: Integer
@@ -33,7 +36,8 @@ module Sigfactory
       :input, #: String?
       :body_text, #: String?
       :returns, #: Array[String]
-      :built #: bool
+      :built, #: bool
+      :memo #: String?
     )
 
     class Result
@@ -47,8 +51,9 @@ module Sigfactory
       # @rbs body_text: String?
       # @rbs returns: Array[String]
       # @rbs built: bool
-      #: (path: String, line: Integer, owner: String?, name: String, singleton: bool, body: String, body_text: String?, returns: Array[String], ?input: String?, ?built: bool) -> void
-      def initialize(path:, line:, owner:, name:, singleton:, body:, body_text:, returns:, input: nil, built: false) = super
+      # @rbs memo: String?
+      #: (path: String, line: Integer, owner: String?, name: String, singleton: bool, body: String, body_text: String?, returns: Array[String], ?input: String?, ?built: bool, ?memo: String?) -> void
+      def initialize(path:, line:, owner:, name:, singleton:, body:, body_text:, returns:, input: nil, built: false, memo: nil) = super
     end
 
     # A write of an instance variable, with the type of the value. within
@@ -408,8 +413,24 @@ module Sigfactory
         return [nil, "a local it reads is written again in a block, a lambda, a loop, a rescue, or an ensure (the def at #{place}), a write the checker does not follow, #{left}"]
       end
 
-      # The write alone says nothing about a truthy old value. For a
-      # single integer memo, require the variable decision for this
+      # The write alone says nothing about a truthy old value. The decided
+      # type of the variable holds every value a write gives it, so the
+      # value before the write is one of its arms that is neither nil nor
+      # false.
+      if !method.singleton && found.body == "untyped" && found.returns.empty? && found.memo
+        variable = /\A(@[a-z_]\w*)[ \t]*\|\|=/.match(found.body_text.to_s)
+        previous = variable && variables[[method.owner, variable[1].to_s]]
+        if previous&.type
+          arms = arms(previous.type.to_s).flat_map { truthy(_1) } + arms(found.memo).map { _1.gsub(LOGIC, "bool") }
+          if arms.include?("untyped")
+            return [nil, "the value its body ends with (`#{found.body_text}`) can be #{previous.name} as it was, whose type `#{previous.type}` does not say which values are neither nil nor false (the def at #{place}), #{left}"]
+          end
+          # true beside bool adds nothing.
+          arms -= %w[true false] if arms.include?("bool")
+          return typed(union(arms), "its result", " (the def at #{place}), #{left}")
+        end
+      end
+      # For a single integer memo, require the variable decision for this
       # receiver to cover both the first call and all later reads.
       if !method.singleton && found.body == "untyped" && found.returns.empty?
         memo = /\A(@[a-z_]\w*)[ \t]*\|\|=[ \t]*[0-9]+\z/.match(found.body_text.to_s)
@@ -834,6 +855,21 @@ module Sigfactory
 
       bad = arms.find { UNWRITTEN.include?(_1) }
       bad && "#{bad}, which sigfactory does not write as a type"
+    end
+
+    # The part of one arm of a union that is neither nil nor false, as
+    # arms: an optional loses its nil, bool becomes true.
+    # @rbs arm: String
+    #: (String) -> Array[String]
+    def self.truthy(arm)
+      arm = arm.delete_suffix("?") if arm.end_with?("?") && !arm.start_with?("^") && !arm.end_with?(")?")
+      case arm
+      when "nil", "false", "::NilClass", "::FalseClass" then []
+      when "bool" then ["true"]
+      # boolish may hold false under any class, which no arm left can say.
+      when "boolish" then ["untyped"]
+      else arms(arm).size > 1 ? arms(arm).flat_map { truthy(_1) } : [arm]
+      end
     end
 
     # The union of the types, the same whatever order they come in, with

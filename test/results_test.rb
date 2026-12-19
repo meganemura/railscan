@@ -16,9 +16,9 @@ class ResultsTest < Minitest::Test
     R::Method.new(owner: owner, name: name, singleton: singleton, overloaded: overloaded, declared: declared, family: family, library: library)
   end
 
-  def result(name, body, returns = [], line: 3, singleton: false, owner: OWNER, body_text: nil, built: false)
+  def result(name, body, returns = [], line: 3, singleton: false, owner: OWNER, body_text: nil, built: false, memo: nil)
     R::Result.new(path: "app/models/parcel.rb", line: line, owner: owner, name: name, singleton: singleton, body: body, body_text: body_text, returns: returns,
-                  built: built)
+                  built: built, memo: memo)
   end
 
   def write(name, type, within: "ship", line: 5, singleton: false, owner: OWNER, built: false)
@@ -42,6 +42,28 @@ class ResultsTest < Minitest::Test
       assert_nil R.decide([method], [memo.with(body_text: text)], variables: [variable]).first.type
     end
     assert_nil R.decide([method], [memo.with(returns: ["::String"])], variables: [variable]).first.type
+  end
+
+  # `@x ||= y` gives @x as it was where that is neither nil nor false,
+  # else y. The decided type of @x holds every value a write gives it.
+  def test_a_memo_gives_the_truthy_part_of_its_variable_or_its_value
+    method = method_of("label")
+    memo = result("label", "untyped", body_text: "@label ||= compute", memo: "::String")
+    variable = R::Variable.new(owner: OWNER, name: "@label", type: "::String", reason: nil)
+    cases = { "::String" => "::String", "::String | nil" => "::String", "::String?" => "::String", "::Symbol | ::String" => "::String | ::Symbol",
+              "bool | nil" => "::String | true", "false | nil" => "::String", "(::Integer | nil)" => "::Integer | ::String" }
+    cases.each do |type, expected|
+      assert_equal expected, R.decide([method], [memo], variables: [variable.with(type: type)]).first.type, type
+    end
+    assert_equal "bool", R.decide([method], [memo.with(memo: "bool")], variables: [variable.with(type: "bool")]).first.type
+    assert_equal "::String | nil", R.decide([method], [memo.with(memo: "::String | nil")], variables: [variable]).first.type
+    # boolish may be false under any class.
+    assert_nil R.decide([method], [memo], variables: [variable.with(type: "boolish")]).first.type
+    # An untyped variable, another variable, a return, or a singleton method settles nothing.
+    assert_nil R.decide([method], [memo], variables: [variable.with(type: nil, reason: "x")]).first.type
+    assert_nil R.decide([method], [memo], variables: [variable.with(name: "@other")]).first.type
+    assert_nil R.decide([method], [memo.with(returns: ["::String"])], variables: [variable]).first.type
+    assert_nil R.decide([method_of("label", singleton: true)], [memo.with(singleton: true)], variables: [variable]).first.type
   end
 
   def test_a_method_gets_the_union_of_its_body_and_its_returns

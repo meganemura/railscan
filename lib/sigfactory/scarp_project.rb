@@ -225,8 +225,9 @@ module Sigfactory
     # @rbs unknown: Set[[Integer, String, bool]]
     # @rbs body_texts: Hash[[Integer, String, bool], String?]
     # @rbs built: Set[[Integer, String, bool]]
-    #: (Hash[String, untyped], ?inputs: Hash[[Integer, String, bool], String?], ?unknown: Set[[Integer, String, bool]], ?body_texts: Hash[[Integer, String, bool], String?], ?built: Set[[Integer, String, bool]]) -> Array[Results::Result]
-    def self.results_from(file, inputs: {}, unknown: Set.new, body_texts: {}, built: Set.new)
+    # @rbs memos: Hash[[Integer, String, bool], String]
+    #: (Hash[String, untyped], ?inputs: Hash[[Integer, String, bool], String?], ?unknown: Set[[Integer, String, bool]], ?body_texts: Hash[[Integer, String, bool], String?], ?built: Set[[Integer, String, bool]], ?memos: Hash[[Integer, String, bool], String]) -> Array[Results::Result]
+    def self.results_from(file, inputs: {}, unknown: Set.new, body_texts: {}, built: Set.new, memos: {})
       path = file.fetch("path")
       (file["results"] || []).map do |entry|
         line = entry.dig("start", "line")
@@ -239,7 +240,8 @@ module Sigfactory
           name: name, singleton: singleton,
           body: body, body_text: body_texts[key], input: body == "untyped" ? inputs[key] : nil,
           returns: entry.fetch("returns").map { exact(_1, _1.fetch("type")) },
-          built: built.include?([line, name, singleton])
+          built: built.include?([line, name, singleton]),
+          memo: body == "untyped" ? memos[key] : nil
         )
       end
     end
@@ -342,7 +344,7 @@ module Sigfactory
 
         root, parents = tree(path)
         texts, inputs, unknown = body_ends_in(file, root, parents)
-        rows = self.class.results_from(file, inputs: inputs, unknown: unknown, body_texts: texts, built: built_ends_in(root, parents))
+        rows = self.class.results_from(file, inputs: inputs, unknown: unknown, body_texts: texts, built: built_ends_in(root, parents), memos: memo_ends_in(file, root, parents))
         if root && ENV["SIGFACTORY_LITERAL_EXIT"] == "1"
           original = rows
           rows = with_literal_exits(file, rows, root, parents, unknown)
@@ -612,13 +614,7 @@ module Sigfactory
       unknown = Set.new #: Set[[Integer, String, bool]]
       return [texts, inputs, unknown] unless root
 
-      partial_writes = Set.new #: Set[[Integer, Integer, String]]
-      (file["locals"] || []).each do |entry|
-        next unless entry["untyped_branch"] || entry["chosen_by_untyped"]
-
-        partial_writes << [entry.dig("start", "line"), entry.dig("start", "column"), entry.fetch("name")]
-      end
-      calls = (file["calls"] || []).reject { _1["built"] }.group_by { [range_in(_1), _1["method_name"]] }
+      partial = partial_check(file)
       writes = Set.new #: Set[[Integer, Integer, String]]
       (file["assignments"] || []).each do |entry|
         next unless self.class.exact(entry, entry.fetch("type")) == "untyped"
@@ -634,12 +630,7 @@ module Sigfactory
         key = [node.location.line, name, singleton] #: [Integer, String, bool]
         # Two classes on one line can share a key. Neither body is evidence for the other.
         texts[key] = texts.key?(key) ? nil : body_text_of(body)
-        unknown << key if partial_result?(body, parents, ->(n, bottom) {
-          if n.type == :lvasgn
-            next partial_writes.include?([n.location.line, n.location.column, n.children.first.to_s])
-          end
-          partial_send?(n, calls, bottom)
-        })
+        unknown << key if partial_result?(body, parents, partial)
         inputs[key] = unknown_input(body, ->(part) {
           call = %i[send csend].include?(part.type) ? part : part.children.first
           entry = entry_of(file, call)
@@ -651,6 +642,61 @@ module Sigfactory
         unknown << key if writes.include?([body.location.line, body.location.column, body.children[0].to_s])
       end
       [texts, inputs, unknown]
+    end
+
+    # Whether a node the document reports is one whose type leaves out an
+    # untyped value, as partial_result? asks: a local written from an
+    # untyped branch or an overload an untyped argument chose, or a call
+    # the document did not type.
+    # @rbs file: Hash[String, untyped]
+    #: (Hash[String, untyped]) -> ^(untyped, bool) -> bool
+    def partial_check(file)
+      partial_writes = Set.new #: Set[[Integer, Integer, String]]
+      (file["locals"] || []).each do |entry|
+        next unless entry["untyped_branch"] || entry["chosen_by_untyped"]
+
+        partial_writes << [entry.dig("start", "line"), entry.dig("start", "column"), entry.fetch("name")]
+      end
+      calls = (file["calls"] || []).reject { _1["built"] }.group_by { [range_in(_1), _1["method_name"]] }
+      ->(n, bottom) {
+        next partial_writes.include?([n.location.line, n.location.column, n.children.first.to_s]) if n.type == :lvasgn
+
+        partial_send?(n, calls, bottom)
+      }
+    end
+
+    # The type of y for each def whose body is `@x ||= y` alone, with y
+    # typed whole, keyed as body_ends_in, from the type the document gives
+    # the write (Project#memo_type).
+    # @rbs file: Hash[String, untyped]
+    # @rbs root: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    #: (Hash[String, untyped], untyped, Hash[untyped, untyped]) -> Hash[[Integer, String, bool], String]
+    def memo_ends_in(file, root, parents)
+      found = {} #: Hash[[Integer, String, bool], String]
+      return found unless root && ENV["SIGFACTORY_MEMO_RESULTS"] == "1"
+
+      written = {} #: Hash[[Integer, Integer, String], String]
+      (file["assignments"] || []).each do |entry|
+        written[[entry.dig("start", "line"), entry.dig("start", "column"), entry.fetch("name")]] = self.class.exact(entry, entry.fetch("type"))
+      end
+      partial = partial_check(file)
+      [root, *parents.keys].each do |node|
+        next unless %i[def defs].include?(node.type)
+
+        body = node.type == :def ? node.children[2] : node.children[3]
+        next unless body && body.type == :or_asgn && body.children[0].type == :ivasgn
+        next if partial_result?(body.children[1], parents, partial)
+
+        target = body.children[0]
+        type = written[[target.location.line, target.location.column, target.children[0].to_s]]
+        next if type.nil? || %w[untyped bot].include?(type)
+
+        name = (node.type == :def ? node.children[0] : node.children[1]).to_s
+        key = [node.location.line, name, node.type == :defs || in_sclass?(node, parents)] #: [Integer, String, bool]
+        found[key] = type
+      end
+      found
     end
 
     # The defs in the parsed tree whose body ends with, or returns, a hash
