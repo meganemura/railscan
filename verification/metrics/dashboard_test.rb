@@ -149,6 +149,12 @@ class DashboardTest < Minitest::Test
     assert_includes causes, %(<th scope="row" class="cause">Redefined</th><td class="num">+2</td><td class="num">+12</td><td class="num dim">40</td>)
     assert_includes causes, %(<th scope="row" class="cause">Dynamic finders</th><td class="num dim">–</td><td class="num">+5</td>)
     refute_includes Dashboard.page(Dashboard.runs(history)), "What would raise it", "no run counted the slots yet"
+    refute_includes found, "Note:", "a split with no caveat has no note"
+
+    caveat = kpi(50).merge("slots" => slots(40, []).merge("reasons" => { "gamma" => "unconditional is an upper bound" }))
+    page = Dashboard.page(Dashboard.runs(history + line("2026-12-16T0100Z-ddddddd", "parcels" => { "status" => 0, "kpi" => caveat },
+                                                                                  "crates" => { "status" => 0, "kpi" => caveat })))
+    assert_equal 1, page.scan("Note: unconditional is an upper bound").size, "the caveat stands beside the bars, once"
   end
 
   def test_slots_with_no_split_say_why_and_many_causes_fold

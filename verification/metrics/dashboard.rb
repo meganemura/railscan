@@ -557,7 +557,10 @@ module Dashboard
     footing = if reasons.none?(&:nil?) && reasons.uniq.size == 1
                 "<p class=\"why\">not measured: #{h(reasons.first || 'the run wrote no slots.gamma')}</p>"
               else
-                "<table><tbody>#{bars.join}</tbody></table>"
+                # A split can stand with a caveat, such as a part that is
+                # only a bound; the run says it, and the page says it once.
+                caveats = found.filter_map { |_, _, slots| slots["gamma"] && slots.dig("reasons", "gamma") }.uniq
+                "<table><tbody>#{bars.join}</tbody></table>#{caveats.map { "<p class=\"why\">Note: #{h(_1)}</p>" }.join}"
               end
     "<details class=\"parts\" open><summary>By kind</summary>" \
       "<table><thead><tr><th></th>#{head}</tr></thead><tbody>#{kinds.join}</tbody></table></details>" \
