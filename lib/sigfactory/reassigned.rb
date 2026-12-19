@@ -79,7 +79,8 @@ module Sigfactory
     # name, its first write where the def writes it once where the checker
     # follows the write and that write comes first, nil otherwise, its other
     # writes, and the first lines of the calls and the writes of instance
-    # variables around its reads.
+    # variables around its reads, and whether a condition reads it with no
+    # test that narrows a type Reassigned.plain? holds.
     Check = Data.define(
       :line, #: Integer
       :last, #: Integer
@@ -87,7 +88,8 @@ module Sigfactory
       :first, #: Place?
       :again, #: Array[Place]
       :same, #: Array[Place]
-      :lines #: Set[Integer]
+      :lines, #: Set[Integer]
+      :read #: bool
     )
 
     # The type the checker gave the value of one write of a local. loose
@@ -251,14 +253,16 @@ end
     # @rbs name: Symbol
     # @rbs writes: Array[Write]
     # @rbs lines: Set[Integer]
-    # @rbs tested: Set[Symbol]
-    #: (Prism::DefNode, Symbol, Array[Write], Set[Integer], Set[Symbol]) -> Check
+    # @rbs tested: [Set[Symbol], Set[Symbol]]
+    #: (Prism::DefNode, Symbol, Array[Write], Set[Integer], [Set[Symbol], Set[Symbol]]) -> Check
     def self.check(node, name, writes, lines, tested)
+      narrowed, read = tested
       head, *rest = writes
-      first = head if head && !head.again && !head.target && rest.none?(&:target) && !tested.include?(name) && !tested.include?(ANY)
+      first = head if head && !head.again && !head.target && rest.none?(&:target) && !narrowed.include?(name) && !narrowed.include?(ANY)
       place = ->(write) { Place.new(line: write.line, column: write.column) } #: ^(Write) -> Place
       Check.new(line: node.location.start_line, last: node.location.end_line, name: name.to_s,
-                first: first && place.(first), again: rest.select(&:again).map(&place), same: rest.reject(&:again).map(&place), lines: lines)
+                first: first && place.(first), again: rest.select(&:again).map(&place), same: rest.reject(&:again).map(&place), lines: lines,
+                read: read.include?(name))
     end
 
     # A call that can write any local of the def where the walk sees no
@@ -269,44 +273,72 @@ end
     # of the def may be written where the walk sees no write.
     ANY = :"*" #: Symbol
 
-    # The locals a condition of the body reads. The checker narrows a local
-    # it tests, as `if x.is_a?(Integer)` or `if x`, and keeps the narrowed
-    # type past a write it does not follow: with `x = flag ? 1 : "s"`, then
-    # `if x.is_a?(Integer)`, then `x = "t"` in a block, it reads Integer
-    # where the local holds a String, though the write is at a member of
-    # the first write's type. A local read anywhere in a condition is left
-    # out, whatever the test, which may leave out a test that narrows
-    # nothing; names are not told apart by depth, so a block's own local of
-    # the same name leaves it out too.
+    # The locals a condition of the body reads, in two sets. The checker
+    # narrows a local it tests, as `if x.is_a?(Integer)`, and keeps the
+    # narrowed type past a write it does not follow: with
+    # `x = flag ? 1 : "s"`, then `if x.is_a?(Integer)`, then `x = "t"` in a
+    # block, it reads Integer where the local holds a String. The first set
+    # holds each local a test may narrow: the receiver or an argument of a
+    # method Steep narrows by (NARROWING), the subject of a case or a
+    # pattern, the receiver of `&.`, and with OPENERS every local (ANY).
+    # The second holds the locals a condition reads otherwise, as a bare
+    # `if x` or `x.zero?`, which narrow only a union (Reassigned.plain?).
+    # Names are not told apart by depth, so a block's own local of the
+    # same name counts too.
     # @rbs body: Prism::Node
-    #: (Prism::Node) -> Set[Symbol]
+    #: (Prism::Node) -> [Set[Symbol], Set[Symbol]]
     def self.tested(body)
-      names = Set.new #: Set[Symbol]
-      conditions = [] #: Array[Prism::Node]
+      narrowed = Set.new #: Set[Symbol]
+      read = Set.new #: Set[Symbol]
+      conditions = [] #: Array[[Prism::Node, bool]]
       queue = [body] #: Array[Prism::Node]
       while (node = queue.pop)
         next if SCOPES.any? { node.is_a?(_1) }
 
         case node
-        when Prism::IfNode, Prism::UnlessNode, Prism::WhileNode, Prism::UntilNode then conditions << node.predicate
-        when Prism::CaseNode, Prism::CaseMatchNode then (predicate = node.predicate) && conditions << predicate
-        when Prism::WhenNode then conditions.concat(node.conditions)
-        when Prism::AndNode, Prism::OrNode then conditions << node.left << node.right
-        when Prism::MatchPredicateNode, Prism::MatchRequiredNode then conditions << node.value
+        when Prism::IfNode, Prism::UnlessNode, Prism::WhileNode, Prism::UntilNode then conditions << [node.predicate, false]
+        when Prism::CaseNode, Prism::CaseMatchNode then (predicate = node.predicate) && conditions << [predicate, true]
+        when Prism::WhenNode then node.conditions.each { conditions << [_1, false] }
+        when Prism::AndNode, Prism::OrNode then conditions << [node.left, false] << [node.right, false]
+        when Prism::MatchPredicateNode, Prism::MatchRequiredNode then conditions << [node.value, true]
         when Prism::CallNode
           receiver = node.receiver
-          conditions << receiver if receiver && (node.safe_navigation? || node.name == :!)
-          names << ANY if receiver.nil? && OPENERS.include?(node.name)
+          conditions << [receiver, true] if receiver && (node.safe_navigation? || node.name == :!)
+          narrowed << ANY if receiver.nil? && OPENERS.include?(node.name)
         end
         queue.concat(node.compact_child_nodes)
       end
-      while (node = conditions.pop)
-        next if SCOPES.any? { node.is_a?(_1) }
+      until conditions.empty?
+        cond, strict = conditions.pop || next
+        next if SCOPES.any? { cond.is_a?(_1) }
 
-        names << node.name if node.is_a?(Prism::LocalVariableReadNode)
-        conditions.concat(node.compact_child_nodes)
+        if cond.is_a?(Prism::LocalVariableReadNode)
+          (strict ? narrowed : read) << cond.name
+          next
+        end
+        tested_call = cond if cond.is_a?(Prism::CallNode) && NARROWING.include?(cond.name)
+        cond.compact_child_nodes.each do |child|
+          if child.is_a?(Prism::ArgumentsNode)
+            child.arguments.each { conditions << [_1, !tested_call.nil?] }
+          else
+            conditions << [child, !!tested_call&.receiver&.equal?(child)]
+          end
+        end
       end
-      names
+      [narrowed, read - narrowed]
+    end
+
+    # The methods Steep narrows a receiver or an argument by, in
+    # Interface::Builder#replace_primitive_method, whatever their owner.
+    NARROWING = %i[is_a? kind_of? instance_of? nil? ! === == < <=].freeze #: Array[Symbol]
+
+    # Whether a type as the checker prints it is one that no test the
+    # second set of tested holds can narrow: one class's instance, with no
+    # union, intersection, optional, literal, boolean, nil, or singleton.
+    # @rbs type: String
+    #: (String) -> bool
+    def self.plain?(type)
+      type.match?(/\A::[A-Z][\w:]*(\[[^|&?]*\])?\z/) && !type.start_with?("::NilClass", "::TrueClass", "::FalseClass", "::Class", "::Module")
     end
 
     # The checks that stand: those whose every write the checker typed,
@@ -324,6 +356,7 @@ end
         first = check.first && writes[[check.first.line, check.first.column]]
         next false unless first && first.name == check.name && first.type != "untyped"
         next false if reported.any? { _1.between?(check.line, check.last) }
+        next false if check.read && !plain?(first.type)
 
         members = members(first.type)
         typed = ->(place) { (write = writes[[place.line, place.column]]) && write.name == check.name && write.type != "untyped" ? write : nil } #: ^(Place) -> LocalWrite?

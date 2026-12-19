@@ -87,7 +87,8 @@ module Sigfactory
     # name, its first write where the def writes it once where the checker
     # follows the write and that write comes first, nil otherwise, its other
     # writes, and the first lines of the calls and the writes of instance
-    # variables around its reads.
+    # variables around its reads, and whether a condition reads it with no
+    # test that narrows a type Reassigned.plain? holds.
     class Check < Data
       attr_reader line(): Integer
 
@@ -103,12 +104,14 @@ module Sigfactory
 
       attr_reader lines(): Set[Integer]
 
-      def self.new: (Integer line, Integer last, String name, Place? first, Array[Place] again, Array[Place] same, Set[Integer] lines) -> instance
-                  | (line: Integer, last: Integer, name: String, first: Place?, again: Array[Place], same: Array[Place], lines: Set[Integer]) -> instance
+      attr_reader read(): bool
 
-      def self.members: () -> [ :line, :last, :name, :first, :again, :same, :lines ]
+      def self.new: (Integer line, Integer last, String name, Place? first, Array[Place] again, Array[Place] same, Set[Integer] lines, bool read) -> instance
+                  | (line: Integer, last: Integer, name: String, first: Place?, again: Array[Place], same: Array[Place], lines: Set[Integer], read: bool) -> instance
 
-      def members: () -> [ :line, :last, :name, :first, :again, :same, :lines ]
+      def self.members: () -> [ :line, :last, :name, :first, :again, :same, :lines, :read ]
+
+      def members: () -> [ :line, :last, :name, :first, :again, :same, :lines, :read ]
     end
 
     # The type the checker gave the value of one write of a local. loose
@@ -206,9 +209,9 @@ module Sigfactory
     # @rbs name: Symbol
     # @rbs writes: Array[Write]
     # @rbs lines: Set[Integer]
-    # @rbs tested: Set[Symbol]
-    # : (Prism::DefNode, Symbol, Array[Write], Set[Integer], Set[Symbol]) -> Check
-    def self.check: (Prism::DefNode, Symbol, Array[Write], Set[Integer], Set[Symbol]) -> Check
+    # @rbs tested: [Set[Symbol], Set[Symbol]]
+    # : (Prism::DefNode, Symbol, Array[Write], Set[Integer], [Set[Symbol], Set[Symbol]]) -> Check
+    def self.check: (Prism::DefNode, Symbol, Array[Write], Set[Integer], [ Set[Symbol], Set[Symbol] ]) -> Check
 
     # A call that can write any local of the def where the walk sees no
     # write, as `binding.local_variable_set(:x, 1)` or `eval("x = 1")` does.
@@ -218,18 +221,32 @@ module Sigfactory
     # of the def may be written where the walk sees no write.
     ANY: Symbol
 
-    # The locals a condition of the body reads. The checker narrows a local
-    # it tests, as `if x.is_a?(Integer)` or `if x`, and keeps the narrowed
-    # type past a write it does not follow: with `x = flag ? 1 : "s"`, then
-    # `if x.is_a?(Integer)`, then `x = "t"` in a block, it reads Integer
-    # where the local holds a String, though the write is at a member of
-    # the first write's type. A local read anywhere in a condition is left
-    # out, whatever the test, which may leave out a test that narrows
-    # nothing; names are not told apart by depth, so a block's own local of
-    # the same name leaves it out too.
+    # The locals a condition of the body reads, in two sets. The checker
+    # narrows a local it tests, as `if x.is_a?(Integer)`, and keeps the
+    # narrowed type past a write it does not follow: with
+    # `x = flag ? 1 : "s"`, then `if x.is_a?(Integer)`, then `x = "t"` in a
+    # block, it reads Integer where the local holds a String. The first set
+    # holds each local a test may narrow: the receiver or an argument of a
+    # method Steep narrows by (NARROWING), the subject of a case or a
+    # pattern, the receiver of `&.`, and with OPENERS every local (ANY).
+    # The second holds the locals a condition reads otherwise, as a bare
+    # `if x` or `x.zero?`, which narrow only a union (Reassigned.plain?).
+    # Names are not told apart by depth, so a block's own local of the
+    # same name counts too.
     # @rbs body: Prism::Node
-    # : (Prism::Node) -> Set[Symbol]
-    def self.tested: (Prism::Node) -> Set[Symbol]
+    # : (Prism::Node) -> [Set[Symbol], Set[Symbol]]
+    def self.tested: (Prism::Node) -> [ Set[Symbol], Set[Symbol] ]
+
+    # The methods Steep narrows a receiver or an argument by, in
+    # Interface::Builder#replace_primitive_method, whatever their owner.
+    NARROWING: Array[Symbol]
+
+    # Whether a type as the checker prints it is one that no test the
+    # second set of tested holds can narrow: one class's instance, with no
+    # union, intersection, optional, literal, boolean, nil, or singleton.
+    # @rbs type: String
+    # : (String) -> bool
+    def self.plain?: (String) -> bool
 
     # The checks that stand: those whose every write the checker typed,
     # each later one at the type of the first write or at one of its
