@@ -1,0 +1,716 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 27767b9..af71daa 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,6 +1,18 @@
+ # Changelog
+ 
+-## [Unreleased]
++## [0.3.1] - 2026-12-19
++
++### Added
++
++- `scarp check --format=json --results` also gives `locals`: each write of a local variable that has a value, as `x = v` or `x += v`, with the type of the value, as Steep types it. A tool reads them to tell when the type Steep keeps for a local holds past a write in a block or a loop.
++
++## [0.3.0] - 2026-12-18
++
++### Added
++
++- `scarp check --format=json --results --with-fixes` reads a method that a signature extends with `| ...`, as bigdecimal extends `Float#+`, as all of its overloads when it decides `chosen_by_untyped`. Steep, and Scarp without the flag, read only the added overload, and keep the type it returns for an untyped argument. The flag changes no type and no diagnostic.
++
++## [0.2.0] - 2026-12-16
+ 
+ ### Removed
+ 
+@@ -8,6 +20,7 @@
+ 
+ ### Added
+ 
++- `scarp check --format=json --results` gives, for each def of the checked code, the type the checker gave its body and each `return` value, and the type of each value written to an instance variable. A value whose type holds only for some of its values says so (`chosen_by_untyped` when the reachable overloads disagree, `untyped_branch`).
+ - `scarp check --validate=library` validates external library signatures alongside project code and signatures, matching Steep for `--no-type-check`, `--group`, multi-target runs, and `--save-expectations`.
+ - `scarp check --group` selects targets and groups as in Steep, including wildcard and repeated selections.
+ - `scarp check` accepts Ruby and RBS file paths relative to the Steepfile. It still loads the target's signatures, and `--save-expectations` keeps entries for files outside the selection.
+diff --git a/lib/scarp/version.rb b/lib/scarp/version.rb
+index b4d16eb..b9d7037 100644
+--- a/lib/scarp/version.rb
++++ b/lib/scarp/version.rb
+@@ -3,5 +3,5 @@
+ # The gem's version. A commit that changes it and lands on main starts the release
+ # (docs/releasing.md).
+ module Scarp
+-  VERSION = "0.1.0"
++  VERSION = "0.3.1"
+ end
+diff --git a/src/check.rs b/src/check.rs
+index 168749f..f3e0117 100644
+--- a/src/check.rs
++++ b/src/check.rs
+@@ -35,6 +35,8 @@ pub struct Options {
+     /// `--calls`: every call of every Ruby file in the JSON document.
+     pub calls: bool,
+     pub results: bool,
++    /// `fixes::FLAG`: Scarp's own fixes of Steep (`fixes`). Off by default.
++    pub fixes: bool,
+     pub selection: FileSelection,
+ }
+ 
+@@ -666,6 +668,7 @@ pub fn run(options: &Options) -> Result<i32, String> {
+     crate::json_facts::set_recording(options.json);
+     crate::json_facts::set_call_sites(options.json && options.calls);
+     crate::json_results::enable(options.json && options.results);
++    crate::fixes::enable(options.fixes);
+     let mut checked = check_paths(
+         &project,
+         &sources,
+diff --git a/src/construction/synthesize.rs b/src/construction/synthesize.rs
+index 195d497..9968b35 100644
+--- a/src/construction/synthesize.rs
++++ b/src/construction/synthesize.rs
+@@ -151,6 +151,7 @@ impl<'c, 'a> TypeConstruction<'c, 'a> {
+                                 let pair = self.synthesize(rhs, hint.as_ref(), false);
+                                 let rhs_type = pair.ty();
+                                 let rhs_constr = pair.constr;
++                                crate::json_results::local(&rhs_constr, node, name, &rhs_type);
+                                 let type_env = rhs_constr.type_env();
+                                 let mut var_type = rhs_type.clone();
+                                 let enforced = type_env.enforced_type(name);
+diff --git a/src/fixes/mod.rs b/src/fixes/mod.rs
+new file mode 100644
+index 0000000..68040cb
+--- /dev/null
++++ b/src/fixes/mod.rs
+@@ -0,0 +1,27 @@
++//! Scarp's own fixes of places where Steep's answer is wrong, kept apart from the code that
++//! follows Steep.
++//!
++//! Scarp follows Steep by default, even where Steep is wrong, because Steep is the specification.
++//! One flag (`FLAG`) turns every fix on together, so a tool that wants the fixed answers asks for
++//! them once and gets each fix as it is added. A fix that Steep makes itself later stays harmless
++//! to ask for: the flag keeps being accepted, and the fix gives the answer Steep then gives. Each
++//! fix lives in its own module here and names the Steep behavior it corrects.
++
++use std::sync::atomic::{AtomicBool, Ordering};
++
++pub(crate) mod whole_overloads;
++
++/// The flag of `scarp check` that turns the fixes on.
++pub const FLAG: &str = "--with-fixes";
++
++static ENABLED: AtomicBool = AtomicBool::new(false);
++
++/// Turns the fixes on or off for one run.
++pub(crate) fn enable(on: bool) {
++    ENABLED.store(on, Ordering::Relaxed)
++}
++
++/// Whether the fixes are on in this run.
++pub(crate) fn enabled() -> bool {
++    ENABLED.load(Ordering::Relaxed)
++}
+diff --git a/src/fixes/whole_overloads.rs b/src/fixes/whole_overloads.rs
+new file mode 100644
+index 0000000..8d04094
+--- /dev/null
++++ b/src/fixes/whole_overloads.rs
+@@ -0,0 +1,27 @@
++//! Fix: Steep reads a `| ...` member by its own overloads when it decides whether an untyped
++//! argument picked one type (`--results`, `chosen_by_untyped`).
++//!
++//! Steep types a call with an untyped argument by the first overload that accepts it, and Scarp
++//! types it the same way. `--results` (which Steep does not have) then says whether that type
++//! holds for the value: it does when every overload the call can reach returns one type. A member
++//! that ends in `| ...`, as bigdecimal adds `Float#+`, keeps the overloads written before it, and
++//! the call reaches those too, so this module gives every overload of the method as the definition
++//! builder joins them. Nothing here changes a type or a diagnostic; only the `chosen_by_untyped`
++//! mark of `--results` reads it, and only with the fixes on (`fixes::FLAG`). Without them a
++//! `| ...` member is read as Scarp 0.2.0 read it, by its own overloads alone.
++
++use crate::construction::TypeConstruction;
++use crate::method_name::MethodName;
++use crate::rbs::ast::MethodType;
++
++/// Every overload of the method a call reached; None when the builder cannot say, which the
++/// caller reads as overloads that disagree.
++pub(crate) fn whole_method(c: &TypeConstruction, name: &MethodName) -> Option<Vec<MethodType>> {
++    let definitions = &c.hierarchy().definitions;
++    let definition = match name {
++        MethodName::Instance { type_name, .. } => definitions.build_instance(type_name).ok()?,
++        MethodName::Singleton { type_name, .. } => definitions.build_singleton(type_name).ok()?,
++    };
++    let method = definition.methods.get(name.method_name())?;
++    Some(method.defs.iter().map(|d| (*d.ty).clone()).collect())
++}
+diff --git a/src/json_results.rs b/src/json_results.rs
+index c9426ba..3116c61 100644
+--- a/src/json_results.rs
++++ b/src/json_results.rs
+@@ -27,6 +27,7 @@ enum Kind {
+     Lambda,
+     Return,
+     Write(String),
++    Local(String),
+ }
+ 
+ #[derive(Clone, Debug, PartialEq, Eq)]
+@@ -60,7 +61,7 @@ impl Loose {
+     fn of(c: &TypeConstruction, node: Option<&Node>) -> Loose {
+         Loose {
+             chosen_by_untyped: node.is_some_and(|n| chosen_by_untyped(c, n, false)),
+-            untyped_branch: node.is_some_and(|n| untyped_part(&c.typing, n)),
++            untyped_branch: node.is_some_and(|n| untyped_part(&c.typing, n, &Default::default())),
+         }
+     }
+ }
+@@ -129,12 +130,31 @@ fn chosen_by_untyped(c: &TypeConstruction, node: &Node, block: bool) -> bool {
+         if method_decls
+             .iter()
+             .any(|d| match d.method_def.member.member() {
+-                Member::MethodDefinition { overloads, .. } => {
+-                    let overloads: Vec<Overload> = overloads
+-                        .iter()
+-                        .enumerate()
+-                        .map(|(i, o)| Overload::of(c.factory(), &o.method_type, i))
+-                        .collect();
++                Member::MethodDefinition {
++                    overloads,
++                    overloading,
++                    ..
++                } => {
++                    // With --with-fixes, a `| ...` member is read as
++                    // the whole method (fixes::whole_overloads, Scarp's own reading
++                    // beyond Steep); where that cannot be read, as
++                    // disagreeing. Without it, by its own overloads.
++                    let overloads: Vec<Overload> = if *overloading && crate::fixes::enabled() {
++                        match crate::fixes::whole_overloads::whole_method(c, &d.method_name) {
++                            Some(types) => types
++                                .iter()
++                                .enumerate()
++                                .map(|(i, t)| Overload::of(c.factory(), t, i))
++                                .collect(),
++                            None => return true,
++                        }
++                    } else {
++                        overloads
++                            .iter()
++                            .enumerate()
++                            .map(|(i, o)| Overload::of(c.factory(), &o.method_type, i))
++                            .collect()
++                    };
+                     !agree(&overloads, &shape)
+                 }
+                 _ => false,
+@@ -344,7 +364,59 @@ fn expanded_alias(factory: &Factory, t: &Ty, depth: usize) -> Ty {
+ }
+ 
+ /// Whether a value the node can end with is untyped.
+-fn untyped_part(typing: &Typing, node: &Node) -> bool {
++fn untyped_part(typing: &Typing, node: &Node, lost: &Lost) -> bool {
++    if crate::fixes::enabled() {
++        match node.ty {
++            "lvar"
++                if node
++                    .children
++                    .first()
++                    .and_then(key_text)
++                    .is_some_and(|k| lost.contains(&k)) =>
++            {
++                return true;
++            }
++            "sclass" => return true,
++            // synthesize_or_and_asgn types the write only. Even a known
++            // RHS does not cover a prior truthy (or falsey) value.
++            "or_asgn" | "and_asgn" => return true,
++            "hash" | "array" | "pair" | "kwsplat" | "splat" => {
++                return untyped_value(typing, node)
++                    || node
++                        .children
++                        .iter()
++                        .filter_map(Value::node)
++                        .any(|n| untyped_part(typing, n, lost));
++            }
++            "lvasgn" | "ivasgn" | "cvasgn" | "gvasgn" => {
++                return node
++                    .child_node(1)
++                    .is_none_or(|rhs| untyped_part(typing, rhs, lost));
++            }
++            "send" | "csend" | "block" | "numblock" | "itblock" => {
++                // An argument mismatch can leave the declared return type in
++                // the union even though the contract no longer applies.
++                let refused = |n| {
++                    typing.call_of(n).is_ok_and(|call| {
++                        matches!(
++                            call.kind,
++                            CallKind::Error { .. } | CallKind::NoMethod { .. }
++                        )
++                    })
++                };
++                if refused(node)
++                    || (matches!(node.ty, "block" | "numblock" | "itblock")
++                        && node.child_node(0).is_some_and(refused))
++                {
++                    return true;
++                }
++                return typing.type_of(node).map_or(true, |t| {
++                    matches!(t.to_string().as_str(), "bot" | "untyped")
++                });
++            }
++            _ => {}
++        }
++    }
+     let c = &node.children;
+     let parts: &[Value] = match node.ty {
+         "if" | "case" | "case_match" => c.get(1..).unwrap_or_default(),
+@@ -359,7 +431,7 @@ fn untyped_part(typing: &Typing, node: &Node) -> bool {
+     parts
+         .iter()
+         .filter_map(Value::node)
+-        .any(|p| untyped_part(typing, p))
++        .any(|p| untyped_part(typing, p, lost))
+ }
+ 
+ fn record(c: &TypeConstruction, node: &Node, kind: Kind, ty: String, loose: Loose) {
+@@ -385,6 +457,24 @@ pub fn write(c: &TypeConstruction, node: &Node, name: &str, ty: &Ty) {
+         record(c, node, Kind::Write(name.into()), ty.to_string(), loose)
+     }
+ }
++/// A write of a local with a value, as `x = v`, or `x += v` read as
++/// `x = x + v`: the type of the value. sigfactory reads these to say when
++/// Steep's type of a local holds past a write in a block or a loop, which
++/// Steep does not join into the local's type. `x ||= v` holds no value
++/// node of its own and is left out.
++pub fn local(c: &TypeConstruction, node: &Node, name: &str, ty: &Ty) {
++    if enabled()
++        && let Some(value) = node.child_node(1)
++    {
++        record(
++            c,
++            node,
++            Kind::Local(name.into()),
++            ty.to_string(),
++            Loose::of(c, Some(value)),
++        )
++    }
++}
+ // A return inside a lambda leaves the lambda. A regular block keeps the outer method.
+ pub fn lambda(c: &TypeConstruction, node: &Node) {
+     if enabled() {
+@@ -416,6 +506,48 @@ pub fn returned(c: &TypeConstruction, node: &Node, values: &Node, ty: &Ty) {
+         record(c, node, Kind::Return, ty, loose)
+     }
+ }
++type Lost = std::collections::HashSet<String>;
++
++// Pool writes by spelling within one method. Shadowing can cost precision.
++// A later write cannot erase uncertainty on another path.
++fn local_loss(typing: &Typing, body: &Node) -> bool {
++    let mut pending = vec![body];
++    let mut writes = Vec::new();
++    let mut exits = Vec::new();
++    while let Some(n) = pending.pop() {
++        if LOCAL_SCOPES.contains(&n.ty) {
++            continue;
++        }
++        if n.ty == "lvasgn"
++            && let Some(rhs) = n.child_node(1)
++            && let Some(name) = n.children.first().and_then(key_text)
++        {
++            writes.push((name, rhs));
++        }
++        if n.ty == "return" {
++            exits.extend(n.children.iter().filter_map(Value::node));
++        }
++        pending.extend(n.children.iter().filter_map(Value::node));
++    }
++    let mut lost = Lost::new();
++    loop {
++        let count = lost.len();
++        for (name, rhs) in &writes {
++            if !lost.contains(name) && untyped_part(typing, rhs, &lost) {
++                lost.insert(name.clone());
++            }
++        }
++        if count == lost.len() {
++            break;
++        }
++    }
++    !lost.is_empty()
++        && (untyped_part(typing, body, &lost)
++            || exits
++                .iter()
++                .any(|v| untyped_part(typing, v, &lost) && !untyped_part(typing, v, &Lost::new())))
++}
++
+ pub fn body(c: &TypeConstruction, node: &Node, body: Option<&Node>) {
+     if enabled() && c.method_context().is_some_and(|m| m.method.is_some()) {
+         // The checker keeps no type for `@x ||= v` as a whole. Its value is
+@@ -430,7 +562,14 @@ pub fn body(c: &TypeConstruction, node: &Node, body: Option<&Node>) {
+             _ => n,
+         });
+         let ty = value.map_or(Ty::Nil, |n| c.typing.type_of(n).unwrap_or(Ty::Any));
+-        record(c, node, Kind::Body, ty.to_string(), Loose::of(c, value))
++        let mut loose = Loose::of(c, if crate::fixes::enabled() { body } else { value });
++        if crate::fixes::enabled()
++            && !loose.untyped_branch
++            && body.is_some_and(|b| local_loss(&c.typing, b))
++        {
++            loose.untyped_branch = true;
++        }
++        record(c, node, Kind::Body, ty.to_string(), loose)
+     }
+ }
+ 
+@@ -460,11 +599,17 @@ pub fn append(out: &mut String, items: &[Observation]) {
+             _ => {}
+         }
+     }
+-    for (key, body) in [("results", true), ("assignments", false)] {
++    for key in ["results", "assignments", "locals"] {
+         out.push_str(&format!(",\"{key}\":["));
+         let mut first = true;
+         for o in &ordered {
+-            if matches!(o.kind, Kind::Return | Kind::Lambda) || body != (o.kind == Kind::Body) {
++            let listed = matches!(
++                (key, &o.kind),
++                ("results", Kind::Body)
++                    | ("assignments", Kind::Write(_))
++                    | ("locals", Kind::Local(_))
++            );
++            if !listed {
+                 continue;
+             }
+             let Some(p) = o.position else { continue };
+@@ -481,7 +626,7 @@ pub fn append(out: &mut String, items: &[Observation]) {
+             out.push_str(",\"method_name\":");
+             optional(out, &o.method);
+             out.push_str(&format!(",\"singleton\":{},", o.singleton));
+-            if let Kind::Write(name) = &o.kind {
++            if let Kind::Write(name) | Kind::Local(name) = &o.kind {
+                 out.push_str("\"name\":");
+                 string(out, name);
+                 out.push_str(",\"type\":");
+diff --git a/src/lib.rs b/src/lib.rs
+index 40de441..ad5aafd 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -5,6 +5,7 @@ pub mod check;
+ pub mod construction;
+ pub mod diagnostic;
+ pub mod expectations;
++pub mod fixes;
+ pub mod interface;
+ pub mod jobs_option;
+ pub mod json_facts;
+diff --git a/src/main.rs b/src/main.rs
+index 303c1a9..9648114 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -3,7 +3,7 @@
+ use std::path::PathBuf;
+ use std::process::ExitCode;
+ 
+-const USAGE: &str = "usage: scarp check [--steepfile=PATH] [--group=TARGET[.GROUP]] [--[no-]type-check] [--validate=skip|group|project|library] [--save-expectations=PATH] [--severity-level=LEVEL] [--jobs=N] [--format=json [--output=PATH] [--calls] [--results]] [FILE...]\n       scarp stats [--steepfile=PATH] [--format=csv] [--jobs=N]\n       scarp serve [--steepfile=PATH]\n       scarp rbs-dump FILE...\n       scarp rbs-definitions --rbs-dir DIR [--lib NAME[:VERSION]]... [--sig PATH]... [--errors]\n       scarp ruby-dump FILE...\n       scarp steep-types CORE_DIR CASES\n       scarp steep-subtyping --rbs-dir DIR [--sig PATH]... --cases FILE\n       scarp steep-shapes --rbs-dir DIR [--sig PATH]... [--cases FILE] [--time]\n       scarp steep-annotations CORE_DIR FILE...\n       scarp steep-diagnostics SIGNATURE CASES\n       scarp steep-typecheck --rbs-dir DIR [--sig PATH]... [--lib NAME]... FILE...";
++const USAGE: &str = "usage: scarp check [--steepfile=PATH] [--group=TARGET[.GROUP]] [--[no-]type-check] [--validate=skip|group|project|library] [--save-expectations=PATH] [--severity-level=LEVEL] [--jobs=N] [--format=json [--output=PATH] [--calls] [--results]] [--with-fixes] [FILE...]\n       scarp stats [--steepfile=PATH] [--format=csv] [--jobs=N]\n       scarp serve [--steepfile=PATH]\n       scarp rbs-dump FILE...\n       scarp rbs-definitions --rbs-dir DIR [--lib NAME[:VERSION]]... [--sig PATH]... [--errors]\n       scarp ruby-dump FILE...\n       scarp steep-types CORE_DIR CASES\n       scarp steep-subtyping --rbs-dir DIR [--sig PATH]... --cases FILE\n       scarp steep-shapes --rbs-dir DIR [--sig PATH]... [--cases FILE] [--time]\n       scarp steep-annotations CORE_DIR FILE...\n       scarp steep-diagnostics SIGNATURE CASES\n       scarp steep-typecheck --rbs-dir DIR [--sig PATH]... [--lib NAME]... FILE...";
+ 
+ #[cfg(all(target_os = "linux", target_env = "gnu"))]
+ unsafe extern "C" {
+@@ -34,6 +34,7 @@ fn main() -> ExitCode {
+                 output: None,
+                 calls: false,
+                 results: false,
++                fixes: false,
+                 selection: scarp::check::FileSelection::default(),
+             };
+             let mut rest = args[1..].iter();
+@@ -90,6 +91,8 @@ fn main() -> ExitCode {
+                     options.calls = true;
+                 } else if arg == "--results" {
+                     options.results = true;
++                } else if arg == scarp::fixes::FLAG {
++                    options.fixes = true;
+                 } else if let Some(v) = arg.strip_prefix("--output=") {
+                     options.output = Some(PathBuf::from(v));
+                 } else if arg == "--output" {
+diff --git a/test/compat/results.rb b/test/compat/results.rb
+index 0627708..1af7091 100644
+--- a/test/compat/results.rb
++++ b/test/compat/results.rb
+@@ -32,6 +32,7 @@ Dir.mktmpdir do |dir|
+         def find: (Integer) -> String | (String) -> String
+         def look: (Integer) -> Integer | (String) -> String
+         def by: (id: Integer) -> String | (name: String) -> Integer
++        def tally: (untyped) -> untyped
+       end
+     RBS
+     File.write("shop.rb", <<~RUBY)
+@@ -84,6 +85,16 @@ Dir.mktmpdir do |dir|
+         def missing
+           1
+         end
++        def tally(items)
++          sum = 0
++          [1, 2].each { |n| sum += n }
++          label = "x"
++          items.each { |item| label = item }
++          rest = nil
++          rest ||= sum
++          first, = items
++          [sum, label, rest, first]
++        end
+       end
+     RUBY
+     path = Pathname("Steepfile").realpath
+@@ -185,6 +196,7 @@ Dir.mktmpdir do |dir|
+     end
+     results = []
+     assignments = []
++    locals = []
+     visit = lambda do |node, method, parent|
+       next unless node.is_a?(Parser::AST::Node)
+       loc = node.loc.expression
+@@ -214,6 +226,16 @@ Dir.mktmpdir do |dir|
+         type = typing.type_of(node: value || (parent.type == :op_asgn ? parent : node))
+         assignments << common.merge(method_name: method&.fetch(:method_name), singleton: method.nil? || method[:singleton],
+                                     name: name.to_s, type: type.to_s).merge(loose.(value))
++      when :lvasgn
++        # A write with a value, or `x op= v` as the value Steep gives the
++        # op_asgn node; a target of a multiple assignment and `x ||= v` hold
++        # no value node of their own.
++        name, value = node.children
++        if value || parent&.type == :op_asgn
++          type = typing.type_of(node: value || parent)
++          locals << common.merge(method_name: method&.fetch(:method_name), singleton: method.nil? || method[:singleton],
++                                 name: name.to_s, type: type.to_s).merge(loose.(value))
++        end
+       end
+       node.children.each { visit.call(_1, method, node) }
+     end
+@@ -221,7 +243,7 @@ Dir.mktmpdir do |dir|
+     json, status = Open3.capture2(binary, "check", "--format=json", "--results")
+     abort "check failed" unless [0, 1].include?(status.exitstatus)
+     actual = JSON.parse(json, symbolize_names: true).fetch(:files).find { _1[:path] == "shop.rb" }
+-    {results: results, assignments: assignments}.each do |key, expected|
++    {results: results, assignments: assignments, locals: locals}.each do |key, expected|
+       abort "#{key}: expected #{expected.inspect}, got #{actual[key].inspect}" unless actual.fetch(key) == expected
+       puts "#{key}: #{expected.size} match"
+     end
+diff --git a/tests/result_branches.rs b/tests/result_branches.rs
+new file mode 100644
+index 0000000..e3249fe
+--- /dev/null
++++ b/tests/result_branches.rs
+@@ -0,0 +1,140 @@
++use std::path::PathBuf;
++use std::process::Command;
++
++fn results(flags: &[&str]) -> Option<String> {
++    let dir: PathBuf = std::env::temp_dir().join(format!(
++        "scarp-result-branches-{}-{}",
++        std::process::id(),
++        flags.len()
++    ));
++    let _ = std::fs::remove_dir_all(&dir);
++    std::fs::create_dir_all(dir.join("app")).unwrap();
++    std::fs::create_dir_all(dir.join("sig")).unwrap();
++    std::fs::write(
++        dir.join("Steepfile"),
++        "target :app do\n  check \"app\"\n  signature \"sig\"\nend\n",
++    )
++    .unwrap();
++    std::fs::write(
++        dir.join("app/example.rb"),
++        r#"class Example
++  def eigen(x)
++    class << x
++      self
++    end
++  end
++  def core(b)
++    b ? 1 : loop { break "s" }
++  end
++  def refused(b)
++    b ? nil : missing_call
++  end
++  def unknown(b,x)
++    b ? 1 : x
++  end
++  def nested(b,x)
++    {a: b ? 1 : x}
++  end
++  def members(x)
++    {a: 1, b: x}
++  end
++  def mismatch(b)
++    b ? nil : choose("bad")
++  end
++  def assigned(x)
++    a = {a: 1, b: x}
++  end
++  def bind(b,x)
++    h = {a: 1, b: x}
++    copy = h
++    return copy if b
++    nil
++  end
++  def self.superclass_metadata
++    @superclass_metadata ||= superclass.respond_to?(:metadata) ? superclass.metadata : nil
++  end
++  def cached
++    @unknown ||= 1
++  end
++  def prior
++    @bar ||= 1
++  end
++  def known
++    unused = {a: 1, b: missing_call}
++    {a: [1,2]}
++  end
++end
++"#,
++    )
++    .unwrap();
++    std::fs::write(
++        dir.join("sig/example.rbs"),
++        r#"class Example
++  def eigen: (untyped) -> untyped
++  def core: (untyped) -> untyped
++  def refused: (untyped) -> untyped
++  def unknown: (untyped, untyped) -> untyped
++  def nested: (untyped, untyped) -> untyped
++  def members: (untyped) -> untyped
++  def mismatch: (bool) -> untyped
++  def choose: (Integer) -> Integer
++  def assigned: (untyped) -> untyped
++  def bind: (bool, untyped) -> untyped
++  def self.superclass_metadata: () -> untyped
++  @unknown: untyped
++  @bar: String?
++  def prior: () -> untyped
++  def cached: () -> untyped
++  def known: () -> untyped
++end
++"#,
++    )
++    .unwrap();
++    let out = Command::new(env!("CARGO_BIN_EXE_scarp"))
++        .args(["check", "--format=json", "--results"])
++        .args(flags)
++        .current_dir(&dir)
++        .output()
++        .unwrap();
++    let _ = std::fs::remove_dir_all(&dir);
++    // Without the rbs gem scarp reads, there is nothing to check: it says so and stops.
++    if String::from_utf8_lossy(&out.stderr).contains("is not installed") {
++        eprintln!("skipped: {}", String::from_utf8_lossy(&out.stderr));
++        return None;
++    }
++    let document = String::from_utf8_lossy(&out.stdout);
++    Some(document.into_owned())
++}
++
++#[test]
++fn preserve_unknown_result_parts() {
++    for flags in [&["--with-fixes"][..], &[]] {
++        let Some(doc) = results(flags) else { return };
++        for name in [
++            "core",
++            "eigen",
++            "refused",
++            "unknown",
++            "nested",
++            "members",
++            "known",
++            "mismatch",
++            "assigned",
++            "bind",
++            "superclass_metadata",
++            "cached",
++            "prior",
++        ] {
++            let frag = doc
++                .split("{\"start\":")
++                .find(|s| {
++                    s.contains(&format!("\"method_name\":\"{name}\""))
++                        && s.contains("\"body_type\"")
++                })
++                .unwrap();
++            let expected =
++                matches!(name, "refused" | "unknown") || (!flags.is_empty() && name != "known");
++            assert_eq!(frag.contains("\"untyped_branch\":true"), expected, "{frag}");
++        }
++    }
++}
+diff --git a/tests/results_overloading.rs b/tests/results_overloading.rs
+new file mode 100644
+index 0000000..944fef6
+--- /dev/null
++++ b/tests/results_overloading.rs
+@@ -0,0 +1,69 @@
++//! `scarp check --format=json --results --with-fixes` marks a result `chosen_by_untyped` when an untyped
++//! argument reaches a method whose overloads return different types. A member that ends in
++//! `| ...`, as bigdecimal adds `Float#+`, keeps the overloads written before it, so the call
++//! reaches those too: this runs the binary on a project where such an addition is the overload
++//! the checker picks, and expects the result marked with the flag and left as Scarp 0.2.0 left it
++//! without. Without an rbs gem scarp reads, it skips.
++
++use std::path::PathBuf;
++use std::process::Command;
++
++/// The result of `deadline`, or None where the rbs gem scarp reads is missing.
++fn deadline(flags: &[&str]) -> Option<String> {
++    let dir: PathBuf = std::env::temp_dir().join(format!(
++        "scarp-overloading-{}-{}",
++        std::process::id(),
++        flags.len()
++    ));
++    let _ = std::fs::remove_dir_all(&dir);
++    std::fs::create_dir_all(dir.join("app")).unwrap();
++    std::fs::create_dir_all(dir.join("sig")).unwrap();
++    std::fs::write(
++        dir.join("Steepfile"),
++        "target :app do\n  check \"app\"\n  signature \"sig\"\nend\n",
++    )
++    .unwrap();
++    std::fs::write(
++        dir.join("sig/timer.rbs"),
++        "class Span\nend\n\nclass Float\n  def +: (Span) -> Span\n       | ...\nend\n\nclass Timer\n  LIMIT: untyped\n  def now: () -> ::Float\n  def deadline: () -> untyped\nend\n",
++    )
++    .unwrap();
++    std::fs::write(
++        dir.join("app/timer.rb"),
++        "class Timer\n  LIMIT = Object.new\n\n  def now = 1.0\n\n  def deadline\n    now + LIMIT\n  end\nend\n",
++    )
++    .unwrap();
++    let out = Command::new(env!("CARGO_BIN_EXE_scarp"))
++        .args(["check", "--format=json", "--results"])
++        .args(flags)
++        .current_dir(&dir)
++        .output()
++        .unwrap();
++    let _ = std::fs::remove_dir_all(&dir);
++    // Without the rbs gem scarp reads, there is nothing to check: it says so and stops.
++    if String::from_utf8_lossy(&out.stderr).contains("is not installed") {
++        eprintln!("skipped: {}", String::from_utf8_lossy(&out.stderr));
++        return None;
++    }
++    let document = String::from_utf8_lossy(&out.stdout);
++    let deadline = document
++        .split("{\"start\":")
++        .find(|item| {
++            item.contains("\"method_name\":\"deadline\"") && item.contains("\"body_type\"")
++        })
++        .unwrap_or_else(|| panic!("no result for deadline in {document}"));
++    Some(deadline.to_string())
++}
++
++#[test]
++fn an_untyped_argument_reaches_the_overloads_an_addition_keeps() {
++    let Some(with) = deadline(&["--with-fixes"]) else {
++        return;
++    };
++    assert!(with.contains("\"chosen_by_untyped\":true"), "{with}");
++    // Without the flag Scarp reads the member as 0.2.0 did: by the added overload alone.
++    let Some(without) = deadline(&[]) else {
++        return;
++    };
++    assert!(!without.contains("chosen_by_untyped"), "{without}");
++}

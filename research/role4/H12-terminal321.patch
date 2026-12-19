@@ -1,0 +1,193 @@
+diff --git a/lib/sigfactory/project.rb b/lib/sigfactory/project.rb
+index 51a1f0cb..97a436ef 100644
+--- a/lib/sigfactory/project.rb
++++ b/lib/sigfactory/project.rb
+@@ -2062,6 +2062,17 @@ module Sigfactory
+       # this to literal replacements so the RHS cannot need the old value.
+       if body.type == :begin && body.children.last.type == :lvar
+         name = body.children.last.children.first
++        # With no intervening expression, even a write nested inside an
++        # earlier branch cannot supply this final read. Keep the check on
++        # the replacement itself. Never use the old local in its RHS.
++        last_write = body.children[-2]
++        if ENV["SIGFACTORY_TERMINAL_LOCAL"] == "1" && pending.one? && last_write&.type == :lvasgn && last_write.children.first == name
++          rhs = last_write.children[1]
++          literal = rhs&.type == :int || (rhs&.type == :array && !rhs.children.empty? && rhs.children.all? { |item| item.type == :int })
++          if literal && within(body).all? { |part| %i[begin if lvar lvasgn int array].include?(part.type) }
++            writes[name] = [last_write]
++          end
++        end
+         replacement = body.children.reverse.find do |stmt|
+           stmt.type == :lvasgn && stmt.children.first == name &&
+             %i[int str sym nil true false].include?(stmt.children[1]&.type)
+diff --git a/lib/sigfactory/reassigned.rb b/lib/sigfactory/reassigned.rb
+index 1e61b52f..ca02d538 100644
+--- a/lib/sigfactory/reassigned.rb
++++ b/lib/sigfactory/reassigned.rb
+@@ -196,6 +196,49 @@ def self.loose(text, places)
+   Found.new(defs: defs.sort, lines: lines, checks: [])
+ end
+ 
++    # A fresh replacement at the last read cannot carry any loose earlier
++    # value. Exclude any alternate exit, call or captured frame. Keep all
++    # holds on intermediate arguments, fields and writes.
++    # @rbs text: String
++    #: (String) -> Hash[Integer, String]
++    def self.replacements(text)
++      result = Prism.parse(text)
++      found = {} #: Hash[Integer, String]
++      return found unless result.success?
++
++      seen = Set.new #: Set[Integer]
++      queue = [result.value] #: Array[Prism::Node]
++      while (node = queue.pop)
++        queue.concat(node.compact_child_nodes)
++        next unless node.is_a?(Prism::DefNode)
++        line = node.location.start_line
++        unless seen.add?(line)
++          found.delete(line)
++          next
++        end
++        next if node.parameters && !node.parameters.compact_child_nodes.all? { _1.is_a?(Prism::RequiredParameterNode) }
++        body = node.body
++        next unless body.is_a?(Prism::StatementsNode)
++        write, read = body.body.last(2)
++        next unless write.is_a?(Prism::LocalVariableWriteNode) && read.is_a?(Prism::LocalVariableReadNode) && write.name == read.name
++
++        value = write.value
++        type = if value.is_a?(Prism::IntegerNode)
++                 "::Integer"
++               elsif value.is_a?(Prism::ArrayNode) && !value.elements.empty? && value.elements.all? { _1.is_a?(Prism::IntegerNode) }
++                 "::Array[::Integer]"
++               end
++        next unless type
++
++        parts = [body] #: Array[Prism::Node]
++        parts.each { |part| parts.concat(part.compact_child_nodes) }
++        next unless parts.all? { |part| %i[statements_node local_variable_write_node local_variable_read_node integer_node array_node if_node else_node].include?(part.type) }
++
++        found[line] = type
++      end
++      found
++    end
++
+     # The locals of a body that may hold what a loose local holds: the loose
+     # ones, and each one a write gives a value that reads one of them, as
+     # `copy = data`. The checker carries the smaller type through the copy
+diff --git a/lib/sigfactory/workspace.rb b/lib/sigfactory/workspace.rb
+index 0a303bbc..64c356a3 100644
+--- a/lib/sigfactory/workspace.rb
++++ b/lib/sigfactory/workspace.rb
+@@ -1165,6 +1165,17 @@ module Sigfactory
+         project.reread_signatures(changed)
+         literal_exits = Set.new #: Set[String]
+         results = project.is_a?(ScarpProject) ? project.results(typed, literal_exits: literal_exits) : project.results(typed)
++        if ENV["SIGFACTORY_TERMINAL_LOCAL"] == "1"
++          results.group_by(&:path).each do |path, rows|
++            candidates = rows.group_by(&:line).select { |_, entries| entries.one? && entries.first&.returns == [] }
++            next if candidates.empty?
++
++            text = File.read(File.join(@root, path), encoding: "UTF-8")
++            Reassigned.replacements(text).each do |line, type|
++              literal_exits << "#{path}:#{line}" if candidates[line]&.first&.body == type
++            end
++          end
++        end
+         unfollowed, unfollowed_lines = unfollowed_locals(project, reassigned, typed, literal_exits)
+         observed = project.calls(typed)
+         reasons = {} #: Hash[[String, Integer], String]
+@@ -1340,6 +1351,7 @@ module Sigfactory
+       digest << "permitted-params\0" if ENV["SIGFACTORY_PERMITTED_PARAMS"] == "1"
+       digest << "unsaved-to-param\0" if ENV["SIGFACTORY_UNSAVED_TO_PARAM"] == "1"
+       digest << "module-variables\0" if ENV["SIGFACTORY_MODULE_VARIABLES"] == "1"
++      digest << "terminal-local\0" if ENV["SIGFACTORY_TERMINAL_LOCAL"] == "1"
+       digest << "literal-exit\0" if ENV["SIGFACTORY_LITERAL_EXIT"] == "1"
+       digest << "current-attributes\0" if ENV["SIGFACTORY_CURRENT_ATTRIBUTES"] == "1"
+       digest << JSON.generate(facts.to_h) << "\0"
+diff --git a/sig/generated/sigfactory/reassigned.rbs b/sig/generated/sigfactory/reassigned.rbs
+index f1320ccf..614e6c02 100644
+--- a/sig/generated/sigfactory/reassigned.rbs
++++ b/sig/generated/sigfactory/reassigned.rbs
+@@ -184,6 +184,13 @@ module Sigfactory
+     # : (String, Set[[Integer, Integer]]) -> Found
+     def self.loose: (String, Set[[ Integer, Integer ]]) -> Found
+ 
++    # A fresh replacement at the last read cannot carry any loose earlier
++    # value. Exclude any alternate exit, call or captured frame. Keep all
++    # holds on intermediate arguments, fields and writes.
++    # @rbs text: String
++    # : (String) -> Hash[Integer, String]
++    def self.replacements: (String) -> Hash[Integer, String]
++
+     # The locals of a body that may hold what a loose local holds: the loose
+     # ones, and each one a write gives a value that reads one of them, as
+     # `copy = data`. The checker carries the smaller type through the copy
+diff --git a/test/terminal_local_test.rb b/test/terminal_local_test.rb
+new file mode 100644
+index 00000000..df7db425
+--- /dev/null
++++ b/test/terminal_local_test.rb
+@@ -0,0 +1,63 @@
++# frozen_string_literal: true
++
++require "test_helper"
++
++class TerminalLocalTest < Minitest::Test
++  def test_only_a_fresh_terminal_replacement
++    previous = ENV["SIGFACTORY_TERMINAL_LOCAL"]
++    ENV["SIGFACTORY_TERMINAL_LOCAL"] = "1"
++    Dir.mktmpdir do |root|
++      Probe.write(root, "hidden.gemspec", 'Gem::Specification.new { |s| s.name = "hidden" }')
++      Probe.write(root, "lib/hidden.rb", <<~SRC)
++        class Hidden
++          def direct(x)
++            result = x ? x : 1
++            result = [1]
++            result
++          end
++          def branch(x)
++            result = x ? x : 1
++            result = [1] if x
++            result
++          end
++          def input(x)
++            result = x ? x : 1
++            result = [result]
++            result
++          end
++          def literal(x)
++            result = [x[0]]
++            result
++          end
++          def nested(x)
++            if x
++              result = x ? x : 1
++            end
++            result = 2
++            result
++          end
++          def capture(x)
++            result = x ? x : 1
++            save = -> { result = x }
++            result = [1]
++            save.call
++            result
++          end
++        end
++      SRC
++      status, _, err = Shop.sigfactory(root, "init")
++      assert_equal 0, status, err
++      File.write("#{root}/config/sigfactory.rb", "Sigfactory.types_from_bodies = true\n")
++      status, _, err = Shop.sigfactory(root, "rbs")
++      assert_equal 0, status, err
++      sig = File.read("#{root}/sig/sigfactory/hidden.rbs")
++      assert_match(/def direct: .* -> ::Array\[::Integer\]$/, sig)
++      assert_match(/def nested: .* -> ::Integer$/, sig)
++      %w[branch input literal capture].each do |name|
++        assert_match(/def #{name}: .* -> untyped$/, sig)
++      end
++    end
++  ensure
++    ENV["SIGFACTORY_TERMINAL_LOCAL"] = previous
++  end
++end

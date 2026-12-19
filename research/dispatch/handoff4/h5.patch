@@ -1,0 +1,287 @@
+diff --git a/lib/sigfactory/overloads.rb b/lib/sigfactory/overloads.rb
+index 75d670c3..c8ca7252 100644
+--- a/lib/sigfactory/overloads.rb
++++ b/lib/sigfactory/overloads.rb
+@@ -34,12 +34,13 @@ module Sigfactory
+     # What a call passes: positional arguments, with whether one is a
+     # splat (so the count is only a floor), the keywords it names, whether
+     # it splats a hash into keywords, and whether it passes a block.
++    # A block pass may pass nil, so nil here keeps both shapes.
+     Call = Data.define(
+       :positionals, #: Integer
+       :splat, #: bool
+       :keywords, #: Array[String]
+       :keyword_splat, #: bool
+-      :block #: bool
++      :block #: bool?
+     )
+ 
+     # Whether every overload the call can reach returns the same type.
+@@ -55,12 +56,18 @@ module Sigfactory
+     #: (Overload, Call) -> bool
+     def self.reachable?(overload, call)
+       return true if overload.any
+-      return false if call.block ? overload.block.nil? : overload.block == "required"
++      return false if call.block == true && overload.block.nil?
++      return false if call.block == false && overload.block == "required"
+ 
+       takes_keywords = overload.rest_keywords || !(overload.required_keywords.empty? && overload.optional_keywords.empty?)
+       named = !call.keywords.empty? || call.keyword_splat
+       # Keywords to a method that takes none are one more positional, a
+       # hash, as Ruby passes them.
++      # A keyword splat alone can be empty. In that case Ruby does
++      # not add a positional hash, even when there are other arguments.
++      if !takes_keywords && call.keyword_splat && call.keywords.empty?
++        return true if positionals_fit?(overload, call.positionals, call.splat)
++      end
+       positionals = call.positionals + (named && !takes_keywords ? 1 : 0)
+       return false unless positionals_fit?(overload, positionals, call.splat)
+       return overload.required_keywords.empty? unless named
+diff --git a/lib/sigfactory/project.rb b/lib/sigfactory/project.rb
+index 25b47ad4..e8357c1b 100644
+--- a/lib/sigfactory/project.rb
++++ b/lib/sigfactory/project.rb
+@@ -2100,12 +2100,19 @@ module Sigfactory
+       named = arguments.select { _1.is_a?(::Parser::AST::Node) && _1.type == :kwargs }
+       pairs = named.flat_map(&:children)
+       positional = arguments.reject { named.include?(_1) || (_1.is_a?(::Parser::AST::Node) && _1.type == :block_pass) }
++      # Anonymous forwarding can supply zero arguments. Full forwarding
++      # may also carry keywords and a block.
++      spreads = positional.count { _1.is_a?(::Parser::AST::Node) && %i[splat forwarded_restarg forwarded_args].include?(_1.type) }
++      forwarded = positional.any? { _1.is_a?(::Parser::AST::Node) && _1.type == :forwarded_args }
++      passed = arguments.find { _1.is_a?(::Parser::AST::Node) && _1.type == :block_pass }
++      # A symbol is not nil. On normal entry its conversion produced a Proc.
++      has_block = passed ? (passed.children[0]&.type == :sym ? true : nil) : block
+       Overloads::Call.new(
+-        positionals: positional.count { !(_1.is_a?(::Parser::AST::Node) && _1.type == :splat) },
+-        splat: positional.any? { _1.is_a?(::Parser::AST::Node) && _1.type == :splat },
++        positionals: positional.size - spreads,
++        splat: spreads > 0,
+         keywords: pairs.filter_map { _1.type == :pair && %i[sym str].include?(_1.children[0].type) ? _1.children[0].children[0].to_s : nil },
+-        keyword_splat: pairs.any? { _1.type != :pair || !%i[sym str].include?(_1.children[0].type) },
+-        block: block || arguments.any? { _1.is_a?(::Parser::AST::Node) && _1.type == :block_pass }
++        keyword_splat: forwarded || pairs.any? { _1.type != :pair || !%i[sym str].include?(_1.children[0].type) },
++        block: forwarded ? nil : has_block
+       )
+     end
+ 
+@@ -2216,7 +2223,20 @@ module Sigfactory
+     #: (untyped, untyped) -> bool
+     def untyped_argument?(node, typing)
+       return false unless node.is_a?(::Parser::AST::Node)
+-      return node.children.any? { _1.is_a?(::Parser::AST::Node) && _1.type == :pair && untyped_value?(_1.children[1], typing) } if %i[hash kwargs].include?(node.type)
++      return true if %i[forwarded_args forwarded_restarg forwarded_kwrestarg].include?(node.type)
++      # Even a typed **{} can select a hash overload before the zero-keyword one.
++      return true if node.type == :kwargs && node.children.any? { _1.is_a?(::Parser::AST::Node) && _1.type == :kwsplat }
++      return true if node.type == :block_pass && node.children[0]&.type != :sym
++
++      if %i[hash kwargs].include?(node.type)
++        return node.children.any? do |arg|
++          next false unless arg.is_a?(::Parser::AST::Node)
++
++          arg.type == :forwarded_kwrestarg ||
++            (arg.type == :pair && untyped_value?(arg.children[1], typing)) ||
++            (arg.type == :kwsplat && untyped_value?(arg.children[0], typing))
++        end
++      end
+ 
+       untyped_value?(%i[splat block_pass kwsplat].include?(node.type) ? node.children[0] : node, typing)
+     end
+diff --git a/sig/generated/sigfactory/overloads.rbs b/sig/generated/sigfactory/overloads.rbs
+index 5ae8c36a..b2d304fd 100644
+--- a/sig/generated/sigfactory/overloads.rbs
++++ b/sig/generated/sigfactory/overloads.rbs
+@@ -48,6 +48,7 @@ module Sigfactory
+     # What a call passes: positional arguments, with whether one is a
+     # splat (so the count is only a floor), the keywords it names, whether
+     # it splats a hash into keywords, and whether it passes a block.
++    # A block pass may pass nil, so nil here keeps both shapes.
+     class Call < Data
+       attr_reader positionals(): Integer
+ 
+@@ -57,10 +58,10 @@ module Sigfactory
+ 
+       attr_reader keyword_splat(): bool
+ 
+-      attr_reader block(): bool
++      attr_reader block(): bool?
+ 
+-      def self.new: (Integer positionals, bool splat, Array[String] keywords, bool keyword_splat, bool block) -> instance
+-                  | (positionals: Integer, splat: bool, keywords: Array[String], keyword_splat: bool, block: bool) -> instance
++      def self.new: (Integer positionals, bool splat, Array[String] keywords, bool keyword_splat, bool? block) -> instance
++                  | (positionals: Integer, splat: bool, keywords: Array[String], keyword_splat: bool, block: bool?) -> instance
+ 
+       def self.members: () -> [ :positionals, :splat, :keywords, :keyword_splat, :block ]
+ 
+diff --git a/test/anonymous_overload_test.rb b/test/anonymous_overload_test.rb
+new file mode 100644
+index 00000000..e6000011
+--- /dev/null
++++ b/test/anonymous_overload_test.rb
+@@ -0,0 +1,51 @@
++# frozen_string_literal: true
++
++require "test_helper"
++require "sigfactory/project"
++
++class AnonymousOverloadTest < Minitest::Test
++  def f(x, *rest) = rest.empty? ? x : "hash"
++  def h(x, *) = f(x, *)
++
++  def test_forwarding_can_pass_nothing
++    assert_equal 1, h(1)
++    assert_equal "hash", h(1, { id: 1 })
++    Dir.mktmpdir do |root|
++      File.write(File.join(root, "Steepfile"), "target :probe do\n  signature \".\"\n  check \".\"\nend\n")
++      File.write(File.join(root, "probe.rb"), <<~RUBY)
++        class Probe
++          def h(x, *) = f(x, *)
++          def k(*) = f(*)
++        end
++      RUBY
++      File.write(File.join(root, "probe.rbs"), <<~RBS)
++        class Probe
++          def f: (Integer) -> Integer
++               | (Integer, Hash[Symbol, Integer]) -> String
++          def h: (untyped, *untyped) -> untyped
++          def k: (*untyped) -> untyped
++        end
++      RBS
++      project = Sigfactory::Project.new(root)
++      values = project.results.map(&:body)
++      assert_empty project.failed
++      assert_equal %w[untyped untyped], values
++    end
++  end
++
++  def test_forwarded_shapes
++    project = Sigfactory::Project.allocate
++    typing = Object.new
++    def typing.type_of(node:) = "typed"
++    ["*", "**", "&", "..."].each do |form|
++      buffer = Parser::Source::Buffer.new("shape.rb", 1, source: "def t(#{form}) = f(#{form})")
++      args = Steep::Source.new_parser.parse(buffer).children.last.children.drop(2)
++      assert project.send(:untyped_argument?, args.fetch(0), typing)
++      shape = project.send(:call_shape, args, false)
++      assert_equal 0, shape.positionals
++      assert_equal ["*", "..."].include?(form), shape.splat
++      assert_equal ["**", "..."].include?(form), shape.keyword_splat
++      assert_equal ["&", "..."].include?(form), shape.block.nil?
++    end
++  end
++end
+diff --git a/test/overload_shape_test.rb b/test/overload_shape_test.rb
+new file mode 100644
+index 00000000..10993753
+--- /dev/null
++++ b/test/overload_shape_test.rb
+@@ -0,0 +1,51 @@
++# frozen_string_literal: true
++
++require "test_helper"
++require "sigfactory/project"
++
++class OverloadShapeTest < Minitest::Test
++  O = Sigfactory::Overloads
++
++  def form(n, result, block: nil)
++    O::Overload.new(required: n, optional: 0, rest: false, required_keywords: [], optional_keywords: [],
++                    rest_keywords: false, block:, returns: result, any: false)
++  end
++
++  def arguments(source)
++    buffer = Parser::Source::Buffer.new("shape.rb", 1, source:)
++    Steep::Source.new_parser.parse(buffer).children.drop(2)
++  end
++
++  def shape(source)
++    Sigfactory::Project.allocate.send(:call_shape, arguments(source), false)
++  end
++
++  def count_args(*args) = args.size
++  def has_block(&block) = block ? "block" : 1
++
++  def test_empty_splat_keeps_the_smaller_arity
++    assert_equal 0, count_args(**{})
++    assert_equal 1, count_args(**{ id: 1 })
++    assert_equal 1, count_args(1, **{})
++    forms = [form(0, "A"), form(1, "B")]
++    refute O.agree?(forms, shape("f(**{})"))
++    refute O.agree?(forms, shape("f(**opts)"))
++    refute O.agree?([form(1, "A"), form(2, "B")], shape("f(1, **opts)"))
++    refute O.reachable?(form(0, "A"), shape("f(id: 1, **opts)"))
++    refute O.reachable?(form(0, "A"), shape("f({**opts})"))
++    kw = arguments("f(**opts)").first
++    typing = Object.new
++    def typing.type_of(node:) = node.type == :send ? "untyped" : "typed"
++    assert Sigfactory::Project.allocate.send(:untyped_argument?, kw, typing)
++  end
++
++  def test_block_pass_can_be_absent
++    assert_equal 1, has_block(&nil)
++    assert_equal "block", has_block(&:itself)
++    forms = [form(0, "Integer"), form(0, "String", block: "required")]
++    refute O.agree?(forms, shape("f(&nil)"))
++    refute O.agree?(forms, shape("f(&b)"))
++    assert O.agree?(forms, shape("f()"))
++    assert O.agree?(forms, shape("f()").with(block: true))
++  end
++end
+diff --git a/test/typed_overload_test.rb b/test/typed_overload_test.rb
+new file mode 100644
+index 00000000..254e38fc
+--- /dev/null
++++ b/test/typed_overload_test.rb
+@@ -0,0 +1,52 @@
++# frozen_string_literal: true
++
++require "test_helper"
++require "sigfactory/project"
++
++class TypedOverloadTest < Minitest::Test
++  def f(x, *rest) = rest.empty? ? x : "hash"
++  def g(x, &block) = block ? "block" : x
++
++  def test_a_literal_symbol_supplies_a_block_on_normal_entry
++    buffer = Parser::Source::Buffer.new("shape.rb", 1, source: "g(1, &:itself)")
++    args = Steep::Source.new_parser.parse(buffer).children.drop(2)
++    assert_equal true, Sigfactory::Project.allocate.send(:call_shape, args, false).block
++    assert_equal "block", g(1, &:itself)
++  end
++
++  def test_typed_inputs_can_have_more_than_one_shape
++    assert_equal 1, f(1, **{})
++    assert_equal "hash", f(1, **{ id: 1 })
++    assert_equal 1, g(1, &nil)
++    assert_equal "block", g(1, &proc {})
++    Dir.mktmpdir do |root|
++      File.write(File.join(root, "Steepfile"), "target :probe do\n  signature \".\"\n  check \".\"\nend\n")
++      File.write(File.join(root, "probe.rb"), <<~RUBY)
++        class Probe
++          def literal = f(1, **{})
++          def keys(opts) = f(1, **opts)
++          def maybe(cb) = g(1, &cb)
++          def same(opts) = equal_result(1, **opts)
++        end
++      RUBY
++      File.write(File.join(root, "probe.rbs"), <<~RBS)
++        class Probe
++          def f: (Integer, Hash[Symbol, Integer]) -> String
++               | (Integer) -> Integer
++          def g: (Integer) { () -> void } -> String
++               | (Integer) -> Integer
++          def equal_result: (Integer, Hash[Symbol, Integer]) -> Integer
++                          | (Integer) -> Integer
++          def literal: () -> untyped
++          def keys: (Hash[Symbol, Integer]) -> untyped
++          def maybe: ((^() -> void) | nil) -> untyped
++          def same: (Hash[Symbol, Integer]) -> untyped
++        end
++      RBS
++      project = Sigfactory::Project.new(root)
++      values = project.results.to_h { [_1.name, _1.body] }
++      assert_empty project.failed
++      assert_equal({ "literal" => "untyped", "keys" => "untyped", "maybe" => "untyped", "same" => "::Integer" }, values)
++    end
++  end
++end

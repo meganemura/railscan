@@ -1,0 +1,442 @@
+diff --git a/lib/sigfactory/changed_reads.rb b/lib/sigfactory/changed_reads.rb
+index da8d1a87..da64e4f2 100644
+--- a/lib/sigfactory/changed_reads.rb
++++ b/lib/sigfactory/changed_reads.rb
+@@ -449,12 +449,32 @@ module Sigfactory
+         receiver_key(node.receiver)
+       end
+ 
++      # Prism counts the blocks between a reference and its binding.
++      # Distinguish a block parameter from a captured outer local.
++      # @rbs node: Prism::Node
++      # @rbs name: Symbol
++      # @rbs depth: Integer
++      #: (Prism::Node, Symbol, Integer) -> String
++      def local_key(node, name, depth)
++        parent = @parents[node]
++        while parent
++          break if parent.is_a?(Prism::DefNode)
++          if parent.is_a?(Prism::BlockNode) || parent.is_a?(Prism::LambdaNode)
++            return "lvar:#{parent.location.start_offset}:#{name}" if depth.zero?
++
++            depth -= 1
++          end
++          parent = @parents[parent]
++        end
++        "lvar:#{name}"
++      end
++
+       # @rbs node: Prism::Node?
+       #: (Prism::Node?) -> String?
+       def receiver_key(node)
+         case node
+         when nil, Prism::SelfNode then "self"
+-        when Prism::LocalVariableReadNode then "lvar:#{node.name}"
++        when Prism::LocalVariableReadNode then local_key(node, node.name, node.depth)
+         when Prism::InstanceVariableReadNode then "ivar:#{node.name}"
+         when Prism::CallNode
+           inner = read_key(node)
+@@ -530,15 +550,15 @@ module Sigfactory
+         nodes.find do |node|
+           between = before?(test, node) && node.location.start_offset < read.location.start_offset
+           within = loop_node && inside?(node, loop_node)
+-          (between || within) && !inside?(read, node) && !inside?(test, node) && changes?(node, key, read)
++          (between || within) && !inside?(read, node) && !inside?(test, node) && changes?(node, key, read, nodes)
+         end
+       end
+ 
+       # The outermost loop or block around the read that does not hold the
+       # test.
+       # @rbs read: Prism::Node
+-      # @rbs test: Prism::Node
+-      #: (Prism::Node, Prism::Node) -> Prism::Node?
++      # @rbs test: Prism::Node?
++      #: (Prism::Node, Prism::Node?) -> Prism::Node?
+       def loop_around(read, test)
+         found = nil #: Prism::Node?
+         node = read
+@@ -546,7 +566,7 @@ module Sigfactory
+           break if node.is_a?(Prism::DefNode)
+           next unless node.is_a?(Prism::WhileNode) || node.is_a?(Prism::UntilNode) || node.is_a?(Prism::ForNode) || node.is_a?(Prism::BlockNode) || node.is_a?(Prism::LambdaNode)
+ 
+-          found = node unless inside?(test, node)
++          found = node unless test && inside?(test, node)
+         end
+         found
+       end
+@@ -558,19 +578,162 @@ module Sigfactory
+         outer.location.start_offset <= node.location.start_offset && node.location.end_offset <= outer.location.end_offset
+       end
+ 
++      # For simple parallel copies, evaluate all right sides in the
++      # incoming environment. A swap must not read its first write.
++      # @rbs node: Prism::MultiWriteNode
++      # @rbs origins: Hash[String, Set[String]]
++      # @rbs direct: bool
++      # @rbs back: bool
++      # @rbs copies: Array[[String, String]]
++      #: (Prism::MultiWriteNode, Hash[String, Set[String]], bool, bool, Array[[String, String]]) -> void
++      def parallel_copies(node, origins, direct, back, copies)
++        value = node.value
++        return unless value.is_a?(Prism::ArrayNode) && !node.rest && node.rights.empty?
++        return unless value.elements.size == node.lefts.size
++
++        pending = [] #: Array[[String, Set[String], String?]]
++        node.lefts.each_with_index do |target, index|
++          name = case target
++                 when Prism::LocalVariableTargetNode then local_key(target, target.name, target.depth)
++                 when Prism::InstanceVariableTargetNode then "ivar:#{target.name}"
++                 else return
++                 end
++          rhs = value.elements.fetch(index)
++          case rhs
++          when Prism::LocalVariableReadNode, Prism::InstanceVariableReadNode, Prism::SelfNode
++            source = receiver_key(rhs) or return
++            pending << [name, (origins[source] ||= Set[source]).dup, source]
++          when Prism::ArrayNode, Prism::HashNode
++            return unless rhs.compact_child_nodes.empty?
++
++            pending << [name, Set["fresh:#{rhs.location.start_offset}"], nil]
++          else return
++          end
++        end
++        pending.each do |name, values, source|
++          if direct
++            origins[name] = values
++          else
++            (origins[name] ||= Set[name]).merge(values)
++            copies << [name, source] if back && source
++          end
++        end
++      end
++
++      # The local truthiness required to enter a top-level then arm.
++      # Only use the fact if the local is unchanged and not captured.
++      # @rbs node: Prism::Node
++      #: (Prism::Node) -> [Symbol, bool, Integer]?
++      def copy_guard(node)
++        body = @parents[node]
++        return unless body.is_a?(Prism::StatementsNode)
++
++        guard = @parents[body]
++        return unless guard.is_a?(Prism::IfNode) || guard.is_a?(Prism::UnlessNode)
++        return unless guard.statements.equal?(body)
++
++        outer = @parents[guard]
++        return unless outer.is_a?(Prism::StatementsNode) && @parents[outer].is_a?(Prism::DefNode)
++
++        predicate = guard.predicate
++        return unless predicate.is_a?(Prism::LocalVariableReadNode)
++
++        [predicate.name, guard.is_a?(Prism::IfNode), guard.location.start_offset]
++      end
++
++      # @rbs nodes: Array[Prism::Node]
++      # @rbs name: Symbol
++      # @rbs start: Integer
++      #: (Array[Prism::Node], Symbol, Integer) -> bool
++      def stable_guard?(nodes, name, start)
++        nodes.none? do |node|
++          case node
++          when Prism::LocalVariableWriteNode, Prism::LocalVariableOperatorWriteNode, Prism::LocalVariableOrWriteNode,
++               Prism::LocalVariableAndWriteNode, Prism::LocalVariableTargetNode
++            node.name == name && node.location.end_offset > start
++          when Prism::CallNode then %i[binding eval local_variable_set].include?(node.name)
++          when Prism::BlockNode, Prism::LambdaNode, Prism::MatchWriteNode then true
++          else false
++          end
++        end
++      end
++
++      # Assigning a receiver to another variable lets a call through
++      # either name reach the same object. Keep both sides of a branch.
++      # Rebinding a name is not itself a write to the other object.
++      # @rbs nodes: Array[Prism::Node]
++      # @rbs call: Prism::CallNode
++      # @rbs key: String
++      #: (Array[Prism::Node], Prism::CallNode, String) -> Set[String]
++      def aliases(nodes, call, key)
++        loop_node = loop_around(call, nil)
++        guard = copy_guard(call)
++        origins = {} #: Hash[String, Set[String]]
++        copies = [] #: Array[[String, String]]
++        nodes.each do |node|
++          next unless node.is_a?(Prism::MultiWriteNode) || node.is_a?(Prism::LocalVariableWriteNode) || node.is_a?(Prism::InstanceVariableWriteNode)
++          next unless before?(node, call) || (loop_node && inside?(node, loop_node))
++          parent = @parents[node]
++          direct = parent.is_a?(Prism::StatementsNode) && @parents[parent].is_a?(Prism::DefNode)
++          if guard && (condition = copy_guard(node)) && condition[0] == guard[0]
++            next if condition[1] != guard[1] && stable_guard?(nodes, guard[0], condition[2])
++          end
++          if node.is_a?(Prism::MultiWriteNode)
++            parallel_copies(node, origins, direct, !!(loop_node && inside?(node, loop_node)), copies)
++            next
++          end
++
++          name = node.is_a?(Prism::LocalVariableWriteNode) ? local_key(node, node.name, node.depth) : "ivar:#{node.name}"
++          if (other = receiver_key(node.value))
++            sources = origins[other] ||= Set[other]
++            if direct
++              origins[name] = sources.dup
++            else
++              (origins[name] ||= Set[name]).merge(sources)
++              copies << [name, other] if loop_node && inside?(node, loop_node)
++            end
++          elsif direct && (node.value.is_a?(Prism::ArrayNode) || node.value.is_a?(Prism::HashNode))
++            # A fresh container cannot be the old object. Earlier copies
++            # keep their own sets, even when the source name is rebound.
++            origins[name] = Set["fresh:#{node.location.start_offset}"]
++          end
++        end
++        # A copy on a back edge may see a value assigned later in the loop.
++        loop do
++          changed = false
++          copies.each do |dst, src|
++            values = origins.fetch(dst)
++            size = values.size
++            values.merge(origins.fetch(src))
++            changed = true if values.size > size
++          end
++          break unless changed
++        end
++        names = Set[key]
++        origins.each do |name, values|
++          base, tail = key.split(".", 2)
++          if base && tail && (roots = origins[base]) && values.intersect?(roots)
++            names << "#{name}.#{tail}"
++          end
++          names << name if (sources = origins[key]) && values.intersect?(sources)
++        end
++        names
++      end
++
+       # Whether the node can change what the read gives, whose receiver
+       # is the key.
+       # @rbs node: Prism::Node
+       # @rbs key: String
+       # @rbs read: Prism::Node
+-      #: (Prism::Node, String, Prism::Node) -> bool
+-      def changes?(node, key, read)
++      # @rbs nodes: Array[Prism::Node]
++      #: (Prism::Node, String, Prism::Node, Array[Prism::Node]) -> bool
++      def changes?(node, key, read, nodes)
+         root = key.split(".").first.to_s
+         case node
+         when Prism::YieldNode, Prism::SuperNode, Prism::ForwardingSuperNode then true
+         when Prism::LocalVariableWriteNode, Prism::LocalVariableOperatorWriteNode, Prism::LocalVariableOrWriteNode,
+              Prism::LocalVariableAndWriteNode, Prism::LocalVariableTargetNode
+-          root == "lvar:#{node.name}"
++          root == local_key(node, node.name, node.depth)
+         when Prism::InstanceVariableWriteNode, Prism::InstanceVariableOperatorWriteNode, Prism::InstanceVariableOrWriteNode,
+              Prism::InstanceVariableAndWriteNode, Prism::InstanceVariableTargetNode
+           root == "ivar:#{node.name}"
+@@ -579,26 +742,36 @@ module Sigfactory
+ 
+           on = receiver_key(node.receiver)
+           return false unless on
+-          # A writer that changes only some readers changes no instance
+-          # variable of the program's own and not the receiver itself.
+-          path = read.is_a?(Prism::CallNode) ? "#{key}.#{read.name}" : key
+-          if (written = written_readers(node))
+-            return path.start_with?("#{on}.") && written.include?(path.delete_prefix("#{on}.").split(".").first.to_s)
+-          end
+-          # A method of the app changes what its body can change.
+-          if (changed = @effects.of(calls_at(node).flat_map(&:reached)))
+-            return changed.any? do |change|
+-              next on == "self" && root == change if change.start_with?("ivar:")
++          aliases(nodes, node, on).any? { call_changes?(node, _1, key, read) }
++        else false
++        end
++      end
+ 
+-              path == "#{on}.#{change}" || path.start_with?("#{on}.#{change}.")
+-            end
+-          end
+-          # A method of self can write any instance variable of self.
+-          return true if on == "self" && root.start_with?("ivar:")
++      # @rbs node: Prism::CallNode
++      # @rbs on: String
++      # @rbs key: String
++      # @rbs read: Prism::Node
++      #: (Prism::CallNode, String, String, Prism::Node) -> bool
++      def call_changes?(node, on, key, read)
++        root = key.split(".").first.to_s
++        # A writer that changes only some readers changes no instance
++        # variable of the program's own and not the receiver itself.
++        path = read.is_a?(Prism::CallNode) ? "#{key}.#{read.name}" : key
++        if (written = written_readers(node))
++          return path.start_with?("#{on}.") && written.include?(path.delete_prefix("#{on}.").split(".").first.to_s)
++        end
++        # A method of the app changes what its body can change.
++        if (changed = @effects.of(calls_at(node).flat_map(&:reached)))
++          return changed.any? do |change|
++            next on == "self" && root == change if change.start_with?("ivar:")
+ 
+-          key == on || key.start_with?("#{on}.")
+-        else false
++            path == "#{on}.#{change}" || path.start_with?("#{on}.#{change}.")
++          end
+         end
++        # A method of self can write any instance variable of self.
++        return true if on == "self" && root.start_with?("ivar:")
++
++        key == on || key.start_with?("#{on}.")
+       end
+ 
+       # Whether the call changes nothing of its receiver: a method of Ruby
+diff --git a/sig/generated/sigfactory/changed_reads.rbs b/sig/generated/sigfactory/changed_reads.rbs
+index 9296ec52..76b323f8 100644
+--- a/sig/generated/sigfactory/changed_reads.rbs
++++ b/sig/generated/sigfactory/changed_reads.rbs
+@@ -269,6 +269,14 @@ module Sigfactory
+       # : (Prism::CallNode) -> String?
+       def read_key: (Prism::CallNode) -> String?
+ 
++      # Prism counts the blocks between a reference and its binding.
++      # Distinguish a block parameter from a captured outer local.
++      # @rbs node: Prism::Node
++      # @rbs name: Symbol
++      # @rbs depth: Integer
++      # : (Prism::Node, Symbol, Integer) -> String
++      def local_key: (Prism::Node, Symbol, Integer) -> String
++
+       # @rbs node: Prism::Node?
+       # : (Prism::Node?) -> String?
+       def receiver_key: (Prism::Node?) -> String?
+@@ -315,22 +323,61 @@ module Sigfactory
+       # The outermost loop or block around the read that does not hold the
+       # test.
+       # @rbs read: Prism::Node
+-      # @rbs test: Prism::Node
+-      # : (Prism::Node, Prism::Node) -> Prism::Node?
+-      def loop_around: (Prism::Node, Prism::Node) -> Prism::Node?
++      # @rbs test: Prism::Node?
++      # : (Prism::Node, Prism::Node?) -> Prism::Node?
++      def loop_around: (Prism::Node, Prism::Node?) -> Prism::Node?
+ 
+       # @rbs node: Prism::Node
+       # @rbs outer: Prism::Node
+       # : (Prism::Node, Prism::Node) -> bool
+       def inside?: (Prism::Node, Prism::Node) -> bool
+ 
++      # For simple parallel copies, evaluate all right sides in the
++      # incoming environment. A swap must not read its first write.
++      # @rbs node: Prism::MultiWriteNode
++      # @rbs origins: Hash[String, Set[String]]
++      # @rbs direct: bool
++      # @rbs back: bool
++      # @rbs copies: Array[[String, String]]
++      # : (Prism::MultiWriteNode, Hash[String, Set[String]], bool, bool, Array[[String, String]]) -> void
++      def parallel_copies: (Prism::MultiWriteNode, Hash[String, Set[String]], bool, bool, Array[[ String, String ]]) -> void
++
++      # The local truthiness required to enter a top-level then arm.
++      # Only use the fact if the local is unchanged and not captured.
++      # @rbs node: Prism::Node
++      # : (Prism::Node) -> [Symbol, bool, Integer]?
++      def copy_guard: (Prism::Node) -> [ Symbol, bool, Integer ]?
++
++      # @rbs nodes: Array[Prism::Node]
++      # @rbs name: Symbol
++      # @rbs start: Integer
++      # : (Array[Prism::Node], Symbol, Integer) -> bool
++      def stable_guard?: (Array[Prism::Node], Symbol, Integer) -> bool
++
++      # Assigning a receiver to another variable lets a call through
++      # either name reach the same object. Keep both sides of a branch.
++      # Rebinding a name is not itself a write to the other object.
++      # @rbs nodes: Array[Prism::Node]
++      # @rbs call: Prism::CallNode
++      # @rbs key: String
++      # : (Array[Prism::Node], Prism::CallNode, String) -> Set[String]
++      def aliases: (Array[Prism::Node], Prism::CallNode, String) -> Set[String]
++
+       # Whether the node can change what the read gives, whose receiver
+       # is the key.
+       # @rbs node: Prism::Node
+       # @rbs key: String
+       # @rbs read: Prism::Node
+-      # : (Prism::Node, String, Prism::Node) -> bool
+-      def changes?: (Prism::Node, String, Prism::Node) -> bool
++      # @rbs nodes: Array[Prism::Node]
++      # : (Prism::Node, String, Prism::Node, Array[Prism::Node]) -> bool
++      def changes?: (Prism::Node, String, Prism::Node, Array[Prism::Node]) -> bool
++
++      # @rbs node: Prism::CallNode
++      # @rbs on: String
++      # @rbs key: String
++      # @rbs read: Prism::Node
++      # : (Prism::CallNode, String, String, Prism::Node) -> bool
++      def call_changes?: (Prism::CallNode, String, String, Prism::Node) -> bool
+ 
+       # Whether the call changes nothing of its receiver: a method of Ruby
+       # or Rails that changes nothing, or one whose declarations the
+diff --git a/test/changed_reads_test.rb b/test/changed_reads_test.rb
+index 16946831..0b07c686 100644
+--- a/test/changed_reads_test.rb
++++ b/test/changed_reads_test.rb
+@@ -55,6 +55,65 @@ class ChangedReadsTest < Minitest::Test
+     end
+   end
+ 
++  def test_a_nullable_reader_is_invalidated_by_its_alias_writer
++    source = <<~RUBY
++      def probe(x)
++        y = x
++        return unless x.name
++        y.name = nil
++        x.name.length
++      end
++    RUBY
++    object = Class.new { class_eval(source) }.new
++    assert_raises(NoMethodError) { object.probe(Struct.new(:name).new("x")) }
++    edges = calls(source).map do |call|
++      case call.name
++      when "name", "name=" then call.with(reached: ["::Example##{call.name}"])
++      when "length" then call.with(receiver_type: "::String")
++      else call
++      end
++    end
++    found = Sigfactory::ChangedReads.of({ PATH => source }, edges, Set["::Example#name"], Set.new)
++    assert_equal [[3, 4, 5]], found.map { [_1.tested, _1.changed, _1.line] }
++  end
++
++  def test_a_block_local_is_not_the_outer_copy
++    assert_empty reads("copy = crate\nreturn unless crate.box\n[[]].each { |copy| copy.clear }\ncrate.box.open\n")
++    assert_equal 1, reads("copy = crate\nreturn unless crate.box\n[[]].each { |other| copy.reload }\ncrate.box.open\n").size
++    assert_equal 1, reads("return unless crate.box\n[[1]].each { |a| copy = crate; a.each { copy.reload } }\ncrate.box.open\n").size
++  end
++
++  def test_parallel_copies_take_the_original_right_hand_values
++    setup = "a = crate\nb = []\na, b = b, a\nreturn unless crate.box\n"
++    assert_empty reads("#{setup}a.clear\ncrate.box.open\n")
++    assert_equal 1, reads("#{setup}b.reload\ncrate.box.open\n").size
++    assert_equal 1, reads("a, @b = [], crate\nreturn unless crate.box\n@b.box_id = nil\ncrate.box.open\n").size
++    assert_equal 1, reads("a, b = crate, [] if flag\nreturn unless crate.box\na.reload\ncrate.box.open\n").size
++    assert_empty reads("a, b = crate, []\nreturn unless crate.box\na.note = nil\ncrate.box.open\n")
++  end
++
++  def test_copy_and_write_require_compatible_unmodified_locals
++    copy = "flag = enabled\na = []\na = crate if flag\nreturn unless crate.box\n"
++    assert_empty reads("#{copy}a.clear unless flag\ncrate.box.open\n")
++    assert_equal 1, reads("#{copy}a.clear if flag\ncrate.box.open\n").size
++    assert_equal 1, reads("#{copy}flag = !flag\na.clear unless flag\ncrate.box.open\n").size
++    assert_equal 1, reads("#{copy}binding.local_variable_set(:flag, false)\na.clear unless flag\ncrate.box.open\n").size
++  end
++
++  def test_writes_through_aliases
++    assert_equal 1, reads("copy = nil\nreturn unless crate.box\n2.times do\ncopy&.reload\ncrate.box.open\ncopy = crate\nend\n").size
++    assert_equal 1, reads("copy = crate\nreturn unless crate.label.box\ncopy.label.box_id = nil\ncrate.label.box.open\n").size
++    assert_equal 1, reads("copy = crate\nreturn unless crate.box\ncopy.box_id = nil\ncrate.box.open\n").size
++    assert_equal 1, reads("copy = crate\nreturn unless copy.box\ncrate.box_id = nil\ncopy.box.open\n").size
++    assert_equal 1, reads("return unless crate.box\n@copy = crate\nother = @copy\nother.reload\ncrate.box.open\n").size
++    assert_equal 1, reads("copy = self\nreturn unless box\ncopy.box_id = nil\nbox.open\n").size
++    assert_equal 1, reads("return unless crate.box\ncopy = crate if flag\ncopy.box_id = nil\ncrate.box.open\n").size
++    assert_equal 1, reads("copy = crate\nreturn unless crate.box\nsecond = copy\ncopy = []\nsecond.reload\ncrate.box.open\n").size
++    assert_empty reads("copy = crate\nreturn unless crate.box\ncopy.note = nil\ncrate.box.open\n")
++    assert_empty reads("copy = crate\nreturn unless crate.box\ncopy = []\ncopy.clear\ncrate.box.open\n")
++    assert_empty reads("copy = crate\ncopy.reload\nreturn unless crate.box\ncrate.box.open\n")
++  end
++
+   def test_a_read_with_nothing_between_is_kept
+     assert_empty reads("return unless box\nlabel\nweight\nbox.open\n")
+     assert_empty reads("box && box.open\n")

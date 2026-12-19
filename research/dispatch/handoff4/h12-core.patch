@@ -1,0 +1,134 @@
+diff --git a/lib/sigfactory/project.rb b/lib/sigfactory/project.rb
+index 25b47ad4..d5270534 100644
+--- a/lib/sigfactory/project.rb
++++ b/lib/sigfactory/project.rb
+@@ -1377,6 +1377,7 @@ module Sigfactory
+           body_node = node.type == :def ? node.children[2] : node.children[3]
+           body = body_node ? body_type(body_node, typing, parents) : "nil"
+           body = "::String" if body == "untyped" && string_index_write?(body_node)
++          body = "untyped" if hidden_exit?(body_node, ->(n) { type_of(n, typing) == "bot" })
+           input = if body == "untyped"
+                     unknown_input(body_node, ->(part) {
+                       call = %i[send csend].include?(part.type) ? part : part.children.first
+@@ -1954,6 +1955,21 @@ module Sigfactory
+       "untyped"
+     end
+ 
++    # A call typed bot may still complete, e.g. loop on StopIteration.
++    # Even a nonfinal call can hide the value of a later statement.
++    # A singleton class also has the value of its body, not always nil.
++    # @rbs node: untyped
++    # @rbs bottom: ^(untyped) -> bool
++    #: (untyped, ^(untyped) -> bool) -> bool
++    def hidden_exit?(node, bottom)
++      return false unless node.is_a?(::Parser::AST::Node)
++      return true if node.type == :sclass
++      return false if LOCAL_SCOPES.include?(node.type)
++      return true if %i[send csend block numblock itblock].include?(node.type) && bottom.call(node)
++
++      node.children.any? { hidden_exit?(_1, bottom) }
++    end
++
+     # The type Steep gives the value of a body. Steep types `@x ||= value`
+     # on the write it makes, and leaves the whole expression without a type.
+     # @rbs node: untyped
+diff --git a/lib/sigfactory/scarp_project.rb b/lib/sigfactory/scarp_project.rb
+index 946f0902..3d8dcfd8 100644
+--- a/lib/sigfactory/scarp_project.rb
++++ b/lib/sigfactory/scarp_project.rb
+@@ -377,6 +377,10 @@ module Sigfactory
+       unknown = Set.new #: Set[[Integer, String, bool]]
+       return [texts, inputs, unknown] unless root
+ 
++      bottoms = Set.new #: Set[[Integer, Integer, Integer, Integer]]
++      (file["calls"] || []).each do |entry|
++        bottoms << range_in(entry) if !entry["built"] && entry["return_type"] == "bot"
++      end
+       writes = Set.new #: Set[[Integer, Integer, String]]
+       (file["assignments"] || []).each do |entry|
+         next unless self.class.exact(entry, entry.fetch("type")) == "untyped"
+@@ -391,6 +395,10 @@ module Sigfactory
+         singleton = node.type == :defs || in_sclass?(node, parents)
+         key = [node.location.line, name, singleton] #: [Integer, String, bool]
+         texts[key] = body_text_of(body)
++        unknown << key if hidden_exit?(body, ->(part) {
++          range = range_of(part)
++          !!range && bottoms.include?(range)
++        })
+         inputs[key] = unknown_input(body, ->(part) {
+           call = %i[send csend].include?(part.type) ? part : part.children.first
+           entry = entry_of(file, call)
+diff --git a/sig/generated/sigfactory/project.rbs b/sig/generated/sigfactory/project.rbs
+index b5d35b7d..3cbc5208 100644
+--- a/sig/generated/sigfactory/project.rbs
++++ b/sig/generated/sigfactory/project.rbs
+@@ -896,6 +896,14 @@ module Sigfactory
+     # : (untyped, untyped) -> String
+     def type_of: (untyped, untyped) -> String
+ 
++    # A call typed bot may still complete, e.g. loop on StopIteration.
++    # Even a nonfinal call can hide the value of a later statement.
++    # A singleton class also has the value of its body, not always nil.
++    # @rbs node: untyped
++    # @rbs bottom: ^(untyped) -> bool
++    # : (untyped, ^(untyped) -> bool) -> bool
++    def hidden_exit?: (untyped, ^(untyped) -> bool) -> bool
++
+     # The type Steep gives the value of a body. Steep types `@x ||= value`
+     # on the write it makes, and leaves the whole expression without a type.
+     # @rbs node: untyped
+diff --git a/test/project_results_test.rb b/test/project_results_test.rb
+index 19adced3..93901707 100644
+--- a/test/project_results_test.rb
++++ b/test/project_results_test.rb
+@@ -7,6 +7,50 @@ require "sigfactory/reassigned"
+ # gave each checked def body, each return value, and each write to an
+ # instance variable, from Steep and from scarp alike.
+ class ProjectResultsTest < Minitest::Test
++  def test_hidden_normal_exits
++    Dir.mktmpdir do |dir|
++      FileUtils.mkdir_p(File.join(dir, "app/models"))
++      FileUtils.mkdir_p(File.join(dir, "sig"))
++      File.write(File.join(dir, "Steepfile"), "target :app do\n  check 'app'\n  signature 'sig'\nend\n")
++      File.write(File.join(dir, PATH), <<~CODE)
++        class ProbeLoose
++          def eigen(x)
++            class << x; self; end
++          end
++          def looping(b)
++            b ? 1 : loop { break "other" }
++          end
++          def each(&block)
++            return enum_for(:each) unless block
++            loop do
++              yield @items.next
++            end
++            self
++          end
++          def known
++            1
++          end
++        end
++      CODE
++      File.write(File.join(dir, "sig/probe_result.rbs"), <<~SIG)
++        class ProbeLoose
++          def eigen: (untyped) -> untyped
++          def looping: (bool) -> untyped
++          def each: () ?{ (untyped) -> untyped } -> untyped
++          def known: () -> untyped
++        end
++      SIG
++      checkers = [Sigfactory::Project]
++      checkers << Sigfactory::ScarpProject if Sigfactory::ScarpProject.results_supported?
++      checkers.each do |checker|
++        project = checker.new(dir)
++        project.reading([])
++        rows = project.results([PATH])
++        assert_equal ["untyped", "untyped", "untyped", "::Integer"], rows.map(&:body), checker.name
++      end
++    end
++  end
++
+   PATH = "app/models/probe_result.rb"
+ 
+   RBS = <<~RBS

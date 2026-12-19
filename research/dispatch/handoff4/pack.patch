@@ -1,0 +1,598 @@
+diff --git a/lib/sigfactory/keyword_record.rb b/lib/sigfactory/keyword_record.rb
+new file mode 100644
+index 00000000..7129c8e0
+--- /dev/null
++++ b/lib/sigfactory/keyword_record.rb
+@@ -0,0 +1,77 @@
++# frozen_string_literal: true
++# rbs_inline: enabled
++
++require_relative "parameters"
++
++module Sigfactory
++  # When a method accepts one required positional argument and no keywords,
++  # Ruby collects literal labels into one hash. Apply this only to matching
++  # private calls. Keep every other edge, including splats and ambiguous sites.
++  module KeywordRecord
++    # @rbs node: untyped
++    #: (untyped) -> Array[String]?
++    def self.labels(node)
++      args = node.arguments&.arguments
++      return unless !node.receiver && !node.block && args && args.size == 1 && Prism::KeywordHashNode === args.first
++
++      keys = [] #: Array[String]
++      args.first.elements.each do |pair|
++        return unless Prism::AssocNode === pair && Prism::SymbolNode === pair.key
++
++        key = pair.key.unescaped
++        return unless /\A[a-z_][a-zA-Z0-9_]*\z/.match?(key) && !keys.include?(key)
++
++        keys << key
++      end
++      keys.sort
++    end
++
++    # Parameters::Call carries a line but no column. Refuse two uses of
++    # the same selector on that line, even if one did not type-check.
++    # @rbs text: String
++    #: (String) -> Hash[[Integer, String], Array[String]?]
++    def self.sites(text)
++      found = {} #: Hash[[Integer, String], Array[String]?]
++      tree = Prism.parse(text)
++      return found unless tree.success?
++
++      tree.value.breadth_first_search do |node|
++        if Prism::CallNode === node
++          key = [node.location.start_line, node.name.to_s] #: [Integer, String]
++          found[key] = found.key?(key) ? nil : labels(node)
++        end
++        false
++      end
++      found
++    end
++
++    # @rbs methods: Array[Parameters::Method]
++    # @rbs calls: Array[Parameters::Call]
++    # @rbs texts: Hash[String, String]
++    #: (Array[Parameters::Method], Array[Parameters::Call], Hash[String, String]) -> Array[Parameters::Call]
++    def self.apply(methods, calls, texts)
++      targets = methods.filter_map do |method|
++        next if method.open || method.name == "initialize" || method.name.start_with?("self.")
++        next unless method.parameters.map(&:kind) == ["req"]
++
++        [Parameters.target(method), method.name]
++      end.to_set
++      files = {} #: Hash[String, Hash[[Integer, String], Array[String]?]]
++      calls.map do |call|
++        next call if call.receiver || call.spread || !call.arguments.empty? || call.keywords.empty?
++        next call unless call.kind == "typed" && call.reached.one? && targets.include?([call.reached.fetch(0), call.name])
++        next call unless call.path.end_with?(".rb") && (text = texts[call.path])
++
++        index = files[call.path] ||= sites(text)
++        keys = call.keywords.keys.sort
++        next call unless index[[call.line, call.name]] == keys
++        next call unless call.keywords.values.all? { |type| Results.arms(type).all? { |arm| arm == "nil" || /\A::[A-Z]\w*(?:::[A-Z]\w*)*\z/.match?(arm) } }
++
++        record = "{ " + keys.map { |key| "#{key}: (#{call.keywords.fetch(key)})" }.join(", ") + " }"
++        next call unless Results.typed(record, "", "").first
++
++        call.with(arguments: [["hash", record]], keywords: {})
++      end
++    end
++  end
++end
+diff --git a/lib/sigfactory/parameters.rb b/lib/sigfactory/parameters.rb
+index 3ec716c0..f98edf0b 100644
+--- a/lib/sigfactory/parameters.rb
++++ b/lib/sigfactory/parameters.rb
+@@ -130,13 +130,18 @@ module Sigfactory
+     # rest, and a block stay untyped.
+     TYPED_KINDS = %w[req opt keyreq key].freeze #: Array[String]
+ 
++    # Research only. The receiver need not be typed. This premise therefore
++    # covers unseen overrides, proxies and changes after boot as well.
++    DIRECT_SEND = "each explicit send(name) dispatches directly without adding arguments or adapting the target" #: String
++
+     # The decisions for the parameters of the methods.
++    # @rbs direct_send: bool
+     # @rbs methods: Array[Method]
+     # @rbs calls: Array[Call]
+     # @rbs names: Array[Name]
+     # @rbs unchecked: Hash[String, String]
+-    #: (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String]) -> Array[Decision]
+-    def self.decide(methods, calls, names, unchecked: {})
++    #: (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String], ?direct_send: bool) -> Array[Decision]
++    def self.decide(methods, calls, names, unchecked: {}, direct_send: false)
+       by_name = calls.group_by(&:name)
+       methods.flat_map do |method|
+         typed = method.parameters.select { TYPED_KINDS.include?(_1.kind) && _1.name }
+@@ -145,7 +150,7 @@ module Sigfactory
+         # A reason the checked code gives holds whichever checker read it,
+         # so it comes before a file one checker gave no answer for: the
+         # same code then gets the same reason from Steep and from scarp.
+-        reason = method.open || opening(method, by_name, calls, names) || unread(method, unchecked)
++        reason = method.open || opening(method, by_name, calls, names, direct_send: direct_send) || unread(method, unchecked)
+         if reason
+           next typed.map { Decision.new(owner: method.owner, method: method.name, parameter: _1.name.to_s, type: nil, reason: reason) }
+         end
+@@ -314,6 +319,20 @@ module Sigfactory
+       by_name.fetch(called_as(method), []).select { |call| call.kind == "typed" && call.reached.any? { targets.include?(_1) } }
+     end
+ 
++    # Only the name is passed. Ruby rejects the call before binding a
++    # required positional or keyword argument. This says nothing about lookup,
++    # invocation through a Method object, or whether a rename is safe.
++    # @rbs method: Method
++    # @rbs call: Call
++    #: (Method, Call) -> bool
++    def self.missing_value?(method, call)
++      return false unless call.name == "send" && call.arguments.size == 1 && call.arguments.first&.first == "lvar"
++      return false if call.spread || !call.keywords.empty? || method.name == "initialize"
++      return false unless call.kind == "untyped" || (call.kind == "typed" && call.reached == ["::Kernel#send"])
++
++      method.parameters.any? { _1.kind == "req" || _1.kind == "keyreq" }
++    end
++
+     # The first reason a call may reach the method without the checker
+     # saying so, or nil when every call that can reach it is one the
+     # checker resolved.
+@@ -321,9 +340,10 @@ module Sigfactory
+     # @rbs by_name: Hash[String, Array[Call]]
+     # @rbs calls: Array[Call]
+     # @rbs names: Array[Name]
++    # @rbs direct_send: bool
+     # @rbs any_receiver: bool
+-    #: (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool) -> String?
+-    def self.opening(method, by_name, calls, names, any_receiver: false)
++    #: (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool, ?direct_send: bool) -> String?
++    def self.opening(method, by_name, calls, names, any_receiver: false, direct_send: false)
+       left = "so sigfactory leaves its parameters untyped"
+       callers = method.callers.to_set
+       named = names.find { %w[symbol string].include?(_1.how) && _1.name == method.name }
+@@ -335,7 +355,10 @@ module Sigfactory
+       dynamic = names.find { (_1.how == "dynamic" || (any_receiver && _1.how == "public")) && callers.include?(_1.owner.to_s) }
+       return "a call at #{dynamic.path}:#{dynamic.line} names the method it calls at run time, #{left}" if dynamic
+ 
+-      sent = calls.find { by_name_on_any?(_1, callers) && (any_receiver || !PUBLIC_BY_NAME.include?(_1.name)) }
++      sent = calls.find do |call|
++        by_name_on_any?(call, callers) && (any_receiver || !PUBLIC_BY_NAME.include?(call.name)) &&
++          !(direct_send && missing_value?(method, call))
++      end
+       return "a call of #{sent.name} at #{sent.path}:#{sent.line} on a receiver that may be any object names its method at run time, #{left}" if sent
+ 
+       initialize = method.name == "initialize"
+diff --git a/lib/sigfactory/workspace.rb b/lib/sigfactory/workspace.rb
+index 764982ca..fad8f040 100644
+--- a/lib/sigfactory/workspace.rb
++++ b/lib/sigfactory/workspace.rb
+@@ -17,6 +17,7 @@ require_relative "inputs"
+ require_relative "outline"
+ require_relative "reassigned"
+ require_relative "parameters"
++require_relative "keyword_record"
+ require_relative "plain"
+ require_relative "rake_files"
+ require_relative "receivers"
+@@ -61,6 +62,7 @@ module Sigfactory
+     attr_reader :contracts #: Array[Contracts::Contract]
+ 
+     # @rbs @unheld: String?
++    # @rbs @direct_send: bool
+     # @rbs @closed_world: bool
+     # @rbs @closed_world_unread: Hash[String, String]?
+     # @rbs @foreign: [Hash[String, String], String?]?
+@@ -76,13 +78,15 @@ module Sigfactory
+       @contracts = contracts
+       @unheld = nil
+       # Research: the closed-world rule for public parameters (Parameters.decide_public).
++      @direct_send = ENV["SIGFACTORY_DIRECT_SEND"] == "1" #: bool
+       @closed_world = ENV["SIGFACTORY_CLOSED_WORLD"] == "1" #: bool
+       config = File.join(@root, Init::CONFIG)
+       return unless File.file?(config)
+ 
+       withdrawn = Plain.withdrawn(File.read(config, encoding: "UTF-8"))
+       @closed_world &&= !withdrawn.any? { _1.last == Parameters::CLOSED_WORLD }
+-      @contracts, unknown = Contracts.withdraw(contracts, withdrawn.map(&:last) - [Parameters::CLOSED_WORLD])
++      @direct_send &&= !withdrawn.any? { _1.last == Parameters::DIRECT_SEND }
++      @contracts, unknown = Contracts.withdraw(contracts, withdrawn.map(&:last) - [Parameters::CLOSED_WORLD, Parameters::DIRECT_SEND])
+       line = withdrawn.find { unknown.include?(_1.last) }&.first
+       @unheld = "config/sigfactory.rb:#{line}: no type sigfactory ships assumes #{unknown.first.inspect}; copy the sentence from sigfactory assumed" if line
+     rescue Plain::Unreadable => e
+@@ -1183,13 +1187,14 @@ module Sigfactory
+         variables = Results.with_concerns(variables, assignments, concerns, hierarchy, known, attributes:, unchecked:, ancestors:, reads:, before: decisions.variables)
+         variables += view_variables(texts, facts, variables, assignments)
+         variables = foreign_writes(variables)
++        parameter_calls = ENV["SIGFACTORY_KEYWORD_RECORD"] == "1" ? KeywordRecord.apply(takers, reached, texts) : reached
+         found = Results::Decisions.new(
+           methods: Results.decide(methods, results, in_blocks: in_blocks, unfollowed: unfollowed, readers: readers, variables: variables, forwards: forwards, unforwarded: unforwarded,
+                                    class_forwards: class_forwards, class_unforwarded: class_unforwarded,
+                                    delegations: delegations, undelegated: undelegated, nil_answers: nil_methods, written: readers_written) +
+                    CurrentAttributes.decide(current, reached, names, unchecked, read_only: hash_reads),
+           variables: variables,
+-          parameters: Parameters.decide(takers, reached, names, unchecked: unchecked) +
++          parameters: Parameters.decide(takers, parameter_calls, names, unchecked: unchecked, direct_send: @direct_send) +
+                       (@closed_world ? Parameters.decide_public(writer.own_publics, reached, names, closed_world_unread(checked).merge(unchecked)) : [])
+         )
+         if Results.settled?(decisions, found)
+@@ -1301,6 +1306,7 @@ module Sigfactory
+     #: (Facts, Array[String]) -> String
+     def results_key(facts, checked)
+       digest = Digest::SHA256.new
++      digest << "direct-send-with-keyreq\0" if @direct_send
+       digest << "index-write-value\0" if ENV["SIGFACTORY_INDEX_WRITE_VALUE"] == "1"
+       digest << "relation-reads\0" if ENV["SIGFACTORY_RELATION_READS"] == "1"
+       digest << "unsaved-bodies\0" if ENV["SIGFACTORY_UNSAVED_BODIES"] == "1"
+@@ -1309,6 +1315,7 @@ module Sigfactory
+       digest << "module-variables\0" if ENV["SIGFACTORY_MODULE_VARIABLES"] == "1"
+       digest << "current-attributes\0" if ENV["SIGFACTORY_CURRENT_ATTRIBUTES"] == "1"
+       digest << JSON.generate(facts.to_h) << "\0"
++      digest << "keyword-record\0" if ENV["SIGFACTORY_KEYWORD_RECORD"] == "1"
+       own = Dir.glob("**/*.rb", base: File.dirname(__FILE__)).sort.map { File.join(File.dirname(__FILE__), _1) }
+       files = [*Declarations.app_files(@root), Init::STEEPFILE, "rbs_collection.lock.yaml", *checked].uniq
+       files.each { |path| digest << path << "\0" << (File.file?(File.join(@root, path)) ? File.read(File.join(@root, path), mode: "rb") : "") << "\0" }
+diff --git a/sig/generated/sigfactory/keyword_record.rbs b/sig/generated/sigfactory/keyword_record.rbs
+new file mode 100644
+index 00000000..cfc61c99
+--- /dev/null
++++ b/sig/generated/sigfactory/keyword_record.rbs
+@@ -0,0 +1,24 @@
++# Generated from lib/sigfactory/keyword_record.rb with RBS::Inline
++
++module Sigfactory
++  # When a method accepts one required positional argument and no keywords,
++  # Ruby collects literal labels into one hash. Apply this only to matching
++  # private calls. Keep every other edge, including splats and ambiguous sites.
++  module KeywordRecord
++    # @rbs node: untyped
++    # : (untyped) -> Array[String]?
++    def self.labels: (untyped) -> Array[String]?
++
++    # Parameters::Call carries a line but no column. Refuse two uses of
++    # the same selector on that line, even if one did not type-check.
++    # @rbs text: String
++    # : (String) -> Hash[[Integer, String], Array[String]?]
++    def self.sites: (String) -> Hash[[ Integer, String ], Array[String]?]
++
++    # @rbs methods: Array[Parameters::Method]
++    # @rbs calls: Array[Parameters::Call]
++    # @rbs texts: Hash[String, String]
++    # : (Array[Parameters::Method], Array[Parameters::Call], Hash[String, String]) -> Array[Parameters::Call]
++    def self.apply: (Array[Parameters::Method], Array[Parameters::Call], Hash[String, String]) -> Array[Parameters::Call]
++  end
++end
+diff --git a/sig/generated/sigfactory/parameters.rbs b/sig/generated/sigfactory/parameters.rbs
+index e0dbc4be..a22cad93 100644
+--- a/sig/generated/sigfactory/parameters.rbs
++++ b/sig/generated/sigfactory/parameters.rbs
+@@ -174,13 +174,18 @@ module Sigfactory
+     # rest, and a block stay untyped.
+     TYPED_KINDS: Array[String]
+ 
++    # Research only. The receiver need not be typed. This premise therefore
++    # covers unseen overrides, proxies and changes after boot as well.
++    DIRECT_SEND: String
++
+     # The decisions for the parameters of the methods.
++    # @rbs direct_send: bool
+     # @rbs methods: Array[Method]
+     # @rbs calls: Array[Call]
+     # @rbs names: Array[Name]
+     # @rbs unchecked: Hash[String, String]
+-    # : (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String]) -> Array[Decision]
+-    def self.decide: (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String]) -> Array[Decision]
++    # : (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String], ?direct_send: bool) -> Array[Decision]
++    def self.decide: (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String], ?direct_send: bool) -> Array[Decision]
+ 
+     # Research, on only with SIGFACTORY_CLOSED_WORLD=1: the parameters of
+     # the app's public methods, from every call of the method's name in the
+@@ -266,6 +271,14 @@ module Sigfactory
+     # : (Method, Hash[String, Array[Call]]) -> Array[Call]
+     def self.reaching: (Method, Hash[String, Array[Call]]) -> Array[Call]
+ 
++    # Only the name is passed. Ruby rejects the call before binding a
++    # required positional or keyword argument. This says nothing about lookup,
++    # invocation through a Method object, or whether a rename is safe.
++    # @rbs method: Method
++    # @rbs call: Call
++    # : (Method, Call) -> bool
++    def self.missing_value?: (Method, Call) -> bool
++
+     # The first reason a call may reach the method without the checker
+     # saying so, or nil when every call that can reach it is one the
+     # checker resolved.
+@@ -273,9 +286,10 @@ module Sigfactory
+     # @rbs by_name: Hash[String, Array[Call]]
+     # @rbs calls: Array[Call]
+     # @rbs names: Array[Name]
++    # @rbs direct_send: bool
+     # @rbs any_receiver: bool
+-    # : (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool) -> String?
+-    def self.opening: (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool) -> String?
++    # : (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool, ?direct_send: bool) -> String?
++    def self.opening: (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool, ?direct_send: bool) -> String?
+ 
+     # Whether an unresolved call of new is written on a constant whose type
+     # the checker still knows as one class that is none of the callers. Such
+diff --git a/sig/generated/sigfactory/workspace.rbs b/sig/generated/sigfactory/workspace.rbs
+index 28bf09a8..5e93e39a 100644
+--- a/sig/generated/sigfactory/workspace.rbs
++++ b/sig/generated/sigfactory/workspace.rbs
+@@ -42,6 +42,8 @@ module Sigfactory
+ 
+     @closed_world: bool
+ 
++    @direct_send: bool
++
+     @unheld: String?
+ 
+     # The contracts given, less those that assume a premise the app says
+diff --git a/test/direct_send_test.rb b/test/direct_send_test.rb
+new file mode 100644
+index 00000000..6b232a76
+--- /dev/null
++++ b/test/direct_send_test.rb
+@@ -0,0 +1,104 @@
++# frozen_string_literal: true
++
++require "test_helper"
++require "hegel"
++
++class DirectSendTest < Minitest::Test
++  include Hegel::Syntax::Methods
++  P = Sigfactory::Parameters
++
++  class Crate
++    private
++
++    def label(item:) = item
++    def pack(item, *rest) = [item, *rest]
++  end
++
++  def test_only_the_name_cannot_supply_an_argument
++    Hegel.test(test_cases: 32, seed: 19) do |tc|
++      n = tc.draw(integers(min_value: 0, max_value: 6))
++      values = Array.new(n, 5)
++      site = sent.with(arguments: sent.arguments + values.map { ["int", "::Integer"] })
++      if n.zero?
++        assert_raises(ArgumentError) { Crate.new.send(:pack, *values) }
++        assert_equal "::Integer", decision([site]).type
++      else
++        assert_equal values, Crate.new.send(:pack, *values)
++        assert_nil decision([site]).type
++      end
++    end
++  end
++
++  def sent
++    P::Call.new(path: "crate.rb", line: 2, name: "send", kind: "untyped", receiver: "lvar",
++                receiver_type: "untyped", reached: [], arguments: [["lvar", "untyped"]], keywords: {}, spread: nil)
++  end
++
++  def decision(calls, enabled: true, kind: "req", name: "pack")
++    target = P::Method.new(owner: "::Crate", name: name, callers: ["::Crate"], open: nil,
++                           parameters: [Sigfactory::Facts::Parameter.new(kind: kind, name: "item")])
++    direct = sent.with(name: name, kind: "typed", receiver: nil, reached: ["::Crate##{name}"], arguments: [["int", "::Integer"]])
++    P.decide([target], [direct, *calls], [], direct_send: enabled).fetch(0)
++  end
++
++  def test_other_ways_in_stay_open
++    assert_nil decision([sent], enabled: false).type
++    assert_nil decision([sent], kind: "opt").type
++    assert_nil decision([sent], name: "initialize").type
++    assert_equal "::Integer", decision([sent.with(kind: "typed", receiver_type: "::Crate", reached: ["::Kernel#send"])]).type
++    [sent.with(name: "method"), sent.with(spread: "a splat"), sent.with(keywords: { "x" => "untyped" }),
++     sent.with(kind: "typed", reached: ["::Crate#send"]), sent.with(kind: "error"),
++     sent.with(arguments: []), sent.with(arguments: [["forwarded_args", "untyped"]])].each do |other|
++      assert_match(/names its method/, decision([sent, other]).reason)
++    end
++  end
++
++  class Adapter < Crate
++    def send(name) = __send__(name, "extra")
++  end
++
++  def test_the_premise_is_necessary
++    assert_equal ["extra"], Adapter.new.send(:pack)
++    assert_nil decision([sent.with(kind: "typed", receiver_type: "::Crate", reached: ["::Adapter#send"])]).type
++  end
++
++  class KeywordAdapter < Crate
++    def send(name) = __send__(name, item: "added")
++  end
++
++  def test_selector_alone_cannot_supply_a_required_keyword
++    args = [Sigfactory::Facts::Parameter.new(kind: "keyreq", name: "item")]
++    target = P::Method.new(owner: "::Crate", name: "label", callers: ["::Crate"], open: nil, parameters: args)
++    direct = sent.with(name: "label", kind: "typed", receiver: nil, reached: ["::Crate#label"],
++                       arguments: [], keywords: { "item" => "::Integer" })
++    assert_equal 1, Crate.new.send(:label, item: 1)
++    assert_raises(ArgumentError) { Crate.new.send(:label) }
++    assert_equal "added", KeywordAdapter.new.send(:label)
++    assert_nil P.decide([target], [direct, sent], []).first.type
++    assert_equal "::Integer", P.decide([target], [direct, sent], [], direct_send: true).first.type
++    optional = target.with(parameters: [args.first.with(kind: "key")])
++    refute P.missing_value?(optional, sent)
++    [sent.with(keywords: { "item" => "::String" }), sent.with(spread: "keyword splat"),
++     sent.with(kind: "typed", reached: ["::KeywordAdapter#send"])].each do |open|
++      assert_nil P.decide([target], [direct, sent, open], [], direct_send: true).first.type
++    end
++  end
++
++  def test_withdrawing_direct_dispatch_changes_the_cache_key
++    before = ENV["SIGFACTORY_DIRECT_SEND"]
++    ENV["SIGFACTORY_DIRECT_SEND"] = "1"
++    Dir.mktmpdir do |root|
++      FileUtils.mkdir_p(File.join(root, "config"))
++      config = File.join(root, "config/sigfactory.rb")
++      baseline = Sigfactory::Workspace.new(root).send(:results_key, {}, [])
++      [P::CLOSED_WORLD, P::DIRECT_SEND].each do |sentence|
++        File.write(config, "Sigfactory.does_not_hold #{sentence.inspect}\n")
++        workspace = Sigfactory::Workspace.new(root)
++        assert_equal sentence != P::DIRECT_SEND, baseline == workspace.send(:results_key, {}, [])
++        assert_nil workspace.instance_variable_get(:@unheld)
++      end
++    end
++  ensure
++    ENV["SIGFACTORY_DIRECT_SEND"] = before
++  end
++end
+diff --git a/test/keyword_record_test.rb b/test/keyword_record_test.rb
+new file mode 100644
+index 00000000..ac759937
+--- /dev/null
++++ b/test/keyword_record_test.rb
+@@ -0,0 +1,106 @@
++# frozen_string_literal: true
++
++require "test_helper"
++require "sigfactory/keyword_record"
++
++class KeywordRecordTest < Minitest::Test
++  P = Sigfactory::Parameters
++  K = Sigfactory::KeywordRecord
++
++  def target
++    P::Method.new(owner: "::Box", name: "pack", callers: ["::Box"], open: nil,
++                  parameters: [Sigfactory::Facts::Parameter.new(kind: "req", name: "data")])
++  end
++
++  def site
++    P::Call.new(path: "box.rb", line: 1, name: "pack", kind: "typed", receiver: nil,
++                receiver_type: nil, reached: ["::Box#pack"], arguments: [],
++                keywords: { "x" => "::String" }, spread: nil)
++  end
++
++  def read(text, call = site, method = target)
++    K.apply([method], [call], { "box.rb" => text }).first
++  end
++
++  def test_pack_matches_ruby_and_preserves_other_calls
++    box = Class.new do
++      def run = pack(x: "value")
++      private
++      def pack(data) = data
++    end
++    assert_equal({ x: "value" }, box.new.run)
++    packed = read('pack(x: "value")')
++    assert_equal [["hash", "{ x: (::String) }"]], packed.arguments
++    assert_empty packed.keywords
++    assert_nil P.decide([target], [site], []).first.type
++    assert_equal "{ x: (::String) }", P.decide([target], [packed], []).first.type
++    assert_nil P.decide([target], [packed, site], []).first.type
++    refute_nil P.decide([target], [packed], [], unchecked: { "pack" => "gap.rb" }).first.reason
++  end
++
++  def test_unknown_or_nonunique_calls
++    other = site.with(name: "other")
++    assert_equal other, read("other(x: 1)", other)
++    ["pack(x: 1, x: 2)", "pack(**options)", "pack(x: 1, **options)", "pack(x: 1) { 2 }",
++     "pack(x: 1); pack(x: 2)", "pack(x: 1, y: 2)", "pack('x' => 1)", "pack(", "pack({x: 1})",
++     "self.pack(x: 1)", "pack(1, x: 2)"].each { |s| assert_equal site, read(s) }
++    [site.with(reached: []), site.with(reached: ["::Other#pack"]), site.with(reached: ["::Box#pack", "::Other#pack"]),
++     site.with(keywords: { "x" => "untyped" }), site.with(kind: "error"), site.with(spread: "a splat"),
++     site.with(arguments: [["int", "::Integer"]])].each { |c| assert_equal c, read("pack(x: 1)", c) }
++    %w[opt rest key keyreq keyrest nokey].each do |kind|
++      method = target.with(parameters: [target.parameters.first.with(kind: kind)])
++      assert_equal site, read("pack(x: 1)", site, method)
++    end
++    assert_equal site, read("pack(x: 1)", site, target.with(open: "external"))
++  end
++
++  def test_a_round_trip_on_a_plain_gem
++    before = ENV["SIGFACTORY_KEYWORD_RECORD"]
++    Dir.mktmpdir do |dir|
++      root = File.realpath(dir)
++      File.write(File.join(root, "box.gemspec"), 'Gem::Specification.new { |g| g.name="box"; g.version="1"; g.files=["lib/box.rb"] }')
++      Dir.mkdir(File.join(root, "lib"))
++      File.write(File.join(root, "lib/box.rb"), <<~CODE)
++        class Box
++          def run
++            pack(x: "ok")
++          end
++
++          private
++
++          def pack(data)
++            data
++          end
++        end
++      CODE
++      status, _, error = Shop.sigfactory(root, "init")
++      assert_equal 0, status, error
++      File.write(File.join(root, "config/sigfactory.rb"), "Sigfactory.types_from_bodies = true\n")
++      off, on, restored = %w[0 1 0].map do |flag|
++        ENV["SIGFACTORY_KEYWORD_RECORD"] = flag
++        status, _, error = Shop.sigfactory(root, "rbs")
++        assert_equal 0, status, error
++        File.read(File.join(root, "sig/sigfactory/box.rbs"))
++      end
++      assert_equal off, restored
++      assert_includes off, "def pack: (untyped data)"
++      assert_includes on, "def pack: ({ x: (::String) } data)"
++    end
++  ensure
++    ENV["SIGFACTORY_KEYWORD_RECORD"] = before
++  end
++
++  def test_cache_key
++    before = ENV["SIGFACTORY_KEYWORD_RECORD"]
++    Dir.mktmpdir do |root|
++      a, b, c = %w[0 1 0].map do |flag|
++        ENV["SIGFACTORY_KEYWORD_RECORD"] = flag
++        Sigfactory::Workspace.new(root).send(:results_key, {}, [])
++      end
++      refute_equal a, b
++      assert_equal a, c
++    end
++  ensure
++    ENV["SIGFACTORY_KEYWORD_RECORD"] = before
++  end
++end
+diff --git a/verification/lean/DirectSend.lean b/verification/lean/DirectSend.lean
+new file mode 100644
+index 00000000..2cd1231e
+--- /dev/null
++++ b/verification/lean/DirectSend.lean
+@@ -0,0 +1,30 @@
++-- A selector consumes the only argument. The dispatch premise covers
++-- adapters and method_missing. No conclusion about lookup or rename.
++namespace Sigfactory.DirectSend
++
++structure Entry where
++  required : Nat
++  supplied : Nat
++  bodyRuns : Prop
++  binds : bodyRuns → required ≤ supplied
++
++theorem noEntry (e : Entry) (direct : e.supplied = 0)
++    (mandatory : 0 < e.required) : ¬ e.bodyRuns := by
++  intro runs
++  have enough := e.binds runs
++  omega
++
++-- Removing this edge leaves every other way of entering the body.
++theorem retain (e : Entry) (other : Prop) (direct : e.supplied = 0)
++    (mandatory : 0 < e.required) : (e.bodyRuns ∨ other) ↔ other := by
++  simp [noEntry e direct mandatory]
++
++-- A required keyword must occur in the supplied keys. The positional
++-- count is irrelevant. Other paths, including keyword adapters, survive.
++theorem retainKeyword (keys : List String) (key : String) (runs other : Prop)
++    (binds : runs → key ∈ keys) (direct : keys = []) :
++    (runs ∨ other) ↔ other := by
++  have impossible : ¬ runs := fun h => by simpa [direct] using binds h
++  simp [impossible]
++
++end Sigfactory.DirectSend
+diff --git a/verification/research/rails_axioms/README.md b/verification/research/rails_axioms/README.md
+index 7628be44..822ee95e 100644
+--- a/verification/research/rails_axioms/README.md
++++ b/verification/research/rails_axioms/README.md
+@@ -25,6 +25,7 @@ These scripts back the journal entry [Which Rails axiom moves a type, and which
+ | `SIGFACTORY_UNSAVED_TO_PARAM=1` | The `_Unsaved` interface of a model with its own `to_param` adds it with nil; the model keeps the type the rounds decided. |
+ | `SIGFACTORY_MODULE_VARIABLES=1` | A module's instance variable takes the writes that can land on its hosts' objects, with nil, where one class mixes the module in along one path (`Results.variables`, `hosted`). `gem_run.sh` takes `APP_RUBY` for an app that names another Ruby. |
+ | `SIGFACTORY_CURRENT_ATTRIBUTES=1` | The reader of a CurrentAttributes attribute gives every resolved write of it with nil, where no write can come in that the checker does not show (`CurrentAttributes`). A call of `attributes` whose value is only read (the receiver of a reading method of Hash, an operand of `||`, `&&`, or parentheses that are themselves read, or a local whose every use is such a read) does not count as a way in. |
++| `SIGFACTORY_DIRECT_SEND=1` | Private parameters only. An explicit receiver's `send(local)` has no positional value after its selector, so a required positional parameter prevents entry. Assumes direct dispatch, including for untyped receivers, with no argument adaptation by proxies, missing handlers or later overrides. A known different implementation still blocks. Withdraw with `Sigfactory.does_not_hold "each explicit send(name) dispatches directly without adding arguments or adapting the target"` and rerun. This does not settle lookup or rename safety. |
+ | `SIGFACTORY_CLASS_METHODS=1` | With `SIGFACTORY_CLOSED_WORLD=1`, the parameters of the app's public class methods take every call of the name, on the class, on a class that inherits it, or on a relation or collection proxy of a model whose class answers the name with the method (`Parameters` names one `self.name`). An instance variable that may be nil where it is passed keeps the parameter untyped, since a guard's note comes after the rounds. |
+ | `SIGFACTORY_PERMITTED_PARAMS=1` | The mass assignment methods of a model (`new`, `create`, `update`, `assign_attributes`, ...) take `ActionController::Parameters`. |
+ 

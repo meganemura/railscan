@@ -1,0 +1,51 @@
+diff --git a/lib/sigfactory/scarp_project.rb b/lib/sigfactory/scarp_project.rb
+index 69251471..cc5c8ad1 100644
+--- a/lib/sigfactory/scarp_project.rb
++++ b/lib/sigfactory/scarp_project.rb
+@@ -441,6 +441,12 @@ module Sigfactory
+       # Calls with blocks can span either the send or the block.
+       # No matching evidence, or one refused alternative, keeps the hold.
+       entries = [range_of(call), range_of(n)].uniq.flat_map { calls[[_1, call.children[1].to_s]] || [] }
++      # Conditional on closed dispatch to Kernel and non-resumable raises.
++      if ENV["SIGFACTORY_KERNEL_RAISE"] == "1" && n.type == :send && call.children[0].nil? &&
++          call.children[1] == :raise && entries.one? &&
++          entries.first.values_at("kind", "method_decls", "return_type") == ["typed", ["::Kernel#raise"], "bot"]
++        return false
++      end
+       return entries.any? { _1["return_type"] == "bot" } if bottom
+ 
+       entries.empty? || entries.any? { |entry|
+diff --git a/test/raise_exit_test.rb b/test/raise_exit_test.rb
+new file mode 100644
+index 00000000..ed84379a
+--- /dev/null
++++ b/test/raise_exit_test.rb
+@@ -0,0 +1,28 @@
++# frozen_string_literal: true
++
++require "test_helper"
++
++class RaiseExitTest < Minitest::Test
++  def test_only_closed_kernel_raise_is_an_exception_exit
++    old = ENV["SIGFACTORY_KERNEL_RAISE"]
++    project = Sigfactory::ScarpProject.allocate
++    node = Steep::Source.new_parser.parse(Parser::Source::Buffer.new("a.rb", 1, source: "raise"))
++    key = [project.send(:range_of, node), "raise"]
++    entry = { "kind" => "typed", "method_decls" => ["::Kernel#raise"], "return_type" => "bot" }
++    shadow = entry.merge("method_decls" => ["::Custom#raise"])
++    [true, false].each do |bottom|
++      held = ->(*entries) { project.send(:partial_send?, node, { key => entries }, bottom) }
++      ENV["SIGFACTORY_KERNEL_RAISE"] = "0"
++      assert held.call(entry)
++      ENV["SIGFACTORY_KERNEL_RAISE"] = "1"
++      refute held.call(entry)
++      assert held.call(shadow)
++      assert held.call(entry, shadow)
++      assert held.call(shadow, entry)
++      assert held.call(entry.merge("kind" => "error"))
++      assert held.call(entry.merge("method_decls" => ["::Kernel#raise", "::Custom#raise"]))
++    end
++  ensure
++    ENV["SIGFACTORY_KERNEL_RAISE"] = old
++  end
++end

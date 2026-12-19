@@ -1,0 +1,110 @@
+diff --git a/lib/sigfactory/scarp_project.rb b/lib/sigfactory/scarp_project.rb
+index 69251471..6f09ebb6 100644
+--- a/lib/sigfactory/scarp_project.rb
++++ b/lib/sigfactory/scarp_project.rb
+@@ -430,6 +430,39 @@ module Sigfactory
+ 
+     private
+ 
++    # An earlier bottom call may actually return. Accept only if the
++    # continued body, every handler and every return end in booleans.
++    #: (untyped) -> bool
++    def boolean_exits?(body)
++      return false unless body
++
++      pending = [body] #: Array[untyped]
++      pending.each do |node|
++        return false if %i[block numblock itblock ensure retry redo break next yield super zsuper def defs class module sclass].include?(node.type)
++        return false if %i[send csend].include?(node.type) && %i[eval binding].include?(node.children[1])
++        if node.type == :return
++          return false unless node.children.one? && %i[true false].include?(node.children.first.type)
++        end
++        pending.concat(node.children.grep(::Parser::AST::Node))
++      end
++
++      tails = [body] #: Array[untyped]
++      tails.each do |node|
++        return false unless node
++
++        case node.type
++        when :true, :false then next
++        when :begin, :kwbegin then tails << node.children.last
++        when :rescue
++          tails << node.children.first
++          tails.concat(node.children.drop(1).compact)
++        when :resbody then tails << node.children[2]
++        else return false
++        end
++      end
++      true
++    end
++
+     # @rbs n: untyped
+     # @rbs calls: untyped
+     # @rbs bottom: bool
+@@ -516,12 +549,17 @@ module Sigfactory
+         key = [node.location.line, name, singleton] #: [Integer, String, bool]
+         # Two classes on one line can share a key. Neither body is evidence for the other.
+         texts[key] = texts.key?(key) ? nil : body_text_of(body)
+-        unknown << key if partial_result?(body, parents, ->(n, bottom) {
++        partial = partial_result?(body, parents, ->(n, bottom) {
+           if n.type == :lvasgn
+             next partial_writes.include?([n.location.line, n.location.column, n.children.first.to_s])
+           end
+           partial_send?(n, calls, bottom)
+         })
++        if partial && ENV["SIGFACTORY_BOOLEAN_EXITS"] == "1" && node.type == :def && node.children[1].children.empty? && boolean_exits?(body)
++          entries = file.fetch("results", []).select { |r| r.dig("start", "line") == key[0] && r["method_name"] == name && r["singleton"] == singleton }
++          partial = false if entries.one? && entries.first["body_type"] == "bool" && entries.first["returns"].all? { |r| r["type"] == "bool" }
++        end
++        unknown << key if partial
+         inputs[key] = unknown_input(body, ->(part) {
+           call = %i[send csend].include?(part.type) ? part : part.children.first
+           entry = entry_of(file, call)
+diff --git a/sig/generated/sigfactory/scarp_project.rbs b/sig/generated/sigfactory/scarp_project.rbs
+index bb2bd33a..4c7cc7b5 100644
+--- a/sig/generated/sigfactory/scarp_project.rbs
++++ b/sig/generated/sigfactory/scarp_project.rbs
+@@ -174,6 +174,11 @@ module Sigfactory
+ 
+     private
+ 
++    # An earlier bottom call may actually return. Accept only if the
++    # continued body, every handler and every return end in booleans.
++    # : (untyped) -> bool
++    def boolean_exits?: (untyped) -> bool
++
+     # @rbs n: untyped
+     # @rbs calls: untyped
+     # @rbs bottom: bool
+diff --git a/test/boolean_exit_test.rb b/test/boolean_exit_test.rb
+new file mode 100644
+index 00000000..2f8ffdec
+--- /dev/null
++++ b/test/boolean_exit_test.rb
+@@ -0,0 +1,25 @@
++# frozen_string_literal: true
++
++require "test_helper"
++
++class BooleanExitTest < Minitest::Test
++  def test_the_guard_does_not_supply_the_result
++    project = Sigfactory::ScarpProject.allocate
++    check = ->(source) {
++      method = Steep::Source.new_parser.parse(Parser::Source::Buffer.new("a.rb", 1, source: "def f; #{source}; end"))
++      project.send(:boolean_exits?, method.children.last)
++    }
++    assert check.call("return false if missing; true; rescue KeyError; raise unless ok; false")
++    assert check.call("risky; false; rescue KeyError; true; rescue TypeError; false")
++    refute check.call("risky; true; rescue KeyError; 1")
++    refute check.call("risky; true; rescue KeyError; false; else; 1")
++    refute check.call("risky; true; rescue KeyError; false; rescue TypeError; 'x'")
++    refute check.call("return 3 if missing; true; rescue KeyError; false")
++    refute check.call("return if missing; true")
++    refute check.call("return true, false if missing; true")
++    refute check.call("risky; true; ensure; return 1")
++    refute check.call("risky { return 1 }; true")
++    refute check.call("eval('return 1'); true")
++    refute check.call("risky; true; rescue KeyError;")
++  end
++end
