@@ -556,6 +556,9 @@ module Sigfactory
     # signatures (`%a{hypothesis: H_static}`) and in the kept decisions.
     STATIC_HYPOTHESIS: String
 
+    # The name a type that stands on the closed hypothesis carries.
+    CLOSED_HYPOTHESIS: String
+
     KEYED_SWITCHES: Array[String]
 
     # The switches whose value names a file the rounds read.

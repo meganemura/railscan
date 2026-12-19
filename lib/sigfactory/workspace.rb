@@ -1288,8 +1288,16 @@ module Sigfactory
       if plain? && ENV["SIGFACTORY_STATIC_HYPOTHESIS"] == "1"
         static = Redefined.places(texts, static: true)
         @hypotheses = [STATIC_HYPOTHESIS] if static.size < redefined.size
-        redefined = static
-      end
+  redefined = static
+end
+# Research: the closed hypothesis (Redefined.places), that the calls
+# of a def that builds a string of code from its parameters are the
+# ones the texts make with literal arguments.
+if ENV["SIGFACTORY_CLOSED_HYPOTHESIS"] == "1"
+  closed = Redefined.places(texts, static: @hypotheses.include?(STATIC_HYPOTHESIS), closed: true)
+  @hypotheses << CLOSED_HYPOTHESIS if closed.size < redefined.size
+  redefined = closed
+end
       sets = Workspace.variable_sets(texts)
       mixins = texts.sort.flat_map { |path, text| Outline.dynamic_mixins(text).map { |name, line| [name, "#{path}:#{line}"] } } #: Array[[String?, String]]
       code = Assigned::Code.new(texts)
@@ -1501,9 +1509,11 @@ module Sigfactory
     # The name a type that stands on the static hypothesis carries, in the
     # signatures (`%a{hypothesis: H_static}`) and in the kept decisions.
     STATIC_HYPOTHESIS = "H_static" #: String
+    # The name a type that stands on the closed hypothesis carries.
+    CLOSED_HYPOTHESIS = "H_closed" #: String
 
     KEYED_SWITCHES = %w[
-      SIGFACTORY_ATTRIBUTE_WRITER SIGFACTORY_CALL_SHAPES SIGFACTORY_CLASS_METHODS SIGFACTORY_CLOSED_WORLD SIGFACTORY_CURRENT_ATTRIBUTES SIGFACTORY_FOREIGN_IVARS
+      SIGFACTORY_ATTRIBUTE_WRITER SIGFACTORY_CALL_SHAPES SIGFACTORY_CLASS_METHODS SIGFACTORY_CLOSED_HYPOTHESIS SIGFACTORY_CLOSED_WORLD SIGFACTORY_CURRENT_ATTRIBUTES SIGFACTORY_FOREIGN_IVARS
       SIGFACTORY_INDEX_WRITE_VALUE SIGFACTORY_LAST_STATEMENT SIGFACTORY_LITERAL_EXIT SIGFACTORY_MODULE_VARIABLES SIGFACTORY_OVERRIDES_ALIASES
       SIGFACTORY_PERMITTED_PARAMS SIGFACTORY_RELATION_READS SIGFACTORY_RESPOND_TO SIGFACTORY_STATIC_HYPOTHESIS SIGFACTORY_TEST_SELF
       SIGFACTORY_UNSAVED_BODIES SIGFACTORY_UNSAVED_TO_PARAM

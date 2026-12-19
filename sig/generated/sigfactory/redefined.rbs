@@ -153,18 +153,15 @@ module Sigfactory
       def members: () -> [ :exposures, :statements, :loops ]
     end
 
-    # The place of each def ("path", line) that another definition may
-    # replace, with the reason. With static, only the definitions the text
-    # settles count: one whose names or owners it leaves open (a computed
-    # name, a string of code, a send, method object, or alias that may be
-    # any runner, a receiver it does not name) is taken to define nothing.
-    # That is the static hypothesis: the defs a static reading of the
-    # source finds are the ones that answer at run time. The caller records
-    # it beside every type it gives under it.
+    # it beside every type it gives under it. With closed, a string of code
+    # that a def builds from its own parameters is read once for each call
+    # of the def the texts make with literal arguments: that is the closed
+    # hypothesis, that those calls are all the calls of the def.
     # @rbs texts: Hash[String, String]
     # @rbs static: bool
-    # : (Hash[String, String], ?static: bool) -> Hash[[String, Integer], String]
-    def self.places: (Hash[String, String], ?static: bool) -> Hash[[ String, Integer ], String]
+    # @rbs closed: bool
+    # : (Hash[String, String], ?static: bool, ?closed: bool) -> Hash[[String, Integer], String]
+    def self.places: (Hash[String, String], ?static: bool, ?closed: bool) -> Hash[[ String, Integer ], String]
 
     # Whether a definition leaves its names or its owners open, so only
     # what runs can say what it defines.
@@ -323,8 +320,62 @@ module Sigfactory
       def read: (Prism::Node, Array[String], Hash[String, Array[String]], Set[String], Hash[String, Array[String]]) -> void
     end
 
+    # The calls the texts make of each method name, for the closed
+    # hypothesis: the arguments of each call, or open where a call may pass
+    # any (a super, `&:name`, an alias or a method object of the name), and
+    # every name open where a send of a computed name passes arguments or
+    # an alias or method object does not name its method.
+    class Macros
+      @calls: Hash[Symbol, Array[Array[Prism::Node]]]
+
+      @open: Set[Symbol]
+
+      @all: bool
+
+      # @rbs trees: Array[Prism::Node]
+      # : (Array[Prism::Node]) -> Macros
+      def self.of: (Array[Prism::Node]) -> Macros
+
+      # : () -> void
+      def initialize: () -> void
+
+      # @rbs node: Prism::Node
+      # @rbs within: Symbol?
+      # : (Prism::Node, Symbol?) -> void
+      def read: (Prism::Node, Symbol?) -> void
+
+      # The texts' literal arguments at the indexes for each call of name,
+      # as the strings Ruby interpolates, or nil where any call passes
+      # something else there.
+      # @rbs name: Symbol
+      # @rbs indexes: Array[Integer]
+      # : (Symbol, Array[Integer]) -> Array[Hash[Integer, String]]?
+      def values: (Symbol, Array[Integer]) -> Array[Hash[Integer, String]]?
+
+      # Whether nothing in the def's body writes the local.
+      # @rbs definition: Prism::DefNode
+      # @rbs name: Symbol
+      # : (Prism::DefNode, Symbol) -> bool
+      def unwritten?: (Prism::DefNode, Symbol) -> bool
+
+      private
+
+      # @rbs node: Prism::CallNode
+      # : (Prism::CallNode) -> void
+      def call: (Prism::CallNode) -> void
+
+      # Opens the name a node gives, or every name where it gives none.
+      # @rbs node: Prism::Node
+      # : (Prism::Node) -> void
+      def name_of: (Prism::Node) -> void
+    end
+
     # One walk of one text.
     class Walk
+      @def: Prism::DefNode?
+
+      @macros: Macros?
+
       @call: Prism::CallNode?
 
       @pairs: Array[[ Array[String | Regexp]?, Array[String | Regexp]? | Symbol ]]
@@ -360,8 +411,9 @@ module Sigfactory
       # @rbs at: Prism::Node?
       # @rbs aliases: Hash[Symbol | Regexp, Symbol]
       # @rbs pairs: Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]]
-      # : (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]]) -> void
-      def initialize: (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[ Array[String | Regexp]?, Array[String | Regexp]? | Symbol ]]) -> void
+      # @rbs macros: Macros?
+      # : (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]], ?Macros?) -> void
+      def initialize: (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[ Array[String | Regexp]?, Array[String | Regexp]? | Symbol ]], ?Macros?) -> void
 
       # The bodies that `module_function` with no arguments changes the
       # defs of, from the call to the body's end.
@@ -405,6 +457,35 @@ module Sigfactory
       # @rbs scope: Scope
       # : (Prism::Node?, Scope) -> Array[String | Regexp]?
       def names: (Prism::Node?, Scope) -> Array[String | Regexp]?
+
+      # The texts a string of code is for each call of its def, where the
+      # closed hypothesis holds the def: every part is literal or a read of
+      # one of the def's own required parameters that nothing writes, every
+      # call of the def that the texts make passes a literal name there, and
+      # nothing that runs before the call may set the parameter. nil where
+      # any of that fails, and the string may define any name.
+      # @rbs text: Prism::Node
+      # @rbs call: Prism::CallNode
+      # : (Prism::Node, Prism::CallNode) -> Array[Prism::Node]?
+      def expanded: (Prism::Node, Prism::CallNode) -> Array[Prism::Node]?
+
+      # The def's guard without the defaults of its optional parameters that
+      # are calls with no receiver, no block, and no argument but a symbol
+      # or a number, where the def reads that parameter only after the call:
+      # such a call gets no text to evaluate, and a binding it may return
+      # stays in its parameter, which nothing uses before the call.
+      # @rbs definition: Prism::DefNode
+      # @rbs call: Prism::CallNode
+      # : (Prism::DefNode, Prism::CallNode) -> Guard
+      def held: (Prism::DefNode, Prism::CallNode) -> Guard
+
+      # Whether the def reads a local anywhere that does not start after the
+      # call ends.
+      # @rbs definition: Prism::DefNode
+      # @rbs name: Symbol
+      # @rbs call: Prism::CallNode
+      # : (Prism::DefNode, Symbol, Prism::CallNode) -> bool
+      def read_before?: (Prism::DefNode, Symbol, Prism::CallNode) -> bool
 
       # The method a call runs and the arguments it gets: for a send of a
       # literal name, the named method with the arguments after the name.
