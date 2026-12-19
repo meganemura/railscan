@@ -91,6 +91,37 @@ class FiniteSendsTest < Minitest::Test
     assert_equal [["pack"]], F.sites(texts).map(&:names)
   end
 
+  def test_a_send_inside_define_method_stays_open_when_the_name_is_the_enclosing_parameter
+    texts = { PATH => <<~RUBY }
+      class Crate
+        def self.build(name)
+          define_method(:go) { send(name) }
+        end
+        def self.boot = build(:pack)
+        def pack = 1
+      end
+    RUBY
+    assert_empty F.sites(texts, seen: [seen("build", 5)])
+    assert_equal "define_method around the send", F.opened(texts, seen: [seen("build", 5)]).fetch([PATH, 3])
+  end
+
+  def test_a_private_enclosing_method_still_leaves_the_define_method_send_open
+    texts = { PATH => <<~RUBY }
+      class Crate
+        class << self
+          def build(name)
+            define_method(:go) { send(name) }
+          end
+          def boot = build(:pack)
+          private :build
+        end
+        def pack = 1
+      end
+    RUBY
+    assert_empty F.sites(texts)
+    assert_equal "define_method around the send", F.opened(texts).fetch([PATH, 4])
+  end
+
   def test_a_public_parameter_closes_when_each_call_is_on_self_and_the_checker_reached_it
     texts = { PATH => <<~RUBY }
       class Crate

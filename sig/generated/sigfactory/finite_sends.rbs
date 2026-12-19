@@ -301,8 +301,11 @@ module Sigfactory
       # : (Found, Array[String]) -> void
       def hush_closed: (Found, Array[String]) -> void
 
+      # A send written in a define_method block stays open, whether its
+      # name is the block's own parameter or a parameter of the enclosing
+      # method. The block runs later, on a class the texts may not name.
       # : (Found) -> bool
-      def define_method_selector?: (Found) -> bool
+      def define_method_around?: (Found) -> bool
 
       # : (Found) -> bool
       def class_receiver?: (Found) -> bool

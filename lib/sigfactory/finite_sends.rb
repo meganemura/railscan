@@ -485,7 +485,7 @@ module Sigfactory
         selector = found.selector
         return [nil, "the send name is not a value the texts settle"] unless selector
 
-        if define_method_selector?(found)
+        if define_method_around?(found)
           return [nil, "define_method around the send"]
         end
 
@@ -572,7 +572,7 @@ module Sigfactory
         selector = found.selector
         return [nil, nil] unless selector.is_a?(Prism::LocalVariableReadNode)
 
-        if define_method_selector?(found)
+        if define_method_around?(found)
           return [nil, "define_method around the send"]
         end
 
@@ -760,13 +760,12 @@ module Sigfactory
         end
       end
 
+      # A send written in a define_method block stays open, whether its
+      # name is the block's own parameter or a parameter of the enclosing
+      # method. The block runs later, on a class the texts may not name.
       #: (Found) -> bool
-      def define_method_selector?(found)
-        written = found.scope.defs.last
-        return false unless written&.define_method
-
-        selector = found.selector
-        selector.is_a?(Prism::LocalVariableReadNode) && written.parameters.any? { _1[0] == selector.name.to_s }
+      def define_method_around?(found)
+        found.scope.define_method_param || found.scope.defs.any?(&:define_method)
       end
 
       #: (Found) -> bool
