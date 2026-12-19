@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 # A memo `@x ||= y` is untyped while the checker does not know the old
-# value of @x. With SIGFACTORY_IVAR_MEMO=1 the rounds type it from the
-# variable and the write, and only when those settle every value it returns.
+# value of @x. With SIGFACTORY_IVAR_MEMO=1 the rounds type it as y, and
+# only when every write of @x has y's type and no checked file can write
+# or read @x by a path the checker does not follow.
 require "test_helper"
 require "tmpdir"
 require "hegel"
@@ -89,6 +90,132 @@ class IvarMemoTest < Minitest::Test
         end
         assert_match(/-> untyped\z/, other.strip)
       end
+    end
+  ensure
+    original.nil? ? ENV.delete("SIGFACTORY_IVAR_MEMO") : ENV["SIGFACTORY_IVAR_MEMO"] = original
+  end
+
+  def test_the_rounds_keep_the_memo_untyped_when_a_write_or_a_name_breaks_the_premise
+    Shop.require!(self)
+    original = ENV["SIGFACTORY_IVAR_MEMO"]
+    ENV["SIGFACTORY_IVAR_MEMO"] = "1"
+    {
+      "same class write" => [<<~RUBY, /-> untyped\z/],
+        class ParcelMemo
+          def token
+            @token ||= "t"
+          end
+
+          def mark
+            @token = 1
+          end
+        end
+      RUBY
+      "instance_variable_set" => [<<~RUBY, /-> untyped\z/],
+        class ParcelMemo
+          def token
+            @token ||= "t"
+          end
+
+          def mark
+            instance_variable_set(:@token, 1)
+          end
+        end
+      RUBY
+      "instance_variable_get" => [<<~RUBY, /-> untyped\z/],
+        class ParcelMemo
+          def token
+            @token ||= "t"
+          end
+
+          def held
+            instance_variable_get(:@token)
+          end
+        end
+      RUBY
+      "attr_writer" => [<<~RUBY, /-> untyped\z/],
+        class ParcelMemo
+          attr_writer :token
+
+          def token
+            @token ||= "t"
+          end
+        end
+      RUBY
+      "instance_eval" => [<<~RUBY, /-> untyped\z/],
+        class ParcelMemo
+          def token
+            @token ||= "t"
+          end
+
+          def mark
+            instance_eval("@token = 1")
+          end
+        end
+      RUBY
+      "send with three arguments" => [<<~RUBY, /-> untyped\z/],
+        class ParcelMemo
+          def token
+            @token ||= "t"
+          end
+
+          def mark(name, first, second)
+            send(name, first, second)
+          end
+        end
+      RUBY
+      "send with one argument" => [<<~RUBY, /-> untyped\z/],
+        class ParcelMemo
+          def token
+            @token ||= "t"
+          end
+
+          def mark(name)
+            send(name)
+          end
+        end
+      RUBY
+      "memo of false" => [<<~RUBY, /-> untyped\z/]
+        class ParcelMemo
+          def token
+            @token ||= false
+          end
+        end
+      RUBY
+    }.each do |label, (ruby, wanted)|
+      Dir.mktmpdir do |dir|
+        Shop.copy(dir, database: true)
+        Probe.write(dir, "app/models/parcel_memo.rb", ruby)
+        File.write(File.join(dir, Sigfactory::Init::CONFIG), "\nSigfactory.types_from_bodies = true\n", mode: "a")
+        status, _, err = Shop.sigfactory(dir, "rbs")
+        assert_equal 0, status, "#{label}: #{err}"
+        rbs = File.read(File.join(dir, "sig/sigfactory/parcel_memo.rbs"))
+        token = rbs.lines.find { _1.include?("def token:") }.to_s
+        assert_match wanted, token.strip, "#{label}: #{token}"
+      end
+    end
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir, database: true)
+      Probe.write(dir, "app/models/parcel_memo.rb", <<~RUBY)
+        class ParcelMemo
+          def token
+            @token ||= "t"
+          end
+        end
+      RUBY
+      Probe.write(dir, "app/models/parcel_memo_child.rb", <<~RUBY)
+        class ParcelMemoChild < ParcelMemo
+          def mark
+            @token = 1
+          end
+        end
+      RUBY
+      File.write(File.join(dir, Sigfactory::Init::CONFIG), "\nSigfactory.types_from_bodies = true\n", mode: "a")
+      status, _, err = Shop.sigfactory(dir, "rbs")
+      assert_equal 0, status, "subclass: #{err}"
+      rbs = File.read(File.join(dir, "sig/sigfactory/parcel_memo.rbs"))
+      token = rbs.lines.find { _1.include?("def token:") }.to_s
+      assert_match(/-> untyped\z/, token.strip, "subclass: #{token}")
     end
   ensure
     original.nil? ? ENV.delete("SIGFACTORY_IVAR_MEMO") : ENV["SIGFACTORY_IVAR_MEMO"] = original

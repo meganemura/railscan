@@ -317,11 +317,14 @@ module Sigfactory
     # def for the checker to read, and returns what that def returns.
     # @rbs aliases: Hash[[String, String, bool], String]
     # assignments are the writes of the round, which a memo body needs
-    # when the variable may still be nil (research, `ivar_memo`).
+    # (research, `ivar_memo`). related and mixins name the class family
+    # whose writes of the same variable must have the memo's type.
     # @rbs assignments: Array[Assignment]
     # @rbs ivar_memo: bool
-    # : (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[String, String], String], ?variables: Array[Variable], ?forwards: Hash[[String, String], [String, String]], ?unforwarded: Hash[[String, String], String], ?class_forwards: Hash[[String, String], [String, String]], ?class_unforwarded: Hash[[String, String], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[String, String], String], ?aliases: Hash[[String, String, bool], String], ?assignments: Array[Assignment], ?ivar_memo: bool) -> Array[Decision]
-    def self.decide: (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[ String, String ], String], ?variables: Array[Variable], ?forwards: Hash[[ String, String ], [ String, String ]], ?unforwarded: Hash[[ String, String ], String], ?class_forwards: Hash[[ String, String ], [ String, String ]], ?class_unforwarded: Hash[[ String, String ], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[ String, String ], String], ?aliases: Hash[[ String, String, bool ], String], ?assignments: Array[Assignment], ?ivar_memo: bool) -> Array[Decision]
+    # @rbs related: Hash[String, Array[String]]
+    # @rbs mixins: Receivers::Hierarchy?
+    # : (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[String, String], String], ?variables: Array[Variable], ?forwards: Hash[[String, String], [String, String]], ?unforwarded: Hash[[String, String], String], ?class_forwards: Hash[[String, String], [String, String]], ?class_unforwarded: Hash[[String, String], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[String, String], String], ?aliases: Hash[[String, String, bool], String], ?assignments: Array[Assignment], ?ivar_memo: bool, ?related: Hash[String, Array[String]], ?mixins: Receivers::Hierarchy?) -> Array[Decision]
+    def self.decide: (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[ String, String ], String], ?variables: Array[Variable], ?forwards: Hash[[ String, String ], [ String, String ]], ?unforwarded: Hash[[ String, String ], String], ?class_forwards: Hash[[ String, String ], [ String, String ]], ?class_unforwarded: Hash[[ String, String ], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[ String, String ], String], ?aliases: Hash[[ String, String, bool ], String], ?assignments: Array[Assignment], ?ivar_memo: bool, ?related: Hash[String, Array[String]], ?mixins: Receivers::Hierarchy?) -> Array[Decision]
 
     # One class named from the root, as a type prints it, with whether nil
     # is beside it: `::Parcel`, `::Parcel?`, `::Parcel | nil`.
@@ -363,8 +366,10 @@ module Sigfactory
     # @rbs unfollowed: Set[String]
     # @rbs assignments: Array[Assignment]
     # @rbs ivar_memo: bool
-    # : (Method, Array[Result], Set[String], ?readers: Hash[[String, String], String], ?variables: Hash[[String, String], Variable], ?unfollowed: Set[String], ?assignments: Array[Assignment], ?ivar_memo: bool) -> [String?, String?]
-    def self.verdict: (Method, Array[Result], Set[String], ?readers: Hash[[ String, String ], String], ?variables: Hash[[ String, String ], Variable], ?unfollowed: Set[String], ?assignments: Array[Assignment], ?ivar_memo: bool) -> [ String?, String? ]
+    # @rbs related: Hash[String, Array[String]]
+    # @rbs mixins: Receivers::Hierarchy?
+    # : (Method, Array[Result], Set[String], ?readers: Hash[[String, String], String], ?variables: Hash[[String, String], Variable], ?unfollowed: Set[String], ?assignments: Array[Assignment], ?ivar_memo: bool, ?related: Hash[String, Array[String]], ?mixins: Receivers::Hierarchy?) -> [String?, String?]
+    def self.verdict: (Method, Array[Result], Set[String], ?readers: Hash[[ String, String ], String], ?variables: Hash[[ String, String ], Variable], ?unfollowed: Set[String], ?assignments: Array[Assignment], ?ivar_memo: bool, ?related: Hash[String, Array[String]], ?mixins: Receivers::Hierarchy?) -> [ String?, String? ]
 
     # The variables of the classes, from the writes of one round. declared
     # holds the variables (owner, name) a signature already declares, and
@@ -531,22 +536,35 @@ module Sigfactory
     # statement, a local memo, or `&&=` is left for the checker.
     MEMO_BODY: Regexp
 
-    # Arms that make `@x ||= y` keep the old value or not: nil and false
-    # are the only falsey values, and bool holds false.
-    MEMO_FALSEY: Array[String]
+    # bool holds false, and `@x ||= false` returns only false, so bool is
+    # close rather than the value the method returns. An exact `false` or
+    # `true` may stand.
+    MEMO_CLOSE: Array[String]
 
-    # The result of a memo body, or nil when the variable and the write
-    # do not settle it. When every arm of the variable is truthy, `||=`
-    # returns that variable and never writes. When the variable may be
-    # nil, the write must be typed and every truthy arm of the variable
-    # must be an arm of the write, so the result is the write: nil in the
-    # write stays, and nil in the variable alone does not.
+    # The result of a memo body, or nil when the writes do not settle it.
+    # The checker types `@x ||= y` as y. A truthy old @x has that type
+    # only when every write of @x in the class family is this memo or a
+    # write of the same type, and the rounds typed the variable with no
+    # other truthy arm, so a write the checker does not follow still
+    # refuses. The result is y's type: nil in the variable is replaced
+    # unless y itself may be nil.
     # @rbs method: Method
     # @rbs found: Result
     # @rbs variables: Hash[[String, String], Variable]
     # @rbs assignments: Array[Assignment]
-    # : (Method, Result, Hash[[String, String], Variable], Array[Assignment]) -> String?
-    def self.ivar_memo_type: (Method, Result, Hash[[ String, String ], Variable], Array[Assignment]) -> String?
+    # @rbs related: Hash[String, Array[String]]
+    # @rbs mixins: Receivers::Hierarchy?
+    # : (Method, Result, Hash[[String, String], Variable], Array[Assignment], Hash[String, Array[String]], Receivers::Hierarchy?) -> String?
+    def self.ivar_memo_type: (Method, Result, Hash[[ String, String ], Variable], Array[Assignment], Hash[String, Array[String]], Receivers::Hierarchy?) -> String?
+
+    # The owners whose writes of a variable can land on this class: the
+    # class, the classes it shares objects with, and the modules those
+    # mix in.
+    # @rbs owner: String
+    # @rbs related: Hash[String, Array[String]]
+    # @rbs mixins: Receivers::Hierarchy?
+    # : (String, Hash[String, Array[String]], Receivers::Hierarchy?) -> Array[String]
+    def self.memo_owners: (String, Hash[String, Array[String]], Receivers::Hierarchy?) -> Array[String]
 
     # The arms of a type, with `::String?` read as `::String` and nil.
     # @rbs type: String

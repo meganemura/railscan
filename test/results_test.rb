@@ -52,11 +52,12 @@ class ResultsTest < Minitest::Test
     assert_nil R.decide([method], [memo], variables: [variable], assignments: [written]).first.type
   end
 
-  def test_ivar_memo_takes_the_variable_when_every_arm_is_truthy
+  def test_ivar_memo_takes_the_write_when_every_write_has_that_type
     method = method_of("token")
     memo = result("token", "untyped", body_text: "@token ||= label")
     variable = R::Variable.new(owner: OWNER, name: "@token", type: "::String", reason: nil)
-    assert_equal "::String", R.decide([method], [memo], variables: [variable], ivar_memo: true).first.type
+    written = write("@token", "::String", within: "token")
+    assert_equal "::String", R.decide([method], [memo], variables: [variable], assignments: [written], ivar_memo: true).first.type
   end
 
   def test_ivar_memo_takes_the_write_when_the_variable_may_be_nil
@@ -75,14 +76,19 @@ class ResultsTest < Minitest::Test
     untyped_write = write("@token", "untyped", within: "token")
     other = R::Variable.new(owner: OWNER, name: "@token", type: "::String | ::Integer | nil", reason: nil)
     string_write = write("@token", "::String", within: "token")
+    integer_write = write("@token", "::Integer", within: "mark")
+    child_write = write("@token", "::Integer", within: "mark", owner: "::ParcelChild")
+    bool_write = write("@token", "bool", within: "token")
     assert_nil R.decide([method], [memo], variables: [typed], assignments: [untyped_write], ivar_memo: true).first.type
     assert_nil R.decide([method], [memo], variables: [other], assignments: [string_write], ivar_memo: true).first.type
-    assert_equal "::String | ::Integer", R.decide([method], [memo], variables: [other.with(type: "::String | ::Integer")], ivar_memo: true).first.type
+    assert_nil R.decide([method], [memo], variables: [other.with(type: "::String | ::Integer")], assignments: [string_write, integer_write], ivar_memo: true).first.type
+    assert_nil R.decide([method], [memo], variables: [typed.with(type: "::String")], assignments: [string_write, child_write], related: { OWNER => ["::ParcelChild"] }, ivar_memo: true).first.type
+    assert_nil R.decide([method], [memo.with(body_text: "@token ||= false")], variables: [typed.with(type: "bool")], assignments: [bool_write], ivar_memo: true).first.type
     assert_nil R.decide([method], [memo], ivar_memo: true).first.type
     ["@token &&= \"t\"", "token ||= \"t\"", "ready; @token ||= \"t\""].each do |text|
-      assert_nil R.decide([method], [memo.with(body_text: text)], variables: [typed.with(type: "::String")], ivar_memo: true).first.type
+      assert_nil R.decide([method], [memo.with(body_text: text)], variables: [typed.with(type: "::String")], assignments: [string_write], ivar_memo: true).first.type
     end
-    assert_nil R.decide([method], [memo.with(returns: ["::String"])], variables: [typed.with(type: "::String")], ivar_memo: true).first.type
+    assert_nil R.decide([method], [memo.with(returns: ["::String"])], variables: [typed.with(type: "::String")], assignments: [string_write], ivar_memo: true).first.type
   end
 
   def test_a_method_gets_the_union_of_its_body_and_its_returns

@@ -233,11 +233,14 @@ module Sigfactory
     # def for the checker to read, and returns what that def returns.
     # @rbs aliases: Hash[[String, String, bool], String]
     # assignments are the writes of the round, which a memo body needs
-    # when the variable may still be nil (research, `ivar_memo`).
+    # (research, `ivar_memo`). related and mixins name the class family
+    # whose writes of the same variable must have the memo's type.
     # @rbs assignments: Array[Assignment]
     # @rbs ivar_memo: bool
-    #: (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[String, String], String], ?variables: Array[Variable], ?forwards: Hash[[String, String], [String, String]], ?unforwarded: Hash[[String, String], String], ?class_forwards: Hash[[String, String], [String, String]], ?class_unforwarded: Hash[[String, String], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[String, String], String], ?aliases: Hash[[String, String, bool], String], ?assignments: Array[Assignment], ?ivar_memo: bool) -> Array[Decision]
-    def self.decide(methods, results, in_blocks: [], unfollowed: [], readers: {}, variables: [], forwards: {}, unforwarded: {}, class_forwards: {}, class_unforwarded: {}, delegations: [], undelegated: nil, nil_answers: Set.new, written: {}, aliases: {}, assignments: [], ivar_memo: false)
+    # @rbs related: Hash[String, Array[String]]
+    # @rbs mixins: Receivers::Hierarchy?
+    #: (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[String, String], String], ?variables: Array[Variable], ?forwards: Hash[[String, String], [String, String]], ?unforwarded: Hash[[String, String], String], ?class_forwards: Hash[[String, String], [String, String]], ?class_unforwarded: Hash[[String, String], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[String, String], String], ?aliases: Hash[[String, String, bool], String], ?assignments: Array[Assignment], ?ivar_memo: bool, ?related: Hash[String, Array[String]], ?mixins: Receivers::Hierarchy?) -> Array[Decision]
+    def self.decide(methods, results, in_blocks: [], unfollowed: [], readers: {}, variables: [], forwards: {}, unforwarded: {}, class_forwards: {}, class_unforwarded: {}, delegations: [], undelegated: nil, nil_answers: Set.new, written: {}, aliases: {}, assignments: [], ivar_memo: false, related: {}, mixins: nil)
       read = results.group_by { [_1.owner, _1.name, _1.singleton] }
       held = variables.to_h { [[_1.owner, _1.name], _1] } #: Hash[[String, String], Variable]
       blocks = in_blocks.to_set
@@ -245,7 +248,7 @@ module Sigfactory
       decided = methods.filter_map do |method|
         next if method.declared || method.overloaded || (method.name == "initialize" && !method.singleton)
 
-        type, reason = verdict(method, read.fetch([method.owner, method.name, method.singleton], []), blocks, readers:, variables: held, unfollowed: reassigned, assignments:, ivar_memo:)
+        type, reason = verdict(method, read.fetch([method.owner, method.name, method.singleton], []), blocks, readers:, variables: held, unfollowed: reassigned, assignments:, ivar_memo:, related:, mixins:)
         [method, Decision.new(owner: method.owner, name: method.name, singleton: method.singleton, type: type, reason: reason, pure: false)]
       end #: Array[[Method, Decision]]
       types = decided.to_h { |pair| [[pair[0].owner, pair[0].name, pair[0].singleton], pair[1].type] } #: Hash[[String, String, bool], String?]
@@ -437,8 +440,10 @@ module Sigfactory
     # @rbs unfollowed: Set[String]
     # @rbs assignments: Array[Assignment]
     # @rbs ivar_memo: bool
-    #: (Method, Array[Result], Set[String], ?readers: Hash[[String, String], String], ?variables: Hash[[String, String], Variable], ?unfollowed: Set[String], ?assignments: Array[Assignment], ?ivar_memo: bool) -> [String?, String?]
-    def self.verdict(method, defs, blocks, readers: {}, variables: {}, unfollowed: Set.new, assignments: [], ivar_memo: false)
+    # @rbs related: Hash[String, Array[String]]
+    # @rbs mixins: Receivers::Hierarchy?
+    #: (Method, Array[Result], Set[String], ?readers: Hash[[String, String], String], ?variables: Hash[[String, String], Variable], ?unfollowed: Set[String], ?assignments: Array[Assignment], ?ivar_memo: bool, ?related: Hash[String, Array[String]], ?mixins: Receivers::Hierarchy?) -> [String?, String?]
+    def self.verdict(method, defs, blocks, readers: {}, variables: {}, unfollowed: Set.new, assignments: [], ivar_memo: false, related: {}, mixins: nil)
       left = "so sigfactory leaves its result untyped"
       if method.library
         overridden = "#{method.library}#{method.singleton ? "." : "#"}#{method.name}"
@@ -450,7 +455,7 @@ module Sigfactory
         # app's class gets what the body gives. Both hold when every arm
         # of the body's type is one the declaration's result holds, for
         # each overload a caller may pick.
-        type, reason = verdict(method.with(library: nil, bounds: nil), defs, blocks, readers:, variables:, unfollowed:, assignments:, ivar_memo:)
+        type, reason = verdict(method.with(library: nil, bounds: nil), defs, blocks, readers:, variables:, unfollowed:, assignments:, ivar_memo:, related:, mixins:)
         return [type, reason] unless type
         return [type, nil] if bounds.all? { fits?(type, _1) }
 
@@ -481,12 +486,13 @@ module Sigfactory
         end
       end
 
-      # Research (ivar_memo): the checker leaves `@x ||= y` untyped because
-      # it does not know the old value of @x, even when the rounds have
-      # already typed @x and the write. A type is given only when those
-      # two settle every value the expression can return.
+      # Research (ivar_memo): the checker types `@x ||= y` as y and ignores
+      # the old value of @x. The result is y's type only when every write
+      # of @x in the class family is this memo or a write of y's type, and
+      # the variable is typed with no other truthy arm, so a write the
+      # checker does not see still keeps the method untyped.
       if ivar_memo && !method.singleton && found.body == "untyped" && found.returns.empty?
-        recovered = ivar_memo_type(method, found, variables, assignments)
+        recovered = ivar_memo_type(method, found, variables, assignments, related, mixins)
         if recovered
           return [nil, "its result would be `#{recovered}`: #{KEYS_LOST} (the def at #{place}), #{left}"] if found.built && keys_lost?(recovered)
 
@@ -915,40 +921,66 @@ module Sigfactory
     # statement, a local memo, or `&&=` is left for the checker.
     MEMO_BODY = /\A(@[a-z_]\w*)\s*\|\|=\s*.+\z/ #: Regexp
 
-    # Arms that make `@x ||= y` keep the old value or not: nil and false
-    # are the only falsey values, and bool holds false.
-    MEMO_FALSEY = %w[nil false bool].freeze #: Array[String]
+    # bool holds false, and `@x ||= false` returns only false, so bool is
+    # close rather than the value the method returns. An exact `false` or
+    # `true` may stand.
+    MEMO_CLOSE = %w[bool].freeze #: Array[String]
 
-    # The result of a memo body, or nil when the variable and the write
-    # do not settle it. When every arm of the variable is truthy, `||=`
-    # returns that variable and never writes. When the variable may be
-    # nil, the write must be typed and every truthy arm of the variable
-    # must be an arm of the write, so the result is the write: nil in the
-    # write stays, and nil in the variable alone does not.
+    # The result of a memo body, or nil when the writes do not settle it.
+    # The checker types `@x ||= y` as y. A truthy old @x has that type
+    # only when every write of @x in the class family is this memo or a
+    # write of the same type, and the rounds typed the variable with no
+    # other truthy arm, so a write the checker does not follow still
+    # refuses. The result is y's type: nil in the variable is replaced
+    # unless y itself may be nil.
     # @rbs method: Method
     # @rbs found: Result
     # @rbs variables: Hash[[String, String], Variable]
     # @rbs assignments: Array[Assignment]
-    #: (Method, Result, Hash[[String, String], Variable], Array[Assignment]) -> String?
-    def self.ivar_memo_type(method, found, variables, assignments)
+    # @rbs related: Hash[String, Array[String]]
+    # @rbs mixins: Receivers::Hierarchy?
+    #: (Method, Result, Hash[[String, String], Variable], Array[Assignment], Hash[String, Array[String]], Receivers::Hierarchy?) -> String?
+    def self.ivar_memo_type(method, found, variables, assignments, related, mixins)
       memo = MEMO_BODY.match(found.body_text.to_s) or return
       ivar = memo[1].to_s
       previous = variables[[method.owner, ivar]]&.type
       return unless previous && unwritten(previous).nil?
 
-      prev_arms = memo_arms(previous)
-      return previous if (prev_arms & MEMO_FALSEY).empty?
+      owners = memo_owners(method.owner, related, mixins)
+      writes = assignments.select { owners.include?(_1.owner.to_s) && _1.name == ivar }
+      mine = writes.select { _1.owner.to_s == method.owner && _1.within == method.name && _1.singleton == method.singleton }
+      return if mine.empty?
 
-      writes = assignments.select { _1.owner.to_s == method.owner && _1.name == ivar && _1.within == method.name && _1.singleton == method.singleton }
-      return if writes.empty?
-
-      written = union(writes.map(&:type))
+      written = union(mine.map(&:type))
       return if unwritten(written)
+      return if memo_arms(written).intersect?(MEMO_CLOSE)
 
-      write_arms = memo_arms(written)
-      return unless ((prev_arms - ["nil"]) - write_arms).empty?
+      wanted = memo_arms(written)
+      # A truthy old value has y's type only when every arm the rounds
+      # gave the variable is nil, false, or an arm of that write.
+      return unless ((memo_arms(previous) - %w[nil false]) - wanted).empty?
+
+      writes.each do |write|
+        return if unwritten(write.type)
+        return unless (memo_arms(write.type) - wanted).empty?
+      end
 
       written
+    end
+
+    # The owners whose writes of a variable can land on this class: the
+    # class, the classes it shares objects with, and the modules those
+    # mix in.
+    # @rbs owner: String
+    # @rbs related: Hash[String, Array[String]]
+    # @rbs mixins: Receivers::Hierarchy?
+    #: (String, Hash[String, Array[String]], Receivers::Hierarchy?) -> Array[String]
+    def self.memo_owners(owner, related, mixins)
+      family = [owner, *related.fetch(owner, [])]
+      return family unless mixins
+
+      mixed = mixed_modules(mixins, family.map { _1.delete_prefix("::") })
+      family + mixed.map { |name| name.start_with?("::") ? name : "::#{name}" }
     end
 
     # The arms of a type, with `::String?` read as `::String` and nil.

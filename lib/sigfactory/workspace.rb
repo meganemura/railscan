@@ -1146,6 +1146,51 @@ module Sigfactory
       [names, all, own]
     end
 
+    # Names whose presence means a checked file can write or read an
+    # instance variable by a path the checker does not follow.
+    MEMO_NAMED = %w[
+      instance_variable_set instance_variable_get
+      instance_eval class_eval module_eval eval
+      instance_exec class_exec module_exec
+      binding
+    ].freeze #: Array[String]
+
+    MEMO_SENDS = %i[send public_send __send__].freeze #: Array[Symbol]
+
+    # Research (ivar_memo): a memo is typed only when no checked file
+    # names instance_variable_set, instance_variable_get, an eval or
+    # exec, or binding, and none makes a send whose name the text does
+    # not give. Any of those can leave an old value the writes do not
+    # show, so the switch stays off for the run.
+    # @rbs texts: Hash[String, String]
+    #: (Hash[String, String]) -> bool
+    def self.memo_open?(texts)
+      texts.each_value.any? { memo_open_in?(_1) }
+    end
+
+    # @rbs text: String
+    #: (String) -> bool
+    def self.memo_open_in?(text)
+      parsed = Prism.parse(text)
+      return true unless parsed.success?
+
+      queue = [parsed.value] #: Array[Prism::Node]
+      while (node = queue.pop)
+        case node
+        when Prism::CallNode
+          return true if MEMO_NAMED.include?(node.name.to_s)
+          if MEMO_SENDS.include?(node.name)
+            first = node.arguments&.arguments&.first
+            return true unless first.is_a?(Prism::SymbolNode) || first.is_a?(Prism::StringNode)
+          end
+        when Prism::SymbolNode, Prism::StringNode
+          return true if MEMO_NAMED.include?(node.unescaped)
+        end
+        queue.concat(node.compact_child_nodes)
+      end
+      false
+    end
+
     # Research, for the closed-world rule: each word of the app's files
     # whose calls the rounds do not weigh (templates, and code files the
     # check does not read), with the first path that holds it.
@@ -1274,6 +1319,9 @@ module Sigfactory
       reads = checked.flat_map { |path| Outline.variable_reads(File.read(File.join(@root, path), encoding: "UTF-8")).map { |line, written, read| [path, line, written, read] } } #: Array[[String, Integer, String, String]]
       texts = checked.to_h { |path| [path, File.read(File.join(@root, path), encoding: "UTF-8")] }
       hierarchy = receivers(texts.values, facts)
+      # Research (ivar_memo): a file that can write or read a variable
+      # the checker does not follow keeps every memo of the run untyped.
+      memo_open = Workspace.memo_open?(texts)
       shadows = PlainShadows.new(texts, hierarchy) if plain?
       # A def whose name the texts define again on its owner is not
       # evidence of what a call returns: Ruby keeps the last definition.
@@ -1352,7 +1400,8 @@ module Sigfactory
           methods: Results.decide(methods, results, in_blocks: in_blocks, unfollowed: unfollowed, readers: readers, variables: variables, forwards: forwards, unforwarded: unforwarded,
                                    class_forwards: class_forwards, class_unforwarded: class_unforwarded,
                                    delegations: delegations, undelegated: undelegated, nil_answers: nil_methods, written: readers_written, aliases: aliases,
-                                   assignments: assignments, ivar_memo: ENV["SIGFACTORY_IVAR_MEMO"] == "1") +
+                                   assignments: assignments, ivar_memo: ENV["SIGFACTORY_IVAR_MEMO"] == "1" && !memo_open,
+                                   related: related, mixins: hierarchy) +
                    CurrentAttributes.decide(current, reached, names, unchecked, read_only: hash_reads),
           variables: variables,
           parameters: Parameters.decide(takers, reached, names, unchecked: unchecked) +
