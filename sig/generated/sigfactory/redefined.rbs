@@ -226,6 +226,18 @@ module Sigfactory
     # : (Array[Prism::Node]) -> bool
     def self.runner_objects?: (Array[Prism::Node]) -> bool
 
+    # The node kinds whose parts may or may not run.
+    CONDITIONS: Array[Class]
+
+    # The offsets of a text's statements that may not run whenever the
+    # text loads: under a condition, a loop, `&&` or `||`, a rescue
+    # modifier, a safe navigation call, in a begin with a rescue (a
+    # statement before it may raise), and after a `return` at the top of
+    # the file, which can end the load.
+    # @rbs tree: Prism::Node
+    # : (Prism::Node) -> Array[Range[Integer]]
+    def self.guarded: (Prism::Node) -> Array[Range[Integer]]
+
     # The constants written once in all the texts, each to a frozen
     # literal array, by name. A constant written twice, anywhere,
     # settles nothing.

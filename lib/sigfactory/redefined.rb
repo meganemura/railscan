@@ -149,7 +149,13 @@ module Sigfactory
       reasons = {} #: Hash[[String, Integer], String]
       loaded = boot ? boot.loaded.to_set : Set.new #: Set[String]
       live = boot ? boot.live.to_set : Set.new #: Set[String]
-      ran = ->(definition) { definition.settled && loaded.include?(definition.path) } #: ^(Definition) -> bool
+      # A boot ran one environment with one set of flags: a statement a
+      # condition guards may not run in another, so only one that runs
+      # whenever its file loads is read from the boot.
+      guarded = boot ? trees.to_h { |path, tree| [path, guarded(tree)] } : {} #: Hash[String, Array[Range[Integer]]]
+      ran = ->(definition) do
+        definition.settled && loaded.include?(definition.path) && guarded.fetch(definition.path, []).none? { _1.cover?(definition.offset) }
+      end #: ^(Definition) -> bool
       found.select(&:def).each do |mine|
         booted = boot && ran.(mine)
         if boot && booted
@@ -264,6 +270,38 @@ module Sigfactory
         else false
         end
       end
+    end
+
+    # The node kinds whose parts may or may not run.
+    CONDITIONS = [Prism::IfNode, Prism::UnlessNode, Prism::CaseNode, Prism::CaseMatchNode, Prism::WhileNode, Prism::UntilNode,
+                  Prism::ForNode, Prism::AndNode, Prism::OrNode, Prism::RescueModifierNode].freeze #: Array[Class]
+
+    # The offsets of a text's statements that may not run whenever the
+    # text loads: under a condition, a loop, `&&` or `||`, a rescue
+    # modifier, a safe navigation call, in a begin with a rescue (a
+    # statement before it may raise), and after a `return` at the top of
+    # the file, which can end the load.
+    # @rbs tree: Prism::Node
+    #: (Prism::Node) -> Array[Range[Integer]]
+    def self.guarded(tree)
+      found = [] #: Array[Range[Integer]]
+      nodes = [tree] #: Array[Prism::Node]
+      nodes.each do |node|
+        nodes.concat(node.compact_child_nodes)
+        hit = CONDITIONS.any? { node.is_a?(_1) } ||
+              (node.is_a?(Prism::BeginNode) && node.rescue_clause) ||
+              (node.is_a?(Prism::CallNode) && node.safe_navigation?)
+        found << (node.location.start_offset...node.location.end_offset) if hit
+      end
+      # A return outside a def, a block, or a lambda ends the file's load.
+      outer = [tree] #: Array[Prism::Node]
+      outer.each do |node|
+        next if node.is_a?(Prism::DefNode) || node.is_a?(Prism::BlockNode) || node.is_a?(Prism::LambdaNode)
+
+        found << (node.location.start_offset...tree.location.end_offset) if node.is_a?(Prism::ReturnNode)
+        outer.concat(node.compact_child_nodes)
+      end
+      found
     end
 
     # The constants written once in all the texts, each to a frozen
