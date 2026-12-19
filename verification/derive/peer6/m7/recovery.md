@@ -97,3 +97,13 @@ none is left, `writesKeepSlot` holds inside the gem and the row names the
 narrower premise `outside_writers`: no code outside the gem stores into the
 variable. `Const.new` returning an instance of `Const` is a second premise
 the script does not check. No row is marked recovered.
+
+## Calls typed bot
+
+`typedExitsBound` in RecoveryEffects.lean: when each statement the checker
+typed as bot diverges (`honest_bot`), the typed exits and the last value
+bound the result. The example shows a bot that returns, as `loop` does on
+StopIteration, breaks the bound. `bot_calls.rb` counts the unproven H12
+bodies whose only bot candidates are `raise` and `fail`: 652 of the 4,947
+rows whose gem source was at hand. For those, `honest_bot` holds when the
+checker's call record says the call reached Kernel#raise or Kernel#fail.

@@ -130,3 +130,67 @@ example : truthyVal (.str "a") ∧ ¬ unionBound isInt [()] () (Val.str "a") := 
 #print axioms writesKeepSlot
 #print axioms hitsFromSlot
 end RecoveryEffects
+
+namespace RecoveryEffects
+
+/-!
+A body withholds its result when a call in it types as bot
+(Project#partial_result?), because a bot that is not honest can let a
+value out that no exit type covers: `loop` returns StopIteration#result.
+A call that reaches Kernel#raise never continues. The premise `honest_bot`
+says so, and then the typed exits bound the result.
+-/
+
+variable {V : Type}
+
+/-- What one statement does when it runs. -/
+inductive Outcome (V : Type)
+  | next
+  | exit (v : V)
+  | diverge
+
+/-- The value a sequence returns, or none when it diverges. A sequence
+that runs to its end returns `last`. -/
+def runSeq (last : V) : List (Outcome V) → Option V
+  | [] => some last
+  | .next :: rest => runSeq last rest
+  | .exit v :: _ => some v
+  | .diverge :: _ => none
+
+/-- A statement the checker typed as bot. If it is honest, it diverges. -/
+def honest (typedBot : Bool) (o : Outcome V) : Prop :=
+  typedBot = true → o = .diverge
+
+theorem typedExitsBound {ok : V → Prop} {last : V}
+    (stmts : List (Bool × Outcome V))
+    (lastOk : ok last)
+    (exits : ∀ p ∈ stmts, p.1 = false → ∀ v, p.2 = .exit v → ok v)
+    (honestBot : ∀ p ∈ stmts, honest p.1 p.2) :
+    ∀ v, runSeq last (stmts.map Prod.snd) = some v → ok v := by
+  induction stmts with
+  | nil => intro v h; simp [runSeq] at h; exact h ▸ lastOk
+  | cons p ps ih =>
+    intro v h
+    obtain ⟨b, o⟩ := p
+    have hon := honestBot (b, o) (by simp)
+    cases o with
+    | next =>
+      exact ih (fun q m => exits q (by simp [m])) (fun q m => honestBot q (by simp [m])) v
+        (by simpa [runSeq] using h)
+    | exit w =>
+      cases b with
+      | true => exact absurd (hon rfl) (by simp)
+      | false =>
+        simp [runSeq] at h
+        exact h ▸ exits (false, .exit w) (by simp) rfl w rfl
+    | diverge => simp [runSeq] at h
+
+/-- Without `honest_bot`: a statement typed bot that returns, as loop does
+on StopIteration, lets out a value that no typed exit covers. -/
+example : runSeq (V := Nat) 1 [Outcome.exit 7] = some 7 ∧ ¬ honest true (Outcome.exit (7 : Nat)) := by
+  refine ⟨rfl, ?_⟩
+  intro h
+  cases h rfl
+
+#print axioms typedExitsBound
+end RecoveryEffects
