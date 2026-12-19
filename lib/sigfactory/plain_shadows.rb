@@ -143,10 +143,13 @@ module Sigfactory
         writes = Hash.new(0) #: Hash[Symbol, Integer]
         values = {} #: Hash[Symbol, Prism::Node]
         reads = [] #: Array[Prism::LocalVariableReadNode]
+        opaque = false
         inner = [node.parameters, node.body].compact #: Array[Prism::Node]
         inner.each do |child|
           case child
           when Prism::DefNode then next
+          # A binding or an eval of a string can write any local.
+          when Prism::CallNode then opaque = true if %i[binding eval].include?(child.name)
           when Prism::LocalVariableWriteNode
             writes[child.name] += 1
             values[child.name] = child.value
@@ -161,7 +164,7 @@ module Sigfactory
         end
         reads.each do |read|
           value = values[read.name]
-          next unless writes[read.name] == 1 && value
+          next unless !opaque && writes[read.name] == 1 && value
           next unless value.is_a?(Prism::CallNode) || value.is_a?(Prism::ConstantReadNode) || value.is_a?(Prism::ConstantPathNode)
 
           bound[read.location.start_offset] = value
