@@ -227,9 +227,14 @@ module Contracts
       # _extract_redirect_to_status: a class or module of the app that
       # answers the name ahead of that method's owner changes what the
       # body gives, and the signatures, which declare the method on the
-      # owner, do not show it, so the gem withholds the type there.
-      def gives(method = nil, type = nil, by: nil, defined_by: nil, shape: nil, reads: nil, writers: [], through: nil, keeps: nil, generator: nil, expands: nil, answered_by: nil,
-                registry: nil, partial: false, assumes: [], calls: [])
+# owner, do not show it, so the gem withholds the type there.
+# `closed: true` says that the type holds only where nothing may
+# answer the name, or a name of calls:, ahead of the bodies after the
+# app booted, which the booted app cannot show: the gem then asks the
+# checked code on each run (ClosedWorld.may_answer_ahead?) and
+# withholds the type where it may, in place of an `assumes` line.
+def gives(method = nil, type = nil, by: nil, defined_by: nil, shape: nil, reads: nil, writers: [], through: nil, keeps: nil, generator: nil, expands: nil, answered_by: nil,
+                registry: nil, partial: false, assumes: [], calls: [], closed: false)
         return @gives if method.nil? && type.nil? && by.nil?
 
         form = if answered_by then ANSWERED_METHOD
@@ -276,7 +281,9 @@ module Contracts
         calls = Array(calls)
         raise ArgumentError, "gives #{method}: calls: names methods of by: that its bodies call on self, as Owner#name" unless calls.all? { by.include?(_1) && _1.match?(/\A[A-Z]\w*(?:::[A-Z]\w*)*#[^\s#.]+\z/) }
 
-        @gives << { method:, type:, by:, defined_by:, shape:, reads:, writers:, through:, keeps:, generator:, expands:, answered_by:, registry:, partial:, assumes:, calls: }
+        raise ArgumentError, "gives #{method}: closed: is true or false" unless [true, false].include?(closed)
+
+        @gives << { method:, type:, by:, defined_by:, shape:, reads:, writers:, through:, keeps:, generator:, expands:, answered_by:, registry:, partial:, assumes:, calls:, closed: }
 
       end
 

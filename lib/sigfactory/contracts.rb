@@ -132,6 +132,15 @@ module Sigfactory
 # the entry must give too. Such a member is answered by an ancestor of a
 # class made for each model.
 #
+# closed says that the bodies the type stands on are the ones a call
+# reaches only where nothing the boot did not run may answer the name, or
+# a name of calls, ahead of them: a module the app mixes in later, in a
+# def or a block that runs when called, may define any name, and the
+# booted app, which shows what answers ahead at boot, cannot see it. So
+# the type is withheld where ClosedWorld.may_answer_ahead? says the
+# checked code may do that, and the premise is checked on every run in
+# place of being assumed.
+#
 # partial says that type answers only the calls that name one value of
 # its expansion, as FactoryBot's `create(:user)` names one factory. Such
 # members of one method join: Signatures writes their overloads, in the
@@ -156,7 +165,8 @@ Member = Data.define(
   :by, #: Array[String]
   :registry, #: String?
   :partial, #: bool
-  :calls #: Array[String]
+  :calls, #: Array[String]
+  :closed #: bool
 )
 
 class Member
@@ -178,8 +188,9 @@ class Member
   # @rbs registry: String?
   # @rbs partial: bool
   # @rbs calls: Array[String]
-  #: (owner: String, name: String, gem: String, path: String, shape: String, type: String, defined_by: String?, statement: String?, reads: String?, reaches: String?, writers: Array[String], generator: String?, expands: String?, ?answered_by: String?, ?by: Array[String], ?registry: String?, ?partial: bool, ?calls: Array[String]) -> void
-  def initialize(owner:, name:, gem:, path:, shape:, type:, defined_by:, statement:, reads:, reaches:, writers:, generator:, expands:, answered_by: nil, by: [], registry: nil, partial: false, calls: []) = super
+  # @rbs closed: bool
+  #: (owner: String, name: String, gem: String, path: String, shape: String, type: String, defined_by: String?, statement: String?, reads: String?, reaches: String?, writers: Array[String], generator: String?, expands: String?, ?answered_by: String?, ?by: Array[String], ?registry: String?, ?partial: bool, ?calls: Array[String], ?closed: bool) -> void
+  def initialize(owner:, name:, gem:, path:, shape:, type:, defined_by:, statement:, reads:, reaches:, writers:, generator:, expands:, answered_by: nil, by: [], registry: nil, partial: false, calls: [], closed: false) = super
 
   # How a `by:` list names the method.
   #: () -> String
@@ -754,7 +765,8 @@ end
                                answered_by: optional(member, "answered_by", typed_at),
                                by: list(member["by"], "#{typed_at}.by").map { string(_1, "#{typed_at}.by") },
                                registry: optional(member, "registry", typed_at), partial: member.key?("partial") ? boolean(member["partial"], "#{typed_at}.partial") : false,
-                               calls: member.key?("calls") ? list(member["calls"], "#{typed_at}.calls").map { string(_1, "#{typed_at}.calls") } : [])
+                               calls: member.key?("calls") ? list(member["calls"], "#{typed_at}.calls").map { string(_1, "#{typed_at}.calls") } : [],
+                               closed: member.key?("closed") ? boolean(member["closed"], "#{typed_at}.closed") : false)
             # A template is filled by the app's values. A member that is no
             # template and names an expansion is gated by it: it stands once
             # where the app holds a value and not where it holds none.

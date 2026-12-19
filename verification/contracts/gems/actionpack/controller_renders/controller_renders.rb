@@ -82,7 +82,7 @@ module Contracts
       "under the extensions of every template under the view paths of its controllers, and ERB's erb_implementation is Action View's Erubi " \
       "(the plain_renders gate); where not, render keeps the skeleton's type"
     observed_by "controller_renders_conformance"
-    assumes "no module defines render ahead of Action Pack's in a controller where the booted app cannot see it"
+    assumes "no gem mixes a module into a controller after the app booted that defines render; what the app's own code may mix in or define later, the gem asks the checked code on each run (closed: true)"
     assumes "no helper a template calls replaces the view's buffer without putting it back, and no controller adds a view path after the app booted"
 
     # The keys the first overload takes. A render that passes another key,
@@ -99,7 +99,7 @@ module Contracts
       by: ["ActionController::Instrumentation#render", "ActionController::Rendering#render", "AbstractController::Rendering#render",
            "ActionController::Rendering#render_to_body", "ActionController::Renderers#render_to_body", "ActionView::Rendering#render_to_body",
            "ActionView::Rendering#_render_template", "ActionController::Streaming#_render_template", "ActionView::Template#render"],
-      expands: "plain_renders"
+      expands: "plain_renders", closed: true
 
     # What the conformance must see: the class of what each render gave,
     # and whether it is the body of the response.

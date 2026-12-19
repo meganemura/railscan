@@ -46,7 +46,7 @@ module Contracts
     stands_on "rack", "lib/rack/utils.rb" => ["Rack::Utils#status_code: SYMBOL_TO_STATUS_CODE.fetch(status) do", "Rack::Utils#status_code: status.to_i"]
     at_run_time "Rack::Utils::SYMBOL_TO_STATUS_CODE", free: "a symbol it does not hold raises, so a returning call gives an Integer either way"
     observed_by "controller_results_conformance"
-    assumes "no module of the app or a gem defines redirect_to, head, or _extract_redirect_to_status ahead of Action Pack's in a controller; the gem withholds the type where the booted app shows one"
+    assumes "no gem mixes a module into a controller after the app booted that defines redirect_to, head, or _extract_redirect_to_status; what the booted app holds ahead, the gem reads, and what the app's own code may mix in or define later, it asks the checked code on each run (closed: true)"
 
     REDIRECT = ["ActionController::Redirecting#redirect_to", "ActionController::Redirecting#_extract_redirect_to_status"].freeze
     gives "ActionController::Instrumentation#redirect_to", "(*untyped) -> ::Integer",
@@ -54,13 +54,13 @@ module Contracts
       # The status is what _extract_redirect_to_status gives, a private
       # method a controller can override, as one that returns the String
       # "302" does: the signatures do not show a private override.
-      calls: ["ActionController::Redirecting#_extract_redirect_to_status"]
+      calls: ["ActionController::Redirecting#_extract_redirect_to_status"], closed: true
     # redirect_back_or_to ends with a redirect_to on self in both branches,
     # which reaches the instrumented one first.
     gives "ActionController::Redirecting#redirect_back_or_to", "(untyped fallback_location, ?allow_other_host: untyped, **untyped) -> ::Integer",
       by: ["ActionController::Redirecting#redirect_back_or_to", "ActionController::Instrumentation#redirect_to", "ActionController::Flash#redirect_to", *REDIRECT],
-      calls: ["ActionController::Instrumentation#redirect_to", "ActionController::Redirecting#_extract_redirect_to_status"]
-    gives "ActionController::Head#head", "(untyped status, ?untyped options) -> true", by: ["ActionController::Head#head"]
+      calls: ["ActionController::Instrumentation#redirect_to", "ActionController::Redirecting#_extract_redirect_to_status"], closed: true
+    gives "ActionController::Head#head", "(untyped status, ?untyped options) -> true", by: ["ActionController::Head#head"], closed: true
 
     # What the conformance must see: the result of each call on a
     # controller of its own, and the status the response got.
