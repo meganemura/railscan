@@ -420,7 +420,36 @@ end
     # @rbs contracts: Array[Contract]
     #: (Array[Contract]) -> Hash[[String, String], String]
     def self.answering(contracts)
-      contracts.flat_map(&:typed).filter_map { (ancestor = _1.answered_by) && [[_1.owner, _1.name], ancestor] }.to_h
+      rows = contracts.flat_map(&:typed).filter_map { (ancestor = _1.answered_by) && [[_1.owner, _1.name], ancestor] }
+      # A call on the member's own owner is asked about the def that
+      # owner answers it with, as each job class answers new with Class's.
+      contracts.flat_map(&:typed).each do |member|
+        member.calls.each do |call|
+          ancestor = called_ancestor(member, call) or next
+          rows << [[member.owner, call.partition("#").last], ancestor]
+        end
+      end
+      rows.to_h
+    end
+
+    # The class or module whose def answers a call a member's bodies make
+    # on self where the call names the member's own owner, a class the
+    # library makes or fills for each value, as perform_later calls
+    # job_or_instantiate and new on each job class: the module by names
+    # for that name, or else, on a class's own object, Class, whose new
+    # Ruby gives every class. nil for a call on a named library owner,
+    # which answers with its own def, and for a member with no answered_by.
+    # @rbs member: Member
+    # @rbs call: String
+    #: (Member, String) -> String?
+    def self.called_ancestor(member, call)
+      owner, name = call.split("#", 2)
+      return nil unless member.answered_by && owner == member.owner
+
+      read = member.by.find { _1.end_with?("##{name}") }
+      return read.partition("#").first if read
+
+      member.owner.end_with?("::<<self") ? "Class" : nil
     end
 
 
@@ -500,14 +529,15 @@ end
       return [member] unless source
 
       values = expansions&.fetch(source, nil) || [] #: Array[Hash[String, String]]
-      named = [member.owner, member.name, member.type, member.reaches.to_s, *member.by].join.scan(/%\{(\w+)\}/).flatten.uniq
+      named = [member.owner, member.name, member.type, member.reaches.to_s, *member.by, *member.calls].join.scan(/%\{(\w+)\}/).flatten.uniq
       values.filter_map do |value|
         next unless named.all? { value.key?(_1) }
 
         fill = value.to_h { [_1.to_sym, _2] }
         reaches = member.reaches
         member.with(owner: format(member.owner, **fill), name: format(member.name, **fill), type: format(member.type, **fill),
-                    reaches: reaches && format(reaches, **fill), by: member.by.map { format(_1, **fill) }, expands: nil)
+                    reaches: reaches && format(reaches, **fill), by: member.by.map { format(_1, **fill) },
+                    calls: member.calls.map { format(_1, **fill) }, expands: nil)
       end
     end
 

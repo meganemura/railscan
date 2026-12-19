@@ -34,12 +34,17 @@ module Contracts
     assumes "a job class answers perform_later, and a job answers enqueue, with Active Job's own defs; the gem withholds the type where the app holds another",
       "a job class's new gives an instance of that class, as Class#new does"
 
+    # perform_later calls job_or_instantiate on the job class, which
+    # calls new on it: a def of either the job's own object answers ahead
+    # of Active Job's or Class's, as `def self.new` or a module the job
+    # extends, can make another object, so it takes the type away.
     PERFORM_LATER = "(*untyped, **untyped) ?{ (::%{job}) -> untyped } -> (::%{job} | false)"
     ENQUEUE = "(?untyped options) -> (::%{job} | false)"
     ENQUEUE_BY = ["ActiveJob::Enqueuing#enqueue"].freeze
 
     gives "%{job}::<<self#perform_later", PERFORM_LATER, expands: "jobs", answered_by: "ActiveJob::Enqueuing::ClassMethods",
-      by: ["ActiveJob::Enqueuing::ClassMethods#perform_later", "ActiveJob::Enqueuing::ClassMethods#job_or_instantiate", *ENQUEUE_BY]
+      by: ["ActiveJob::Enqueuing::ClassMethods#perform_later", "ActiveJob::Enqueuing::ClassMethods#job_or_instantiate", *ENQUEUE_BY],
+      calls: ["%{job}::<<self#job_or_instantiate", "%{job}::<<self#new"]
     gives "%{job}#enqueue", ENQUEUE, expands: "jobs", answered_by: "ActiveJob::Enqueuing", by: ENQUEUE_BY
 
     # What each call of the conformance gives: the class of the value,

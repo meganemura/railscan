@@ -465,6 +465,18 @@ module Sigfactory
     # : (Array[Contract]) -> Hash[[String, String], String]
     def self.answering: (Array[Contract]) -> Hash[[ String, String ], String]
 
+    # The class or module whose def answers a call a member's bodies make
+    # on self where the call names the member's own owner, a class the
+    # library makes or fills for each value, as perform_later calls
+    # job_or_instantiate and new on each job class: the module by names
+    # for that name, or else, on a class's own object, Class, whose new
+    # Ruby gives every class. nil for a call on a named library owner,
+    # which answers with its own def, and for a member with no answered_by.
+    # @rbs member: Member
+    # @rbs call: String
+    # : (Member, String) -> String?
+    def self.called_ancestor: (Member, String) -> String?
+
     # Each contract with its template members filled by the app's values:
     # one member for each value the app gave, none where it gave none. A
     # member that is no template stays as it is.

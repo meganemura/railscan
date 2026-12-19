@@ -2653,7 +2653,12 @@ module Sigfactory
       # where by: names its own def of the same name, which the contract
       # read; a module that by: names for another method, as an app that
       # reopens ActionController::Instrumentation to define
-      # _extract_redirect_to_status there, holds a def nobody read.
+      # _extract_redirect_to_status there, holds a def nobody read. A call
+      # on the member's own owner, as perform_later's new on each job
+      # class, is answered by an ancestor's def (`called_ancestor`): that
+      # def is checked against the premise only where by names it, since
+      # Class#new is Ruby's own, and anything ahead of it takes the type
+      # away, as a job's own `def self.new` or a module it extends.
       # @rbs member: Contracts::Member
       # @rbs answers: Array[Facts::TypedMethod]?
       # @rbs premises: Array[Contracts::Premise]
@@ -2665,8 +2670,10 @@ module Sigfactory
           return "the app has not answered for #{call}, which it calls on self" unless answer
           return "#{owner} does not define #{name} itself, which it calls on self" unless answer.state == "defined"
 
-          read = premises.find { _1.key.start_with?("#{call}@") }
-          unless read && answer.gem == read.gem && answer.path == read.path
+          ancestor = Contracts.called_ancestor(member, call)
+          read_as = ancestor ? "#{ancestor}##{name}" : call
+          read = premises.find { _1.key.start_with?("#{read_as}@") }
+          unless (ancestor && !member.by.include?(read_as)) || (read && answer.gem == read.gem && answer.path == read.path)
             place = [answer.gem, answer.path].compact.join("/")
             return "#{call}, which it calls on self, is defined #{place.empty? ? "where Ruby names no file" : "in #{place}"}, not where the contract read it"
           end

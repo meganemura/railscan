@@ -1396,7 +1396,12 @@ module Sigfactory
       # where by: names its own def of the same name, which the contract
       # read; a module that by: names for another method, as an app that
       # reopens ActionController::Instrumentation to define
-      # _extract_redirect_to_status there, holds a def nobody read.
+      # _extract_redirect_to_status there, holds a def nobody read. A call
+      # on the member's own owner, as perform_later's new on each job
+      # class, is answered by an ancestor's def (`called_ancestor`): that
+      # def is checked against the premise only where by names it, since
+      # Class#new is Ruby's own, and anything ahead of it takes the type
+      # away, as a job's own `def self.new` or a module it extends.
       # @rbs member: Contracts::Member
       # @rbs answers: Array[Facts::TypedMethod]?
       # @rbs premises: Array[Contracts::Premise]

@@ -270,7 +270,15 @@ module Contracts
         assumes = Array(assumes)
         raise ArgumentError, "gives #{method}: assumes: is a list of sentences" unless assumes.all? { _1.is_a?(String) && !_1.strip.empty? }
         calls = Array(calls)
-        raise ArgumentError, "gives #{method}: calls: names methods of by: that its bodies call on self, as Owner#name" unless calls.all? { by.include?(_1) && _1.match?(/\A[A-Z]\w*(?:::[A-Z]\w*)*#[^\s#.]+\z/) }
+        # A call on the method's own owner, a class made or filled for each
+        # value (answered_by:), is asked of each such class, which answers
+        # it with the def by: names for that name, or Class's new.
+        own = method.partition("#").first
+        raise ArgumentError, "gives #{method}: calls: names methods of by: that its bodies call on self, as Owner#name, or methods of the method's own owner where answered_by: names the module it answers with" unless calls.all? do |call|
+          library = by.include?(call) && call.match?(/\A[A-Z]\w*(?:::[A-Z]\w*)*#[^\s#.]+\z/)
+          owned = answered_by && call.match?(/\A#{Regexp.escape(own)}#[^\s#.]+\z/)
+          library || owned
+        end
 
         @gives << { method:, type:, by:, defined_by:, shape:, reads:, writers:, through:, keeps:, generator:, expands:, answered_by:, registry:, partial:, assumes:, calls: }
 

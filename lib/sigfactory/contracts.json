@@ -3307,7 +3307,10 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [
+            "%{job}::<<self#job_or_instantiate",
+            "%{job}::<<self#new"
+          ]
         }
       ],
       "guards": [],
