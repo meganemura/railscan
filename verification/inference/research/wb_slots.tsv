@@ -1,0 +1,385 @@
+boot	b54a88c7de84149beb1087a8c0f31ea1e5f32fbe6ec2c4aba025f780e4a23f0b
+owner	singleton	method	slot	id	premise	type	kind	peer	comparison
+::Account	false	allows_outside_app_client_id?	return	B516a11195759	Pd86e108d0b4ab838	bool	gain	D9066d8545ab1	same_text
+::Account::Joinable	false	reset_join_code	return	B69a7c60f9045	Pe2c57f3641c321d7	true | nil	type_change		pending
+::Accounts::CustomStylesController	false	account_params	return	B48c4d31f5434	Pf18e5c20bf81be30	::ActionController::Parameters	gain	D06281008f153	same_text
+::Accounts::JoinCodesController	false	create	return	Ba0fbf2d9ffa3	P3cb477c2d3344f23	::Integer | ::String	gain	Db517bccee332	same_text
+::Accounts::OutsideApps::ConnectionsController	false	destroy	return	B18582c334382	P1e9294ec2933ad07	::Integer	gain	D250607bcc319	same_text
+::Accounts::OutsideApps::TrustsController	false	set_client	return	B5f6506e48e2e	P9dbded10143c793a	::Array[::Oauth::Client] | ::Oauth::Client	gain	Dcf7894e62207	review
+::ActionText::Markdown	false	renderer=	return	B062fe8924777	Pa67263ba18eb7e13	Value	gain	D4f9f02cc6873	review
+::ActionText::Markdown	false	renderer=	val	B70c5e8d457ce	Pa67263ba18eb7e13	Value	gain	D7a42ced5e0b5	review
+::ActionText::TagHelper	false	house_toolbar	options	Be209cfeb7e31	Pe7f618c8f2e573e5	::String	gain	D8eb1914e979b	same_text
+::ActionText::TagHelper	false	house_toolbar	return	B93f34dcde2b9	Pe7f618c8f2e573e5	::String	gain	De02605d1fbe5	same_text
+::ActionText::TagHelper	false	house_toolbar_button	action	Ba1c24ec6ab04	P4159e07678469ada	::String	gain	D0bb7722af71f	same_text
+::ActionText::TagHelper	false	house_toolbar_button	return	Be15aa6d1ad9c	P4159e07678469ada	::String	gain	Db885cc982e36	same_text
+::ActionText::TagHelper	false	house_toolbar_file_upload_button	name	B5b52a78c915e	Pb143eaa9c4a0064c	::String	gain	Dbfaf3e7cd565	same_text
+::ActionText::TagHelper	false	house_toolbar_file_upload_button	return	B0e1e680d7c4f	Pb143eaa9c4a0064c	::String	gain	Dbc23400b8e88	same_text
+::ActionText::TagHelper	false	house_toolbar_file_upload_button	title	Bed5d66752411	Pb143eaa9c4a0064c	::String	gain	D079e9612dbf0	same_text
+::ActionText::TagHelper	false	markdown_area	name	B1db3441eec4d	Pe63f48a40a278910	::Symbol	gain	D58a407421c51	same_text
+::ActionText::TagHelper	false	markdown_area	return	B3d3aa5991182	Pe63f48a40a278910	::String	gain	D49341f8d292d	same_text
+::ActionText::TagHelper	false	markdown_area	value	B7532ba61128d	Pe63f48a40a278910	nil	gain	D56cbd86f73c6	same_text
+::ActionText::TagHelper	false	rich_text_area_tag	return	B29cde6f59770	P3fbcc83a50d2532a	::String	gain	Dd7567a4e1505	same_text
+::ActionText::TagHelper	false	rich_textarea_tag	return	Bf8f932e9ecf4	Pef3a607613d90af0	::String	gain	Da65094f8ef87	same_text
+::ActionText::TagHelper	false	uploads_signed_id_for	record	B83c6c2e3a536	Peb01478885e3c294	::Page	gain	D8a664fd25d11	review
+::ActionText::TagHelper	false	uploads_signed_id_for	return	B398293034a06	Peb01478885e3c294	::String	gain	D75179e120c9e	same_text
+::ApiToken	false	raw_token	return	Bb19d2944f58b	Paf2839cf1b2d62c2	::String?	gain	D248705e40f46	same_text
+::ApiToken	false	raw_token=	return	B7b17c647f01f	Pa1e4a1f6d318e653	Value	gain	D15615cc2f905	review
+::ApiToken	true	find_by_raw_token	return	B7db99056128e	Pb900519d740b2c35	::ApiToken | nil	gain	D4018dfeb8f78	review
+::ApiToken	true	generate!	name	Bd1627c2cd9b1	P1966fa6b7d57b593	::String	gain	Ddddac3cd6267	same_text
+::ApplicationController::HelperMethods	false	authenticated_by	return	B01f82270cb74	P14b95625fe6b7149	::ActiveSupport::StringInquirer	gain	Dc08a6f5811f1	same_text
+::ApplicationController::HelperMethods	false	read_only_token?	return	B1ee74e59b84f	Pef48f1574819b673	bool	gain	D132fb23347cf	same_text
+::ApplicationController::HelperMethods	false	signed_in?	return	B390e1824c312	Pa7d71461cef1e2b8	bool	gain	Deb25aafbe893	same_text
+::ApplicationHelper	false	hide_from_user_style_tag	return	Bc0152eaa70eb	Paf6a04fc7b894640	::String	gain	De7492a4d162d	same_text
+::ArrangementHelper	false	arrangement_tag	return	Bb6abaee796da	Pba8874c4a969e1b9	::String	gain	D985652329b23	same_text
+::Authentication	false	admin_access?	return	B981b4fdfa020	Pc1c6a4a643701bf4	bool	gain	D064fcb934ef0	same_text
+::Authentication	false	authenticated_as	return	B66d859f32d43	P8a4cf87d66bd7ed6	{ value: ::String, httponly: true, same_site: :lax }	gain	D36ce30e9ab7b	same_text
+::Authentication	false	authenticated_as	session	B5c1724aef13a	P8a4cf87d66bd7ed6	::Session	gain	D525b4d973afc	same_text
+::Authentication	false	authenticated_by	return	Ba99704d597b1	Pd66d24151b3c33e1	::ActiveSupport::StringInquirer	gain	D2c68d2862798	same_text
+::Authentication	false	read_only_token?	return	Bf0964e47c6ab	P8ec41048e2a0206c	bool	gain	D41de6e4ad74e	same_text
+::Authentication	false	read_request?	return	B8f5f9c2cfe50	P00a5850c0a50606b	bool	gain	Dc2aac7386645	same_text
+::Authentication	false	remove_authentication_cookie	return	Bce54eafd6e53	P8742ae59c4d09a34	::String | nil	gain	D040460c780fb	review
+::Authentication	false	require_authentication	return	B4bad30ceaeff	P8a8d473a63b4965b	::ActiveSupport::StringInquirer | { value: ::String, httponly: true, same_site: :lax } | ::Integer | true	gain	Dc26a6231837b	same_text
+::Authentication	false	restore_authentication	return	B80d0dfb07fbf	P872f0c548a8b5a28	::ActiveSupport::StringInquirer | nil | { value: ::String, httponly: true, same_site: :lax }	gain	D8f0beff7da14	review
+::Authentication	false	resume_authentication	return	B04c7140b08f7	P57a4969b8b818e0f	::ActiveSupport::StringInquirer | { value: ::String, httponly: true, same_site: :lax } | true | nil	gain	D10597dca22ef	same_text
+::Authentication	false	resume_session	return	B1f7b21a9eb67	P2802eba62780d726	{ value: ::String, httponly: true, same_site: :lax }	gain	Dc534c9b959f7	same_text
+::Authentication	false	resume_session	session	Bc2c9e009f710	P2802eba62780d726	::Session	gain	Db048adc793c2	same_text
+::Authentication	false	resume_token	return	B46099d80f43d	P5987c8291bab3d77	::ActiveSupport::StringInquirer | nil	gain	D986d170a5914	review
+::Authentication	false	resume_token_access	return	Bf6376ac7e1e0	Pc59d36099223a7fd	::ActiveSupport::StringInquirer | nil	gain	D0d1242eab241	review
+::Authentication	false	set_authenticated_by	method	B2ecef1f725b6	P5947ddc9a5a47374	::Symbol	gain	D739fa38bcd22	same_text
+::Authentication	false	set_authenticated_by	return	Bc99bddbd1e00	P5947ddc9a5a47374	::ActiveSupport::StringInquirer	gain	D3f9b274a0eed	same_text
+::Authentication	false	set_authentication_cookie	return	B8d4bf0445c18	P6496e549c5574768	{ value: ::String, httponly: true, same_site: :lax }	gain	D2f13ad4a36f9	same_text
+::Authentication	false	set_authentication_cookie	session	Bbc9a144dbe30	P6496e549c5574768	::Session	gain	D20c3334d7ef4	same_text
+::Authentication	false	signed_in?	return	B55eeb9ebb7bf	P71724cbc587fbef6	bool	gain	D4db947f7e3dc	same_text
+::Authentication	false	start_new_session_for	return	Bba90e39c2808	P01a081d7532f6587	::Session	gain	D0e98c6290d6b	same_text
+::Authentication	false	start_new_session_for	user	B490cbb0528b1	P01a081d7532f6587	::User	gain	D68ea644e9566	same_text
+::Authentication	false	terminate_current_session	return	Bfed8c95e09cc	P126789287c1f7bed	::String | nil	gain	Dd3d974c18144	review
+::Authentication::ClassMethods	false	allow_read_only_token_access	options	Bb093e634a413	P0107f758bff7bf2f	::Symbol | ::Array[::Symbol]	gain	D770a39aad060	same_text
+::Authentication::ClassMethods	false	allow_unauthenticated_access	options	B6a8143b74417	P4d0dbfd63573613b	::Symbol | ::Array[::Symbol]	gain	Db6d361fbc065	same_text
+::Authentication::ClassMethods	false	require_unauthenticated_access	options	B7d61f34e5bfa	Pcd35e4d17cd20702	::Array[::Symbol]	gain	D90e67b27663b	same_text
+::Authentication::TokenLookup	false	bearer_token	return	B170feb5da733	P8531361a00f713b7	::String?	gain	Dee783c76f9dd	same_text
+::Authentication::TokenLookup	false	find_api_token_by_header	return	B7eb889a0bca8	P82f237a549e7a911	::ApiToken | nil	gain	D3cfa750e3820	review
+::Authentication::TokenLookup	false	find_read_only_token_by_header	return	B28f65fcc8a38	P49fcfbd6fefd910b	::Oauth::AccessToken | ::ApiToken | nil	gain	D9e5aa3fc28df	same_text
+::Book	false	press	leafable	Baa90770e9264	P3f3958caefa96cc1	::Page | ::Picture | ::Section	gain	Dd8b7346e696b	same_text
+::Book::Accessable	false	resync_access	return	B794f8f34d423	P28b33a4a15bf8e5e	::Integer	gain	Dce95c0cde787	same_text
+::Book::Accessable	false	update_access	return	Ba55292078821	P238b1f4baffd4b17	::Integer	gain	D3e8dedec55f7	same_text
+::Book::Accessable::ClassMethods	false	accessable_or_published	return	Bc016c43dab89	Pc4ac864d5baf0c6a	::Book::ActiveRecord_Relation	gain	D710a18f4a2b4	same_text
+::Book::Accessable::ClassMethods	false	accessable_or_published	user	B3d9a9e3e1166	Pc4ac864d5baf0c6a	::User?	gain	D88cb60ee3662	same_text
+::Book::Accessable::ClassMethods	false	accessable_or_published_books	return	B386b65c03984	Pddaf5af9a984e883	::Book::ActiveRecord_Relation	gain	Dd8fc326e84ec	same_text
+::Book::Accessable::ClassMethods	false	accessable_or_published_books	user	B5a2a7c3a2f0c	Pddaf5af9a984e883	::User?	gain	D8e5f3a231dc9	same_text
+::BookScoped	false	set_book	return	B12998d57728a	P87ed3a6782176522	::Array[::Book] | ::Book	gain	Dffa3f4d6ab02	review
+::Books::BookmarksController	false	last_read_leaf_id	return	Bb431ff28ccf2	P7e3d4a2cc728c624	::String | nil	gain	Dcb420136fcd3	review
+::Books::BookmarksController	false	show	return	Beb27183338de	P71db6e6a578ec3dd	::Leaf?	gain	D15e9e4ef943c	same_text
+::Books::Leaves::MovesController	false	create	return	B6bf55d3261ba	Pdf7de7a134b50f49	bool?	gain	Dc2aac1212f81	same_text
+::Books::Leaves::MovesController	false	leaves	return	B46d77e249005	P8e58b1719a51d425	::Array[::Leaf]	gain	D67e410fd1108	same_text
+::Books::Leaves::MovesController	false	position	return	B23665f4c785d	P9d0bfd632abd3f5a	::Integer	gain	D88f084cf71e5	same_text
+::Books::ManifestsController	false	show	return	B06eb88400a60	P2cc3e7a5b68d090a	::Leaf::ActiveRecord_Relation	gain	D35766e95dd04	review
+::Books::PublicationsController	false	book_params	return	Bc2484782a110	P7b68f76a4201b4a0	::ActionController::Parameters	gain	Db2ffd1f0fea7	same_text
+::Books::PublicationsController	false	update	return	Bf90ff2596afb	P38dea6838a66388b	::Integer | nil	gain	D9674eee9ea59	same_text
+::Books::SearchesController	false	create	return	B122c3c54f035	P5d754c05c44d0eb0	::Leaf::ActiveRecord_Relation	gain	D9f419567e287	review
+::Books::SearchesController	false	show	return	B981a10f79ada	P5405fb439d61560e	::String	gain	D4b0d05d8d245	same_text
+::BooksController	false	book_params	return	B79a4dc90134e	Pd569bc51fa989323	::ActionController::Parameters	gain	D5fdb6da83438	same_text
+::BooksController	false	create	return	Bc1d75952795a	Pec3ee7909f986718	::Integer | ::String | true	gain	Dde0677407696	same_text
+::BooksController	false	destroy	return	B7701945658bc	Pa6c1a18e9b24e72b	::Integer | true	gain	Dc6d11b718b84	same_text
+::BooksController	false	given_ids	key	Ba5c08098376c	P8301b6792e886cec	:editor_ids | :reader_ids	gain	D67e6f8351eb1	review
+::BooksController	false	index	return	B445aed8f66b9	Pfcd1f232bb367f15	nil	gain	Dd1c1288338ea	same_text
+::BooksController	false	render_errors	return	B2ed5bc815d74	P03f72671d29bb09f	::String | true	gain	D20e76c752793	review
+::BooksController	false	set_book	return	Bc7a1f060e872	Pf49870aa51de7cb8	::Array[::Book] | ::Book	gain	D38607898ecf0	review
+::BooksController	false	show	return	Bd6630d0c2ec1	P8fd24ee6897f7777	nil	gain	D50f66644ff84	same_text
+::BooksController	false	update	return	B6af1cd29f5aa	P6238a66f5bb7a249	::Integer | ::String | true	gain	Dd66e819dda14	review
+::BooksHelper	false	book_part_create_button	book	B48f7dde48df9	P95d77bd88e99f49c	::Book	gain	D3ed77e4a453b	same_text
+::BooksHelper	false	book_part_create_button	kind	B67900eecb7ac	P95d77bd88e99f49c	singleton(::Page) | singleton(::Picture) | singleton(::Section)	gain	D035874a71ad0	same_text
+::BooksHelper	false	book_part_create_button	return	B49c3072ea612	P95d77bd88e99f49c	::String	gain	D94bb5cf104d4	same_text
+::BooksHelper	false	book_toc_tag	return	B74a3ea5e8519	P3d168907aa2dc66a	::String	gain	Dab2c95c10074	same_text
+::BooksHelper	false	hotkey_data_attributes	enabled	Bb52f3e26db8c	P37e0573d80fee566	bool	gain	Dd8db4f3c9c42	same_text
+::BooksHelper	false	hotkey_data_attributes	key	Ba6e3a1a8984e	P37e0573d80fee566	::String	gain	Da30eae2d2f07	same_text
+::BooksHelper	false	hotkey_data_attributes	return	B1f269b8d485a	P37e0573d80fee566	::Hash[::Symbol, ::String]?	gain	D64eeb60c5db0	same_text
+::BooksHelper	false	link_to_first_leafable	return	Baaa81992e42c	P258ceec1622daf3b	::String?	gain	Df7b35009ffd6	same_text
+::BooksHelper	false	link_to_next_leafable	for_edit	Baee27dde7dc6	Pc59191d4850c60e7	bool	gain	D52317c7872d5	same_text
+::BooksHelper	false	link_to_next_leafable	hotkey	B521ce6b5e89f	Pc59191d4850c60e7	bool	gain	D542c41c47c4f	same_text
+::BooksHelper	false	link_to_next_leafable	leaf	B7ebb2f2a9160	Pc59191d4850c60e7	::Leaf	gain	D7db1e6b58790	same_text
+::BooksHelper	false	link_to_next_leafable	return	Ba361a2d9b853	Pc59191d4850c60e7	::String	gain	D023ea63dcec3	same_text
+::BooksHelper	false	link_to_previous_leafable	for_edit	B6e50d09fb2d5	Pb9403c72210dde0b	bool	gain	D61fae55fc62c	same_text
+::BooksHelper	false	link_to_previous_leafable	hotkey	Bb6b05fe7292e	Pb9403c72210dde0b	bool	gain	D250d1fdce9fa	same_text
+::BooksHelper	false	link_to_previous_leafable	leaf	B8b6826d4bd0f	Pb9403c72210dde0b	::Leaf	gain	Dc783ab9ce8e6	same_text
+::BooksHelper	false	link_to_previous_leafable	return	Ba85633ea04fb	Pb9403c72210dde0b	::String	gain	D1ec88de3d293	same_text
+::ClientMetadataDocumentTestHelper	false	resolve_hosts_to	addresses	B8bd948723acb	P12b9858e43b93c62	::String	gain	Dd6d07df67da3	same_text
+::ClientMetadataDocumentTestHelper	false	serve_metadata_document	body	B2d2b8400c019	P1895ce7d93f9fab0	::String?	gain	Dc38242301d58	same_text
+::ClientMetadataDocumentTestHelper	false	serve_metadata_document	code	B1b4f6a8ab8de	P1895ce7d93f9fab0	::String	gain	Ddf49d06492f5	same_text
+::ClientMetadataDocumentTestHelper	false	serve_metadata_document	return	B53c0786c1427	P1895ce7d93f9fab0	[ ::String, ::String ]	gain	D13c85ac8c981	same_text
+::ClientMetadataDocumentTestHelper	false	serve_metadata_document	url	B563fe521b5c0	P1895ce7d93f9fab0	::String	gain	Df77980535570	same_text
+::ClientMetadataDocumentTestHelper::FakeHttp	false	documents	return	B3faf0d34e472	P0ff9e4741634db29	::Hash[::String, [ ::String, ::String ]]	gain	D9ef15bdb1b7e	same_text
+::ClientMetadataDocumentTestHelper::FakeHttp	false	request_get	headers	Bf68f3378adc0	Pb6aaef80d418cafe	::Hash[::String, ::String]	gain	D18db9be3e78f	same_text
+::ClientMetadataDocumentTestHelper::FakeHttp	false	request_get	return	B9353a7448e18	Pb6aaef80d418cafe	Result	gain	Df3821dfdfb87	same_text
+::ClientMetadataDocumentTestHelper::FakeHttp	false	start	options	Bb57c43648b2c	P09474e11a65c7537	::String | true | ::ActiveSupport::Duration | ::Float	gain	De442ec444899	review
+::ClientMetadataDocumentTestHelper::FakeHttp	false	start	port	B4264a7a6778f	P09474e11a65c7537	::Integer | nil	gain	Da2eb59e81ed6	review
+::ClientMetadataDocumentTestHelper::FakeHttp	false	start	proxy	B68329e7e872c	P09474e11a65c7537	nil	gain	D41338531b089	same_text
+::ClientMetadataDocumentTestHelper::FakeHttp	false	start	return	Bc75ff072c7dc	P09474e11a65c7537	Result	gain	Da41a966913a6	same_text
+::ClientMetadataDocumentTestHelper::FakeHttp	false	unreachable_addresses	return	B1be84aa77b86	Pd2c70fff99f66093	::Array[::String]	gain	D9fb42f9c2df4	same_text
+::ClientMetadataDocumentTestHelper::FakeHttp::Response	false	read_body	return	B8808f5020650	P3c127f52a787222a	::Array[::String]	gain	D8a6363316701	same_text
+::Current	false	session=	return	Bd11444f798a6	Pa9da6dd5f9d363dd	::User?	gain	D92d1a32921bc	same_text
+::Current	false	session=	value	B7b6d7c7bd553	Pa9da6dd5f9d363dd	::Session	gain	D857269cdb9b0	same_text
+::DemoContent	true	create_manual	return	Bafac991b4690	P788ed2ffa31af30c	::Array[::Leaf]	gain	De53b535955d0	same_text
+::DemoContent	true	load_markdown_page	book	Ba0c58807b58d	P5dbf49de6902c7d4	::Book	gain	D8bc8d4e7ec66	same_text
+::DemoContent	true	load_markdown_page	front_matter	Ba708d39b25e6	P5dbf49de6902c7d4	::FrontMatterParser::Parsed	gain	D0b61ea0ade3c	same_text
+::DemoContent	true	load_markdown_pages	book	B9aa720424f98	Pd746c6beeaff0938	::Book	gain	Dabf570f0dca9	same_text
+::DemoContent	true	load_markdown_pages	return	B0049430d1e1f	Pd746c6beeaff0938	::Array[::Leaf]	gain	D3c01ec3acd7a	same_text
+::DemoContent	true	load_section	book	B323a436e2604	P941ab3973e1353fc	::Book	gain	D340a776429dd	same_text
+::DemoContent	true	load_section	front_matter	B912301a8003d	P941ab3973e1353fc	::FrontMatterParser::Parsed	gain	Dd40d0f32098c	same_text
+::DemoContent	true	load_section	return	B7bd1649b8f36	P941ab3973e1353fc	::Leaf	gain	D445cd72fb230	same_text
+::DemoContent	true	with_attachment	filename	B52e422f5ab21	P6821d66dc2e2d814	Input	gain	D506d8d37253c	review
+::DemoContent	true	with_attachment	return	Bd697d966e561	P6821d66dc2e2d814	Result	gain	D3619177312e0	same_text
+::EmbedProvider	false	attributes	return	Bca40507ab553	Pb2e44609375c08c0	::Array[::String]	gain	D1a38a872385c	same_text
+::EmbedProvider	false	csp_sources	return	Bd0eb358dbedf	Pd25d135f1a544b55	::Array[::String]	gain	D3d9dce72ea87	same_text
+::EmbedProvider	false	hosts	return	Bc047eae6d1c8	P299b86465bbc04d5	::Array[::String]	gain	D9d8e18274802	same_text
+::EmbedProvider	false	initialize	attributes	B68a73b3b4f15	Pc2f77cb93f217209	::Array[::String]?	gain	Dd0bada47775a	same_text
+::EmbedProvider	false	initialize	hosts	B95a0ab396001	Pc2f77cb93f217209	::Array[::String]	gain	Df333e54a16b6	same_text
+::EmbedProvider	false	initialize	name	B43ddbd731029	Pc2f77cb93f217209	::String	gain	D6630fb64d6dd	same_text
+::EmbedProvider	false	initialize	path_prefix	Bfc9d5a62ae77	Pc2f77cb93f217209	::String	gain	Dfe4d1d11b72a	same_text
+::EmbedProvider	false	name	return	B7be9c43eab33	P35a6fd4a628affe0	::String	gain	D29d436c92691	same_text
+::EmbedProvider	false	normalize_host	return	B6a36caff5a48	P3892a59f944a62fc	::String	gain	D19fbf1f27c38	same_text
+::EmbedProvider	false	path_prefix	return	B8abb5f7b5bf6	Pee95225c33a0f1dc	::String	gain	D39364cb3b97c	same_text
+::EmbedProvider	true	all	return	B9f11699e24d0	P9d5ad1288fe9a780	::Array[::EmbedProvider]	gain	D252d79f96c2f	same_text
+::EmbedProvider	true	allows?	return	B420461451627	Pbdd9ea342df6f43f	bool	gain	D22ac36b8725c	same_text
+::EmbedProvider	true	build	return	B5278dec33840	P07b6f5f3902bfc65	::Array[::EmbedProvider]	gain	D1c34bf6c84ab	same_text
+::EmbedProvider	true	cache_version	return	B9edd8c4520b4	Pdbe0f3b3ad78728b	::String	gain	Dcbc3a6f628c4	same_text
+::EmbedProvider	true	configured?	return	Ba017218ac76e	P0b7aab4cf8a36f6a	bool	gain	D587a32d7ea5c	same_text
+::EmbedProvider	true	csp_frame_sources	return	B572ea84fa30e	P8e7d5a6d78d3f2f8	::Array[::String] | [ :none ] | nil	gain	Ddc993dd22497	same_text
+::EmbedProvider	true	match	return	B946420dfa983	P64f54ecf68badde2	::EmbedProvider | nil	gain	D9a81e186f6d1	review
+::EmbedProvider	true	normalize_config	return	Be61a00ad9dd6	P2a8663a12534cca0	{ name: ::String, hosts: ::Array[::String], path_prefix: ::String, attributes: ::Array[::String]? }?	gain	Dbc2b282b325a	same_text
+::EmbedProvider	true	parse_environment	raw	B18603f033278	Pcfc110306f90787f	::String?	gain	D4ba63d97c8c4	same_text
+::EmbedProvider	true	parse_environment	return	B22cf7167d918	Pcfc110306f90787f	::Array[::document_value] | nil	type_change	Dd3531ba8eecd	same_text
+::EmbedProvider	true	resolution	return	Bfc1442e52620	P8c58936b0ef22e63	::EmbedProvider::Resolution	gain	D2d895e732a90	same_text
+::FirstRun	true	create!	user_params	B4afb90dd8694	Pdf801ec9ba3ba5ec	::ActionController::Parameters | { email_address: ::String, name: ::String, password: ::String }	gain	D1465312396fa	same_text
+::FirstRunsController	false	user_params	return	B506acb1c6362	Pcd29d1247a3b4ed2	::ActionController::Parameters	gain	D1ad48b9c2d7d	same_text
+::FormsHelper	false	auto_submit_form_with	return	Bb6a61742589f	Pe630e77063434a34	::String	gain	D5521d663bbd5	same_text
+::HtmlScrubber	false	keep_node?	node	B22c7941de6a6	P76c1c6cdfe1d0786	::Nokogiri::XML::Node	gain	D008f30ec9728	same_text
+::HtmlScrubber	false	keep_node?	return	Bb4d4a1aa5034	P76c1c6cdfe1d0786	bool	gain	D984c8a0b97f6	same_text
+::HtmlScrubber	false	remove_foreign_actions	node	Bd744df322e3e	P4632d5f7d3a4c7f8	::Nokogiri::XML::Node	gain	Dcabbeb9c7e2c	same_text
+::HtmlScrubber	false	remove_foreign_actions	return	Bac15e11f4375	P4632d5f7d3a4c7f8	::Array[::Nokogiri::XML::Attr]	gain	D00ed3cbbf4b4	same_text
+::HtmlScrubber	false	scrub	node	Bd5f457f6fbb1	Pef0aba0f45233ffb	::Nokogiri::XML::Node	gain	Dd76ac32a139c	same_text
+::HtmlScrubber	false	scrub_attribute?	name	Bbbe6cc600b7d	Pd5dd0944023d96e2	::String	gain	Dd2e4e08f2374	same_text
+::HtmlScrubber	false	scrub_attribute?	return	B9b6e172cfa61	Pd5dd0944023d96e2	bool	gain	D9cf6e19f4f00	same_text
+::HtmlScrubber	false	scrub_attributes	node	B4ad4901a901b	P93520ff7fb1626d6	::Nokogiri::XML::Node	gain	Df3893bb4e305	same_text
+::HtmlScrubber	false	scrub_attributes	return	B531de4fcd314	P93520ff7fb1626d6	::Array[::Nokogiri::XML::Attr] | ::String | nil	gain	D4f42c69b1ab8	same_text
+::InlineScriptHashes	false	script_hashes	return	Bd6ac25e0fe33	Pd2c5d19ce43996ab	::Array[::String]	type_change	Dff183454a329	same_text
+::InlineScriptHashes	false	script_origins	return	Bcb161f3369fc	Pbc63ce2cd59a1a7c	::Array[::String]	gain	Dbd4905da597f	same_text
+::InvitationsHelper	false	button_to_copy_to_clipboard	return	Bd4880fc04496	P49b09588e5c09f5d	::String	gain	D16d8f89b5f63	same_text
+::InvitationsHelper	false	qr_code_image	url	Bfa2edb9ea613	Pb7efb0219076c8cf	::String	gain	Dbafdaf7dab4c	same_text
+::InvitationsHelper	false	web_share_button	return	Bf9adbbfea9c8	P3b5df068436a5d82	::String	gain	Df79d5ed180e5	same_text
+::InvitationsHelper	false	web_share_button	text	Bd85ecf073a60	P3b5df068436a5d82	::String	gain	D0fc156243678	same_text
+::InvitationsHelper	false	web_share_button	title	B559845a8a4db	P3b5df068436a5d82	::String	gain	D827ad031d919	same_text
+::InvitationsHelper	false	web_share_button	url	B9b3e962587ed	P3b5df068436a5d82	::String	gain	D53056bc30142	same_text
+::Leaf	false	all_positioned_siblings	return	B23c8814f9f17	Pc63e4e607a10176e	::Leaf::ActiveRecord_Relation	gain	D5d2b9ec3ef5e	same_text
+::Leaf	false	other_positioned_siblings	return	B8119679b512d	P8ea6d9659196e1be	::Leaf::ActiveRecord_Relation	gain	Df9a1b7cdc1d8	same_text
+::Leaf	false	positioning_parent	return	Ba503ec3d8d5d	Pffee881a8a64a324	::Book?	gain	Dadcde1244f67	same_text
+::Leaf::Editable	false	edit	leaf_params	Ba4b88c94bd63	P9061ef34a6982ec1	::Hash[::Symbol | ::String, ::request_value]	gain	Dc54184e8565a	review
+::Leaf::Editable	false	edit	leafable_params	Be4f0895fb34a	P9061ef34a6982ec1	::ActionController::Parameters | ::Hash[::Symbol, ::String]	gain	D89f10d732b2d	same_text
+::Leaf::Editable	false	edit	return	Bb6f1407b3dc5	P9061ef34a6982ec1	true | nil	gain	D6d0489ec372c	review
+::Leaf::Editable	false	last_edit_old?	return	B274b41bfa977	P3c7a4a2ea1402fc0	bool	gain	D58ed597141d1	same_text
+::Leaf::Editable	false	record_new_edit?	leafable_params	Be6a3f21c29b7	Pf275156b1ad89d9d	::ActionController::Parameters | ::Hash[::Symbol, ::String]	gain	D219d47f2644d	same_text
+::Leaf::Editable	false	record_new_edit?	return	B4ad52e7b3c5b	Pf275156b1ad89d9d	bool	gain	Db55cb915aefe	same_text
+::Leaf::Editable	false	update_and_record_edit	leafable_params	B33d4e9b42388	Pd836cdd1330af652	::ActionController::Parameters | ::Hash[::Symbol, ::String]	gain		pending
+::Leaf::Editable	false	update_and_record_edit	return	B270415e71394	Pd836cdd1330af652	true | nil	gain	Df15d439a96a6	review
+::Leaf::Editable	false	update_without_recording_edit	leafable_params	B264915afad4d	P1a97d2cebb96d250	::ActionController::Parameters | ::Hash[::Symbol, ::String]	gain	Dae87699f4fbd	same_text
+::Leaf::Editable	false	update_without_recording_edit	return	B4f3ce0bdea75	P1a97d2cebb96d250	true | nil	gain	D84a7c66afde5	review
+::Leaf::Editable	false	will_change_leafable?	leafable_params	B95a3e617eb35	P2e2932dbdd36d85f	::ActionController::Parameters | ::Hash[::Symbol, ::String]	gain	D97719d4103e7	same_text
+::Leaf::Editable	false	will_change_leafable?	return	Bb1865a8ebbb9	P2e2932dbdd36d85f	bool	gain	Db9064aeebbcd	same_text
+::Leaf::Searchable	false	create_in_search_index	return	B505c058cd717	P9a19b7698f8e4e4b	::Integer?	gain	Da415ecaa1420	same_text
+::Leaf::Searchable	false	execute_sql_with_binds	return	B0a2ceba8be2b	Pe912a67edb3dac0e	::Integer?	gain	D3022a190dc39	same_text
+::Leaf::Searchable	false	execute_sql_with_binds	statement	B425bae1bc537	Pe912a67edb3dac0e	::String | ::Integer | nil	gain	Dbf5a0f251d17	same_text
+::Leaf::Searchable	false	matches_for_highlight	return	Bb4f24e6188e9	P215d6e23adde45d1	::Array[::String]	gain	Dda87c08b4a64	same_text
+::Leaf::Searchable	false	reindex	return	Bd8aa6c475a6c	P7577621d87307447	::Integer?	gain	D6783dd5b37f6	same_text
+::Leaf::Searchable	false	remove_from_search_index	return	Bff2668eb6d1a	P47e487dc86cf6fcc	::Integer?	gain	D1185b9bcf3b9	same_text
+::Leaf::Searchable	false	sanitize_for_index	return	Bdf4cf944b9b5	P2390b793ee240ef0	::String?	gain	Dddf53deba1ad	same_text
+::Leaf::Searchable	false	sanitize_for_index	text	B0f71e374c64d	P2390b793ee240ef0	::String?	gain	D39b06111e4c1	same_text
+::Leaf::Searchable	false	searchable?	return	Bbe768ef2c6de	Pd64862c175e4771a	::String?	gain	D49cd7ade4fc1	same_text
+::Leaf::Searchable	false	unique_matching_terms	content	Ba346237b1e34	P94cc8cbab337295a	::String	gain		pending
+::Leaf::Searchable	false	unique_matching_terms	return	Bdea06504de25	P94cc8cbab337295a	::Array[::String]	gain	D5633bcc21f6a	same_text
+::Leaf::Searchable	false	update_in_search_index	return	B7c1f9b776e97	P4818230bff237009	::Integer?	gain	D553290aac304	same_text
+::Leafable	false	leafable_name	return	Bb079cd2f4928	Pcd26271127654fda	::ActiveSupport::StringInquirer	gain	Dd196ebda5297	review
+::Leafable::ClassMethods	false	leafable_name	return	B5bc1786b20eb	P53ed6ea9bdc20ef6	::ActiveSupport::StringInquirer	gain	De7b9de037ef2	review
+::LeafablesController	false	create	return	B64c370338fac	P9141b95e71112367	::String | true	gain	D84e16c9e11f1	same_text
+::LeafablesController	false	default_leaf_params	return	Bf376554e2c94	Pb87a92f6d7e8ff59	{ title: ::String }	gain	Dbf6ef5ccb8af	same_text
+::LeafablesController	false	destroy	return	B2d017f696dcd	P7815f4d30d0d0fd0	::Integer | ::String | true	gain	D0583363ab98d	review
+::LeafablesController	false	leaf_params	return	Bea96112e18fe	Pfa9b83b64cb87730	::Hash[::Symbol | ::String, ::request_value]	gain	D368d13c818a8	review
+::LeafablesController	false	new	return	B61a593441cef	Pd79ec32289588108	(::Page & ::Page::_Unsaved) | (::Picture & ::Picture::_Unsaved) | (::Section & ::Section::_Unsaved)	gain	D7d2f93b32c6e	same_text
+::LeafablesController	false	position_new_leaf	leaf	B62de9f994d0a	Pa9e22f07d17d53d2	::Leaf	gain	Da5a345f9fcdf	same_text
+::LeafablesController	false	position_new_leaf	return	B5053fee58aff	Pa9e22f07d17d53d2	bool?	gain	Dc186d32cd2d0	same_text
+::LeafablesController	false	show	return	B05f19323afad	Pa2117e75a28b3e3c	nil	gain	D942e6726f9f3	same_text
+::LeafablesController	false	update	return	B31a7b330c742	Pb6e80ee33ef48a20	::String | true	gain	D162c7c36ed3d	same_text
+::LeavesHelper	false	leaf_item_tag	return	B8c9941c97cad	P84427325a7cdde0b	::String	gain	D9f93fcf90afb	same_text
+::LeavesHelper	false	leaf_nav_tag	leaf	B5556ac543878	P4069ad9883dbaa28	::Leaf	gain	D565f45c15913	same_text
+::LeavesHelper	false	leaf_nav_tag	return	Bd0d4422ace43	P4069ad9883dbaa28	::String	gain	D8280b9800266	same_text
+::LeavesHelper	false	leafable_edit_form	return	Bf38457e6dd71	P4d7800eedadd7375	::String	gain	Dfc08d4dfa78f	same_text
+::MarkdownRenderer	false	initialize	args	B42343c28bdfc	P950b20d944121f7c	::Hash[::Symbol, bool]	gain	Dc1101012dce8	same_text
+::Oauth::AccessToken	false	issued_to?	return	Ba14bc47a2369	P4f4effaf1b19c7b9	bool	gain	D95a88e9f40ad	same_text
+::Oauth::AccessToken	false	raw_token	return	B587f402cb597	P85fc21d162b013f2	::String?	gain	D60c0bd395308	same_text
+::Oauth::AccessToken	false	raw_token=	return	B6c2202fd6029	P72b5d8666d36a3fb	Value	gain	Da9cfef91ae77	review
+::Oauth::AccessToken	false	revoke	return	Bd9251c3fdebd	Pe742c1d7d24b628f	::Integer | nil	gain	D7ee30b0bc2d8	review
+::Oauth::AccessToken	false	revoked?	return	B481f7b1b6dc7	P9d989cf195b919c3	bool	gain	Df4626d4aa1ec	same_text
+::Oauth::AuthorizationCode	false	raw_code	return	B1e478e37a31d	Paa8ac2523629b32b	::String?	gain	D24b0ec7b105e	same_text
+::Oauth::AuthorizationCode	false	raw_code=	return	Ba0473bd5c107	Pe1512f693d785e55	Value	gain	D8cc7573ba4b8	review
+::Oauth::AuthorizationCode::Redemption	false	claim	return	B2332a9f4ed73	Pdaa03ecadd9520e3	bool	gain	D002576495c3e	same_text
+::Oauth::AuthorizationsController	false	authorization_request_params	return	B4af352641af9	P98e964de444de183	::ActiveSupport::HashWithIndifferentAccess	gain	D2172d9d4ce93	same_text
+::Oauth::AuthorizationsController	false	refuse_authorization_request	response_params	Bb8e6b164fff4	Pdb1b44b3f8a3752a	{ error: ::String } | { error: ::String, error_description: ::String } | { error: ::Symbol }	gain	D866e97e5aa5e	review
+::Oauth::AuthorizationsController	false	state	return	Bb62f9bbaf309	P929cca082706e9f1	::String?	gain	D5273daa3e1b5	same_text
+::Oauth::AuthorizationsController::HelperMethods	false	authorization_request_params	return	B45d2754ee729	P03779c79f8aa6097	::ActiveSupport::HashWithIndifferentAccess	gain	D563da8d1e346	same_text
+::Oauth::BaseController	false	prevent_response_caching	return	B2dd00abaffcd	P77806f4a905dbe96	::String	gain	D18722b2d3c15	same_text
+::Oauth::Client	false	all_but_port	return	B33f7ed114503	P1d1c5b2b781b7868	::Array[::String?]	type_change		pending
+::Oauth::Client	false	all_but_port	uri	Bec5499ee1158	P1d1c5b2b781b7868	::URI::FTP | ::URI::File | ::URI::Generic | ::URI::HTTP | ::URI::HTTPS | ::URI::LDAP | ::URI::LDAPS | ::URI::MailTo | ::URI::WS | ::URI::WSS	gain	De202425debf0	same_text
+::Oauth::Client	false	distrust	return	B29ceb09db7c5	P2536ce02ffb6c281	true | nil	type_change		pending
+::Oauth::Client	false	loopback?	uri	Bb85b9c22411c	P57cf52da0e090b61	::URI::FTP | ::URI::File | ::URI::Generic | ::URI::HTTP | ::URI::HTTPS | ::URI::LDAP | ::URI::LDAPS | ::URI::MailTo | ::URI::WS | ::URI::WSS	gain	D25f399926fab	same_text
+::Oauth::Client	false	private_use_scheme?	uri	B9eec1e334bd4	P92badac1a6131d1b	::URI::FTP | ::URI::File | ::URI::Generic | ::URI::HTTP | ::URI::HTTPS | ::URI::LDAP | ::URI::LDAPS | ::URI::MailTo | ::URI::WS | ::URI::WSS	gain	Df650116c936b	same_text
+::Oauth::Client	false	redirect_destination	return	Bb70f671a9576	Pfd8740a3b08943a7	::String | nil	gain	D1b0660bab185	review
+::Oauth::Client	false	redirect_uri_registered?	redirect_uri	Bd4f854971cc4	P2d039dc12b401576	::request_value	gain	D4f69127df8ae	same_text
+::Oauth::Client	false	revoke_access	authorization_codes	Bbc6ef3d9073d	Pca3f9dbfe7507557	::Oauth::AuthorizationCode::ActiveRecord_Associations_CollectionProxy | ::Oauth::AuthorizationCode::ActiveRecord_Relation	gain	D8661ae1e59c6	same_text
+::Oauth::Client	false	revoke_access	refresh_tokens	Bf8ab6476dca9	Pca3f9dbfe7507557	::Oauth::RefreshToken::ActiveRecord_Associations_CollectionProxy | ::Oauth::RefreshToken::ActiveRecord_Relation	gain	D1d00790911f2	same_text
+::Oauth::Client	false	same_loopback_uri_but_port?	presented	B488451b836ac	P225011b536cd3f1f	::request_value	gain	Db84f7bd2052d	same_text
+::Oauth::Client	false	same_loopback_uri_but_port?	registered	Bde40267291c6	P225011b536cd3f1f	::String	gain	Daa735193bb96	same_text
+::Oauth::Client	false	trust	return	Bfcf543111f2b	Pc8255c7a797f76ea	true | nil	type_change		pending
+::Oauth::Client	false	verified?	return	B78df936b9ea0	Pcc5d478a1d278347	bool	gain	D76092e509474	same_text
+::Oauth::Client	true	prune_unused	return	B4ab71e669bed	Pfac90767255bec27	::Integer	gain	Da04a5233ea47	same_text
+::Oauth::Client	true	redirect_destination	redirect_uri	Be924c6306d9e	Pa28534377031d37a	Input	gain	De8a85ee7d58b	same_text
+::Oauth::Client	true	redirect_destination	return	Ba3a766e1a18c	Pa28534377031d37a	Input | ::String | nil	gain	D8c4cfb4b7c99	same_text
+::Oauth::Client	true	register	return	B6604b51a1bf4	P1a24fe462d2cbcaf	::Oauth::Client	gain	De81150f20b04	same_text
+::Oauth::Client	true	verified_client_id?	return	B86a39fa4cae8	P026b090b8c9e2ceb	bool	gain	Db31fcaf1acb4	same_text
+::Oauth::Client::MetadataDocument	false	metadata_document?	return	Bc719dbb752b0	P472e73b39097fde9	bool	gain	Dd06348216423	same_text
+::Oauth::Client::MetadataDocument	false	metadata_fresh?	return	B4307a662b6ad	Pa84c0ae7951c10fe	bool	gain	D9497a9ce5264	same_text
+::Oauth::Client::MetadataDocument	false	refresh_metadata_document	return	B1bb6363ad2d6	P20263c1270324d6c	self | ::Oauth::Client | nil	gain	D1f3c379cfcdd	same_text
+::Oauth::Client::MetadataDocument::ClassMethods	false	resolve	client_id	B8f8c9f6babe1	P9e4bf6466504430e	::request_value	gain	D61c2232b2683	same_text
+::Oauth::Client::MetadataDocument::ClassMethods	false	resolve	return	B2897c191ff88	P9e4bf6466504430e	::Oauth::Client?	gain	D50d6369abe61	same_text
+::Oauth::ClientMetadataDocument	false	download_from	address	Bd597f10aa7f7	Pc271649670c2916a	::String	gain	D2852ab4dee16	same_text
+::Oauth::ClientMetadataDocument	false	fetch	return	Baa6d73e4b9de	P8be2b1b50693039b	{ name: ::String?, redirect_uris: ::document_value }	gain	D87cb128509db	same_text
+::Oauth::ClientMetadataDocument	false	grants_authorization_code?	metadata	B9ea0c0d0a1a4	P358e31d15acaf6a8	::Hash[::String, ::document_value]	gain	D2d594eb70236	same_text
+::Oauth::ClientMetadataDocument	false	grants_authorization_code?	return	B897d4493db83	P358e31d15acaf6a8	bool	gain	D4ed7d9559f5e	same_text
+::Oauth::ClientMetadataDocument	false	http	return	B7206761a695d	Pbb89ff100c277271	singleton(::Net::HTTP) | ::ClientMetadataDocumentTestHelper::FakeHttp	gain		pending
+::Oauth::ClientMetadataDocument	false	http=	return	B2b316601b39d	Pb53ca1cfcc6123c3	Value	gain	D082f19a40432	same_text
+::Oauth::ClientMetadataDocument	false	http=	val	B1242f0ad4be1	Pb53ca1cfcc6123c3	Value	gain	De52fef424c96	same_text
+::Oauth::ClientMetadataDocument	false	initialize	url	Bbf5bc361c0a7	P99160a8a602fbfa9	::String	gain	Dde78ce216f38	same_text
+::Oauth::ClientMetadataDocument	false	parse	body	B391c33d07f24	Pfb8cdadd72f0e4ff	::String	gain	Db0c4ddab9b25	same_text
+::Oauth::ClientMetadataDocument	false	parse	return	Bc850b5245626	Pfb8cdadd72f0e4ff	::Hash[::String, ::document_value]	type_change	D1a216258e239	same_text
+::Oauth::ClientMetadataDocument	false	public_addresses	return	Bbb12e39a07eb	Pf997f0da30622f04	::Array[::String]	gain		pending
+::Oauth::ClientMetadataDocument	false	public_client?	metadata	Bc16dfa25aa15	P738a79f9c2c508e7	::Hash[::String, ::document_value]	gain	D72a45e6a5870	same_text
+::Oauth::ClientMetadataDocument	false	remaining_time	return	Ba1bc1428d4fe	P6a09a8f5c8061dca	::ActiveSupport::Duration	gain	D3259072ffa6a	same_text
+::Oauth::ClientMetadataDocument	false	timeouts	return	Be4d4bcfaf808	Pe35bca670368e043	{ open_timeout: ::ActiveSupport::Duration | ::Float, read_timeout: ::ActiveSupport::Duration, write_timeout: ::ActiveSupport::Duration, ssl_timeout: ::ActiveSupport::Duration }	gain	Ddd66dc36d3e8	same_text
+::Oauth::ClientMetadataDocument	false	url	return	B0d76eddaa8e4	P3f5c19c0eaa5be82	::String	gain	D58776d326971	same_text
+::Oauth::ClientMetadataDocument	true	http	return	Bb215c33e06b6	Pc51b645285ebf1fe	singleton(::Net::HTTP) | ::ClientMetadataDocumentTestHelper::FakeHttp	gain	D15e5f8d0ffbb	same_text
+::Oauth::ClientMetadataDocument	true	http=	return	Ba5ceff3f990a	Pc9c6b406672f25b6	Value	gain	Da72930872204	same_text
+::Oauth::ClientMetadataDocument	true	http=	val	B1f0a0129c1d1	Pc9c6b406672f25b6	Value	gain	D64eed8c02177	same_text
+::Oauth::ClientMetadataDocument	true	url?	client_id	B466737bdb882	P56e661208e3cb815	::request_value	gain	D32776a58439b	same_text
+::Oauth::ClientMetadataDocument	true	url?	return	B9ed6dbcb9c71	P56e661208e3cb815	bool	gain	D3bf0716bd67b	same_text
+::Oauth::DeviceGrant	false	approve!	return	B306f6da2c5cf	P038c88edf78ac63d	bool	gain	D82006624b3e1	same_text
+::Oauth::DeviceGrant	false	deny!	return	B0da190783113	Pb9c0e21374355928	bool	gain	D2518d01ccd7e	same_text
+::Oauth::DeviceGrant	false	raw_approval_code=	return	B2a9c89c65c2f	P68548ef85ae56e98	Value	gain	D1047312459d9	review
+::Oauth::DeviceGrant	false	raw_device_code	return	B23f4e713c2ae	P64d1246e7d43f720	::String?	gain	D9cabc873128e	same_text
+::Oauth::DeviceGrant	false	raw_device_code=	return	B05eb27695d1d	P0254e7afee68096c	Value	gain	Dcb753d8c15c4	review
+::Oauth::DeviceGrant	true	find_pending_by_user_code	user_code	Bf32ab64b3efe	P5011b38b9720981f	::request_value	gain	Daf0a70ead5aa	same_text
+::Oauth::DeviceGrant	true	format_code	code	Beb904f0fed64	Pc6bda39f43ebb926	::_RangeSlice[Result]	gain	D5cfcfc4b7e71	review
+::Oauth::DeviceGrant	true	generate_code	return	B700642c10ef8	P8a38dd2087bab643	::String	gain	Da3334b560904	same_text
+::Oauth::DeviceGrant	true	normalize_code	return	B1aa6dfc9f327	Pc9e630e6e158e1c3	::String	gain	Dbb4ffdcaf214	same_text
+::Oauth::DeviceGrant::Redemption	false	consume!	return	B6d5f4bcd1ec6	P6dccecc383bff170	bool	gain	D5b05f603ebf4	same_text
+::Oauth::DeviceGrant::Redemption	false	polled_too_fast?	return	B276972ec9ec6	P41f3fc774ff9f75a	bool	gain	D91b8585556e0	same_text
+::Oauth::Error	false	code	return	B3f63a8b8771e	P3fc00d2aa00e2487	::Symbol	gain	D478a994b00f7	same_text
+::Oauth::Error	false	description	return	B2b1ffdb87c8d	Pc6feed3cca01bbc7	::String?	gain	D4691f751b6b0	same_text
+::Oauth::Error	false	http_status	return	B9df9c7a9ce45	P680d5fa5276f35cb	:bad_request | :unauthorized	gain	Dc246eb1e3f92	review
+::Oauth::Error	false	initialize	code	Bdc2d7a21dfd8	Pcf8696af8a93d245	::Symbol	gain	D90a69379a5fb	same_text
+::Oauth::Error	false	initialize	description	Bbb66fcecc301	Pcf8696af8a93d245	::String?	gain	D29db83f7c0e7	same_text
+::Oauth::Error	true	access_denied	description	B7ab403d1ec87	Pe62d610083261bd9	::String?	gain	Dab0f30b1d82a	same_text
+::Oauth::Error	true	authorization_pending	description	B1591a79ad048	Pa4519b6dd131f73b	nil	gain	Dfd8112fc7023	review
+::Oauth::Error	true	expired_token	description	Bb3b04a6536f5	P853cce3eb724087f	nil	gain	Dbb1a544158b0	review
+::Oauth::Error	true	invalid_client	description	Ba64c88314291	P6f5ca3386ed7bc16	nil	gain	D0aab2c7870b6	review
+::Oauth::Error	true	invalid_client_metadata	description	Bf28232b3c8fe	P56d7747df093b8a2	::String?	gain	D956100a0d3c3	same_text
+::Oauth::Error	true	invalid_grant	description	B67810fb8e1a9	P120704f424c94414	::String?	gain	D045dc14861e1	same_text
+::Oauth::Error	true	invalid_redirect_uri	description	B89fd388cedce	Pc4b63463feee57f4	::String?	gain	De3f9e841675e	same_text
+::Oauth::Error	true	invalid_request	description	Bf9e5cd35e74c	P940bf5e9a4d4d2b5	::String?	gain	D51ca909c77bc	same_text
+::Oauth::Error	true	invalid_scope	description	B62700f373e19	P4bd0a5eceb015b3e	nil	gain	Da498fcaad81a	review
+::Oauth::Error	true	invalid_target	description	Ba9cdfa7e7722	P179ddfe590bf885d	::String?	gain	D80076d5351a5	same_text
+::Oauth::Error	true	slow_down	description	Bfb7570f61baf	Pa430fe7880da53c8	::String?	gain	D91b678b06f48	same_text
+::Oauth::Error	true	unauthorized_client	description	B843894172b2a	P614f3a72c66ca000	::String?	gain	D554503b8761b	same_text
+::Oauth::Error	true	unsupported_grant_type	description	Bc71299c76206	P6d69417e98741ba1	nil	gain	Dc8ed14870f13	review
+::Oauth::McpServer	false	audience_for	resource	Bd122445f0bf3	P3c11feb34fd85f95	::request_value	gain	D5aa9af211ad5	same_text
+::Oauth::McpServer	false	authenticates?	client_secret	Ba9ddecb9c45d	Pe1aa53a33e8d96ef	::raw_request_value	gain	D88b19114fc3c	review
+::Oauth::McpServer	false	authenticates?	return	B02c89c84c5c2	Pe1aa53a33e8d96ef	bool	gain	Dadd1b4cc76ca	same_text
+::Oauth::McpServer	false	canonical	url	B57d14c9af8a1	Pbbb111fadcc5e15c	::String	gain	D81aed74465d6	same_text
+::Oauth::McpServer	false	secret	return	B201f0287a39c	P095b5c10aa647b29	::String?	gain	Ddba893a03d33	same_text
+::Oauth::Pkce	false	valid_challenge?	code_challenge	Be6dba1c64006	Pde52e68e15da7ba8	::request_value	gain	Db8f46cacdf44	same_text
+::Oauth::Pkce	false	valid_challenge?	return	Bb376f44c39ae	Pde52e68e15da7ba8	bool	gain	D6a4bfa57cb37	same_text
+::Oauth::Pkce	false	verified?	return	B08e43661e2d6	Pc2eb4754003d8104	bool	gain	D507e7c03c703	same_text
+::Oauth::RefreshToken	false	issued_to?	return	B340e41f63fd9	Pbc41a24d8d3eb5b4	bool	gain	D742bb20aefee	same_text
+::Oauth::RefreshToken	false	revoked?	return	Bfcc0aec1422e	P7c3966dade8a2c29	bool	gain	Daa3ba1979ed3	same_text
+::Oauth::RefreshToken	true	revoke_families	family_ids	B1ecfba3b6149	Pbdd6c5ff681a16f6	::String | nil | ::Array[::String]	gain	D6fb740e282d5	same_text
+::Oauth::RefreshToken	true	revoke_families	return	Bd64355932ece	Pbdd6c5ff681a16f6	::Integer	gain	Db2ecc810a16e	same_text
+::Oauth::RefreshToken::Rotation	false	rotate_to?	successor	Bd7458585fbb7	P56087c746cdc2105	::Oauth::RefreshToken	gain	Db81bfdd90b8e	same_text
+::Oauth::RefreshToken::Rotation	false	within_grace_window?	return	Bc9e792808bab	P4c1060c2c4b67590	bool	gain	De2ca853c4731	same_text
+::Oauth::Scoped	false	scope_without_admin	return	B7547c4407d4c	P73999488201cdf98	::String?	gain	D8f83cfd2582e	review
+::Oauth::Scoped::ClassMethods	false	grantable_scope	return	B03d05fd790b2	Pb3ff75a81525a12b	::String | Input	gain	Dfbcbc6fd07fd	review
+::Oauth::Scoped::ClassMethods	false	grantable_scope	scope	B2eaec82f6910	Pb3ff75a81525a12b	Input	gain	Df29e50f491fa	review
+::Oauth::Scoped::ClassMethods	false	normalize_scope	return	Bfbbe1247b1bb	P10f4ba28df5ef1a4	::String	gain	D45c5f012e9c0	same_text
+::Oauth::Scoped::ClassMethods	false	without_admin	return	B6cec48b89354	P37a66eaa80d3a499	::String | Input	gain	D719065fb71af	review
+::Oauth::Scoped::ClassMethods	false	without_admin	scope	B46cc29f04340	P37a66eaa80d3a499	Input	gain	D580034f72b7a	review
+::Oauth::TokenGenerator	false	generate	type	Bab9d666c1d66	P8244bb6cee3614b7	::Symbol	gain	D7a8fc2a56f13	same_text
+::OauthTestHelper	false	bearer_headers	return	B9a70cd45fe2c	P76496351857eb0d4	::Hash[::String, ::String]	gain	Dfc8a2f94ffba	same_text
+::OauthTestHelper	false	configure_mcp_server	return	B7d78336f55e2	P82868d7da2e9c97d	::String?	gain	D71efdd520d0b	same_text
+::OauthTestHelper	false	configure_mcp_server	secret	Bacf395844467	P82868d7da2e9c97d	::String?	gain	D06b23aa6ad2c	same_text
+::OauthTestHelper	false	configure_mcp_server	url	B3dc1e0fac90e	P82868d7da2e9c97d	::String?	gain	D201baa67defc	same_text
+::Page	false	preview_renderer=	return	B2103c6dbb972	P25712b695b628614	Value	gain	Dda2a23d00799	same_text
+::Page	false	preview_renderer=	val	B92aa70693954	P25712b695b628614	Value	gain	Dc6e370158189	same_text
+::Page	false	searchable_content	return	B6b37a441d0d7	P0433d28ebcffdb2a	::String	gain	Dc30757a7a69a	same_text
+::Page	false	title	return	B585918ecf7ad	P7abf1a0f9c3dd013	::String?	gain	D5d6dee9acde0	same_text
+::Page	true	preview_renderer=	return	B18f405448773	P8955806120e79981	Value	gain	D71186aa6d2e2	same_text
+::Page	true	preview_renderer=	val	Bcc268854193a	P8955806120e79981	Value	gain	Db24777e52d61	same_text
+::PageLeafScoped	false	set_leaf	return	Bac1d0ac7ce33	Pba5e0d4e4fdf6340	::Leaf | ::Array[::Leaf]	gain	Dc96abf14cd80	review
+::Pages::EditsController	false	set_edit	return	Bff2321a80582	P4736756f57365f48	::Edit | nil | ::Array[::Edit]	gain	D7961a83eaac9	review
+::PagesController	false	default_leaf_params	return	Ba26f3867604f	Pe18335affcc5f891	{ title: "Untitled" }	gain	D6e8c5f45ec55	same_text
+::PagesController	false	forget_reading_progress	return	Be517279a8965	P96b8770309ce9cb0	::String | nil	gain	D62b21632a04b	review
+::PagesController	false	leafable_params	return	B1e738aa961a7	P2d137f06af623b8e	::ActionController::Parameters	gain	D9c86fbcf039c	same_text
+::PagesController	false	new_leafable	return	Befda6c2b5073	P951ba50da2316921	::Page & ::Page::_Unsaved	gain	Dfc6eb4e5d8be	same_text
+::Picture	false	title	return	B6a5f0f0a4b10	Pb1671e99d490fb13	::String?	gain	D75a75b44545f	same_text
+::PicturesController	false	leafable_params	return	B748af2a07937	P532432b8caaaf33f	::ActionController::Parameters	gain	Dc8a2b618ffec	same_text
+::PicturesController	false	new_leafable	return	Be5f1171b9399	Pd5b6066043f218a6	::Picture & ::Picture::_Unsaved	gain	D9f8173d79fe1	same_text
+::Positionable	false	before_and_after_for	moving	Be5e2b3c70fc0	P076ebee06a11fed1	::Array[self | ::Leaf]	gain	Da115b9986a16	same_text
+::Positionable	false	before_and_after_for	offset	Bb3dcbf75702c	P076ebee06a11fed1	::Integer	gain	Dd9b5b98efe47	same_text
+::Positionable	false	insert_at_default_position	return	B2f539a9297ab	Pe02458e26df46726	Result?	gain	D81923d0aabf6	same_text
+::Positionable	false	move_to_position	followed_by	Baa062795e4b6	Pcaf41bf5de8a3bd6	::Array[::Leaf]	gain	Db44195155df8	same_text
+::Positionable	false	move_to_position	offset	Bacf2951baeb9	Pcaf41bf5de8a3bd6	::Integer	gain	Dca8bbd85d483	same_text
+::Positionable	false	move_to_position	return	Bddb32a8b7378	Pcaf41bf5de8a3bd6	bool?	gain	D22eb6defa676	same_text
+::Positionable	false	next	return	B4346e59b69ed	Pc52852cc2cda6139	::Leaf?	gain	Da800851ec1dc	same_text
+::Positionable	false	ordinal_position	return	Bb4bfaa9a15a0	P2e2d27fadc937a89	::Integer	gain	D3652487cd0f9	same_text
+::Positionable	false	position_at_end	return	B803c7fbc3a6d	P621150a14b8d4c28	::Integer | ::Float	gain	D7ee75e823dc0	same_text
+::Positionable	false	position_at_start	return	B96ebe6b3a73d	P9c3f40027cfcd1f2	::Integer | ::Float	gain	Dcbd59b0701e2	same_text
+::Positionable	false	previous	return	B7b5941712804	P2359fed59bff3dd1	::Leaf?	gain	D165274da6489	same_text
+::Positionable	false	rebalance_required?	return	B4215b08e9f4d	Pb06ae3ead4ac0eb9	bool?	gain	Dd527dc5a6127	same_text
+::Positionable	false	with_positioning_lock	return	Bffae043b6af7	P87d238988de1f1d3	Result?	gain	D59c371fff1b6	same_text
+::Positionable::ClassMethods	false	positioned_within	association	B2726c237e56f	Pb7ede63ba87e720f	::Symbol	gain	D7bdfefee2cc9	same_text
+::Positionable::ClassMethods	false	positioned_within	filter	B10c7ea151392	Pb7ede63ba87e720f	::Symbol	gain	D16ddf4505f32	same_text
+::Positionable::ClassMethods	false	positioned_within	parent	B91e1cdfcfe6d	Pb7ede63ba87e720f	::Symbol	gain	D828db2f53d29	same_text
+::QrCodeLink	false	signed	return	Ba82f76018d84	Pbe532176fa4fccb6	::String	gain	D0da815d538af	same_text
+::SearchesController	false	show	return	Bc354c3fc421c	Pce0e30ca553cffad	nil	gain	Da1860ef77a5b	same_text
+::Section	false	searchable_content	return	B3c77c331a052	Pcabd01aecbe73447	::String | nil	gain	Dc98f6ce7cc70	review
+::Section	false	title	return	B46ededc924fa	P4c68fb6f77968ab5	::String?	gain	D2787970b6c1b	same_text
+::SectionsController	false	leafable_params	return	B90c08518c099	P141dc745a21a4456	::ActionController::Parameters	gain	De001256a181f	same_text
+::SectionsController	false	new_leafable	return	B5b0d03f7daf1	Pc32331075a2a3e0f	::Section & ::Section::_Unsaved	gain	D5b9e06bad8d1	same_text
+::SessionsController	false	render_rejection	status	Bf21401fb8d7e	P45d40128cb7c8a5f	:too_many_requests | :unauthorized	gain	D8a18829c6305	review
+::SetBookLeaf	false	controller_leafable_name	return	B268e02eb8ce4	Pa781296767f55bfc	::String	gain	D06112546a2a1	same_text
+::SetBookLeaf	false	instance_name	return	Bfe9f6e2c7a0d	P2a7dd170a569e22b	::String	gain	D238e8cf1c43d	same_text
+::SetBookLeaf	false	set_book	return	Bf8a32480e7ed	Pdd2e433b7277775a	::Array[::Book] | ::Book	gain	D60d8739eae49	review
+::SetBookLeaf	false	set_leaf	return	B69c79a26d9a8	Pc133ff42ba5449db	::Leaf | ::Array[::Leaf]	gain	D13c39a85051b	review
+::SetBookLeaf	false	set_leafable	return	B12178fb19f3f	P49833d8eeaabf87d	(::Page | ::Section | ::Picture)?	gain	Decbd9877f713	same_text
+::SystemTestHelper	false	fill_house_editor	name	Be9425ca2c30b	P97555ddf65f8aee6	::String	gain	D4ade4bf97944	same_text
+::User	false	revoke_oauth_tokens	return	Bb6a7b494fc77	P1db612eb2020d85f	::Integer	gain	D17b48fd638ab	same_text
+::User::Transferable::ClassMethods	false	find_by_transfer_id	id	B3ab499a1b267	P314bb1ff92c3ca3b	::String	gain	D52e16916417a	same_text
+::UserScoped	false	set_user	return	Bcf9c8aa5174d	P42c3804ecc32d0d9	::Array[::User] | ::User	gain	D2aed0cf5a919	review
+::Users::ApiTokensController	false	api_token_name	return	B46bdb1a8357f	P68db4eaa08b7a5be	::String	gain	D5bfb69bdba0a	same_text
+::Users::ApiTokensController	false	create	return	B23e4336b741c	P3709619f81aaeb23	::String	gain	D89e3fcab5857	same_text
+::Users::ConnectedAppsController	false	destroy	return	B48d4c5a22014	P44c8c82b9bae0ef3	::Integer	gain	D5cbd8af769ff	same_text
+::Users::ProfilesController	false	ensure_current_password_confirms_sign_in_changes	return	B8d5a28dfc6b7	P07cab5d5f8e74ced	::String | nil | true	gain	Dcc34631d7367	review
+::Users::ProfilesController	false	render_errors	return	B64adb58bcfb4	P3bf1da9eda8334e6	::String | true	gain	Dd10ab59df108	review
+::Users::ProfilesController	false	update	return	B7cb9dfe35686	Pe2c846f2c2c0bad1	::Integer | ::String | true	gain	D6c2d179089bf	same_text
+::Users::ProfilesController	false	user_params	return	Bef10b27b943d	Pdc49611cc08ab731	::ActionController::Parameters	gain	D14a5552e122e	same_text
+::UsersController	false	destroy	return	Bd02bb9679082	Pa85d04b5cb1bd114	::Integer | true	gain	D524810920cfd	same_text
+::UsersController	false	role_params	return	Bbf9a88e42296	Pcebb58cc88f179be	{ role: "member" | "administrator" }	gain	Da3a68148aee9	review
+::UsersController	false	set_user	return	B317d8af1428f	P578ccfc822c96f54	::Array[::User] | ::User	gain	Dd232403ec45d	review
+::UsersController	false	update	return	Bbea4646aad60	P675e41589d62fe41	::Integer | nil	gain	De66287b3ecd8	same_text
+::UsersController	false	user_params	return	B810fb3e9affe	P6596b96b7403e285	::ActionController::Parameters	gain	Da7d8ca4f2f82	same_text
+::VersionHeaders	false	set_version_headers	return	Bdf2c890d76fe	Pa35c962985fe4947	::String | nil	gain	D7fe76e75ada8	review
+::VersionHelper	false	version_badge	return	Bafe4d326af52	P838f4a2a42308722	::String	gain	De470c767e6db	same_text

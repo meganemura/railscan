@@ -1,0 +1,10 @@
+class LineItem
+  attr_accessor :received_amount, :received_code
+
+  def self.enrich(ids,items)
+    index = LineItem.selected(ids)
+    items.each do |item|
+      item.received_amount, item.received_code = index[item.id]&.values_at(:amount,:code)
+    end
+  end
+end

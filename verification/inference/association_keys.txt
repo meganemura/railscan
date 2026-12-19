@@ -1,0 +1,27 @@
+class Order
+  def counts
+    totals = {}
+    line_items.each do |row|
+      next if row.quantity == 0
+      totals[row.sku.to_s] ||= 0
+      totals[row.sku.to_s] += 1
+    end
+    totals
+  end
+
+  def labels
+    counts.keys.sort.map { |code| code.upcase }.join(", ")
+  end
+
+  def tally
+    counts.values.sum
+  end
+
+  def priorities
+    counts.sort_by { |_key,n| n }
+  end
+
+  def best
+    priorities.last&.first
+  end
+end

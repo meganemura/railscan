@@ -1,0 +1,13 @@
+class Order
+  def conditional_count(flag)
+    rows = ranking
+    pair = rows&.last
+    other = pair
+    other[1] = :hidden if other && flag
+    pair&.last
+  end
+
+  def conditional_successor(flag)
+    conditional_count(flag)&.succ
+  end
+end

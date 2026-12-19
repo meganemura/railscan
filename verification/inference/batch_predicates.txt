@@ -1,0 +1,19 @@
+class LineItem
+  attribute :review_score, :integer
+  attribute :review_label, :string
+
+  def self.enrich(ids)
+    index = LineItem.selected(ids)
+    LineItem.where(id: ids).each do |item|
+      item.review_score, item.review_label = index[item.id]&.values_at(:amount,:code)
+    end
+  end
+
+  def negative?
+    review_score == -1
+  end
+
+  def positive?
+    review_score == 1
+  end
+end

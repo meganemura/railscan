@@ -1,0 +1,10 @@
+class LineItem
+  def self.enrich(ids)
+    index = LineItem.selected(ids)
+    LineItem.where(id: ids).each do |item|
+      record = index[item.id]
+      next unless record
+      item.quantity, item.sku = record.values_at(:amount,:code)
+    end
+  end
+end

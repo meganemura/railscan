@@ -1,0 +1,20 @@
+class OrderCache
+  def initialize(ids)
+    if ids.nil?
+      @items = {}
+    else
+      @items = LineItem.selected(ids)
+    end
+  end
+
+  def entry(key)
+    @items[key]
+  end
+
+  def code(key)
+    @items[key]&.fetch(:code)
+  end
+  def amount(key)
+    entry(key)&.fetch(:amount)
+  end
+end

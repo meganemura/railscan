@@ -1,0 +1,6 @@
+class Order
+  def compact_groups(details) = grouped(details).compact
+  def group_total(details) = compact_groups(details).sum
+  def group_offset(details) = group_total(details).succ
+  def group_increment(details) = first_group(details)&.succ
+end

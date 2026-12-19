@@ -1,0 +1,10 @@
+class ::LineItem
+  def self.details: (untyped) -> untyped
+end
+class DetailIndex
+  @details: untyped
+  private def initialize: (untyped) -> void
+  def count_for: (untyped) -> untyped
+  def code_for: (untyped) -> untyped
+  def lookup: (untyped) -> untyped
+end

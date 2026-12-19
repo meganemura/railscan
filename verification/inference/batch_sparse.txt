@@ -1,0 +1,4 @@
+class LineItem
+  def self.next_amount = second_amount&.succ
+  def self.code_length = first_code&.length
+end

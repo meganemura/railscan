@@ -1,0 +1,28 @@
+class Order
+  def tagged_count
+    rows = ranking
+    pair = rows&.last
+    other = pair
+    other[0] = :hidden if other
+    pair&.last
+  end
+
+  def changed_count
+    rows = ranking
+    pair = rows&.last
+    other = pair
+    other[1] = :hidden if other
+    pair&.last
+  end
+
+  def appended_count
+    rows = ranking
+    pair = rows&.last
+    other = pair
+    other[2] = :hidden if other
+    pair&.last
+  end
+
+  def tagged_successor = tagged_count&.succ
+  def changed_successor = changed_count&.succ
+end

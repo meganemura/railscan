@@ -1,0 +1,20 @@
+class Order
+  def grouped(details)
+    counts = {}
+    groups = {}
+    line_items.each do |row|
+      next if row.quantity == 0
+      counts[row.sku.to_s] ||= 0
+      counts[row.sku.to_s] += 1
+      if details.enabled?
+        groups[row.sku.to_s] ||= []
+        groups[row.sku.to_s].push row.quantity
+      end
+    end
+    counts.keys.sort.map do |key|
+      details.enabled? ? groups[key].size : counts[key]
+    end
+  end
+  def first_group(details) = grouped(details).first
+  def total_groups(details) = first_group(details)&.succ
+end
