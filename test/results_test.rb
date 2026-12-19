@@ -44,6 +44,47 @@ class ResultsTest < Minitest::Test
     assert_nil R.decide([method], [memo.with(returns: ["::String"])], variables: [variable]).first.type
   end
 
+  def test_ivar_memo_stays_untyped_while_the_switch_is_off
+    method = method_of("token")
+    memo = result("token", "untyped", body_text: "@token ||= \"t\"")
+    variable = R::Variable.new(owner: OWNER, name: "@token", type: "::String", reason: nil)
+    written = write("@token", "::String", within: "token")
+    assert_nil R.decide([method], [memo], variables: [variable], assignments: [written]).first.type
+  end
+
+  def test_ivar_memo_takes_the_variable_when_every_arm_is_truthy
+    method = method_of("token")
+    memo = result("token", "untyped", body_text: "@token ||= label")
+    variable = R::Variable.new(owner: OWNER, name: "@token", type: "::String", reason: nil)
+    assert_equal "::String", R.decide([method], [memo], variables: [variable], ivar_memo: true).first.type
+  end
+
+  def test_ivar_memo_takes_the_write_when_the_variable_may_be_nil
+    method = method_of("token")
+    memo = result("token", "untyped", body_text: "@token ||= \"t\"")
+    variable = R::Variable.new(owner: OWNER, name: "@token", type: "::String | nil", reason: nil)
+    written = write("@token", "::String", within: "token")
+    assert_equal "::String", R.decide([method], [memo], variables: [variable], assignments: [written], ivar_memo: true).first.type
+    assert_equal "::String", R.decide([method], [memo], variables: [variable.with(type: "::String?")], assignments: [written], ivar_memo: true).first.type
+  end
+
+  def test_ivar_memo_stays_untyped_when_the_write_or_the_variable_does_not_settle_it
+    method = method_of("token")
+    memo = result("token", "untyped", body_text: "@token ||= label")
+    typed = R::Variable.new(owner: OWNER, name: "@token", type: "::String | nil", reason: nil)
+    untyped_write = write("@token", "untyped", within: "token")
+    other = R::Variable.new(owner: OWNER, name: "@token", type: "::String | ::Integer | nil", reason: nil)
+    string_write = write("@token", "::String", within: "token")
+    assert_nil R.decide([method], [memo], variables: [typed], assignments: [untyped_write], ivar_memo: true).first.type
+    assert_nil R.decide([method], [memo], variables: [other], assignments: [string_write], ivar_memo: true).first.type
+    assert_equal "::String | ::Integer", R.decide([method], [memo], variables: [other.with(type: "::String | ::Integer")], ivar_memo: true).first.type
+    assert_nil R.decide([method], [memo], ivar_memo: true).first.type
+    ["@token &&= \"t\"", "token ||= \"t\"", "ready; @token ||= \"t\""].each do |text|
+      assert_nil R.decide([method], [memo.with(body_text: text)], variables: [typed.with(type: "::String")], ivar_memo: true).first.type
+    end
+    assert_nil R.decide([method], [memo.with(returns: ["::String"])], variables: [typed.with(type: "::String")], ivar_memo: true).first.type
+  end
+
   def test_a_method_gets_the_union_of_its_body_and_its_returns
     assert_equal [["weight", "::Integer", nil], ["label", "::String | ::Symbol | nil", nil], ["lookup", "::Parcel", nil]],
                  decide([method_of("weight"), method_of("label"), method_of("lookup", singleton: true)],

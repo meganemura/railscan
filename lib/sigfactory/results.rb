@@ -232,8 +232,12 @@ module Sigfactory
     # it copies, where the text settles that (Outline.aliases). It has no
     # def for the checker to read, and returns what that def returns.
     # @rbs aliases: Hash[[String, String, bool], String]
-    #: (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[String, String], String], ?variables: Array[Variable], ?forwards: Hash[[String, String], [String, String]], ?unforwarded: Hash[[String, String], String], ?class_forwards: Hash[[String, String], [String, String]], ?class_unforwarded: Hash[[String, String], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[String, String], String], ?aliases: Hash[[String, String, bool], String]) -> Array[Decision]
-    def self.decide(methods, results, in_blocks: [], unfollowed: [], readers: {}, variables: [], forwards: {}, unforwarded: {}, class_forwards: {}, class_unforwarded: {}, delegations: [], undelegated: nil, nil_answers: Set.new, written: {}, aliases: {})
+    # assignments are the writes of the round, which a memo body needs
+    # when the variable may still be nil (research, `ivar_memo`).
+    # @rbs assignments: Array[Assignment]
+    # @rbs ivar_memo: bool
+    #: (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[String, String], String], ?variables: Array[Variable], ?forwards: Hash[[String, String], [String, String]], ?unforwarded: Hash[[String, String], String], ?class_forwards: Hash[[String, String], [String, String]], ?class_unforwarded: Hash[[String, String], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[String, String], String], ?aliases: Hash[[String, String, bool], String], ?assignments: Array[Assignment], ?ivar_memo: bool) -> Array[Decision]
+    def self.decide(methods, results, in_blocks: [], unfollowed: [], readers: {}, variables: [], forwards: {}, unforwarded: {}, class_forwards: {}, class_unforwarded: {}, delegations: [], undelegated: nil, nil_answers: Set.new, written: {}, aliases: {}, assignments: [], ivar_memo: false)
       read = results.group_by { [_1.owner, _1.name, _1.singleton] }
       held = variables.to_h { [[_1.owner, _1.name], _1] } #: Hash[[String, String], Variable]
       blocks = in_blocks.to_set
@@ -241,7 +245,7 @@ module Sigfactory
       decided = methods.filter_map do |method|
         next if method.declared || method.overloaded || (method.name == "initialize" && !method.singleton)
 
-        type, reason = verdict(method, read.fetch([method.owner, method.name, method.singleton], []), blocks, readers:, variables: held, unfollowed: reassigned)
+        type, reason = verdict(method, read.fetch([method.owner, method.name, method.singleton], []), blocks, readers:, variables: held, unfollowed: reassigned, assignments:, ivar_memo:)
         [method, Decision.new(owner: method.owner, name: method.name, singleton: method.singleton, type: type, reason: reason, pure: false)]
       end #: Array[[Method, Decision]]
       types = decided.to_h { |pair| [[pair[0].owner, pair[0].name, pair[0].singleton], pair[1].type] } #: Hash[[String, String, bool], String?]
@@ -431,8 +435,10 @@ module Sigfactory
     # @rbs readers: Hash[[String, String], String]
     # @rbs variables: Hash[[String, String], Variable]
     # @rbs unfollowed: Set[String]
-    #: (Method, Array[Result], Set[String], ?readers: Hash[[String, String], String], ?variables: Hash[[String, String], Variable], ?unfollowed: Set[String]) -> [String?, String?]
-    def self.verdict(method, defs, blocks, readers: {}, variables: {}, unfollowed: Set.new)
+    # @rbs assignments: Array[Assignment]
+    # @rbs ivar_memo: bool
+    #: (Method, Array[Result], Set[String], ?readers: Hash[[String, String], String], ?variables: Hash[[String, String], Variable], ?unfollowed: Set[String], ?assignments: Array[Assignment], ?ivar_memo: bool) -> [String?, String?]
+    def self.verdict(method, defs, blocks, readers: {}, variables: {}, unfollowed: Set.new, assignments: [], ivar_memo: false)
       left = "so sigfactory leaves its result untyped"
       if method.library
         overridden = "#{method.library}#{method.singleton ? "." : "#"}#{method.name}"
@@ -444,7 +450,7 @@ module Sigfactory
         # app's class gets what the body gives. Both hold when every arm
         # of the body's type is one the declaration's result holds, for
         # each overload a caller may pick.
-        type, reason = verdict(method.with(library: nil, bounds: nil), defs, blocks, readers:, variables:, unfollowed:)
+        type, reason = verdict(method.with(library: nil, bounds: nil), defs, blocks, readers:, variables:, unfollowed:, assignments:, ivar_memo:)
         return [type, reason] unless type
         return [type, nil] if bounds.all? { fits?(type, _1) }
 
@@ -472,6 +478,19 @@ module Sigfactory
         if memo
           previous = variables[[method.owner, memo[1].to_s]]&.type
           return ["::Integer", nil] if ["::Integer", "::Integer | nil", "nil | ::Integer", "::Integer?"].include?(previous.to_s)
+        end
+      end
+
+      # Research (ivar_memo): the checker leaves `@x ||= y` untyped because
+      # it does not know the old value of @x, even when the rounds have
+      # already typed @x and the write. A type is given only when those
+      # two settle every value the expression can return.
+      if ivar_memo && !method.singleton && found.body == "untyped" && found.returns.empty?
+        recovered = ivar_memo_type(method, found, variables, assignments)
+        if recovered
+          return [nil, "its result would be `#{recovered}`: #{KEYS_LOST} (the def at #{place}), #{left}"] if found.built && keys_lost?(recovered)
+
+          return typed(recovered, "its result", " (the def at #{place}), #{left}")
         end
       end
 
@@ -892,6 +911,53 @@ module Sigfactory
     #: (String) -> bool
     def self.keys_lost?(type) = arms(type).any? { _1.start_with?("::Hash[::Symbol,") }
     
+    # The whole body is `@name ||= expression`. A body with another
+    # statement, a local memo, or `&&=` is left for the checker.
+    MEMO_BODY = /\A(@[a-z_]\w*)\s*\|\|=\s*.+\z/ #: Regexp
+
+    # Arms that make `@x ||= y` keep the old value or not: nil and false
+    # are the only falsey values, and bool holds false.
+    MEMO_FALSEY = %w[nil false bool].freeze #: Array[String]
+
+    # The result of a memo body, or nil when the variable and the write
+    # do not settle it. When every arm of the variable is truthy, `||=`
+    # returns that variable and never writes. When the variable may be
+    # nil, the write must be typed and every truthy arm of the variable
+    # must be an arm of the write, so the result is the write: nil in the
+    # write stays, and nil in the variable alone does not.
+    # @rbs method: Method
+    # @rbs found: Result
+    # @rbs variables: Hash[[String, String], Variable]
+    # @rbs assignments: Array[Assignment]
+    #: (Method, Result, Hash[[String, String], Variable], Array[Assignment]) -> String?
+    def self.ivar_memo_type(method, found, variables, assignments)
+      memo = MEMO_BODY.match(found.body_text.to_s) or return
+      ivar = memo[1].to_s
+      previous = variables[[method.owner, ivar]]&.type
+      return unless previous && unwritten(previous).nil?
+
+      prev_arms = memo_arms(previous)
+      return previous if (prev_arms & MEMO_FALSEY).empty?
+
+      writes = assignments.select { _1.owner.to_s == method.owner && _1.name == ivar && _1.within == method.name && _1.singleton == method.singleton }
+      return if writes.empty?
+
+      written = union(writes.map(&:type))
+      return if unwritten(written)
+
+      write_arms = memo_arms(written)
+      return unless ((prev_arms - ["nil"]) - write_arms).empty?
+
+      written
+    end
+
+    # The arms of a type, with `::String?` read as `::String` and nil.
+    # @rbs type: String
+    #: (String) -> Array[String]
+    def self.memo_arms(type)
+      arms(type).flat_map { _1.end_with?("?") ? [_1.delete_suffix("?"), "nil"] : [_1] }.uniq
+    end
+
     # Why the type may not be written, as the words a reason ends with, or
     # nil when it may.
     # @rbs type: String

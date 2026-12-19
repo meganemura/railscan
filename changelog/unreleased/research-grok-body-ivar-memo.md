@@ -1,0 +1,1 @@
+- With `SIGFACTORY_IVAR_MEMO=1`, a method whose body is `@name ||= expression` takes the type of `@name` when every arm of that type is truthy, or the type of the write when `@name` may be nil and every truthy arm of `@name` is an arm of the write. The checker leaves the body untyped because it does not know the old value of `@name`. The switch is off by default.

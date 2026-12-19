@@ -316,8 +316,12 @@ module Sigfactory
     # it copies, where the text settles that (Outline.aliases). It has no
     # def for the checker to read, and returns what that def returns.
     # @rbs aliases: Hash[[String, String, bool], String]
-    # : (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[String, String], String], ?variables: Array[Variable], ?forwards: Hash[[String, String], [String, String]], ?unforwarded: Hash[[String, String], String], ?class_forwards: Hash[[String, String], [String, String]], ?class_unforwarded: Hash[[String, String], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[String, String], String], ?aliases: Hash[[String, String, bool], String]) -> Array[Decision]
-    def self.decide: (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[ String, String ], String], ?variables: Array[Variable], ?forwards: Hash[[ String, String ], [ String, String ]], ?unforwarded: Hash[[ String, String ], String], ?class_forwards: Hash[[ String, String ], [ String, String ]], ?class_unforwarded: Hash[[ String, String ], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[ String, String ], String], ?aliases: Hash[[ String, String, bool ], String]) -> Array[Decision]
+    # assignments are the writes of the round, which a memo body needs
+    # when the variable may still be nil (research, `ivar_memo`).
+    # @rbs assignments: Array[Assignment]
+    # @rbs ivar_memo: bool
+    # : (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[String, String], String], ?variables: Array[Variable], ?forwards: Hash[[String, String], [String, String]], ?unforwarded: Hash[[String, String], String], ?class_forwards: Hash[[String, String], [String, String]], ?class_unforwarded: Hash[[String, String], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[String, String], String], ?aliases: Hash[[String, String, bool], String], ?assignments: Array[Assignment], ?ivar_memo: bool) -> Array[Decision]
+    def self.decide: (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[ String, String ], String], ?variables: Array[Variable], ?forwards: Hash[[ String, String ], [ String, String ]], ?unforwarded: Hash[[ String, String ], String], ?class_forwards: Hash[[ String, String ], [ String, String ]], ?class_unforwarded: Hash[[ String, String ], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[ String, String ], String], ?aliases: Hash[[ String, String, bool ], String], ?assignments: Array[Assignment], ?ivar_memo: bool) -> Array[Decision]
 
     # One class named from the root, as a type prints it, with whether nil
     # is beside it: `::Parcel`, `::Parcel?`, `::Parcel | nil`.
@@ -357,8 +361,10 @@ module Sigfactory
     # @rbs readers: Hash[[String, String], String]
     # @rbs variables: Hash[[String, String], Variable]
     # @rbs unfollowed: Set[String]
-    # : (Method, Array[Result], Set[String], ?readers: Hash[[String, String], String], ?variables: Hash[[String, String], Variable], ?unfollowed: Set[String]) -> [String?, String?]
-    def self.verdict: (Method, Array[Result], Set[String], ?readers: Hash[[ String, String ], String], ?variables: Hash[[ String, String ], Variable], ?unfollowed: Set[String]) -> [ String?, String? ]
+    # @rbs assignments: Array[Assignment]
+    # @rbs ivar_memo: bool
+    # : (Method, Array[Result], Set[String], ?readers: Hash[[String, String], String], ?variables: Hash[[String, String], Variable], ?unfollowed: Set[String], ?assignments: Array[Assignment], ?ivar_memo: bool) -> [String?, String?]
+    def self.verdict: (Method, Array[Result], Set[String], ?readers: Hash[[ String, String ], String], ?variables: Hash[[ String, String ], Variable], ?unfollowed: Set[String], ?assignments: Array[Assignment], ?ivar_memo: bool) -> [ String?, String? ]
 
     # The variables of the classes, from the writes of one round. declared
     # holds the variables (owner, name) a signature already declares, and
@@ -520,6 +526,32 @@ module Sigfactory
     # @rbs type: String
     # : (String) -> bool
     def self.keys_lost?: (String) -> bool
+
+    # The whole body is `@name ||= expression`. A body with another
+    # statement, a local memo, or `&&=` is left for the checker.
+    MEMO_BODY: Regexp
+
+    # Arms that make `@x ||= y` keep the old value or not: nil and false
+    # are the only falsey values, and bool holds false.
+    MEMO_FALSEY: Array[String]
+
+    # The result of a memo body, or nil when the variable and the write
+    # do not settle it. When every arm of the variable is truthy, `||=`
+    # returns that variable and never writes. When the variable may be
+    # nil, the write must be typed and every truthy arm of the variable
+    # must be an arm of the write, so the result is the write: nil in the
+    # write stays, and nil in the variable alone does not.
+    # @rbs method: Method
+    # @rbs found: Result
+    # @rbs variables: Hash[[String, String], Variable]
+    # @rbs assignments: Array[Assignment]
+    # : (Method, Result, Hash[[String, String], Variable], Array[Assignment]) -> String?
+    def self.ivar_memo_type: (Method, Result, Hash[[ String, String ], Variable], Array[Assignment]) -> String?
+
+    # The arms of a type, with `::String?` read as `::String` and nil.
+    # @rbs type: String
+    # : (String) -> Array[String]
+    def self.memo_arms: (String) -> Array[String]
 
     # Why the type may not be written, as the words a reason ends with, or
     # nil when it may.

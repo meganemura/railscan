@@ -1,0 +1,111 @@
+# frozen_string_literal: true
+
+# A memo `@x ||= y` is untyped while the checker does not know the old
+# value of @x. With SIGFACTORY_IVAR_MEMO=1 the rounds type it from the
+# variable and the write, and only when those settle every value it returns.
+require "test_helper"
+require "tmpdir"
+require "hegel"
+
+class IvarMemoTest < Minitest::Test
+  include Hegel::Syntax::Methods
+
+  def test_the_switch_types_a_memo_whose_variable_the_rounds_already_typed
+    original = ENV["SIGFACTORY_IVAR_MEMO"]
+    Dir.mktmpdir do |dir|
+      %w[lib sig].each { Dir.mkdir("#{dir}/#{_1}") }
+      File.write("#{dir}/Steepfile", "target :app do\n signature 'sig'\n check 'lib'\nend\n")
+      File.write("#{dir}/lib/parcel.rb", <<~RUBY)
+        class Parcel
+          def token
+            @token ||= "t"
+          end
+
+          def other(value)
+            @other ||= value
+          end
+        end
+      RUBY
+      File.write("#{dir}/sig/parcel.rbs", <<~RBS)
+        class Parcel
+          def token: () -> untyped
+          def other: (untyped) -> untyped
+        end
+      RBS
+      [nil, "1", nil].each do |flag|
+        flag.nil? ? ENV.delete("SIGFACTORY_IVAR_MEMO") : ENV["SIGFACTORY_IVAR_MEMO"] = flag
+        project = Sigfactory::Project.open(dir)
+        results = project.results(["lib/parcel.rb"]).to_h { [_1.name, _1] }
+        assert_equal "untyped", results.fetch("token").body
+        methods = [
+          Sigfactory::Results::Method.new(owner: "::Parcel", name: "token", singleton: false, overloaded: false, declared: false, family: [], library: nil),
+          Sigfactory::Results::Method.new(owner: "::Parcel", name: "other", singleton: false, overloaded: false, declared: false, family: [], library: nil)
+        ]
+        assignments = project.assignments(["lib/parcel.rb"])
+        variables = Sigfactory::Results.variables(assignments)
+        decided = Sigfactory::Results.decide(methods, results.values, variables: variables, assignments: assignments, ivar_memo: flag == "1")
+        token = decided.find { _1.name == "token" }
+        other = decided.find { _1.name == "other" }
+        if flag
+          assert_equal "::String", token.type
+        else
+          assert_nil token.type
+        end
+        assert_nil other.type
+      end
+    end
+  ensure
+    original.nil? ? ENV.delete("SIGFACTORY_IVAR_MEMO") : ENV["SIGFACTORY_IVAR_MEMO"] = original
+  end
+
+  def test_the_rounds_write_the_memo_type_only_when_the_switch_is_on
+    Shop.require!(self)
+    original = ENV["SIGFACTORY_IVAR_MEMO"]
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir, database: true)
+      Probe.write(dir, "app/models/parcel_memo.rb", <<~RUBY)
+        class ParcelMemo
+          def token
+            @token ||= "t"
+          end
+
+          def other(value)
+            @other ||= value
+          end
+        end
+      RUBY
+      File.write(File.join(dir, Sigfactory::Init::CONFIG), "\nSigfactory.types_from_bodies = true\n", mode: "a")
+      [nil, "1"].each do |flag|
+        flag.nil? ? ENV.delete("SIGFACTORY_IVAR_MEMO") : ENV["SIGFACTORY_IVAR_MEMO"] = flag
+        status, _, err = Shop.sigfactory(dir, "rbs")
+        assert_equal 0, status, err
+        rbs = File.read(File.join(dir, "sig/sigfactory/parcel_memo.rbs"))
+        token = rbs.lines.find { _1.include?("def token:") }.to_s
+        other = rbs.lines.find { _1.include?("def other:") }.to_s
+        if flag
+          assert_match(/-> ::String\z/, token.strip)
+        else
+          assert_match(/-> untyped\z/, token.strip)
+        end
+        assert_match(/-> untyped\z/, other.strip)
+      end
+    end
+  ensure
+    original.nil? ? ENV.delete("SIGFACTORY_IVAR_MEMO") : ENV["SIGFACTORY_IVAR_MEMO"] = original
+  end
+
+  def test_memo_returns_the_old_value_or_the_write
+    Hegel.test(test_cases: 40, seed: 11) do |tc|
+      held = tc.draw(sampled_from([nil, false, "kept", :kept, 1]))
+      written = tc.draw(sampled_from(["fresh", :fresh, 2]))
+      box = Object.new
+      box.instance_variable_set(:@token, held)
+      value = (box.instance_variable_get(:@token) || box.instance_variable_set(:@token, written))
+      if held
+        assert_equal held, value
+      else
+        assert_equal written, value
+      end
+    end
+  end
+end
