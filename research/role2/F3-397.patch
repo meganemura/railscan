@@ -1,0 +1,182 @@
+diff --git a/lib/sigfactory/assigned.rb b/lib/sigfactory/assigned.rb
+index f1243ccb..acc56a10 100644
+--- a/lib/sigfactory/assigned.rb
++++ b/lib/sigfactory/assigned.rb
+@@ -407,7 +407,7 @@ module Sigfactory
+           name = inner.last.to_s
+           body = (@classes[name] ||= Body.new)
+           written = node.superclass&.slice
+-          body.superclass ||= resolve(written, nesting) if written
++          body.superclass ||= resolve(written, nesting, name) if written
+           statements(node.body, inner, path, name, body)
+         when Prism::ModuleNode
+           inner = [*nesting, absolute(node.constant_path.slice, nesting)]
+@@ -482,11 +482,11 @@ module Sigfactory
+ 
+       # A superclass as written, by the nesting Ruby looks it up through,
+       # among the classes the texts define, else from the top.
+-      #: (String, Array[String]) -> String
+-      def resolve(written, nesting)
++      #: (String, Array[String], String) -> String
++      def resolve(written, nesting, defining)
+         return written if written.start_with?("::")
+ 
+-        nesting.reverse.map { "#{_1}::#{written}" }.find { @classes.key?(_1) } || "::#{written}"
++        nesting.reverse.map { "#{_1}::#{written}" }.find { _1 != defining && @classes.key?(_1) } || "::#{written}"
+       end
+     end
+ 
+diff --git a/lib/sigfactory/signatures.rb b/lib/sigfactory/signatures.rb
+index 90a38e7e..6f2c53fc 100644
+--- a/lib/sigfactory/signatures.rb
++++ b/lib/sigfactory/signatures.rb
+@@ -727,6 +727,19 @@ module Sigfactory
+       found ? [found, *rest].join("::") : path
+     end
+ 
++    # Ruby evaluates the superclass expression before it installs the new
++    # class constant. Inside nested modules A and B, class D < D can
++    # inherit A::D. A later class E < D sees A::B::D.
++    # @rbs outline: Outline::Namespace
++    # @rbs known: ^(String) -> bool
++    #: (Outline::Namespace, ^(String) -> bool) -> String?
++    def self.parent_of(outline, known)
++      reference = outline.superclass
++      return unless reference
++
++      resolve(reference, ->(name) { name != outline.name && known.call(name) })
++    end
++
+     # One outline as a namespace of the facts. A Struct or Data class is a
+     # record only when its superclass resolves to Struct or Data itself.
+     # A private constant is written as a constant: RBS has no private one,
+@@ -741,7 +754,7 @@ module Sigfactory
+     # @rbs mixins: Hash[String, Array[String]]
+     #: (Outline::Namespace, ^(String) -> bool, ?Array[String], ?Hash[String, String], ?Hash[String, Array[String]]) -> Facts::Namespace
+     def self.resolved(outline, known, routed = [], indexed = {}, mixins = {})
+-      superclass = outline.superclass&.then { resolve(_1, known) }
++      superclass = parent_of(outline, known)
+       superclass = indexed.fetch(superclass.delete_prefix("::"), nil) if superclass&.end_with?("]")
+       record = outline.record
+       record = nil unless record && superclass == (record.kind == "data" ? "Data" : "Struct")
+@@ -810,7 +823,7 @@ module Sigfactory
+         if outline.name.start_with?("#{Specs::NAMESPACE}::")
+           next unless outline.tests && outline.includes.any? { groups.include?(_1.path) }
+         else
+-          next unless view_tests && outline.superclass&.then { resolve(_1, known) } == VIEW_TEST_CASE
++          next unless view_tests && parent_of(outline, known) == VIEW_TEST_CASE
+         end
+ 
+         helper = helper_under_test(outline, known, module_named)
+diff --git a/lib/sigfactory/workspace.rb b/lib/sigfactory/workspace.rb
+index 0a303bbc..372c8ec7 100644
+--- a/lib/sigfactory/workspace.rb
++++ b/lib/sigfactory/workspace.rb
+@@ -779,7 +779,7 @@ module Sigfactory
+         if outline.kind == "module"
+           modules << outline.name
+         else
+-          (stated[outline.name] ||= []) << outline.superclass&.then { root.(Signatures.resolve(_1, known)) }
++          (stated[outline.name] ||= []) << Signatures.parent_of(outline, known)&.then { root.(_1) }
+         end
+         mixins[outline.name] = (mixins.fetch(outline.name, []) | (outline.includes + outline.extends).map { Signatures.resolve(_1, known) })
+       end
+diff --git a/sig/generated/sigfactory/assigned.rbs b/sig/generated/sigfactory/assigned.rbs
+index 84d91c8f..0bc02c9c 100644
+--- a/sig/generated/sigfactory/assigned.rbs
++++ b/sig/generated/sigfactory/assigned.rbs
+@@ -263,8 +263,8 @@ module Sigfactory
+ 
+       # A superclass as written, by the nesting Ruby looks it up through,
+       # among the classes the texts define, else from the top.
+-      # : (String, Array[String]) -> String
+-      def resolve: (String, Array[String]) -> String
++      # : (String, Array[String], String) -> String
++      def resolve: (String, Array[String], String) -> String
+     end
+ 
+     # The reads of one variable of one class and its subclasses, and
+diff --git a/sig/generated/sigfactory/signatures.rbs b/sig/generated/sigfactory/signatures.rbs
+index fae80b9e..eddbbfd9 100644
+--- a/sig/generated/sigfactory/signatures.rbs
++++ b/sig/generated/sigfactory/signatures.rbs
+@@ -472,6 +472,14 @@ module Sigfactory
+     # : (Outline::Reference, ^(String) -> bool) -> String
+     def self.resolve: (Outline::Reference, ^(String) -> bool) -> String
+ 
++    # Ruby evaluates the superclass expression before it installs the new
++    # class constant. Inside nested modules A and B, class D < D can
++    # inherit A::D. A later class E < D sees A::B::D.
++    # @rbs outline: Outline::Namespace
++    # @rbs known: ^(String) -> bool
++    # : (Outline::Namespace, ^(String) -> bool) -> String?
++    def self.parent_of: (Outline::Namespace, ^(String) -> bool) -> String?
++
+     # One outline as a namespace of the facts. A Struct or Data class is a
+     # record only when its superclass resolves to Struct or Data itself.
+     # A private constant is written as a constant: RBS has no private one,
+diff --git a/test/parent_lookup_test.rb b/test/parent_lookup_test.rb
+new file mode 100644
+index 00000000..3c3e5375
+--- /dev/null
++++ b/test/parent_lookup_test.rb
+@@ -0,0 +1,59 @@
++# frozen_string_literal: true
++
++require "test_helper"
++require "rbs"
++require "sigfactory/assigned"
++
++class ParentLookupTest < Minitest::Test
++  SOURCE = <<~'APP'
++    module F3
++      class Dumper
++        def label = "outer"
++      end
++      module Adapters
++        class Dumper < Dumper
++          def copy = label
++        end
++        class Child < Dumper
++        end
++      end
++    end
++  APP
++
++  def test_the_class_being_defined_does_not_shadow_its_parent
++    outlines = Sigfactory::Outline.of(SOURCE)
++    known = outlines.map(&:name)
++    parents = outlines.to_h do |outline|
++      [outline.name, Sigfactory::Signatures.resolved(outline, ->(name) { known.include?(name) }).superclass]
++    end
++    assert_equal "F3::Dumper", parents.fetch("F3::Adapters::Dumper")
++    assert_equal "F3::Adapters::Dumper", parents.fetch("F3::Adapters::Child")
++    code = Sigfactory::Assigned::Code.new("lib/f3.rb" => SOURCE)
++    assert_equal %w[::F3::Adapters::Child ::F3::Adapters::Dumper ::F3::Dumper], code.chain("::F3::Adapters::Child")
++  end
++
++  def test_plain_project_emits_an_acyclic_ancestor
++    Dir.mktmpdir do |root|
++      FileUtils.mkdir_p(File.join(root, "lib"))
++      File.write(File.join(root, "sample.gemspec"), "Gem::Specification.new { |s| s.name = 'sample' }")
++      File.write(File.join(root, "lib/sample.rb"), SOURCE)
++      status, _, err = Shop.sigfactory(root, "init")
++      assert_equal 0, status, err
++      File.write(File.join(root, "config/sigfactory.rb"), "Sigfactory.types_from_bodies = true\n")
++      status, _, err = Shop.sigfactory(root, "rbs")
++      assert_equal 0, status, err
++      text = Dir.glob(File.join(root, "sig/sigfactory/**/*.rbs")).map { File.read(_1) }.join
++      assert_includes text, "class ::F3::Adapters::Dumper < ::F3::Dumper\n"
++      assert_includes text, "class ::F3::Adapters::Child < ::F3::Adapters::Dumper\n"
++      ruby = Module.new
++      ruby.module_eval(SOURCE)
++      assert_same ruby::F3::Dumper, ruby::F3::Adapters::Dumper.superclass
++      loader = RBS::EnvironmentLoader.new
++      loader.add(path: Pathname(root) / "sig/sigfactory")
++      env = RBS::Environment.from_loader(loader).resolve_type_names
++      child = RBS::DefinitionBuilder.new(env:).build_instance(RBS::TypeName.parse("::F3::Adapters::Child"))
++      assert_equal "::F3::Dumper", child.methods.fetch(:label).defined_in.to_s
++      assert_equal "::F3::Adapters::Dumper", child.methods.fetch(:copy).defined_in.to_s
++    end
++  end
++end
