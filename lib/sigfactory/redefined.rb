@@ -215,6 +215,7 @@ module Sigfactory
       # @rbs @everywhere: bool
       # @rbs @spaces: Hash[String, [String?, Array[String]]]
       # @rbs @owned: Set[String]
+      # @rbs @written: Set[String]
       # @rbs @children: Hash[String, Array[String]]
       # @rbs @open: Set[String]
 
@@ -242,6 +243,7 @@ module Sigfactory
         @children = {}
         @open = Set.new
         @owned = Set.new
+        @written = Set.new
         # A definition that may be method_missing opens the classes it is
         # on, and every class where the text does not settle them.
         found.each do |each|
@@ -311,6 +313,9 @@ module Sigfactory
         # the text opens again, as `class OpenStruct`, whose ancestry the
         # texts do not show, unless a file named after it defines it.
         return outside?(name) if superclass.nil? && !@owned.include?(name)
+        # A constant written with a value, as `Q = Class.new(OpenStruct)`,
+        # may be the class itself, made with any ancestry.
+        return false if @written.include?(name)
 
         up = superclass.nil? || begin
           found = resolve(superclass, nesting)
@@ -387,6 +392,11 @@ module Sigfactory
             else
               inner_blocked = true
             end
+          when Prism::ConstantWriteNode, Prism::ConstantOrWriteNode, Prism::ConstantOperatorWriteNode
+            @written << (nesting.empty? ? node.name.to_s : "#{nesting.last}::#{node.name}")
+          when Prism::ConstantPathWriteNode, Prism::ConstantPathOrWriteNode, Prism::ConstantPathOperatorWriteNode
+            written = Outline.written(node.target)
+            @written << (written.start_with?("::") || nesting.empty? ? written.delete_prefix("::") : "#{nesting.last}::#{written}") if written
           when Prism::SingletonClassNode
             inner_blocked = true unless node.expression.is_a?(Prism::SelfNode)
           when Prism::BlockNode, Prism::LambdaNode
@@ -417,14 +427,22 @@ module Sigfactory
         placed - other
       end
 
-      # Whether a file is named after a class or module, as an autoloader
-      # names it: its base name, without `_` or `-`, is the last part of
-      # the name, case aside.
+      # Whether a file is the one a nested class or module is required
+      # by: lib/ and the name's parts in snake case, as `lib/box/crate.rb`
+      # for Box::Crate, `-` read as `_`. Two gems do not both hold one
+      # require path, so the class is the texts' own; a name at the top
+      # may be a library's, as `lib/open_struct.rb` opening OpenStruct.
       # @rbs path: String
       # @rbs name: String
       #: (String, String) -> bool
       def self.named_after?(path, name)
-        File.basename(path, ".rb").delete("_-").casecmp?(name.split("::").fetch(-1, ""))
+        parts = name.split("::")
+        return false if parts.length < 2
+
+        snake = parts.map { _1.gsub(/([A-Z]+)([A-Z][a-z])/, '_').gsub(/([a-z\d])([A-Z])/, '_').downcase }.join("/")
+        tail = "lib/#{snake}.rb"
+        plain = path.tr("-", "_")
+        plain == tail || plain.end_with?("/#{tail}")
       end
 
       # Whether a name built with interpolation has a literal start or end

@@ -203,6 +203,8 @@ module Sigfactory
 
       @children: Hash[String, Array[String]]
 
+      @written: Set[String]
+
       @owned: Set[String]
 
       @spaces: Hash[String, [ String?, Array[String] ]]
@@ -274,9 +276,11 @@ module Sigfactory
       # : (Prism::Node, Array[[Array[String]?, Array[[String?, Array[String]]]]], String) -> Set[Integer]
       def read: (Prism::Node, Array[[ Array[String]?, Array[[ String?, Array[String] ]] ]], String) -> Set[Integer]
 
-      # Whether a file is named after a class or module, as an autoloader
-      # names it: its base name, without `_` or `-`, is the last part of
-      # the name, case aside.
+      # Whether a file is the one a nested class or module is required
+      # by: lib/ and the name's parts in snake case, as `lib/box/crate.rb`
+      # for Box::Crate, `-` read as `_`. Two gems do not both hold one
+      # require path, so the class is the texts' own; a name at the top
+      # may be a library's, as `lib/open_struct.rb` opening OpenStruct.
       # @rbs path: String
       # @rbs name: String
       # : (String, String) -> bool
