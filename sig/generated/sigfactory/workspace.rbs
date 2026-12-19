@@ -599,6 +599,23 @@ module Sigfactory
     # : (Project | ScarpProject, Hash[String, Reassigned::Found], Array[String], Set[String]) -> [Array[String], Set[[String, Integer]]]
     def unfollowed_locals: (Project | ScarpProject, Hash[String, Reassigned::Found], Array[String], Set[String]) -> [ Array[String], Set[[ String, Integer ]] ]
 
+    # Whether every exit of the def at place leaves unread each local this
+    # cause would otherwise refuse the def for.
+    # @rbs place: String
+    # @rbs reassigned: Hash[String, Reassigned::Found]
+    # @rbs kept: Hash[String, Set[Reassigned::Check]]
+    # @rbs places: Hash[String, Set[[Integer, Integer]]]
+    # : (String, Hash[String, Reassigned::Found], Hash[String, Set[Reassigned::Check]], Hash[String, Set[[Integer, Integer]]]) -> bool
+    def clear_exit?: (String, Hash[String, Reassigned::Found], Hash[String, Set[Reassigned::Check]], Hash[String, Set[[ Integer, Integer ]]]) -> bool
+
+    # The loose locals a def at line writes, by the places the checker
+    # marked loose.
+    # @rbs text: String
+    # @rbs line: Integer
+    # @rbs places: Set[[Integer, Integer]]
+    # : (String, Integer, Set[[Integer, Integer]]) -> Array[Symbol]
+    def loose_names: (String, Integer, Set[[ Integer, Integer ]]) -> Array[Symbol]
+
     # The variables of the view classes: what the controllers that render
     # a template wrote before each render. A controller hands its
     # variables to its view through view_assigns, and the view sets them

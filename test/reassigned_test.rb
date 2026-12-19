@@ -250,4 +250,47 @@ class ReassignedTest < Minitest::Test
     assert_equal Set[5], found.lines
     assert_equal %i[data copy again].to_set, Sigfactory::Reassigned.copied(Prism.parse(text).value.statements.body.first.body, [:data]).to_set
   end
+
+  # An exit that does not read the unsettled local keeps the type of that
+  # exit. An exit that returns the local, or a copy of it, does not.
+  def test_an_exit_that_does_not_read_the_local_is_clear
+    text = <<~RUBY
+      def save(flag)
+        params = flag ? load : fallback
+        redirect_to params
+        true
+      end
+      def keep(items)
+        found = nil
+        items.each { |item| found = item }
+        found
+      end
+      def copy(items)
+        found = nil
+        items.each { |item| found = item }
+        held = found
+        held
+      end
+      def opened(items)
+        found = nil
+        items.each { |item| found = item }
+        binding.local_variable_set(:found, 1)
+        1
+      end
+      def branched(flag, items)
+        found = nil
+        items.each { |item| found = item }
+        unless flag
+          1
+        else
+          found
+        end
+      end
+    RUBY
+    assert Sigfactory::Reassigned.clear_exits?(text, 1, [:params])
+    refute Sigfactory::Reassigned.clear_exits?(text, 6, [:found])
+    refute Sigfactory::Reassigned.clear_exits?(text, 11, [:found])
+    refute Sigfactory::Reassigned.clear_exits?(text, 17, [:found])
+    refute Sigfactory::Reassigned.clear_exits?(text, 23, [:found])
+  end
 end

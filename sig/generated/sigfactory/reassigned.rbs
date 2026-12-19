@@ -280,5 +280,44 @@ module Sigfactory
     # @rbs around: Array[Integer]
     # : (Prism::Node, Integer, bool, bool, Locals, Array[Integer]) -> void
     def self.walk: (Prism::Node, Integer, bool, bool, Locals, Array[Integer]) -> void
+
+    # Research (SIGFACTORY_CLEAR_EXITS=1): the checker may keep an unsettled
+    # local at the wrong type. An exit that does not read that local, or a
+    # local written from it, has the type of its own value. The local may
+    # choose which exit runs. The union of those exit types still holds
+    # every value the def returns, when every exit is one the checker typed.
+    # A call of binding or eval in the def can write a local the walk does
+    # not see, so that def stays untyped.
+    # @rbs text: String
+    # @rbs line: Integer
+    # @rbs names: Array[Symbol]
+    # : (String, Integer, Array[Symbol]) -> bool
+    def self.clear_exits?: (String, Integer, Array[Symbol]) -> bool
+
+    # @rbs node: Prism::Node
+    # : (Prism::Node) -> bool
+    def self.opens?: (Prism::Node) -> bool
+
+    # The values a def can return: each `return` of the def, and the value
+    # of the body when the body can end without a return. A nested def or
+    # lambda returns from itself.
+    # @rbs body: Prism::Node
+    # : (Prism::Node) -> Array[Prism::Node?]
+    def self.exit_values: (Prism::Node) -> Array[Prism::Node?]
+
+    # The values a node can end with, not the conditions that choose them.
+    # A `while` ends with nil unless a `break` gives a value.
+    # @rbs node: Prism::Node?
+    # : (Prism::Node?) -> Array[Prism::Node?]
+    def self.ending_values: (Prism::Node?) -> Array[Prism::Node?]
+
+    # @rbs node: Prism::Node
+    # : (Prism::Node) -> Array[Prism::Node?]
+    def self.break_values: (Prism::Node) -> Array[Prism::Node?]
+
+    # @rbs node: Prism::Node?
+    # @rbs names: Set[Symbol]
+    # : (Prism::Node?, Set[Symbol]) -> bool
+    def self.reads_held?: (Prism::Node?, Set[Symbol]) -> bool
   end
 end

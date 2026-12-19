@@ -439,5 +439,137 @@ end
         node.compact_child_nodes.each { walk(_1, depth, again, retried, locals, around) }
       end
     end
+
+    # Research (SIGFACTORY_CLEAR_EXITS=1): the checker may keep an unsettled
+    # local at the wrong type. An exit that does not read that local, or a
+    # local written from it, has the type of its own value. The local may
+    # choose which exit runs. The union of those exit types still holds
+    # every value the def returns, when every exit is one the checker typed.
+    # A call of binding or eval in the def can write a local the walk does
+    # not see, so that def stays untyped.
+    # @rbs text: String
+    # @rbs line: Integer
+    # @rbs names: Array[Symbol]
+    #: (String, Integer, Array[Symbol]) -> bool
+    def self.clear_exits?(text, line, names)
+      return false if names.empty?
+
+      result = Prism.parse(text)
+      return false unless result.success?
+
+      found = nil #: Prism::DefNode?
+      queue = [result.value] #: Array[Prism::Node]
+      while (node = queue.pop)
+        if node.is_a?(Prism::DefNode) && node.location.start_line == line
+          found = node
+          break
+        end
+        queue.concat(node.compact_child_nodes)
+      end
+      body = found&.body
+      return false unless body
+
+      held = copied(body, names).to_set
+      return false if opens?(body)
+
+      exit_values(body).none? { |value| reads_held?(value, held) }
+    end
+
+    # @rbs node: Prism::Node
+    #: (Prism::Node) -> bool
+    def self.opens?(node)
+      queue = [node] #: Array[Prism::Node]
+      while (each = queue.pop)
+        return true if each.is_a?(Prism::CallNode) && each.receiver.nil? && OPENERS.include?(each.name)
+
+        queue.concat(each.compact_child_nodes) unless SCOPES.any? { each.is_a?(_1) }
+      end
+      false
+    end
+
+    # The values a def can return: each `return` of the def, and the value
+    # of the body when the body can end without a return. A nested def or
+    # lambda returns from itself.
+    # @rbs body: Prism::Node
+    #: (Prism::Node) -> Array[Prism::Node?]
+    def self.exit_values(body)
+      values = [] #: Array[Prism::Node?]
+      queue = [body] #: Array[Prism::Node]
+      while (node = queue.pop)
+        next if node.is_a?(Prism::DefNode) || node.is_a?(Prism::LambdaNode)
+
+        values.concat(node.arguments.arguments) if node.is_a?(Prism::ReturnNode) && node.arguments
+        queue.concat(node.compact_child_nodes)
+      end
+      values.concat(ending_values(body))
+      values
+    end
+
+    # The values a node can end with, not the conditions that choose them.
+    # A `while` ends with nil unless a `break` gives a value.
+    # @rbs node: Prism::Node?
+    #: (Prism::Node?) -> Array[Prism::Node?]
+    def self.ending_values(node)
+      return [nil] unless node
+
+      case node
+      when Prism::StatementsNode
+        node.body.empty? ? [nil] : ending_values(node.body.last)
+      when Prism::ParenthesesNode
+        ending_values(node.body)
+      when Prism::IfNode
+        ending_values(node.statements) + ending_values(node.subsequent)
+      when Prism::UnlessNode
+        ending_values(node.statements) + ending_values(node.else_clause)
+      when Prism::ElseNode
+        ending_values(node.statements)
+      when Prism::CaseNode
+        arms = node.conditions.flat_map { |condition| ending_values(condition.statements) }
+        arms + ending_values(node.else_clause)
+      when Prism::BeginNode
+        from_body = ending_values(node.statements)
+        rescued = node.rescue_clause ? ending_values(node.rescue_clause) : [] #: Array[Prism::Node?]
+        otherwise = node.else_clause ? ending_values(node.else_clause) : from_body
+        otherwise + rescued
+      when Prism::RescueNode
+        ending_values(node.statements) + ending_values(node.subsequent)
+      when Prism::WhileNode, Prism::UntilNode, Prism::ForNode
+        [nil] + break_values(node)
+      when Prism::ReturnNode
+        []
+      else
+        [node]
+      end
+    end
+
+    # @rbs node: Prism::Node
+    #: (Prism::Node) -> Array[Prism::Node?]
+    def self.break_values(node)
+      found = [] #: Array[Prism::Node?]
+      queue = [node] #: Array[Prism::Node]
+      while (each = queue.pop)
+        next if each.is_a?(Prism::DefNode) || each.is_a?(Prism::LambdaNode)
+        next if each != node && (each.is_a?(Prism::WhileNode) || each.is_a?(Prism::UntilNode) || each.is_a?(Prism::ForNode))
+
+        found.concat(each.arguments.arguments) if each.is_a?(Prism::BreakNode) && each.arguments
+        queue.concat(each.compact_child_nodes)
+      end
+      found
+    end
+
+    # @rbs node: Prism::Node?
+    # @rbs names: Set[Symbol]
+    #: (Prism::Node?, Set[Symbol]) -> bool
+    def self.reads_held?(node, names)
+      return false unless node
+
+      queue = [node] #: Array[Prism::Node]
+      while (each = queue.pop)
+        return true if each.is_a?(Prism::LocalVariableReadNode) && names.include?(each.name)
+
+        queue.concat(each.compact_child_nodes) unless SCOPES.any? { each.is_a?(_1) }
+      end
+      false
+    end
   end
 end
