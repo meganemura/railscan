@@ -261,6 +261,41 @@
     end
   end
 
+  def test_a_name_the_app_defines_again_keeps_its_bot_from_hiding_a_value
+    Dir.mktmpdir do |dir|
+      FileUtils.mkdir_p(File.join(dir, "app/models"))
+      FileUtils.mkdir_p(File.join(dir, "sig"))
+      File.write(File.join(dir, "Steepfile"), "target :app do\n  check %(app)\n  signature %(sig)\nend\n")
+      File.write(File.join(dir, "sig/probe_quit.rbs"), "class ProbeQuit\n  def exited: (untyped) -> untyped\n  def raised: (untyped) -> untyped\n  def thrown: (untyped) -> untyped\nend\n")
+      # Ruby runs these defs in place of Kernel's, and they return.
+      File.write(File.join(dir, "app/models/quiet_kernel.rb"), "module Kernel\n  def self.exit(*) = \"s\"\n  module_function\n  def raise(*) = \"s\"\nend\n")
+      File.write(File.join(dir, PATH), <<~CODE)
+        class ProbeQuit
+          def exited(x)
+            v = [1, nil].last or Kernel.exit
+            v
+          end
+          def raised(x)
+            v = [1, nil].last or raise
+            v
+          end
+          def thrown(x)
+            throw :done if x
+            "ok"
+          end
+        end
+      CODE
+      checkers = [Sigfactory::Project]
+      checkers << Sigfactory::ScarpProject if Sigfactory::ScarpProject.results_supported?
+      checkers.each do |checker|
+        project = checker.new(dir)
+        project.reading([])
+        bodies = project.results([PATH]).to_h { [_1.name, _1.body] }
+        assert_equal({ "exited" => "untyped", "raised" => "untyped", "thrown" => "::String" }, bodies.slice("exited", "raised", "thrown"), checker.name)
+      end
+    end
+  end
+
   def test_a_literal_of_only_untyped_calls_leaves_nothing_out
     Dir.mktmpdir do |dir|
       FileUtils.mkdir_p(File.join(dir, "app/models"))

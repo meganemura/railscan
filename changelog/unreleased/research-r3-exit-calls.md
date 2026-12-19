@@ -1,1 +1,2 @@
 - Body inference no longer leaves a method untyped because a guard calls `exit`, `exit!`, `abort`, or `throw`, as it already did not for `raise` and `fail`. None of them returns, so the call hides no value the body ends with.
+- Body inference no longer takes a call of `raise`, `fail`, `exit`, `exit!`, `abort`, or `throw` as one that never returns where the checked code defines a method of that name, as a reopened `Kernel`, a prepended module, or a module an object extends can. Such a call may return, so the method stays untyped.

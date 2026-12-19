@@ -745,14 +745,11 @@ module Sigfactory
     # : (Pathname) -> Array[Results::Result]
     def source_results: (Pathname) -> Array[Results::Result]
 
-    # The methods whose bot says the call never returns: Kernel#raise and
-    # its alias fail raise in every case, exit and abort raise SystemExit,
-    # exit! ends the process, and throw jumps to its catch or raises
-    # UncaughtThrowError, so nothing after one runs and it gives no value.
-    # Kernel declares each as a module function, so a call on Kernel
-    # itself reaches the same body. Other bot calls, such as loop, can end
-    # and give one.
-    RAISING: Array[String]
+    # The declarations of Kernel whose bot says the call never returns, as
+    # the checked texts leave them (Raising): a text that defines one of the
+    # names puts a method that returns where the checker sees Kernel.
+    # : () -> Array[String]
+    def raising: () -> Array[String]
 
     # The kinds of call Steep's typing records, as Parameters names them.
     CALL_KINDS: Hash[String, String]
@@ -955,7 +952,7 @@ module Sigfactory
     def type_of: (untyped, untyped) -> String
 
     # Whether the checker reached only methods that never return with the
-    # call (RAISING).
+    # call (#raising).
     # @rbs node: untyped
     # @rbs typing: untyped
     # : (untyped, untyped) -> bool

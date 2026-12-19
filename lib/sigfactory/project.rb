@@ -16,6 +16,7 @@ require_relative "steepfile"
 require_relative "templates"
 require_relative "rake_files"
 require_relative "reassigned"
+require_relative "raising"
 require_relative "unchecked"
 
 module Sigfactory
@@ -207,6 +208,7 @@ module Sigfactory
       @steepfile = with_tests(@steepfile) if @tests || @db || @tasks || @scripts || @config_files
       @steep = steep_of(@steepfile)
       @service = nil
+      @raising = nil
       @loaded = false
       @checked.clear
       # A target the text does not show under its name got none.
@@ -288,6 +290,7 @@ module Sigfactory
       end
       @steep = steep_of(@steepfile)
       @service = nil
+      @raising = nil
       reread
     end
 
@@ -743,6 +746,7 @@ module Sigfactory
       # the declaration of a removed file cannot survive that load.
       if paths.any? { !File.file?(File.join(@root, _1)) }
         @service = nil
+        @raising = nil
         reread
         return
       end
@@ -787,6 +791,7 @@ module Sigfactory
       @guarded_at = other.guarded_notes
       @templates = other.templates
       @service = nil
+      @raising = nil
       reread
       self
     end
@@ -805,6 +810,7 @@ module Sigfactory
 
       @plain_inference = on
       @service = nil
+      @raising = nil
       reread
     end
 
@@ -1495,14 +1501,13 @@ module Sigfactory
       entries.sort_by(&:first).map(&:last)
     end
 
-    # The methods whose bot says the call never returns: Kernel#raise and
-    # its alias fail raise in every case, exit and abort raise SystemExit,
-    # exit! ends the process, and throw jumps to its catch or raises
-    # UncaughtThrowError, so nothing after one runs and it gives no value.
-    # Kernel declares each as a module function, so a call on Kernel
-    # itself reaches the same body. Other bot calls, such as loop, can end
-    # and give one.
-    RAISING = %w[raise fail exit exit! abort throw].flat_map { ["::Kernel##{_1}", "::Kernel.#{_1}"] }.freeze #: Array[String]
+    # The declarations of Kernel whose bot says the call never returns, as
+    # the checked texts leave them (Raising): a text that defines one of the
+    # names puts a method that returns where the checker sees Kernel.
+    #: () -> Array[String]
+    def raising
+      @raising ||= Raising.kept(checked_files.select { _1.end_with?(".rb") }.map { source(_1) })
+    end
 
     # The kinds of call Steep's typing records, as Parameters names them.
     CALL_KINDS = {
@@ -2095,7 +2100,7 @@ module Sigfactory
     end
 
     # Whether the checker reached only methods that never return with the
-    # call (RAISING).
+    # call (#raising).
     # @rbs node: untyped
     # @rbs typing: untyped
     #: (untyped, untyped) -> bool
@@ -2104,7 +2109,7 @@ module Sigfactory
 
       call = typing.call_of(node: node)
       decls = call.respond_to?(:method_decls) ? call.method_decls.map { _1.method_name.to_s }.uniq : [] #: Array[String]
-      !decls.empty? && decls.all? { RAISING.include?(_1) }
+      !decls.empty? && decls.all? { raising.include?(_1) }
     rescue Steep::Typing::UnknownNodeError
       false
     end

@@ -1,0 +1,46 @@
+# Generated from lib/sigfactory/raising.rb with RBS::Inline
+
+module Sigfactory
+  # Pure: the checked texts in, the declarations of Kernel whose bot still
+  # says the call never returns out. The core signature of Kernel#raise,
+  # exit, abort, and throw is a premise about Ruby's own methods: a text
+  # that reopens Kernel, prepends a module, or extends one object with a
+  # def of the name puts a method that returns in front of the core one,
+  # while the checker still reaches the core declaration. So a name stays
+  # only where no text defines a method of that name anywhere: a def, a
+  # literal define_method, define_singleton_method, alias_method, or alias.
+  # A text that defines a name it does not write out (define_method with a
+  # computed name, or a string run as Ruby) may define any of them, so it
+  # keeps none. It knows Prism and nothing of Steep, files, or Rails.
+  module Raising
+    # The methods whose bot says the call never returns: Kernel#raise and
+    # its alias fail raise in every case, exit and abort raise SystemExit,
+    # exit! ends the process, and throw jumps to its catch or raises
+    # UncaughtThrowError, so nothing after one runs and it gives no value.
+    # Other bot calls, such as loop, can end and give one.
+    NAMES: Array[String]
+
+    # Calls that define the method their first argument names.
+    DEFINERS: Array[Symbol]
+
+    # Calls that run a string as Ruby, which may hold a def of any name.
+    EVALS: Array[Symbol]
+
+    # Kernel declares each name as a module function, so a call on Kernel
+    # itself reaches the same body: both declarations count.
+    # @rbs names: Array[String]
+    # : (Array[String]) -> Array[String]
+    def self.declarations: (Array[String]) -> Array[String]
+
+    # The declarations whose bot the checked texts leave standing.
+    # @rbs texts: Array[String]
+    # : (Array[String]) -> Array[String]
+    def self.kept: (Array[String]) -> Array[String]
+
+    # The names a tree defines, or nil when it may define one it does not
+    # write out.
+    # @rbs node: Prism::Node
+    # : (Prism::Node) -> Array[String]?
+    def self.defined_names: (Prism::Node) -> Array[String]?
+  end
+end
