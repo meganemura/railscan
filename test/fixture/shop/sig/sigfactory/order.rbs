@@ -271,11 +271,17 @@ class ::Order < ::ApplicationRecord
   def self.first: () -> ::Order? | (::Integer) -> ::Array[::Order]
   def self.first!: () -> ::Order
   def self.in_batches: (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) { (::Order::ActiveRecord_Relation) -> void } -> nil | (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) -> ::ActiveRecord::Batches::BatchEnumerator
+  def self.insert: (untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def self.insert!: (untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def self.insert_all: (untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def self.insert_all!: (untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
   def self.last: () -> ::Order? | (::Integer) -> ::Array[::Order]
   def self.last!: () -> ::Order
   def self.take: () -> ::Order? | (::Integer) -> ::Array[::Order]
   def self.take!: () -> ::Order
   def self.update_all: (untyped) -> ::Integer
+  def self.upsert: (untyped attributes, **untyped kwargs) -> ::ActiveRecord::Result
+  def self.upsert_all: (untyped attributes, ?on_duplicate: untyped, ?update_only: untyped, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
   def self.find_signed: (untyped signed_id, ?purpose: untyped, ?on_rotation: untyped) -> ::Order?
   def self.or: (::Order::ActiveRecord_Relation) -> ::Order::ActiveRecord_Relation
   def self.none: () -> ::Order::ActiveRecord_Relation
@@ -417,11 +423,17 @@ class ::Order::ActiveRecord_Relation < ::ActiveRecord::Relation
   def first: () -> ::Order? | (::Integer) -> ::Array[::Order]
   def first!: () -> ::Order
   def in_batches: (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) { (::Order::ActiveRecord_Relation) -> void } -> nil | (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) -> ::ActiveRecord::Batches::BatchEnumerator
+  def insert: (untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def insert!: (untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def insert_all: (untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def insert_all!: (untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
   def last: () -> ::Order? | (::Integer) -> ::Array[::Order]
   def last!: () -> ::Order
   def take: () -> ::Order? | (::Integer) -> ::Array[::Order]
   def take!: () -> ::Order
   def update_all: (untyped) -> ::Integer
+  def upsert: (untyped attributes, **untyped kwargs) -> ::ActiveRecord::Result
+  def upsert_all: (untyped attributes, ?on_duplicate: untyped, ?update_only: untyped, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
   def find_signed: (untyped signed_id, ?purpose: untyped, ?on_rotation: untyped) -> ::Order?
   def or: (::Order::ActiveRecord_Relation) -> ::Order::ActiveRecord_Relation
   def none: () -> ::Order::ActiveRecord_Relation

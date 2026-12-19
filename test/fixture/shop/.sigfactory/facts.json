@@ -64181,6 +64181,237 @@
     {
       "library": "activerecord",
       "namespace": {
+        "name": "ActiveRecord::Result",
+        "kind": "class",
+        "superclass": null,
+        "includes": [
+          "Enumerable"
+        ],
+        "extends": [],
+        "self_type": null,
+        "constants": [],
+        "defined_methods": [
+          {
+            "name": "[]",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "req",
+                "idx"
+              ]
+            ]
+          },
+          {
+            "name": "affected_rows",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": []
+          },
+          {
+            "name": "cancel",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": []
+          },
+          {
+            "name": "cast_values",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "opt",
+                "type_overrides"
+              ]
+            ]
+          },
+          {
+            "name": "column_indexes",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": []
+          },
+          {
+            "name": "column_type",
+            "singleton": false,
+            "visibility": "private",
+            "parameters": [
+              [
+                "req",
+                "name"
+              ],
+              [
+                "req",
+                "index"
+              ],
+              [
+                "req",
+                "type_overrides"
+              ]
+            ]
+          },
+          {
+            "name": "column_types",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": []
+          },
+          {
+            "name": "columns",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": []
+          },
+          {
+            "name": "each",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "empty?",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": []
+          },
+          {
+            "name": "freeze",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": []
+          },
+          {
+            "name": "hash_rows",
+            "singleton": false,
+            "visibility": "private",
+            "parameters": []
+          },
+          {
+            "name": "includes_column?",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "req",
+                "name"
+              ]
+            ]
+          },
+          {
+            "name": "indexed_rows",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": []
+          },
+          {
+            "name": "initialize",
+            "singleton": false,
+            "visibility": "private",
+            "parameters": [
+              [
+                "req",
+                "columns"
+              ],
+              [
+                "req",
+                "rows"
+              ],
+              [
+                "opt",
+                "column_types"
+              ],
+              [
+                "key",
+                "affected_rows"
+              ]
+            ]
+          },
+          {
+            "name": "initialize_copy",
+            "singleton": false,
+            "visibility": "private",
+            "parameters": [
+              [
+                "req",
+                "other"
+              ]
+            ]
+          },
+          {
+            "name": "last",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "opt",
+                "n"
+              ]
+            ]
+          },
+          {
+            "name": "length",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": []
+          },
+          {
+            "name": "result",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": []
+          },
+          {
+            "name": "rows",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": []
+          },
+          {
+            "name": "to_a",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": []
+          },
+          {
+            "name": "to_ary",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": []
+          },
+          {
+            "name": "empty",
+            "singleton": true,
+            "visibility": "public",
+            "parameters": [
+              [
+                "key",
+                "async"
+              ],
+              [
+                "key",
+                "affected_rows"
+              ]
+            ]
+          }
+        ],
+        "record": null,
+        "url_helpers": null,
+        "generated_methods": [],
+        "mailer_actions": [],
+        "mailer_prefixes": [],
+        "prepends": [],
+        "gem_methods": []
+      },
+      "app_methods": []
+    },
+    {
+      "library": "activerecord",
+      "namespace": {
         "name": "ActiveRecord::Sanitization",
         "kind": "module",
         "superclass": null,
@@ -84964,6 +85195,10 @@
       "nesting": []
     },
     {
+      "path": "::ActiveRecord::Result",
+      "nesting": []
+    },
+    {
       "path": "::ActiveRecord::Schema",
       "nesting": []
     },
@@ -86573,8 +86808,26 @@
       "gem": "activerecord",
       "version": "8.1.4.1",
       "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+      "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all@0",
+      "digest": "13b85cc976ffe1fa146ec0bf2bd04423910c3cf8422262c30915b7fb3220b22d",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
       "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_update@0",
       "digest": "1052fb924b99f6877df2de7316724a16ffe2a2de31c10ab8d65f98511c19f51a",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+      "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query@0",
+      "digest": "eeb16e58bdd44e5b7150ad4192d87437f6a5f9437cfa5df0e49f6d6f273adb8e",
       "state": "active",
       "detail": null
     },
@@ -86753,6 +87006,15 @@
       "gem": "activerecord",
       "version": "8.1.4.1",
       "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+      "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result@0",
+      "digest": "4450a0bfdec35ef4584b64a27186633efef58516010a96ccd7b568a5f1481243",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
       "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query@0",
       "digest": "6f47fd82c6e598d5b3b822e415523050224984cbc46225e976871ca50ddeb65f",
       "state": "active",
@@ -86881,6 +87143,24 @@
       "path": "lib/active_record/inheritance.rb",
       "key": "ActiveRecord::Inheritance::ClassMethods#polymorphic_class_for@0",
       "digest": "637fd29821ddd005ace493d66489e3336f0dbee6560b649982254aa5e68e6e44",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/insert_all.rb",
+      "key": "ActiveRecord::InsertAll#execute@0",
+      "digest": "ffca68e8d548fc550a9008618c277f78d3b8c2a95cddca25b73784fbdc444c9d",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/insert_all.rb",
+      "key": "ActiveRecord::InsertAll::<<self#execute@0",
+      "digest": "22b04f05b8a19b0cf8f737b2a86cd4bbc86aca25cc7ca6bae54cf6359ee994f7",
       "state": "active",
       "detail": null
     },
@@ -87248,6 +87528,42 @@
       "gem": "activerecord",
       "version": "8.1.4.1",
       "path": "lib/active_record/relation.rb",
+      "key": "ActiveRecord::Relation#insert!@0",
+      "digest": "d8083e12814ec25a3c16c17eb47cbe67947213393fbf1d6d96232ad5944b1e84",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/relation.rb",
+      "key": "ActiveRecord::Relation#insert@0",
+      "digest": "cea60458565f56c49ff1eda52a90cf7f8ce1b7d0dce1319dfa809020fd458e11",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/relation.rb",
+      "key": "ActiveRecord::Relation#insert_all!@0",
+      "digest": "ee63b20a417c586ec5f32c9f0ed722811d15a0ac575ef3e5e45c61de683589fa",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/relation.rb",
+      "key": "ActiveRecord::Relation#insert_all@0",
+      "digest": "9c882c9af979fe1744d04c5d4db3d6157423cd7c6e70eb5d2797335b97d78658",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/relation.rb",
       "key": "ActiveRecord::Relation#instantiate_records@0",
       "digest": "91b444bccbe561cc3754de6d84a3306f20e2e373bc01ed1c86098175c99fa952",
       "state": "active",
@@ -87286,6 +87602,24 @@
       "path": "lib/active_record/relation.rb",
       "key": "ActiveRecord::Relation#update_all@0",
       "digest": "139e2099abb2aa8cebe57307f5f82778cc41dab1411cf58ac46825959131a428",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/relation.rb",
+      "key": "ActiveRecord::Relation#upsert@0",
+      "digest": "b2338cf31a3baac74fc8d98739925e19392f0e4047ea6383f94d5e0182f8e1d8",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activerecord",
+      "version": "8.1.4.1",
+      "path": "lib/active_record/relation.rb",
+      "key": "ActiveRecord::Relation#upsert_all@0",
+      "digest": "d5c2153ca81af2423158a0192092a095f43bc5e46ddf6a2d736562aea13b0219",
       "state": "active",
       "detail": null
     },
@@ -92029,6 +92363,806 @@
     },
     {
       "owner": "Comment::<<self",
+      "name": "insert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::<<self",
+      "name": "insert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::<<self",
+      "name": "insert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::<<self",
+      "name": "insert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::<<self",
+      "name": "insert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::<<self",
+      "name": "insert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::<<self",
+      "name": "insert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::<<self",
+      "name": "insert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::<<self",
+      "name": "insert!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::<<self",
+      "name": "insert!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::<<self",
+      "name": "insert!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::<<self",
+      "name": "insert!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::<<self",
+      "name": "insert!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::<<self",
+      "name": "insert!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::<<self",
+      "name": "insert!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::<<self",
+      "name": "insert!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::<<self",
+      "name": "insert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::<<self",
+      "name": "insert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::<<self",
+      "name": "insert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::<<self",
+      "name": "insert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::<<self",
+      "name": "insert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::<<self",
+      "name": "insert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::<<self",
+      "name": "insert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::<<self",
+      "name": "insert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::<<self",
+      "name": "insert_all!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::<<self",
+      "name": "insert_all!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::<<self",
+      "name": "insert_all!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::<<self",
+      "name": "insert_all!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::<<self",
+      "name": "insert_all!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::<<self",
+      "name": "insert_all!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::<<self",
+      "name": "insert_all!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::<<self",
+      "name": "insert_all!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::<<self",
       "name": "last",
       "state": "defined",
       "gem": "activerecord",
@@ -93028,6 +94162,406 @@
       ]
     },
     {
+      "owner": "Comment::<<self",
+      "name": "upsert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::<<self",
+      "name": "upsert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::<<self",
+      "name": "upsert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::<<self",
+      "name": "upsert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::<<self",
+      "name": "upsert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::<<self",
+      "name": "upsert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::<<self",
+      "name": "upsert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::<<self",
+      "name": "upsert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::<<self",
+      "name": "upsert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::<<self",
+      "name": "upsert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::<<self",
+      "name": "upsert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::<<self",
+      "name": "upsert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::<<self",
+      "name": "upsert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::<<self",
+      "name": "upsert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::<<self",
+      "name": "upsert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::<<self",
+      "name": "upsert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/querying.rb",
+      "defined_as": "statement",
+      "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "rest",
+          "*"
+        ],
+        [
+          "keyrest",
+          "**"
+        ],
+        [
+          "block",
+          "&"
+        ]
+      ]
+    },
+    {
       "owner": "Comment::ActiveRecord_Associations_CollectionProxy",
       "name": "each",
       "state": "defined",
@@ -96621,6 +98155,870 @@
     },
     {
       "owner": "Comment::ActiveRecord_Relation",
+      "name": "insert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::ActiveRecord_Relation",
+      "name": "insert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::ActiveRecord_Relation",
+      "name": "insert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::ActiveRecord_Relation",
+      "name": "insert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::ActiveRecord_Relation",
+      "name": "insert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::ActiveRecord_Relation",
+      "name": "insert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::ActiveRecord_Relation",
+      "name": "insert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::ActiveRecord_Relation",
+      "name": "insert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::ActiveRecord_Relation",
+      "name": "insert!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::ActiveRecord_Relation",
+      "name": "insert!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::ActiveRecord_Relation",
+      "name": "insert!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::ActiveRecord_Relation",
+      "name": "insert!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::ActiveRecord_Relation",
+      "name": "insert!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::ActiveRecord_Relation",
+      "name": "insert!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::ActiveRecord_Relation",
+      "name": "insert!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::ActiveRecord_Relation",
+      "name": "insert!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::ActiveRecord_Relation",
+      "name": "insert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::ActiveRecord_Relation",
+      "name": "insert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::ActiveRecord_Relation",
+      "name": "insert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::ActiveRecord_Relation",
+      "name": "insert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::ActiveRecord_Relation",
+      "name": "insert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::ActiveRecord_Relation",
+      "name": "insert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::ActiveRecord_Relation",
+      "name": "insert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::ActiveRecord_Relation",
+      "name": "insert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::ActiveRecord_Relation",
+      "name": "insert_all!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::ActiveRecord_Relation",
+      "name": "insert_all!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::ActiveRecord_Relation",
+      "name": "insert_all!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::ActiveRecord_Relation",
+      "name": "insert_all!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::ActiveRecord_Relation",
+      "name": "insert_all!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::ActiveRecord_Relation",
+      "name": "insert_all!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::ActiveRecord_Relation",
+      "name": "insert_all!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::ActiveRecord_Relation",
+      "name": "insert_all!",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::ActiveRecord_Relation",
       "name": "last",
       "state": "defined",
       "gem": "activerecord",
@@ -97216,6 +99614,470 @@
         [
           "req",
           "updates"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::ActiveRecord_Relation",
+      "name": "upsert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "keyrest",
+          "kwargs"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::ActiveRecord_Relation",
+      "name": "upsert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "keyrest",
+          "kwargs"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::ActiveRecord_Relation",
+      "name": "upsert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "keyrest",
+          "kwargs"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::ActiveRecord_Relation",
+      "name": "upsert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "keyrest",
+          "kwargs"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::ActiveRecord_Relation",
+      "name": "upsert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "keyrest",
+          "kwargs"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::ActiveRecord_Relation",
+      "name": "upsert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "keyrest",
+          "kwargs"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::ActiveRecord_Relation",
+      "name": "upsert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "keyrest",
+          "kwargs"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::ActiveRecord_Relation",
+      "name": "upsert",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "keyrest",
+          "kwargs"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::ActiveRecord_Relation",
+      "name": "upsert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "on_duplicate"
+        ],
+        [
+          "key",
+          "update_only"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::ActiveRecord_Relation",
+      "name": "upsert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "on_duplicate"
+        ],
+        [
+          "key",
+          "update_only"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::ActiveRecord_Relation",
+      "name": "upsert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "on_duplicate"
+        ],
+        [
+          "key",
+          "update_only"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::ActiveRecord_Relation",
+      "name": "upsert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "on_duplicate"
+        ],
+        [
+          "key",
+          "update_only"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::ActiveRecord_Relation",
+      "name": "upsert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "on_duplicate"
+        ],
+        [
+          "key",
+          "update_only"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::ActiveRecord_Relation",
+      "name": "upsert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "on_duplicate"
+        ],
+        [
+          "key",
+          "update_only"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::ActiveRecord_Relation",
+      "name": "upsert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "on_duplicate"
+        ],
+        [
+          "key",
+          "update_only"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::ActiveRecord_Relation",
+      "name": "upsert_all",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "req",
+          "attributes"
+        ],
+        [
+          "key",
+          "on_duplicate"
+        ],
+        [
+          "key",
+          "update_only"
+        ],
+        [
+          "key",
+          "returning"
+        ],
+        [
+          "key",
+          "unique_by"
+        ],
+        [
+          "key",
+          "record_timestamps"
         ]
       ]
     },

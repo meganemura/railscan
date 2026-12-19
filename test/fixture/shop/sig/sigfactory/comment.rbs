@@ -136,11 +136,17 @@ class ::Comment < ::ApplicationRecord
   def self.first: () -> ::Comment? | (::Integer) -> ::Array[::Comment]
   def self.first!: () -> ::Comment
   def self.in_batches: (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) { (::Comment::ActiveRecord_Relation) -> void } -> nil | (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) -> ::ActiveRecord::Batches::BatchEnumerator
+  def self.insert: (untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def self.insert!: (untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def self.insert_all: (untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def self.insert_all!: (untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
   def self.last: () -> ::Comment? | (::Integer) -> ::Array[::Comment]
   def self.last!: () -> ::Comment
   def self.take: () -> ::Comment? | (::Integer) -> ::Array[::Comment]
   def self.take!: () -> ::Comment
   def self.update_all: (untyped) -> ::Integer
+  def self.upsert: (untyped attributes, **untyped kwargs) -> ::ActiveRecord::Result
+  def self.upsert_all: (untyped attributes, ?on_duplicate: untyped, ?update_only: untyped, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
   def self.find_signed: (untyped signed_id, ?purpose: untyped, ?on_rotation: untyped) -> ::Comment?
   def self.or: (::Comment::ActiveRecord_Relation) -> ::Comment::ActiveRecord_Relation
   def self.none: () -> ::Comment::ActiveRecord_Relation
@@ -249,11 +255,17 @@ class ::Comment::ActiveRecord_Relation < ::ActiveRecord::Relation
   def first: () -> ::Comment? | (::Integer) -> ::Array[::Comment]
   def first!: () -> ::Comment
   def in_batches: (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) { (::Comment::ActiveRecord_Relation) -> void } -> nil | (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) -> ::ActiveRecord::Batches::BatchEnumerator
+  def insert: (untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def insert!: (untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def insert_all: (untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def insert_all!: (untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
   def last: () -> ::Comment? | (::Integer) -> ::Array[::Comment]
   def last!: () -> ::Comment
   def take: () -> ::Comment? | (::Integer) -> ::Array[::Comment]
   def take!: () -> ::Comment
   def update_all: (untyped) -> ::Integer
+  def upsert: (untyped attributes, **untyped kwargs) -> ::ActiveRecord::Result
+  def upsert_all: (untyped attributes, ?on_duplicate: untyped, ?update_only: untyped, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
   def find_signed: (untyped signed_id, ?purpose: untyped, ?on_rotation: untyped) -> ::Comment?
   def or: (::Comment::ActiveRecord_Relation) -> ::Comment::ActiveRecord_Relation
   def none: () -> ::Comment::ActiveRecord_Relation

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `insert`, `insert_all`, `insert!`, `insert_all!`, `upsert`, and `upsert_all` on a model and on its relation return `ActiveRecord::Result` where every database configuration names SQLite3's adapter, as `update_all` and `delete_all` return their count there.
 - `update_all` on a model, its relation, and its collection, and `delete_all` on a model and its relation, return `::Integer`, the count of rows the statement changed, where every database configuration and every model names SQLite3's adapter and the adapter answers each method on the way with Active Record's own def. The count is the adapter's, so with another adapter, or a module that the app or a gem puts ahead of one of those methods, they stay untyped. A collection's `delete_all` gives records or a count by its `dependent` option and stays untyped (facts format 73).
 - Body inference leaves a result untyped where the checker dropped an untyped member from a union, as a branch that returns an untyped value beside one it typed. The union the checker printed claimed less than the method returns.
 - A named scope whose body ends with `where` called with only a splat or a keyword splat, such as `where(*conditions)` or `where(**{})`, is untyped, with the reason: with nothing to pass, `where` gives a WhereChain, not the relation. The facts are read again (format 72).

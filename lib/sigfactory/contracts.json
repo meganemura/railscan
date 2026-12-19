@@ -11499,6 +11499,2892 @@
       "routed_tests": []
     },
     {
+      "name": "activerecord/row_inserts: %{model}::<<self#insert",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/module/delegation.rb",
+          "key": "Module#delegate@0",
+          "bodies": [
+            "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/delegation.rb",
+          "key": "ActiveSupport::Delegation::<<self#generate@0",
+          "bodies": [
+            "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/scoping/named.rb",
+          "key": "ActiveRecord::Scoping::Named::ClassMethods#all@0",
+          "bodies": [
+            "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
+            "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#insert@0",
+          "bodies": [
+            "cea60458565f56c49ff1eda52a90cf7f8ce1b7d0dce1319dfa809020fd458e11"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#insert_all@0",
+          "bodies": [
+            "9c882c9af979fe1744d04c5d4db3d6157423cd7c6e70eb5d2797335b97d78658"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll::<<self#execute@0",
+          "bodies": [
+            "22b04f05b8a19b0cf8f737b2a86cd4bbc86aca25cc7ca6bae54cf6359ee994f7"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll#execute@0",
+          "bodies": [
+            "ffca68e8d548fc550a9008618c277f78d3b8c2a95cddca25b73784fbdc444c9d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_handling.rb",
+          "key": "ActiveRecord::ConnectionHandling#with_connection@0",
+          "bodies": [
+            "2dbca9d5ed6b7348b76043bd58d92f210bc1af9ef920807c5dc91dec95920dab"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/connection_pool.rb",
+          "key": "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection@0",
+          "bodies": [
+            "6884e9bed4f0327f628f133f406d66f6275cfd8469f0682cd8b6393681656930"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/query_cache.rb",
+          "key": "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache@0",
+          "bodies": [
+            "db84fdb9a2037d49128aee9e6ee3788c54e0ac306d85e20b2b06af7e5d5ad8d3"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all@0",
+          "bodies": [
+            "13b85cc976ffe1fa146ec0bf2bd04423910c3cf8422262c30915b7fb3220b22d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query@0",
+          "bodies": [
+            "eeb16e58bdd44e5b7150ad4192d87437f6a5f9437cfa5df0e49f6d6f273adb8e"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute@0",
+          "bodies": [
+            "07a415c7fbc4b53a51f9873fcdf7e2ebfd6f28359561a1e94d3a44d4d5d8883c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute@0",
+          "bodies": [
+            "6cc65c45fe893e4477ac85353d48847f0cb4da882518f3910674adb564ab0b60"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#log@0",
+          "bodies": [
+            "5155c796298ee869d949580b211096f2b221e462068b4e18dbe73ef574326764"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection@0",
+          "bodies": [
+            "f992b4727acd5bed7c0276fead4301ea09d0562fa7f53cc2e0b522ad7f98b38b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/notifications/instrumenter.rb",
+          "key": "ActiveSupport::Notifications::Instrumenter#instrument@0",
+          "bodies": [
+            "b1d9b4ed0c2ac75ffe8271afab0d8f912bd09456062061adb9fa00b23de4990c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query@0",
+          "bodies": [
+            "6f47fd82c6e598d5b3b822e415523050224984cbc46225e976871ca50ddeb65f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result@0",
+          "bodies": [
+            "4450a0bfdec35ef4584b64a27186633efef58516010a96ccd7b568a5f1481243"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/result.rb",
+          "key": "ActiveRecord::Result.empty@0",
+          "bodies": [
+            "bc1960dead7112352b8499760fac78d3ae0ff9a1f382ea1353690a31cf6074e0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::<<self",
+          "name": "insert",
+          "gem": "activerecord",
+          "path": "lib/active_record/querying.rb",
+          "shape": "(*untyped, **untyped)",
+          "type": "(untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result",
+          "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+          "statement": "delegate(*QUERYING_METHODS, to: :all)",
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "sqlite_models",
+          "answered_by": "ActiveRecord::Querying",
+          "by": [
+            "Module#delegate",
+            "ActiveSupport::Delegation::<<self#generate",
+            "ActiveRecord::Scoping::Named::ClassMethods#all",
+            "ActiveRecord::Relation#insert",
+            "ActiveRecord::Relation#insert_all",
+            "ActiveRecord::InsertAll::<<self#execute",
+            "ActiveRecord::InsertAll#execute",
+            "ActiveRecord::ConnectionHandling#with_connection",
+            "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection",
+            "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#log",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection",
+            "ActiveSupport::Notifications::Instrumenter#instrument",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result",
+            "ActiveRecord::Result.empty"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a model's relation class and its own object answer insert, insert_all, insert!, insert_all!, upsert, and upsert_all with Active Record's own defs; the gem withholds the type where the app holds another"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/row_inserts: %{model}::<<self#insert!",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/module/delegation.rb",
+          "key": "Module#delegate@0",
+          "bodies": [
+            "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/delegation.rb",
+          "key": "ActiveSupport::Delegation::<<self#generate@0",
+          "bodies": [
+            "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/scoping/named.rb",
+          "key": "ActiveRecord::Scoping::Named::ClassMethods#all@0",
+          "bodies": [
+            "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
+            "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#insert!@0",
+          "bodies": [
+            "d8083e12814ec25a3c16c17eb47cbe67947213393fbf1d6d96232ad5944b1e84"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#insert_all!@0",
+          "bodies": [
+            "ee63b20a417c586ec5f32c9f0ed722811d15a0ac575ef3e5e45c61de683589fa"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll::<<self#execute@0",
+          "bodies": [
+            "22b04f05b8a19b0cf8f737b2a86cd4bbc86aca25cc7ca6bae54cf6359ee994f7"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll#execute@0",
+          "bodies": [
+            "ffca68e8d548fc550a9008618c277f78d3b8c2a95cddca25b73784fbdc444c9d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_handling.rb",
+          "key": "ActiveRecord::ConnectionHandling#with_connection@0",
+          "bodies": [
+            "2dbca9d5ed6b7348b76043bd58d92f210bc1af9ef920807c5dc91dec95920dab"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/connection_pool.rb",
+          "key": "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection@0",
+          "bodies": [
+            "6884e9bed4f0327f628f133f406d66f6275cfd8469f0682cd8b6393681656930"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/query_cache.rb",
+          "key": "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache@0",
+          "bodies": [
+            "db84fdb9a2037d49128aee9e6ee3788c54e0ac306d85e20b2b06af7e5d5ad8d3"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all@0",
+          "bodies": [
+            "13b85cc976ffe1fa146ec0bf2bd04423910c3cf8422262c30915b7fb3220b22d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query@0",
+          "bodies": [
+            "eeb16e58bdd44e5b7150ad4192d87437f6a5f9437cfa5df0e49f6d6f273adb8e"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute@0",
+          "bodies": [
+            "07a415c7fbc4b53a51f9873fcdf7e2ebfd6f28359561a1e94d3a44d4d5d8883c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute@0",
+          "bodies": [
+            "6cc65c45fe893e4477ac85353d48847f0cb4da882518f3910674adb564ab0b60"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#log@0",
+          "bodies": [
+            "5155c796298ee869d949580b211096f2b221e462068b4e18dbe73ef574326764"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection@0",
+          "bodies": [
+            "f992b4727acd5bed7c0276fead4301ea09d0562fa7f53cc2e0b522ad7f98b38b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/notifications/instrumenter.rb",
+          "key": "ActiveSupport::Notifications::Instrumenter#instrument@0",
+          "bodies": [
+            "b1d9b4ed0c2ac75ffe8271afab0d8f912bd09456062061adb9fa00b23de4990c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query@0",
+          "bodies": [
+            "6f47fd82c6e598d5b3b822e415523050224984cbc46225e976871ca50ddeb65f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result@0",
+          "bodies": [
+            "4450a0bfdec35ef4584b64a27186633efef58516010a96ccd7b568a5f1481243"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/result.rb",
+          "key": "ActiveRecord::Result.empty@0",
+          "bodies": [
+            "bc1960dead7112352b8499760fac78d3ae0ff9a1f382ea1353690a31cf6074e0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::<<self",
+          "name": "insert!",
+          "gem": "activerecord",
+          "path": "lib/active_record/querying.rb",
+          "shape": "(*untyped, **untyped)",
+          "type": "(untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result",
+          "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+          "statement": "delegate(*QUERYING_METHODS, to: :all)",
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "sqlite_models",
+          "answered_by": "ActiveRecord::Querying",
+          "by": [
+            "Module#delegate",
+            "ActiveSupport::Delegation::<<self#generate",
+            "ActiveRecord::Scoping::Named::ClassMethods#all",
+            "ActiveRecord::Relation#insert!",
+            "ActiveRecord::Relation#insert_all!",
+            "ActiveRecord::InsertAll::<<self#execute",
+            "ActiveRecord::InsertAll#execute",
+            "ActiveRecord::ConnectionHandling#with_connection",
+            "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection",
+            "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#log",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection",
+            "ActiveSupport::Notifications::Instrumenter#instrument",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result",
+            "ActiveRecord::Result.empty"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a model's relation class and its own object answer insert, insert_all, insert!, insert_all!, upsert, and upsert_all with Active Record's own defs; the gem withholds the type where the app holds another"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/row_inserts: %{model}::<<self#insert_all",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/module/delegation.rb",
+          "key": "Module#delegate@0",
+          "bodies": [
+            "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/delegation.rb",
+          "key": "ActiveSupport::Delegation::<<self#generate@0",
+          "bodies": [
+            "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/scoping/named.rb",
+          "key": "ActiveRecord::Scoping::Named::ClassMethods#all@0",
+          "bodies": [
+            "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
+            "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#insert_all@0",
+          "bodies": [
+            "9c882c9af979fe1744d04c5d4db3d6157423cd7c6e70eb5d2797335b97d78658"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll::<<self#execute@0",
+          "bodies": [
+            "22b04f05b8a19b0cf8f737b2a86cd4bbc86aca25cc7ca6bae54cf6359ee994f7"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll#execute@0",
+          "bodies": [
+            "ffca68e8d548fc550a9008618c277f78d3b8c2a95cddca25b73784fbdc444c9d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_handling.rb",
+          "key": "ActiveRecord::ConnectionHandling#with_connection@0",
+          "bodies": [
+            "2dbca9d5ed6b7348b76043bd58d92f210bc1af9ef920807c5dc91dec95920dab"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/connection_pool.rb",
+          "key": "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection@0",
+          "bodies": [
+            "6884e9bed4f0327f628f133f406d66f6275cfd8469f0682cd8b6393681656930"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/query_cache.rb",
+          "key": "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache@0",
+          "bodies": [
+            "db84fdb9a2037d49128aee9e6ee3788c54e0ac306d85e20b2b06af7e5d5ad8d3"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all@0",
+          "bodies": [
+            "13b85cc976ffe1fa146ec0bf2bd04423910c3cf8422262c30915b7fb3220b22d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query@0",
+          "bodies": [
+            "eeb16e58bdd44e5b7150ad4192d87437f6a5f9437cfa5df0e49f6d6f273adb8e"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute@0",
+          "bodies": [
+            "07a415c7fbc4b53a51f9873fcdf7e2ebfd6f28359561a1e94d3a44d4d5d8883c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute@0",
+          "bodies": [
+            "6cc65c45fe893e4477ac85353d48847f0cb4da882518f3910674adb564ab0b60"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#log@0",
+          "bodies": [
+            "5155c796298ee869d949580b211096f2b221e462068b4e18dbe73ef574326764"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection@0",
+          "bodies": [
+            "f992b4727acd5bed7c0276fead4301ea09d0562fa7f53cc2e0b522ad7f98b38b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/notifications/instrumenter.rb",
+          "key": "ActiveSupport::Notifications::Instrumenter#instrument@0",
+          "bodies": [
+            "b1d9b4ed0c2ac75ffe8271afab0d8f912bd09456062061adb9fa00b23de4990c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query@0",
+          "bodies": [
+            "6f47fd82c6e598d5b3b822e415523050224984cbc46225e976871ca50ddeb65f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result@0",
+          "bodies": [
+            "4450a0bfdec35ef4584b64a27186633efef58516010a96ccd7b568a5f1481243"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/result.rb",
+          "key": "ActiveRecord::Result.empty@0",
+          "bodies": [
+            "bc1960dead7112352b8499760fac78d3ae0ff9a1f382ea1353690a31cf6074e0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::<<self",
+          "name": "insert_all",
+          "gem": "activerecord",
+          "path": "lib/active_record/querying.rb",
+          "shape": "(*untyped, **untyped)",
+          "type": "(untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result",
+          "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+          "statement": "delegate(*QUERYING_METHODS, to: :all)",
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "sqlite_models",
+          "answered_by": "ActiveRecord::Querying",
+          "by": [
+            "Module#delegate",
+            "ActiveSupport::Delegation::<<self#generate",
+            "ActiveRecord::Scoping::Named::ClassMethods#all",
+            "ActiveRecord::Relation#insert_all",
+            "ActiveRecord::InsertAll::<<self#execute",
+            "ActiveRecord::InsertAll#execute",
+            "ActiveRecord::ConnectionHandling#with_connection",
+            "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection",
+            "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#log",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection",
+            "ActiveSupport::Notifications::Instrumenter#instrument",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result",
+            "ActiveRecord::Result.empty"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a model's relation class and its own object answer insert, insert_all, insert!, insert_all!, upsert, and upsert_all with Active Record's own defs; the gem withholds the type where the app holds another"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/row_inserts: %{model}::<<self#insert_all!",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/module/delegation.rb",
+          "key": "Module#delegate@0",
+          "bodies": [
+            "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/delegation.rb",
+          "key": "ActiveSupport::Delegation::<<self#generate@0",
+          "bodies": [
+            "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/scoping/named.rb",
+          "key": "ActiveRecord::Scoping::Named::ClassMethods#all@0",
+          "bodies": [
+            "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
+            "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#insert_all!@0",
+          "bodies": [
+            "ee63b20a417c586ec5f32c9f0ed722811d15a0ac575ef3e5e45c61de683589fa"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll::<<self#execute@0",
+          "bodies": [
+            "22b04f05b8a19b0cf8f737b2a86cd4bbc86aca25cc7ca6bae54cf6359ee994f7"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll#execute@0",
+          "bodies": [
+            "ffca68e8d548fc550a9008618c277f78d3b8c2a95cddca25b73784fbdc444c9d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_handling.rb",
+          "key": "ActiveRecord::ConnectionHandling#with_connection@0",
+          "bodies": [
+            "2dbca9d5ed6b7348b76043bd58d92f210bc1af9ef920807c5dc91dec95920dab"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/connection_pool.rb",
+          "key": "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection@0",
+          "bodies": [
+            "6884e9bed4f0327f628f133f406d66f6275cfd8469f0682cd8b6393681656930"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/query_cache.rb",
+          "key": "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache@0",
+          "bodies": [
+            "db84fdb9a2037d49128aee9e6ee3788c54e0ac306d85e20b2b06af7e5d5ad8d3"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all@0",
+          "bodies": [
+            "13b85cc976ffe1fa146ec0bf2bd04423910c3cf8422262c30915b7fb3220b22d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query@0",
+          "bodies": [
+            "eeb16e58bdd44e5b7150ad4192d87437f6a5f9437cfa5df0e49f6d6f273adb8e"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute@0",
+          "bodies": [
+            "07a415c7fbc4b53a51f9873fcdf7e2ebfd6f28359561a1e94d3a44d4d5d8883c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute@0",
+          "bodies": [
+            "6cc65c45fe893e4477ac85353d48847f0cb4da882518f3910674adb564ab0b60"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#log@0",
+          "bodies": [
+            "5155c796298ee869d949580b211096f2b221e462068b4e18dbe73ef574326764"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection@0",
+          "bodies": [
+            "f992b4727acd5bed7c0276fead4301ea09d0562fa7f53cc2e0b522ad7f98b38b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/notifications/instrumenter.rb",
+          "key": "ActiveSupport::Notifications::Instrumenter#instrument@0",
+          "bodies": [
+            "b1d9b4ed0c2ac75ffe8271afab0d8f912bd09456062061adb9fa00b23de4990c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query@0",
+          "bodies": [
+            "6f47fd82c6e598d5b3b822e415523050224984cbc46225e976871ca50ddeb65f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result@0",
+          "bodies": [
+            "4450a0bfdec35ef4584b64a27186633efef58516010a96ccd7b568a5f1481243"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/result.rb",
+          "key": "ActiveRecord::Result.empty@0",
+          "bodies": [
+            "bc1960dead7112352b8499760fac78d3ae0ff9a1f382ea1353690a31cf6074e0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::<<self",
+          "name": "insert_all!",
+          "gem": "activerecord",
+          "path": "lib/active_record/querying.rb",
+          "shape": "(*untyped, **untyped)",
+          "type": "(untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result",
+          "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+          "statement": "delegate(*QUERYING_METHODS, to: :all)",
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "sqlite_models",
+          "answered_by": "ActiveRecord::Querying",
+          "by": [
+            "Module#delegate",
+            "ActiveSupport::Delegation::<<self#generate",
+            "ActiveRecord::Scoping::Named::ClassMethods#all",
+            "ActiveRecord::Relation#insert_all!",
+            "ActiveRecord::InsertAll::<<self#execute",
+            "ActiveRecord::InsertAll#execute",
+            "ActiveRecord::ConnectionHandling#with_connection",
+            "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection",
+            "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#log",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection",
+            "ActiveSupport::Notifications::Instrumenter#instrument",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result",
+            "ActiveRecord::Result.empty"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a model's relation class and its own object answer insert, insert_all, insert!, insert_all!, upsert, and upsert_all with Active Record's own defs; the gem withholds the type where the app holds another"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/row_inserts: %{model}::<<self#upsert",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/module/delegation.rb",
+          "key": "Module#delegate@0",
+          "bodies": [
+            "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/delegation.rb",
+          "key": "ActiveSupport::Delegation::<<self#generate@0",
+          "bodies": [
+            "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/scoping/named.rb",
+          "key": "ActiveRecord::Scoping::Named::ClassMethods#all@0",
+          "bodies": [
+            "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
+            "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#upsert@0",
+          "bodies": [
+            "b2338cf31a3baac74fc8d98739925e19392f0e4047ea6383f94d5e0182f8e1d8"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#upsert_all@0",
+          "bodies": [
+            "d5c2153ca81af2423158a0192092a095f43bc5e46ddf6a2d736562aea13b0219"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll::<<self#execute@0",
+          "bodies": [
+            "22b04f05b8a19b0cf8f737b2a86cd4bbc86aca25cc7ca6bae54cf6359ee994f7"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll#execute@0",
+          "bodies": [
+            "ffca68e8d548fc550a9008618c277f78d3b8c2a95cddca25b73784fbdc444c9d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_handling.rb",
+          "key": "ActiveRecord::ConnectionHandling#with_connection@0",
+          "bodies": [
+            "2dbca9d5ed6b7348b76043bd58d92f210bc1af9ef920807c5dc91dec95920dab"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/connection_pool.rb",
+          "key": "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection@0",
+          "bodies": [
+            "6884e9bed4f0327f628f133f406d66f6275cfd8469f0682cd8b6393681656930"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/query_cache.rb",
+          "key": "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache@0",
+          "bodies": [
+            "db84fdb9a2037d49128aee9e6ee3788c54e0ac306d85e20b2b06af7e5d5ad8d3"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all@0",
+          "bodies": [
+            "13b85cc976ffe1fa146ec0bf2bd04423910c3cf8422262c30915b7fb3220b22d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query@0",
+          "bodies": [
+            "eeb16e58bdd44e5b7150ad4192d87437f6a5f9437cfa5df0e49f6d6f273adb8e"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute@0",
+          "bodies": [
+            "07a415c7fbc4b53a51f9873fcdf7e2ebfd6f28359561a1e94d3a44d4d5d8883c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute@0",
+          "bodies": [
+            "6cc65c45fe893e4477ac85353d48847f0cb4da882518f3910674adb564ab0b60"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#log@0",
+          "bodies": [
+            "5155c796298ee869d949580b211096f2b221e462068b4e18dbe73ef574326764"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection@0",
+          "bodies": [
+            "f992b4727acd5bed7c0276fead4301ea09d0562fa7f53cc2e0b522ad7f98b38b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/notifications/instrumenter.rb",
+          "key": "ActiveSupport::Notifications::Instrumenter#instrument@0",
+          "bodies": [
+            "b1d9b4ed0c2ac75ffe8271afab0d8f912bd09456062061adb9fa00b23de4990c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query@0",
+          "bodies": [
+            "6f47fd82c6e598d5b3b822e415523050224984cbc46225e976871ca50ddeb65f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result@0",
+          "bodies": [
+            "4450a0bfdec35ef4584b64a27186633efef58516010a96ccd7b568a5f1481243"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/result.rb",
+          "key": "ActiveRecord::Result.empty@0",
+          "bodies": [
+            "bc1960dead7112352b8499760fac78d3ae0ff9a1f382ea1353690a31cf6074e0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::<<self",
+          "name": "upsert",
+          "gem": "activerecord",
+          "path": "lib/active_record/querying.rb",
+          "shape": "(*untyped, **untyped)",
+          "type": "(untyped attributes, **untyped kwargs) -> ::ActiveRecord::Result",
+          "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+          "statement": "delegate(*QUERYING_METHODS, to: :all)",
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "sqlite_models",
+          "answered_by": "ActiveRecord::Querying",
+          "by": [
+            "Module#delegate",
+            "ActiveSupport::Delegation::<<self#generate",
+            "ActiveRecord::Scoping::Named::ClassMethods#all",
+            "ActiveRecord::Relation#upsert",
+            "ActiveRecord::Relation#upsert_all",
+            "ActiveRecord::InsertAll::<<self#execute",
+            "ActiveRecord::InsertAll#execute",
+            "ActiveRecord::ConnectionHandling#with_connection",
+            "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection",
+            "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#log",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection",
+            "ActiveSupport::Notifications::Instrumenter#instrument",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result",
+            "ActiveRecord::Result.empty"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a model's relation class and its own object answer insert, insert_all, insert!, insert_all!, upsert, and upsert_all with Active Record's own defs; the gem withholds the type where the app holds another"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/row_inserts: %{model}::<<self#upsert_all",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/module/delegation.rb",
+          "key": "Module#delegate@0",
+          "bodies": [
+            "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/delegation.rb",
+          "key": "ActiveSupport::Delegation::<<self#generate@0",
+          "bodies": [
+            "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/scoping/named.rb",
+          "key": "ActiveRecord::Scoping::Named::ClassMethods#all@0",
+          "bodies": [
+            "6a53598f1668be4a27d7960ea13c76ac7a37616cf972d2a7bcef51b485d5eadf",
+            "9865cb78abf6addedc5e63df7681e53873f025854974506297b8de75e36edfea"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#upsert_all@0",
+          "bodies": [
+            "d5c2153ca81af2423158a0192092a095f43bc5e46ddf6a2d736562aea13b0219"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll::<<self#execute@0",
+          "bodies": [
+            "22b04f05b8a19b0cf8f737b2a86cd4bbc86aca25cc7ca6bae54cf6359ee994f7"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll#execute@0",
+          "bodies": [
+            "ffca68e8d548fc550a9008618c277f78d3b8c2a95cddca25b73784fbdc444c9d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_handling.rb",
+          "key": "ActiveRecord::ConnectionHandling#with_connection@0",
+          "bodies": [
+            "2dbca9d5ed6b7348b76043bd58d92f210bc1af9ef920807c5dc91dec95920dab"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/connection_pool.rb",
+          "key": "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection@0",
+          "bodies": [
+            "6884e9bed4f0327f628f133f406d66f6275cfd8469f0682cd8b6393681656930"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/query_cache.rb",
+          "key": "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache@0",
+          "bodies": [
+            "db84fdb9a2037d49128aee9e6ee3788c54e0ac306d85e20b2b06af7e5d5ad8d3"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all@0",
+          "bodies": [
+            "13b85cc976ffe1fa146ec0bf2bd04423910c3cf8422262c30915b7fb3220b22d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query@0",
+          "bodies": [
+            "eeb16e58bdd44e5b7150ad4192d87437f6a5f9437cfa5df0e49f6d6f273adb8e"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute@0",
+          "bodies": [
+            "07a415c7fbc4b53a51f9873fcdf7e2ebfd6f28359561a1e94d3a44d4d5d8883c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute@0",
+          "bodies": [
+            "6cc65c45fe893e4477ac85353d48847f0cb4da882518f3910674adb564ab0b60"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#log@0",
+          "bodies": [
+            "5155c796298ee869d949580b211096f2b221e462068b4e18dbe73ef574326764"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection@0",
+          "bodies": [
+            "f992b4727acd5bed7c0276fead4301ea09d0562fa7f53cc2e0b522ad7f98b38b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/notifications/instrumenter.rb",
+          "key": "ActiveSupport::Notifications::Instrumenter#instrument@0",
+          "bodies": [
+            "b1d9b4ed0c2ac75ffe8271afab0d8f912bd09456062061adb9fa00b23de4990c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query@0",
+          "bodies": [
+            "6f47fd82c6e598d5b3b822e415523050224984cbc46225e976871ca50ddeb65f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result@0",
+          "bodies": [
+            "4450a0bfdec35ef4584b64a27186633efef58516010a96ccd7b568a5f1481243"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/result.rb",
+          "key": "ActiveRecord::Result.empty@0",
+          "bodies": [
+            "bc1960dead7112352b8499760fac78d3ae0ff9a1f382ea1353690a31cf6074e0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::<<self",
+          "name": "upsert_all",
+          "gem": "activerecord",
+          "path": "lib/active_record/querying.rb",
+          "shape": "(*untyped, **untyped)",
+          "type": "(untyped attributes, ?on_duplicate: untyped, ?update_only: untyped, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result",
+          "defined_by": "a65334e84bddc221819231ffa9eb37bf7da6b85e1f48b94bfad287c7280097f4",
+          "statement": "delegate(*QUERYING_METHODS, to: :all)",
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "sqlite_models",
+          "answered_by": "ActiveRecord::Querying",
+          "by": [
+            "Module#delegate",
+            "ActiveSupport::Delegation::<<self#generate",
+            "ActiveRecord::Scoping::Named::ClassMethods#all",
+            "ActiveRecord::Relation#upsert_all",
+            "ActiveRecord::InsertAll::<<self#execute",
+            "ActiveRecord::InsertAll#execute",
+            "ActiveRecord::ConnectionHandling#with_connection",
+            "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection",
+            "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#log",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection",
+            "ActiveSupport::Notifications::Instrumenter#instrument",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result",
+            "ActiveRecord::Result.empty"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a model's relation class and its own object answer insert, insert_all, insert!, insert_all!, upsert, and upsert_all with Active Record's own defs; the gem withholds the type where the app holds another"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/row_inserts: %{model}::ActiveRecord_Relation#insert",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#insert@0",
+          "bodies": [
+            "cea60458565f56c49ff1eda52a90cf7f8ce1b7d0dce1319dfa809020fd458e11"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#insert_all@0",
+          "bodies": [
+            "9c882c9af979fe1744d04c5d4db3d6157423cd7c6e70eb5d2797335b97d78658"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll::<<self#execute@0",
+          "bodies": [
+            "22b04f05b8a19b0cf8f737b2a86cd4bbc86aca25cc7ca6bae54cf6359ee994f7"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll#execute@0",
+          "bodies": [
+            "ffca68e8d548fc550a9008618c277f78d3b8c2a95cddca25b73784fbdc444c9d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_handling.rb",
+          "key": "ActiveRecord::ConnectionHandling#with_connection@0",
+          "bodies": [
+            "2dbca9d5ed6b7348b76043bd58d92f210bc1af9ef920807c5dc91dec95920dab"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/connection_pool.rb",
+          "key": "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection@0",
+          "bodies": [
+            "6884e9bed4f0327f628f133f406d66f6275cfd8469f0682cd8b6393681656930"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/query_cache.rb",
+          "key": "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache@0",
+          "bodies": [
+            "db84fdb9a2037d49128aee9e6ee3788c54e0ac306d85e20b2b06af7e5d5ad8d3"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all@0",
+          "bodies": [
+            "13b85cc976ffe1fa146ec0bf2bd04423910c3cf8422262c30915b7fb3220b22d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query@0",
+          "bodies": [
+            "eeb16e58bdd44e5b7150ad4192d87437f6a5f9437cfa5df0e49f6d6f273adb8e"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute@0",
+          "bodies": [
+            "07a415c7fbc4b53a51f9873fcdf7e2ebfd6f28359561a1e94d3a44d4d5d8883c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute@0",
+          "bodies": [
+            "6cc65c45fe893e4477ac85353d48847f0cb4da882518f3910674adb564ab0b60"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#log@0",
+          "bodies": [
+            "5155c796298ee869d949580b211096f2b221e462068b4e18dbe73ef574326764"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection@0",
+          "bodies": [
+            "f992b4727acd5bed7c0276fead4301ea09d0562fa7f53cc2e0b522ad7f98b38b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/notifications/instrumenter.rb",
+          "key": "ActiveSupport::Notifications::Instrumenter#instrument@0",
+          "bodies": [
+            "b1d9b4ed0c2ac75ffe8271afab0d8f912bd09456062061adb9fa00b23de4990c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query@0",
+          "bodies": [
+            "6f47fd82c6e598d5b3b822e415523050224984cbc46225e976871ca50ddeb65f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result@0",
+          "bodies": [
+            "4450a0bfdec35ef4584b64a27186633efef58516010a96ccd7b568a5f1481243"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/result.rb",
+          "key": "ActiveRecord::Result.empty@0",
+          "bodies": [
+            "bc1960dead7112352b8499760fac78d3ae0ff9a1f382ea1353690a31cf6074e0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::ActiveRecord_Relation",
+          "name": "insert",
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "shape": "(untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped)",
+          "type": "(untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "sqlite_models",
+          "answered_by": "ActiveRecord::Relation",
+          "by": [
+            "ActiveRecord::Relation#insert",
+            "ActiveRecord::Relation#insert_all",
+            "ActiveRecord::InsertAll::<<self#execute",
+            "ActiveRecord::InsertAll#execute",
+            "ActiveRecord::ConnectionHandling#with_connection",
+            "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection",
+            "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#log",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection",
+            "ActiveSupport::Notifications::Instrumenter#instrument",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result",
+            "ActiveRecord::Result.empty"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a model's relation class and its own object answer insert, insert_all, insert!, insert_all!, upsert, and upsert_all with Active Record's own defs; the gem withholds the type where the app holds another"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/row_inserts: %{model}::ActiveRecord_Relation#insert!",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#insert!@0",
+          "bodies": [
+            "d8083e12814ec25a3c16c17eb47cbe67947213393fbf1d6d96232ad5944b1e84"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#insert_all!@0",
+          "bodies": [
+            "ee63b20a417c586ec5f32c9f0ed722811d15a0ac575ef3e5e45c61de683589fa"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll::<<self#execute@0",
+          "bodies": [
+            "22b04f05b8a19b0cf8f737b2a86cd4bbc86aca25cc7ca6bae54cf6359ee994f7"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll#execute@0",
+          "bodies": [
+            "ffca68e8d548fc550a9008618c277f78d3b8c2a95cddca25b73784fbdc444c9d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_handling.rb",
+          "key": "ActiveRecord::ConnectionHandling#with_connection@0",
+          "bodies": [
+            "2dbca9d5ed6b7348b76043bd58d92f210bc1af9ef920807c5dc91dec95920dab"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/connection_pool.rb",
+          "key": "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection@0",
+          "bodies": [
+            "6884e9bed4f0327f628f133f406d66f6275cfd8469f0682cd8b6393681656930"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/query_cache.rb",
+          "key": "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache@0",
+          "bodies": [
+            "db84fdb9a2037d49128aee9e6ee3788c54e0ac306d85e20b2b06af7e5d5ad8d3"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all@0",
+          "bodies": [
+            "13b85cc976ffe1fa146ec0bf2bd04423910c3cf8422262c30915b7fb3220b22d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query@0",
+          "bodies": [
+            "eeb16e58bdd44e5b7150ad4192d87437f6a5f9437cfa5df0e49f6d6f273adb8e"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute@0",
+          "bodies": [
+            "07a415c7fbc4b53a51f9873fcdf7e2ebfd6f28359561a1e94d3a44d4d5d8883c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute@0",
+          "bodies": [
+            "6cc65c45fe893e4477ac85353d48847f0cb4da882518f3910674adb564ab0b60"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#log@0",
+          "bodies": [
+            "5155c796298ee869d949580b211096f2b221e462068b4e18dbe73ef574326764"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection@0",
+          "bodies": [
+            "f992b4727acd5bed7c0276fead4301ea09d0562fa7f53cc2e0b522ad7f98b38b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/notifications/instrumenter.rb",
+          "key": "ActiveSupport::Notifications::Instrumenter#instrument@0",
+          "bodies": [
+            "b1d9b4ed0c2ac75ffe8271afab0d8f912bd09456062061adb9fa00b23de4990c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query@0",
+          "bodies": [
+            "6f47fd82c6e598d5b3b822e415523050224984cbc46225e976871ca50ddeb65f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result@0",
+          "bodies": [
+            "4450a0bfdec35ef4584b64a27186633efef58516010a96ccd7b568a5f1481243"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/result.rb",
+          "key": "ActiveRecord::Result.empty@0",
+          "bodies": [
+            "bc1960dead7112352b8499760fac78d3ae0ff9a1f382ea1353690a31cf6074e0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::ActiveRecord_Relation",
+          "name": "insert!",
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "shape": "(untyped attributes, ?returning: untyped, ?record_timestamps: untyped)",
+          "type": "(untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "sqlite_models",
+          "answered_by": "ActiveRecord::Relation",
+          "by": [
+            "ActiveRecord::Relation#insert!",
+            "ActiveRecord::Relation#insert_all!",
+            "ActiveRecord::InsertAll::<<self#execute",
+            "ActiveRecord::InsertAll#execute",
+            "ActiveRecord::ConnectionHandling#with_connection",
+            "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection",
+            "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#log",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection",
+            "ActiveSupport::Notifications::Instrumenter#instrument",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result",
+            "ActiveRecord::Result.empty"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a model's relation class and its own object answer insert, insert_all, insert!, insert_all!, upsert, and upsert_all with Active Record's own defs; the gem withholds the type where the app holds another"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/row_inserts: %{model}::ActiveRecord_Relation#insert_all",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#insert_all@0",
+          "bodies": [
+            "9c882c9af979fe1744d04c5d4db3d6157423cd7c6e70eb5d2797335b97d78658"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll::<<self#execute@0",
+          "bodies": [
+            "22b04f05b8a19b0cf8f737b2a86cd4bbc86aca25cc7ca6bae54cf6359ee994f7"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll#execute@0",
+          "bodies": [
+            "ffca68e8d548fc550a9008618c277f78d3b8c2a95cddca25b73784fbdc444c9d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_handling.rb",
+          "key": "ActiveRecord::ConnectionHandling#with_connection@0",
+          "bodies": [
+            "2dbca9d5ed6b7348b76043bd58d92f210bc1af9ef920807c5dc91dec95920dab"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/connection_pool.rb",
+          "key": "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection@0",
+          "bodies": [
+            "6884e9bed4f0327f628f133f406d66f6275cfd8469f0682cd8b6393681656930"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/query_cache.rb",
+          "key": "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache@0",
+          "bodies": [
+            "db84fdb9a2037d49128aee9e6ee3788c54e0ac306d85e20b2b06af7e5d5ad8d3"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all@0",
+          "bodies": [
+            "13b85cc976ffe1fa146ec0bf2bd04423910c3cf8422262c30915b7fb3220b22d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query@0",
+          "bodies": [
+            "eeb16e58bdd44e5b7150ad4192d87437f6a5f9437cfa5df0e49f6d6f273adb8e"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute@0",
+          "bodies": [
+            "07a415c7fbc4b53a51f9873fcdf7e2ebfd6f28359561a1e94d3a44d4d5d8883c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute@0",
+          "bodies": [
+            "6cc65c45fe893e4477ac85353d48847f0cb4da882518f3910674adb564ab0b60"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#log@0",
+          "bodies": [
+            "5155c796298ee869d949580b211096f2b221e462068b4e18dbe73ef574326764"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection@0",
+          "bodies": [
+            "f992b4727acd5bed7c0276fead4301ea09d0562fa7f53cc2e0b522ad7f98b38b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/notifications/instrumenter.rb",
+          "key": "ActiveSupport::Notifications::Instrumenter#instrument@0",
+          "bodies": [
+            "b1d9b4ed0c2ac75ffe8271afab0d8f912bd09456062061adb9fa00b23de4990c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query@0",
+          "bodies": [
+            "6f47fd82c6e598d5b3b822e415523050224984cbc46225e976871ca50ddeb65f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result@0",
+          "bodies": [
+            "4450a0bfdec35ef4584b64a27186633efef58516010a96ccd7b568a5f1481243"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/result.rb",
+          "key": "ActiveRecord::Result.empty@0",
+          "bodies": [
+            "bc1960dead7112352b8499760fac78d3ae0ff9a1f382ea1353690a31cf6074e0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::ActiveRecord_Relation",
+          "name": "insert_all",
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "shape": "(untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped)",
+          "type": "(untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "sqlite_models",
+          "answered_by": "ActiveRecord::Relation",
+          "by": [
+            "ActiveRecord::Relation#insert_all",
+            "ActiveRecord::InsertAll::<<self#execute",
+            "ActiveRecord::InsertAll#execute",
+            "ActiveRecord::ConnectionHandling#with_connection",
+            "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection",
+            "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#log",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection",
+            "ActiveSupport::Notifications::Instrumenter#instrument",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result",
+            "ActiveRecord::Result.empty"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a model's relation class and its own object answer insert, insert_all, insert!, insert_all!, upsert, and upsert_all with Active Record's own defs; the gem withholds the type where the app holds another"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/row_inserts: %{model}::ActiveRecord_Relation#insert_all!",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#insert_all!@0",
+          "bodies": [
+            "ee63b20a417c586ec5f32c9f0ed722811d15a0ac575ef3e5e45c61de683589fa"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll::<<self#execute@0",
+          "bodies": [
+            "22b04f05b8a19b0cf8f737b2a86cd4bbc86aca25cc7ca6bae54cf6359ee994f7"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll#execute@0",
+          "bodies": [
+            "ffca68e8d548fc550a9008618c277f78d3b8c2a95cddca25b73784fbdc444c9d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_handling.rb",
+          "key": "ActiveRecord::ConnectionHandling#with_connection@0",
+          "bodies": [
+            "2dbca9d5ed6b7348b76043bd58d92f210bc1af9ef920807c5dc91dec95920dab"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/connection_pool.rb",
+          "key": "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection@0",
+          "bodies": [
+            "6884e9bed4f0327f628f133f406d66f6275cfd8469f0682cd8b6393681656930"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/query_cache.rb",
+          "key": "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache@0",
+          "bodies": [
+            "db84fdb9a2037d49128aee9e6ee3788c54e0ac306d85e20b2b06af7e5d5ad8d3"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all@0",
+          "bodies": [
+            "13b85cc976ffe1fa146ec0bf2bd04423910c3cf8422262c30915b7fb3220b22d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query@0",
+          "bodies": [
+            "eeb16e58bdd44e5b7150ad4192d87437f6a5f9437cfa5df0e49f6d6f273adb8e"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute@0",
+          "bodies": [
+            "07a415c7fbc4b53a51f9873fcdf7e2ebfd6f28359561a1e94d3a44d4d5d8883c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute@0",
+          "bodies": [
+            "6cc65c45fe893e4477ac85353d48847f0cb4da882518f3910674adb564ab0b60"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#log@0",
+          "bodies": [
+            "5155c796298ee869d949580b211096f2b221e462068b4e18dbe73ef574326764"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection@0",
+          "bodies": [
+            "f992b4727acd5bed7c0276fead4301ea09d0562fa7f53cc2e0b522ad7f98b38b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/notifications/instrumenter.rb",
+          "key": "ActiveSupport::Notifications::Instrumenter#instrument@0",
+          "bodies": [
+            "b1d9b4ed0c2ac75ffe8271afab0d8f912bd09456062061adb9fa00b23de4990c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query@0",
+          "bodies": [
+            "6f47fd82c6e598d5b3b822e415523050224984cbc46225e976871ca50ddeb65f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result@0",
+          "bodies": [
+            "4450a0bfdec35ef4584b64a27186633efef58516010a96ccd7b568a5f1481243"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/result.rb",
+          "key": "ActiveRecord::Result.empty@0",
+          "bodies": [
+            "bc1960dead7112352b8499760fac78d3ae0ff9a1f382ea1353690a31cf6074e0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::ActiveRecord_Relation",
+          "name": "insert_all!",
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "shape": "(untyped attributes, ?returning: untyped, ?record_timestamps: untyped)",
+          "type": "(untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "sqlite_models",
+          "answered_by": "ActiveRecord::Relation",
+          "by": [
+            "ActiveRecord::Relation#insert_all!",
+            "ActiveRecord::InsertAll::<<self#execute",
+            "ActiveRecord::InsertAll#execute",
+            "ActiveRecord::ConnectionHandling#with_connection",
+            "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection",
+            "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#log",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection",
+            "ActiveSupport::Notifications::Instrumenter#instrument",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result",
+            "ActiveRecord::Result.empty"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a model's relation class and its own object answer insert, insert_all, insert!, insert_all!, upsert, and upsert_all with Active Record's own defs; the gem withholds the type where the app holds another"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/row_inserts: %{model}::ActiveRecord_Relation#upsert",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#upsert@0",
+          "bodies": [
+            "b2338cf31a3baac74fc8d98739925e19392f0e4047ea6383f94d5e0182f8e1d8"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#upsert_all@0",
+          "bodies": [
+            "d5c2153ca81af2423158a0192092a095f43bc5e46ddf6a2d736562aea13b0219"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll::<<self#execute@0",
+          "bodies": [
+            "22b04f05b8a19b0cf8f737b2a86cd4bbc86aca25cc7ca6bae54cf6359ee994f7"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll#execute@0",
+          "bodies": [
+            "ffca68e8d548fc550a9008618c277f78d3b8c2a95cddca25b73784fbdc444c9d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_handling.rb",
+          "key": "ActiveRecord::ConnectionHandling#with_connection@0",
+          "bodies": [
+            "2dbca9d5ed6b7348b76043bd58d92f210bc1af9ef920807c5dc91dec95920dab"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/connection_pool.rb",
+          "key": "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection@0",
+          "bodies": [
+            "6884e9bed4f0327f628f133f406d66f6275cfd8469f0682cd8b6393681656930"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/query_cache.rb",
+          "key": "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache@0",
+          "bodies": [
+            "db84fdb9a2037d49128aee9e6ee3788c54e0ac306d85e20b2b06af7e5d5ad8d3"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all@0",
+          "bodies": [
+            "13b85cc976ffe1fa146ec0bf2bd04423910c3cf8422262c30915b7fb3220b22d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query@0",
+          "bodies": [
+            "eeb16e58bdd44e5b7150ad4192d87437f6a5f9437cfa5df0e49f6d6f273adb8e"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute@0",
+          "bodies": [
+            "07a415c7fbc4b53a51f9873fcdf7e2ebfd6f28359561a1e94d3a44d4d5d8883c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute@0",
+          "bodies": [
+            "6cc65c45fe893e4477ac85353d48847f0cb4da882518f3910674adb564ab0b60"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#log@0",
+          "bodies": [
+            "5155c796298ee869d949580b211096f2b221e462068b4e18dbe73ef574326764"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection@0",
+          "bodies": [
+            "f992b4727acd5bed7c0276fead4301ea09d0562fa7f53cc2e0b522ad7f98b38b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/notifications/instrumenter.rb",
+          "key": "ActiveSupport::Notifications::Instrumenter#instrument@0",
+          "bodies": [
+            "b1d9b4ed0c2ac75ffe8271afab0d8f912bd09456062061adb9fa00b23de4990c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query@0",
+          "bodies": [
+            "6f47fd82c6e598d5b3b822e415523050224984cbc46225e976871ca50ddeb65f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result@0",
+          "bodies": [
+            "4450a0bfdec35ef4584b64a27186633efef58516010a96ccd7b568a5f1481243"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/result.rb",
+          "key": "ActiveRecord::Result.empty@0",
+          "bodies": [
+            "bc1960dead7112352b8499760fac78d3ae0ff9a1f382ea1353690a31cf6074e0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::ActiveRecord_Relation",
+          "name": "upsert",
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "shape": "(untyped attributes, **untyped kwargs)",
+          "type": "(untyped attributes, **untyped kwargs) -> ::ActiveRecord::Result",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "sqlite_models",
+          "answered_by": "ActiveRecord::Relation",
+          "by": [
+            "ActiveRecord::Relation#upsert",
+            "ActiveRecord::Relation#upsert_all",
+            "ActiveRecord::InsertAll::<<self#execute",
+            "ActiveRecord::InsertAll#execute",
+            "ActiveRecord::ConnectionHandling#with_connection",
+            "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection",
+            "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#log",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection",
+            "ActiveSupport::Notifications::Instrumenter#instrument",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result",
+            "ActiveRecord::Result.empty"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a model's relation class and its own object answer insert, insert_all, insert!, insert_all!, upsert, and upsert_all with Active Record's own defs; the gem withholds the type where the app holds another"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/row_inserts: %{model}::ActiveRecord_Relation#upsert_all",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "key": "ActiveRecord::Relation#upsert_all@0",
+          "bodies": [
+            "d5c2153ca81af2423158a0192092a095f43bc5e46ddf6a2d736562aea13b0219"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll::<<self#execute@0",
+          "bodies": [
+            "22b04f05b8a19b0cf8f737b2a86cd4bbc86aca25cc7ca6bae54cf6359ee994f7"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/insert_all.rb",
+          "key": "ActiveRecord::InsertAll#execute@0",
+          "bodies": [
+            "ffca68e8d548fc550a9008618c277f78d3b8c2a95cddca25b73784fbdc444c9d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_handling.rb",
+          "key": "ActiveRecord::ConnectionHandling#with_connection@0",
+          "bodies": [
+            "2dbca9d5ed6b7348b76043bd58d92f210bc1af9ef920807c5dc91dec95920dab"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/connection_pool.rb",
+          "key": "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection@0",
+          "bodies": [
+            "6884e9bed4f0327f628f133f406d66f6275cfd8469f0682cd8b6393681656930"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/query_cache.rb",
+          "key": "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache@0",
+          "bodies": [
+            "db84fdb9a2037d49128aee9e6ee3788c54e0ac306d85e20b2b06af7e5d5ad8d3"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all@0",
+          "bodies": [
+            "13b85cc976ffe1fa146ec0bf2bd04423910c3cf8422262c30915b7fb3220b22d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query@0",
+          "bodies": [
+            "eeb16e58bdd44e5b7150ad4192d87437f6a5f9437cfa5df0e49f6d6f273adb8e"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute@0",
+          "bodies": [
+            "07a415c7fbc4b53a51f9873fcdf7e2ebfd6f28359561a1e94d3a44d4d5d8883c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute@0",
+          "bodies": [
+            "6cc65c45fe893e4477ac85353d48847f0cb4da882518f3910674adb564ab0b60"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#log@0",
+          "bodies": [
+            "5155c796298ee869d949580b211096f2b221e462068b4e18dbe73ef574326764"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/abstract_adapter.rb",
+          "key": "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection@0",
+          "bodies": [
+            "f992b4727acd5bed7c0276fead4301ea09d0562fa7f53cc2e0b522ad7f98b38b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/notifications/instrumenter.rb",
+          "key": "ActiveSupport::Notifications::Instrumenter#instrument@0",
+          "bodies": [
+            "b1d9b4ed0c2ac75ffe8271afab0d8f912bd09456062061adb9fa00b23de4990c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query@0",
+          "bodies": [
+            "6f47fd82c6e598d5b3b822e415523050224984cbc46225e976871ca50ddeb65f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/connection_adapters/sqlite3/database_statements.rb",
+          "key": "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result@0",
+          "bodies": [
+            "4450a0bfdec35ef4584b64a27186633efef58516010a96ccd7b568a5f1481243"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/result.rb",
+          "key": "ActiveRecord::Result.empty@0",
+          "bodies": [
+            "bc1960dead7112352b8499760fac78d3ae0ff9a1f382ea1353690a31cf6074e0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::ActiveRecord_Relation",
+          "name": "upsert_all",
+          "gem": "activerecord",
+          "path": "lib/active_record/relation.rb",
+          "shape": "(untyped attributes, ?on_duplicate: untyped, ?update_only: untyped, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped)",
+          "type": "(untyped attributes, ?on_duplicate: untyped, ?update_only: untyped, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "sqlite_models",
+          "answered_by": "ActiveRecord::Relation",
+          "by": [
+            "ActiveRecord::Relation#upsert_all",
+            "ActiveRecord::InsertAll::<<self#execute",
+            "ActiveRecord::InsertAll#execute",
+            "ActiveRecord::ConnectionHandling#with_connection",
+            "ActiveRecord::ConnectionAdapters::ConnectionPool#with_connection",
+            "ActiveRecord::ConnectionAdapters::QueryCache::<<self#dirties_query_cache",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#exec_insert_all",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_exec_query",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#internal_execute",
+            "ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#log",
+            "ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection",
+            "ActiveSupport::Notifications::Instrumenter#instrument",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#perform_query",
+            "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements#cast_result",
+            "ActiveRecord::Result.empty"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a model's relation class and its own object answer insert, insert_all, insert!, insert_all!, upsert, and upsert_all with Active Record's own defs; the gem withholds the type where the app holds another"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
       "name": "activerecord/transaction: ActiveRecord::Transactions#transaction",
       "premises": [
         {

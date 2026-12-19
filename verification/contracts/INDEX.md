@@ -1017,6 +1017,18 @@ update_all and delete_all on a model's relation and its own object, and update_a
 - Takes for true: a model's relation class, its collection class, and its own object answer update_all and delete_all with Active Record's own defs; the gem withholds the type where the app holds another
 - Lean model: none
 
+### row_inserts
+
+insert, insert_all, insert!, insert_all!, upsert, and upsert_all on a model's relation and its own object give an ActiveRecord::Result, where every database configuration names SQLite3's adapter.
+
+- Folder: [gems/activerecord/row_inserts](gems/activerecord/row_inserts/)
+- Reads the signatures after: `row_counts`
+- Stands on activerecord: 27 lines of 11 files
+- Stands on activesupport: 3 lines of 3 files
+- Conformance: runs on the gems that the conformances share
+- Takes for true: a model's relation class and its own object answer insert, insert_all, insert!, insert_all!, upsert, and upsert_all with Active Record's own defs; the gem withholds the type where the app holds another
+- Lean model: none
+
 ## After the stage `model_sheets`
 
 ### extended_collections

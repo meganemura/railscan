@@ -225,11 +225,17 @@ class ::Customer < ::ApplicationRecord
   def self.first: () -> ::Customer? | (::Integer) -> ::Array[::Customer]
   def self.first!: () -> ::Customer
   def self.in_batches: (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) { (::Customer::ActiveRecord_Relation) -> void } -> nil | (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) -> ::ActiveRecord::Batches::BatchEnumerator
+  def self.insert: (untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def self.insert!: (untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def self.insert_all: (untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def self.insert_all!: (untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
   def self.last: () -> ::Customer? | (::Integer) -> ::Array[::Customer]
   def self.last!: () -> ::Customer
   def self.take: () -> ::Customer? | (::Integer) -> ::Array[::Customer]
   def self.take!: () -> ::Customer
   def self.update_all: (untyped) -> ::Integer
+  def self.upsert: (untyped attributes, **untyped kwargs) -> ::ActiveRecord::Result
+  def self.upsert_all: (untyped attributes, ?on_duplicate: untyped, ?update_only: untyped, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
   def self.find_signed: (untyped signed_id, ?purpose: untyped, ?on_rotation: untyped) -> ::Customer?
   def self.or: (::Customer::ActiveRecord_Relation) -> ::Customer::ActiveRecord_Relation
   def self.none: () -> ::Customer::ActiveRecord_Relation
@@ -342,11 +348,17 @@ class ::Customer::ActiveRecord_Relation < ::ActiveRecord::Relation
   def first: () -> ::Customer? | (::Integer) -> ::Array[::Customer]
   def first!: () -> ::Customer
   def in_batches: (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) { (::Customer::ActiveRecord_Relation) -> void } -> nil | (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) -> ::ActiveRecord::Batches::BatchEnumerator
+  def insert: (untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def insert!: (untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def insert_all: (untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def insert_all!: (untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
   def last: () -> ::Customer? | (::Integer) -> ::Array[::Customer]
   def last!: () -> ::Customer
   def take: () -> ::Customer? | (::Integer) -> ::Array[::Customer]
   def take!: () -> ::Customer
   def update_all: (untyped) -> ::Integer
+  def upsert: (untyped attributes, **untyped kwargs) -> ::ActiveRecord::Result
+  def upsert_all: (untyped attributes, ?on_duplicate: untyped, ?update_only: untyped, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
   def find_signed: (untyped signed_id, ?purpose: untyped, ?on_rotation: untyped) -> ::Customer?
   def or: (::Customer::ActiveRecord_Relation) -> ::Customer::ActiveRecord_Relation
   def none: () -> ::Customer::ActiveRecord_Relation

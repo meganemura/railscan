@@ -387,11 +387,17 @@ class ::LineItem < ::ApplicationRecord
   def self.first: () -> ::LineItem? | (::Integer) -> ::Array[::LineItem]
   def self.first!: () -> ::LineItem
   def self.in_batches: (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) { (::LineItem::ActiveRecord_Relation) -> void } -> nil | (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) -> ::ActiveRecord::Batches::BatchEnumerator
+  def self.insert: (untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def self.insert!: (untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def self.insert_all: (untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def self.insert_all!: (untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
   def self.last: () -> ::LineItem? | (::Integer) -> ::Array[::LineItem]
   def self.last!: () -> ::LineItem
   def self.take: () -> ::LineItem? | (::Integer) -> ::Array[::LineItem]
   def self.take!: () -> ::LineItem
   def self.update_all: (untyped) -> ::Integer
+  def self.upsert: (untyped attributes, **untyped kwargs) -> ::ActiveRecord::Result
+  def self.upsert_all: (untyped attributes, ?on_duplicate: untyped, ?update_only: untyped, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
   def self.find_signed: (untyped signed_id, ?purpose: untyped, ?on_rotation: untyped) -> ::LineItem?
   def self.or: (::LineItem::ActiveRecord_Relation) -> ::LineItem::ActiveRecord_Relation
   def self.none: () -> ::LineItem::ActiveRecord_Relation
@@ -511,11 +517,17 @@ class ::LineItem::ActiveRecord_Relation < ::ActiveRecord::Relation
   def first: () -> ::LineItem? | (::Integer) -> ::Array[::LineItem]
   def first!: () -> ::LineItem
   def in_batches: (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) { (::LineItem::ActiveRecord_Relation) -> void } -> nil | (?of: ::Integer, ?start: ::Integer, ?finish: ::Integer, ?load: bool, ?error_on_ignore: bool, ?cursor: untyped, ?order: untyped, ?use_ranges: bool?) -> ::ActiveRecord::Batches::BatchEnumerator
+  def insert: (untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def insert!: (untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def insert_all: (untyped attributes, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
+  def insert_all!: (untyped attributes, ?returning: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
   def last: () -> ::LineItem? | (::Integer) -> ::Array[::LineItem]
   def last!: () -> ::LineItem
   def take: () -> ::LineItem? | (::Integer) -> ::Array[::LineItem]
   def take!: () -> ::LineItem
   def update_all: (untyped) -> ::Integer
+  def upsert: (untyped attributes, **untyped kwargs) -> ::ActiveRecord::Result
+  def upsert_all: (untyped attributes, ?on_duplicate: untyped, ?update_only: untyped, ?returning: untyped, ?unique_by: untyped, ?record_timestamps: untyped) -> ::ActiveRecord::Result
   def find_signed: (untyped signed_id, ?purpose: untyped, ?on_rotation: untyped) -> ::LineItem?
   def or: (::LineItem::ActiveRecord_Relation) -> ::LineItem::ActiveRecord_Relation
   def none: () -> ::LineItem::ActiveRecord_Relation

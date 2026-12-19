@@ -1099,15 +1099,18 @@ def self.spec_constants = @spec_constants
     module Counted
       ADAPTER = "ActiveRecord::ConnectionAdapters::SQLite3Adapter" #: String
       # Each method on the way, with the module that answers it in
-      # Active Record: update and delete are the ones the query cache
-      # writes on the abstract adapter.
+      # Active Record: update, delete, and exec_insert_all are the ones
+      # the query cache writes on the abstract adapter.
       OWNERS = {
         update: "ActiveRecord::ConnectionAdapters::AbstractAdapter", delete: "ActiveRecord::ConnectionAdapters::AbstractAdapter",
         exec_update: "ActiveRecord::ConnectionAdapters::DatabaseStatements", exec_delete: "ActiveRecord::ConnectionAdapters::DatabaseStatements",
         internal_execute: "ActiveRecord::ConnectionAdapters::DatabaseStatements", raw_execute: "ActiveRecord::ConnectionAdapters::DatabaseStatements",
         log: "ActiveRecord::ConnectionAdapters::AbstractAdapter", with_raw_connection: "ActiveRecord::ConnectionAdapters::AbstractAdapter",
         perform_query: "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements",
-        affected_rows: "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements"
+        affected_rows: "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements",
+        exec_insert_all: "ActiveRecord::ConnectionAdapters::AbstractAdapter",
+        internal_exec_query: "ActiveRecord::ConnectionAdapters::DatabaseStatements",
+        cast_result: "ActiveRecord::ConnectionAdapters::SQLite3::DatabaseStatements"
       }.freeze #: Hash[Symbol, String]
 
       #: () -> bool
