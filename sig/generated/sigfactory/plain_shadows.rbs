@@ -12,6 +12,8 @@ module Sigfactory
 
     @ends: Hash[[ String, Integer ], Integer]
 
+    @bound: Hash[Integer, Prism::Node]
+
     # @rbs texts: Hash[String, String]
     # @rbs hierarchy: Receivers::Hierarchy
     # : (Hash[String, String], Receivers::Hierarchy) -> void
@@ -23,6 +25,15 @@ module Sigfactory
     # @rbs outer: String
     # : (Prism::Node?, String) -> String
     def target: (Prism::Node?, String) -> String
+
+    # The reads of a def's local that the def writes once, by a plain
+    # `x = value` of a constant or a call, with the value. Any other write
+    # (a parameter, a block's own variable, `||=`, a multiple target) may
+    # give the read another value, so such a local stays unbound. A read
+    # before the write finds nil, and a call on nil defines nothing.
+    # @rbs tree: Prism::Node
+    # : (Prism::Node) -> Hash[Integer, Prism::Node]
+    def bound_locals: (Prism::Node) -> Hash[Integer, Prism::Node]
 
     # @rbs name: String
     # : (String) -> bool
