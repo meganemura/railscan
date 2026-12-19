@@ -57,11 +57,12 @@ module Sigfactory
     # @rbs files: Hash[String, String]
     # @rbs controllers: Array[Facts::Controller]
     # @rbs plain: bool
-    #: (Hash[String, String], Array[Facts::Controller], ?plain: bool) -> Array[Variable]
-    def self.variables(files, controllers, plain: false)
+    # @rbs models: Array[String]
+    #: (Hash[String, String], Array[Facts::Controller], ?plain: bool, ?models: Array[String]) -> Array[Variable]
+    def self.variables(files, controllers, plain: false, models: [])
       code = Code.new(files)
       code.classes.keys.sort.flat_map do |owner|
-        code.written(owner).sort.map { |name| Verdict.new(code, controllers, owner, name).variable(plain) }
+        code.written(owner).sort.map { |name| Verdict.new(code, controllers, owner, name).variable(plain, models.to_set) }
       end
     end
 
@@ -310,6 +311,15 @@ module Sigfactory
       #: (String, String) -> bool
       def descends?(name, owner) = chain(name).include?(owner)
 
+      # Whether a record can be made of the class or a subclass: it is a
+      # model the facts name, the texts write it under ActiveRecord::Base,
+      # or a model descends from it, as one under a gem's abstract class.
+      #: (String, Set[String]) -> bool
+      def record?(owner, models)
+        chain(owner).any? { |name| models.include?(name.delete_prefix("::")) || name == "::ActiveRecord::Base" } ||
+          family(owner).any? { models.include?(_1.delete_prefix("::")) }
+      end
+
       # The class and the classes above it that the texts define, nearest
       # first, up to the first that the texts do not define.
       #: (String, ?Array[String]) -> Array[String]
@@ -407,7 +417,7 @@ module Sigfactory
           name = inner.last.to_s
           body = (@classes[name] ||= Body.new)
           written = node.superclass&.slice
-          body.superclass ||= resolve(written, nesting) if written
+          body.superclass ||= resolve(written, nesting, name) if written
           statements(node.body, inner, path, name, body)
         when Prism::ModuleNode
           inner = [*nesting, absolute(node.constant_path.slice, nesting)]
@@ -482,11 +492,11 @@ module Sigfactory
 
       # A superclass as written, by the nesting Ruby looks it up through,
       # among the classes the texts define, else from the top.
-      #: (String, Array[String]) -> String
-      def resolve(written, nesting)
+      #: (String, Array[String], String) -> String
+      def resolve(written, nesting, defining)
         return written if written.start_with?("::")
 
-        nesting.reverse.map { "#{_1}::#{written}" }.find { @classes.key?(_1) } || "::#{written}"
+        nesting.reverse.map { "#{_1}::#{written}" }.find { _1 != defining && @classes.key?(_1) } || "::#{written}"
       end
     end
 
@@ -512,9 +522,11 @@ module Sigfactory
 
       # A plain gem can have callers outside the checked files. Only its
       # constructor can establish a value for all those callers.
-      #: (bool) -> Variable
-      def variable(plain)
-        constructor = @code.find(@owner, :initialize)&.last
+      # Active Record builds a record it reads from the database with
+      # allocate and init_with, so initialize does not run for that record.
+      #: (bool, ?Set[String]) -> Variable
+      def variable(plain, models = Set.new)
+        constructor = @code.find(@owner, :initialize)&.last unless @code.record?(@owner, models)
         if constructor && Code.writes(constructor.node).include?(@name)
           flow = Flow.new(self, @owner, @name, halts: false)
           after = flow.run(constructor.node.body, false)
