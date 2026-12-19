@@ -138,6 +138,12 @@ module Sigfactory
     # : (Hash[String, String]) -> Hash[[String, Integer], String]
     def self.places: (Hash[String, String]) -> Hash[[ String, Integer ], String]
 
+    # The constants some text writes with `=`, `||=`, or as a target, by
+    # their last name.
+    # @rbs trees: Array[Prism::Node]
+    # : (Array[Prism::Node]) -> Set[Symbol]
+    def self.assigned_constants: (Array[Prism::Node]) -> Set[Symbol]
+
     # The constants written once in all the texts, each to a frozen
     # literal array, by name. A constant written twice, anywhere,
     # settles nothing.
@@ -166,6 +172,8 @@ module Sigfactory
 
     # One walk of one text.
     class Walk
+      @assigned: Set[Symbol]
+
       @call: Prism::CallNode?
 
       @guards: Hash[Symbol, Guard]
@@ -188,8 +196,9 @@ module Sigfactory
       # @rbs tables: Hash[Symbol, Prism::ArrayNode]
       # @rbs found: Array[Definition]
       # @rbs at: Prism::Node?
-      # : (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], ?Prism::Node?) -> void
-      def initialize: (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], ?Prism::Node?) -> void
+      # @rbs assigned: Set[Symbol]
+      # : (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], ?Prism::Node?, ?Set[Symbol]) -> void
+      def initialize: (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], ?Prism::Node?, ?Set[Symbol]) -> void
 
       # @rbs node: Prism::Node
       # @rbs scope: Scope

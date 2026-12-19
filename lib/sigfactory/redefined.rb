@@ -93,7 +93,8 @@ module Sigfactory
       end
       tables = tables(trees.map(&:last))
       found = [] #: Array[Definition]
-      trees.each { |path, tree| Walk.new(path, tables, found).visit(tree, Scope.new(nesting: [], singleton: false, settled: true, bound: {}, instance: false)) }
+      assigned = assigned_constants(trees.map(&:last))
+      trees.each { |path, tree| Walk.new(path, tables, found, nil, assigned).visit(tree, Scope.new(nesting: [], singleton: false, settled: true, bound: {}, instance: false)) }
       reasons = {} #: Hash[[String, Integer], String]
       found.select(&:def).each do |mine|
         other = found.find { |each| !each.equal?(mine) && same?(mine, each) && !before?(each, mine) }
@@ -103,6 +104,27 @@ module Sigfactory
         reasons[[mine.path, mine.line]] ||= why
       end
       reasons
+    end
+
+    # The constants some text writes with `=`, `||=`, or as a target, by
+    # their last name.
+    # @rbs trees: Array[Prism::Node]
+    #: (Array[Prism::Node]) -> Set[Symbol]
+    def self.assigned_constants(trees)
+      found = Set.new #: Set[Symbol]
+      nodes = trees.dup
+      nodes.each do |node|
+        nodes.concat(node.compact_child_nodes)
+        case node
+        when Prism::ConstantWriteNode, Prism::ConstantOrWriteNode, Prism::ConstantOperatorWriteNode, Prism::ConstantAndWriteNode, Prism::ConstantTargetNode
+          found << node.name
+        when Prism::ConstantPathWriteNode, Prism::ConstantPathOrWriteNode, Prism::ConstantPathOperatorWriteNode, Prism::ConstantPathAndWriteNode
+          (name = node.target.name) && found << name
+        when Prism::ConstantPathTargetNode
+          (name = node.name) && found << name
+        end
+      end
+      found
     end
 
     # The constants written once in all the texts, each to a frozen
@@ -189,6 +211,7 @@ module Sigfactory
       # @rbs @guard: Guard
       # @rbs @guards: Hash[Symbol, Guard]
       # @rbs @call: Prism::CallNode?
+      # @rbs @assigned: Set[Symbol]
 
       # at is the call whose string this walk reads, where each definition
       # is placed, none of them a def of the file's.
@@ -196,9 +219,11 @@ module Sigfactory
       # @rbs tables: Hash[Symbol, Prism::ArrayNode]
       # @rbs found: Array[Definition]
       # @rbs at: Prism::Node?
-      #: (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], ?Prism::Node?) -> void
-      def initialize(path, tables, found, at = nil)
+      # @rbs assigned: Set[Symbol]
+      #: (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], ?Prism::Node?, ?Set[Symbol]) -> void
+      def initialize(path, tables, found, at = nil, assigned = Set.new)
         @path = path
+        @assigned = assigned
         @tables = tables
         @found = found
         @at = at
@@ -275,7 +300,7 @@ module Sigfactory
             inner = called == :eval ? nesting : nesting + [entry(owners)]
             parsed = Prism.parse(text.unescaped) if text.is_a?(Prism::StringNode)
             if parsed&.success?
-              Walk.new(@path, @tables, @found, @at || node).visit(parsed.value, scope.with(nesting: inner, singleton: called == :instance_eval, settled: false, instance: called == :eval && scope.instance))
+              Walk.new(@path, @tables, @found, @at || node, @assigned).visit(parsed.value, scope.with(nesting: inner, singleton: called == :instance_eval, settled: false, instance: called == :eval && scope.instance))
             else
               add(node, scope, owners, nil, nil, "#{called} of a string")
             end
@@ -698,6 +723,9 @@ module Sigfactory
         # A receiver the text does not name may hold any class: a hook's
         # argument, a local, a parameter, or what a call returns.
         name = Outline.written(receiver) or return nil
+        # A constant some text writes with `=` may hold any class, as
+        # `Target = flag ? Box : Crate` does.
+        return nil if @assigned.include?(name.split("::").last.to_s.to_sym)
         return [name.delete_prefix("::")] if name.start_with?("::")
 
         ([""] + nesting.reject { [Redefined::ANY, Redefined::NONE].include?(_1) || _1.include?("|") }).map { _1.empty? ? name : "#{_1}::#{name}" }
