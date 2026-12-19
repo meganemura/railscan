@@ -2705,7 +2705,11 @@ module Sigfactory
         # written in that class's own signature, where it stands in front
         # of a def that a class ahead of the module holds, as a model's own
         # `def save` is: the module's def is then not the one that answers.
-        if (ancestor = member.answered_by) && (ahead = answer.ahead.find { _1.kind == "class" })
+        # On a class's own object (`Owner::<<self`) the singletons stand
+        # where the classes stand, as a job's own `def self.perform_later`
+        # or its superclass's answers ahead of Active Job's.
+        kinds = member.owner.end_with?("::<<self") ? %w[class singleton] : %w[class]
+        if (ancestor = member.answered_by) && (ahead = answer.ahead.find { kinds.include?(_1.kind) })
           return "#{ahead.name || "a class with no name"} answers the name ahead of #{ancestor}"
         end
 

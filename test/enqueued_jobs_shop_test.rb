@@ -53,7 +53,11 @@ class EnqueuedJobsShopTest < Minitest::Test
     "own_new_job" => "class OwnNewJob < ActiveJob::Base\n  def self.new(*args) = ReceiptJob.new(*args)\n  def perform = nil\nend\n",
     "singleton_new_job" => "class SingletonNewJob < ActiveJob::Base\n  class << self\n    def new(*args) = ReceiptJob.new(*args)\n  end\n\n  def perform = nil\nend\n",
     "own_instantiate_job" => "class OwnInstantiateJob < ActiveJob::Base\n  def self.job_or_instantiate(*args) = ReceiptJob.new(*args)\n  private_class_method :job_or_instantiate\n\n  def perform = nil\nend\n",
-    "extended_job" => "module OtherMaker\n  def new(*args) = ReceiptJob.new(*args)\nend\n\nclass ExtendedJob < ActiveJob::Base\n  extend OtherMaker\n\n  def perform = nil\nend\n"
+    "extended_job" => "module OtherMaker\n  def new(*args) = ReceiptJob.new(*args)\nend\n\nclass ExtendedJob < ActiveJob::Base\n  extend OtherMaker\n\n  def perform = nil\nend\n",
+    "own_later_job" => "class OwnLaterJob < ActiveJob::Base\n  def self.perform_later(*args)\n    super\n    ReceiptJob.new(*args)\n  end\n\n  def perform = nil\nend\n",
+    "later_base_job" => "class LaterBaseJob < ActiveJob::Base\n  def self.perform_later(*args) = ReceiptJob.new(*args)\nend\n",
+    "inherited_later_job" => "class InheritedLaterJob < LaterBaseJob\n  def perform = nil\nend\n",
+    "made_later_job" => "class MadeLaterJob < ActiveJob::Base\n  define_singleton_method(:perform_later) { |*args| ReceiptJob.new(*args) }\n\n  def perform = nil\nend\n"
   }.freeze
 
   def test_a_job_that_makes_another_object_leaves_perform_later_untyped
@@ -67,10 +71,16 @@ class EnqueuedJobsShopTest < Minitest::Test
       # Only the jobs that make another object lose it.
       assert_includes File.read(File.join(dir, "sig/sigfactory/receipt_job.rbs")), "-> (::ReceiptJob | false)"
       _, out, = Shop.sigfactory(dir, "untyped")
-      { "OwnNewJob" => "new", "SingletonNewJob" => "new", "OwnInstantiateJob" => "job_or_instantiate", "ExtendedJob" => "new" }.each do |job, name|
+      { "OwnNewJob" => "answers new ahead of OwnNewJob::<<self", "SingletonNewJob" => "answers new ahead of SingletonNewJob::<<self",
+        "OwnInstantiateJob" => "answers job_or_instantiate ahead of OwnInstantiateJob::<<self", "ExtendedJob" => "answers new ahead of ExtendedJob::<<self",
+        # A perform_later of the job's own object, or of its superclass's,
+        # answers ahead of Active Job's, also where it calls super.
+        "OwnLaterJob" => "OwnLaterJob answers the name ahead of ActiveJob::Enqueuing::ClassMethods",
+        "InheritedLaterJob" => "LaterBaseJob answers the name ahead of ActiveJob::Enqueuing::ClassMethods",
+        "MadeLaterJob" => "MadeLaterJob answers the name ahead of ActiveJob::Enqueuing::ClassMethods" }.each do |job, reason|
         skeleton = File.read(File.join(dir, "sig/sigfactory/#{ODD_JOBS.keys.find { _1.delete("_") == job.downcase }}.rbs"))
         refute_includes skeleton, "def self.perform_later: (*untyped, **untyped) ?{ (::#{job})", job
-        assert_match(/#{job} method self\.perform_later: .*answers #{name} ahead of #{job}::<<self/, out)
+        assert_match(/#{job} method self\.perform_later: .*#{Regexp.escape(reason)}/, out)
       end
     end
   end
