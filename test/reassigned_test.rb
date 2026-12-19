@@ -181,7 +181,52 @@ class ReassignedTest < Minitest::Test
         u
       end
     RUBY
-    assert_equal [["x", true], ["w", true], ["z", true], ["o", true], ["u", false]], firsts
+    assert_equal [["x", true], ["w", false], ["z", true], ["o", true], ["u", false]], firsts
+  end
+
+  # A condition that reads a local without a test that narrows, as a
+  # bare `unless w` or `count.zero?`, leaves the first write, and it
+  # stands only where the type has nothing to narrow. `count == 5` makes
+  # count the literal 5 in its branch, so a write in a block after it
+  # escapes, and with `w = y` of `String | nil`, `unless w` drops the nil.
+  def test_a_condition_that_narrows_nothing_keeps_the_first_write
+    text = <<~RUBY
+      def counted(xs)
+        count = 0
+        xs.each { |v| count += 1 }
+        return 0 if count.zero?
+        count
+      end
+      def equal(xs)
+        count = 0
+        if count == 5
+          xs.each { |v| count = 1 }
+          return count
+        end
+        0
+      end
+      def present(xs, y)
+        w = y
+        return "" unless w
+        xs.each { |v| w = y }
+        w
+      end
+    RUBY
+    checks = Sigfactory::Reassigned.scan(text).checks
+    assert_equal [["count", true, false], ["count", false, nil], ["w", true, false]], checks.map { [_1.name, _1.read, _1.first&.line && false] }
+    write = ->(line, column, name, type) { [[line, column], Sigfactory::Reassigned::LocalWrite.new(path: "a.rb", line:, column:, name:, type:, loose: false)] }
+    counted = checks.fetch(0)
+    writes = [write.(2, 2, "count", "::Integer"), write.(3, 16, "count", "::Integer")].to_h
+    assert_equal [counted], Sigfactory::Reassigned.followed([counted], writes, Set.new)
+    present = checks.fetch(2)
+    first = [present.first.line, present.first.column]
+    again = present.again.map { [_1.line, _1.column] }.first
+    followed = ->(type) { Sigfactory::Reassigned.followed([present], [write.(*first, "w", type), write.(*again, "w", type)].to_h, Set.new) }
+    assert_equal [present], followed.("::String")
+    assert_empty followed.("(::String | nil)")
+    assert_empty followed.("::String?")
+    assert_empty followed.("::Class")
+    assert_empty followed.("bool")
   end
 
   # A later write the checker follows must hold the first write's type
