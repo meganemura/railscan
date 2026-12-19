@@ -50,19 +50,24 @@ class RelationBatchesTest < Minitest::Test
   # model, filled with every model, and of the model's own object.
   def test_the_gem_gets_the_types_for_each_model
     given = Contracts::RelationBatches.gives
-    assert_equal %w[%{model}::ActiveRecord_Relation#find_each %{model}::ActiveRecord_Associations_CollectionProxy#find_each %{model}::<<self#find_each
+    assert_equal %w[%{model}::ActiveRecord_Relation#find_each %{model}::ActiveRecord_Associations_CollectionProxy#find_each
+                    %{model}::ActiveRecord_AssociationRelation#find_each %{model}::<<self#find_each
                     %{model}::ActiveRecord_Relation#find_in_batches %{model}::ActiveRecord_Associations_CollectionProxy#find_in_batches
-                    %{model}::<<self#find_in_batches %{model}::ActiveRecord_Relation#in_batches
-                    %{model}::ActiveRecord_Associations_CollectionProxy#in_batches %{model}::<<self#in_batches], given.map { _1.fetch(:method) }
+                    %{model}::ActiveRecord_AssociationRelation#find_in_batches %{model}::<<self#find_in_batches %{model}::ActiveRecord_Relation#in_batches
+                    %{model}::ActiveRecord_AssociationRelation#in_batches %{model}::ActiveRecord_Associations_CollectionProxy#in_batches
+                    %{model}::<<self#in_batches], given.map { _1.fetch(:method) }
     assert(given.all? { _1.fetch(:expands) == "models" })
-    assert_equal %w[ActiveRecord::Batches ActiveRecord::Batches ActiveRecord::Querying] * 3, given.map { _1.fetch(:answered_by) }
+    assert_equal %w[ActiveRecord::Batches ActiveRecord::Batches ActiveRecord::Batches ActiveRecord::Querying] * 3, given.map { _1.fetch(:answered_by) }
     # Each batch of a relation's in_batches is a relation of the model's
-    # relation class; a collection's are of its association relation,
-    # which takes untyped, and the model's may be either, since `all`
-    # under an association's scoping is the association relation.
+    # relation class, and an association relation's of its own class; a
+    # collection's take untyped, since the relation its association's
+    # scope gives is of another class under disable_joins, and the model's
+    # may be either, since `all` under an association's scoping is the
+    # association relation.
     either = "(::%{model}::ActiveRecord_Relation | ::%{model}::ActiveRecord_AssociationRelation)"
-    assert_equal ["{ (::%{model}::ActiveRecord_Relation) -> void } -> nil", "{ (untyped) -> void } -> nil", "{ (#{either}) -> void } -> nil"],
-                 given.last(3).map { _1.fetch(:type)[/\{.*?-> nil/] }
+    assert_equal ["{ (::%{model}::ActiveRecord_Relation) -> void } -> nil", "{ (::%{model}::ActiveRecord_AssociationRelation) -> void } -> nil",
+                  "{ (untyped) -> void } -> nil", "{ (#{either}) -> void } -> nil"],
+                 given.last(4).map { _1.fetch(:type)[/\{.*?-> nil/] }
     assert_equal FIND_EACH.sub("  def find_each: ", "").gsub(/\n +\| /, " | ").chomp.gsub("::Parcel", "::%{model}"), given.first.fetch(:type)
   end
 

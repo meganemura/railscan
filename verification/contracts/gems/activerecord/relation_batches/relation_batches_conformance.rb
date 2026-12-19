@@ -2,12 +2,13 @@
 
 # Runs find_each, find_in_batches, and in_batches on the bundle's own
 # Active Record, on tables of its own in memory: on a relation, on a
-# loaded relation, on a has_many collection, and on the model's class,
+# loaded relation, on a has_many collection, on an association relation
+# made from it, and on the model's class,
 # each yields its records one by one, as arrays of them, or as relations
-# of the model (association relations on a collection), and returns nil, and without a block gives an enumerator
+# of the model (association relations on a collection and on an association relation), and returns nil, and without a block gives an enumerator
 # of what the block would take, a BatchEnumerator for in_batches. It also
 # checks that each of these answers with the def of the locked files: the
-# relation and the collection with Batches, the class with the delegate
+# relation, the association relation, and the collection with Batches, the class with the delegate
 # line of Querying. It runs in the bundle that the conformances share,
 # whose application gives Active Record.
 
@@ -31,8 +32,8 @@ Contracts::Conformance.run("relation_batches", database: :memory, plan: :require
   root = Gem.loaded_specs.fetch("activerecord").full_gem_path
   batches = File.join(root, "lib/active_record/relation/batches.rb")
   %i[find_each find_in_batches in_batches].each do |name|
-    check.holds("a relation and a collection answer #{name} with Batches of the locked file") do
-      [record.all.class, shelf.new.records.class].all? do |made|
+    check.holds("a relation, an association relation, and a collection answer #{name} with Batches of the locked file") do
+      [record.all.class, shelf.new.records.where(label: nil).class, shelf.new.records.class].all? do |made|
         method = made.instance_method(name)
         method.owner == ActiveRecord::Batches && method.source_location&.first == batches
       end
@@ -86,5 +87,17 @@ Contracts::Conformance.run("relation_batches", database: :memory, plan: :require
       sliced.(stocked.records, record, ids, :ActiveRecord_AssociationRelation)
     end
     check.holds("in_batches on a model's class yields relations of the model and returns nil") { sliced.(record, record, ids) }
+    associated = stocked.records.where.not(label: nil)
+    check.holds("an association relation is of the model's association relation class") do
+      associated.instance_of?(record.const_get(:ActiveRecord_AssociationRelation))
+    end
+    check.holds("an association relation yields its records and returns nil") { batched.(associated, record, ids) }
+    check.holds("a loaded association relation yields its records and returns nil") { batched.(stocked.records.where.not(label: nil).load, record, ids) }
+    check.holds("in_batches on an association relation yields association relations of the model and returns nil") do
+      sliced.(associated, record, ids, :ActiveRecord_AssociationRelation)
+    end
+    check.holds("in_batches on a loaded association relation yields association relations of the model and returns nil") do
+      sliced.(stocked.records.where.not(label: nil).load, record, ids, :ActiveRecord_AssociationRelation)
+    end
   end
 end

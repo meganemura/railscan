@@ -1,0 +1,1 @@
+- `find_each`, `find_in_batches`, and `in_batches` are typed on a model's association relation again, as on its relation: the first two yield the model's records, and `in_batches` yields association relations of the model.

@@ -1,6 +1,6 @@
 # Relation batches
 
-`find_each`, `find_in_batches`, and `in_batches` on a model, its relation, and its collection.
+`find_each`, `find_in_batches`, and `in_batches` on a model, its relation, its association relation, and its collection.
 
 ## What it writes
 
@@ -17,17 +17,17 @@ def find_in_batches: (...same options...) { (::Array[::Parcel]) -> void } -> nil
 
 So a block that takes the record for another type is refused, and the result of a call with a block is nil, not the records.
 
-The gem ships the same types (`lib/sigfactory/contracts.json`). The relation class and the collection class that Active Record makes for each model answer with the defs of `ActiveRecord::Batches`, so their members name that module in `answered_by`, and the gem checks the premise on the module's body. The model's own object answers with the `delegate` line of `ActiveRecord::Querying`, which hands the call to `all`.
+The gem ships the same types (`lib/sigfactory/contracts.json`), and gives them to the association relation class too (`::Parcel::ActiveRecord_AssociationRelation`), which loads its records with its own `exec_queries`. The relation class, the association relation class, and the collection class that Active Record makes for each model answer with the defs of `ActiveRecord::Batches`, so their members name that module in `answered_by`, and the gem checks the premise on the module's body. The model's own object answers with the `delegate` line of `ActiveRecord::Querying`, which hands the call to `all`.
 
-The gem alone also gets `in_batches` on the same three: with a block it yields each batch as a relation of the model, `::Parcel::ActiveRecord_Relation`, and returns nil (a collection yields the model's association relation, a class sigfactory does not write, so the block there takes `untyped`); without one it returns `::ActiveRecord::Batches::BatchEnumerator`, which takes `delete_all` and the rest on each batch. The sheets of the pipeline name no relation class to yield, so this contract puts no `in_batches` on them. Where no signature the app reads declares `ActiveRecord::Batches::BatchEnumerator`, as in an app with no RBS collection, the gem leaves the method to Active Record's own untyped one and says why.
+The gem alone also gets `in_batches` on the same four: with a block it yields each batch as a relation of the model, `::Parcel::ActiveRecord_Relation`, and returns nil (an association relation yields spawns of itself, `::Parcel::ActiveRecord_AssociationRelation`; a collection yields the relation its association's scope gives, which a collection with `disable_joins` makes of another class, so the block there takes `untyped`); without one it returns `::ActiveRecord::Batches::BatchEnumerator`, which takes `delete_all` and the rest on each batch. The sheets of the pipeline name no relation class to yield, so this contract puts no `in_batches` on them. Where no signature the app reads declares `ActiveRecord::Batches::BatchEnumerator`, as in an app with no RBS collection, the gem leaves the method to Active Record's own untyped one and says why.
 
 Its report, `models`, lists each model with whether it has a collection.
 
 ## What it stands on
 
-- Lines of the locked Active Record: `find_each` iterates each batch's records, `find_in_batches` yields each batch as an array, `in_batches` returns a `BatchEnumerator` without a block and picks the loaded or the unloaded walk with one, and both walks yield and return nil. `all` on a model gives its default scoped relation.
+- Lines of the locked Active Record: `find_each` iterates each batch's records, an association relation loads them with `exec_queries` of its own that yields each record on, `find_in_batches` yields each batch as an array, `in_batches` returns a `BatchEnumerator` without a block and picks the loaded or the unloaded walk with one, and both walks yield and return nil. `all` on a model gives its default scoped relation.
 - Lines of the locked Active Support that make a `delegate` line into a method.
-- `relation_batches_conformance.rb` runs in the bundle the conformances share, with tables of its own in memory. It checks the files the methods come from, then runs both methods on a relation, a loaded relation, a `has_many` collection, a model, and an empty relation: with a block each yields the records, or arrays of them, and returns nil; without a block each gives an enumerator of the same. It runs `in_batches` on the first four: with a block each batch is a relation of the class Active Record makes for the model, or of its association relation class on the collection, and the result is nil, and without one the result is a `BatchEnumerator` over the same batches.
+- `relation_batches_conformance.rb` runs in the bundle the conformances share, with tables of its own in memory. It checks the files the methods come from, then runs both methods on a relation, a loaded relation, a `has_many` collection, an association relation made from it, loaded and not, a model, and an empty relation: with a block each yields the records, or arrays of them, and returns nil; without a block each gives an enumerator of the same. It runs `in_batches` on all but the empty one: with a block each batch is a relation of the class Active Record makes for the model, or of its association relation class on the collection and on an association relation, and the result is nil, and without one the result is a `BatchEnumerator` over the same batches.
 - The contract puts nothing on a sheet when the conformance did not run, ran on other files, or when a line does not stand.
 
 ## Why it is right
@@ -38,4 +38,4 @@ Its report, `models`, lists each model with whether it has a collection.
 
 ## What it assumes
 
-- A model's relation class, its collection class, and its own object answer `find_each`, `find_in_batches`, and `in_batches` with Active Record's own defs. The gem withholds the type where the app holds another.
+- A model's relation class, its association relation class, its collection class, and its own object answer `find_each`, `find_in_batches`, and `in_batches` with Active Record's own defs. The gem withholds the type where the app holds another.

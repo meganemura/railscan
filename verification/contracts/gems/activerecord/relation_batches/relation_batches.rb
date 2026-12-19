@@ -22,9 +22,9 @@ require_relative "../../../contract"
 
 module Contracts
   class RelationBatches < Contract
-    about "find_each and find_in_batches on a model, its relation, and its collection: with a block they yield the model's records, " \
+    about "find_each and find_in_batches on a model, its relation, its association relation, and its collection: with a block they yield the model's records, " \
           "one by one or as arrays, and return nil, and without one they give an enumerator of what the block would take; " \
-          "in_batches, for the gem, yields relations of the model (on a collection, untyped) and returns nil, or without a block a BatchEnumerator."
+          "in_batches, for the gem, yields relations of the model (its association relation on an association relation; on a collection, untyped) and returns nil, or without a block a BatchEnumerator."
     after "relation_iteration"
 
     stands_on "activerecord",
@@ -38,7 +38,8 @@ module Contracts
         "ActiveRecord::Batches#batch_on_loaded_relation: nil",
         "ActiveRecord::Batches#batch_on_unloaded_relation: nil"
       ],
-      "lib/active_record/scoping/named.rb" => ["ActiveRecord::Scoping::Named::ClassMethods#all: default_scoped(all_queries: all_queries)"]
+      "lib/active_record/scoping/named.rb" => ["ActiveRecord::Scoping::Named::ClassMethods#all: default_scoped(all_queries: all_queries)"],
+      "lib/active_record/association_relation.rb" => ["ActiveRecord::AssociationRelation#exec_queries: super do |record|"]
     # The delegate line of a model's own object is held by its digest in
     # the gem's file, not by a marker: a marker in a class body holds no
     # body.
@@ -52,7 +53,7 @@ module Contracts
     # It runs both on a relation, a loaded relation, a collection, and a
     # model's class, on tables of its own, with a block and without one.
     observed_by "relation_batches_conformance"
-    assumes "a model's relation class, its collection class, and its own object answer find_each, find_in_batches, and in_batches with Active Record's own defs; " \
+    assumes "a model's relation class, its association relation class, its collection class, and its own object answer find_each, find_in_batches, and in_batches with Active Record's own defs; " \
             "the gem withholds the type where the app holds another"
 
     OPTIONS = "?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped"
@@ -76,11 +77,16 @@ module Contracts
     # them: generate writes (...) when it cannot read the target's method.
     SHAPE = "(*untyped, **untyped)"
     DELEGATE = ["Module#delegate", "ActiveSupport::Delegation::<<self#generate"].freeze
+    # An association relation loads its records with a def of its own,
+    # which sets each record's inverse and yields it on.
+    ASSOCIATED = "ActiveRecord::AssociationRelation#exec_queries"
 
     %w[find_each find_in_batches].each do |method|
       %w[ActiveRecord_Relation ActiveRecord_Associations_CollectionProxy].each do |made|
         gives "%{model}::#{made}##{method}", type(method, "::%{model}"), by: BY.fetch(method), expands: "models", answered_by: "ActiveRecord::Batches"
       end
+      gives "%{model}::ActiveRecord_AssociationRelation##{method}", type(method, "::%{model}"), by: [*BY.fetch(method), ASSOCIATED], expands: "models",
+        answered_by: "ActiveRecord::Batches"
       # The model's own object hands the call to `all`, a relation of the
       # model, with the delegate line of Querying.
       gives "%{model}::<<self##{method}", type(method, "::%{model}"), defined_by: "delegate(*QUERYING_METHODS, to: :all)", shape: SHAPE,
@@ -102,6 +108,9 @@ module Contracts
 
     IN_BATCHES = in_batches("::%{model}::ActiveRecord_Relation")
     gives "%{model}::ActiveRecord_Relation#in_batches", IN_BATCHES, by: BATCHES, expands: "models", answered_by: "ActiveRecord::Batches"
+    # An association relation's batches are spawns of it, so of its class.
+    gives "%{model}::ActiveRecord_AssociationRelation#in_batches", in_batches("::%{model}::ActiveRecord_AssociationRelation"), by: BATCHES,
+      expands: "models", answered_by: "ActiveRecord::Batches"
     gives "%{model}::ActiveRecord_Associations_CollectionProxy#in_batches", in_batches("untyped"), by: BATCHES, expands: "models",
       answered_by: "ActiveRecord::Batches"
     gives "%{model}::<<self#in_batches", in_batches("(::%{model}::ActiveRecord_Relation | ::%{model}::ActiveRecord_AssociationRelation)"), defined_by: "delegate(*QUERYING_METHODS, to: :all)", shape: SHAPE,
