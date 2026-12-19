@@ -260,6 +260,11 @@ module Sigfactory
           @open.merge(owners)
         end
 
+        # Only a program in the listed shapes keeps a def an undef may take
+        # away: each shape left out so far was one more way to make a
+        # class or a method_missing the texts do not show.
+        return @everywhere = true unless Answered.quiet?(texts)
+
         mixes = [] #: Array[[Array[String]?, Array[[String?, Array[String]]]]]
         texts.each do |path, text|
           result = Prism.parse(text)
@@ -449,6 +454,46 @@ module Sigfactory
         tail = "lib/#{snake}.rb"
         plain = path.tr("-", "_")
         plain == tail || plain.end_with?("/#{tail}")
+      end
+
+      # The names whose call, method object, or send can make a class, a
+      # constant, a mixin, or a method the texts do not show, or answer
+      # through method_missing.
+      LOUD = %i[method_missing respond_to_missing? const_set const_get remove_const eval instance_eval instance_exec
+                class_eval class_exec module_eval module_exec define_method define_singleton_method instance_method
+                public_instance_method bind bind_call append_features prepend_features extend_object prepend
+                singleton_class].freeze #: Array[Symbol]
+
+      # Whether the texts hold only the listed shapes: no name of LOUD as
+      # a call, a symbol, or a string; no send by a name the text does not
+      # give; no mixin that runs as code; no constants written at once;
+      # and no constant written with a constant or a call, as
+      # `Q = OpenStruct` or `Q = Class.new(Base)`, which may be a class.
+      # @rbs texts: Hash[String, String]
+      #: (Hash[String, String]) -> bool
+      def self.quiet?(texts)
+        texts.each_value.all? do |text|
+          result = Prism.parse(text)
+          next false unless result.success?
+          next false unless Outline.dynamic_mixins(text).empty?
+
+          nodes = [result.value] #: Array[Prism::Node]
+          nodes.none? do |node|
+            nodes.concat(node.compact_child_nodes)
+            case node
+            when Prism::SymbolNode, Prism::StringNode then LOUD.include?(node.unescaped.to_sym)
+            when Prism::DefNode then LOUD.include?(node.name)
+            when Prism::MultiWriteNode then node.lefts.any? { _1.is_a?(Prism::ConstantTargetNode) || _1.is_a?(Prism::ConstantPathTargetNode) }
+            when Prism::ConstantWriteNode, Prism::ConstantOrWriteNode, Prism::ConstantPathWriteNode, Prism::ConstantPathOrWriteNode
+              value = node.value
+              value.is_a?(Prism::CallNode) || value.is_a?(Prism::ConstantReadNode) || value.is_a?(Prism::ConstantPathNode)
+            when Prism::CallNode
+              first = node.arguments&.arguments&.first
+              LOUD.include?(node.name) || (SENDS.include?(node.name) && !(first.is_a?(Prism::SymbolNode) || first.is_a?(Prism::StringNode)))
+            else false
+            end
+          end
+        end
       end
 
       # Whether a name built with interpolation has a literal start or end

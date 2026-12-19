@@ -288,6 +288,20 @@ module Sigfactory
       # : (String, String) -> bool
       def self.named_after?: (String, String) -> bool
 
+      # The names whose call, method object, or send can make a class, a
+      # constant, a mixin, or a method the texts do not show, or answer
+      # through method_missing.
+      LOUD: Array[Symbol]
+
+      # Whether the texts hold only the listed shapes: no name of LOUD as
+      # a call, a symbol, or a string; no send by a name the text does not
+      # give; no mixin that runs as code; no constants written at once;
+      # and no constant written with a constant or a call, as
+      # `Q = OpenStruct` or `Q = Class.new(Base)`, which may be a class.
+      # @rbs texts: Hash[String, String]
+      # : (Hash[String, String]) -> bool
+      def self.quiet?: (Hash[String, String]) -> bool
+
       # Whether a name built with interpolation has a literal start or end
       # that none of the names has, so it can be none of them.
       # @rbs node: Prism::Node?

@@ -343,16 +343,16 @@ class RedefinedTest < Minitest::Test
   def test_an_undef_withdraws_a_def_only_where_method_missing_may_answer
     kept = {
       "undef_method on an instance variable" => "class Box\n  def x = 1\n  def build = @builder.undef_method(:x)\nend\n",
-      "method_missing on another class" => "class Box\n  def x = 1\nend\nclass Box\n  undef x\nend\nclass Other\n  def method_missing(*) = 2\nend\n",
       "undef on the class" => "class Box\n  def x = 1\nend\nclass Box\n  undef x\nend\n",
       "undef_method with a plain ancestor" => "class Box < StandardError\n  include Comparable\n  def x = 1\nend\nBox.undef_method(:x)\n",
-      "a sent name no mixer has" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nBox.send(:\"emit_\#{mode}=\", true)\n",
-      "a computed send on another class" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nclass Other\nend\nOther.send(name, true)\n",
       "a scoped name in a namespace" => { "lib/shop/tools/box.rb" => "module Shop\n  module Tools\n  end\n  class Tools::Box\n    def x = 1\n  end\n  class Tools::Box\n    undef x\n  end\nend\n" },
-      "a mixin of a plain module of the texts" => { "lib/shop/box.rb" => "module Shop\nclass Box\n  def x = 1\nend\nBox.undef_method(:x)\nBox.send(:include, Shape)\nend\n", "lib/shop/shape.rb" => "module Shop\n  module Shape\n  end\nend\n" },
+      "a mixin of a plain module of the texts" => { "lib/shop/box.rb" => "module Shop\nclass Box\n  include Shape\n  def x = 1\nend\nBox.undef_method(:x)\nend\n", "lib/shop/shape.rb" => "module Shop\n  module Shape\n  end\nend\n" },
       "a plain class of Ruby's opened again" => "class String\n  def x = 1\n  def drop(k) = k.undef_method(:x)\nend\n"
     }
     withdrawn = {
+      "method_missing on another class" => "class Box\n  def x = 1\nend\nclass Box\n  undef x\nend\nclass Other\n  def method_missing(*) = 2\nend\n",
+      "a sent name no mixer has" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nBox.send(:\"emit_\#{mode}=\", true)\n",
+      "a computed send on another class" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nclass Other\nend\nOther.send(name, true)\n",
       "method_missing on a class above" => "class Base\n  def method_missing(*) = 2\nend\nclass Box < Base\n  def x = 1\nend\nclass Box\n  undef x\nend\n",
       "method_missing on Object" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nObject.define_method(:method_missing) { |*| 2 }\n",
       "method_missing on a plain class above" => "class Box < StandardError\n  def x = 1\nend\nBox.undef_method(:x)\nStandardError.define_method(:method_missing) { |*| 2 }\n",
