@@ -124,7 +124,7 @@ class DashboardTest < Minitest::Test
   def slots(typed, causes)
     { "total" => 100, "typed" => typed,
       "by_kind" => { "results" => { "total" => 50, "typed" => typed - 10 }, "parameters" => { "total" => 30, "typed" => 6 }, "ivars" => { "total" => 20, "typed" => 4 } },
-      "gamma" => { "unconditional" => typed - 15, "conditional" => 15 }, "causes" => causes }
+      "gamma" => { "unconditional" => typed - 20, "conditional" => 15, "unsplit" => 5 }, "causes" => causes }
   end
 
   def test_the_type_slots_lead_the_page_with_their_kinds_footing_and_causes
@@ -142,8 +142,8 @@ class DashboardTest < Minitest::Test
     assert_includes found, ">phase 2 70%</text>"
     assert_includes found, ">phase 3 100%</text>"
     assert_includes found, %(<td class="num" title="Parameters: 6 of 30, 12-16 01:00 UTC">6 of 30</td>)
-    assert_includes found, %(<span class="sure" style="width: 25.0%"></span><span class="assumed" style="width: 15.0%"></span>)
-    assert_includes found, "25 + 15 of 100"
+    assert_includes found, %(<span class="sure" style="width: 20.0%"></span><span class="assumed" style="width: 15.0%"></span><span class="unsplit" style="width: 5.0%"></span>)
+    assert_includes found, "20 + 15 + 5 of 100"
     causes = found[found.index("What would raise it")..]
     assert_operator causes.index(">Redefined<"), :<, causes.index(">Dynamic finders<"), "the cause that frees the most comes first"
     assert_includes causes, %(<th scope="row" class="cause">Redefined</th><td class="num">+2</td><td class="num">+12</td><td class="num dim">40</td>)

@@ -98,11 +98,11 @@ class NumbersTest < Minitest::Test
       kinds = { "results" => { "total" => 9, "typed" => 4, "extra" => 1 }, "parameters" => { "total" => 6, "typed" => 2 },
                 "ivars" => { "total" => 3, "typed" => 1 } }
       File.write("#{dir}/own/slots/slots.json", JSON.generate("total" => 18, "typed" => 7, "by_kind" => kinds,
-                                                              "gamma" => { "unconditional" => 5, "conditional" => 2 },
+                                                              "gamma" => { "unconditional" => 4, "conditional" => 2, "unsplit" => 1 },
                                                               "causes" => [{ "cause" => "Redefined", "untyped" => 6, "freed_alone" => 4, "slots" => ["A#a"] }]))
       assert_equal({ "total" => 18, "typed" => 7,
                      "by_kind" => { "results" => { "total" => 9, "typed" => 4 }, "parameters" => { "total" => 6, "typed" => 2 }, "ivars" => { "total" => 3, "typed" => 1 } },
-                     "gamma" => { "unconditional" => 5, "conditional" => 2 },
+                     "gamma" => { "unconditional" => 4, "conditional" => 2, "unsplit" => 1 },
                      "causes" => [{ "cause" => "Redefined", "untyped" => 6, "freed_alone" => 4 }] }, of.call.dig("kpi", "slots"))
 
       File.write("#{dir}/own/slots/slots.json", JSON.generate("total" => 18, "typed" => 7, "by_kind" => kinds, "gamma" => nil,

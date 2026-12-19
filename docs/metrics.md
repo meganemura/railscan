@@ -101,7 +101,7 @@ The job writes `slots/slots.json` under `own_results.rb`'s folder, and this grou
 | `total` | Every slot of the app's own code |
 | `typed` | The slots the gem writes a type for, with types from bodies on |
 | `by_kind` | `total` and `typed` for each kind: `results`, `parameters`, `ivars` |
-| `gamma` | Of the typed slots, `unconditional` (on the booted app's facts and the core and standard library signatures alone) and `conditional` (also on a hypothesis a shipped contract assumes); the two add up to `typed` |
+| `gamma` | Of the typed slots, `unconditional` (on the booted app's facts and the core and standard library signatures alone), `conditional` (also on a hypothesis a shipped contract assumes), and `unsplit` (typed slots the split does not reach yet, such as parameters and instance variables); the three add up to `typed`. Null with the reason when the run did not split them |
 | `causes` | For each cause that keeps a slot untyped, its name (`cause`), the slots it keeps untyped (`untyped`), and the slots it alone keeps untyped (`freed_alone`), which get a type once it goes away |
 
 ## E. Refusals (`refusals`)

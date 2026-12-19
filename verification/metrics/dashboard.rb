@@ -541,14 +541,16 @@ module Dashboard
              "<td colspan=\"2\" class=\"why\">not measured: #{h(slots.dig('reasons', 'gamma') || 'the run wrote no slots.gamma')}</td></tr>"
       end
 
-      sure, assumed = slots["gamma"].values_at("unconditional", "conditional")
+      sure, assumed, unsplit = slots["gamma"].values_at("unconditional", "conditional", "unsplit")
+      unsplit ||= 0
       total = slots["total"]
       width = ->(n) { total.positive? ? (n * 100.0 / total).round(1) : 0 }
-      bar = "<span class=\"sure\" style=\"width: #{width.(sure)}%\"></span><span class=\"assumed\" style=\"width: #{width.(assumed)}%\"></span>"
+      bar = "<span class=\"sure\" style=\"width: #{width.(sure)}%\"></span><span class=\"assumed\" style=\"width: #{width.(assumed)}%\"></span>" \
+            "<span class=\"unsplit\" style=\"width: #{width.(unsplit)}%\"></span>"
       "<tr title=\"#{h("#{NAMES.fetch(target, target)}: #{sure} on facts and core signatures, #{assumed} also on a library hypothesis, " \
-                      "#{total - sure - assumed} untyped, #{day(run.at)}")}\">" \
+                      "#{unsplit} typed but not split, #{total - sure - assumed - unsplit} untyped, #{day(run.at)}")}\">" \
         "<th scope=\"row\">#{swatch(targets, target)}#{h(NAMES.fetch(target, target))}</th><td class=\"stack whole\"><div>#{bar}</div></td>" \
-        "<td class=\"num\">#{sure} + #{assumed} of #{total}</td></tr>"
+        "<td class=\"num\">#{sure} + #{assumed} + #{unsplit} of #{total}</td></tr>"
     end
     # One reason in place of a row per target when no target has the split.
     reasons = found.map { |_, _, slots| slots["gamma"] ? nil : slots.dig("reasons", "gamma") }
@@ -561,7 +563,8 @@ module Dashboard
       "<table><thead><tr><th></th>#{head}</tr></thead><tbody>#{kinds.join}</tbody></table></details>" \
       "<details class=\"parts\" open><summary>What the typed slots stand on</summary>" \
       "<p class=\"what\"><span class=\"key sure\"></span>the booted app's facts and the core and standard library signatures alone (a theorem) " \
-      "<span class=\"key assumed\"></span>also a hypothesis about a library that a shipped contract assumes (a conditional theorem). " \
+      "<span class=\"key assumed\"></span>also a hypothesis about a library that a shipped contract assumes (a conditional theorem) " \
+      "<span class=\"key unsplit\"></span>typed, not yet split by hypotheses (parameters and instance variables). " \
       "The bar's full width is every slot, so the space after it is what stays untyped.</p>" \
       "#{footing}</details>#{causes(found, targets)}"
   end
@@ -764,6 +767,8 @@ module Dashboard
     .assumed { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-secondary); border-radius: 0 4px 4px 0; }
     td.stack .sure + .assumed { border-left: 2px solid var(--surface-1); }
     td.stack.whole div { background: var(--grid); border-radius: 0 4px 4px 0; }
+    .unsplit { background: repeating-linear-gradient(135deg, var(--text-secondary) 0 1.5px, transparent 1.5px 5px); }
+    td.stack .unsplit { border-left: 2px solid var(--surface-1); }
     .key { display: inline-block; width: 12px; height: 10px; margin: 0 4px 0 8px; vertical-align: -1px; }
     .key.sure { margin-left: 0; }
     .parts { margin-top: 8px; }
