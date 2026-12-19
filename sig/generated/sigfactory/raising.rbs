@@ -5,13 +5,17 @@ module Sigfactory
   # says the call never returns out. The core signature of Kernel#raise,
   # exit, abort, and throw is a premise about Ruby's own methods: a text
   # that reopens Kernel, prepends a module, or extends one object with a
-  # def of the name puts a method that returns in front of the core one,
-  # while the checker still reaches the core declaration. So a name stays
-  # only where no text defines a method of that name anywhere: a def, a
-  # literal define_method, define_singleton_method, alias_method, or alias.
-  # A text that defines a name it does not write out (define_method with a
-  # computed name, or a string run as Ruby) may define any of them, so it
-  # keeps none. It knows Prism and nothing of Steep, files, or Rails.
+  # method of the name puts a method that returns in front of the core one,
+  # while the checker still reaches the core declaration. A name stays only
+  # where no text writes it: as a def, an alias, or a symbol or string
+  # literal anywhere, since every way Ruby and the libraries define a method
+  # from code (define_method, attr_reader, Struct.new, Forwardable's
+  # def_delegator, Active Support's delegate, send of any of these, undef)
+  # takes the name as such a literal. A text that may define a name it does
+  # not write out keeps none: a definer or a send of one given a computed
+  # name, a send whose name is computed and that passes something other
+  # than a literal, or a string run as Ruby. It knows Prism and nothing of
+  # Steep, files, or Rails.
   module Raising
     # The methods whose bot says the call never returns: Kernel#raise and
     # its alias fail raise in every case, exit and abort raise SystemExit,
@@ -20,11 +24,18 @@ module Sigfactory
     # Other bot calls, such as loop, can end and give one.
     NAMES: Array[String]
 
-    # Calls that define the method their first argument names.
+    # Calls that define methods named by their arguments.
     DEFINERS: Array[Symbol]
+
+    # Calls that run their first argument as a method name.
+    SENDS: Array[Symbol]
 
     # Calls that run a string as Ruby, which may hold a def of any name.
     EVALS: Array[Symbol]
+
+    # The arguments a definer or a computed send may pass and still name no
+    # method the text does not write out.
+    SETTLED: Array[singleton(Prism::Node)]
 
     # Kernel declares each name as a module function, so a call on Kernel
     # itself reaches the same body: both declarations count.
@@ -37,10 +48,22 @@ module Sigfactory
     # : (Array[String]) -> Array[String]
     def self.kept: (Array[String]) -> Array[String]
 
-    # The names a tree defines, or nil when it may define one it does not
-    # write out.
+    # The names a tree writes as a def, an alias, or a literal, or nil when
+    # it may define one it does not write out.
     # @rbs node: Prism::Node
     # : (Prism::Node) -> Array[String]?
-    def self.defined_names: (Prism::Node) -> Array[String]?
+    def self.written_names: (Prism::Node) -> Array[String]?
+
+    # Whether a call defines only names it writes out.
+    # @rbs call: Prism::CallNode
+    # : (Prism::CallNode) -> bool
+    def self.settled_call?: (Prism::CallNode) -> bool
+
+    # Whether an argument names nothing the text does not write out: a
+    # literal, or a hash or array of literals: delegate's `prefix:` changes
+    # the names it defines, so a computed value counts as much as a key.
+    # @rbs node: Prism::Node
+    # : (Prism::Node) -> bool
+    def self.settled_argument?: (Prism::Node) -> bool
   end
 end

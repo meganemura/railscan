@@ -19,7 +19,13 @@ class RaisingTest < Minitest::Test
     ->(n) { "class Box\n  define_method(:#{n}) { |*| \"s\" }\nend\n" },
     ->(n) { "class Box\n  define_singleton_method(\"#{n}\") { |*| \"s\" }\nend\n" },
     ->(n) { "class Box\n  def other(*) = \"s\"\n  alias_method :#{n}, :other\nend\n" },
-    ->(n) { "class Box\n  def other(*) = \"s\"\n  alias #{n} other\nend\n" }
+    ->(n) { "class Box\n  def other(*) = \"s\"\n  alias #{n} other\nend\n" },
+    ->(n) { "class Box\n  send(:define_method, :#{n}) { |*| \"s\" }\nend\n" },
+    ->(n) { "module Kernel\n  attr_reader :#{n}\nend\n" },
+    ->(n) { "class Box < Struct.new(:#{n})\nend\n" },
+    ->(n) { "class Box\n  extend Forwardable\n  def_delegator :to_s, :to_s, :#{n}\nend\n" },
+    ->(n) { "module Kernel\n  delegate :#{n}, to: :itself\nend\n" },
+    ->(n) { "class Box\n  undef_method :#{n}\nend\n" }
   ].freeze
 
   def test_with_no_definition_every_name_stays
@@ -27,8 +33,8 @@ class RaisingTest < Minitest::Test
                  Sigfactory::Raising.kept(["class Box\n  def m(x) = x || raise\nend\n"])
   end
 
-  def test_a_definition_of_a_name_takes_out_that_name_alone
-    Hegel.test(test_cases: 80, seed: 1524) do |tc|
+  def test_a_name_written_anywhere_takes_out_that_name_alone
+    Hegel.test(test_cases: 120, seed: 1524) do |tc|
       name = tc.draw(sampled_from(Sigfactory::Raising::NAMES))
       form = tc.draw(sampled_from(FORMS))
       kept = Sigfactory::Raising.kept(["class Plain\nend\n", form.(name)])
@@ -41,7 +47,11 @@ class RaisingTest < Minitest::Test
     ["class Box\n  define_method(\"ex\" + \"it\") { |*| 1 }\nend\n",
      "class Box\n  alias_method name_of_it, :other\nend\n",
      "module Kernel\n  class_eval(\"def exit(*) = 1\")\nend\n",
-     "eval(\"def raise(*) = 1\")\n"].each do |text|
+     "eval(\"def raise(*) = 1\")\n",
+     "class Box\n  attr_reader(*FIELDS)\nend\n",
+     "class Box\n  delegate :name, to: :owner, prefix: kind\nend\n",
+     "class Box\n  send(:define_method, verb) { 1 }\nend\n",
+     "box.send(verb, value)\n"].each do |text|
       assert_equal [], Sigfactory::Raising.kept([text]), text
     end
   end
