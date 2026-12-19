@@ -76,3 +76,24 @@ target `t`, yet the code that builds it writes 42 to `t`.
 The last example shows the premise is needed: an outside writer stores a
 string, and a truthy hit returns it although both arms name Integer.
 Neither theorem says that an inventory is complete. That stays an input.
+
+## Sorting the withheld gem rows
+
+    ruby "$d/withheld_sort.rb" withheld_rows.tsv gem-sources > sorted.jsonl
+
+The input is the ledger of gem methods typed before the soundness fixes and
+untyped after, with the fix that withheld each row and any sigtap row that
+contradicts the old type. The second argument holds unpacked gems named
+`<gem>-<version>`. Each row that no run contradicted gets the premise the
+proof lacks: `name_coverage` (H10), `cache_hits` or `union_member` (H12),
+`hash_values` (C12b), `branch_coverage` (the rest).
+
+For an H12 memo `@x ||= Const.new(...)` whose old type is `Const`, the
+script lists every other store into `@x` in the gem: a write that is not a
+nil or false reset, an `instance_variable_set` whose name is not a literal
+of another variable, and an `attr_writer` or `attr_accessor`. The search
+does not look at classes, so a write in an unrelated class counts. Where
+none is left, `writesKeepSlot` holds inside the gem and the row names the
+narrower premise `outside_writers`: no code outside the gem stores into the
+variable. `Const.new` returning an instance of `Const` is a second premise
+the script does not check. No row is marked recovered.
