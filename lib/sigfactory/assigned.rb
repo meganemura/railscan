@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
+require_relative "literal"
 require "prism"
 require "set"
 require_relative "facts"
@@ -161,6 +162,8 @@ module Sigfactory
       # @rbs @readers: Hash[String?, Set[Symbol]]
       # @rbs @fetched: Set[Symbol]
       # @rbs @fetches_any: bool
+      # @rbs @files: Hash[String, String]
+      # @rbs @definitions: Array[Redefined::Definition]?
       # @rbs @loud: bool
       # @rbs @opened: Set[String]
       # @rbs @hooked: Set[String]
@@ -196,19 +199,32 @@ module Sigfactory
         trees.each { |tree| opens(tree, nil, nil) }
         @written = {} #: Hash[String, Set[Symbol]]
         @defined = files.values.flat_map { Code.defined_names(Prism.parse(_1).value) }.to_set
+        @files = files
       end
 
       # Whether a call of the name with no receiver ends the path. raise and
       # fail end it, and render and the redirects end a before_action's,
-      # only as the library defines them: a def of the name anywhere in the
-      # app's texts may be the one the call reaches, and it may return.
+      # only as the library defines them: a definition of the name anywhere in
+      # the app's texts, by any way ClosedWorld reads, may be the one the
+      # call reaches, and it may return.
       #: (Symbol, bool) -> bool
-      def ends?(name, halts) = (halts ? HALTS : ENDS).include?(name) && !defines?(name)
+      def ends?(name, halts) = (halts ? HALTS : ENDS).include?(name) && !may_define?(name)
 
       # Whether a text of the app defines a method of the name anywhere, or
       # defines one under a name the text does not spell.
       #: (Symbol) -> bool
       def defines?(name) = @defined.include?(name) || @defined.include?(UNKNOWN)
+
+      # Whether any definition of the texts, on any owner, by any way
+      # ClosedWorld reads (a def, an alias, a definer, a send of one, a
+      # string of code), may give a method the name.
+      #: (Symbol) -> bool
+      def may_define?(name)
+        return true if defines?(name)
+
+        definitions = (@definitions ||= Redefined.definitions(@files))
+        ClosedWorld.may_define?(@files, name.to_s, definitions:)
+      end
 
       # What defined_names gives for a method defined under a name the text
       # does not spell, which may be any name.
@@ -255,7 +271,7 @@ module Sigfactory
       # The name a symbol or a string spells, nil for any other node.
       #: (Prism::Node?) -> Symbol?
       def self.literal_name(node)
-        node.unescaped.to_sym if node.is_a?(Prism::SymbolNode) || node.is_a?(Prism::StringNode)
+        Literal.symbol(node.unescaped) if node.is_a?(Prism::SymbolNode) || node.is_a?(Prism::StringNode)
       end
 
       # Whether some text can fetch the variable's value without a read
@@ -406,7 +422,7 @@ module Sigfactory
           names = [node.new_name, node.old_name]
           touch(nil, host, mod) unless names.all? { _1.is_a?(Prism::SymbolNode) && !BUILDERS.include?(_1.unescaped) }
         when Prism::SymbolNode, Prism::StringNode
-          @loud = true if LOUD.include?(node.unescaped.to_sym)
+          @loud = true if LOUD.include?(Literal.symbol(node.unescaped))
         when Prism::ConstantReadNode, Prism::ConstantPathNode
           @loud = true if LOADERS.include?(node.name.to_s)
         when Prism::CallNode
@@ -690,7 +706,7 @@ module Sigfactory
           case child.name
           when :instance_variable_get
             case first
-            when Prism::SymbolNode, Prism::StringNode then @fetched << first.unescaped.to_sym
+            when Prism::SymbolNode, Prism::StringNode then @fetched << Literal.symbol(first.unescaped)
             else @fetches_any = true
             end
           when :eval, :instance_eval, :class_eval, :module_eval
@@ -779,7 +795,7 @@ module Sigfactory
               case argument
               when Prism::DefNode then body.defs[argument.name] = Def.new(node: argument, path:, visibility: child.name)
               when Prism::SymbolNode
-                name = argument.unescaped.to_sym
+                name = Literal.symbol(argument.unescaped)
                 found = body.defs[name]
                 body.defs[name] = found.with(visibility: child.name) if found
               end
@@ -801,7 +817,7 @@ module Sigfactory
         pending = [node] #: Array[Prism::Node]
         until pending.empty?
           child = pending.pop or break
-          found << child.unescaped.to_sym if child.is_a?(Prism::SymbolNode)
+          found << Literal.symbol(child.unescaped) if child.is_a?(Prism::SymbolNode)
           pending.concat(child.compact_child_nodes)
         end
         found
@@ -943,6 +959,9 @@ module Sigfactory
 
       #: () -> bool
       def module_read? = @code.module_reads.include?(@name)
+
+      #: (Symbol) -> bool
+      def may_define?(name) = @code.may_define?(name)
 
       # Each def a call on self of the name may reach from an object of the
       # class or of a class the texts derive from it.
@@ -1256,9 +1275,21 @@ module Sigfactory
         end
 
         reached = @verdict.reached(@klass, node.name)
+        # A method the texts do not define may yield self or return it, as
+        # tap, then, and itself do, and the read comes first through it.
+        # Only the methods of Kernel known to do neither keep the variable,
+        # and only while no text gives the name a method of its own.
+        unresolved = reached.empty? && !(NEITHER_YIELD_NOR_RETURN_SELF.include?(node.name) && !@verdict.may_define?(node.name))
+        @unsettled << node.location if unresolved && @verdict.read_anywhere?
         @unsettled << node.location if reached.empty? && @verdict.module_read?
         reached.each { |klass, found| inline_def(klass, found.node, inline) }
       end
+
+      # Kernel's methods that hand self to no block and do not return it.
+      NEITHER_YIELD_NOR_RETURN_SELF = %i[
+        raise fail puts print warn format sprintf Integer Float String Array Hash Rational Complex
+        require require_relative rand srand sleep lambda proc loop block_given? caller abort exit at_exit
+      ].to_set.freeze #: Set[Symbol]
 
       # super in the constructor, or in a def the constructor runs, reaches
       # the def of the same name above the class that holds it.
