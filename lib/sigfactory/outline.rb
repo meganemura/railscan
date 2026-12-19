@@ -440,14 +440,62 @@ module Sigfactory
     # - a block of instance_eval, instance_exec, and the class and module
     #   forms runs with another self, which the checker does not follow;
     # - a string that an eval runs, read as Ruby when it is a literal.
+    # iterators names the core iterators, as "Class#name", whose block
+    # runs with self as it is (Outline.followed_block?), which the caller
+    # found no text gives another body.
     # @rbs text: String
-    #: (String) -> Array[[String?, Integer]]
-    def self.variable_sets(text)
+    # @rbs iterators: Array[String]
+    #: (String, ?iterators: Array[String]) -> Array[[String?, Integer]]
+    def self.variable_sets(text, iterators: [])
       result = Prism.parse(text)
       return [] unless result.success?
 
       own = own_variable_sets_in(result.value).to_set { _1[3] }
-      variable_sets_in(result.value, own)
+      variable_sets_in(result.value, own, iterators)
+    end
+
+    # The iterators that the class of a literal defines itself and that
+    # call their block with `yield`, so it runs with the caller's self.
+    # Only a method the class defines itself counts: a module the texts
+    # include in the class sits below it and cannot answer the name first,
+    # as it could one of Enumerable's. Behind
+    # SIGFACTORY_CORE_ITERATOR_BLOCKS, a block passed to one of them on a
+    # literal writes on the caller's self, as code outside a block does.
+    CORE_ITERATORS = {
+      "Array" => %w[each each_index reverse_each map collect select filter reject any? all? none? count sum cycle take_while
+                    delete_if keep_if map! select! reject!],
+      "Hash" => %w[each each_pair each_key each_value select filter reject any? transform_values delete_if keep_if],
+      "Range" => %w[each reverse_each step count],
+      "Integer" => %w[times upto downto]
+    }.freeze #: Hash[String, Array[String]]
+
+    # The class of a literal receiver: an array, a hash, a range, or an
+    # integer, also in parentheses.
+    # @rbs receiver: Prism::Node?
+    #: (Prism::Node?) -> String?
+    def self.literal_class(receiver)
+      if receiver.is_a?(Prism::ParenthesesNode) && (body = receiver.body).is_a?(Prism::StatementsNode) && body.body.size == 1
+        receiver = body.body.first
+      end
+      case receiver
+      when Prism::ArrayNode then "Array"
+      when Prism::HashNode then "Hash"
+      when Prism::RangeNode then "Range"
+      when Prism::IntegerNode then "Integer"
+      end
+    end
+
+    # Whether a call passes its literal block to one of iterators on a
+    # literal whose class defines it: the core method yields to the block,
+    # so self stays the caller's.
+    # @rbs call: Prism::CallNode
+    # @rbs iterators: Array[String]
+    #: (Prism::CallNode, Array[String]) -> bool
+    def self.followed_block?(call, iterators)
+      return false unless call.block.is_a?(Prism::BlockNode)
+
+      owner = literal_class(call.receiver)
+      !owner.nil? && iterators.include?("#{owner}##{call.name}")
     end
 
     # The calls of instance_variable_set with a literal name on self (or
@@ -591,8 +639,10 @@ module Sigfactory
     # reach one family and are left to it.
     # @rbs tree: Prism::Node
     # @rbs own: Set[Integer]
-    #: (Prism::Node, ?Set[Integer]) -> Array[[String?, Integer]]
-    def self.variable_sets_in(tree, own = Set.new)
+    # @rbs iterators: Array[String]
+    #: (Prism::Node, ?Set[Integer], ?Array[String]) -> Array[[String?, Integer]]
+    def self.variable_sets_in(tree, own = Set.new, iterators = [])
+      followed = Set.new #: Set[Prism::Node]
       literal = ->(node) { node.is_a?(Prism::SymbolNode) || node.is_a?(Prism::StringNode) ? node.unescaped : nil } #: ^(Prism::Node?) -> String?
       found = [] #: Array[[String?, Integer]]
       named = Set.new #: Set[Prism::Node]
@@ -614,8 +664,13 @@ module Sigfactory
         end
         # Any block or lambda may run with another self: define_method,
         # instance_exec, or a callee that hands it to either.
-        found.concat(ivar_writes(node)) if node.is_a?(Prism::BlockNode) || node.is_a?(Prism::LambdaNode)
+        found.concat(ivar_writes(node)) if (node.is_a?(Prism::BlockNode) || node.is_a?(Prism::LambdaNode)) && !followed.include?(node)
         next unless node.is_a?(Prism::CallNode)
+
+        # A core iterator yields to its block, which writes on this self.
+        # The call is read before its block, which is one of its children.
+        block = node.block
+        followed << block if block && followed_block?(node, iterators)
 
         args = node.arguments&.arguments || []
         line = node.location.start_line
