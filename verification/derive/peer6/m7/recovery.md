@@ -128,3 +128,10 @@ A derived type is a conditional theorem over its context Γ: its own hypotheses 
 `needed` is a one-node graph where the refuted hypothesis is withdrawn and the type is in fact unsound, so withdrawal is not over-cautious.
 Axioms: `layered` and `needed` none; the rest `propext` and `Quot.sound`.
 Compile: `lean Hypotheses.lean` (no imports).
+
+## Shadow sites with computed names (Shadows.lean)
+
+A site with a literal name can replace only that method; a site whose name the text does not spell (`send(name, ...)`, `method(:define_method).call`, `instance_method(:define_method).bind_call`, a prepended `Module.new` block) can replace any.
+`kept` proves that a method the rule leaves typed (no computed-name site, no literal site of its name) keeps its definition through any run of the sites, in any order and any number of times.
+`starNeeded` is the counterexample for a rule that counts literal sites only.
+Axioms: `kept` uses `propext`, `starNeeded` none.
