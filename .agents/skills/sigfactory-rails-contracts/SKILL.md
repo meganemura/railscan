@@ -74,6 +74,8 @@ Go back to step 1 and take the next item of the `contract` queue. Stop when `bin
 - A value that only the booted app can settle, such as a renderer an app adds, is a gate through an expansion with an empty value (`at_run_time ..., guarded:`), not an assumption.
 - Name a contract by what it types. A name that is a Ruby constant such as `numeric` or `time` is refused, since inside `module Contracts` it hides Ruby's class.
 - Fixtures and probes use the invented shop. Write no real app's names, code, or schema in a contract, its README, its tests, or the issue.
+- An untyped slot whose reason names a typed method may be lost elsewhere. A model's `where` gives the union of its relation and its association relation, so a method typed on the relation alone stays untyped on the union: type it on `ActiveRecord_AssociationRelation` too when the same defs answer. A generic method whose type parameter only its block binds, such as `transaction`, is untyped where its call ends a def, because the checker solves the parameter from the skeleton's `-> untyped` result: that is an inference rule, not a contract. Probe both forms (`def m = call { 1 }` and `v = call { 1 }; v`) before you write anything.
+- `bin/regen-fixture` regenerates the collection's facts only where the collection is installed, and the shop's committed facts only on the Ruby they name (`/opt/hostedtoolcache/Ruby/4.0.6` where 3.4 is the default). Install the collection first (`BUNDLE_GEMFILE=../../../Gemfile bundle exec rbs collection install --frozen` in `test/fixture/collection`), or CI's collection job fails on facts and counts that the local run skipped. Run `SIGFACTORY_COLLECTION=required bundle exec bin/test test/shop_test.rb test/cli_test.rb` after a new `gives`.
 
 ## Improve this skill
 
