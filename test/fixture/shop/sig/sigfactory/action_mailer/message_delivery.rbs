@@ -6,7 +6,7 @@ class ::ActionMailer::MessageDelivery < ::Delegator
   def args: () ?{ (untyped) -> untyped } -> untyped
   def deliver_later: (?untyped options) ?{ (untyped) -> untyped } -> untyped
   def deliver_later!: (?untyped options) ?{ (untyped) -> untyped } -> untyped
-  def deliver_now: () ?{ (untyped) -> untyped } -> untyped
+  def deliver_now: () -> (::Mail::Message | ::Exception | false | nil)
   def deliver_now!: () ?{ (untyped) -> untyped } -> untyped
   private def enqueue_delivery: (untyped delivery_method, ?untyped options) ?{ (untyped) -> untyped } -> untyped
   def initialize: (untyped mailer_class, untyped action, *untyped args, **untyped) ?{ (untyped) -> untyped } -> void

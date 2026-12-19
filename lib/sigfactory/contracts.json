@@ -487,6 +487,186 @@
       "routed_tests": []
     },
     {
+      "name": "actionmailer/message_delivery: ActionMailer::MessageDelivery#deliver_now",
+      "premises": [
+        {
+          "gem": "actionmailer",
+          "path": "lib/action_mailer/message_delivery.rb",
+          "key": "ActionMailer::MessageDelivery#deliver_now@0",
+          "bodies": [
+            "2f11d0dfa8f5e6e776fb85204850f85aa1bd774c38719defc5ddea3a23546da7",
+            "65ce4443f53549f0304bc28af728d98681ac1541f868e68e37ec1ecfadf3fc97"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionmailer",
+          "path": "lib/action_mailer/message_delivery.rb",
+          "key": "ActionMailer::MessageDelivery#message@0",
+          "bodies": [
+            "326a33b60f77a0dbfa2c05fa55ac11436c76ab5003a1ab580a34cf0ba03a5c25"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionmailer",
+          "path": "lib/action_mailer/message_delivery.rb",
+          "key": "ActionMailer::MessageDelivery#__getobj__@0",
+          "bodies": [
+            "4cf9b02e8d1616ac4499ea5c1e89cd12c7f4e2d1e541ab880426e0c7def641fa",
+            "e2704213300e7fb371712dfc21ba103a81eb5645f98e2937f482294e9599f944"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionmailer",
+          "path": "lib/action_mailer/message_delivery.rb",
+          "key": "ActionMailer::MessageDelivery#processed_mailer@0",
+          "bodies": [
+            "b2d4a0dfed620e96aba0df3a20da6e17c0db9681fe1f64bbfba2f458df4157d1"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionmailer",
+          "path": "lib/action_mailer/parameterized.rb",
+          "key": "ActionMailer::Parameterized::MessageDelivery#processed_mailer@0",
+          "bodies": [
+            "88d87b0bfa2604c75a2f955e264f165367569d3463efdcb3dc5b699ded6125f9"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionmailer",
+          "path": "lib/action_mailer/rescuable.rb",
+          "key": "ActionMailer::Rescuable#handle_exceptions@0",
+          "bodies": [
+            "c83a9e99ada680b51c31c71c571af5d32142672370bbe039ada88be5fcffc99a"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/rescuable.rb",
+          "key": "ActiveSupport::Rescuable#rescue_with_handler@0",
+          "bodies": [
+            "da074f38faba9245d8915f285d29dbf7217dbf280b94cedd0e39e2fb89d8935d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/rescuable.rb",
+          "key": "ActiveSupport::Rescuable::ClassMethods#rescue_with_handler@0",
+          "bodies": [
+            "00815b94afd6888affcdcf83aa66b5509165c3eed7bafb2dc131b4f47dac2fc6"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/callbacks.rb",
+          "key": "ActiveSupport::Callbacks#run_callbacks@0",
+          "bodies": [
+            "faf7b825cf8bbd76abdcefc170b1dca1abe30f2507965da0ae240d22b60cd12d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "mail",
+          "path": "lib/mail/message.rb",
+          "key": "Mail::Message#deliver@0",
+          "bodies": [
+            "3aaf2c17a8231e7077265336cac5d322dd8e23e5f421d4fd08e31a30ffb0e431"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionmailer",
+          "path": "lib/action_mailer/base.rb",
+          "key": "ActionMailer::Base::NullMail#method_missing@0",
+          "bodies": [
+            "fdeb91c35dfe5dd436b408c26abd2a5c3941e0c2e80297c5b02fb23189b221df"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "ActionMailer::MessageDelivery",
+          "name": "deliver_now",
+          "gem": "actionmailer",
+          "path": "lib/action_mailer/message_delivery.rb",
+          "shape": "()",
+          "type": "() -> (::Mail::Message | ::Exception | false | nil)",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": "@_message",
+          "writers": [
+            "message=",
+            "process"
+          ],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "ActionMailer::MessageDelivery#deliver_now",
+            "ActionMailer::MessageDelivery#message",
+            "ActionMailer::MessageDelivery#__getobj__",
+            "ActionMailer::MessageDelivery#processed_mailer",
+            "ActionMailer::Parameterized::MessageDelivery#processed_mailer",
+            "ActionMailer::Rescuable#handle_exceptions",
+            "ActiveSupport::Rescuable#rescue_with_handler",
+            "ActiveSupport::Rescuable::ClassMethods#rescue_with_handler",
+            "ActiveSupport::Callbacks#run_callbacks",
+            "Mail::Message#deliver",
+            "ActionMailer::Base::NullMail#method_missing"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": [
+            "ActionMailer::MessageDelivery#message",
+            "ActionMailer::MessageDelivery#__getobj__",
+            "ActionMailer::MessageDelivery#processed_mailer",
+            "ActionMailer::Parameterized::MessageDelivery#processed_mailer",
+            "ActionMailer::Rescuable#handle_exceptions",
+            "ActiveSupport::Rescuable#rescue_with_handler",
+            "ActiveSupport::Rescuable::ClassMethods#rescue_with_handler",
+            "ActiveSupport::Callbacks#run_callbacks",
+            "Mail::Message#deliver",
+            "ActionMailer::Base::NullMail#method_missing"
+          ],
+          "closed": true
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "the app does not hand a message delivery another message with __setobj__"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
       "name": "actionpack/controller_renders: ActionController::Instrumentation#render",
       "premises": [
         {

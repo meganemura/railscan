@@ -2682,10 +2682,11 @@ module Sigfactory
       # Where something answers a method the member's bodies call on self
       # ahead of its owner, or the owner's def is not the one the contract
       # read: the signatures declare the method on the owner, so the type
-      # would read through a def nobody checked. A module ahead counts only
-      # where by: names its own def of the same name, which the contract
-      # read; a module that by: names for another method, as an app that
-      # reopens ActionController::Instrumentation to define
+      # would read through a def nobody checked. A class or module ahead is
+      # passed only where by: names its own def of the same name, which the
+      # contract read, as a library subclass that answers the name with a
+      # def of its own; one that by: names for another method, as an app
+      # that reopens ActionController::Instrumentation to define
       # _extract_redirect_to_status there, holds a def nobody read.
       # @rbs member: Contracts::Member
       # @rbs answers: Array[Facts::TypedMethod]?
@@ -2703,7 +2704,7 @@ module Sigfactory
             place = [answer.gem, answer.path].compact.join("/")
             return "#{call}, which it calls on self, is defined #{place.empty? ? "where Ruby names no file" : "in #{place}"}, not where the contract read it"
           end
-          ahead = answer.ahead.find { _1.kind != "module" || !member.by.include?("#{_1.name}##{name}") } or next
+          ahead = answer.ahead.find { !member.by.include?("#{_1.name}##{name}") } or next
           return "#{ahead.name || "a #{ahead.kind} with no name"} answers #{name} ahead of #{owner}, which it calls on self"
         end
         nil

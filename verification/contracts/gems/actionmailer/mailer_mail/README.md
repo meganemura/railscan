@@ -6,7 +6,7 @@ What a mailer action does with its mail: `mail(to: user.email, subject: "Hi")` a
 
 - A class of `ActionMailer::Base` gets `message`, which gives `Mail::Message`, and `mail`, which takes the headers and a block and gives `Mail::Message`.
 - What the message holds is the Mail gem's to say. The contract types the message, not its headers or its body.
-- `deliver_now` and `deliver_later` of the delivery stay out. `deliver_now` gives what `handle_exceptions` gives, which is the result of a `rescue_from` handler when one handles an error, `false` when a `before_deliver` callback halts, and `nil` for the `NullMail` of an action that never called `mail`. `deliver_later` gives what the configurable `delivery_job` gives from `perform_later`. No reviewed body settles every path of either, so both stay untyped.
+- `deliver_now` of the delivery is the message delivery contract's. `deliver_later` stays out: it gives what the configurable `delivery_job` gives from `perform_later`.
 
 ## What the gem ships
 
