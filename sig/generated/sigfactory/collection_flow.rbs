@@ -4,6 +4,8 @@ module Sigfactory
   # A container type at construction is not evidence for its contents
   # after mutation. Keep aliases of local and memoized literals together.
   class CollectionFlow
+    @result_flow: bool
+
     @named: Set[String]
 
     @hashes: Set[[ String, Integer, String, Integer ]]
@@ -120,13 +122,31 @@ module Sigfactory
     # @rbs related: Hash[String, Array[String]]
     # @rbs named: Set[String]
     # @rbs unheld: Set[String]
-    # : (Assigned::Code, ?Hash[String, Set[String]], ?Hash[String, Array[String]], ?Set[String], ?Set[String]) -> void
-    def initialize: (Assigned::Code, ?Hash[String, Set[String]], ?Hash[String, Array[String]], ?Set[String], ?Set[String]) -> void
+    # @rbs result_flow: bool
+    # : (Assigned::Code, ?Hash[String, Set[String]], ?Hash[String, Array[String]], ?Set[String], ?Set[String], ?result_flow: bool) -> void
+    def initialize: (Assigned::Code, ?Hash[String, Set[String]], ?Hash[String, Array[String]], ?Set[String], ?Set[String], ?result_flow: bool) -> void
 
     # @rbs methods: Array[Assigned::Def]
     # @rbs exposed: Set[String]
     # : (Array[Assigned::Def], ?Set[String]) -> Set[String]
     def scan: (Array[Assigned::Def], ?Set[String]) -> Set[String]
+
+    # Whether a value the def ends with or returns may carry one of the
+    # unsafe collections: it reads one, a local written from such a value,
+    # a block's parameter, or yield or super, which hand over values the
+    # text does not show, or it sends a name or reflects. Everything else
+    # is a value the checker types without the collection.
+    # @rbs fn: Prism::DefNode
+    # @rbs unsafe: Set[String]
+    # : (Prism::DefNode, Set[String]) -> bool
+    def carried?: (Prism::DefNode, Set[String]) -> bool
+
+    # @rbs fn: Prism::DefNode
+    # @rbs node: Prism::Node?
+    # @rbs unsafe: Set[String]
+    # @rbs tainted: Set[String]
+    # : (Prism::DefNode, Prism::Node?, Set[String], Set[String]) -> bool
+    def carries?: (Prism::DefNode, Prism::Node?, Set[String], Set[String]) -> bool
 
     # A hash literal is typed by its elements as an array literal is. An
     # empty one is `::Hash[untyped, untyped]` to the checker, which no

@@ -502,4 +502,50 @@ end
     assert_includes held, "@seen"
     assert_empty Sigfactory::CollectionFlow.reflected([text])
   end
+  def test_a_result_that_cannot_carry_the_collection_keeps_its_type_with_the_switch
+    Dir.mktmpdir do |root|
+      FileUtils.mkdir_p(File.join(root, "lib"))
+      File.write(File.join(root, "sample.gemspec"), "Gem::Specification.new { |s| s.name = 'sample' }")
+      File.write(File.join(root, "lib/sample.rb"), <<~'APP')
+        class Box
+          def initialize = @items = [1]
+          def first = @items.first
+          def counted(x)
+            @items << x
+            3 + 4
+          end
+          def through_local(x)
+            copy = @items.map { _1 }
+            @items << x
+            copy
+          end
+          def through_block(x)
+            @items << x
+            [0].map { @items.last }
+          end
+          def returned(x)
+            @items << x
+            return @items if x
+            5
+          end
+        end
+      APP
+      status, _, err = Shop.sigfactory(root, "init")
+      assert_equal 0, status, err
+      File.write(File.join(root, "config/sigfactory.rb"), "Sigfactory.types_from_bodies = true\n")
+      types = lambda do |switch|
+        ENV["SIGFACTORY_RESULT_FLOW"] = switch
+        status, _, err = Shop.sigfactory(root, "rbs")
+        assert_equal 0, status, err
+        methods = JSON.parse(File.read(File.join(root, ".sigfactory/results.json"))).fetch("methods")
+        %w[first counted through_local through_block returned].to_h { |name| [name, methods.find { _1["owner"] == "::Box" && _1["name"] == name }&.fetch("type")] }
+      ensure
+        ENV.delete("SIGFACTORY_RESULT_FLOW")
+      end
+      untyped = { "first" => nil, "counted" => nil, "through_local" => nil, "through_block" => nil, "returned" => nil }
+      assert_equal untyped, types.(nil), "off by default"
+      assert_equal untyped.merge("counted" => "::Integer"), types.("1")
+    end
+  end
+
 end
