@@ -31,6 +31,8 @@ module Sigfactory
   # sits on. Steep's type check service is not a public API, so this file is
   # the one place that touches it. ScarpProject answers the same from scarp.
   class Project
+    @plain_inference: bool
+
     @steepfile: String
 
     @libraries: Array[String]
@@ -464,6 +466,10 @@ module Sigfactory
     # : () -> String
     def steepfile_text: () -> String
 
+    # A gem's own hints are still checked, but are not premises for inferring its signatures.
+    # : (bool) -> void
+    def plain_inference: (bool) -> void
+
     # : () -> [^(String) -> bool, ^(String) -> String?, ^(String) -> String?]
     def implemented: () -> [ ^(String) -> bool, ^(String) -> String?, ^(String) -> String? ]
 
@@ -480,6 +486,9 @@ module Sigfactory
     def guarded_notes: () -> Hash[String, Hash[Integer, String]]
 
     private
+
+    # : (String) -> String
+    def without_hints: (String) -> String
 
     # The Steep project of a Steepfile's text. Untyped here: the signatures
     # sigfactory ships name nothing of Steep's.

@@ -1091,6 +1091,7 @@ module Sigfactory
     # @rbs settled: Array[[String, String]]
     #: (Project, Facts, Declarations, Array[Outline::Namespace], ?settled: Array[[String, String]]) -> Settled
     def settle(project, facts, declared, outlines, settled: [])
+      project.plain_inference(true) if plain?
       checked = project.checked_files.select { _1.end_with?(".rb") }
       key = results_key(facts, checked + project.dependency_signatures)
       writes = written_variables(project.checked_files, facts)
@@ -1232,6 +1233,7 @@ module Sigfactory
       Settled.new(decisions: decisions, rounds: rounds, touched: touched.sort, bounded: bounded)
     ensure
       project.returning_nil(false)
+      project.plain_inference(false) if plain?
     end
 
     # The defs that read a local the checker does not follow, as
@@ -1348,6 +1350,7 @@ module Sigfactory
     #: (Facts, Array[String]) -> String
     def results_key(facts, checked)
       digest = Digest::SHA256.new
+      digest << "plain-no-hints\0" if plain?
       # Every research switch the rounds read changes what they decide, so
       # each one keys the decisions with its value, and a file a switch
       # names with what the file holds.
