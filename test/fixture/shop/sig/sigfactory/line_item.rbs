@@ -652,6 +652,8 @@ class ::LineItem::ActiveRecord_AssociationRelation < ::ActiveRecord::Association
   include ::Enumerable[::LineItem]
 
   def each: () { (::LineItem) -> void } -> ::Array[::LineItem] | () -> ::Enumerator[::LineItem, ::Array[::LineItem]]
+  def find_each: (?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped) { (::LineItem) -> void } -> nil | (?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped) -> ::Enumerator[::LineItem, nil]
+  def find_in_batches: (?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped) { (::Array[::LineItem]) -> void } -> nil | (?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped) -> ::Enumerator[::Array[::LineItem], nil]
   def first: () -> ::LineItem? | (::Integer) -> ::Array[::LineItem]
   def first!: () -> ::LineItem
   def last: () -> ::LineItem? | (::Integer) -> ::Array[::LineItem]
@@ -659,8 +661,6 @@ class ::LineItem::ActiveRecord_AssociationRelation < ::ActiveRecord::Association
   def take: () -> ::LineItem? | (::Integer) -> ::Array[::LineItem]
   def take!: () -> ::LineItem
   def delete_all: (*untyped, **untyped) ?{ (untyped) -> untyped } -> untyped
-  def find_each: (*untyped, **untyped) ?{ (untyped) -> untyped } -> untyped
-  def find_in_batches: (*untyped, **untyped) ?{ (untyped) -> untyped } -> untyped
   def in_batches: (*untyped, **untyped) ?{ (untyped) -> untyped } -> untyped
   def update_all: (*untyped, **untyped) ?{ (untyped) -> untyped } -> untyped
   def find_signed: (untyped signed_id, ?purpose: untyped, ?on_rotation: untyped) -> ::LineItem?
