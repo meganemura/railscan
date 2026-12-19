@@ -12,6 +12,14 @@ Contracts::Conformance.run("blank_literals", application: false, plan: :required
 
   values = { "NilClass" => nil, "FalseClass" => false, "TrueClass" => true }
   root = Gem.loaded_specs.fetch("activesupport").full_gem_path
+  lines = check.sources.fetch("lib/active_support/core_ext/object/blank.rb").fetch("definition_lines")
+  check.holds("each method starts on the line of the extracted def") do
+    values.all? do |owner, value|
+      %i[blank? present?].all? do |name|
+        value.method(name).source_location&.last == lines.fetch("#{owner}##{name}")
+      end
+    end
+  end
   gave = check.observing { values.transform_values { [_1.blank?, _1.present?] } }
   files = check.observing do
     values.transform_values do |value|
