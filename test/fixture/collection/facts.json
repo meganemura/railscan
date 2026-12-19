@@ -1,5 +1,5 @@
 {
-  "sigfactory": 72,
+  "sigfactory": 73,
   "read_from": "app",
   "ruby": "4.0",
   "rails": "8.1.4.1",
@@ -9373,6 +9373,33 @@
       "path": "lib/action_view/view_paths.rb",
       "key": "ActionView::ViewPaths::ClassMethods#local_prefixes@0",
       "digest": "ddcca9f944a13e25b2a1dd80a01584c82786d79a8cbf4c569b72798dcb905b29",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activejob",
+      "version": "8.1.4.1",
+      "path": "lib/active_job/enqueuing.rb",
+      "key": "ActiveJob::Enqueuing#enqueue@0",
+      "digest": "845e13e98c785ef6583359b385c7e69888b3168e7a85118890a43b9d71e8ad6e",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activejob",
+      "version": "8.1.4.1",
+      "path": "lib/active_job/enqueuing.rb",
+      "key": "ActiveJob::Enqueuing::ClassMethods#job_or_instantiate@0",
+      "digest": "2d96107dd0669f68b19408ba338db461efea70d4b24196fe0349b55cf91ecfd3",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activejob",
+      "version": "8.1.4.1",
+      "path": "lib/active_job/enqueuing.rb",
+      "key": "ActiveJob::Enqueuing::ClassMethods#perform_later@0",
+      "digest": "c32ab15a00a02d5b10ae7a2bbe09001394b6ec636b9fbed363a0c7e521629d4c",
       "state": "active",
       "detail": null
     },
@@ -20309,6 +20336,7 @@
     "factory_unsaved": [],
     "factory_unsaved_traited": [],
     "fixture_sets": [],
+    "jobs": [],
     "migration_statements": [
       {
         "statement": "__callbacks"

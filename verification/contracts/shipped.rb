@@ -252,7 +252,7 @@ module Contracts
     # A name of each kind for each value an app fills a type with, so that
     # the type parses.
     STAND_INS = { scope: "scope", model: "Model", listed: "Listed", singular: "singular", application: "Application", accessor: "accessor", names: ":name",
-                  statement: "statement", definition: "Definition", table: "Table", strategy: "strategy" }.freeze
+                  statement: "statement", definition: "Definition", table: "Table", strategy: "strategy", job: "Job" }.freeze
 
     # The member of the methods that one def of the library makes for each
     # value the app holds. Its evidence is the generator's reviewed body:

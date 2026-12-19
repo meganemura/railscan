@@ -1324,6 +1324,18 @@ The matcher methods that a spec defines on RSpec::Matchers by name.
 - Takes for true: the spec loads its matcher declarations before using them and does not replace RSpec::Matchers or the DSL
 - Lean model: none
 
+### enqueued_jobs
+
+perform_later on a job class and enqueue on a job give the job, or false where the adapter did not take it.
+
+- Folder: [gems/activejob/enqueued_jobs](gems/activejob/enqueued_jobs/)
+- Reads the signatures after: `with_application`
+- Stands on activejob: 7 lines of 1 file
+- Conformance: runs on the gems that the conformances share
+- Takes for true: a job class answers perform_later, and a job answers enqueue, with Active Job's own defs; the gem withholds the type where the app holds another
+- Takes for true: a job class's new gives an instance of that class, as Class#new does
+- Lean model: none
+
 ### helper_tests
 
 The helper a test of Action View tests: a direct subclass of ActionView::TestCase includes the module that `tests` names, else the first module that its own name leads to with Test taken off, when it makes an instance.

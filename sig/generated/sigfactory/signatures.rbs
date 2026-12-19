@@ -850,6 +850,20 @@ module Sigfactory
       # : (String) -> Array[[String, String]]
       def answered_on: (String) -> Array[[ String, String ]]
 
+      # The methods a contract gives the own object of a job class the app
+      # defines, which it answers with Active Job's defs, each with its
+      # type. The job's skeleton writes them as `self.` methods.
+      # @rbs owner: String
+      # : (String) -> Array[[String, String]]
+      def answered_on_own: (String) -> Array[[ String, String ]]
+
+      # Whether the class is a job the app defines (the jobs expansion):
+      # its skeleton writes what a contract gives it through Active Job's
+      # defs, which its facts do not list.
+      # @rbs owner: String
+      # : (String) -> bool
+      def job?: (String) -> bool
+
       # The application inherits configure. The signature belongs to
       # this receiver alone, since a different railtie can change self.
       # @rbs owner: String

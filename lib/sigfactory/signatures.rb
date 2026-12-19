@@ -1385,8 +1385,22 @@ module Sigfactory
       #: (String) -> Array[[String, String]]
       def answered_on(owner)
         names = @answered_names.fetch(owner, [])
-        configured_application?(owner) ? names + answered(owner) : names
+        configured_application?(owner) || job?(owner) ? names + answered(owner) : names
       end
+
+      # The methods a contract gives the own object of a job class the app
+      # defines, which it answers with Active Job's defs, each with its
+      # type. The job's skeleton writes them as `self.` methods.
+      # @rbs owner: String
+      #: (String) -> Array[[String, String]]
+      def answered_on_own(owner) = job?(owner) ? answered("#{owner}#{SINGLETON}") : []
+
+      # Whether the class is a job the app defines (the jobs expansion):
+      # its skeleton writes what a contract gives it through Active Job's
+      # defs, which its facts do not list.
+      # @rbs owner: String
+      #: (String) -> bool
+      def job?(owner) = !!@facts.expansions&.fetch("jobs", nil)&.any? { _1["job"] == owner }
 
       # The application inherits configure. The signature belongs to
       # this receiver alone, since a different railtie can change self.
@@ -2192,7 +2206,7 @@ module Sigfactory
             singleton = owner != member.owner
             answer = answers&.find { _1.owner == member.owner && _1.name == member.name }
             if member.answered_by
-              next unless model_made?(owner, singleton) || (!singleton && configured_application?(owner))
+              next unless model_made?(owner, singleton) || (!singleton && configured_application?(owner)) || job?(owner)
 
               # The model's class answers with a def its facts do not list,
               # so the app's answer gives the def's parameters.
@@ -3508,7 +3522,11 @@ module Sigfactory
       # class's own or a signature's, answers first.
       #: () -> Array[String]
       def answered_methods
-        @writer.answered_on(@name).filter_map do |name, type|
+        own = @writer.answered_on_own(@name).filter_map do |name, type|
+          spelled = spell(name) or next
+          "def self.#{spelled}: #{type}" unless written?(true, name)
+        end
+        own + @writer.answered_on(@name).filter_map do |name, type|
           spelled = spell(name) or next
           "def #{spelled}: #{type}" unless written?(false, name)
         end

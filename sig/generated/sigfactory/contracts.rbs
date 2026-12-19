@@ -600,7 +600,11 @@ module Sigfactory
     # Customer#save: that class may answer the name with another def. typed
     # holds the members that have a type so far, and members every shipped
     # one; the caller drops the members given and asks again until none is
-    # left, so a chain of members falls in as many rounds as it is long.
+    # left, so a chain of members falls in as many rounds as it is long. A
+    # member of a class's own object (`Owner::<<self`) also falls with the
+    # member of its instances that def answers, as perform_later enqueues
+    # the instance it makes with enqueue, which the class may answer with
+    # another def.
     # @rbs typed: Array[Member]
     # @rbs members: Array[Member]
     # : (Array[Member], Array[Member]) -> Array[[Member, Member]]

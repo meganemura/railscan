@@ -79,6 +79,12 @@ module ActionMailer
   end
 end
 
+module ActiveJob
+  class Base
+    def self.descendants: () -> Array[untyped]
+  end
+end
+
 module ActionView
   class Template
     STRICT_LOCALS_REGEX: Regexp

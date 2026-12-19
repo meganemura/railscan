@@ -433,7 +433,7 @@ def self.spec_constants = @spec_constants
       expansions = expansions(asked["typed_methods"], asked["expansions"])
       object = application_object
       facts = {
-        sigfactory: 72,
+        sigfactory: 73,
         read_from: "app",
         ruby: Inputs::RUBY,
         rails: Rails.version,
@@ -853,7 +853,7 @@ def self.spec_constants = @spec_constants
       "listed" => /\A[A-Z]\w*(?:::[A-Z]\w*)*\z/, "singular" => /\A[a-z_]\w*\z/,
       "application" => /\A[A-Z]\w*(?:::[A-Z]\w*)*\z/, "accessor" => /\A[a-z_]\w*\z/,
       "names" => /\A(?::[a-z_]\w*|"[a-z_]\w*")(?: \| (?::[a-z_]\w*|"[a-z_]\w*"))*\z/,
-      "statement" => /\A[a-z_]\w*[?!]?\z/, "strategy" => /\A[a-z_]\w*\z/, "definition" => /\A[A-Z]\w*(?:::[A-Z]\w*)*\z/, "table" => /\A[A-Z]\w*(?:::[A-Z]\w*)*\z/
+      "statement" => /\A[a-z_]\w*[?!]?\z/, "strategy" => /\A[a-z_]\w*\z/, "definition" => /\A[A-Z]\w*(?:::[A-Z]\w*)*\z/, "table" => /\A[A-Z]\w*(?:::[A-Z]\w*)*\z/, "job" => /\A[A-Z]\w*(?:::[A-Z]\w*)*\z/
     }.freeze #: Hash[String, Regexp]
 
     # The keys each value of an expansion fills, which a template of it
@@ -862,6 +862,7 @@ def self.spec_constants = @spec_constants
       "devise_mappings" => %w[model scope],
       "delegated_types" => %w[listed model singular],
       "models" => %w[model],
+      "jobs" => %w[job],
 
       "configured_application" => %w[application],
       "rails_application" => %w[application],
@@ -925,6 +926,16 @@ def self.spec_constants = @spec_constants
         next [] unless defined?(ActiveRecord::Base)
 
         ActiveRecord::Base.descendants.select { tabled?(_1) }.filter_map { Module.instance_method(:name).bind_call(_1) }.sort.map { { "model" => _1 } }
+      end,
+      # Every named subclass of ActiveJob::Base the app defines, whose
+      # perform_later gives the job or false (enqueued_jobs). A library's
+      # job, such as Action Mailer's delivery job, has no skeleton here,
+      # and the app enqueues it through the library's own methods.
+      "jobs" => lambda do
+        next [] unless defined?(ActiveJob::Base) && defined?(Rails)
+
+        root = Rails.root.to_s
+        ActiveJob::Base.descendants.select { own?(_1, root) }.filter_map { Module.instance_method(:name).bind_call(_1) }.sort.map { { "job" => _1 } }
       end,
       # Rails.application keeps the one instance of the app's own subclass
       # of Rails::Application, made by the time the app has booted. An

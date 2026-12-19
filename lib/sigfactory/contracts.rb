@@ -668,7 +668,11 @@ end
 # Customer#save: that class may answer the name with another def. typed
 # holds the members that have a type so far, and members every shipped
 # one; the caller drops the members given and asks again until none is
-# left, so a chain of members falls in as many rounds as it is long.
+# left, so a chain of members falls in as many rounds as it is long. A
+# member of a class's own object (`Owner::<<self`) also falls with the
+# member of its instances that def answers, as perform_later enqueues
+# the instance it makes with enqueue, which the class may answer with
+# another def.
 # @rbs typed: Array[Member]
 # @rbs members: Array[Member]
 #: (Array[Member], Array[Member]) -> Array[[Member, Member]]
@@ -677,7 +681,7 @@ def self.withdrawn(typed, members)
   shipped = members.to_h { [_1.method_name, _1] }
   answering = members.filter_map { (ancestor = _1.answered_by) && [[_1.owner, "#{ancestor}##{_1.name}"], _1] }.to_h
   typed.filter_map do |member|
-    lost = member.by.filter_map { shipped[_1] || answering[[member.owner, _1]] }
+    lost = member.by.filter_map { shipped[_1] || answering[[member.owner, _1]] || answering[[member.owner.delete_suffix("::<<self"), _1]] }
                     .find { _1.method_name != member.method_name && !kept.include?(_1.method_name) } or next
     [member, lost]
   end

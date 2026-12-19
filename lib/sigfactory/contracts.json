@@ -3197,6 +3197,136 @@
       "routed_tests": []
     },
     {
+      "name": "activejob/enqueued_jobs: %{job}#enqueue",
+      "premises": [
+        {
+          "gem": "activejob",
+          "path": "lib/active_job/enqueuing.rb",
+          "key": "ActiveJob::Enqueuing#enqueue@0",
+          "bodies": [
+            "845e13e98c785ef6583359b385c7e69888b3168e7a85118890a43b9d71e8ad6e"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{job}",
+          "name": "enqueue",
+          "gem": "activejob",
+          "path": "lib/active_job/enqueuing.rb",
+          "shape": "(?untyped options)",
+          "type": "(?untyped options) -> (::%{job} | false)",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "jobs",
+          "answered_by": "ActiveJob::Enqueuing",
+          "by": [
+            "ActiveJob::Enqueuing#enqueue"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a job class answers perform_later, and a job answers enqueue, with Active Job's own defs; the gem withholds the type where the app holds another",
+        "a job class's new gives an instance of that class, as Class#new does"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activejob/enqueued_jobs: %{job}::<<self#perform_later",
+      "premises": [
+        {
+          "gem": "activejob",
+          "path": "lib/active_job/enqueuing.rb",
+          "key": "ActiveJob::Enqueuing::ClassMethods#perform_later@0",
+          "bodies": [
+            "c32ab15a00a02d5b10ae7a2bbe09001394b6ec636b9fbed363a0c7e521629d4c"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activejob",
+          "path": "lib/active_job/enqueuing.rb",
+          "key": "ActiveJob::Enqueuing::ClassMethods#job_or_instantiate@0",
+          "bodies": [
+            "2d96107dd0669f68b19408ba338db461efea70d4b24196fe0349b55cf91ecfd3"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activejob",
+          "path": "lib/active_job/enqueuing.rb",
+          "key": "ActiveJob::Enqueuing#enqueue@0",
+          "bodies": [
+            "845e13e98c785ef6583359b385c7e69888b3168e7a85118890a43b9d71e8ad6e"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{job}::<<self",
+          "name": "perform_later",
+          "gem": "activejob",
+          "path": "lib/active_job/enqueuing.rb",
+          "shape": "(*untyped, **untyped)",
+          "type": "(*untyped, **untyped) ?{ (::%{job}) -> untyped } -> (::%{job} | false)",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "jobs",
+          "answered_by": "ActiveJob::Enqueuing::ClassMethods",
+          "by": [
+            "ActiveJob::Enqueuing::ClassMethods#perform_later",
+            "ActiveJob::Enqueuing::ClassMethods#job_or_instantiate",
+            "ActiveJob::Enqueuing#enqueue"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a job class answers perform_later, and a job answers enqueue, with Active Job's own defs; the gem withholds the type where the app holds another",
+        "a job class's new gives an instance of that class, as Class#new does"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
       "name": "activemodel/error_add: ActiveModel::Errors#add",
       "premises": [
         {
