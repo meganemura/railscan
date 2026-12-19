@@ -159,6 +159,47 @@ module Sigfactory
     # : (Hash[String, String]) -> Hash[[String, Integer], String]
     def self.places: (Hash[String, String]) -> Hash[[ String, Integer ], String]
 
+    # Templates that run their text as Ruby: ERB's and Erubi's.
+    # Kernel#load runs a file as code; a template's methods run its text
+    # where the texts name a template class.
+    CODE_RUNNERS: Array[Symbol]
+
+    TEMPLATE_RUNNERS: Array[Symbol]
+
+    TEMPLATES: Regexp
+
+    # The calls that run text as Ruby by a name other than eval's, each a
+    # definition of any name on any owner: an instruction sequence's eval
+    # (`RubyVM::InstructionSequence.compile(text).eval`), a template's
+    # result, run, or def_method where the texts name a template class, and
+    # a `load` of a path the text does not settle (Kernel#load, which
+    # Marshal's load is not), which runs a file again each time, and may
+    # run one that no text is, as a script; each by a send of its literal
+    # name too. A require loads a library file once: one of the texts is
+    # read where it is, and another is code outside the texts, which no
+    # rule here reads.
+    # @rbs trees: Array[[String, Prism::Node]]
+    # : (Array[[String, Prism::Node]]) -> Array[Definition]
+    def self.runners: (Array[[ String, Prism::Node ]]) -> Array[Definition]
+
+    # Whether a call on receiver reaches Kernel#load, which is private:
+    # with no receiver, on self, or on Kernel itself. Marshal's, YAML's,
+    # and JSON's load read data, not code.
+    # @rbs receiver: Prism::Node?
+    # : (Prism::Node?) -> bool
+    def self.kernel?: (Prism::Node?) -> bool
+
+    # Whether a path argument is one the text does not settle.
+    # @rbs node: Prism::Node?
+    # : (Prism::Node?) -> bool
+    def self.computed?: (Prism::Node?) -> bool
+
+    # The name a literal symbol or string gives, else nil: a send of a
+    # computed name is any call already.
+    # @rbs node: Prism::Node?
+    # : (Prism::Node?) -> Symbol?
+    def self.literal_name: (Prism::Node?) -> Symbol?
+
     # The methods that define, run code, or hand on a name to one that
     # does, by name: an alias of one of them is one too.
     RUNNERS: Array[Symbol]
@@ -178,8 +219,9 @@ module Sigfactory
     # only where the texts may make a runner's method object (procs).
     # @rbs pairs: Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]]
     # @rbs procs: bool
-    # : (Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]], bool) -> Hash[Symbol | Regexp, Symbol]
-    def self.alias_map: (Array[[ Array[String | Regexp]?, Array[String | Regexp]? | Symbol ]], bool) -> Hash[Symbol | Regexp, Symbol]
+    # @rbs code: Array[Symbol]
+    # : (Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]], bool, ?Array[Symbol]) -> Hash[Symbol | Regexp, Symbol]
+    def self.alias_map: (Array[[ Array[String | Regexp]?, Array[String | Regexp]? | Symbol ]], bool, ?Array[Symbol]) -> Hash[Symbol | Regexp, Symbol]
 
     # What a call of name runs, by the aliases: a runner, WILD, or nil.
     # @rbs aliases: Hash[Symbol | Regexp, Symbol]
@@ -316,6 +358,8 @@ module Sigfactory
 
       @pairs: Array[[ Array[String | Regexp]?, Array[String | Regexp]? | Symbol ]]
 
+      @code: Array[Symbol]
+
       @aliases: Hash[Symbol | Regexp, Symbol]
 
       @module_function: bool
@@ -347,8 +391,9 @@ module Sigfactory
       # @rbs at: Prism::Node?
       # @rbs aliases: Hash[Symbol | Regexp, Symbol]
       # @rbs pairs: Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]]
-      # : (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]]) -> void
-      def initialize: (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[ Array[String | Regexp]?, Array[String | Regexp]? | Symbol ]]) -> void
+      # @rbs code: Array[Symbol]
+      # : (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]], ?Array[Symbol]) -> void
+      def initialize: (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[ Array[String | Regexp]?, Array[String | Regexp]? | Symbol ]], ?Array[Symbol]) -> void
 
       # The bodies that `module_function` with no arguments changes the
       # defs of, from the call to the body's end.

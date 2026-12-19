@@ -124,6 +124,15 @@ class RedefinedTest < Minitest::Test
   end
   # Each case leaves the def at line 2 to a later definition Ruby keeps.
   REPLACED = {
+    "eval of an instruction sequence" => "class Box\n  def x = 1\nend\nRubyVM::InstructionSequence.compile(code).eval\n",
+    "result of a template" => "class Box\n  def x = 1\nend\nERB.new(code).result\n",
+    "load of a computed path" => "class Box\n  def x = 1\nend\nload File.join(dir, name)\n",
+    "send of load of a computed path" => "class Box\n  def x = 1\nend\nKernel.send(:load, path)\n",
+    "def_method of a template" => "class Box\n  def x = 1\nend\nERB.new(code).def_method(Box, :x)\n",
+    "send of eval of an instruction sequence" => "class Box\n  def x = 1\nend\nRubyVM::InstructionSequence.compile(code).send(:eval)\n",
+    "alias of load" => "class Box\n  def x = 1\nend\nmodule Kernel\n  alias_method :ld, :load\nend\nld(path)\n",
+    "alias of a template result" => "class Box\n  def x = 1\nend\nclass ERB\n  alias_method :go, :result\nend\nERB.new(code).go\n",
+    "method object of load" => "class Box\n  def x = 1\nend\nmethod(:load).call(path)\n",
     "singleton_class.define_method" => "class Box\n  def self.x = 1\nend\nBox.singleton_class.define_method(:x) { 2 }\n",
     "singleton_class.send" => "class Box\n  def self.x = 1\nend\nBox.singleton_class.send(:define_method, :x) { 2 }\n",
     "def on the constant" => "class Box\n  def self.x = 1\nend\ndef Box.x = 2\n",
@@ -165,6 +174,9 @@ class RedefinedTest < Minitest::Test
   # The same macros leave other names, the other side, and defs after
   # them alone.
   KEPT = {
+    "require of a literal path" => "class Box\n  def x = 1\nend\nrequire \"json\"\n",
+    "result with no template" => "class Box\n  def x = 1\nend\nreport.result\n",
+    "load of data" => "class Box\n  def x = 1\nend\nMarshal.load(data)\n",
     "define_method of a method object of another method" => "module Box\n  def self.x = 1\n  def x = 2\n  define_method(:esc, Kernel.instance_method(:format))\n  esc :x\nend\n",
     "module_function in another body" => "module Box\n  def self.x = 1\n  module_function\n  class Inner\n    def x = 2\n  end\nend\n",
     "delegate of another name" => "class Box\n  def x = 1\n  delegate :y, to: :other\nend\n",
