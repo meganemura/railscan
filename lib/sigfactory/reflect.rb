@@ -433,7 +433,7 @@ def self.spec_constants = @spec_constants
       expansions = expansions(asked["typed_methods"], asked["expansions"])
       object = application_object
       facts = {
-        sigfactory: 72,
+        sigfactory: 73,
         read_from: "app",
         ruby: Inputs::RUBY,
         rails: Rails.version,
@@ -455,6 +455,7 @@ def self.spec_constants = @spec_constants
         indexed: indexed(reader, referenced || []),
         delegate_links: evidence&.links(models) || {},
         installations: installations(root, inputs),
+        def_answers: def_answers(root, inputs),
         libraries: libraries,
         bodies: nil,
         typed_methods: nil,
@@ -1582,6 +1583,93 @@ def self.spec_constants = @spec_constants
         settled = found.all?(Class) && names.all?
         { path: path, line: line, hosts: settled ? names.uniq.sort : nil }
       end.sort_by { [_1[:path], _1[:line]] }
+    end
+
+    # What the booted app answers each name of the app's own methods with,
+    # by the place of the method (`path:line:name`), for Redefined: a def
+    # whose place is not live was replaced on its owner after it ran, and
+    # one whose place another method sits above, in a class that inherits
+    # it, is not what that class answers. Boot shows what every statement
+    # that ran at load did, so these replace the syntactic reading of such
+    # statements; what runs later, as a definer in a method body, stays
+    # syntactic. loaded is the app's files Ruby required, whose statements
+    # ran; shadowed gives, for each live place, the places (or
+    # `Owner#name` outside the app, or `undefined on Owner`) of what a
+    # class that inherits it answers in its stead; a module's method there,
+    # as one a class prepends, is `Owner#name at path:line`, since only a
+    # class's own def is an override.
+    # @rbs root: String
+    # @rbs inputs: Inputs
+    #: (String, Inputs) -> Hash[Symbol, untyped]
+    def self.def_answers(root, inputs)
+      instance_method = Module.instance_method(:instance_method)
+      ancestors = Module.instance_method(:ancestors)
+      singleton = Module.instance_method(:singleton_class?)
+      listers = %i[public_instance_methods protected_instance_methods private_instance_methods].map { Module.instance_method(_1) }
+      holders = {} #: Hash[Module, true]
+      holders.compare_by_identity
+      ObjectSpace.each_object(Module) do |mod|
+        holders[mod] = true
+        holders[mod.singleton_class] = true if mod.is_a?(Class) && !singleton.bind_call(mod)
+      end
+      place_of = ->(method) do
+        at = method.source_location && place(method.source_location, root)
+        at && inputs.files.key?(at.fetch(:path)) ? "#{at.fetch(:path)}:#{at.fetch(:line)}" : nil
+      end
+      owned = {} #: Hash[Module, Hash[Symbol, String]]
+      owned.compare_by_identity
+      holders.each_key do |holder|
+        listers.each do |lister|
+          lister.bind_call(holder, false).each do |name|
+            method = begin
+              instance_method.bind_call(holder, name)
+            rescue NameError
+              nil
+            end
+            # A module prepended to the holder answers first; the holder's
+            # own method is the one below it.
+            method = method.super_method while method && !method.owner.equal?(holder)
+            next unless method && (at = place_of.(method))
+
+            (owned[holder] ||= {})[name] = "#{at}:#{name}"
+          end
+        end
+      end
+      shadowed = {} #: Hash[String, Array[String]]
+      holders.each_key do |holder|
+        chain = ancestors.bind_call(holder)
+        chain.each do |owner|
+          names = owned[owner] or next
+          names.each do |name, live|
+            answer = begin
+              instance_method.bind_call(holder, name)
+            rescue NameError
+              nil
+            end
+            next if answer&.owner.equal?(owner)
+
+            # The method this class answers instead: Ruby's own lookup
+            # found it ahead of the owner in the chain, or nothing does.
+            # Only a class's own def is an override, which the rounds read
+            # as one; a module's method, as one a subclass includes or a
+            # class prepends, is named by its owner too.
+            owner_name = answer && (Namespaces::MODULE_NAME.bind_call(answer.owner) || answer.owner.inspect)
+            at = answer && place_of.(answer)
+            label = if answer.nil? then "undefined on #{Namespaces::MODULE_NAME.bind_call(holder) || holder.inspect}"
+                    elsif at && answer.owner.is_a?(Class) then at
+                    elsif at then "#{owner_name}##{name} at #{at}"
+                    else "#{owner_name}##{name}"
+                    end
+            (shadowed[live] ||= []) << label unless shadowed[live]&.include?(label)
+          end
+        end
+      end
+      loaded = $LOADED_FEATURES.filter_map { place([_1, 0], root)&.fetch(:path) }.select { inputs.files.key?(_1) }
+      {
+        loaded: loaded.uniq.sort,
+        live: owned.values.flat_map(&:values).uniq.sort,
+        shadowed: shadowed.sort.to_h { |live, labels| [live, labels.sort] }
+      }
     end
 
     # A macro can install the same block on unrelated classes. Only the

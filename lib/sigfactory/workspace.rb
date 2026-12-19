@@ -279,7 +279,7 @@ module Sigfactory
       facts = Facts.new(
         read_from: "text", ruby: Inputs::RUBY, rails: "", inputs: Inputs.read(@root, [*Inputs::PLAIN, *Inputs::SIGNATURES]),
         routes: empty, route_extensions: empty, route_helpers: empty, namespaces: empty, models: empty, tableless: empty, unloaded: empty,
-        outside: (empty if declared), referenced: referenced, indexed: {}, installations: {}, delegate_links: {}, libraries: libraries, bodies: nil, typed_methods: nil, expansions: nil,
+        outside: (empty if declared), referenced: referenced, indexed: {}, installations: {}, def_answers: nil, delegate_links: {}, libraries: libraries, bodies: nil, typed_methods: nil, expansions: nil,
         patches: empty, views: empty, controllers: empty, templates: empty, config_options: empty, load_hooks: empty, answers: empty,
         types_from_bodies: switches.fetch("types_from_bodies"), check_templates: switches.fetch("check_templates"), check_tests: switches.fetch("check_tests"), check_db: switches.fetch("check_db"), check_tasks: switches.fetch("check_tasks"), check_scripts: switches.fetch("check_scripts"), check_config: switches.fetch("check_config"), spec_constants: switches.fetch("spec_constants"),
         untyped_constants: empty, constants: empty, anonymous_concerns: empty, application_object: nil, test_libraries: nil, rake_files: nil
@@ -1260,7 +1260,11 @@ module Sigfactory
       shadows = PlainShadows.new(texts, hierarchy) if plain?
       # A def whose name the texts define again on its owner is not
       # evidence of what a call returns: Ruby keeps the last definition.
-      redefined = Redefined.places(texts)
+      # Behind SIGFACTORY_BOOT_DEFS=1 (off by default), a booted app says
+      # what the statements that ran at load did to each def of a file it
+      # loaded, in place of their text.
+      answers = facts.def_answers if ENV["SIGFACTORY_BOOT_DEFS"] == "1"
+      redefined = Redefined.places(texts, answers && Redefined::Boot.new(loaded: answers.loaded, live: answers.live, shadowed: answers.shadowed))
       sets = Workspace.variable_sets(texts)
       mixins = texts.sort.flat_map { |path, text| Outline.dynamic_mixins(text).map { |name, line| [name, "#{path}:#{line}"] } } #: Array[[String?, String]]
       code = Assigned::Code.new(texts)
@@ -1466,7 +1470,7 @@ module Sigfactory
     # `ENV["SIGFACTORY_..."]` of lib to this list, so a new switch cannot
     # leave a kept decision of the other setting in place.
     KEYED_SWITCHES = %w[
-      SIGFACTORY_ATTRIBUTE_WRITER SIGFACTORY_CALL_SHAPES SIGFACTORY_CLASS_METHODS SIGFACTORY_CLOSED_WORLD SIGFACTORY_CURRENT_ATTRIBUTES SIGFACTORY_FOREIGN_IVARS
+      SIGFACTORY_ATTRIBUTE_WRITER SIGFACTORY_BOOT_DEFS SIGFACTORY_CALL_SHAPES SIGFACTORY_CLASS_METHODS SIGFACTORY_CLOSED_WORLD SIGFACTORY_CURRENT_ATTRIBUTES SIGFACTORY_FOREIGN_IVARS
       SIGFACTORY_INDEX_WRITE_VALUE SIGFACTORY_LAST_STATEMENT SIGFACTORY_LITERAL_EXIT SIGFACTORY_MODULE_VARIABLES SIGFACTORY_OVERRIDES_ALIASES
       SIGFACTORY_PERMITTED_PARAMS SIGFACTORY_RELATION_READS SIGFACTORY_RESPOND_TO SIGFACTORY_TEST_SELF
       SIGFACTORY_UNSAVED_BODIES SIGFACTORY_UNSAVED_TO_PARAM

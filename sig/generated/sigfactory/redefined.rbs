@@ -91,6 +91,28 @@ module Sigfactory
       def members: () -> [ :path, :offset, :line, :owners, :singleton, :names, :label, :settled, :def ]
     end
 
+    # What a booted app answers the names of its own methods with, by
+    # place (`path:line:name`), as the facts give it: the files it loaded,
+    # the places its classes hold, and for each, what a class that
+    # inherits it answers in its stead.
+    # @rbs loaded: Array[String]
+    # @rbs live: Array[String]
+    # @rbs shadowed: Hash[String, Array[String]]
+    class Boot < Data
+      attr_reader loaded(): untyped
+
+      attr_reader live(): untyped
+
+      attr_reader shadowed(): untyped
+
+      def self.new: (untyped loaded, untyped live, untyped shadowed) -> instance
+                  | (loaded: untyped, live: untyped, shadowed: untyped) -> instance
+
+      def self.members: () -> [ :loaded, :live, :shadowed ]
+
+      def members: () -> [ :loaded, :live, :shadowed ]
+    end
+
     # Where a node sits: the namespaces around it, innermost last, the
     # side, whether it runs as the text loads, and the strings a block
     # parameter can hold where a literal table settles them. instance says
@@ -154,10 +176,17 @@ module Sigfactory
     end
 
     # The place of each def ("path", line) that another definition may
-    # replace, with the reason.
+    # replace, with the reason. boot is what a booted app answers (Reflect's
+    # def answers): for a def that runs as its file loads, in a file the
+    # app loaded, it says whether the def is still its owner's method and
+    # what a class that inherits it answers instead, which covers every
+    # statement that ran at load. So only the definitions that may run
+    # later, or in a file the app did not load, are read from the text
+    # there; a def nothing boots, as a test's, is read from the text alone.
     # @rbs texts: Hash[String, String]
-    # : (Hash[String, String]) -> Hash[[String, Integer], String]
-    def self.places: (Hash[String, String]) -> Hash[[ String, Integer ], String]
+    # @rbs boot: Boot?
+    # : (Hash[String, String], ?Boot?) -> Hash[[String, Integer], String]
+    def self.places: (Hash[String, String], ?Boot?) -> Hash[[ String, Integer ], String]
 
     # The methods that define, run code, or hand on a name to one that
     # does, by name: an alias of one of them is one too.

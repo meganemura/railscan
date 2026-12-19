@@ -27,6 +27,34 @@ class RedefinedTest < Minitest::Test
 
   def places(text) = Sigfactory::Redefined.places({ PATH => text })
 
+  # What a booted app says replaces what ran at load, for a def that ran
+  # at load in a file the app loaded.
+  def boot(live: [], shadowed: {}, loaded: [PATH]) = Sigfactory::Redefined::Boot.new(loaded:, live:, shadowed:)
+
+  def test_a_booted_def_stands_on_what_the_app_answers
+    text = "class Box\n  def x = 1\n  define_method(:x) { 2 } if false\nend\n"
+    assert_equal({ [PATH, 2] => "define_method at #{PATH}:3 may replace it" }, places(text))
+    assert_empty Sigfactory::Redefined.places({ PATH => text }, boot(live: ["#{PATH}:2:x"]))
+    assert_equal({ [PATH, 2] => "the booted app answers x with another method on its owner" },
+                 Sigfactory::Redefined.places({ PATH => text }, boot))
+  end
+
+  def test_a_class_that_inherits_a_booted_def_answers_with_another_method
+    text = "class Box\n  def x = 1\nend\nclass Crate < Box\n  def x = 2\nend\n"
+    live = ["#{PATH}:2:x", "#{PATH}:5:x"]
+    assert_empty Sigfactory::Redefined.places({ PATH => text }, boot(live:, shadowed: { "#{PATH}:2:x" => ["#{PATH}:5"] }))
+    assert_equal({ [PATH, 2] => "Crate#x answers x in a class that inherits it" },
+                 Sigfactory::Redefined.places({ PATH => text }, boot(live:, shadowed: { "#{PATH}:2:x" => ["Crate#x"] })))
+  end
+
+  def test_what_runs_after_boot_and_what_the_app_did_not_load_are_read_from_the_text
+    later = "class Box\n  def x = 1\n  def self.build = define_method(:x) { 2 }\nend\n"
+    assert_equal [[PATH, 2]], Sigfactory::Redefined.places({ PATH => later }, boot(live: ["#{PATH}:2:x", "#{PATH}:3:build"])).keys
+    test = "test/box_test.rb"
+    texts = { PATH => "class Box\n  def x = 1\nend\n", test => "Box.define_method(:x) { 2 }\n" }
+    assert_equal [[PATH, 2]], Sigfactory::Redefined.places(texts, boot(live: ["#{PATH}:2:x"])).keys
+  end
+
   def test_a_def_left_unnamed_is_the_one_ruby_keeps
     Hegel.test(test_cases: 60, seed: 4) do |tc|
       picks = tc.draw(arrays(integers(min_value: 0, max_value: FORMS.size - 1), min_size: 1, max_size: 6))

@@ -683,6 +683,24 @@ module Sigfactory
     # : (String, Inputs) -> Array[Hash[Symbol, untyped]]
     def self.anonymous_concerns: (String, Inputs) -> Array[Hash[Symbol, untyped]]
 
+    # What the booted app answers each name of the app's own methods with,
+    # by the place of the method (`path:line:name`), for Redefined: a def
+    # whose place is not live was replaced on its owner after it ran, and
+    # one whose place another method sits above, in a class that inherits
+    # it, is not what that class answers. Boot shows what every statement
+    # that ran at load did, so these replace the syntactic reading of such
+    # statements; what runs later, as a definer in a method body, stays
+    # syntactic. loaded is the app's files Ruby required, whose statements
+    # ran; shadowed gives, for each live place, the places (or
+    # `Owner#name` outside the app, or `undefined on Owner`) of what a
+    # class that inherits it answers in its stead; a module's method there,
+    # as one a class prepends, is `Owner#name at path:line`, since only a
+    # class's own def is an override.
+    # @rbs root: String
+    # @rbs inputs: Inputs
+    # : (String, Inputs) -> Hash[Symbol, untyped]
+    def self.def_answers: (String, Inputs) -> Hash[Symbol, untyped]
+
     # A macro can install the same block on unrelated classes. Only the
     # methods Ruby still holds at the block's own line count, including
     # private ones. A second owner, even an anonymous one, rules it out.
