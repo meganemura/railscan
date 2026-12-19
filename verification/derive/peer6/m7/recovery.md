@@ -108,6 +108,8 @@ bodies whose only bot candidates are `raise` and `fail`: 652 of the 4,947
 rows whose gem source was at hand. For those, `honest_bot` holds when the
 checker's call record says the call reached Kernel#raise or Kernel#fail.
 
+`honest_of_unshadowed` in Raising.lean discharges `honest_bot` for such a call. The checker reaches the core declaration, but at run time the first definition of the name along the lookup chain answers, and the program's definitions come in front of core's (a reopened Kernel, a prepended module, an extended object). With the L0 premise that core alone answers the name with a body that diverges, the call diverges whenever no program definition has the name, whatever the chain. The example shows a reopened Kernel answering in place of core. sigfactory's `Raising` applies the same condition to the checked texts.
+
 ## H10 names on the withheld rows
 
     ruby "$d/h10_names.rb" withheld_rows.tsv withheld_reason_full.tsv gem-sources
