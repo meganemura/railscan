@@ -153,13 +153,20 @@ module Sigfactory
     # on an owner's objects: a definition of it in any text, or of a name
     # the text does not give, or an ancestor of the owner, or a class
     # below it, that the texts do not define and Ruby does not ship plain,
-    # or a mixin the text does not settle.
+    # or a mixin the text does not settle. A mixin that runs as code, as
+    # `Default.send(name, value)` with a name the text does not give, opens
+    # only its receiver's class, since a module it may mix in reaches only
+    # the objects of that class and the classes below it; it opens every
+    # class where the receiver is no constant or self, or where it may mix
+    # in more than a method taken out of a module.
     class Answered
       @everywhere: bool
 
       @spaces: Hash[String, Outline::Namespace]
 
       @children: Hash[String, Array[String]]
+
+      @open: Set[String]
 
       # @rbs texts: Hash[String, String]
       # @rbs found: Array[Definition]
@@ -178,6 +185,40 @@ module Sigfactory
       # @rbs seen: Set[String]
       # : (String, Set[String]) -> bool
       def plain?: (String, Set[String]) -> bool
+
+      # Whether a module, as a mixin writes it with no nesting, is one of
+      # PLAIN or every one of the texts' modules it may name is plain.
+      # @rbs written: String
+      # : (String) -> bool
+      def settled?: (String) -> bool
+
+      # The texts' classes and modules a constant written with no nesting
+      # may name: the one of that full name, and each it ends.
+      # @rbs written: String
+      # : (String) -> Array[String]
+      def candidates: (String) -> Array[String]
+
+      MIXERS: Array[Symbol]
+
+      SENDS: Array[Symbol]
+
+      # Collects each include, extend, or prepend in a tree, written or
+      # sent with a name that may be one, as the classes it may open (nil
+      # for any) and the modules it may mix in (nil for one the text does
+      # not name), and gives the lines of those it placed. A line that
+      # also runs a call Outline reads another mixin from is not placed.
+      # @rbs tree: Prism::Node
+      # @rbs nesting: Array[String]
+      # @rbs mixes: Array[[Array[String]?, Array[String?]]]
+      # : (Prism::Node, Array[String], Array[[Array[String]?, Array[String?]]]) -> Set[Integer]
+      def mixes_in: (Prism::Node, Array[String], Array[[ Array[String]?, Array[String?] ]]) -> Set[Integer]
+
+      # The classes a mixin on a receiver opens, nil for any: a constant's
+      # class or module, or the one self is written in.
+      # @rbs receiver: Prism::Node?
+      # @rbs nesting: Array[String]
+      # : (Prism::Node?, Array[String]) -> Array[String]?
+      def receivers: (Prism::Node?, Array[String]) -> Array[String]?
 
       # The name of the text's class or module a constant names, as
       # Ruby looks it up through the nesting, nil where no text defines it.
