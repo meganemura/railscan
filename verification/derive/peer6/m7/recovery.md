@@ -118,3 +118,13 @@ the withheld ledger of main 397a140: 2,587 rows have sites that all miss,
 3,874 have a site whose name has no fixed part or that the script cannot
 read, 59 have a site whose fixed ends can spell the name, and 18 name no
 site or no source. The 2,587 keep one premise, `interpolation_effects`.
+
+## Layered derivation under hypotheses (Hypotheses.lean)
+
+A derived type is a conditional theorem over its context Γ: its own hypotheses and those of every lower-layer lemma its derivation uses.
+`layered` proves that a type is sound when every hypothesis in Γ holds, by induction on the layer; each local rule only says the node is sound given its hypotheses and its lemmas.
+`gamma` computes Γ with fuel one past the node's layer, and `gamma_iff` proves it equal to the inductive Γ, so `discharge` states soundness on the computed context.
+`withdrawExact` proves that refuting a list of hypotheses withdraws a type if and only if its Γ holds one of them, `kept` that every type left standing is sound when only the refuted hypotheses fail, and `monotone` that refuting more withdraws no fewer types.
+`needed` is a one-node graph where the refuted hypothesis is withdrawn and the type is in fact unsound, so withdrawal is not over-cautious.
+Axioms: `layered` and `needed` none; the rest `propext` and `Quot.sound`.
+Compile: `lean Hypotheses.lean` (no imports).
