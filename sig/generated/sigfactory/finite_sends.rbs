@@ -1,0 +1,354 @@
+# Generated from lib/sigfactory/finite_sends.rb with RBS::Inline
+
+module Sigfactory
+  # Research (SIGFACTORY_FINITE_SENDS=1): a send, public_send, or __send__
+  # whose name the text settles to a finite set of literals. Pure: the
+  # checked texts in, each closed send site out. It knows Prism and nothing
+  # of the checker, the facts, or Rails.
+  #
+  # A type is written only where every name the send can take is in the
+  # text. The allowlist is a literal array or %i/%w list that is iterated
+  # and never mutated, a frozen constant array of literals that is never
+  # mutated or reopened, interpolation of a literal prefix or suffix over
+  # such a set, or a parameter whose every call is seen and passes a
+  # literal. A keyword parameter counts only when each call passes a
+  # symbol, a missing keyword's default is a symbol, nothing in the def
+  # can rebind it, and a send whose receiver is another send closes both
+  # names. A name from input, a mutable or reopened constant, a send whose
+  # name is a define_method parameter, `**` forwarding, or a set the texts
+  # do not close stays open.
+  module FiniteSends
+    SENDS: Array[String]
+
+    EACH: Array[String]
+
+    VISIBILITY: Array[String]
+
+    METHOD_OBJECTS: Array[String]
+
+    MUTATORS: Array[String]
+
+    # The same nodes Redefined counts as running code before a local is
+    # read: any of them may rebind a parameter through binding or eval.
+    RUNNERS: Array[singleton(Prism::Node)]
+
+    LOOPS: Array[singleton(Prism::Node)]
+
+    PLAIN: Array[singleton(Prism::Node)]
+
+    QUIET: Array[singleton(Prism::Node)]
+
+    # One send whose name the texts close. names are the literals it may
+    # call. on_self is true when the send has no receiver or self. owner is
+    # the class or module it is written in ("::Crate"), nil at the top.
+    # singleton is true when that self is the class.
+    class Site < Data
+      attr_reader path(): String
+
+      attr_reader line(): Integer
+
+      attr_reader names(): Array[String]
+
+      attr_reader on_self(): bool
+
+      attr_reader owner(): String?
+
+      attr_reader singleton(): bool
+
+      def self.new: (String path, Integer line, Array[String] names, bool on_self, String? owner, bool singleton) -> instance
+                  | (path: String, line: Integer, names: Array[String], on_self: bool, owner: String?, singleton: bool) -> instance
+
+      def self.members: () -> [ :path, :line, :names, :on_self, :owner, :singleton ]
+
+      def members: () -> [ :path, :line, :names, :on_self, :owner, :singleton ]
+    end
+
+    # One send the walk found, closed or not. node is the send itself, so
+    # a parameter read can be held to the calls that run before it.
+    class Found < Data
+      attr_reader path(): String
+
+      attr_reader line(): Integer
+
+      attr_reader send_name(): String
+
+      attr_reader selector(): Prism::Node?
+
+      attr_reader receiver(): Prism::Node?
+
+      attr_reader on_self(): bool
+
+      attr_reader owner(): String?
+
+      attr_reader singleton(): bool
+
+      attr_reader scope(): Scope
+
+      attr_reader node(): Prism::CallNode
+
+      def self.new: (String path, Integer line, String send_name, Prism::Node? selector, Prism::Node? receiver, bool on_self, String? owner, bool singleton, Scope scope, Prism::CallNode node) -> instance
+                  | (path: String, line: Integer, send_name: String, selector: Prism::Node?, receiver: Prism::Node?, on_self: bool, owner: String?, singleton: bool, scope: Scope, node: Prism::CallNode) -> instance
+
+      def self.members: () -> [ :path, :line, :send_name, :selector, :receiver, :on_self, :owner, :singleton, :scope, :node ]
+
+      def members: () -> [ :path, :line, :send_name, :selector, :receiver, :on_self, :owner, :singleton, :scope, :node ]
+    end
+
+    # A call the checker read, as Parameters records it. FiniteSends uses
+    # it only to see whether a public method's call was reached.
+    class Seen < Data
+      attr_reader path(): String
+
+      attr_reader line(): Integer
+
+      attr_reader name(): String
+
+      attr_reader kind(): String
+
+      attr_reader receiver(): String?
+
+      def self.new: (String path, Integer line, String name, String kind, String? receiver) -> instance
+                  | (path: String, line: Integer, name: String, kind: String, receiver: String?) -> instance
+
+      def self.members: () -> [ :path, :line, :name, :kind, :receiver ]
+
+      def members: () -> [ :path, :line, :name, :kind, :receiver ]
+    end
+
+    # Where a send sits: the enclosing defs, outermost first, and whether
+    # self is the class.
+    class Scope < Data
+      attr_reader owner(): String?
+
+      attr_reader singleton(): bool
+
+      attr_reader defs(): Array[Def]
+
+      attr_reader define_method_param(): bool
+
+      attr_reader each_bindings(): Hash[Symbol, Array[String]]
+
+      def self.new: (String? owner, bool singleton, Array[Def] defs, bool define_method_param, Hash[Symbol, Array[String]] each_bindings) -> instance
+                  | (owner: String?, singleton: bool, defs: Array[Def], define_method_param: bool, each_bindings: Hash[Symbol, Array[String]]) -> instance
+
+      def self.members: () -> [ :owner, :singleton, :defs, :define_method_param, :each_bindings ]
+
+      def members: () -> [ :owner, :singleton, :defs, :define_method_param, :each_bindings ]
+    end
+
+    # A def the texts write, with its parameters and the calls of its name.
+    # private is true when the texts make the method private. defaults
+    # holds a keyword's default when that default is a symbol literal, and
+    # nil when the default is anything else. body is the def's body, for
+    # the rebind check. keyword_rest is true when the def takes `**`.
+    class Def < Data
+      attr_reader name(): String
+
+      attr_reader owner(): String?
+
+      attr_reader singleton(): bool
+
+      attr_reader path(): String
+
+      attr_reader line(): Integer
+
+      attr_reader parameters(): Array[[ String, String ]]
+
+      attr_reader writes(): Set[Symbol]
+
+      attr_reader define_method(): bool
+
+      attr_reader private(): bool
+
+      attr_reader defaults(): Hash[String, String?]
+
+      attr_reader body(): Prism::Node?
+
+      attr_reader keyword_rest(): bool
+
+      def self.new: (String name, String? owner, bool singleton, String path, Integer line, Array[[ String, String ]] parameters, Set[Symbol] writes, bool define_method, bool private, Hash[String, String?] defaults, Prism::Node? body, bool keyword_rest) -> instance
+                  | (name: String, owner: String?, singleton: bool, path: String, line: Integer, parameters: Array[[ String, String ]], writes: Set[Symbol], define_method: bool, private: bool, defaults: Hash[String, String?], body: Prism::Node?, keyword_rest: bool) -> instance
+
+      def self.members: () -> [ :name, :owner, :singleton, :path, :line, :parameters, :writes, :define_method, :private, :defaults, :body, :keyword_rest ]
+
+      def members: () -> [ :name, :owner, :singleton, :path, :line, :parameters, :writes, :define_method, :private, :defaults, :body, :keyword_rest ]
+    end
+
+    # path and line of each send the texts close, to the names it may call.
+    # Two sends on one line share the union of their names, so a method
+    # whose name is in neither stays closed.
+    # @rbs texts: Hash[String, String]
+    # @rbs seen: Array[Seen]
+    # : (Hash[String, String], ?seen: Array[Seen]) -> Hash[[String, Integer], Array[String]]
+    def self.closed: (Hash[String, String], ?seen: Array[Seen]) -> Hash[[ String, Integer ], Array[String]]
+
+    # Every send the texts close, one site a send. seen is the checker's
+    # calls: a public defining method closes only when each of its calls
+    # is a call on self the checker reached.
+    # @rbs texts: Hash[String, String]
+    # @rbs seen: Array[Seen]
+    # : (Hash[String, String], ?seen: Array[Seen]) -> Array[Site]
+    def self.sites: (Hash[String, String], ?seen: Array[Seen]) -> Array[Site]
+
+    # Symbols and strings that only feed a closed send: the literals of a
+    # table, or the literals a call passed for a settled parameter. They
+    # name the methods the send calls, so they are not a second way in.
+    # @rbs texts: Hash[String, String]
+    # @rbs seen: Array[Seen]
+    # : (Hash[String, String], ?seen: Array[Seen]) -> Array[[String, Integer, String]]
+    def self.hushed: (Hash[String, String], ?seen: Array[Seen]) -> Array[[ String, Integer, String ]]
+
+    # Why a send stayed open, for a test or a report. nil when it closed
+    # or is not a computed send.
+    # @rbs texts: Hash[String, String]
+    # @rbs seen: Array[Seen]
+    # : (Hash[String, String], ?seen: Array[Seen]) -> Hash[[String, Integer], String]
+    def self.opened: (Hash[String, String], ?seen: Array[Seen]) -> Hash[[ String, Integer ], String]
+
+    # The walk of every text: constants, defs, calls, and sends.
+    class Book
+      # : (Hash[String, String], Array[Seen]) -> void
+      def initialize: (Hash[String, String], Array[Seen]) -> void
+
+      # : () -> Array[Site]
+      def close: () -> Array[Site]
+
+      # : () -> Array[[String, Integer, String]]
+      def hushed: () -> Array[[ String, Integer, String ]]
+
+      # : () -> Hash[[String, Integer], String]
+      def opened: () -> Hash[[ String, Integer ], String]
+
+      private
+
+      # : (String, Prism::Node) -> void
+      def collect: (String, Prism::Node) -> void
+
+      # : (Prism::Node, String, Scope) -> void
+      def walk: (Prism::Node, String, Scope) -> void
+
+      # : (Prism::CallNode, String, Scope) -> void
+      def walk_call: (Prism::CallNode, String, Scope) -> void
+
+      # : (Prism::BlockNode) -> Array[String]
+      def block_parameters: (Prism::BlockNode) -> Array[String]
+
+      # : (Prism::DefNode, String, Scope) -> Def
+      def def_of: (Prism::DefNode, String, Scope) -> Def
+
+      # : (Prism::ParametersNode?) -> Array[[String, String]]
+      def parameters_of: (Prism::ParametersNode?) -> Array[[ String, String ]]
+
+      # Walk a class, module, singleton class, or class_methods body in
+      # order, so `private` with no argument marks the defs that follow.
+      # : (Prism::ClassNode | Prism::ModuleNode | Prism::SingletonClassNode | Prism::BlockNode, String, Scope) -> void
+      def walk_body: (Prism::ClassNode | Prism::ModuleNode | Prism::SingletonClassNode | Prism::BlockNode, String, Scope) -> void
+
+      # : () -> void
+      def mark_private: () -> void
+
+      # : (Prism::Node?) -> Set[Symbol]
+      def writes_in: (Prism::Node?) -> Set[Symbol]
+
+      # : (Prism::CallNode, String, Scope) -> void
+      def note_call: (Prism::CallNode, String, Scope) -> void
+
+      # : (Prism::CallNode, Scope) -> Scope
+      def each_scope: (Prism::CallNode, Scope) -> Scope
+
+      # : (Found) -> [Array[String]?, String?]
+      def table_names: (Found) -> [ Array[String]?, String? ]
+
+      # : (Prism::Node, Scope) -> Array[String]?
+      def names_of: (Prism::Node, Scope) -> Array[String]?
+
+      # : (Prism::InterpolatedStringNode | Prism::InterpolatedSymbolNode, Scope) -> Array[String]?
+      def interpolated: (Prism::InterpolatedStringNode | Prism::InterpolatedSymbolNode, Scope) -> Array[String]?
+
+      # : (Prism::Node?, Scope) -> Array[String]?
+      def table_of: (Prism::Node?, Scope) -> Array[String]?
+
+      # : (String) -> Array[String]?
+      def frozen_constant: (String) -> Array[String]?
+
+      # : (Found, Hash[Integer, Array[String]]) -> [Array[String]?, String?]
+      def parameter_names: (Found, Hash[Integer, Array[String]]) -> [ Array[String]?, String? ]
+
+      # : (Def, String) -> [Array[String]?, String?]
+      def literals_passed: (Def, String) -> [ Array[String]?, String? ]
+
+      # : (Def, String) -> bool
+      def keyword_parameter?: (Def, String) -> bool
+
+      # : (Prism::CallNode) -> bool
+      def forwarded?: (Prism::CallNode) -> bool
+
+      # : (Def) -> Array[[String, Prism::CallNode, Scope]]
+      def calls_of: (Def) -> Array[[ String, Prism::CallNode, Scope ]]
+
+      # : (Prism::CallNode, Def, String) -> String?
+      def argument_literal: (Prism::CallNode, Def, String) -> String?
+
+      # : (Found, Hash[Integer, Array[String]]) -> String?
+      def receiver_unsettled: (Found, Hash[Integer, Array[String]]) -> String?
+
+      # : (Def, Found, Hash[Integer, Array[String]]) -> String?
+      def reachable_otherwise: (Def, Found, Hash[Integer, Array[String]]) -> String?
+
+      # : (Found, Def) -> bool
+      def may_reach?: (Found, Def) -> bool
+
+      # : (Found, Array[String]) -> void
+      def hush_closed: (Found, Array[String]) -> void
+
+      # : (Found) -> bool
+      def define_method_selector?: (Found) -> bool
+
+      # : (Found) -> bool
+      def class_receiver?: (Found) -> bool
+
+      # : (Prism::Node?) -> String?
+      def literal_of: (Prism::Node?) -> String?
+
+      # : (Prism::Node?) -> String?
+      def symbol_of: (Prism::Node?) -> String?
+
+      # : (String, Integer, String) -> bool
+      def visibility_name?: (String, Integer, String) -> bool
+
+      # Parameters' rule: a private method is reached through self alone,
+      # and a public method only through a call on self the checker
+      # reached. A symbol or string of the name, a send with a non-literal
+      # name, or method(:name) is an unseen call.
+      # : (Def) -> String?
+      def unseen_calls: (Def) -> String?
+
+      # Redefined's literal-local rule: a parameter stays the value the
+      # call passed only when nothing writes it and no node that runs
+      # code stands before the read.
+      # : (Def, Found) -> String?
+      def rebound?: (Def, Found) -> String?
+
+      # : (Prism::Node) -> bool
+      def opens_binding?: (Prism::Node) -> bool
+
+      # : (Prism::Node, Symbol) -> bool
+      def block_writes?: (Prism::Node, Symbol) -> bool
+
+      # : (Prism::Node) -> [Array[Prism::Node], Array[[Integer, Integer]], bool]
+      def guard_of: (Prism::Node) -> [ Array[Prism::Node], Array[[ Integer, Integer ]], bool ]
+
+      # : (Prism::Node) -> bool
+      def quiet?: (Prism::Node) -> bool
+
+      # : (Prism::Node) -> bool
+      def runs?: (Prism::Node) -> bool
+
+      # : (Prism::Node, [Array[Prism::Node], Array[[Integer, Integer]], bool], Prism::CallNode) -> bool
+      def unexposed?: (Prism::Node, [ Array[Prism::Node], Array[[ Integer, Integer ]], bool ], Prism::CallNode) -> bool
+
+      # : (Prism::Node, Array[[Integer, Integer]]) -> Integer?
+      def statement: (Prism::Node, Array[[ Integer, Integer ]]) -> Integer?
+    end
+  end
+end

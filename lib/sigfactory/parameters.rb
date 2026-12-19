@@ -4,6 +4,7 @@
 require "prism"
 require "set"
 require_relative "facts"
+require_relative "finite_sends"
 require_relative "results"
 
 module Sigfactory
@@ -139,8 +140,10 @@ module Sigfactory
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
     # @rbs unchecked: Hash[String, String]
-    #: (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String]) -> Array[Decision]
-    def self.decide(methods, calls, names, unchecked: {})
+    # @rbs finite: Array[FiniteSends::Site]
+    #: (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String], ?finite: Array[FiniteSends::Site]) -> Array[Decision]
+    def self.decide(methods, calls, names, unchecked: {}, finite: [])
+      calls, names = apply_finite(calls, names, finite)
       by_name = calls.group_by(&:name)
       methods.flat_map do |method|
         typed = method.parameters.select { TYPED_KINDS.include?(_1.kind) && _1.name }
@@ -149,7 +152,7 @@ module Sigfactory
         # A reason the checked code gives holds whichever checker read it,
         # so it comes before a file one checker gave no answer for: the
         # same code then gets the same reason from Steep and from scarp.
-        reason = method.open || opening(method, by_name, calls, names) || unread(method, unchecked)
+        reason = method.open || opening(method, by_name, calls, names, finite: finite) || unread(method, unchecked)
         if reason
           next typed.map { Decision.new(owner: method.owner, method: method.name, parameter: _1.name.to_s, type: nil, reason: reason) }
         end
@@ -177,8 +180,10 @@ module Sigfactory
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
     # @rbs unread: Hash[String, String]
-    #: (Array[Method], Array[Call], Array[Name], Hash[String, String]) -> Array[Decision]
-    def self.decide_public(methods, calls, names, unread)
+    # @rbs finite: Array[FiniteSends::Site]
+    #: (Array[Method], Array[Call], Array[Name], Hash[String, String], ?finite: Array[FiniteSends::Site]) -> Array[Decision]
+    def self.decide_public(methods, calls, names, unread, finite: [])
+      calls, names = apply_finite(calls, names, finite)
       by_name = calls.group_by(&:name)
       methods.flat_map do |method|
         typed = method.parameters.select { TYPED_KINDS.include?(_1.kind) && _1.name }
@@ -188,7 +193,7 @@ module Sigfactory
         reason = if method.open
                    "#{method.open}, so sigfactory leaves its parameters untyped"
                  else
-                   public_opening(method, by_name, calls, names) ||
+                   public_opening(method, by_name, calls, names, finite: finite) ||
                      (place ? "#{place} names it, and the check does not read that file, so sigfactory leaves its parameters untyped" : nil)
                  end
         if reason
@@ -225,8 +230,9 @@ module Sigfactory
     # @rbs by_name: Hash[String, Array[Call]]
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
-    #: (Method, Hash[String, Array[Call]], Array[Call], Array[Name]) -> String?
-    def self.public_opening(method, by_name, calls, names)
+    # @rbs finite: Array[FiniteSends::Site]
+    #: (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?finite: Array[FiniteSends::Site]) -> String?
+    def self.public_opening(method, by_name, calls, names, finite: [])
       left = "so sigfactory leaves its parameters untyped"
       bare = called_as(method)
       named = names.find { %w[symbol string].include?(_1.how) && _1.name == bare }
@@ -240,6 +246,7 @@ module Sigfactory
 
       sent = calls.find do |call|
         next false unless by_name_on_any?(call, callers)
+        next false unless opens_closed?(call, method, finite)
 
         plain = IMMEDIATE.include?(call.name) && !call.spread && call.keywords.empty? && !call.arguments.empty?
         accepts?(method, plain ? call.arguments.size - 1 : nil)
@@ -265,13 +272,15 @@ module Sigfactory
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
     # @rbs unread: Hash[String, String]
-    #: (Array[Method], Array[Call], Array[Name], Hash[String, String]) -> Set[[String, Symbol]]
-    def self.seen(methods, calls, names, unread)
+    # @rbs finite: Array[FiniteSends::Site]
+    #: (Array[Method], Array[Call], Array[Name], Hash[String, String], ?finite: Array[FiniteSends::Site]) -> Set[[String, Symbol]]
+    def self.seen(methods, calls, names, unread, finite: [])
+      calls, names = apply_finite(calls, names, finite)
       by_name = calls.group_by(&:name)
       methods.each_with_object(Set.new) do |method, found|
         # A class method has no instance variables of the instance to guard.
         next if method.open || method.name.start_with?("self.") || unread.key?(method.name)
-        next if opening(method, by_name, calls, names, any_receiver: true)
+        next if opening(method, by_name, calls, names, any_receiver: true, finite: finite)
 
         found << [method.owner, method.name.to_sym]
       end
@@ -331,8 +340,9 @@ module Sigfactory
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
     # @rbs any_receiver: bool
-    #: (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool) -> String?
-    def self.opening(method, by_name, calls, names, any_receiver: false)
+    # @rbs finite: Array[FiniteSends::Site]
+    #: (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool, ?finite: Array[FiniteSends::Site]) -> String?
+    def self.opening(method, by_name, calls, names, any_receiver: false, finite: [])
       left = "so sigfactory leaves its parameters untyped"
       callers = method.callers.to_set
       named = names.find { %w[symbol string].include?(_1.how) && _1.name == method.name }
@@ -344,7 +354,7 @@ module Sigfactory
       dynamic = names.find { (_1.how == "dynamic" || (any_receiver && _1.how == "public")) && callers.include?(_1.owner.to_s) }
       return "a call at #{dynamic.path}:#{dynamic.line} names the method it calls at run time, #{left}" if dynamic
 
-      sent = calls.find { by_name_on_any?(_1, callers) && (any_receiver || !PUBLIC_BY_NAME.include?(_1.name)) }
+      sent = calls.find { by_name_on_any?(_1, callers) && (any_receiver || !PUBLIC_BY_NAME.include?(_1.name)) && opens_closed?(_1, method, finite) }
       return "a call of #{sent.name} at #{sent.path}:#{sent.line} on a receiver that may be any object names its method at run time, #{left}" if sent
 
       initialize = method.name == "initialize"
@@ -514,10 +524,11 @@ module Sigfactory
     # keyword, or that a visibility call names, calls nothing.
     # @rbs path: String
     # @rbs text: String
-    #: (String, String) -> Array[Name]
-    def self.names_in(path, text)
+    # @rbs closed: Hash[[String, Integer], Array[String]]
+    #: (String, String, ?closed: Hash[[String, Integer], Array[String]]) -> Array[Name]
+    def self.names_in(path, text, closed: {})
       found = [] #: Array[Name]
-      walk(Prism.parse(text).value, [], path, found, false)
+      walk(Prism.parse(text).value, [], path, found, false, closed)
       found
     end
 
@@ -526,18 +537,19 @@ module Sigfactory
     # @rbs path: String
     # @rbs found: Array[Name]
     # @rbs quiet: bool
-    #: (Prism::Node, Array[String], String, Array[Name], bool) -> void
-    def self.walk(node, nesting, path, found, quiet)
+    # @rbs closed: Hash[[String, Integer], Array[String]]
+    #: (Prism::Node, Array[String], String, Array[Name], bool, ?Hash[[String, Integer], Array[String]]) -> void
+    def self.walk(node, nesting, path, found, quiet, closed = {})
       owner = nesting.empty? ? nil : "::#{nesting.join("::")}"
       case node
       when Prism::ClassNode, Prism::ModuleNode
         inner = nesting + [node.constant_path.slice.delete_prefix("::")]
-        node.compact_child_nodes.each { walk(_1, inner, path, found, false) }
+        node.compact_child_nodes.each { walk(_1, inner, path, found, false, closed) }
         return
       when Prism::AssocNode
         # `price: 1` keys a hash or a keyword; the value may still name one.
-        walk(node.value, nesting, path, found, false) if node.value
-        walk(node.key, nesting, path, found, false) unless node.key.is_a?(Prism::SymbolNode)
+        walk(node.value, nesting, path, found, false, closed) if node.value
+        walk(node.key, nesting, path, found, false, closed) unless node.key.is_a?(Prism::SymbolNode)
         return
       when Prism::SymbolNode
         found << Name.new(path: path, line: node.location.start_line, owner: owner, name: node.unescaped, how: "symbol", passes: nil) unless quiet
@@ -547,7 +559,7 @@ module Sigfactory
         dynamic = BY_NAME.include?(node.name.to_s) && (node.receiver.nil? || node.receiver.is_a?(Prism::SelfNode)) &&
                   !%w[SymbolNode StringNode].include?(node.arguments&.arguments&.first&.class&.name&.split("::")&.last)
         how = PUBLIC_BY_NAME.include?(node.name.to_s) ? "public" : "dynamic"
-        if dynamic && (given = node.arguments)
+        if dynamic && (given = node.arguments) && !closed.key?([path, node.location.start_line])
           # The selector itself may be a splat or forwarding expression
           # containing both the name and values, as in send(*xs).
           plain = IMMEDIATE.include?(node.name.to_s) && !given.arguments.empty? && given.arguments.none? do |argument|
@@ -556,13 +568,115 @@ module Sigfactory
           found << Name.new(path: path, line: node.location.start_line, owner: owner, name: nil, how: how, passes: plain ? given.arguments.size - 1 : nil)
         end
         hushed = VISIBILITY.include?(node.name.to_s) && node.receiver.nil?
-        node.compact_child_nodes.each { walk(_1, nesting, path, found, hushed && _1.equal?(node.arguments)) }
+        node.compact_child_nodes.each { walk(_1, nesting, path, found, hushed && _1.equal?(node.arguments), closed) }
         return
       when Prism::ArgumentsNode
-        node.arguments.each { walk(_1, nesting, path, found, quiet) }
+        node.arguments.each { walk(_1, nesting, path, found, quiet, closed) }
         return
       end
-      node.compact_child_nodes.each { walk(_1, nesting, path, found, false) }
+      node.compact_child_nodes.each { walk(_1, nesting, path, found, false, closed) }
+    end
+
+    # Research: with closed finite sends, a send the texts settle is a call
+    # of each name in the set, and no longer a send of a computed name.
+    # @rbs calls: Array[Call]
+    # @rbs names: Array[Name]
+    # @rbs finite: Array[FiniteSends::Site]
+    #: (Array[Call], Array[Name], Array[FiniteSends::Site]) -> [Array[Call], Array[Name]]
+    def self.apply_finite(calls, names, finite)
+      return [calls, names] if finite.empty?
+
+      by_line = {} #: Hash[[String, Integer], Array[FiniteSends::Site]]
+      finite.each do |site|
+        key = [site.path, site.line] #: [String, Integer]
+        empty_sites = [] #: Array[FiniteSends::Site]
+        (by_line[key] ||= empty_sites) << site
+      end
+      kept = names.reject { %w[dynamic public].include?(_1.how) && by_line.key?([_1.path, _1.line]) }
+      expanded = calls.flat_map { expand_send(_1, by_line) }
+      [expanded, kept]
+    end
+
+    # Drop the symbols and strings that only feed a closed send.
+    # @rbs names: Array[Name]
+    # @rbs hushed: Array[[String, Integer, String]]
+    #: (Array[Name], Array[[String, Integer, String]]) -> Array[Name]
+    def self.hush_finite(names, hushed)
+      quiet = hushed.to_set
+      names.reject { quiet.include?([_1.path, _1.line, _1.name.to_s]) }
+    end
+
+    # @rbs call: Call
+    # @rbs by_line: Hash[[String, Integer], Array[FiniteSends::Site]]
+    #: (Call, Hash[[String, Integer], Array[FiniteSends::Site]]) -> Array[Call]
+    def self.expand_send(call, by_line)
+      return [call] unless BY_NAME.include?(call.name)
+
+      first = call.arguments.first
+      return [call] if first && %w[sym str].include?(first[0])
+
+      sites = by_line[[call.path, call.line]]
+      return [call] unless sites
+
+      names = sites.flat_map(&:names).uniq
+      rest = call.arguments.drop(1)
+      resolved = names.map { resolved_send(call, _1, sites) }
+      # An unknown receiver still names its method at run time, so the
+      # original send stays and opens only the names in the set. If only
+      # the inner send of a pair closed, the outer receiver is the union
+      # of those methods' results and stays untyped unless that union is
+      # one exact type the checker already gave.
+      return [call] unless resolved.all? { _1[1] == "typed" && !_1[0].empty? }
+
+      names.zip(resolved).map do |name, (reached, kind, receiver, receiver_type)|
+        call.with(name: name, arguments: rest, reached: reached, kind: kind, receiver: receiver, receiver_type: receiver_type)
+      end
+    end
+
+    # The receiver a closed send reaches, when the texts and the checker
+    # settle it. An unknown receiver stays a send of that name the checker
+    # did not resolve, so the method of the name stays untyped.
+    # @rbs call: Call
+    # @rbs name: String
+    # @rbs sites: Array[FiniteSends::Site]
+    #: (Call, String, Array[FiniteSends::Site]) -> [Array[String], String, String?, String?]
+    def self.resolved_send(call, name, sites)
+      site = sites.first
+      if site.on_self && site.owner
+        target = site.singleton ? "#{site.owner}.#{name}" : "#{site.owner}##{name}"
+        return [[target], "typed", call.receiver || "self", site.singleton ? "singleton(#{site.owner})" : site.owner]
+      end
+
+      arms = call.kind == "typed" ? Results.arms(call.receiver_type.to_s) : [] #: Array[String]
+      if arms.size == 1 && (klass = arms.first[/\Asingleton\((::[A-Z]\w*(?:::[A-Z]\w*)*)\)\z/, 1])
+        return [["#{klass}.#{name}"], "typed", call.receiver, call.receiver_type]
+      end
+      if arms.size == 1 && arms.first.match?(/\A::[A-Z]/)
+        return [["#{arms.first}##{name}"], "typed", call.receiver, call.receiver_type]
+      end
+
+      [[], "untyped", call.receiver, call.receiver_type]
+    end
+
+    # Whether a send of a computed name still opens the method. A closed
+    # send opens only the names in its set, and only while its receiver is
+    # not settled: a settled receiver is a call of those names instead.
+    # @rbs call: Call
+    # @rbs method: Method
+    # @rbs finite: Array[FiniteSends::Site]
+    #: (Call, Method, Array[FiniteSends::Site]) -> bool
+    def self.opens_closed?(call, method, finite)
+      return true if finite.empty?
+      return true unless BY_NAME.include?(call.name)
+
+      sites = finite.select { _1.path == call.path && _1.line == call.line }
+      return true if sites.empty?
+
+      names = sites.flat_map(&:names)
+      return false unless names.include?(called_as(method))
+
+      reached, kind, = resolved_send(call, called_as(method), sites)
+      !(kind == "typed" && reached.any?)
     end
   end
 end

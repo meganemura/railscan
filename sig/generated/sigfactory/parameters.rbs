@@ -183,8 +183,9 @@ module Sigfactory
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
     # @rbs unchecked: Hash[String, String]
-    # : (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String]) -> Array[Decision]
-    def self.decide: (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String]) -> Array[Decision]
+    # @rbs finite: Array[FiniteSends::Site]
+    # : (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String], ?finite: Array[FiniteSends::Site]) -> Array[Decision]
+    def self.decide: (Array[Method], Array[Call], Array[Name], ?unchecked: Hash[String, String], ?finite: Array[FiniteSends::Site]) -> Array[Decision]
 
     # Research, on only with SIGFACTORY_CLOSED_WORLD=1: the parameters of
     # the app's public methods, from every call of the method's name in the
@@ -203,8 +204,9 @@ module Sigfactory
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
     # @rbs unread: Hash[String, String]
-    # : (Array[Method], Array[Call], Array[Name], Hash[String, String]) -> Array[Decision]
-    def self.decide_public: (Array[Method], Array[Call], Array[Name], Hash[String, String]) -> Array[Decision]
+    # @rbs finite: Array[FiniteSends::Site]
+    # : (Array[Method], Array[Call], Array[Name], Hash[String, String], ?finite: Array[FiniteSends::Site]) -> Array[Decision]
+    def self.decide_public: (Array[Method], Array[Call], Array[Name], Hash[String, String], ?finite: Array[FiniteSends::Site]) -> Array[Decision]
 
     # Whether a call that hands the method count positional arguments and
     # no keyword can run it, as Ruby matches them: a call with too few or
@@ -222,8 +224,9 @@ module Sigfactory
     # @rbs by_name: Hash[String, Array[Call]]
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
-    # : (Method, Hash[String, Array[Call]], Array[Call], Array[Name]) -> String?
-    def self.public_opening: (Method, Hash[String, Array[Call]], Array[Call], Array[Name]) -> String?
+    # @rbs finite: Array[FiniteSends::Site]
+    # : (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?finite: Array[FiniteSends::Site]) -> String?
+    def self.public_opening: (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?finite: Array[FiniteSends::Site]) -> String?
 
     # The public methods, by owner and name, that only calls on self the
     # checker resolved can reach: Guarded then reads every way in, as it
@@ -237,8 +240,9 @@ module Sigfactory
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
     # @rbs unread: Hash[String, String]
-    # : (Array[Method], Array[Call], Array[Name], Hash[String, String]) -> Set[[String, Symbol]]
-    def self.seen: (Array[Method], Array[Call], Array[Name], Hash[String, String]) -> Set[[ String, Symbol ]]
+    # @rbs finite: Array[FiniteSends::Site]
+    # : (Array[Method], Array[Call], Array[Name], Hash[String, String], ?finite: Array[FiniteSends::Site]) -> Set[[String, Symbol]]
+    def self.seen: (Array[Method], Array[Call], Array[Name], Hash[String, String], ?finite: Array[FiniteSends::Site]) -> Set[[ String, Symbol ]]
 
     # Why a file the checker gave no answer for may call the method, nil
     # when none names it. unchecked holds each word of such a file with
@@ -278,8 +282,9 @@ module Sigfactory
     # @rbs calls: Array[Call]
     # @rbs names: Array[Name]
     # @rbs any_receiver: bool
-    # : (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool) -> String?
-    def self.opening: (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool) -> String?
+    # @rbs finite: Array[FiniteSends::Site]
+    # : (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool, ?finite: Array[FiniteSends::Site]) -> String?
+    def self.opening: (Method, Hash[String, Array[Call]], Array[Call], Array[Name], ?any_receiver: bool, ?finite: Array[FiniteSends::Site]) -> String?
 
     # Whether an unresolved call of new is written on a constant whose type
     # the checker still knows as one class that is none of the callers. Such
@@ -330,15 +335,54 @@ module Sigfactory
     # keyword, or that a visibility call names, calls nothing.
     # @rbs path: String
     # @rbs text: String
-    # : (String, String) -> Array[Name]
-    def self.names_in: (String, String) -> Array[Name]
+    # @rbs closed: Hash[[String, Integer], Array[String]]
+    # : (String, String, ?closed: Hash[[String, Integer], Array[String]]) -> Array[Name]
+    def self.names_in: (String, String, ?closed: Hash[[ String, Integer ], Array[String]]) -> Array[Name]
 
     # @rbs node: Prism::Node
     # @rbs nesting: Array[String]
     # @rbs path: String
     # @rbs found: Array[Name]
     # @rbs quiet: bool
-    # : (Prism::Node, Array[String], String, Array[Name], bool) -> void
-    def self.walk: (Prism::Node, Array[String], String, Array[Name], bool) -> void
+    # @rbs closed: Hash[[String, Integer], Array[String]]
+    # : (Prism::Node, Array[String], String, Array[Name], bool, ?Hash[[String, Integer], Array[String]]) -> void
+    def self.walk: (Prism::Node, Array[String], String, Array[Name], bool, ?Hash[[ String, Integer ], Array[String]]) -> void
+
+    # Research: with closed finite sends, a send the texts settle is a call
+    # of each name in the set, and no longer a send of a computed name.
+    # @rbs calls: Array[Call]
+    # @rbs names: Array[Name]
+    # @rbs finite: Array[FiniteSends::Site]
+    # : (Array[Call], Array[Name], Array[FiniteSends::Site]) -> [Array[Call], Array[Name]]
+    def self.apply_finite: (Array[Call], Array[Name], Array[FiniteSends::Site]) -> [ Array[Call], Array[Name] ]
+
+    # Drop the symbols and strings that only feed a closed send.
+    # @rbs names: Array[Name]
+    # @rbs hushed: Array[[String, Integer, String]]
+    # : (Array[Name], Array[[String, Integer, String]]) -> Array[Name]
+    def self.hush_finite: (Array[Name], Array[[ String, Integer, String ]]) -> Array[Name]
+
+    # @rbs call: Call
+    # @rbs by_line: Hash[[String, Integer], Array[FiniteSends::Site]]
+    # : (Call, Hash[[String, Integer], Array[FiniteSends::Site]]) -> Array[Call]
+    def self.expand_send: (Call, Hash[[ String, Integer ], Array[FiniteSends::Site]]) -> Array[Call]
+
+    # The receiver a closed send reaches, when the texts and the checker
+    # settle it. An unknown receiver stays a send of that name the checker
+    # did not resolve, so the method of the name stays untyped.
+    # @rbs call: Call
+    # @rbs name: String
+    # @rbs sites: Array[FiniteSends::Site]
+    # : (Call, String, Array[FiniteSends::Site]) -> [Array[String], String, String?, String?]
+    def self.resolved_send: (Call, String, Array[FiniteSends::Site]) -> [ Array[String], String, String?, String? ]
+
+    # Whether a send of a computed name still opens the method. A closed
+    # send opens only the names in its set, and only while its receiver is
+    # not settled: a settled receiver is a call of those names instead.
+    # @rbs call: Call
+    # @rbs method: Method
+    # @rbs finite: Array[FiniteSends::Site]
+    # : (Call, Method, Array[FiniteSends::Site]) -> bool
+    def self.opens_closed?: (Call, Method, Array[FiniteSends::Site]) -> bool
   end
 end

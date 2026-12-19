@@ -14,6 +14,7 @@ require_relative "contracts"
 require_relative "declarations"
 require_relative "facts"
 require_relative "false_signatures"
+require_relative "finite_sends"
 require_relative "init"
 require_relative "inputs"
 require_relative "outline"
@@ -1206,7 +1207,11 @@ module Sigfactory
       writer = Signatures::Writer.new(facts, declared, outlines, @contracts, written: writes, calls:)
       methods = writer.own_methods.reject { tag_element?(facts, outlines, _1) }
       takers = writer.own_parameters(templates: project.reads_templates?)
-      names = checked.flat_map { |path| Parameters.names_in(path, File.read(File.join(@root, path), encoding: "UTF-8")) }
+      texts_for_names = checked.to_h { |path| [path, File.read(File.join(@root, path), encoding: "UTF-8")] }
+      # Research (SIGFACTORY_FINITE_SENDS=1): a send whose name the texts
+      # close to a finite set of literals is a call of those names.
+      finite = [] #: Array[FiniteSends::Site]
+      names = texts_for_names.flat_map { |path, text| Parameters.names_in(path, text) }
       modules = writer.own_modules
       related = writer.related_classes
       ancestors = writer.ancestor_classes
@@ -1333,6 +1338,16 @@ module Sigfactory
           end
         end
         reached = reached.map { collections.arguments(_1) }
+        # Research (SIGFACTORY_FINITE_SENDS=1): a public defining method
+        # closes a parameter send only when the checker reached each call.
+        if ENV["SIGFACTORY_FINITE_SENDS"] == "1"
+          seen = reached.map { |call| FiniteSends::Seen.new(path: call.path, line: call.line, name: call.name, kind: call.kind, receiver: call.receiver) }
+          finite = FiniteSends.sites(texts_for_names, seen: seen)
+          closed = FiniteSends.closed(texts_for_names, seen: seen)
+          names = texts_for_names.flat_map { |path, text| Parameters.names_in(path, text, closed: closed) }
+          names = Parameters.hush_finite(names, FiniteSends.hushed(texts_for_names, seen: seen))
+        end
+        reached, names_now = Parameters.apply_finite(reached, names, finite)
         unchecked = Parameters.words(project.failed.keys.select { checked.include?(_1) }.to_h { [_1, File.read(File.join(@root, _1), encoding: "UTF-8")] })
         rounds += 1
         written = assignments.map { [_1.owner.to_s, _1.name] }.uniq #: Array[[String, String]]
@@ -1352,10 +1367,10 @@ module Sigfactory
           methods: Results.decide(methods, results, in_blocks: in_blocks, unfollowed: unfollowed, readers: readers, variables: variables, forwards: forwards, unforwarded: unforwarded,
                                    class_forwards: class_forwards, class_unforwarded: class_unforwarded,
                                    delegations: delegations, undelegated: undelegated, nil_answers: nil_methods, written: readers_written, aliases: aliases) +
-                   CurrentAttributes.decide(current, reached, names, unchecked, read_only: hash_reads),
+                   CurrentAttributes.decide(current, reached, names_now, unchecked, read_only: hash_reads),
           variables: variables,
-          parameters: Parameters.decide(takers, reached, names, unchecked: unchecked) +
-                      (@closed_world ? Parameters.decide_public(writer.own_publics, reached, names, closed_world_unread(checked).merge(unchecked)) : [])
+          parameters: Parameters.decide(takers, reached, names_now, unchecked: unchecked, finite: finite) +
+                      (@closed_world ? Parameters.decide_public(writer.own_publics, reached, names_now, closed_world_unread(checked).merge(unchecked), finite: finite) : [])
         )
         unless reasons.empty?
           withheld = {} #: Hash[[String, String, bool], String]
@@ -1486,7 +1501,7 @@ module Sigfactory
     # `ENV["SIGFACTORY_..."]` of lib to this list, so a new switch cannot
     # leave a kept decision of the other setting in place.
     KEYED_SWITCHES = %w[
-      SIGFACTORY_ATTRIBUTE_WRITER SIGFACTORY_CALL_SHAPES SIGFACTORY_CLASS_METHODS SIGFACTORY_CLOSED_WORLD SIGFACTORY_CURRENT_ATTRIBUTES SIGFACTORY_FOREIGN_IVARS
+      SIGFACTORY_ATTRIBUTE_WRITER SIGFACTORY_CALL_SHAPES SIGFACTORY_CLASS_METHODS SIGFACTORY_CLOSED_WORLD SIGFACTORY_CURRENT_ATTRIBUTES SIGFACTORY_FINITE_SENDS SIGFACTORY_FOREIGN_IVARS
       SIGFACTORY_INDEX_WRITE_VALUE SIGFACTORY_LAST_STATEMENT SIGFACTORY_LITERAL_EXIT SIGFACTORY_MODULE_VARIABLES SIGFACTORY_OVERRIDES_ALIASES
       SIGFACTORY_PERMITTED_PARAMS SIGFACTORY_RELATION_READS SIGFACTORY_RESPOND_TO SIGFACTORY_TEST_SELF
       SIGFACTORY_UNSAVED_BODIES SIGFACTORY_UNSAVED_TO_PARAM

@@ -758,9 +758,13 @@ module Sigfactory
       written = assignments.group_by { [_1.path, _1.line, _1.name] }
                            .select { |_, rows| rows.all? { Results.arms(_1.type).none? { |arm| HOLLOW.include?(arm) || arm.end_with?("?") } } }
                            .keys.to_set #: Set[[String, Integer, String]]
-      names = files.flat_map { |path, text| Parameters.names_in(path, text) }
+      seen = calls.map { |call| FiniteSends::Seen.new(path: call.path, line: call.line, name: call.name, kind: call.kind, receiver: call.receiver) }
+      finite = ENV["SIGFACTORY_FINITE_SENDS"] == "1" ? FiniteSends.sites(files, seen: seen) : [] #: Array[FiniteSends::Site]
+      closed = ENV["SIGFACTORY_FINITE_SENDS"] == "1" ? FiniteSends.closed(files, seen: seen) : {} #: Hash[[String, Integer], Array[String]]
+      names = files.flat_map { |path, text| Parameters.names_in(path, text, closed: closed) }
+      names = Parameters.hush_finite(names, FiniteSends.hushed(files, seen: seen)) if ENV["SIGFACTORY_FINITE_SENDS"] == "1"
       publics = Signatures::Writer.new(facts, declared, sources, @workspace.contracts).own_publics
-      [Parameters.seen(publics, calls, names, unread_names(files.keys.to_set - failed.keys)), written, assignments]
+      [Parameters.seen(publics, calls, names, unread_names(files.keys.to_set - failed.keys), finite: finite), written, assignments]
     end
 
     # What sigfactory could not take from a file Steep raised on.
