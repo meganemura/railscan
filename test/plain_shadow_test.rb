@@ -313,4 +313,43 @@ class PlainShadowTest < Minitest::Test
       end
     end
   end
+
+  # A name joined from strings keeps the literal end a `+` gives it, unless
+  # the texts may give `+` or a conversion another meaning.
+  def test_a_send_of_a_joined_name_with_a_foreign_end_keeps_the_ancestor_result
+    {
+      %q(B.new.send((which.to_s + "=").to_sym, 1)) => "::String",
+      %q(B.send(("define_" + which.to_s).to_sym, :title) { 42 }) => nil,
+      %q(B.send(("" + which.to_s + "_eval").intern, "def title = 42")) => nil,
+      %q(B.send(Joiner.new + "=", :title) { 42 }) => nil
+    }.each do |form, expected|
+      Dir.mktmpdir do |root|
+        FileUtils.mkdir_p(File.join(root, "lib"))
+        File.write(File.join(root, "probe.gemspec"), "Gem::Specification.new { |s| s.name = 'probe' }")
+        joiner = form.include?("Joiner") ? "class Joiner\n  def +(other) = :define_method\nend\n" : ""
+        File.write(File.join(root, "lib/probe.rb"), <<~APP)
+          class A
+            def title = "t"
+            def label = title
+          end
+          class B < A
+          end
+          #{joiner}
+          class Setup
+            def run(which)
+              #{form}
+            end
+          end
+        APP
+        status, _, err = Shop.sigfactory(root, "init")
+        assert_equal 0, status, err
+        File.write(File.join(root, "config/sigfactory.rb"), "Sigfactory.types_from_bodies = true\n")
+        status, _, err = Shop.sigfactory(root, "rbs")
+        assert_equal 0, status, err
+        methods = JSON.parse(File.read(File.join(root, ".sigfactory/results.json"))).fetch("methods")
+        types = methods.to_h { [[_1["owner"], _1["name"]], _1["type"]] }
+        expected ? assert_equal(expected, types.fetch(["::A", "label"]), form) : assert_nil(types.fetch(["::A", "label"]), form)
+      end
+    end
+  end
 end

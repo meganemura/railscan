@@ -4,6 +4,8 @@ module Sigfactory
   # A text-only skeleton cannot rule out a dynamic implementation between
   # a receiver and the ancestor whose signature the checker selected.
   class PlainShadows
+    @joins: ^() -> bool | bool
+
     @passed: Set[Integer]
 
     @ends: Hash[[ String, Integer ], Integer]
@@ -39,6 +41,9 @@ module Sigfactory
     # body answers, directly or by passing the call on: a name the text
     # builds with a literal affix none of these has is none of them.
     RUNNERS: Array[String]
+
+    # The methods a name built by joining strings passes through.
+    JOINS: Array[Symbol]
 
     # A text that names none of these defines nothing PlainShadows reads.
     MENTIONS: Regexp
@@ -77,6 +82,26 @@ module Sigfactory
     # Only an actual literal at either end constrains the selector.
     # : (Prism::Node?) -> [String, String]?
     def affixes: (Prism::Node?) -> [ String, String ]?
+
+    # Whether no text names one of JOINS, read once and only when a join
+    # is asked about.
+    # : () -> bool
+    def joins?: () -> bool
+
+    # Whether a text defines, aliases, or names as a symbol one of JOINS.
+    # @rbs text: String
+    # : (String) -> bool
+    def joins_named?: (String) -> bool
+
+    # The literal start or end of a name built by joining strings, as
+    # `(name.to_s + "=").to_sym`: a literal string on the left of `+` is
+    # the start, one on the right the end, and a call of to_sym, intern,
+    # or to_s with no argument keeps them. Anything else settles no affix,
+    # and so does every join where the texts name one of JOINS as a def, a
+    # symbol, or an alias, since that method may then return any name.
+    # @rbs node: Prism::Node?
+    # : (Prism::Node?) -> [String, String]?
+    def joined_affixes: (Prism::Node?) -> [ String, String ]?
 
     # : (String, String) -> String?
     def matching: (String, String) -> String?

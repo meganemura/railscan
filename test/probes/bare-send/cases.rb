@@ -16,5 +16,9 @@ CASES = [
 ["BS12 passed-on control", "#{BARE_SEND_SOURCE}class Wrap < BasicObject\n  def initialize(t) = @t = t\n  def method_missing(name, *args, **kw, &blk) = @t.send(name, *args, **kw, &blk)\nend\n", "B.new.label", "::A#label"],
 ["BS13 passed-on definer", "#{BARE_SEND_SOURCE}class Wrap < BasicObject\n  def initialize(t) = @t = t\n  def method_missing(name, *args, **kw, &blk) = @t.send(name, *args, **kw, &blk)\nend\nWrap.new(B).define_method(:title) { 1 }\n", "B.new.label", "::A#label"],
 ["BS14 passed-on computed definer", "#{BARE_SEND_SOURCE}class Wrap < BasicObject\n  def initialize(t) = @t = t\n  def method_missing(name, *args, **kw, &blk) = @t.send(name, *args, **kw, &blk)\nend\nWrap.new(B).send([:define_method].first, :title) { 1 }\n", "B.new.label", "::A#label"],
+["BS15 joined foreign end", "#{BARE_SEND_SOURCE}B.new.send(([:x].first.to_s + \"=\").to_sym, 1) rescue nil\n", "B.new.label", "::A#label"],
+["BS16 joined runner start", "#{BARE_SEND_SOURCE}B.send((\"define_\" + [:method].first.to_s).to_sym, :title) { 1 }\n", "B.new.label", "::A#label"],
+["BS17 joined through a texts +", "#{BARE_SEND_SOURCE}class Joiner\n  def +(other) = :define_method\nend\nB.send(Joiner.new + \"=\", :title) { 1 }\n", "B.new.label", "::A#label"],
+["BS18 joined through a texts to_s", "#{BARE_SEND_SOURCE}class Namer\n  def to_s = Joined.new\nend\nclass Joined\n  def +(other) = \"define_method\"\nend\nB.send((Namer.new.to_s + \"=\").to_sym, :title) { 1 }\n", "B.new.label", "::A#label"],
   ["BS7 raised definer", "#{BARE_SEND_SOURCE}begin\n  B.send([:define_method].first)\nrescue ArgumentError\nend\n", "B.new.label", "::A#label"]
 ].freeze

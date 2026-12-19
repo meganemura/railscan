@@ -1,0 +1,1 @@
+- In a plain project, a `send` whose method name is joined from strings with a literal end that no defining method has, as `send((name.to_s + "=").to_sym, value)`, no longer keeps the results of the methods it might shadow untyped, unless the project defines `+`, `to_s`, `to_sym`, or `intern` itself.

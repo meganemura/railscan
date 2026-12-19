@@ -16,6 +16,7 @@ module Sigfactory
     # @rbs @patterns: Hash[String, Array[[String, String, String]]]
     # @rbs @ends: Hash[[String, Integer], Integer]
     # @rbs @passed: Set[Integer]
+    # @rbs @joins: (^() -> bool) | bool
 
     # The calls that change which body answers a name of their receiver,
     # under the name of their first argument.
@@ -40,6 +41,9 @@ module Sigfactory
     # body answers, directly or by passing the call on: a name the text
     # builds with a literal affix none of these has is none of them.
     RUNNERS = [*BARE_INERT, *SENDS, *Redefined::DEFINERS, :module_function, :binding].uniq.map(&:to_s).freeze #: Array[String]
+
+    # The methods a name built by joining strings passes through.
+    JOINS = %i[+ to_s to_sym intern].freeze #: Array[Symbol]
 
     # A text that names none of these defines nothing PlainShadows reads.
     MENTIONS = Regexp.union(*(DEFINERS + EVALS + SENDS + REFLECTS + %i[eval new]).map(&:to_s)) #: Regexp
@@ -70,6 +74,7 @@ module Sigfactory
       @patterns = {} #: Hash[String, Array[[String, String, String]]]
       @ends = {} #: Hash[[String, Integer], Integer]
       @passed = Set.new #: Set[Integer]
+      @joins = -> { texts.values.none? { |text| joins_named?(text) } }
       texts.each do |path, text|
         next unless text.match?(MENTIONS)
 
@@ -192,7 +197,7 @@ module Sigfactory
       # A name built with a literal start or end that no runner has, as
       # `"#{name}="`, reaches a method the texts define or a library's,
       # never one that defines, evaluates, mixes in, or sends on.
-      pattern = affixes(first)
+      pattern = affixes(first) || joined_affixes(first)
       return [node.name, args] if pattern && RUNNERS.none? { |each| each.length >= pattern.sum(&:length) && each.start_with?(pattern[0]) && each.end_with?(pattern[1]) }
 
       [:define_method, []]
@@ -252,6 +257,56 @@ module Sigfactory
       last = arg.parts.last
       prefix = first.is_a?(Prism::StringNode) ? first.unescaped : ""
       suffix = last.is_a?(Prism::StringNode) ? last.unescaped : ""
+      return if prefix.empty? && suffix.empty?
+      return unless prefix.ascii_only? && suffix.ascii_only?
+
+      [prefix, suffix]
+    end
+
+    # Whether no text names one of JOINS, read once and only when a join
+    # is asked about.
+    #: () -> bool
+    def joins?
+      joins = @joins
+      @joins = joins.call if joins.is_a?(Proc)
+      @joins == true
+    end
+
+    # Whether a text defines, aliases, or names as a symbol one of JOINS.
+    # @rbs text: String
+    #: (String) -> bool
+    def joins_named?(text)
+      nodes = [Prism.parse(text).value] #: Array[Prism::Node]
+      nodes.each do |node|
+        nodes.concat(node.compact_child_nodes)
+        case node
+        when Prism::DefNode then return true if JOINS.include?(node.name)
+        when Prism::SymbolNode then return true if JOINS.map(&:to_s).include?(node.unescaped)
+        when Prism::AliasMethodNode then return true
+        end
+      end
+      false
+    end
+
+    # The literal start or end of a name built by joining strings, as
+    # `(name.to_s + "=").to_sym`: a literal string on the left of `+` is
+    # the start, one on the right the end, and a call of to_sym, intern,
+    # or to_s with no argument keeps them. Anything else settles no affix,
+    # and so does every join where the texts name one of JOINS as a def, a
+    # symbol, or an alias, since that method may then return any name.
+    # @rbs node: Prism::Node?
+    #: (Prism::Node?) -> [String, String]?
+    def joined_affixes(node)
+      node = node.body.body.first if node.is_a?(Prism::ParenthesesNode) && node.body.is_a?(Prism::StatementsNode) && node.body.body.one?
+      return unless node.is_a?(Prism::CallNode) && joins? && !node.block
+
+      args = node.arguments&.arguments || []
+      return joined_affixes(node.receiver) if %i[to_sym intern to_s].include?(node.name) && args.empty? && node.receiver
+      return unless node.name == :+ && args.one? && node.receiver
+
+      left, right = node.receiver, args.first
+      prefix = left.is_a?(Prism::StringNode) ? left.unescaped : ""
+      suffix = right.is_a?(Prism::StringNode) ? right.unescaped : ""
       return if prefix.empty? && suffix.empty?
       return unless prefix.ascii_only? && suffix.ascii_only?
 
