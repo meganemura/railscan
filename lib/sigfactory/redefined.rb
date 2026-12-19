@@ -116,7 +116,8 @@ module Sigfactory
       # A boot ran one environment with one set of flags: a statement a
       # condition guards may not run in another, so only one that runs
       # whenever its file loads is read from the boot.
-      guarded = boot ? trees.to_h { |path, tree| [path, guarded(tree)] } : {} #: Hash[String, Array[Range[Integer]]]
+      assigned = boot ? assigned_constants(trees.map(&:last)) : Set.new #: Set[Symbol]
+      guarded = boot ? trees.to_h { |path, tree| [path, guarded(tree, assigned)] } : {} #: Hash[String, Array[Range[Integer]]]
       ran = ->(definition) do
         definition.settled && loaded.include?(definition.path) && guarded.fetch(definition.path, []).none? { _1.cover?(definition.offset) }
       end #: ^(Definition) -> bool
@@ -153,21 +154,24 @@ module Sigfactory
     CONDITIONS = [Prism::IfNode, Prism::UnlessNode, Prism::CaseNode, Prism::CaseMatchNode, Prism::WhileNode, Prism::UntilNode,
                   Prism::ForNode, Prism::AndNode, Prism::OrNode, Prism::RescueModifierNode].freeze #: Array[Class]
 
-    # The offsets of a text's statements that may not run whenever the
-    # text loads: under a condition, a loop, `&&` or `||`, a rescue
-    # modifier, a safe navigation call, in a begin with a rescue (a
-    # statement before it may raise), and after a `return` at the top of
-    # the file, which can end the load.
+    # The offsets of a text's statements that may not run, or may not do
+    # the same, whenever the text loads: under a condition, a loop, `&&` or
+    # `||`, a rescue modifier, a safe navigation call, in a begin with a
+    # rescue (a statement before it may raise), after a `return` at the top
+    # of the file, which can end the load, and in a call whose receiver or
+    # arguments are not literals (assigned names the constants some text
+    # writes with `=`), since a value can come from the environment.
     # @rbs tree: Prism::Node
-    #: (Prism::Node) -> Array[Range[Integer]]
-    def self.guarded(tree)
+    # @rbs assigned: Set[Symbol]
+    #: (Prism::Node, Set[Symbol]) -> Array[Range[Integer]]
+    def self.guarded(tree, assigned)
       found = [] #: Array[Range[Integer]]
       nodes = [tree] #: Array[Prism::Node]
       nodes.each do |node|
         nodes.concat(node.compact_child_nodes)
         hit = CONDITIONS.any? { node.is_a?(_1) } ||
               (node.is_a?(Prism::BeginNode) && node.rescue_clause) ||
-              (node.is_a?(Prism::CallNode) && node.safe_navigation?)
+              (node.is_a?(Prism::CallNode) && (node.safe_navigation? || !literal_call?(node, assigned)))
         found << (node.location.start_offset...node.location.end_offset) if hit
       end
       # A return outside a def, a block, or a lambda ends the file's load.
@@ -177,6 +181,58 @@ module Sigfactory
 
         found << (node.location.start_offset...tree.location.end_offset) if node.is_a?(Prism::ReturnNode)
         outer.concat(node.compact_child_nodes)
+      end
+      found
+    end
+
+    # Whether a call's receiver and arguments are the same whatever the
+    # environment: no receiver, self, a constant no text assigns with `=`,
+    # or its singleton class; and literals, a def (`private def x`), or
+    # `&:name`.
+    # @rbs node: Prism::CallNode
+    # @rbs assigned: Set[Symbol]
+    #: (Prism::CallNode, Set[Symbol]) -> bool
+    def self.literal_call?(node, assigned)
+      receiver = node.receiver
+      receiver = receiver.receiver if receiver.is_a?(Prism::CallNode) && receiver.name == :singleton_class && !receiver.arguments
+      fixed = case receiver
+              when nil, Prism::SelfNode then true
+              when Prism::ConstantReadNode then !assigned.include?(receiver.name)
+              when Prism::ConstantPathNode then (name = receiver.name) ? !assigned.include?(name) : false
+              else false
+              end
+      block = node.block
+      fixed && (node.arguments&.arguments || []).all? { literal?(_1) } && (!block.is_a?(Prism::BlockArgumentNode) || block.expression.is_a?(Prism::SymbolNode))
+    end
+
+    # @rbs node: Prism::Node?
+    #: (Prism::Node?) -> bool
+    def self.literal?(node)
+      case node
+      when Prism::SymbolNode, Prism::StringNode, Prism::IntegerNode, Prism::FloatNode, Prism::NilNode, Prism::TrueNode, Prism::FalseNode, Prism::DefNode then true
+      when Prism::ArrayNode then node.elements.all? { literal?(_1) }
+      when Prism::KeywordHashNode, Prism::HashNode then node.elements.all? { _1.is_a?(Prism::AssocNode) && literal?(_1.key) && literal?(_1.value) }
+      else false
+      end
+    end
+
+    # The constants some text writes with `=`, `||=`, or as a target, by
+    # their last name.
+    # @rbs trees: Array[Prism::Node]
+    #: (Array[Prism::Node]) -> Set[Symbol]
+    def self.assigned_constants(trees)
+      found = Set.new #: Set[Symbol]
+      nodes = trees.dup
+      nodes.each do |node|
+        nodes.concat(node.compact_child_nodes)
+        case node
+        when Prism::ConstantWriteNode, Prism::ConstantOrWriteNode, Prism::ConstantOperatorWriteNode, Prism::ConstantAndWriteNode, Prism::ConstantTargetNode
+          found << node.name
+        when Prism::ConstantPathWriteNode, Prism::ConstantPathOrWriteNode, Prism::ConstantPathOperatorWriteNode, Prism::ConstantPathAndWriteNode
+          (name = node.target.name) && found << name
+        when Prism::ConstantPathTargetNode
+          (name = node.name) && found << name
+        end
       end
       found
     end

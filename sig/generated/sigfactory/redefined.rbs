@@ -170,14 +170,36 @@ module Sigfactory
     # The node kinds whose parts may or may not run.
     CONDITIONS: Array[Class]
 
-    # The offsets of a text's statements that may not run whenever the
-    # text loads: under a condition, a loop, `&&` or `||`, a rescue
-    # modifier, a safe navigation call, in a begin with a rescue (a
-    # statement before it may raise), and after a `return` at the top of
-    # the file, which can end the load.
+    # The offsets of a text's statements that may not run, or may not do
+    # the same, whenever the text loads: under a condition, a loop, `&&` or
+    # `||`, a rescue modifier, a safe navigation call, in a begin with a
+    # rescue (a statement before it may raise), after a `return` at the top
+    # of the file, which can end the load, and in a call whose receiver or
+    # arguments are not literals (assigned names the constants some text
+    # writes with `=`), since a value can come from the environment.
     # @rbs tree: Prism::Node
-    # : (Prism::Node) -> Array[Range[Integer]]
-    def self.guarded: (Prism::Node) -> Array[Range[Integer]]
+    # @rbs assigned: Set[Symbol]
+    # : (Prism::Node, Set[Symbol]) -> Array[Range[Integer]]
+    def self.guarded: (Prism::Node, Set[Symbol]) -> Array[Range[Integer]]
+
+    # Whether a call's receiver and arguments are the same whatever the
+    # environment: no receiver, self, a constant no text assigns with `=`,
+    # or its singleton class; and literals, a def (`private def x`), or
+    # `&:name`.
+    # @rbs node: Prism::CallNode
+    # @rbs assigned: Set[Symbol]
+    # : (Prism::CallNode, Set[Symbol]) -> bool
+    def self.literal_call?: (Prism::CallNode, Set[Symbol]) -> bool
+
+    # @rbs node: Prism::Node?
+    # : (Prism::Node?) -> bool
+    def self.literal?: (Prism::Node?) -> bool
+
+    # The constants some text writes with `=`, `||=`, or as a target, by
+    # their last name.
+    # @rbs trees: Array[Prism::Node]
+    # : (Array[Prism::Node]) -> Set[Symbol]
+    def self.assigned_constants: (Array[Prism::Node]) -> Set[Symbol]
 
     # The constants written once in all the texts, each to a frozen
     # literal array, by name. A constant written twice, anywhere,
