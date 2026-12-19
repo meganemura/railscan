@@ -75,6 +75,19 @@ module Sigfactory
       end
     end
 
+    # Research (SIGFACTORY_INTERPOLATED_EVAL=1): an interpolated string
+    # given to class_eval or module_eval is read as the defs it writes,
+    # when every interpolation in a def name is a literal identifier from
+    # the calls of the enclosing method. Off, that string still counts as
+    # any name on any owner.
+    #: () -> bool
+    def self.interpolated_eval? = ENV["SIGFACTORY_INTERPOLATED_EVAL"] == "1"
+
+    # A method name the interpolation of a settled call may write: a
+    # letter or underscore, then letters, digits, or underscores. A `?`,
+    # `!`, or `=` stays in the template around the interpolation.
+    IDENTIFIER = /\A[A-Za-z_][A-Za-z0-9_]*\z/ #: Regexp
+
     # Whether a literal string, run as code, can reach no class but the
     # one it runs on: it parses, and names no constant, opens no class or
     # module, defines on no named object, calls nothing on a receiver, and
@@ -101,6 +114,99 @@ module Sigfactory
         end
       end
       true
+    end
+
+    # The source of an interpolated string with each interpolation replaced
+    # by a placeholder identifier, and the interpolation nodes in order.
+    # @rbs node: Prism::InterpolatedStringNode
+    #: (Prism::InterpolatedStringNode) -> [String, Array[Prism::Node]]
+    def self.interpolated_template(node)
+      slots = [] #: Array[Prism::Node]
+      source = node.parts.map do |part|
+        if part.is_a?(Prism::StringNode)
+          part.unescaped
+        else
+          slots << part
+          "__sigfactory_i#{slots.size - 1}__"
+        end
+      end.join
+      [source, slots]
+    end
+
+    # The local a slot reads, when it is one local and nothing else.
+    # @rbs slot: Prism::Node
+    #: (Prism::Node) -> Symbol?
+    def self.slot_local(slot)
+      return unless slot.is_a?(Prism::EmbeddedStatementsNode)
+
+      body = slot.statements&.body || []
+      node = body.first
+      node.name if body.one? && node.is_a?(Prism::LocalVariableReadNode)
+    end
+
+    # For each method name, the identifier literals every checked call
+    # passes for each required parameter, or nil for that parameter when a
+    # call does not settle it. A computed send on a class may call the
+    # method with a name the texts do not give.
+    # @rbs trees: Array[Prism::Node]
+    #: (Array[Prism::Node]) -> Hash[String, Hash[Symbol, Array[String]?]]
+    def self.macro_calls(trees)
+      params = {} #: Hash[String, Array[Symbol]]
+      trees.each do |tree|
+        nodes = [tree] #: Array[Prism::Node]
+        nodes.each do |node|
+          nodes.concat(node.compact_child_nodes)
+          next unless node.is_a?(Prism::DefNode)
+
+          required = node.parameters&.requireds || []
+          names = required.filter_map { _1.name if _1.is_a?(Prism::RequiredParameterNode) }
+          params[node.name.to_s] = names if names.any?
+        end
+      end
+      found = params.transform_values { |names| names.to_h { [_1, []] } } #: Hash[String, Hash[Symbol, Array[String]?]]
+      unsettled = Hash.new { |h, k| h[k] = {} } #: Hash[String, Hash[Symbol, bool]]
+      trees.each do |tree|
+        nodes = [tree] #: Array[Prism::Node]
+        nodes.each do |node|
+          nodes.concat(node.compact_child_nodes)
+          next unless node.is_a?(Prism::CallNode)
+
+          arguments = node.arguments&.arguments || []
+          if SENDS.include?(node.name)
+            first = arguments.first
+            unless first.is_a?(Prism::SymbolNode) || first.is_a?(Prism::StringNode)
+              # A send of a computed name with a further argument may call
+              # the macro with a name the texts do not give. A send of the
+              # name alone cannot fill a required parameter.
+              if arguments.size > 1
+                params.each { |method, names| names.each { unsettled[method][_1] = true } }
+              end
+              next
+            end
+
+            called, given = [first.unescaped, arguments.drop(1)]
+          else
+            called, given = [node.name.to_s, arguments]
+          end
+          names = params[called] or next
+          names.each_with_index do |param, index|
+            argument = given[index]
+            literal = argument.is_a?(Prism::SymbolNode) || argument.is_a?(Prism::StringNode) ? argument.unescaped : nil
+            # A literal that is the placeholder itself would be rewritten
+            # again when the settled names are put back.
+            if literal&.match?(IDENTIFIER) && !literal.match?(/__sigfactory_i\d+__/)
+              held = found[called][param]
+              held << literal if held && !held.include?(literal)
+            else
+              unsettled[called][param] = true
+            end
+          end
+        end
+      end
+      found.each do |method, held|
+        held.each_key { |param| held[param] = nil if unsettled[method][param] || held[param]&.empty? }
+      end
+      found
     end
 
     # Marks in a nesting for any owner and for none.
@@ -176,13 +282,14 @@ module Sigfactory
       hierarchy = Hierarchy.new(trees.map(&:last))
       prepends = [] #: Array[[Definition, Array[String]?]]
       assigned = assigned_constants(trees.map(&:last))
+      macros = interpolated_eval? ? macro_calls(trees.map(&:last)) : {} #: Hash[String, Hash[Symbol, Array[String]?]]
       walks = 0
       loop do
         walks += 1
         found = runners(trees, templates)
         pairs = [] #: Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]]
         prepends = []
-        trees.each { |path, tree| Walk.new(path, tables, found, hierarchy, nil, aliases, pairs, prepends, assigned, code).visit(tree, Scope.new(nesting: [], singleton: false, settled: true, bound: {}, instance: false, own: nil, space: "object")) }
+        trees.each { |path, tree| Walk.new(path, tables, found, hierarchy, nil, aliases, pairs, prepends, assigned, code, macros).visit(tree, Scope.new(nesting: [], singleton: false, settled: true, bound: {}, instance: false, own: nil, space: "object")) }
         seen = alias_map(pairs, procs, code)
         break if seen == aliases || walks == 5
 
@@ -1109,6 +1216,9 @@ end
       # @rbs @assigned: Set[Symbol]
       # @rbs @new_modules: Hash[Symbol, Array[String]]
       # @rbs @code: Array[Symbol]
+      # @rbs @macros: Hash[String, Hash[Symbol, Array[String]?]]
+      # @rbs @def_name: String?
+      # @rbs @def_params: Array[Symbol]
 
       # at is the call whose string this walk reads, where each definition
       # is placed, none of them a def of the file's.
@@ -1122,8 +1232,9 @@ end
       # @rbs prepends: Array[[Definition, Array[String]?]]
       # @rbs assigned: Set[Symbol]
       # @rbs code: Array[Symbol]
-      #: (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]], ?Array[[Definition, Array[String]?]], ?Set[Symbol], ?Array[Symbol]) -> void
-      def initialize(path, tables, found, hierarchy, at = nil, aliases = {}, pairs = [], prepends = [], assigned = Set.new, code = [])
+      # @rbs macros: Hash[String, Hash[Symbol, Array[String]?]]
+      #: (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]], ?Array[[Definition, Array[String]?]], ?Set[Symbol], ?Array[Symbol], ?Hash[String, Hash[Symbol, Array[String]?]]) -> void
+      def initialize(path, tables, found, hierarchy, at = nil, aliases = {}, pairs = [], prepends = [], assigned = Set.new, code = [], macros = {})
         @code = code
         @assigned = assigned
         @prepends = prepends
@@ -1139,6 +1250,7 @@ end
         @found = found
         @hierarchy = hierarchy
         @at = at
+        @macros = macros
         @forwarding = nil
         @objects = Set.new
         @guard = Guard.new(exposures: [], statements: [], loops: false)
@@ -1146,6 +1258,8 @@ end
         @module_function = false
         @call = nil
         @new_modules = {}
+        @def_name = nil
+        @def_params = []
       end
 
       # The bodies that `module_function` with no arguments changes the
@@ -1243,10 +1357,14 @@ end
           body = node.body
           if body
             forwarding, objects, guard, guards, mode = @forwarding, @objects, @guard, @guards, @module_function
+            def_name, def_params = @def_name, @def_params
             @module_function = false
             @forwarding = forwarded(node)
             @objects = objects(node)
             @guard = guard_of([node.parameters, body].compact, body)
+            required = node.parameters&.requireds || []
+            @def_name = node.name.to_s
+            @def_params = required.filter_map { _1.name if _1.is_a?(Prism::RequiredParameterNode) }
             inner = inside(node, scope, owners)
             # A def's literal local is held to the def's guard.
             @guards = guards.merge(inner.bound.keys.to_h { [_1, @guard] })
@@ -1259,6 +1377,8 @@ end
             @guard = guard
             @guards = guards
             @module_function = mode
+            @def_name = def_name
+            @def_params = def_params
           end
           return
         when Prism::AliasMethodNode
@@ -1284,10 +1404,11 @@ end
             owners, side = called == :eval ? [Redefined.here(nesting), false] : body_owners(called, receiver, scope)
             # `eval` runs its text where it stands, the others on their receiver.
             inner = called == :eval ? nesting : nesting + [entry(owners)]
-            parsed = Prism.parse(text.unescaped) if text.is_a?(Prism::StringNode)
+            parsed, rewrite = eval_source(text, called)
             if parsed&.success?
               evaluated = called == :eval ? scope.with(settled: false) : scope.with(nesting: inner, singleton: side, settled: false, instance: false, own: nil, space: "module")
               place = @at || node
+              before = @found.size
               # A string that loads or runs a template runs code too.
               # A string may read any local of the code around it, so where
               # the texts make a template any receiver in it may hold one.
@@ -1295,7 +1416,8 @@ end
               Redefined.runners([[@path, parsed.value]], @code.include?(:result) ? nil : none).each do |each|
                 @found << each.with(offset: place.location.start_offset, line: place.location.start_line)
               end
-              Walk.new(@path, @tables, @found, @hierarchy, place, @aliases, @pairs, @prepends, @assigned, @code).visit(parsed.value, evaluated)
+              Walk.new(@path, @tables, @found, @hierarchy, place, @aliases, @pairs, @prepends, @assigned, @code, @macros).visit(parsed.value, evaluated)
+              rewrite_interpolated(@found, before, rewrite) if rewrite
             else
               # Any other string may reopen any class (`class ::Other`) or
               # define on a named one (`def Other.x`), so it counts on every
@@ -2015,6 +2137,87 @@ end
           end
         end
         bound
+      end
+
+      # The parse of an eval's first argument, and the settled values of
+      # each interpolation when the switch reads an interpolated string.
+      # rewrite is nil when the walk needs no rewrite of placeholder names.
+      # Only class_eval and module_eval are read: instance_eval and eval
+      # run the text on another owner, and the issue's shape is the first two.
+      # @rbs text: Prism::Node
+      # @rbs called: Symbol
+      #: (Prism::Node, Symbol) -> [Prism::ParseResult?, Array[Array[String]]?]
+      def eval_source(text, called)
+        return [Prism.parse(text.unescaped), nil] if text.is_a?(Prism::StringNode)
+        return [nil, nil] unless Redefined.interpolated_eval? && %i[class_eval module_eval].include?(called) && text.is_a?(Prism::InterpolatedStringNode)
+
+        source, slots = Redefined.interpolated_template(text)
+        parsed = Prism.parse(source)
+        return [nil, nil] unless parsed.success?
+
+        rewrite = settled_slots(slots)
+        rewrite ? [parsed, rewrite] : [nil, nil]
+      end
+
+      # The identifier literals each interpolation may write, or nil when
+      # any interpolation is not a settled identifier. A body interpolation
+      # of an unsettled value can write a def the template never showed.
+      # @rbs slots: Array[Prism::Node]
+      #: (Array[Prism::Node]) -> Array[Array[String]]?
+      def settled_slots(slots)
+        values = [] #: Array[Array[String]]
+        slots.each do |slot|
+          held = slot_values(slot) or return
+          values << held
+        end
+        values
+      end
+
+      # The literals a slot may write, from the enclosing method's calls.
+      # @rbs slot: Prism::Node
+      #: (Prism::Node) -> Array[String]?
+      def slot_values(slot)
+        local = Redefined.slot_local(slot) or return
+        return unless @def_params.include?(local) && @def_name
+
+        @macros.dig(@def_name, local)
+      end
+
+      # Put the settled interpolation values back into the names the walk
+      # of a template recorded.
+      # @rbs found: Array[Definition]
+      # @rbs before: Integer
+      # @rbs rewrite: Array[Array[String]]
+      #: (Array[Definition], Integer, Array[Array[String]]) -> void
+      def rewrite_interpolated(found, before, rewrite)
+        (before...found.size).each do |index|
+          definition = found[index]
+          names = definition.names
+          next unless names
+
+          expanded = names.flat_map { expand_name(_1, rewrite) }
+          found[index] = definition.with(names: expanded)
+        end
+      end
+
+      # @rbs name: String | Regexp
+      # @rbs rewrite: Array[Array[String]]
+      #: (String | Regexp, Array[Array[String]]) -> Array[String | Regexp]
+      def expand_name(name, rewrite)
+        return [name] unless name.is_a?(String) && name.include?("__sigfactory_i")
+
+        slots = name.scan(/__sigfactory_i(\d+)__/).flatten.map(&:to_i)
+        return [name] if slots.any? { rewrite[_1].nil? || rewrite[_1].empty? }
+
+        rewrite[slots.first].then do |first|
+          rest = slots.drop(1)
+          first.product(*rest.map { rewrite[_1] }).map do |choice|
+            values = Array(choice)
+            expanded = name.dup
+            slots.each_with_index { |slot, i| expanded = expanded.sub("__sigfactory_i#{slot}__", values[i]) }
+            expanded
+          end
+        end
       end
 
       # @rbs receiver: Prism::Node?

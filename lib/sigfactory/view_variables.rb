@@ -39,8 +39,13 @@ module Sigfactory
   # the chain, that def is an action or an unconditional symbol
   # callback, and Assigned's flow shows the variable written before
   # that call on every path. A call in a class-body block, a module
-  # def, a lambda, or another class keeps the variable untyped. Any
-  # other render outside an action stays untyped with the same reason.
+  # def, a lambda, or another class keeps the variable untyped. A
+  # `send`, `public_send`, `__send__`, or `method` in a controller or
+  # a mailer can reach that method, including a send whose name is
+  # not a literal, so those keep the variable untyped too. A send on
+  # a model, or on a helper's other receiver, cannot call a
+  # controller method. Any other render outside an action stays
+  # untyped with the same reason.
   #
   # SIGFACTORY_HELPER_RENDERS=1 turns on one further shape, off by
   # default so a run without the switch writes what it writes today. A
@@ -1161,12 +1166,73 @@ module Sigfactory
         end
       end
 
-      # Whether a send, a method object, or a call of the name outside
-      # the class family can reach the method.
+      # Whether a send, a method object, or a call of the name can
+      # reach a controller or mailer method. A send in a controller or
+      # a mailer can. A send on a controller or mailer constant from
+      # anywhere can. A send on a model, or on a helper's other
+      # receiver, cannot.
       # @rbs method: Symbol
       #: (Symbol) -> bool
       def opaque_reach?(method)
-        @texts.each_value.any? { |text| opaque_in?(text, method) }
+        names = controller_names
+        @texts.any? do |path, text|
+          if controller_path?(path)
+            opaque_in?(text, method)
+          else
+            opaque_controller_receiver?(text, method, names)
+          end
+        end
+      end
+
+      # Whether this path is a controller or a mailer, whose self can
+      # call the method.
+      # @rbs path: String
+      #: (String) -> bool
+      def controller_path?(path)
+        path.start_with?("app/controllers/", "app/mailers/")
+      end
+
+      # The controller and mailer names a send's receiver can name.
+      # @rbs return: Set[String]
+      #: () -> Set[String]
+      def controller_names
+        @facts.controllers.map { _1.name.delete_prefix("::") }.to_set
+      end
+
+      # Whether a send or a method object in this text names a
+      # controller or mailer constant as its receiver, and can call
+      # the method.
+      # @rbs text: String
+      # @rbs method: Symbol
+      # @rbs names: Set[String]
+      #: (String, Symbol, Set[String]) -> bool
+      def opaque_controller_receiver?(text, method, names)
+        pending = [Prism.parse(text).value] #: Array[Prism::Node]
+        until pending.empty?
+          child = pending.pop or break
+          pending.concat(child.compact_child_nodes)
+          next unless child.is_a?(Prism::CallNode)
+          next unless ClosedWorld::SENDS.include?(child.name) || ClosedWorld::METHOD_OBJECTS.include?(child.name)
+          next unless controller_constant?(child.receiver, names)
+
+          first = child.arguments&.arguments&.first
+          return true unless first.is_a?(Prism::SymbolNode) || first.is_a?(Prism::StringNode)
+          return true if first.unescaped == method.to_s
+        end
+        false
+      end
+
+      # Whether the receiver is a controller or mailer constant.
+      # @rbs receiver: Prism::Node?
+      # @rbs names: Set[String]
+      #: (Prism::Node?, Set[String]) -> bool
+      def controller_constant?(receiver, names)
+        written = case receiver
+                  when Prism::ConstantReadNode, Prism::ConstantPathNode then receiver.slice.delete_prefix("::")
+                  end
+        return false unless written
+
+        names.include?(written) || names.any? { _1.end_with?("::#{written}") }
       end
 
       # Whether a controller, a helper, or a template can reach the

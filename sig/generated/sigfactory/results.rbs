@@ -316,8 +316,12 @@ module Sigfactory
     # it copies, where the text settles that (Outline.aliases). It has no
     # def for the checker to read, and returns what that def returns.
     # @rbs aliases: Hash[[String, String, bool], String]
-    # : (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[String, String], String], ?variables: Array[Variable], ?forwards: Hash[[String, String], [String, String]], ?unforwarded: Hash[[String, String], String], ?class_forwards: Hash[[String, String], [String, String]], ?class_unforwarded: Hash[[String, String], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[String, String], String], ?aliases: Hash[[String, String, bool], String]) -> Array[Decision]
-    def self.decide: (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[ String, String ], String], ?variables: Array[Variable], ?forwards: Hash[[ String, String ], [ String, String ]], ?unforwarded: Hash[[ String, String ], String], ?class_forwards: Hash[[ String, String ], [ String, String ]], ?class_unforwarded: Hash[[ String, String ], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[ String, String ], String], ?aliases: Hash[[ String, String, bool ], String]) -> Array[Decision]
+    # mattr_writers holds the writers Active Support's class-attribute
+    # macros define, where the texts settle that (MattrWriters). Each
+    # returns the argument it stores.
+    # @rbs mattr_writers: Set[[String, String, bool]]
+    # : (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[String, String], String], ?variables: Array[Variable], ?forwards: Hash[[String, String], [String, String]], ?unforwarded: Hash[[String, String], String], ?class_forwards: Hash[[String, String], [String, String]], ?class_unforwarded: Hash[[String, String], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[String, String], String], ?aliases: Hash[[String, String, bool], String], ?mattr_writers: Set[[String, String, bool]]) -> Array[Decision]
+    def self.decide: (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[ String, String ], String], ?variables: Array[Variable], ?forwards: Hash[[ String, String ], [ String, String ]], ?unforwarded: Hash[[ String, String ], String], ?class_forwards: Hash[[ String, String ], [ String, String ]], ?class_unforwarded: Hash[[ String, String ], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[ String, String ], String], ?aliases: Hash[[ String, String, bool ], String], ?mattr_writers: Set[[ String, String, bool ]]) -> Array[Decision]
 
     # One class named from the root, as a type prints it, with whether nil
     # is beside it: `::Parcel`, `::Parcel?`, `::Parcel | nil`.
@@ -357,8 +361,9 @@ module Sigfactory
     # @rbs readers: Hash[[String, String], String]
     # @rbs variables: Hash[[String, String], Variable]
     # @rbs unfollowed: Set[String]
-    # : (Method, Array[Result], Set[String], ?readers: Hash[[String, String], String], ?variables: Hash[[String, String], Variable], ?unfollowed: Set[String]) -> [String?, String?]
-    def self.verdict: (Method, Array[Result], Set[String], ?readers: Hash[[ String, String ], String], ?variables: Hash[[ String, String ], Variable], ?unfollowed: Set[String]) -> [ String?, String? ]
+    # @rbs mattr_writers: Set[[String, String, bool]]
+    # : (Method, Array[Result], Set[String], ?readers: Hash[[String, String], String], ?variables: Hash[[String, String], Variable], ?unfollowed: Set[String], ?mattr_writers: Set[[String, String, bool]]) -> [String?, String?]
+    def self.verdict: (Method, Array[Result], Set[String], ?readers: Hash[[ String, String ], String], ?variables: Hash[[ String, String ], Variable], ?unfollowed: Set[String], ?mattr_writers: Set[[ String, String, bool ]]) -> [ String?, String? ]
 
     # The variables of the classes, from the writes of one round. declared
     # holds the variables (owner, name) a signature already declares, and
@@ -411,8 +416,14 @@ module Sigfactory
     # in: a def of such a module, or of a module it mixes in, writes on the
     # class's objects, so a class's variable takes those writes too.
     # @rbs mixins: Receivers::Hierarchy?
-    # : (Array[Assignment], ?declared: Array[[String, String]], ?modules: Array[String], ?settled: Array[[String, String]], ?related: Hash[String, Array[String]], ?attributes: Array[[String, String]], ?reads: Array[[String, Integer, String, String]], ?before: Array[Variable], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?hosted: Receivers::Hierarchy?, ?mixins: Receivers::Hierarchy?) -> Array[Variable]
-    def self.variables: (Array[Assignment], ?declared: Array[[ String, String ]], ?modules: Array[String], ?settled: Array[[ String, String ]], ?related: Hash[String, Array[String]], ?attributes: Array[[ String, String ]], ?reads: Array[[ String, Integer, String, String ]], ?before: Array[Variable], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?hosted: Receivers::Hierarchy?, ?mixins: Receivers::Hierarchy?) -> Array[Variable]
+    # counted, where the caller gives it (a research switch,
+    # `SIGFACTORY_WRITER_READS=1`), holds each variable whose every store
+    # through an attribute writer is a call the checker saw. The writer
+    # then stores no value those calls do not, and the variable is not
+    # left untyped for the writer.
+    # @rbs counted: Array[[String, String]]
+    # : (Array[Assignment], ?declared: Array[[String, String]], ?modules: Array[String], ?settled: Array[[String, String]], ?related: Hash[String, Array[String]], ?attributes: Array[[String, String]], ?reads: Array[[String, Integer, String, String]], ?before: Array[Variable], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?hosted: Receivers::Hierarchy?, ?mixins: Receivers::Hierarchy?, ?counted: Array[[String, String]]) -> Array[Variable]
+    def self.variables: (Array[Assignment], ?declared: Array[[ String, String ]], ?modules: Array[String], ?settled: Array[[ String, String ]], ?related: Hash[String, Array[String]], ?attributes: Array[[ String, String ]], ?reads: Array[[ String, Integer, String, String ]], ?before: Array[Variable], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?hosted: Receivers::Hierarchy?, ?mixins: Receivers::Hierarchy?, ?counted: Array[[ String, String ]]) -> Array[Variable]
 
     # Whether one class mixes the module in, along one path: one host, a
     # class or a module that is so itself.
@@ -444,8 +455,9 @@ module Sigfactory
     # @rbs ancestors: Hash[String, Array[String]]?
     # @rbs reads: Array[[String, Integer, String, String]]
     # @rbs before: Array[Variable]
-    # : (Array[Variable], Array[Assignment], Array[Assigned::Concern], Receivers::Hierarchy, Array[[String, String]], ?attributes: Array[[String, String]], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?reads: Array[[String, Integer, String, String]], ?before: Array[Variable]) -> Array[Variable]
-    def self.with_concerns: (Array[Variable], Array[Assignment], Array[Assigned::Concern], Receivers::Hierarchy, Array[[ String, String ]], ?attributes: Array[[ String, String ]], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?reads: Array[[ String, Integer, String, String ]], ?before: Array[Variable]) -> Array[Variable]
+    # @rbs counted: Array[[String, String]]
+    # : (Array[Variable], Array[Assignment], Array[Assigned::Concern], Receivers::Hierarchy, Array[[String, String]], ?attributes: Array[[String, String]], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?reads: Array[[String, Integer, String, String]], ?before: Array[Variable], ?counted: Array[[String, String]]) -> Array[Variable]
+    def self.with_concerns: (Array[Variable], Array[Assignment], Array[Assigned::Concern], Receivers::Hierarchy, Array[[ String, String ]], ?attributes: Array[[ String, String ]], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?reads: Array[[ String, Integer, String, String ]], ?before: Array[Variable], ?counted: Array[[ String, String ]]) -> Array[Variable]
 
     # The variables each write reads, by path, line, and the name written.
     # @rbs reads: Array[[String, Integer, String, String]]
@@ -473,6 +485,17 @@ module Sigfactory
     # @rbs reading: Hash[[String, Integer, String], Array[String]]
     # : (Array[Assignment], Hash[[String, Integer, String], Array[String]]) -> Hash[String, Set[String]]
     def self.cycles_of: (Array[Assignment], Hash[[ String, Integer, String ], Array[String]]) -> Hash[String, Set[String]]
+
+    # Whether every class of the family that has the attribute writer is
+    # one whose writer calls were counted. A related class whose writer
+    # was not counted can store a value the counted calls do not.
+    # @rbs owner: String
+    # @rbs name: String
+    # @rbs related: Hash[String, Array[String]]
+    # @rbs attributes: Array[[String, String]]
+    # @rbs counted: Array[[String, String]]
+    # : (String, String, Hash[String, Array[String]], Array[[String, String]], Array[[String, String]]) -> bool
+    def self.counted_writer?: (String, String, Hash[String, Array[String]], Array[[ String, String ]], Array[[ String, String ]]) -> bool
 
     # @rbs writes: Array[Assignment]
     # @rbs in_module: bool

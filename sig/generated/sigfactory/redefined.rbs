@@ -59,6 +59,19 @@ module Sigfactory
     # : (Array[Prism::Node]) -> bool
     def self.code?: (Array[Prism::Node]) -> bool
 
+    # Research (SIGFACTORY_INTERPOLATED_EVAL=1): an interpolated string
+    # given to class_eval or module_eval is read as the defs it writes,
+    # when every interpolation in a def name is a literal identifier from
+    # the calls of the enclosing method. Off, that string still counts as
+    # any name on any owner.
+    # : () -> bool
+    def self.interpolated_eval?: () -> bool
+
+    # A method name the interpolation of a settled call may write: a
+    # letter or underscore, then letters, digits, or underscores. A `?`,
+    # `!`, or `=` stays in the template around the interpolation.
+    IDENTIFIER: Regexp
+
     # Whether a literal string, run as code, can reach no class but the
     # one it runs on: it parses, and names no constant, opens no class or
     # module, defines on no named object, calls nothing on a receiver, and
@@ -66,6 +79,25 @@ module Sigfactory
     # @rbs argument: Prism::Node
     # : (Prism::Node) -> bool
     def self.own_text?: (Prism::Node) -> bool
+
+    # The source of an interpolated string with each interpolation replaced
+    # by a placeholder identifier, and the interpolation nodes in order.
+    # @rbs node: Prism::InterpolatedStringNode
+    # : (Prism::InterpolatedStringNode) -> [String, Array[Prism::Node]]
+    def self.interpolated_template: (Prism::InterpolatedStringNode) -> [ String, Array[Prism::Node] ]
+
+    # The local a slot reads, when it is one local and nothing else.
+    # @rbs slot: Prism::Node
+    # : (Prism::Node) -> Symbol?
+    def self.slot_local: (Prism::Node) -> Symbol?
+
+    # For each method name, the identifier literals every checked call
+    # passes for each required parameter, or nil for that parameter when a
+    # call does not settle it. A computed send on a class may call the
+    # method with a name the texts do not give.
+    # @rbs trees: Array[Prism::Node]
+    # : (Array[Prism::Node]) -> Hash[String, Hash[Symbol, Array[String]?]]
+    def self.macro_calls: (Array[Prism::Node]) -> Hash[String, Hash[Symbol, Array[String]?]]
 
     # Marks in a nesting for any owner and for none.
     ANY: String
@@ -569,6 +601,12 @@ module Sigfactory
 
       @code: Array[Symbol]
 
+      @macros: Hash[String, Hash[Symbol, Array[String]?]]
+
+      @def_name: String?
+
+      @def_params: Array[Symbol]
+
       # at is the call whose string this walk reads, where each definition
       # is placed, none of them a def of the file's.
       # @rbs path: String
@@ -581,8 +619,9 @@ module Sigfactory
       # @rbs prepends: Array[[Definition, Array[String]?]]
       # @rbs assigned: Set[Symbol]
       # @rbs code: Array[Symbol]
-      # : (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]], ?Array[[Definition, Array[String]?]], ?Set[Symbol], ?Array[Symbol]) -> void
-      def initialize: (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[ Array[String | Regexp]?, Array[String | Regexp]? | Symbol ]], ?Array[[ Definition, Array[String]? ]], ?Set[Symbol], ?Array[Symbol]) -> void
+      # @rbs macros: Hash[String, Hash[Symbol, Array[String]?]]
+      # : (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]], ?Array[[Definition, Array[String]?]], ?Set[Symbol], ?Array[Symbol], ?Hash[String, Hash[Symbol, Array[String]?]]) -> void
+      def initialize: (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[ Array[String | Regexp]?, Array[String | Regexp]? | Symbol ]], ?Array[[ Definition, Array[String]? ]], ?Set[Symbol], ?Array[Symbol], ?Hash[String, Hash[Symbol, Array[String]?]]) -> void
 
       # The bodies that `module_function` with no arguments changes the
       # defs of, from the call to the body's end.
@@ -780,6 +819,41 @@ module Sigfactory
       # @rbs table: Prism::ArrayNode
       # : (Prism::BlockNode, Prism::ArrayNode) -> Hash[Symbol, Array[String]]
       def bind: (Prism::BlockNode, Prism::ArrayNode) -> Hash[Symbol, Array[String]]
+
+      # The parse of an eval's first argument, and the settled values of
+      # each interpolation when the switch reads an interpolated string.
+      # rewrite is nil when the walk needs no rewrite of placeholder names.
+      # Only class_eval and module_eval are read: instance_eval and eval
+      # run the text on another owner, and the issue's shape is the first two.
+      # @rbs text: Prism::Node
+      # @rbs called: Symbol
+      # : (Prism::Node, Symbol) -> [Prism::ParseResult?, Array[Array[String]]?]
+      def eval_source: (Prism::Node, Symbol) -> [ Prism::ParseResult?, Array[Array[String]]? ]
+
+      # The identifier literals each interpolation may write, or nil when
+      # any interpolation is not a settled identifier. A body interpolation
+      # of an unsettled value can write a def the template never showed.
+      # @rbs slots: Array[Prism::Node]
+      # : (Array[Prism::Node]) -> Array[Array[String]]?
+      def settled_slots: (Array[Prism::Node]) -> Array[Array[String]]?
+
+      # The literals a slot may write, from the enclosing method's calls.
+      # @rbs slot: Prism::Node
+      # : (Prism::Node) -> Array[String]?
+      def slot_values: (Prism::Node) -> Array[String]?
+
+      # Put the settled interpolation values back into the names the walk
+      # of a template recorded.
+      # @rbs found: Array[Definition]
+      # @rbs before: Integer
+      # @rbs rewrite: Array[Array[String]]
+      # : (Array[Definition], Integer, Array[Array[String]]) -> void
+      def rewrite_interpolated: (Array[Definition], Integer, Array[Array[String]]) -> void
+
+      # @rbs name: String | Regexp
+      # @rbs rewrite: Array[Array[String]]
+      # : (String | Regexp, Array[Array[String]]) -> Array[String | Regexp]
+      def expand_name: (String | Regexp, Array[Array[String]]) -> Array[String | Regexp]
 
       # @rbs receiver: Prism::Node?
       # @rbs scope: Scope

@@ -1,0 +1,89 @@
+# Generated from lib/sigfactory/mattr_writers.rb with RBS::Inline
+
+module Sigfactory
+  # Pure: the checked texts in; the writers Active Support's
+  # `mattr_writer` and `mattr_accessor` define, out. Those writers have no
+  # def the checker reads: the macro builds the def as a string and runs
+  # it with `module_eval`. The generated writer stores its argument and
+  # returns that argument.
+  #
+  # A writer is listed only when every call that can define it is a
+  # literal macro in the class or module body, and nothing in the texts
+  # defines the writer again. A computed name, a replaced macro, a
+  # `thread_mattr` writer, and a writer the texts define stay out.
+  module MattrWriters
+    MACROS: Array[Symbol]
+
+    READERS: Array[Symbol]
+
+    THREAD: Array[Symbol]
+
+    DEFINERS: Array[Symbol]
+
+    NAME: Regexp
+
+    # @rbs texts: Hash[String, String]
+    # : (Hash[String, String]) -> Set[[String, String, bool]]
+    def self.decide: (Hash[String, String]) -> Set[[ String, String, bool ]]
+
+    # @rbs text: String
+    # : (String) -> bool
+    def self.replaced_macro?: (String) -> bool
+
+    # @rbs texts: Hash[String, String]
+    # @rbs owner: String
+    # @rbs name: String
+    # : (Hash[String, String], String, String) -> bool
+    def self.redefined?: (Hash[String, String], String, String) -> bool
+
+    # @rbs node: Prism::Node
+    # @rbs name: String
+    # : (Prism::Node, String) -> bool
+    def self.defines?: (Prism::Node, String) -> bool
+
+    # @rbs text: String
+    # @rbs found: Set[[String, String, bool]]
+    # @rbs refused: Set[String]
+    # : (String, Set[[String, String, bool]], Set[String]) -> void
+    def self.walk: (String, Set[[ String, String, bool ]], Set[String]) -> void
+
+    # @rbs node: Prism::CallNode
+    # : (Prism::CallNode) -> bool
+    def self.send_of_macro?: (Prism::CallNode) -> bool
+
+    # @rbs node: Prism::CallNode
+    # : (Prism::CallNode) -> bool
+    def self.own_receiver?: (Prism::CallNode) -> bool
+
+    # A send that can define a writer on this class: on the class, on
+    # self, or on a receiver the text does not name.
+    # @rbs node: Prism::CallNode
+    # @rbs owner: String
+    # : (Prism::CallNode, String) -> bool
+    def self.reaches_owner?: (Prism::CallNode, String) -> bool
+
+    # The literal names a macro call defines, and whether it also defines
+    # the instance writer. nil when the call does not settle that.
+    # @rbs node: Prism::CallNode
+    # : (Prism::CallNode) -> [Array[String]?, bool]
+    def self.listed: (Prism::CallNode) -> [ Array[String]?, bool ]
+
+    # @rbs node: Prism::Node?
+    # : (Prism::Node?) -> String?
+    def self.literal_name: (Prism::Node?) -> String?
+
+    # @rbs node: Prism::Node?
+    # : (Prism::Node?) { (Prism::Node) -> void } -> void
+    def self.visit: (Prism::Node?) { (Prism::Node) -> void } -> void
+
+    # @rbs node: Prism::Node?
+    # @rbs owner: String?
+    # : (Prism::Node?, String?) { (Prism::Node, String?) -> void } -> void
+    def self.visit_scoped: (Prism::Node?, String?) { (Prism::Node, String?) -> void } -> void
+
+    # @rbs node: Prism::Node
+    # @rbs outer: String?
+    # : (Prism::Node?, String?) -> String?
+    def self.constant_name: (Prism::Node?, String?) -> String?
+  end
+end

@@ -3607,6 +3607,15 @@ module Sigfactory
              !@writer.result_type(@name, method) && @writer.parameter_types(@name, method).empty?
             next "#{head}[Value] (Value) #{block} -> Value"
           end
+          # The class-attribute writer returns the argument it stores. The
+          # rounds still decide the method, so the slot count holds it.
+          if own && ENV["SIGFACTORY_MATTR_WRITER"] == "1" &&
+             method.name.end_with?("=") &&
+             method.parameters.one? && method.parameters.first.kind == "req" &&
+             block == BLOCK && @writer.result_type(@name, method) == "Value"
+            @writer.from_body(@name, method)
+            next "#{head}[Value] (Value) #{block} -> Value"
+          end
           @writer.from_body(@name, method) if own && !initialize
           @writer.from_calls(@name, method) if own
           result = initialize ? "void" : @writer.result_type(@name, method) || "untyped"
@@ -5033,7 +5042,10 @@ module Sigfactory
         methods.reject { written.include?(_1.name) || _1.name.include?("`") }.map do |method|
           owner = @model.class_method_owners[method.name]
           result = (owner && @skeleton.class_method_type(owner, method)) || "untyped"
-          line = define(method.name, ["#{Signatures.parameters(method.parameters)} #{BLOCK} -> #{result}"], owner: owner_of(receiver))
+          # A class-attribute writer returns the argument it stores. The
+          # copy on the relation returns that same argument.
+          signature = result == "Value" ? "[Value] (Value) #{BLOCK} -> Value" : "#{Signatures.parameters(method.parameters)} #{BLOCK} -> #{result}"
+          line = define(method.name, [signature], owner: owner_of(receiver))
           line && "#{forwards_to(owner, method.name)}#{line}"
         end
       end

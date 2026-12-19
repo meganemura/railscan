@@ -232,8 +232,12 @@ module Sigfactory
     # it copies, where the text settles that (Outline.aliases). It has no
     # def for the checker to read, and returns what that def returns.
     # @rbs aliases: Hash[[String, String, bool], String]
-    #: (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[String, String], String], ?variables: Array[Variable], ?forwards: Hash[[String, String], [String, String]], ?unforwarded: Hash[[String, String], String], ?class_forwards: Hash[[String, String], [String, String]], ?class_unforwarded: Hash[[String, String], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[String, String], String], ?aliases: Hash[[String, String, bool], String]) -> Array[Decision]
-    def self.decide(methods, results, in_blocks: [], unfollowed: [], readers: {}, variables: [], forwards: {}, unforwarded: {}, class_forwards: {}, class_unforwarded: {}, delegations: [], undelegated: nil, nil_answers: Set.new, written: {}, aliases: {})
+    # mattr_writers holds the writers Active Support's class-attribute
+    # macros define, where the texts settle that (MattrWriters). Each
+    # returns the argument it stores.
+    # @rbs mattr_writers: Set[[String, String, bool]]
+    #: (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[String, String], String], ?variables: Array[Variable], ?forwards: Hash[[String, String], [String, String]], ?unforwarded: Hash[[String, String], String], ?class_forwards: Hash[[String, String], [String, String]], ?class_unforwarded: Hash[[String, String], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[String, String], String], ?aliases: Hash[[String, String, bool], String], ?mattr_writers: Set[[String, String, bool]]) -> Array[Decision]
+    def self.decide(methods, results, in_blocks: [], unfollowed: [], readers: {}, variables: [], forwards: {}, unforwarded: {}, class_forwards: {}, class_unforwarded: {}, delegations: [], undelegated: nil, nil_answers: Set.new, written: {}, aliases: {}, mattr_writers: Set.new)
       read = results.group_by { [_1.owner, _1.name, _1.singleton] }
       held = variables.to_h { [[_1.owner, _1.name], _1] } #: Hash[[String, String], Variable]
       blocks = in_blocks.to_set
@@ -241,7 +245,7 @@ module Sigfactory
       decided = methods.filter_map do |method|
         next if method.declared || method.overloaded || (method.name == "initialize" && !method.singleton)
 
-        type, reason = verdict(method, read.fetch([method.owner, method.name, method.singleton], []), blocks, readers:, variables: held, unfollowed: reassigned)
+        type, reason = verdict(method, read.fetch([method.owner, method.name, method.singleton], []), blocks, readers:, variables: held, unfollowed: reassigned, mattr_writers:)
         [method, Decision.new(owner: method.owner, name: method.name, singleton: method.singleton, type: type, reason: reason, pure: false)]
       end #: Array[[Method, Decision]]
       types = decided.to_h { |pair| [[pair[0].owner, pair[0].name, pair[0].singleton], pair[1].type] } #: Hash[[String, String, bool], String?]
@@ -431,8 +435,9 @@ module Sigfactory
     # @rbs readers: Hash[[String, String], String]
     # @rbs variables: Hash[[String, String], Variable]
     # @rbs unfollowed: Set[String]
-    #: (Method, Array[Result], Set[String], ?readers: Hash[[String, String], String], ?variables: Hash[[String, String], Variable], ?unfollowed: Set[String]) -> [String?, String?]
-    def self.verdict(method, defs, blocks, readers: {}, variables: {}, unfollowed: Set.new)
+    # @rbs mattr_writers: Set[[String, String, bool]]
+    #: (Method, Array[Result], Set[String], ?readers: Hash[[String, String], String], ?variables: Hash[[String, String], Variable], ?unfollowed: Set[String], ?mattr_writers: Set[[String, String, bool]]) -> [String?, String?]
+    def self.verdict(method, defs, blocks, readers: {}, variables: {}, unfollowed: Set.new, mattr_writers: Set.new)
       left = "so sigfactory leaves its result untyped"
       if method.library
         overridden = "#{method.library}#{method.singleton ? "." : "#"}#{method.name}"
@@ -444,13 +449,16 @@ module Sigfactory
         # app's class gets what the body gives. Both hold when every arm
         # of the body's type is one the declaration's result holds, for
         # each overload a caller may pick.
-        type, reason = verdict(method.with(library: nil, bounds: nil), defs, blocks, readers:, variables:, unfollowed:)
+        type, reason = verdict(method.with(library: nil, bounds: nil), defs, blocks, readers:, variables:, unfollowed:, mattr_writers:)
         return [type, reason] unless type
         return [type, nil] if bounds.all? { fits?(type, _1) }
 
         return [nil, "its result would be `#{type}`, which the result of #{overridden} does not hold for every overload, #{left}"]
       end
       return reader(method, readers.fetch([method.owner, method.name]), variables) if defs.empty? && !method.singleton && readers.key?([method.owner, method.name])
+      # The generated writer returns the argument it stores. The checker
+      # reads no def of it, so the type stands on the macro the texts wrote.
+      return ["Value", nil] if defs.empty? && mattr_writers.include?([method.owner, method.name, method.singleton])
       return [nil, "the checker read no def of it, as with define_method or a file the check does not read, #{left}"] if defs.empty?
       return [nil, "the app's files define it #{defs.size} times, #{left}"] if defs.size > 1
 
@@ -543,8 +551,14 @@ module Sigfactory
     # in: a def of such a module, or of a module it mixes in, writes on the
     # class's objects, so a class's variable takes those writes too.
     # @rbs mixins: Receivers::Hierarchy?
-    #: (Array[Assignment], ?declared: Array[[String, String]], ?modules: Array[String], ?settled: Array[[String, String]], ?related: Hash[String, Array[String]], ?attributes: Array[[String, String]], ?reads: Array[[String, Integer, String, String]], ?before: Array[Variable], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?hosted: Receivers::Hierarchy?, ?mixins: Receivers::Hierarchy?) -> Array[Variable]
-    def self.variables(assignments, declared: [], modules: [], settled: [], related: {}, attributes: [], reads: [], before: [], unchecked: {}, ancestors: nil, hosted: nil, mixins: nil)
+    # counted, where the caller gives it (a research switch,
+    # `SIGFACTORY_WRITER_READS=1`), holds each variable whose every store
+    # through an attribute writer is a call the checker saw. The writer
+    # then stores no value those calls do not, and the variable is not
+    # left untyped for the writer.
+    # @rbs counted: Array[[String, String]]
+    #: (Array[Assignment], ?declared: Array[[String, String]], ?modules: Array[String], ?settled: Array[[String, String]], ?related: Hash[String, Array[String]], ?attributes: Array[[String, String]], ?reads: Array[[String, Integer, String, String]], ?before: Array[Variable], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?hosted: Receivers::Hierarchy?, ?mixins: Receivers::Hierarchy?, ?counted: Array[[String, String]]) -> Array[Variable]
+    def self.variables(assignments, declared: [], modules: [], settled: [], related: {}, attributes: [], reads: [], before: [], unchecked: {}, ancestors: nil, hosted: nil, mixins: nil, counted: [])
       known = declared.to_set
       within = modules.to_set
       external = attributes.to_set
@@ -609,6 +623,7 @@ module Sigfactory
           writer = mixed.map { "::#{_1}" }.find { external.include?([_1, name]) }
         end
         writer ||= [owner, *related.fetch(owner, [])].find { external.include?([_1, name]) }
+        writer = nil if writer && counted_writer?(owner, name, related, attributes, counted)
         # A file the checker gave no answer for may write it with any value.
         unread = unchecked.fetch(name, nil)
         type, reason = if two_paths
@@ -674,8 +689,9 @@ module Sigfactory
     # @rbs ancestors: Hash[String, Array[String]]?
     # @rbs reads: Array[[String, Integer, String, String]]
     # @rbs before: Array[Variable]
-    #: (Array[Variable], Array[Assignment], Array[Assigned::Concern], Receivers::Hierarchy, Array[[String, String]], ?attributes: Array[[String, String]], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?reads: Array[[String, Integer, String, String]], ?before: Array[Variable]) -> Array[Variable]
-    def self.with_concerns(decisions, assignments, concerns, hierarchy, declared, attributes: [], unchecked: {}, ancestors: nil, reads: [], before: [])
+    # @rbs counted: Array[[String, String]]
+    #: (Array[Variable], Array[Assignment], Array[Assigned::Concern], Receivers::Hierarchy, Array[[String, String]], ?attributes: Array[[String, String]], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?reads: Array[[String, Integer, String, String]], ?before: Array[Variable], ?counted: Array[[String, String]]) -> Array[Variable]
+    def self.with_concerns(decisions, assignments, concerns, hierarchy, declared, attributes: [], unchecked: {}, ancestors: nil, reads: [], before: [], counted: [])
       return decisions if concerns.empty?
 
       rows = decisions.to_h { |row| [[row.owner, row.name], row] } #: Hash[[String, String], Variable]
@@ -710,7 +726,7 @@ module Sigfactory
         unread = unchecked.fetch(name, nil)
         reason = if unread
                    "#{unread} names it, and the checker gave no answer for that file, so sigfactory leaves it untyped"
-                 elsif writer
+                 elsif writer && !counted.include?([owner, name])
                    "an attribute writer on #{writer.first} can store other values in #{name}, so sigfactory leaves it untyped"
                  end
         reason ||= callbacks.find { _1.reason }&.reason
@@ -783,6 +799,22 @@ module Sigfactory
         [from, seen]
       end
       reached.to_h { |from, seen| [from, seen.select { reached.fetch(_1, Set.new).include?(from) }.to_set] }
+    end
+
+    # Whether every class of the family that has the attribute writer is
+    # one whose writer calls were counted. A related class whose writer
+    # was not counted can store a value the counted calls do not.
+    # @rbs owner: String
+    # @rbs name: String
+    # @rbs related: Hash[String, Array[String]]
+    # @rbs attributes: Array[[String, String]]
+    # @rbs counted: Array[[String, String]]
+    #: (String, String, Hash[String, Array[String]], Array[[String, String]], Array[[String, String]]) -> bool
+    def self.counted_writer?(owner, name, related, attributes, counted)
+      return false unless counted.include?([owner, name])
+
+      held = attributes.to_set
+      [owner, *related.fetch(owner, [])].none? { |klass| held.include?([klass, name]) && !counted.include?([klass, name]) }
     end
 
     # @rbs writes: Array[Assignment]
