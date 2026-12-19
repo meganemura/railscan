@@ -1382,7 +1382,12 @@ module Sigfactory
         if source && receiver
           unknown_input(source, evidence) || "receiver `#{one_line(source)}` on line #{source.location.line}"
         else
-          "result of `#{call.children[1]}` on line #{call.location.line}"
+          # A method that gives back its block's value, as transaction and
+          # tap's kin do, is untyped when the block's value is, so the
+          # input that made the block's value untyped is the one to name.
+          # Naming the call would blame a library method that has a type.
+          block_input = node.type == :send || node.type == :csend ? nil : unknown_input(node.children.last, evidence)
+          block_input || "result of `#{call.children[1]}` on line #{call.location.line}"
         end
       end
     end

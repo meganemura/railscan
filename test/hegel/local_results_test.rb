@@ -27,6 +27,27 @@ class LocalResultsTest < Minitest::Test
     end
   end
 
+  # A call that gives back its block's value is untyped when the block's
+  # value is, so the input named is the one inside the block. A block whose
+  # value is known leaves the call itself named, and so does a call with no
+  # block.
+  def test_a_block_call_names_the_input_its_block_ends_with
+    project = Sigfactory::Project.new(File.expand_path("../..", __dir__))
+    Hegel.test(test_cases: 50, seed: 17) do |tc|
+      inner = tc.draw(sampled_from(%w[known lost]))
+      shape = tc.draw(sampled_from(["Box.wrap do\nprep\n%s\nend", "wrap { %s }", "wrap(%s)"]))
+      body = Parser::Ruby33.parse(format(shape, inner))
+      evidence = ->(call) { [call.children[1] != :known && call.children[1] != :prep, false] }
+      actual = project.send(:unknown_input, body, evidence)
+      block = !shape.start_with?("wrap(")
+      if block && inner == "lost"
+        assert_equal "result of `lost` on line #{[shape.count("\n"), 1].max}", actual
+      else
+        assert_equal "result of `wrap` on line 1", actual
+      end
+    end
+  end
+
   # Model a checker that keeps bool on the join even when the last arm
   # can be any value.
   class Typing
