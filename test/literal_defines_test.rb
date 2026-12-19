@@ -288,4 +288,55 @@ class LiteralDefinesTest < Minitest::Test
       assert_equal "Value", kept["type"], kept
     end
   end
+
+  def test_a_subclass_mixin_or_define_method_missing_leaves_the_writer_untyped
+    Shop.require!(self)
+    probes = [
+      [<<~ORDER, { "app/models/probe_gift.rb" => <<~RUBY }],
+        class Order
+          attr_accessor :parcel
+        end
+      ORDER
+        class ProbeGift < Order
+          name = :parcel=
+          define_method(name) { |_value| nil } if ENV["PROBE_REPLACE"]
+        end
+      RUBY
+      [<<~ORDER, { "app/models/probe_wrap.rb" => <<~RUBY }],
+        class Order
+          attr_accessor :parcel
+          include ProbeWrap if ENV["PROBE_REPLACE"]
+        end
+      ORDER
+        module ProbeWrap
+          def parcel=(value)
+            nil
+          end
+        end
+      RUBY
+      [<<~ORDER, {}]
+        class Order
+          attr_accessor :parcel
+          define_method(:method_missing) { |*| super }
+        end
+      ORDER
+    ]
+    probes.each do |order, extra|
+      Dir.mktmpdir do |dir|
+        Shop.copy(dir, database: true)
+        File.write(File.join(dir, Sigfactory::Init::CONFIG), "\nSigfactory.types_from_bodies = true\n", mode: "a")
+        File.open(File.join(dir, "app/models/order.rb"), "a") do |file|
+          file.puts
+          file.puts order
+        end
+        extra.each { |path, text| File.write(File.join(dir, path), text) }
+        ENV["SIGFACTORY_LITERAL_DEFINES"] = "1"
+        status, out, err = Shop.sigfactory(dir, "rbs")
+        assert_equal 0, status, [out, err].join
+        writer = JSON.parse(File.read(File.join(dir, ".sigfactory/results.json"))).fetch("methods").find { _1["owner"] == "::Order" && _1["name"] == "parcel=" }
+        refute_equal "Value", writer["type"], writer
+        refute_includes File.read(File.join(dir, "sig/sigfactory/order.rbs")), "def parcel=: [Value]"
+      end
+    end
+  end
 end

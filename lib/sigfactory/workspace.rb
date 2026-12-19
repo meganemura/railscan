@@ -1486,11 +1486,35 @@ module Sigfactory
       return Set.new unless ENV["SIGFACTORY_LITERAL_DEFINES"] == "1"
 
       texts = checked.select { _1.end_with?(".rb") }.to_h { |path| [path, File.read(File.join(@root, path), encoding: "UTF-8")] }
-      missing, replaced, open_owners, open_names, open_all, prepended = writer_replacements(texts)
+      missing, replaced, open_owners, open_names, open_all, prepended, mixins = writer_replacements(texts)
       return Set.new if open_all
 
+      spaces = [*facts.namespaces, *outlines(facts, checked)]
+      known = spaces.to_set { _1.name.delete_prefix("::") }
+      defined = Hash.new { |hash, key| hash[key] = Set.new } #: Hash[String, Set[String]]
+      texts.each_value do |text|
+        Outline.of(text, hooks: HOOKS).each do |space|
+          space.defined_methods.each { defined[space.name.delete_prefix("::")] << _1.name }
+        end
+        Outline.attribute_writers(text, hooks: HOOKS).each do |owner, variable|
+          defined[owner.delete_prefix("::")] << "#{variable.delete_prefix("@")}="
+        end
+      end
+      mixins.each do |owner, path, settled|
+        target = owner && absolute_owner(owner)
+        mod = resolve_mixin(path, owner, known)
+        if target.nil? || !settled || mod.nil?
+          target ? open_owners << target : open_all = true
+          next
+        end
+
+        defined.fetch(mod, Set.new).each { |name| replaced << [target, name] }
+      end
+      return Set.new if open_all
+
+      parents, children = writer_hierarchy(spaces)
       live = Set.new #: Set[[String, String]]
-      [*facts.namespaces, *outlines(facts, checked)].each do |space|
+      spaces.each do |space|
         space.defined_methods.each do |method|
           live << ["::#{space.name.delete_prefix("::")}", method.name] if method.attribute_writer && !method.singleton
         end
@@ -1502,28 +1526,33 @@ module Sigfactory
         end
       end
       named.select do |owner, name|
-        live.include?([owner, name]) && !missing.include?(owner.delete_prefix("::")) &&
-          !replaced.include?([owner, name]) && !open_owners.include?(owner) && !open_names.include?(name) &&
-          !prepended.include?(owner.split("::").last.to_s)
+        kin = writer_kin(owner.delete_prefix("::"), parents, children)
+        live.include?([owner, name]) && kin.none? { missing.include?(_1) || replaced.include?([absolute_owner(_1), "method_missing"]) } &&
+          kin.none? { replaced.include?([absolute_owner(_1), name]) || open_owners.include?(absolute_owner(_1)) } &&
+          !open_names.include?(name) && kin.none? { prepended.include?(_1.split("::").last.to_s) }
       end.to_set
     end
 
     DEFINERS = %w[define_method define_singleton_method] #: Array[String]
     SENDS = %i[send public_send __send__] #: Array[Symbol]
     EVALS = %i[class_eval module_eval class_exec module_exec] #: Array[Symbol]
+    MIXINS = %w[include prepend extend] #: Array[String]
+    UNSETTLED = [Prism::IfNode, Prism::UnlessNode, Prism::CaseNode, Prism::WhileNode, Prism::UntilNode,
+                 Prism::ForNode, Prism::RescueNode, Prism::BlockNode, Prism::LambdaNode, Prism::DefNode] #: Array[singleton(Prism::Node)]
 
     # What the checked texts can still do to a writer: method_missing
     # owners, replaced [owner, name] pairs, owners or names a computed
     # replacement can reach, whether every writer is open, and prepended
     # class names.
     # @rbs texts: Hash[String, String]
-    #: (Hash[String, String]) -> [Set[String], Set[[String, String]], Set[String], Set[String], bool, Array[String]]
+    #: (Hash[String, String]) -> [Set[String], Set[[String, String]], Set[String], Set[String], bool, Array[String], Array[[String?, String?, bool]]]
     def writer_replacements(texts)
       missing = Set.new #: Set[String]
       replaced = Set.new #: Set[[String, String]]
       open_owners = Set.new #: Set[String]
       open_names = Set.new #: Set[String]
       open_all = false
+      mixins = [] #: Array[[String?, String?, bool]]
       prepended = texts.each_value.flat_map { Outline.prepended(_1) }.uniq
       texts.each_value do |text|
         parsed = Prism.parse(text)
@@ -1532,9 +1561,9 @@ module Sigfactory
           next
         end
 
-        walk_writer_replacements(parsed.value, nil, missing, replaced, open_owners, open_names) { open_all = true }
+        walk_writer_replacements(parsed.value, nil, true, missing, replaced, open_owners, open_names, mixins) { open_all = true }
       end
-      [missing, replaced, open_owners, open_names, open_all, prepended]
+      [missing, replaced, open_owners, open_names, open_all, prepended, mixins]
     end
 
     # @rbs node: Prism::Node
@@ -1543,13 +1572,13 @@ module Sigfactory
     # @rbs replaced: Set[[String, String]]
     # @rbs open_owners: Set[String]
     # @rbs open_names: Set[String]
-    #: (Prism::Node, String?, Set[String], Set[[String, String]], Set[String], Set[String]) { () -> void } -> void
-    def walk_writer_replacements(node, owner, missing, replaced, open_owners, open_names, &open_all)
+    #: (Prism::Node, String?, bool, Set[String], Set[[String, String]], Set[String], Set[String], Array[[String?, String?, bool]]) { () -> void } -> void
+    def walk_writer_replacements(node, owner, settled, missing, replaced, open_owners, open_names, mixins, &open_all)
       case node
       when Prism::ClassNode, Prism::ModuleNode
         name = Outline.written(node.constant_path)
         inner = name && (name.start_with?("::") || owner.nil? ? name.delete_prefix("::") : "#{owner}::#{name}")
-        node.compact_child_nodes.each { walk_writer_replacements(_1, inner, missing, replaced, open_owners, open_names, &open_all) }
+        node.compact_child_nodes.each { walk_writer_replacements(_1, inner, settled, missing, replaced, open_owners, open_names, mixins, &open_all) }
         return
       when Prism::DefNode
         if node.name == :method_missing
@@ -1558,20 +1587,21 @@ module Sigfactory
       when Prism::AliasMethodNode
         note_alias(owner, Outline.literal_name(node.new_name), Outline.literal_name(node.old_name), open_owners, replaced, &open_all)
       when Prism::CallNode
-        note_writer_call(node, owner, open_owners, open_names, replaced, &open_all)
+        note_writer_call(node, owner, settled, open_owners, open_names, replaced, mixins, &open_all)
         block = node.block
         if EVALS.include?(node.name) && block.is_a?(Prism::BlockNode)
           target = receiver_name(node.receiver, owner)
           node.compact_child_nodes.each do |child|
             next if child.equal?(block)
 
-            walk_writer_replacements(child, owner, missing, replaced, open_owners, open_names, &open_all)
+            walk_writer_replacements(child, owner, settled, missing, replaced, open_owners, open_names, mixins, &open_all)
           end
-          block.compact_child_nodes.each { walk_writer_replacements(_1, target, missing, replaced, open_owners, open_names, &open_all) }
+          block.compact_child_nodes.each { walk_writer_replacements(_1, target, false, missing, replaced, open_owners, open_names, mixins, &open_all) }
           return
         end
       end
-      node.compact_child_nodes.each { walk_writer_replacements(_1, owner, missing, replaced, open_owners, open_names, &open_all) }
+      inner = settled && UNSETTLED.none? { node.is_a?(_1) }
+      node.compact_child_nodes.each { walk_writer_replacements(_1, owner, inner, missing, replaced, open_owners, open_names, mixins, &open_all) }
     end
 
     # @rbs node: Prism::CallNode
@@ -1579,13 +1609,15 @@ module Sigfactory
     # @rbs open_owners: Set[String]
     # @rbs open_names: Set[String]
     # @rbs replaced: Set[[String, String]]
-    #: (Prism::CallNode, String?, Set[String], Set[String], Set[[String, String]]) { () -> void } -> void
-    def note_writer_call(node, owner, open_owners, open_names, replaced, &open_all)
+    #: (Prism::CallNode, String?, bool, Set[String], Set[String], Set[[String, String]], Array[[String?, String?, bool]]) { () -> void } -> void
+    def note_writer_call(node, owner, settled, open_owners, open_names, replaced, mixins, &open_all)
       args = node.arguments&.arguments || []
       if DEFINERS.include?(node.name.to_s)
         note_define(receiver_name(node.receiver, owner), Outline.literal_name(args.first), open_owners, open_names, replaced, &open_all)
       elsif node.name == :alias_method
         note_alias(receiver_name(node.receiver, owner), Outline.literal_name(args[0]), Outline.literal_name(args[1]), open_owners, replaced, &open_all)
+      elsif MIXINS.include?(node.name.to_s)
+        note_mixin(receiver_name(node.receiver, owner), args, settled, mixins, open_owners, &open_all)
       elsif SENDS.include?(node.name)
         sent = Outline.literal_name(args.first)
         if sent.nil?
@@ -1595,6 +1627,8 @@ module Sigfactory
           note_define(receiver_name(node.receiver, owner), Outline.literal_name(args[1]), open_owners, open_names, replaced, &open_all)
         elsif sent == "alias_method"
           note_alias(receiver_name(node.receiver, owner), Outline.literal_name(args[1]), Outline.literal_name(args[2]), open_owners, replaced, &open_all)
+        elsif MIXINS.include?(sent)
+          note_mixin(receiver_name(node.receiver, owner), args.drop(1), settled, mixins, open_owners, &open_all)
         end
       end
     end
@@ -1606,7 +1640,9 @@ module Sigfactory
     # @rbs replaced: Set[[String, String]]
     #: (String?, String?, Set[String], Set[String], Set[[String, String]]) { () -> void } -> void
     def note_define(target, name, open_owners, open_names, replaced, &open_all)
-      if name
+      if name == "method_missing"
+        target ? open_owners << absolute_owner(target) : open_all.call
+      elsif name
         target ? replaced << [absolute_owner(target), name] : open_names << name
       elsif target
         open_owners << absolute_owner(target)
@@ -1637,6 +1673,9 @@ module Sigfactory
     #: (Prism::Node?, String?) -> String?
     def receiver_name(receiver, owner)
       return owner if receiver.nil? || receiver.is_a?(Prism::SelfNode)
+      if receiver.is_a?(Prism::CallNode) && receiver.name == :singleton_class
+        return receiver_name(receiver.receiver, owner)
+      end
 
       Outline.written(receiver)&.delete_prefix("::")
     end
@@ -1644,6 +1683,88 @@ module Sigfactory
     # @rbs name: String
     #: (String) -> String
     def absolute_owner(name) = name.start_with?("::") ? name : "::#{name}"
+
+    # @rbs target: String?
+    # @rbs args: Array[Prism::Node]
+    # @rbs settled: bool
+    # @rbs mixins: Array[[String?, String?, bool]]
+    # @rbs open_owners: Set[String]
+    #: (String?, Array[Prism::Node], bool, Array[[String?, String?, bool]], Set[String]) { () -> void } -> void
+    def note_mixin(target, args, settled, mixins, open_owners, &open_all)
+      if args.empty? || args.any? { Outline.written(_1).nil? }
+        target ? open_owners << absolute_owner(target) : open_all.call
+        return
+      end
+
+      args.each { mixins << [target, Outline.written(_1), settled] }
+    end
+
+    # @rbs path: String?
+    # @rbs owner: String?
+    # @rbs known: Set[String]
+    #: (String?, String?, Set[String]) -> String?
+    def resolve_mixin(path, owner, known)
+      return nil unless path
+
+      written = path.delete_prefix("::")
+      return written if known.include?(written)
+
+      if owner
+        parts = owner.split("::")
+        while parts.any?
+          candidate = "#{parts.join("::")}::#{written}"
+          return candidate if known.include?(candidate)
+
+          parts.pop
+        end
+      end
+      found = known.select { _1 == written || _1.end_with?("::#{written}") }
+      found.one? ? found.first : nil
+    end
+
+    # @rbs spaces: Array[Facts::Namespace | Outline::Namespace]
+    #: (Array[Facts::Namespace | Outline::Namespace]) -> [Hash[String, String], Hash[String, Array[String]]]
+    def writer_hierarchy(spaces)
+      parents = {} #: Hash[String, String]
+      children = Hash.new { |hash, key| hash[key] = [] } #: Hash[String, Array[String]]
+      spaces.each do |space|
+        name = space.name.delete_prefix("::")
+        parent = space.superclass
+        parent = parent.is_a?(Outline::Reference) ? parent.path : parent
+        next unless parent
+
+        parent = parent.delete_prefix("::")
+        parents[name] ||= parent
+        children[parent] << name unless children[parent].include?(name)
+      end
+      [parents, children]
+    end
+
+    # @rbs name: String
+    # @rbs parents: Hash[String, String]
+    # @rbs children: Hash[String, Array[String]]
+    #: (String, Hash[String, String], Hash[String, Array[String]]) -> Array[String]
+    def writer_kin(name, parents, children)
+      found = [name] #: Array[String]
+      current = name
+      while (parent = parents[current])
+        break if found.include?(parent)
+
+        found << parent
+        current = parent
+      end
+      queue = [name]
+      until queue.empty?
+        current = queue.shift
+        children.fetch(current, []).each do |child|
+          next if found.include?(child)
+
+          found << child
+          queue << child
+        end
+      end
+      found
+    end
 
     # The lines where the checker reads self as a record that may not be
     # saved, by path, as Project#unsaved_at takes them.

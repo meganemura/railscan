@@ -557,13 +557,17 @@ module Sigfactory
 
     EVALS: Array[Symbol]
 
+    MIXINS: Array[String]
+
+    UNSETTLED: Array[singleton(Prism::Node)]
+
     # What the checked texts can still do to a writer: method_missing
     # owners, replaced [owner, name] pairs, owners or names a computed
     # replacement can reach, whether every writer is open, and prepended
     # class names.
     # @rbs texts: Hash[String, String]
-    # : (Hash[String, String]) -> [Set[String], Set[[String, String]], Set[String], Set[String], bool, Array[String]]
-    def writer_replacements: (Hash[String, String]) -> [ Set[String], Set[[ String, String ]], Set[String], Set[String], bool, Array[String] ]
+    # : (Hash[String, String]) -> [Set[String], Set[[String, String]], Set[String], Set[String], bool, Array[String], Array[[String?, String?, bool]]]
+    def writer_replacements: (Hash[String, String]) -> [ Set[String], Set[[ String, String ]], Set[String], Set[String], bool, Array[String], Array[[ String?, String?, bool ]] ]
 
     # @rbs node: Prism::Node
     # @rbs owner: String?
@@ -571,16 +575,16 @@ module Sigfactory
     # @rbs replaced: Set[[String, String]]
     # @rbs open_owners: Set[String]
     # @rbs open_names: Set[String]
-    # : (Prism::Node, String?, Set[String], Set[[String, String]], Set[String], Set[String]) { () -> void } -> void
-    def walk_writer_replacements: (Prism::Node, String?, Set[String], Set[[ String, String ]], Set[String], Set[String]) { () -> void } -> void
+    # : (Prism::Node, String?, bool, Set[String], Set[[String, String]], Set[String], Set[String], Array[[String?, String?, bool]]) { () -> void } -> void
+    def walk_writer_replacements: (Prism::Node, String?, bool, Set[String], Set[[ String, String ]], Set[String], Set[String], Array[[ String?, String?, bool ]]) { () -> void } -> void
 
     # @rbs node: Prism::CallNode
     # @rbs owner: String?
     # @rbs open_owners: Set[String]
     # @rbs open_names: Set[String]
     # @rbs replaced: Set[[String, String]]
-    # : (Prism::CallNode, String?, Set[String], Set[String], Set[[String, String]]) { () -> void } -> void
-    def note_writer_call: (Prism::CallNode, String?, Set[String], Set[String], Set[[ String, String ]]) { () -> void } -> void
+    # : (Prism::CallNode, String?, bool, Set[String], Set[String], Set[[String, String]], Array[[String?, String?, bool]]) { () -> void } -> void
+    def note_writer_call: (Prism::CallNode, String?, bool, Set[String], Set[String], Set[[ String, String ]], Array[[ String?, String?, bool ]]) { () -> void } -> void
 
     # @rbs target: String?
     # @rbs name: String?
@@ -606,6 +610,30 @@ module Sigfactory
     # @rbs name: String
     # : (String) -> String
     def absolute_owner: (String) -> String
+
+    # @rbs target: String?
+    # @rbs args: Array[Prism::Node]
+    # @rbs settled: bool
+    # @rbs mixins: Array[[String?, String?, bool]]
+    # @rbs open_owners: Set[String]
+    # : (String?, Array[Prism::Node], bool, Array[[String?, String?, bool]], Set[String]) { () -> void } -> void
+    def note_mixin: (String?, Array[Prism::Node], bool, Array[[ String?, String?, bool ]], Set[String]) { () -> void } -> void
+
+    # @rbs path: String?
+    # @rbs owner: String?
+    # @rbs known: Set[String]
+    # : (String?, String?, Set[String]) -> String?
+    def resolve_mixin: (String?, String?, Set[String]) -> String?
+
+    # @rbs spaces: Array[Facts::Namespace | Outline::Namespace]
+    # : (Array[Facts::Namespace | Outline::Namespace]) -> [Hash[String, String], Hash[String, Array[String]]]
+    def writer_hierarchy: (Array[Facts::Namespace | Outline::Namespace]) -> [ Hash[String, String], Hash[String, Array[String]] ]
+
+    # @rbs name: String
+    # @rbs parents: Hash[String, String]
+    # @rbs children: Hash[String, Array[String]]
+    # : (String, Hash[String, String], Hash[String, Array[String]]) -> Array[String]
+    def writer_kin: (String, Hash[String, String], Hash[String, Array[String]]) -> Array[String]
 
     # The lines where the checker reads self as a record that may not be
     # saved, by path, as Project#unsaved_at takes them.
