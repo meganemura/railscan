@@ -138,6 +138,41 @@ module Sigfactory
     # : (Hash[String, String]) -> Hash[[String, Integer], String]
     def self.places: (Hash[String, String]) -> Hash[[ String, Integer ], String]
 
+    # Templates that run their text as Ruby: ERB's and Erubi's.
+    TEMPLATES: Regexp
+
+    # The calls that run text as Ruby by a name other than eval's, each a
+    # definition of any name on any owner: an instruction sequence's eval
+    # (`RubyVM::InstructionSequence.compile(text).eval`), a template's
+    # result, run, or def_method where the texts name a template class, and
+    # a `load` of a path the text does not settle (Kernel#load, which
+    # Marshal's load is not), which runs a file again each time, and may
+    # run one that no text is, as a script; each by a send of its literal
+    # name too. A require loads a library file once: one of the texts is
+    # read where it is, and another is code outside the texts, which no
+    # rule here reads.
+    # @rbs trees: Array[[String, Prism::Node]]
+    # : (Array[[String, Prism::Node]]) -> Array[Definition]
+    def self.runners: (Array[[ String, Prism::Node ]]) -> Array[Definition]
+
+    # Whether a call on receiver reaches Kernel#load, which is private:
+    # with no receiver, on self, or on Kernel itself. Marshal's, YAML's,
+    # and JSON's load read data, not code.
+    # @rbs receiver: Prism::Node?
+    # : (Prism::Node?) -> bool
+    def self.kernel?: (Prism::Node?) -> bool
+
+    # Whether a path argument is one the text does not settle.
+    # @rbs node: Prism::Node?
+    # : (Prism::Node?) -> bool
+    def self.computed?: (Prism::Node?) -> bool
+
+    # The name a literal symbol or string gives, else nil: a send of a
+    # computed name is any call already.
+    # @rbs node: Prism::Node?
+    # : (Prism::Node?) -> Symbol?
+    def self.literal_name: (Prism::Node?) -> Symbol?
+
     # The constants written once in all the texts, each to a frozen
     # literal array, by name. A constant written twice, anywhere,
     # settles nothing.

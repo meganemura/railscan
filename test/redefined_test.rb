@@ -124,6 +124,12 @@ class RedefinedTest < Minitest::Test
   end
   # Each case leaves the def at line 2 to a later definition Ruby keeps.
   REPLACED = {
+    "eval of an instruction sequence" => "class Box\n  def x = 1\nend\nRubyVM::InstructionSequence.compile(code).eval\n",
+    "result of a template" => "class Box\n  def x = 1\nend\nERB.new(code).result\n",
+    "load of a computed path" => "class Box\n  def x = 1\nend\nload File.join(dir, name)\n",
+    "send of load of a computed path" => "class Box\n  def x = 1\nend\nKernel.send(:load, path)\n",
+    "def_method of a template" => "class Box\n  def x = 1\nend\nERB.new(code).def_method(Box, :x)\n",
+    "send of eval of an instruction sequence" => "class Box\n  def x = 1\nend\nRubyVM::InstructionSequence.compile(code).send(:eval)\n",
     "singleton_class.define_method" => "class Box\n  def self.x = 1\nend\nBox.singleton_class.define_method(:x) { 2 }\n",
     "singleton_class.send" => "class Box\n  def self.x = 1\nend\nBox.singleton_class.send(:define_method, :x) { 2 }\n",
     "def on the constant" => "class Box\n  def self.x = 1\nend\ndef Box.x = 2\n",
@@ -157,6 +163,9 @@ class RedefinedTest < Minitest::Test
   # The same macros leave other names, the other side, and defs after
   # them alone.
   KEPT = {
+    "require of a literal path" => "class Box\n  def x = 1\nend\nrequire \"json\"\n",
+    "result with no template" => "class Box\n  def x = 1\nend\nreport.result\n",
+    "load of data" => "class Box\n  def x = 1\nend\nMarshal.load(data)\n",
     "delegate of another name" => "class Box\n  def x = 1\n  delegate :y, to: :other\nend\n",
     "delegate with another prefix" => "class Box\n  def x = 1\n  delegate :x, to: :other, prefix: :mine\nend\n",
     "attr on the singleton class of another" => "class Box\n  def self.x = 1\nend\nCrate.singleton_class.define_method(:x) { 2 }\n",

@@ -92,7 +92,7 @@ module Sigfactory
         trees << [path, result.value] if result.success?
       end
       tables = tables(trees.map(&:last))
-      found = [] #: Array[Definition]
+      found = runners(trees) #: Array[Definition]
       trees.each { |path, tree| Walk.new(path, tables, found).visit(tree, Scope.new(nesting: [], singleton: false, settled: true, bound: {}, instance: false)) }
       reasons = {} #: Hash[[String, Integer], String]
       found.select(&:def).each do |mine|
@@ -103,6 +103,79 @@ module Sigfactory
         reasons[[mine.path, mine.line]] ||= why
       end
       reasons
+    end
+
+    # Templates that run their text as Ruby: ERB's and Erubi's.
+    TEMPLATES = /\b(?:ERB|Erubi|Erubis)\b/ #: Regexp
+    # The calls that run text as Ruby by a name other than eval's, each a
+    # definition of any name on any owner: an instruction sequence's eval
+    # (`RubyVM::InstructionSequence.compile(text).eval`), a template's
+    # result, run, or def_method where the texts name a template class, and
+    # a `load` of a path the text does not settle (Kernel#load, which
+    # Marshal's load is not), which runs a file again each time, and may
+    # run one that no text is, as a script; each by a send of its literal
+    # name too. A require loads a library file once: one of the texts is
+    # read where it is, and another is code outside the texts, which no
+    # rule here reads.
+    # @rbs trees: Array[[String, Prism::Node]]
+    #: (Array[[String, Prism::Node]]) -> Array[Definition]
+    def self.runners(trees)
+      templates = trees.any? { |_, tree| tree.slice.match?(TEMPLATES) }
+      found = [] #: Array[Definition]
+      trees.each do |path, tree|
+        nodes = [tree] #: Array[Prism::Node]
+        nodes.each do |node|
+          nodes.concat(node.compact_child_nodes)
+          next unless node.is_a?(Prism::CallNode)
+
+          arguments = node.arguments&.arguments || []
+          name = node.name
+          # A send of a literal name is the call of that name.
+          sent = ""
+          if %i[send __send__ public_send].include?(name) && (literal = literal_name(arguments.first))
+            sent = "#{name} of "
+            name = literal
+            arguments = arguments.drop(1)
+          end
+          label = case name
+                  when :eval then "eval of an instruction sequence" if arguments.empty? && node.receiver
+                  when :result, :run, :result_with_hash, :def_method, :def_class, :def_module then "#{name} of a template" if templates && node.receiver
+                  when :load then "load of a computed path" if kernel?(node.receiver) && computed?(arguments.first)
+                  end
+          next unless label
+
+          label = "#{sent}#{label}"
+
+          found << Definition.new(path:, offset: node.location.start_offset, line: node.location.start_line, owners: nil, singleton: nil,
+                                  names: nil, label:, settled: false, def: false)
+        end
+      end
+      found
+    end
+
+    # Whether a call on receiver reaches Kernel#load, which is private:
+    # with no receiver, on self, or on Kernel itself. Marshal's, YAML's,
+    # and JSON's load read data, not code.
+    # @rbs receiver: Prism::Node?
+    #: (Prism::Node?) -> bool
+    def self.kernel?(receiver)
+      receiver.nil? || receiver.is_a?(Prism::SelfNode) ||
+        (receiver.is_a?(Prism::ConstantReadNode) || receiver.is_a?(Prism::ConstantPathNode)) && receiver.slice.delete_prefix("::") == "Kernel"
+    end
+
+    # Whether a path argument is one the text does not settle.
+    # @rbs node: Prism::Node?
+    #: (Prism::Node?) -> bool
+    def self.computed?(node)
+      !node.nil? && !node.is_a?(Prism::StringNode)
+    end
+
+    # The name a literal symbol or string gives, else nil: a send of a
+    # computed name is any call already.
+    # @rbs node: Prism::Node?
+    #: (Prism::Node?) -> Symbol?
+    def self.literal_name(node)
+      node.unescaped.to_sym if node.is_a?(Prism::SymbolNode) || node.is_a?(Prism::StringNode)
     end
 
     # The constants written once in all the texts, each to a frozen
