@@ -316,8 +316,12 @@ module Sigfactory
     # it copies, where the text settles that (Outline.aliases). It has no
     # def for the checker to read, and returns what that def returns.
     # @rbs aliases: Hash[[String, String, bool], String]
-    # : (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[String, String], String], ?variables: Array[Variable], ?forwards: Hash[[String, String], [String, String]], ?unforwarded: Hash[[String, String], String], ?class_forwards: Hash[[String, String], [String, String]], ?class_unforwarded: Hash[[String, String], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[String, String], String], ?aliases: Hash[[String, String, bool], String]) -> Array[Decision]
-    def self.decide: (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[ String, String ], String], ?variables: Array[Variable], ?forwards: Hash[[ String, String ], [ String, String ]], ?unforwarded: Hash[[ String, String ], String], ?class_forwards: Hash[[ String, String ], [ String, String ]], ?class_unforwarded: Hash[[ String, String ], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[ String, String ], String], ?aliases: Hash[[ String, String, bool ], String]) -> Array[Decision]
+    # mattr_writers holds the writers Active Support's class-attribute
+    # macros define, where the texts settle that (MattrWriters). Each
+    # returns the argument it stores.
+    # @rbs mattr_writers: Set[[String, String, bool]]
+    # : (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[String, String], String], ?variables: Array[Variable], ?forwards: Hash[[String, String], [String, String]], ?unforwarded: Hash[[String, String], String], ?class_forwards: Hash[[String, String], [String, String]], ?class_unforwarded: Hash[[String, String], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[String, String], String], ?aliases: Hash[[String, String, bool], String], ?mattr_writers: Set[[String, String, bool]]) -> Array[Decision]
+    def self.decide: (Array[Method], Array[Result], ?in_blocks: Array[String], ?unfollowed: Array[String], ?readers: Hash[[ String, String ], String], ?variables: Array[Variable], ?forwards: Hash[[ String, String ], [ String, String ]], ?unforwarded: Hash[[ String, String ], String], ?class_forwards: Hash[[ String, String ], [ String, String ]], ?class_unforwarded: Hash[[ String, String ], String], ?delegations: Array[Delegation], ?undelegated: String?, ?nil_answers: Set[String], ?written: Hash[[ String, String ], String], ?aliases: Hash[[ String, String, bool ], String], ?mattr_writers: Set[[ String, String, bool ]]) -> Array[Decision]
 
     # One class named from the root, as a type prints it, with whether nil
     # is beside it: `::Parcel`, `::Parcel?`, `::Parcel | nil`.
@@ -357,8 +361,9 @@ module Sigfactory
     # @rbs readers: Hash[[String, String], String]
     # @rbs variables: Hash[[String, String], Variable]
     # @rbs unfollowed: Set[String]
-    # : (Method, Array[Result], Set[String], ?readers: Hash[[String, String], String], ?variables: Hash[[String, String], Variable], ?unfollowed: Set[String]) -> [String?, String?]
-    def self.verdict: (Method, Array[Result], Set[String], ?readers: Hash[[ String, String ], String], ?variables: Hash[[ String, String ], Variable], ?unfollowed: Set[String]) -> [ String?, String? ]
+    # @rbs mattr_writers: Set[[String, String, bool]]
+    # : (Method, Array[Result], Set[String], ?readers: Hash[[String, String], String], ?variables: Hash[[String, String], Variable], ?unfollowed: Set[String], ?mattr_writers: Set[[String, String, bool]]) -> [String?, String?]
+    def self.verdict: (Method, Array[Result], Set[String], ?readers: Hash[[ String, String ], String], ?variables: Hash[[ String, String ], Variable], ?unfollowed: Set[String], ?mattr_writers: Set[[ String, String, bool ]]) -> [ String?, String? ]
 
     # The variables of the classes, from the writes of one round. declared
     # holds the variables (owner, name) a signature already declares, and
