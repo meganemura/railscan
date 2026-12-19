@@ -1,0 +1,23 @@
+class PermitPathController < ActionController::Base
+  alias_method :install, :params=
+
+  def clean
+    params.permit(:x)
+  end
+
+  def known_hash
+    install({ x: 1 })
+    clean
+  end
+
+  def external(value)
+    install(value)
+    clean
+  end
+
+  def unknown_write
+    install({ x: 1 })
+    yield self
+    clean
+  end
+end

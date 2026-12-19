@@ -1,0 +1,17 @@
+::Authentication::ClassMethods#require_unauthenticated_access
+::Authentication::ClassMethods#allow_unauthenticated_access
+::Authentication::ClassMethods#allow_read_only_token_access
+::Book::Accessable::ClassMethods#accessable_or_published
+::Book::Accessable::ClassMethods#accessable_or_published_books
+::Positionable::ClassMethods#positioned_within
+::Leaf::Searchable::ClassMethods#reindex_all
+::Leaf::Searchable::ClassMethods#sanitize_query_syntax
+::Leaf::Searchable::ClassMethods#search
+::Leaf::Searchable::ClassMethods#with_search_results_for
+::Leaf::Searchable::ClassMethods#remove_invalid_search_characters
+::Leaf::Searchable::ClassMethods#quote_query_tokens
+::Oauth::Client::MetadataDocument::ClassMethods#resolve
+::Oauth::Scoped::ClassMethods#normalize_scope
+::Oauth::Scoped::ClassMethods#without_admin
+::Oauth::Scoped::ClassMethods#grantable_scope
+::User::Transferable::ClassMethods#find_by_transfer_id

@@ -1,0 +1,38 @@
+method	prior
+::AboutController#about	nil
+::ApplicationHelper#filtered_tags	::Tag::ActiveRecord_Relation
+::Comment#confidence_for	::BigDecimal | ::Integer
+::Domain#find_or_create_origin	::Origin | nil
+::Domain#selector_regexp	::Regexp
+::Domain#valid_selector	::ActiveModel::Error | ::Regexp | nil
+::FetchEmailBlocklistJob#perform	::Integer
+::FetchIanaTldsJob#perform	::Integer
+::Github#token_and_user_from_code	::Array[nil] | ::Array[untyped]
+::InactiveUser#disown!	bool
+::InactiveUser#disown_all_by_author!	bool
+::InactiveUser#inactive_user	::User
+::InactiveUser#refresh_counts!	bool
+::InboxController#set_page	::Integer | nil
+::Invitation#create_code	nil
+::InvitationRequest#create_code	nil
+::Keystore#validate_input_key	nil
+::Mastodon#accept_follow_request	nil
+::Mastodon#add_list_accounts	nil
+::Mastodon#follow_account	nil
+::Mastodon#get_bot_credentials!	bool | nil
+::Mastodon#remove_list_accounts	nil
+::Mastodon#unfollow_account	nil
+::MastodonApp#register_app!	::ActiveModel::Error | true | nil
+::MastodonApp#token_and_user_from_code	::ActiveModel::Error | ::Array[nil] | ::Array[untyped] | nil
+::MastodonSyncListJob#perform	nil
+::Mod::ModController#default_periods	::Array[::String]
+::Mod::ModInboxController#set_page	::Integer | nil
+::Mod::StoriesController#save_with_topic_changes	bool
+::ResticJob#perform	::FalseClass | ::NilClass | ::TrueClass
+::SettingsController#pushover_callback	::Integer
+::Story#check_tags	::ActiveModel::Error | nil
+::Story#set_domain_and_origin	::Origin | nil
+::Story#tag_changes	::Hash[::String, ::Array[untyped]]
+::StoryFinder#find_story!	nil
+::StoryUrlsController#latest	::Integer
+::User#system_user	::User

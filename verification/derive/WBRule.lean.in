@@ -1,0 +1,1108 @@
+namespace WBRule
+inductive Rule where
+  | demoImages | demoLinks
+  | demoBook | demoPages | demoManual
+  | empty | literal | present | permit | book | user | leaf | client | transform | compare | digest
+  | expiry | status | relation | guardHead
+  | formatWords | sanitize | plain | pathCheck | traversal | patterns | terms | highlight
+  | title | display | response | verify | challenge | validCode
+  | makeAccess | makeRefresh | makeCode | generator | rawString
+  | slugText | oneUpdated | fresh | grace | fast
+  | leafName | inquiry | ids | secretText | cipher | editor | setInquiry
+  | neighbor | editNeighbor | firstAccount | owning | clientOf | trashEdit | ordinal
+  | flagSet | flagClear | flagRead
+  | joinCode | resetCode | persist | poll | recordUse | deny | approve | revokeMany | revokeOne
+  | scopeValue | scopeTest | grantScope | normalizeScope | withoutAdmin
+  | redirectStatus | renderText | renderToken | renderError | sendHead | accessHead
+  | splitAuth | tokenHead | maybeRedirect | rescueRedirect | splitStatus
+  | viewText | viewStatus | searchView | createView | destroyView
+  | bareJson | barePair | bareMarkdown | bareThree | redirectJson | redirectBare | redirectHead | bookErrors | listErrors
+  | deviceShow | deviceCreate | deviceUpdate | deviceDestroy
+  | bookCreate | bookUpdate
+  | navigation
+  | visibleBooks | userBooks | filterChars | quoteWords | cleanQuery | joinQuery | runQuery
+  | administrator | role
+  | access | existsAccess | editable
+  | lookup (owner : String)
+  deriving Lean.FromJson, DecidableEq
+
+def responseType := "{ access_token: ::String?, token_type: \"Bearer\", expires_in: ::Integer, refresh_token: ::String?, scope: ::String? }"
+
+def result : Rule → String
+  | .demoImages | .demoLinks => "true | nil"
+  | .demoBook => "::Book"
+  | .demoPages | .demoManual => "::Array[::Leaf]"
+  | .makeAccess => "::Oauth::AccessToken"
+  | .makeRefresh => "::Oauth::RefreshToken"
+  | .makeCode => "::Oauth::AuthorizationCode"
+  | .generator | .rawString => "::String"
+  | .slugText => "::String"
+  | .oneUpdated | .fresh | .grace | .fast => "bool"
+  | .leafName | .inquiry | .setInquiry => "::ActiveSupport::StringInquirer"
+  | .ids => "::Set[::Integer?]"
+  | .secretText => "::String"
+  | .cipher => "::ActiveSupport::MessageEncryptor"
+  | .editor => "bool"
+  | .neighbor => "::Leaf?"
+  | .editNeighbor => "::Edit?"
+  | .firstAccount => "::Account?"
+  | .owning => "::Book?"
+  | .clientOf => "::Oauth::Client?"
+  | .trashEdit => "::Edit"
+  | .ordinal => "::Integer"
+  | .flagSet => "true"
+  | .flagClear => "false"
+  | .flagRead => "bool?"
+  | .joinCode => "::String"
+  | .resetCode | .persist => "true?"
+  | .poll | .deny | .approve => "bool"
+  | .recordUse => "bool?"
+  | .revokeMany | .revokeOne => "::Integer"
+  | .scopeValue | .grantScope | .withoutAdmin => "::String?"
+  | .scopeTest => "bool"
+  | .normalizeScope => "::String"
+  | .redirectStatus => "::Integer"
+  | .viewText | .viewStatus | .searchView => "::String"
+  | .createView => "true | ::String"
+  | .destroyView => "::Integer | ::String | true"
+  | .renderText | .renderToken | .renderError => "::String"
+  | .sendHead | .accessHead => "true"
+  | .splitAuth | .splitStatus => "::Integer | true"
+  | .maybeRedirect => "::Integer?"
+  | .rescueRedirect => "::Integer"
+  | .tokenHead => "true"
+  | .bareJson | .barePair | .bareMarkdown | .bareThree => "nil"
+  | .redirectJson => "::Integer | ::String"
+  | .redirectBare => "::Integer?"
+  | .redirectHead => "::Integer | true"
+  | .bookErrors | .listErrors => "true | ::String"
+  | .deviceShow => "::String?"
+  | .deviceCreate | .deviceUpdate | .deviceDestroy => "::String"
+  | .bookCreate | .bookUpdate => "::Integer | ::String | true"
+  | .navigation => "::ActiveSupport::SafeBuffer"
+  | .visibleBooks | .userBooks | .joinQuery | .runQuery => "::ActiveRecord::Relation"
+  | .filterChars | .quoteWords => "::String"
+  | .cleanQuery => "::String?"
+  | .administrator => "bool"
+  | .role => "::String"
+  | .access => "::Access?"
+  | .existsAccess => "bool"
+  | .editable => "bool?"
+  | .response => responseType
+  | .challenge => "::String"
+  | .verify | .validCode => "bool"
+  | .title => "::String"
+  | .display => "::String?"
+  | .empty | .literal => "nil"
+  | .present => "bool"
+  | .permit => "::ActionController::Parameters"
+
+  | .book => "::Book"
+  | .user => "::User"
+  | .leaf => "::Leaf"
+  | .client => "::Oauth::Client"
+
+  | .transform | .digest => "::String"
+  | .expiry | .status | .compare => "bool"
+  | .relation => "::ActiveRecord::Relation"
+  | .guardHead => "true?"
+  | .formatWords | .sanitize => "::String?"
+  | .plain => "::String"
+  | .pathCheck | .traversal => "bool"
+  | .highlight | .terms => "::Array[::String]"
+  | .patterns => "::Array[::Regexp]"
+  | .lookup owner => owner ++ "?"
+
+def input : Rule → Option String
+  | .demoBook | .demoManual => some "::User"
+  | .demoImages => some "::Page"
+  | .demoPages => some "::Book"
+  | .highlight | .formatWords | .sanitize | .plain | .pathCheck => some "::String?"
+  | .filterChars | .quoteWords | .joinQuery => some "::String"
+  | .cleanQuery | .runQuery => some "::String?"
+  | .visibleBooks | .userBooks | .access | .existsAccess | .editable => some "::User?"
+  | .editor => some "::Book"
+  | .setInquiry => some "::Symbol"
+  | .revokeMany => some "::String | ::Array[::String]"
+  | .normalizeScope | .withoutAdmin => some "::String?"
+  | .accessHead => some "::String"
+  | .viewStatus => some "::Symbol"
+  | .renderError => some "::Oauth::Error"
+  | .bookErrors => some "::Book"
+  | .listErrors => some "::Array[::String]"
+  | .generator => some "::Symbol"
+  | .role => some "::User"
+  | .validCode => some "::String?"
+  | .challenge => some "::String"
+  | .traversal => some "::String"
+  | .terms => some "::String"
+  | .patterns => some "::Array[::String]"
+  | .transform | .lookup _ => some "::String?"
+  | .digest => some "::String"
+  | .compare => some "::Oauth::Client?"
+  | _ => none
+
+structure Row where
+  key : String
+  rule : Option Rule
+  slots : List WholeLedger.Slot
+  deriving Lean.FromJson
+
+def aligned (slots : List WholeLedger.Slot) (types : List String) :=
+  slots.map (·.derived) == types.map some && slots.map (·.decoded) == types.map some
+
+def check (r : Row) :=
+  match r.rule with
+  | none => r.slots.all fun s => s.derived.isNone
+  | some .demoLinks => aligned r.slots ["::Page","::Hash[::String, ::Page]",result .demoLinks]
+  | some .response => aligned r.slots ["::Oauth::AccessToken","::Oauth::RefreshToken",responseType]
+  | some .verify => aligned r.slots ["::String?","::String","bool"]
+  | some .makeAccess => aligned r.slots ["::User","::String","::Oauth::RefreshToken?","::String?",
+      "::Time | ::ActiveSupport::TimeWithZone",result .makeAccess]
+  | some .makeRefresh => aligned r.slots ["::User","::String","::Oauth::Client?","::String?",
+      "::String?",result .makeRefresh]
+  | some .makeCode => aligned r.slots ["::Oauth::Client","::User","::String","::String",
+      "::String","::String?",result .makeCode]
+  | some .approve => aligned r.slots ["::User","bool","bool"]
+  | some .grantScope => aligned r.slots ["::String?","::User","bool","::String?"]
+  | some .navigation => aligned r.slots ["::Leaf","bool","bool",result .navigation]
+  | some .title => aligned r.slots ["::Leaf","::Book",result .title]
+  | some .display => aligned r.slots ["::Leaf","::String?","::String?",result .display]
+  | some k => match r.slots with
+    | [a,s] => (input k).isSome && a.derived == input k && a.decoded == input k &&
+      s.derived == some (result k) && s.decoded == some (result k)
+    | [s] => (input k).isNone && s.derived == some (result k) && s.decoded == some (result k)
+    | _ => false
+
+inductive Value where
+  | null | boolean (b : Bool) | parameters (objectId : Nat) | record (klass : String) | other
+
+def tag : Value → String
+  | .null => "nil"
+  | .boolean _ => "bool"
+  | .parameters _ => "::ActionController::Parameters"
+  | .record c => c
+  | .other => "other"
+
+-- Normal returns under standard dispatch and API postconditions.
+inductive Returns : Rule → Value → Prop where
+  | expiry : Returns .expiry (.boolean b)
+  | status : Returns .status (.boolean b)
+  | relation : Returns .relation (.record "::ActiveRecord::Relation")
+  | slugText : Returns .slugText (.record "::String")
+  | oneUpdated : Returns .oneUpdated (.boolean (count == (1 : Nat)))
+  | trashEdit : Returns .trashEdit (.record "::Edit")
+  | ordinal : Returns .ordinal (.record "::Integer")
+  | administrator : Returns .administrator (.boolean b)
+  | empty : Returns .empty .null
+  | literal : Returns .literal .null
+  | present : Returns .present (.boolean b)
+  | permit : Returns .permit (.parameters oid)
+
+  | book : Returns .book (.record "::Book")
+  | user : Returns .user (.record "::User")
+  | leaf : Returns .leaf (.record "::Leaf")
+  | client : Returns .client (.record "::Oauth::Client")
+
+theorem sound (ok : check ⟨key,some k,[s]⟩ = true) (run : Returns k v) :
+    s.decoded = some (tag v) ∧ s.derived = some (tag v) := by
+  cases run <;> simp [check,result,input] at ok <;> exact And.symm ok
+#print axioms sound
+inductive Apply : Rule → Value → Value → Prop where
+  | valid : Apply .validCode (.record "::String") (.boolean b)
+  | invalid : Apply .validCode .null (.boolean false)
+  | challenge : Apply .challenge (.record "::String") (.record "::String")
+  | editor : Apply .editor (.record "::Book") (.boolean b)
+  | setInquiry : Apply .setInquiry (.record "::Symbol") (.record "::ActiveSupport::StringInquirer")
+  | transform : Apply .transform (.record "::String") (.record "::String")
+  | digest : Apply .digest (.record "::String") (.record "::String")
+  | compare : Apply .compare (.record "::Oauth::Client") (.boolean b)
+
+  | missingHost : Apply .transform .null (.record "::String")
+  | cli : Apply .compare .null (.boolean b)
+
+def admits (ty : Option String) (v : Value) : Prop :=
+  ty = some (tag v) ∨ ty = some (tag v ++ "?") ∨
+    (v = .null ∧ (ty = some "::String?" ∨ ty = some "::Oauth::Client?"))
+
+theorem unary (ok : check ⟨key,some k,[a,s]⟩ = true) (run : Apply k x y) :
+    admits a.decoded x ∧ s.decoded = some (tag y) := by
+  cases run <;> simp [check,result,input] at ok <;> simp [admits,tag,ok.1.1.2,ok.2]
+#print axioms unary
+inductive Find (owner : String) : Value → Value → Prop where
+  | absent : Find owner .null .null
+  | blank : Find owner (.record "::String") .null
+  | miss : Find owner (.record "::String") .null
+  | hit : Find owner (.record "::String") (.record owner)
+
+theorem finder (ok : check ⟨key,some (.lookup owner),[a,s]⟩ = true)
+    (run : Find owner x y) :
+    admits a.decoded x ∧ s.decoded = some (owner ++ "?") ∧
+    (y = .null ∨ y = .record owner) := by
+  simp [check,result,input] at ok
+  cases run <;> simp [admits,tag,ok.1.1.2,ok.2]
+#print axioms finder
+end WBRule
+
+namespace WBRule
+def digestKey := "[\"::Oauth::TokenDigester\",\"instance\",\"digest\"]"
+
+def supplies (r : Row) : Bool :=
+  match r.rule with
+  | some .digest => r.key == digestKey && check r
+  | _ => false
+
+def needs (r : Row) : Bool :=
+  match r.rule with
+  | some .approve | some .makeAccess | some .makeRefresh | some .makeCode | some (.lookup _) => true
+  | _ => false
+
+def closed (rows : List Row) : Bool :=
+  !rows.any needs || rows.any supplies
+
+theorem dependency (ok : closed rows = true) (member : r ∈ rows)
+    (usesDigest : needs r = true) :
+    ∃ d ∈ rows, d.key = digestKey ∧ d.rule = some .digest ∧ check d = true := by
+  have h : rows.any needs = true := List.any_eq_true.mpr ⟨r,member,usesDigest⟩
+  simp [closed,h] at ok
+  obtain ⟨d,hd,s⟩ := ok
+  refine ⟨d,hd,?_⟩
+  unfold supplies at s
+  split at s <;> simp_all
+#print axioms dependency
+end WBRule
+
+namespace WBRule
+-- Test effects are included in the state passed to the API.
+inductive Guard (head : σ → σ → Value → Prop) (afterTest : σ) :
+    Bool → σ → Value → Prop where
+  | skip : Guard head afterTest false afterTest .null
+  | send : head afterTest final v → Guard head afterTest true final v
+
+theorem guardResult (ok : check ⟨key,some .guardHead,[s]⟩ = true)
+    (contract : ∀ a b v, head a b v → v = Value.boolean true)
+    (run : Guard head st take final v) :
+    s.decoded = some "true?" ∧ (v = .null ∨ v = .boolean true) := by
+  simp [check,result,input] at ok
+  refine ⟨ok.2, ?_⟩
+  cases run with
+  | skip => exact Or.inl rfl
+  | send h => exact Or.inr (contract _ _ _ h)
+#print axioms guardResult
+end WBRule
+
+namespace WBRule
+-- Normal paths after evaluating the guard. An early return bypasses the tail.
+inductive Exit where
+  | early (v : Value)
+  | tail (v : Value)
+
+def Exit.value : Exit → Value
+  | .early v | .tail v => v
+
+inductive Helper : Rule → Exit → Prop where
+  | blank : Helper .formatWords (.early .null)
+  | count : Helper .formatWords (.tail (.record "::String"))
+  | missing : Helper .sanitize (.tail .null)
+  | html : Helper .sanitize (.tail (.record "::String"))
+  | plain : Helper .plain (.tail (.record "::String"))
+  | rejected : Helper .pathCheck (.early (.boolean false))
+  | allowed : Helper .pathCheck (.tail (.boolean b))
+  | traversal : Helper .traversal (.tail (.boolean b))
+  | patterns : Helper .patterns (.tail (.record "::Array[::Regexp]"))
+
+theorem helper (ok : check ⟨key,some k,[a,s]⟩ = true)
+    (arg : admits (input k) x) (run : Helper k e) :
+    admits a.decoded x ∧ admits s.decoded e.value := by
+  cases run <;> simp [check,result,input] at ok <;>
+    constructor
+  all_goals first
+    | rw [ok.1.1.2]; exact arg
+    | simp [admits, Exit.value, tag, ok.2]
+#print axioms helper
+end WBRule
+
+namespace WBRule
+-- Each element can update the ambient state. The input spine is stable.
+inductive MapRun (step : σ → Value → σ → Value → Prop) :
+    σ → List Value → σ → List Value → Prop where
+  | empty : MapRun step st [] st []
+  | cons : step st x mid y → MapRun step mid xs fin ys →
+      MapRun step st (x :: xs) fin (y :: ys)
+
+theorem mapBound (stepOk : ∀ st x mid y, step st x mid y → tag x = src → tag y = dst)
+    (run : MapRun step st xs fin ys) (typed : ∀ x ∈ xs, tag x = src) :
+    xs.length = ys.length ∧ ∀ y ∈ ys, tag y = dst := by
+  induction run with
+  | empty => simp
+  | cons h _ ih =>
+    simp only [List.forall_mem_cons] at typed
+    obtain ⟨len,tags⟩ := ih typed.2
+    exact ⟨congrArg Nat.succ len, List.forall_mem_cons.mpr ⟨stepOk _ _ _ _ h typed.1,tags⟩⟩
+
+theorem mapped (ok : check ⟨key,some .patterns,[a,s]⟩ = true)
+    (stepOk : ∀ st x mid y, step st x mid y → tag x = "::String" → tag y = "::Regexp")
+    (run : MapRun step st xs fin ys) (typed : ∀ x ∈ xs, tag x = "::String") :
+    a.decoded = some "::Array[::String]" ∧ s.decoded = some "::Array[::Regexp]" ∧
+    xs.length = ys.length ∧ ∀ y ∈ ys, tag y = "::Regexp" := by
+  simp [check,input,result] at ok
+  exact ⟨ok.1.1.2,ok.2,mapBound stepOk run typed⟩
+
+-- The single, mandatory capture is a String. Deduplication and sorting
+-- may reorder or drop elements but cannot introduce a new one.
+theorem termsBound (ok : check ⟨key,some .terms,[a,s]⟩ = true)
+    (captured : ∀ x ∈ (captures : List Value), tag x = "::String")
+    (subset : ∀ x ∈ (out : List Value), x ∈ (captures : List Value)) :
+    a.decoded = some "::String" ∧ s.decoded = some "::Array[::String]" ∧
+    ∀ x ∈ out, tag x = "::String" := by
+  simp [check,input,result] at ok
+  exact ⟨ok.1.1.2,ok.2,fun x h => captured x (subset x h)⟩
+#print axioms mapped
+#print axioms termsBound
+end WBRule
+
+namespace WBRule
+def requireRule (rows : List Row) (caller callee : Rule) (key : String) : Bool :=
+  !rows.any (fun r => r.rule == some caller) ||
+    rows.any (fun r => r.key == key && r.rule == some callee && check r)
+
+theorem linked (ok : requireRule rows caller callee key = true)
+    (mem : r ∈ rows) (use : r.rule = some caller) :
+    ∃ d ∈ rows, d.key = key ∧ d.rule = some callee ∧ check d = true := by
+  have h : rows.any (fun r => r.rule == some caller) = true :=
+    List.any_eq_true.mpr ⟨r,mem,by simp [use]⟩
+  simp [requireRule,h] at ok
+  obtain ⟨d,hd,⟨hk,hr⟩,hc⟩ := ok
+  exact ⟨d,hd,hk,hr,hc⟩
+
+def linkedRows (rows : List Row) :=
+  requireRule rows .demoManual .demoBook "[\"::DemoContent\",\"singleton\",\"create_book\"]" &&
+  requireRule rows .demoManual .demoPages "[\"::DemoContent\",\"singleton\",\"load_markdown_pages\"]" &&
+  requireRule rows .deviceShow .viewText "[\"::Oauth::DeviceVerificationsController\",\"instance\",\"reject_code\"]" &&
+  requireRule rows .deviceCreate .viewText "[\"::Oauth::DeviceVerificationsController\",\"instance\",\"reject_code\"]" &&
+  requireRule rows .deviceUpdate .viewText "[\"::Oauth::DeviceVerificationsController\",\"instance\",\"reject_code\"]" &&
+  requireRule rows .deviceDestroy .viewText "[\"::Oauth::DeviceVerificationsController\",\"instance\",\"reject_code\"]" &&
+  requireRule rows .bookCreate .bookErrors "[\"::BooksController\",\"instance\",\"render_errors\"]" &&
+  requireRule rows .bookUpdate .bookErrors "[\"::BooksController\",\"instance\",\"render_errors\"]" &&
+  requireRule rows .tokenHead .accessHead "[\"::Authentication\",\"instance\",\"request_full_access\"]" &&
+  requireRule rows .splitAuth .tokenHead "[\"::Authentication\",\"instance\",\"request_token_authentication\"]" &&
+  requireRule rows .renderToken .response "[\"::Oauth::TokensController\",\"instance\",\"token_response\"]" &&
+  requireRule rows .approve .grantScope "[\"::Oauth::Scoped::ClassMethods\",\"instance\",\"grantable_scope\"]" &&
+  requireRule rows .scopeValue .withoutAdmin "[\"::Oauth::Scoped::ClassMethods\",\"instance\",\"without_admin\"]" &&
+  requireRule rows .grantScope .administrator "[\"::User::Role\",\"instance\",\"can_administer?\"]" &&
+  requireRule rows .resetCode .joinCode "[\"::Account::Joinable\",\"instance\",\"generate_join_code\"]" &&
+  requireRule rows .revokeOne .revokeMany "[\"::Oauth::RefreshToken\",\"singleton\",\"revoke_families\"]" &&
+  requireRule rows .flagRead .flagSet "[\"::Positionable\",\"instance\",\"remember_to_rebalance_positions\"]" &&
+  requireRule rows .flagRead .flagClear "[\"::Positionable\",\"instance\",\"rebalance_positions\"]" &&
+  requireRule rows .editor .ids "[\"::User\",\"instance\",\"editor_book_ids\"]" &&
+  requireRule rows .editor .administrator "[\"::User::Role\",\"instance\",\"can_administer?\"]" &&
+  requireRule rows .digest .secretText "[\"::Oauth::TokenDigester\",\"instance\",\"pepper\"]" &&
+  requireRule rows .inquiry .setInquiry "[\"::Authentication\",\"instance\",\"set_authenticated_by\"]" &&
+  requireRule rows .fresh .present "[\"::Oauth::Client::MetadataDocument\",\"instance\",\"metadata_document?\"]" &&
+  requireRule rows .grace .present "[\"::Oauth::RefreshToken\",\"instance\",\"rotated?\"]" &&
+  requireRule rows .rawString .generator "[\"::Oauth::TokenGenerator\",\"instance\",\"generate\"]" &&
+  requireRule rows .makeAccess .rawString "[\"::Oauth::TokenGenerator\",\"instance\",\"access_token\"]" &&
+  requireRule rows .makeRefresh .rawString "[\"::Oauth::TokenGenerator\",\"instance\",\"refresh_token\"]" &&
+  requireRule rows .makeCode .rawString "[\"::Oauth::TokenGenerator\",\"instance\",\"authorization_code\"]" &&
+  requireRule rows .visibleBooks .userBooks "[\"::Book::Accessable::ClassMethods\",\"instance\",\"accessable_or_published_books\"]" &&
+  requireRule rows .cleanQuery .filterChars "[\"::Leaf::Searchable::ClassMethods\",\"instance\",\"remove_invalid_search_characters\"]" &&
+  requireRule rows .cleanQuery .quoteWords "[\"::Leaf::Searchable::ClassMethods\",\"instance\",\"quote_query_tokens\"]" &&
+  requireRule rows .runQuery .cleanQuery "[\"::Leaf::Searchable::ClassMethods\",\"instance\",\"sanitize_query_syntax\"]" &&
+  requireRule rows .runQuery .joinQuery "[\"::Leaf::Searchable::ClassMethods\",\"instance\",\"with_search_results_for\"]" &&
+  requireRule rows .highlight .cleanQuery "[\"::Leaf::Searchable::ClassMethods\",\"instance\",\"sanitize_query_syntax\"]" &&
+  requireRule rows .highlight .joinQuery "[\"::Leaf::Searchable::ClassMethods\",\"instance\",\"with_search_results_for\"]" &&
+  requireRule rows .role .administrator "[\"::User::Role\",\"instance\",\"can_administer?\"]" &&
+  requireRule rows .editable .access "[\"::Book::Accessable\",\"instance\",\"access_for\"]" &&
+  requireRule rows .verify .challenge "[\"::Oauth::Pkce\",\"instance\",\"challenge_for\"]" &&
+  requireRule rows .display .highlight "[\"::Leaf::Searchable\",\"instance\",\"matches_for_highlight\"]" &&
+  requireRule rows .display .patterns "[\"::SearchesHelper\",\"instance\",\"whole_word_matchers\"]" &&
+  requireRule rows .display .sanitize "[\"::PagesHelper\",\"instance\",\"sanitize_content\"]" &&
+  requireRule rows .highlight .terms "[\"::Leaf::Searchable\",\"instance\",\"unique_matching_terms\"]" &&
+  requireRule rows .pathCheck .traversal "[\"::EmbedProvider\",\"instance\",\"traversal?\"]"
+
+inductive Search (found : List Value) : List Value → Prop where
+  | emptyQuery : Search found []
+  | noContent : Search found []
+  | hit : Search found found
+
+theorem highlightBound (ok : check ⟨key,some .highlight,[a,s]⟩ = true)
+    (callee : check ⟨k,some .terms,[arg,ret]⟩ = true)
+    (captured : ∀ x ∈ (caps : List Value), tag x = "::String")
+    (subset : ∀ x ∈ (found : List Value), x ∈ caps)
+    (run : Search found out) :
+    a.decoded = some "::String?" ∧ s.decoded = some "::Array[::String]" ∧
+    ∀ x ∈ out, tag x = "::String" := by
+  simp [check,input,result] at ok
+  refine ⟨ok.1.1.2,ok.2,?_⟩
+  cases run with
+  | hit => exact (termsBound callee captured subset).2.2
+  | _ => simp
+#print axioms linked
+#print axioms highlightBound
+end WBRule
+
+namespace WBRule
+theorem ordered (ok : aligned slots types = true) :
+    slots.map (·.derived) = types.map some ∧ slots.map (·.decoded) = types.map some := by
+  simpa [aligned] using ok
+
+inductive Display (content : Value) : Value → Prop where
+  | noQuery : Display content content
+  | withQuery : Helper .sanitize e → Display content e.value
+
+theorem displayResult (ok : check ⟨key,some .display,[leaf,c,q,s]⟩ = true)
+    (arg : admits c.decoded content) (run : Display content v) :
+    leaf.decoded = some "::Leaf" ∧ q.decoded = some "::String?" ∧ admits s.decoded v := by
+  simp [check,aligned,result] at ok
+  obtain ⟨_,hl,hc,hq,hs⟩ := ok
+  refine ⟨hl,hq,?_⟩
+  cases run with
+  | noQuery => rwa [hs,← hc]
+  | withQuery h => cases h <;> simp [admits,hs,Exit.value,tag]
+#print axioms ordered
+#print axioms displayResult
+end WBRule
+
+namespace WBRule
+-- Raw accessors are transient. A reloaded object may have no raw token.
+inductive Cell where
+  | str (text : String) | integer (n : Int) | nil
+
+def optional : Option String → Cell
+  | none => .nil
+  | some str => .str str
+
+def payload (a r scope : Option String) (ttl : Int) : List (String × Cell) :=
+  [("access_token", optional a), ("token_type", .str "Bearer"),
+   ("expires_in", .integer ttl), ("refresh_token", optional r), ("scope", optional scope)]
+
+def cellType : String × Cell → String
+  | ("token_type", .str "Bearer") => "token_type: \"Bearer\""
+  | (k, .integer _) => k ++ ": ::Integer"
+  | (k, .str _) | (k, .nil) => k ++ ": ::String?"
+
+def render (pairs : List (String × Cell)) :=
+  "{ " ++ String.intercalate ", " (pairs.map cellType) ++ " }"
+
+theorem responseResult (ok : check ⟨key,some .response,[a,r,s]⟩ = true)
+    (access refresh scope : Option String) (ttl : Int) :
+    s.decoded = some (render (payload access refresh scope ttl)) := by
+  simp [check,aligned] at ok
+  rw [ok.2.2.2]
+  cases access <;> cases refresh <;> cases scope <;> rfl
+
+theorem verifyResult (ok : check ⟨key,some .verify,[a,b,s]⟩ = true)
+    (isString matched equal : Bool) :
+    s.decoded = some (tag (.boolean (isString && matched && equal))) := by
+  simp [check,aligned] at ok
+  exact ok.2.2.2
+#print axioms responseResult
+#print axioms verifyResult
+end WBRule
+
+namespace WBRule
+structure Form where
+  rule : Option Rule
+  keyword : Option String
+  deriving Lean.FromJson
+
+def shape (f : Form) :=
+  match f.rule with
+  | some .makeAccess => f.keyword == some "user,scope,?refresh_token,?audience,?expires_at"
+  | some .makeRefresh => f.keyword == some "user,scope,?client,?audience,?family_id"
+  | some .makeCode => f.keyword == some "client,user,redirect_uri,code_challenge,scope,?audience"
+  | some .approve => f.keyword == some "?admin_confirmed"
+  | some .grantScope => f.keyword == some "user,admin_confirmed"
+  | some .accessHead => f.keyword == some "?positional"
+  | some .navigation => f.keyword == some "?hotkey,?for_edit"
+  | some .userBooks | some .visibleBooks | some .access | some .existsAccess | some .editable => f.keyword == some "?user"
+  | _ => f.keyword.isNone
+
+-- none means omitted, some none means explicitly nil.
+def resolve (current : Option Nat) (supplied : Option (Option Nat)) := supplied.getD current
+
+def edit (editor : Option Bool) (admin : Nat → Bool) (user : Option Nat) :=
+  if editor == some true then some true else user.map admin
+
+theorem editResult (ok : check ⟨key,some .editable,[a,s]⟩ = true)
+    (form : shape ⟨some .editable,kw⟩ = true)
+    (current supplied editor admin) :
+    kw = some "?user" ∧ a.decoded = some "::User?" ∧ s.decoded = some "bool?" ∧
+    (edit editor admin (resolve current supplied) = none ↔
+      editor ≠ some true ∧ resolve current supplied = none) := by
+  simp [shape] at form
+  simp [check,result,input] at ok
+  refine ⟨form,ok.1.1.2,ok.2,?_⟩
+  by_cases h : editor = some true <;> simp [edit,h]
+example : edit none (fun _ => true) (resolve (some 1) none) = some true ∧
+    edit none (fun _ => true) (resolve (some 1) (some none)) = none := by decide
+#print axioms editResult
+end WBRule
+
+namespace WBRule
+def roleFor (admin : Bool) (level : Option String) :=
+  if admin then "editor" else level.getD "none"
+
+theorem roleResult (ok : check ⟨key,some .role,[a,s]⟩ = true)
+    (admin : Bool) (level : Option String) :
+    a.decoded = some "::User" ∧ s.decoded = some "::String" ∧
+    (admin = false → level = none → roleFor admin level = "none") := by
+  simp [check,input,result] at ok
+  exact ⟨ok.1.1.2,ok.2,by intro h l; simp [roleFor,h,l]⟩
+#print axioms roleResult
+end WBRule
+
+namespace WBRule
+-- The inner call omits user: even when the outer caller supplied it.
+inductive Books (outer current : Option Nat) : Option Nat → Prop where
+  | published : outer = none → Books outer current none
+  | joined : outer = some u → current = some c → Books outer current (some c)
+
+theorem booksResult (ok : check ⟨key,some .visibleBooks,[a,s]⟩ = true)
+    (run : Books (resolve before supplied) after used) :
+    s.decoded = some "::ActiveRecord::Relation" ∧
+    (resolve before supplied ≠ none → used = after ∧ after ≠ none) := by
+  simp [check,input,result] at ok
+  refine ⟨ok.2,?_⟩
+  cases run <;> simp_all
+example : Books (some 1) (some 2) (some 2) := .joined rfl rfl
+example : ¬ Books (some 1) none used := by intro h; cases h <;> simp_all
+
+inductive Query : Rule → Option String → Value → Prop where
+  | cleanNull : Query .cleanQuery x .null
+  | cleanText : Query .cleanQuery x (.record "::String")
+  | empty : Query .runQuery x (.record "::ActiveRecord::Relation")
+  | select : Query .runQuery x (.record "::ActiveRecord::Relation")
+
+theorem queryResult (ok : check ⟨key,some k,[a,s]⟩ = true) (run : Query k x v) :
+    a.decoded = some "::String?" ∧ admits s.decoded v := by
+  cases run <;> simp [check,input,result] at ok <;> simp [ok.1.1.2,ok.2,admits,tag]
+#print axioms booksResult
+#print axioms queryResult
+end WBRule
+
+namespace WBRule
+inductive Destination where
+  | contents | read | editPage
+
+def destination (neighbor : Bool) (editing : Option Bool) :=
+  if neighbor then
+    if editing.getD false then Destination.editPage else .read
+  else .contents
+
+theorem navigationResult (ok : check ⟨key,some .navigation,[a,h,e,s]⟩ = true)
+    (shapeOk : shape ⟨some .navigation,kw⟩ = true)
+    (link : Destination → Bool → Value)
+    (api : ∀ dest enabled, tag (link dest enabled) = "::ActiveSupport::SafeBuffer")
+    (neighbor : Bool) (hotkey editing : Option Bool) :
+    kw = some "?hotkey,?for_edit" ∧ h.decoded = some "bool" ∧ e.decoded = some "bool" ∧
+    s.decoded = some (tag (link (destination neighbor editing) (hotkey.getD true))) := by
+  simp [shape] at shapeOk
+  simp [check,aligned,result] at ok
+  rw [api]
+  exact ⟨shapeOk,ok.2.2⟩
+#print axioms navigationResult
+end WBRule
+
+namespace WBRule
+-- Successful create! returns an object. tap runs the writer and returns
+-- the original object, regardless of the writer result.
+inductive CreateTap (create : σ → Nat → σ → Prop)
+    (write : σ → Nat → σ → Value → Prop) : σ → σ → Nat → Prop where
+  | done : create before oid mid → write mid oid after ignored →
+      CreateTap create write before after oid
+
+variable {σ : Type} {klass : σ → Nat → String} {create : σ → Nat → σ → Prop} {write : σ → Nat → σ → Value → Prop}
+theorem tapBound (creates : ∀ pre id mid, create pre id mid → klass mid id = model)
+    (preserves : ∀ mid id post v, write mid id post v → klass post id = klass mid id)
+    (run : CreateTap create write before after oid) :
+    klass after oid = model := by
+  cases run with
+  | done h g => exact (preserves _ _ _ _ g).trans (creates _ _ _ h)
+
+theorem accessTap (ok : check ⟨key,some .makeAccess,[u,sc,r,a,t,s]⟩ = true)
+    (creates : ∀ pre id mid, create pre id mid → klass mid id = "::Oauth::AccessToken")
+    (preserves : ∀ mid id post v, write mid id post v → klass post id = klass mid id)
+    (run : CreateTap create write before after oid) :
+    s.decoded = some (klass after oid) := by
+  rw [tapBound creates preserves run]
+  simp [check,aligned,result] at ok
+  exact ok.2.2.2.2.2.2
+#print axioms tapBound
+#print axioms accessTap
+end WBRule
+
+namespace WBRule
+variable {σ : Type} {klass : σ → Nat → String} {create : σ → Nat → σ → Prop}
+  {write : σ → Nat → σ → Value → Prop}
+theorem refreshTap (ok : check ⟨key,some .makeRefresh,[u,sc,c,a,f,s]⟩ = true)
+    (creates : ∀ pre id mid, create pre id mid → klass mid id = "::Oauth::RefreshToken")
+    (preserves : ∀ mid id post v, write mid id post v → klass post id = klass mid id)
+    (run : CreateTap create write before after oid) :
+    s.decoded = some (klass after oid) := by
+  rw [tapBound creates preserves run]
+  simp [check,aligned,result] at ok
+  exact ok.2.2.2.2.2.2
+
+theorem codeTap (ok : check ⟨key,some .makeCode,[c,u,r,ch,sc,a,s]⟩ = true)
+    (creates : ∀ pre id mid, create pre id mid → klass mid id = "::Oauth::AuthorizationCode")
+    (preserves : ∀ mid id post v, write mid id post v → klass post id = klass mid id)
+    (run : CreateTap create write before after oid) :
+    s.decoded = some (klass after oid) := by
+  rw [tapBound creates preserves run]
+  simp [check,aligned,result] at ok
+  exact ok.2.2.2.2.2.2.2
+#print axioms refreshTap
+#print axioms codeTap
+end WBRule
+
+namespace WBRule
+-- A false left operand short-circuits. No right-hand result is needed.
+inductive Short (rhs : Value → Prop) : Value → Prop where
+  | stop : Short rhs (.boolean false)
+  | continueWith : rhs v → Short rhs v
+
+theorem shortBound (ok : check ⟨key,some k,[s]⟩ = true)
+    (kind : k = .fresh ∨ k = .grace ∨ k = .fast)
+    (right : ∀ v, rhs v → tag v = "bool")
+    (run : Short rhs v) : s.decoded = some (tag v) := by
+  have out : s.decoded = some "bool" := by
+    rcases kind with rfl | rfl | rfl <;> simp [check,result,input] at ok <;> exact ok.2
+  cases run with
+  | stop => exact out
+  | continueWith h => rwa [right _ h]
+#print axioms shortBound
+end WBRule
+
+namespace WBRule
+-- All admitted cached values are truthy. nil and false trigger recomputation.
+inductive CellState where
+  | absent | falsy | stored (v : Value)
+
+def Good (ty : String) : CellState → Prop
+  | .stored v => tag v = ty
+  | _ => True
+
+inductive MemoStep (rhs : Value → Prop) : CellState → Value → CellState → Prop where
+  | hit : MemoStep rhs (.stored v) v (.stored v)
+  | absent : rhs v → MemoStep rhs .absent v (.stored v)
+  | falsy : rhs v → MemoStep rhs .falsy v (.stored v)
+
+theorem memo (ok : check ⟨key,some k,[s]⟩ = true)
+    (kind : k = .leafName ∨ k = .ids ∨ k = .inquiry ∨ k = .cipher ∨ k = .secretText)
+    (init : Good (result k) before)
+    (compute : ∀ v, rhs v → tag v = result k)
+    (run : MemoStep rhs before out after) :
+    s.decoded = some (tag out) ∧ Good (result k) after := by
+  have dec : s.decoded = some (result k) := by
+    rcases kind with rfl | rfl | rfl | rfl | rfl <;> simp [check,input] at ok <;> exact ok.2
+  cases run with
+  | hit => exact ⟨dec.trans (congrArg some (Eq.symm init)),init⟩
+  | absent h | falsy h => exact ⟨dec.trans (congrArg some (compute _ h).symm),compute _ h⟩
+#print axioms memo
+end WBRule
+
+namespace WBRule
+-- None is a successful missing read. A raised exception has no result.
+inductive OptionalRead : Rule → Option Nat → Prop where
+  | first : OptionalRead .firstAccount (records : List Nat).head?
+  | leafFirst : OptionalRead .neighbor (records : List Nat).head?
+  | leafLast : OptionalRead .neighbor (records : List Nat).getLast?
+  | editFirst : OptionalRead .editNeighbor (records : List Nat).head?
+  | editLast : OptionalRead .editNeighbor (records : List Nat).getLast?
+  | client : OptionalRead .clientOf ((token : Option Nat).bind (clientFor : Nat → Option Nat))
+  | book : OptionalRead .owning ((direct : Option Nat).orElse fun _ => ((editId : Option Nat).bind (leafFor : Nat → Option Nat)).bind (bookFor : Nat → Option Nat))
+
+def base : Rule → String
+  | .neighbor => "::Leaf"
+  | .editNeighbor => "::Edit"
+  | .firstAccount => "::Account"
+  | .clientOf => "::Oauth::Client"
+  | .owning => "::Book"
+  | _ => ""
+
+theorem optionalRead (ok : check ⟨key,some k,[s]⟩ = true)
+    (run : OptionalRead k objectId) : s.decoded = some (base k ++ "?") := by
+  cases run <;> simp [check,input,result] at ok <;> exact ok.2
+#print axioms optionalRead
+end WBRule
+
+namespace WBRule
+-- Each successful reader may update the heap. nil skips the next reader.
+def MaybeOf (ty : String) (v : Value) : Prop := v = .null ∨ tag v = ty
+inductive SafeSend (reader : σ → Value → σ → Value → Prop) :
+    σ → Value → σ → Value → Prop where
+  | skip : SafeSend reader st .null st .null
+  | dispatch : x ≠ .null → reader st x post v → SafeSend reader st x post v
+
+theorem safeBound (arg : MaybeOf src x)
+    (api : ∀ a v b y, tag v = src → reader a v b y → MaybeOf dst y)
+    (run : SafeSend reader st x post out) : MaybeOf dst out := by
+  cases run with
+  | skip => exact Or.inl rfl
+  | dispatch h r => exact api _ _ _ _ (arg.resolve_left h) r
+
+theorem editBook (ok : check ⟨key,some .owning,[s]⟩ = true)
+    (arg : MaybeOf "::Edit" change)
+    (first : ∀ a v b y, tag v = "::Edit" → getLeaf a v b y → MaybeOf "::Leaf" y)
+    (second : ∀ a v b y, tag v = "::Leaf" → getBook a v b y → MaybeOf "::Book" y)
+    (one : SafeSend getLeaf before change mid leaf)
+    (two : SafeSend getBook mid leaf after book) :
+    s.decoded = some "::Book?" ∧ MaybeOf "::Book" book := by
+  simp [check,input,result] at ok
+  exact ⟨ok.2,safeBound (safeBound arg first one) second two⟩
+#print axioms safeBound
+#print axioms editBook
+end WBRule
+
+namespace WBRule
+inductive FlagStep : Value → Value → Prop where
+  | mark : FlagStep v (.boolean true)
+  | reset : FlagStep v (.boolean false)
+  | preserve : FlagStep v v
+
+inductive History : Value → Prop where
+  | initial : History .null
+  | step : History v → FlagStep v w → History w
+
+theorem flagResult (ok : check ⟨key,some .flagRead,[s]⟩ = true)
+    (run : History v) : s.decoded = some "bool?" ∧ MaybeOf "bool" v := by
+  simp [check,result,input] at ok
+  refine ⟨ok.2,?_⟩
+  induction run with
+  | initial => exact Or.inl rfl
+  | step _ change ih =>
+    cases change with
+    | mark | reset => exact Or.inr rfl
+    | preserve => exact ih
+
+theorem writers (a : check ⟨k,some .flagSet,[x]⟩ = true)
+    (b : check ⟨l,some .flagClear,[y]⟩ = true) :
+    x.decoded = some "true" ∧ y.decoded = some "false" := by
+  simp [check,result,input] at a b
+  exact ⟨a.2,b.2⟩
+#print axioms flagResult
+#print axioms writers
+end WBRule
+
+namespace WBRule
+-- Raised exceptions have no normal exit. A swallowed rollback is distinct.
+inductive PersistExit : Value → Prop where
+  | saved : PersistExit (.boolean true)
+  | rollback : PersistExit .null
+
+theorem persistBound (ok : check ⟨key,some k,[s]⟩ = true)
+    (kind : k = .persist ∨ k = .resetCode) (run : PersistExit v) :
+    s.decoded = some "true?" ∧ (v = .null ∨ v = .boolean true) := by
+  rcases kind with rfl | rfl <;> simp [check,input,result] at ok <;>
+    cases run <;> simp [ok.2]
+
+inductive Usage : Value → Prop where
+  | skip : Usage .null
+  | updated : Usage (.boolean b)
+  | noRefresh : Usage .null
+
+theorem usageBound (ok : check ⟨key,some .recordUse,[s]⟩ = true) (run : Usage v) :
+    s.decoded = some "bool?" ∧ MaybeOf "bool" v := by
+  simp [check,input,result] at ok
+  cases run <;> simp [ok.2,MaybeOf,tag]
+
+-- The conditional assignment can change state but does not rebind approved.
+inductive Approval (write : σ → σ → Value → Prop) : Nat → σ → σ → Value → Prop where
+  | lost : n ≠ 1 → Approval write n st st (.boolean false)
+  | won : write st post ignored → Approval write 1 st post (.boolean true)
+
+theorem approved (ok : check ⟨key,some .approve,[u,f,s]⟩ = true)
+    (form : shape ⟨some .approve,kw⟩ = true)
+    (run : Approval write count st post v) :
+    kw = some "?admin_confirmed" ∧ s.decoded = some (tag v) ∧
+      v = .boolean (count == 1) := by
+  simp [check,aligned] at ok
+  simp [shape] at form
+  cases run with
+  | lost h => simp [form,tag,ok.2.2.2,h]
+  | won _ => simp [form,tag,ok.2.2.2]
+#print axioms persistBound
+#print axioms usageBound
+#print axioms approved
+end WBRule
+
+namespace WBRule
+-- Ordinary string replacement or unchanged input, including a missing field.
+def substitute (x : Value) (replace : Bool) :=
+  if replace then Value.record "::String" else x
+
+theorem subBound (arg : MaybeOf "::String" x) (b : Bool) :
+    MaybeOf "::String" (substitute x b) := by
+  cases b
+  · exact arg
+  · exact Or.inr rfl
+
+theorem grantResult (ok : check ⟨key,some .grantScope,[a,u,c,s]⟩ = true)
+    (form : shape ⟨some .grantScope,kw⟩ = true)
+    (arg : MaybeOf "::String" x) (replace : Bool) :
+    kw = some "user,admin_confirmed" ∧ s.decoded = some "::String?" ∧
+    MaybeOf "::String" (substitute x replace) := by
+  simp [check,aligned] at ok
+  simp [shape] at form
+  exact ⟨form,ok.2.2.2.2,subBound arg replace⟩
+
+inductive ParseResult where
+  | rejected | normal (text : String)
+def normalValue : ParseResult → Option Value
+  | .rejected => none
+  | .normal _ => some (.record "::String")
+
+theorem normalized (ok : check ⟨key,some .normalizeScope,[a,s]⟩ = true)
+    (run : normalValue p = some v) : s.decoded = some (tag v) := by
+  simp [check,input,result] at ok
+  cases p <;> simp [normalValue] at run
+  subst v
+  exact ok.2
+#print axioms grantResult
+#print axioms normalized
+end WBRule
+
+namespace WBRule
+-- Ruby method result, distinct from the final HTTP payload.
+inductive HttpResult where
+  | status (code : Nat) | text (body : String) | sent
+
+def httpType : HttpResult → String
+  | .status _ => "::Integer"
+  | .text _ => "::String"
+  | .sent => "true"
+
+inductive TailAPI : Rule → HttpResult → Prop where
+  | redirect : TailAPI .redirectStatus (.status code)
+  | view : TailAPI .viewText (.text body)
+  | statusView : TailAPI .viewStatus (.text body)
+  | json : TailAPI .renderText (.text body)
+  | token : TailAPI .renderToken (.text body)
+  | error : TailAPI .renderError (.text body)
+  | head : TailAPI .sendHead .sent
+  | forbidden : TailAPI .accessHead .sent
+
+-- A prefix may update state or raise. Only a normally completed prefix
+-- followed by a successful API call constitutes a normal method return.
+inductive TailRun (pre : σ → σ → Prop) (send : σ → σ → HttpResult → Prop) :
+    σ → σ → HttpResult → Prop where
+  | done : pre st mid → send mid post v → TailRun pre send st post v
+
+theorem controller (ok : check ⟨key,some k,slots⟩ = true)
+    (api : ∀ mid post v, send mid post v → TailAPI k v)
+    (run : TailRun pre send before after v) :
+    (slots.getLast?.bind WholeLedger.Slot.decoded) = some (httpType v) := by
+  cases run with
+  | done _ h =>
+    cases api _ _ _ h <;> simp [check] at ok <;>
+      split at ok <;> simp_all [result,input,httpType]
+#print axioms controller
+end WBRule
+
+namespace WBRule
+structure Paths where
+  formats : List String
+  rule : Option Rule
+  paths : List String
+  deriving Lean.FromJson
+
+def completePaths (p : Paths) :=
+  p.paths == match p.rule with
+    | some .rescueRedirect => ["redirect","redirect"]
+    | some .splitStatus => ["redirect","sent"]
+    | some .maybeRedirect => ["redirect","skip"]
+    | some .tokenHead => ["sent","access"]
+    | some .splitAuth => ["token","redirect"]
+    | _ => []
+
+inductive Terminal : String → String → Prop where
+  | redirect : Terminal "redirect" "::Integer"
+  | sent : Terminal "sent" "true"
+  | access : Terminal "access" "true"
+  | token : Terminal "token" "true"
+  | skip : Terminal "skip" "nil"
+
+def included (ty t : String) : Prop :=
+  ty = t ∨ (ty = "::Integer?" ∧ (t = "::Integer" ∨ t = "nil")) ∨
+    (ty = "::Integer | true" ∧ (t = "::Integer" ∨ t = "true"))
+
+theorem branchBound (ok : check ⟨key,some k,[s]⟩ = true)
+    (both : completePaths ⟨[],some k,paths⟩ = true)
+    (path : name ∈ paths) (run : Terminal name t) :
+    ∃ ty, s.decoded = some ty ∧ included ty t := by
+  simp [completePaths] at both
+  subst paths
+  cases k <;> simp at path
+  all_goals
+    simp [check,input,result] at ok
+    cases run <;> simp_all [included]
+#print axioms branchBound
+end WBRule
+
+namespace WBRule
+def formatCheck (p : Paths) :=
+  p.formats == match p.rule with
+    | some .searchView => ["json/view"]
+    | some .createView => ["turbo_stream/view","html/sent","json/view"]
+    | some .destroyView => ["turbo_stream/view","html/redirect","json/sent"]
+    | some .bareJson => ["json/skip"]
+    | some .barePair => ["html/skip","json/skip"]
+    | some .bareMarkdown => ["html/skip","md/skip"]
+    | some .bareThree => ["html/skip","md/skip","json/skip"]
+    | some .redirectJson => ["html/redirect","json/text"]
+    | some .redirectBare => ["html/redirect","json/skip"]
+    | some .redirectHead => ["html/redirect","json/sent"]
+    | some .bookErrors | some .listErrors => ["html/sent","json/text"]
+    | _ => []
+
+-- Negotiation failure raises and therefore has no normal outcome here.
+inductive Negotiated : String → String → Prop where
+  | bareHtml : Negotiated "html/skip" "nil"
+  | bareJson : Negotiated "json/skip" "nil"
+  | bareMd : Negotiated "md/skip" "nil"
+  | redirect : Negotiated "html/redirect" "::Integer"
+  | htmlHead : Negotiated "html/sent" "true"
+  | jsonHead : Negotiated "json/sent" "true"
+  | templateJson : Negotiated "json/view" "::String"
+  | turbo : Negotiated "turbo_stream/view" "::String"
+  | json : Negotiated "json/text" "::String"
+
+def permits (ty t : String) : Prop :=
+  (ty = "::Integer | ::String | true" ∧ t ∈ ["::Integer","::String","true"]) ∨
+  included ty t ∨ (ty = "::Integer | ::String" ∧ (t = "::Integer" ∨ t = "::String")) ∨
+    (ty = "true | ::String" ∧ (t = "true" ∨ t = "::String"))
+
+theorem formatBound (forms : formatCheck ⟨arms,some k,[]⟩ = true)
+    (chosen : arm ∈ arms) (run : Negotiated arm t) : permits (result k) t := by
+  simp [formatCheck] at forms
+  subst arms
+  cases k <;> simp at chosen
+  all_goals cases run <;> simp_all [permits,included,result]
+#print axioms formatBound
+end WBRule
+
+namespace WBRule
+theorem negotiatedRbs (ok : check ⟨key,some k,slots⟩ = true)
+    (forms : formatCheck ⟨arms,some k,[]⟩ = true)
+    (chosen : arm ∈ arms) (run : Negotiated arm t) :
+    (slots.getLast?.bind WholeLedger.Slot.decoded) = some (result k) ∧
+    permits (result k) t := by
+  refine ⟨?_,formatBound forms chosen run⟩
+  simp [formatCheck] at forms
+  subst arms
+  cases k <;> simp at chosen
+  all_goals simp [check] at ok; split at ok <;> simp_all [input]
+#print axioms negotiatedRbs
+end WBRule
+
+namespace WBRule
+structure Flow where
+  rule : Option Rule
+  flow : List String
+  deriving Lean.FromJson
+
+def flowCheck (f : Flow) :=
+  f.flow == match f.rule with
+    | some .demoImages | some .demoLinks => ["Page.body","gsub","update!"]
+    | some .demoBook => ["Book.create","tap"]
+    | some .demoPages => ["Book.leaves","Leaf.pages","each/block"]
+    | some .demoManual => ["create_book","load_markdown_pages"]
+    | some .deviceShow => ["confirm", "reject_code", "skip"]
+    | some .deviceCreate => ["confirm", "reject_code"]
+    | some .deviceUpdate => ["reject_code", "confirm", "approved", "reject_code"]
+    | some .deviceDestroy => ["denied", "reject_code"]
+    | some .bookCreate => ["success/html/redirect","success/json/text","failure/errors"]
+    | some .bookUpdate => ["html/redirect","json/success/text","json/failure/errors"]
+    | _ => []
+
+inductive BookExit : String → Prop where
+  | redirect : BookExit "::Integer"
+  | json : BookExit "::String"
+  | errors : formatCheck ⟨arms,some .bookErrors,[]⟩ = true →
+      arm ∈ arms → Negotiated arm t → BookExit t
+
+theorem bookBound (ok : check ⟨key,some k,[s]⟩ = true)
+    (kind : k = .bookCreate ∨ k = .bookUpdate)
+    (callee : check ⟨calleeKey,some .bookErrors,slots⟩ = true)
+    (run : BookExit t) :
+    s.decoded = some "::Integer | ::String | true" ∧
+    t ∈ ["::Integer","::String","true"] := by
+  constructor
+  · rcases kind with rfl | rfl <;> simp [check,input,result] at ok <;> exact ok.2
+  · cases run with
+    | redirect | json => simp
+    | errors f h n =>
+      have includedResult := (negotiatedRbs callee f h n).2
+      simp [permits,included,result] at includedResult
+      cases n <;> simp_all
+#print axioms bookBound
+end WBRule
+
+namespace WBRule
+inductive DeviceExit (callee : Option String) : String → String → Prop where
+  | confirm : DeviceExit callee "confirm" "::String"
+  | approved : DeviceExit callee "approved" "::String"
+  | denied : DeviceExit callee "denied" "::String"
+  | skip : DeviceExit callee "skip" "nil"
+  | reject : callee = some t → DeviceExit callee "reject_code" t
+
+theorem deviceBound (ok : check ⟨key,some k,[s]⟩ = true)
+    (kind : k = .deviceShow ∨ k = .deviceCreate ∨ k = .deviceUpdate ∨ k = .deviceDestroy)
+    (dep : check ⟨helperKey,some .viewText,[h]⟩ = true)
+    (paths : flowCheck ⟨some k,arms⟩ = true)
+    (chosen : arm ∈ arms) (run : DeviceExit h.decoded arm t) :
+    s.decoded = some t ∨ (s.decoded = some "::String?" ∧ (t = "nil" ∨ t = "::String")) := by
+  simp [check,input,result] at dep
+  rcases kind with rfl | rfl | rfl | rfl <;>
+    simp [check,input,result,flowCheck] at ok paths <;> subst arms <;>
+    cases run <;> simp_all
+#print axioms deviceBound
+end WBRule
+
+namespace WBRule
+-- Normal iteration only. An arbitrary block result is discarded. The state
+-- includes the backing array, which can be changed through an alias.
+inductive EachRun (step : σ → α → σ → β → Prop) : σ → List α → σ → Prop where
+  | done : EachRun step st [] st
+  | more : step st x mid ignored → EachRun step mid xs post → EachRun step st (x::xs) post
+
+theorem eachPreserves (inv : σ → Prop)
+    (pres : ∀ st x mid v, inv st → step st x mid v → inv mid)
+    (start : inv pre) (run : EachRun step pre xs post) : inv post := by
+  induction run with
+  | done => exact start
+  | more h _ ih => exact ih (pres _ _ _ _ start h)
+
+theorem manualBound (make : check ⟨k,some .demoBook,[u,b]⟩ = true)
+    (load : check ⟨k',some .demoPages,[a,r]⟩ = true)
+    (outer : check ⟨k'',some .demoManual,[i,o]⟩ = true)
+    (records : σ → List α) (leaf : α → Prop)
+    (pages : ∀ x ∈ records pre, leaf x)
+    (pres : ∀ st x mid v, (∀ y ∈ records st, leaf y) → step st x mid v →
+      ∀ y ∈ records mid, leaf y)
+    (run : EachRun step pre (records pre) post) :
+    i.decoded = u.decoded ∧ b.decoded = a.decoded ∧ r.decoded = o.decoded ∧
+    o.decoded = some "::Array[::Leaf]" ∧ ∀ x ∈ records post, leaf x := by
+  have safe := eachPreserves (fun st => ∀ x ∈ records st, leaf x) pres pages run
+  simp [check,input,result] at make load outer
+  simp [make,load,outer]
+  exact safe
+#print axioms manualBound
+end WBRule
+
+namespace WBRule
+-- Explicit transaction model. Exceptions escaping update! have no normal result.
+inductive PageUpdate : Option Bool → Prop where
+  | saved : PageUpdate (some true)
+  | swallowedRollback : PageUpdate none
+
+theorem pageUpdateBound (img : check ⟨k,some .demoImages,[p,x]⟩ = true)
+    (links : check ⟨k',some .demoLinks,[q,dict,y]⟩ = true)
+    (normal : PageUpdate v) :
+    p.decoded = q.decoded ∧ x.decoded = some "true | nil" ∧ y.decoded = x.decoded ∧
+    (v = some true ∨ v = none) := by
+  simp [check,input,result,aligned] at img links
+  cases normal <;> simp_all
+#print axioms pageUpdateBound
+end WBRule
