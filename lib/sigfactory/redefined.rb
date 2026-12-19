@@ -61,6 +61,15 @@ module Sigfactory
     # @rbs def: bool
     Definition = Data.define(:path, :offset, :line, :owners, :singleton, :names, :label, :settled, :def)
 
+    # What a booted app answers the names of its own methods with, by
+    # place (`path:line:name`), as the facts give it: the files it loaded,
+    # the places its classes hold, and for each, what a class that
+    # inherits it answers in its stead.
+    # @rbs loaded: Array[String]
+    # @rbs live: Array[String]
+    # @rbs shadowed: Hash[String, Array[String]]
+    Boot = Data.define(:loaded, :live, :shadowed)
+
     # Where a node sits: the namespaces around it, innermost last, the
     # side, whether it runs as the text loads, and the strings a block
     # parameter can hold where a literal table settles them. instance says
@@ -82,10 +91,17 @@ module Sigfactory
     Guard = Data.define(:exposures, :statements, :loops)
 
     # The place of each def ("path", line) that another definition may
-    # replace, with the reason.
+    # replace, with the reason. boot is what a booted app answers (Reflect's
+    # def answers): for a def that runs as its file loads, in a file the
+    # app loaded, it says whether the def is still its owner's method and
+    # what a class that inherits it answers instead, which covers every
+    # statement that ran at load. So only the definitions that may run
+    # later, or in a file the app did not load, are read from the text
+    # there; a def nothing boots, as a test's, is read from the text alone.
     # @rbs texts: Hash[String, String]
-    #: (Hash[String, String]) -> Hash[[String, Integer], String]
-    def self.places(texts)
+    # @rbs boot: Boot?
+    #: (Hash[String, String], ?Boot?) -> Hash[[String, Integer], String]
+    def self.places(texts, boot = nil)
       trees = [] #: Array[[String, Prism::Node]]
       texts.each do |path, text|
         result = Prism.parse(text)
@@ -95,8 +111,30 @@ module Sigfactory
       found = [] #: Array[Definition]
       trees.each { |path, tree| Walk.new(path, tables, found).visit(tree, Scope.new(nesting: [], singleton: false, settled: true, bound: {}, instance: false)) }
       reasons = {} #: Hash[[String, Integer], String]
+      loaded = boot ? boot.loaded.to_set : Set.new #: Set[String]
+      live = boot ? boot.live.to_set : Set.new #: Set[String]
+      ran = ->(definition) { definition.settled && loaded.include?(definition.path) } #: ^(Definition) -> bool
       found.select(&:def).each do |mine|
-        other = found.find { |each| !each.equal?(mine) && same?(mine, each) && !before?(each, mine) }
+        booted = boot && ran.(mine)
+        if boot && booted
+          name = mine.names&.first.to_s
+          key = "#{mine.path}:#{mine.line}:#{name}"
+          unless live.include?(key)
+            reasons[[mine.path, mine.line]] ||= "the booted app answers #{name} with another method on its owner"
+            next
+          end
+          # Another def of the name is an override, whose own body the
+          # rounds read; anything else answers what the def does not say.
+          instead = (boot.shadowed[key] || []).find do |label|
+            at_path, _, at_line = label.rpartition(":")
+            found.none? { _1.def && _1.path == at_path && _1.line.to_s == at_line && _1.names&.first.to_s == name }
+          end
+          if instead
+            reasons[[mine.path, mine.line]] ||= "#{instead} answers #{name} in a class that inherits it"
+            next
+          end
+        end
+        other = found.find { |each| !each.equal?(mine) && same?(mine, each) && !before?(each, mine) && !(booted && ran.(each)) }
         next unless other
 
         why = other.def ? "a def at #{other.path}:#{other.line} defines it again" : "#{other.label} at #{other.path}:#{other.line} may replace it"

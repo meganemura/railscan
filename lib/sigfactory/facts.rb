@@ -31,6 +31,7 @@ module Sigfactory
     :indexed, #: Hash[String, String]
     :delegate_links, #: Hash[String, String]
     :installations, #: Hash[String, String]
+    :def_answers, #: Facts::DefAnswers?
     :libraries, #: Facts::Libraries?
     :bodies, #: Array[Facts::Body]?
     :typed_methods, #: Array[Facts::TypedMethod]?
@@ -59,7 +60,7 @@ module Sigfactory
 
   class Facts
     # The facts format. A change that an older sigfactory cannot read raises it.
-    FORMAT = 72 #: Integer
+    FORMAT = 73 #: Integer
 
     # A route either names a call at its source line or says why it cannot.
     Route = Data.define(
@@ -442,6 +443,19 @@ module Sigfactory
       #: (bool, String) -> bool
       def app_method?(singleton, name) = app_methods.any? { _1.singleton == singleton && _1.name == name }
     end
+
+    # What the booted app answers the names of the app's own methods with,
+    # by place (`path:line:name`): the files Ruby loaded, whose statements
+    # ran (loaded), the places of the methods the classes hold (live), and,
+    # for a live place, what a class that inherits it answers in its stead
+    # (shadowed: a class's method by its place, a module's as `Owner#name at
+    # path:line`, `Owner#name` outside the app, or `undefined on
+    # Owner`).
+    DefAnswers = Data.define(
+      :loaded, #: Array[String]
+      :live, #: Array[String]
+      :shadowed #: Hash[String, Array[String]]
+    )
 
     # A name ActiveSupport.on_load takes, with the one class or module it
     # ran its blocks on, which is their self.
@@ -854,6 +868,7 @@ end
         indexed: indexed,
         delegate_links: delegate_links,
         installations: installations,
+        def_answers: def_answers&.to_h,
         libraries: libraries&.to_h,
         bodies: bodies&.map(&:to_h),
         typed_methods: typed_methods&.map { _1.to_json_value },
@@ -937,6 +952,7 @@ end
           indexed: fetch("indexed", Hash).to_h { |text, name| [text, Reader.new(name, "facts.indexed[#{text.inspect}]").as(String)] },
           delegate_links: fetch("delegate_links", Hash).to_h { |text, name| [text, Reader.new(name, "facts.delegate_links[#{text.inspect}]").as(String)] },
           installations: fetch("installations", Hash).to_h { |text, name| [text, Reader.new(name, "facts.installations[#{text.inspect}]").as(String)] },
+          def_answers: self["def_answers"].value.nil? ? nil : self["def_answers"].then { |found| DefAnswers.new(loaded: found.names("loaded"), live: found.names("live"), shadowed: found.fetch("shadowed", Hash).keys.to_h { |live| [live, found["shadowed"].names(live)] }) },
           libraries: self["libraries"].value.nil? ? nil : self["libraries"].then { |found| Libraries.new(asked: found.each("asked") { _1.as(String) }, loaded: found.each("loaded") { _1.as(String) }, read: found.each("read") { _1.as(String) }) },
           bodies: self["bodies"].value.nil? ? nil : each("bodies") { _1.body },
           typed_methods: self["typed_methods"].value.nil? ? nil : each("typed_methods") { _1.typed_method },
