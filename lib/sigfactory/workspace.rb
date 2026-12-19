@@ -1161,45 +1161,69 @@ module Sigfactory
     # can load, checked or not, names instance_variable_set,
     # instance_variable_get, an eval or exec, or binding, and none makes
     # a send whose name the text does not give. That includes a `.rake`
-    # file and a gem the app loads. Any of those can leave an old value
-    # the writes do not show, so the switch stays off for the run. If
-    # the scan then finds such a name, every memo stays untyped.
+    # file, a template, config.ru, a script under bin, and a gem the app
+    # loads. Any of those can leave an old value the writes do not show,
+    # so the switch stays off for the run. If the scan then finds such a
+    # name, every memo stays untyped.
     # @rbs texts: Hash[String, String]
     #: (Hash[String, String]) -> bool
     def self.memo_open?(texts)
-      texts.each_value.any? { memo_open_in?(_1) }
+      texts.any? { |path, text| memo_open_file?(path, text) }
     end
 
     # Directories whose files are not the app's to load as its own code.
     MEMO_SKIP = %w[.git .sigfactory .gem_rbs_collection node_modules tmp log public coverage sig].freeze #: Array[String]
 
-    # Files the app can load: Ruby, a Rake file, and a Rakefile.
-    MEMO_GLOBS = ["**/*.rb", *RakeFiles::PATTERNS].freeze #: Array[String]
+    # Files the app can load: Ruby, a Rake file, a Rakefile, config.ru,
+    # and a template. A template runs as Ruby the checker does not read.
+    MEMO_GLOBS = ["**/*.rb", "**/*.ru", "**/*.erb", "**/*.jbuilder", "**/*.builder", "**/*.rabl", "**/*.haml", "**/*.slim", *RakeFiles::PATTERNS].freeze #: Array[String]
 
-    # Every file the app can load, with its text: the app's own Ruby and
-    # Rake files, and the gems of its lock. The checker may not read
-    # lib/, a `.rake` file, or a gem, and a write there still lands on
-    # the objects the rounds type.
+    # Templates whose Ruby sits in `<% %>`. Haml and Slim write Ruby on
+    # their own lines, and this scan does not separate those lines, so
+    # such a file leaves every memo untyped.
+    MEMO_ERB = %w[.erb .jbuilder .builder .rabl].freeze #: Array[String]
+    MEMO_OTHER_TEMPLATE = %w[.haml .slim].freeze #: Array[String]
+
+    # `<%#` is a comment. The other tags are Ruby, with `=`, `==`, or `-`
+    # after `<%` and an optional `-` before `%>`.
+    MEMO_ERB_CODE = /<%(?!#)(?:==|[=-])?(.*?)[-]?%>/m #: Regexp
+
+    # Every file the app can load, with its text: the app's own Ruby,
+    # Rake files, templates, and scripts, and the gems of its lock. The
+    # checker may not read lib/, a template, or a gem, and a write there
+    # still lands on the objects the rounds type.
     #: () -> Hash[String, String]
     def memo_texts
       found = {} #: Hash[String, String]
-      MEMO_GLOBS.each do |glob|
-        Dir.glob(glob, base: @root).sort.each do |path|
-          next if MEMO_SKIP.include?(path.split("/").first)
-
-          full = File.join(@root, path)
-          found[path] = File.read(full, encoding: "UTF-8") if File.file?(full)
-        end
-      end
-      memo_gem_roots.each do |root|
-        MEMO_GLOBS.each do |glob|
-          Dir.glob(glob, base: root).sort.each do |path|
-            full = File.join(root, path)
-            found[full] = File.read(full, encoding: "UTF-8") if File.file?(full)
-          end
-        end
-      end
+      memo_collect(found, @root, skip: true)
+      memo_gem_roots.each { |root| memo_collect(found, root, skip: false) }
       found
+    end
+
+    # @rbs found: Hash[String, String]
+    # @rbs root: String
+    # @rbs skip: bool
+    #: (Hash[String, String], String, skip: bool) -> void
+    def memo_collect(found, root, skip:)
+      MEMO_GLOBS.each do |glob|
+        Dir.glob(glob, base: root).sort.each do |path|
+          next if skip && MEMO_SKIP.include?(path.split("/").first)
+
+          full = File.join(root, path)
+          key = skip ? path : full
+          found[key] = File.read(full, encoding: "UTF-8") if File.file?(full)
+        end
+      end
+      %w[bin script exe].each do |dir|
+        Dir.glob("#{dir}/**/*", base: root).sort.each do |path|
+          next if skip && MEMO_SKIP.include?(path.split("/").first)
+          next unless File.extname(path).empty?
+
+          full = File.join(root, path)
+          key = skip ? path : full
+          found[key] = File.read(full, encoding: "UTF-8") if File.file?(full)
+        end
+      end
     end
 
     # The gem directories the app's lock names, and Ruby's default gems.
@@ -1234,6 +1258,31 @@ module Sigfactory
       end
       default = File.join(Gem.default_dir, "gems", "#{name}-#{version}")
       File.directory?(default) ? default : nil
+    end
+
+    # A Ruby file is read as Ruby. An ERB-style template is read as the
+    # Ruby in its tags, and a name in the raw text counts too, so a tag
+    # the extractor misses still opens the scan. Haml and Slim are not
+    # separated here, so either one leaves every memo untyped.
+    # @rbs path: String
+    # @rbs text: String
+    #: (String, String) -> bool
+    def self.memo_open_file?(path, text)
+      ext = File.extname(path)
+      return true if MEMO_OTHER_TEMPLATE.include?(ext)
+      if MEMO_ERB.include?(ext)
+        return true if MEMO_NAMED.any? { text.match?(/\b#{Regexp.escape(_1)}\b/) }
+
+        code = text.scan(MEMO_ERB_CODE).join("\n")
+        return false if code.strip.empty?
+
+        # A template runs as a method body, so `yield` in it is valid.
+        # The same text at the top level is a syntax error, and a syntax
+        # error leaves every memo untyped.
+        return memo_open_in?("def __memo_template\n#{code}\nend\n")
+      end
+
+      memo_open_in?(text)
     end
 
     # @rbs text: String

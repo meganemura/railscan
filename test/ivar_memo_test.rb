@@ -269,6 +269,22 @@ class IvarMemoTest < Minitest::Test
     original.nil? ? ENV.delete("SIGFACTORY_IVAR_MEMO") : ENV["SIGFACTORY_IVAR_MEMO"] = original
   end
 
+  def test_the_scan_reads_a_template_that_writes_the_variable
+    Shop.require!(self)
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir, database: true)
+      Probe.write(dir, "app/views/memo_alone/show.html.erb", "<% instance_variable_set(:@token, 1) %>\n")
+      Probe.write(dir, "app/views/memo_alone/quiet.html.erb", "<%= yield %>\n")
+      texts = Sigfactory::Workspace.new(dir).memo_texts
+      view = texts.keys.find { _1.end_with?("app/views/memo_alone/show.html.erb") }
+      quiet = texts.keys.find { _1.end_with?("app/views/memo_alone/quiet.html.erb") }
+      assert view, texts.keys.grep(/memo_alone/).inspect
+      assert quiet, texts.keys.grep(/memo_alone/).inspect
+      assert Sigfactory::Workspace.memo_open_file?(view, texts.fetch(view))
+      refute Sigfactory::Workspace.memo_open_file?(quiet, texts.fetch(quiet))
+    end
+  end
+
   def test_memo_returns_the_old_value_or_the_write
     Hegel.test(test_cases: 40, seed: 11) do |tc|
       held = tc.draw(sampled_from([nil, false, "kept", :kept, 1]))

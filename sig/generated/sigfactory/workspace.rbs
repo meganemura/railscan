@@ -494,9 +494,10 @@ module Sigfactory
     # can load, checked or not, names instance_variable_set,
     # instance_variable_get, an eval or exec, or binding, and none makes
     # a send whose name the text does not give. That includes a `.rake`
-    # file and a gem the app loads. Any of those can leave an old value
-    # the writes do not show, so the switch stays off for the run. If
-    # the scan then finds such a name, every memo stays untyped.
+    # file, a template, config.ru, a script under bin, and a gem the app
+    # loads. Any of those can leave an old value the writes do not show,
+    # so the switch stays off for the run. If the scan then finds such a
+    # name, every memo stays untyped.
     # @rbs texts: Hash[String, String]
     # : (Hash[String, String]) -> bool
     def self.memo_open?: (Hash[String, String]) -> bool
@@ -504,15 +505,33 @@ module Sigfactory
     # Directories whose files are not the app's to load as its own code.
     MEMO_SKIP: Array[String]
 
-    # Files the app can load: Ruby, a Rake file, and a Rakefile.
+    # Files the app can load: Ruby, a Rake file, a Rakefile, config.ru,
+    # and a template. A template runs as Ruby the checker does not read.
     MEMO_GLOBS: Array[String]
 
-    # Every file the app can load, with its text: the app's own Ruby and
-    # Rake files, and the gems of its lock. The checker may not read
-    # lib/, a `.rake` file, or a gem, and a write there still lands on
-    # the objects the rounds type.
+    # Templates whose Ruby sits in `<% %>`. Haml and Slim write Ruby on
+    # their own lines, and this scan does not separate those lines, so
+    # such a file leaves every memo untyped.
+    MEMO_ERB: Array[String]
+
+    MEMO_OTHER_TEMPLATE: Array[String]
+
+    # `<%#` is a comment. The other tags are Ruby, with `=`, `==`, or `-`
+    # after `<%` and an optional `-` before `%>`.
+    MEMO_ERB_CODE: Regexp
+
+    # Every file the app can load, with its text: the app's own Ruby,
+    # Rake files, templates, and scripts, and the gems of its lock. The
+    # checker may not read lib/, a template, or a gem, and a write there
+    # still lands on the objects the rounds type.
     # : () -> Hash[String, String]
     def memo_texts: () -> Hash[String, String]
+
+    # @rbs found: Hash[String, String]
+    # @rbs root: String
+    # @rbs skip: bool
+    # : (Hash[String, String], String, skip: bool) -> void
+    def memo_collect: (Hash[String, String], String, skip: bool) -> void
 
     # The gem directories the app's lock names, and Ruby's default gems.
     # A gem is found on Gem.path even when sigfactory itself runs in
@@ -524,6 +543,15 @@ module Sigfactory
     # @rbs version: String
     # : (String, String) -> String?
     def memo_gem_path: (String, String) -> String?
+
+    # A Ruby file is read as Ruby. An ERB-style template is read as the
+    # Ruby in its tags, and a name in the raw text counts too, so a tag
+    # the extractor misses still opens the scan. Haml and Slim are not
+    # separated here, so either one leaves every memo untyped.
+    # @rbs path: String
+    # @rbs text: String
+    # : (String, String) -> bool
+    def self.memo_open_file?: (String, String) -> bool
 
     # @rbs text: String
     # : (String) -> bool
