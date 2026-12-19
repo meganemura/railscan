@@ -207,14 +207,15 @@
       end
     end
 
-  # Kernel#raise never returns, so a guard that raises hides no value of
-  # the body, while a loop typed bot still can end and give one.
+  # Kernel#raise, exit, abort, and throw never return, so a guard that
+  # calls one hides no value of the body, while a loop typed bot still
+  # can end and give one.
   def test_a_raise_hides_no_value_and_a_loop_still_does
     Dir.mktmpdir do |dir|
       FileUtils.mkdir_p(File.join(dir, "app/models"))
       FileUtils.mkdir_p(File.join(dir, "sig"))
       File.write(File.join(dir, "Steepfile"), "target :app do\n  check %(app)\n  signature %(sig)\nend\n")
-      File.write(File.join(dir, "sig/probe_guard.rbs"), "class ProbeGuard\n  def guarded: (untyped) -> untyped\n  def failed: (untyped) -> untyped\n  def looped: () -> untyped\nend\n")
+      File.write(File.join(dir, "sig/probe_guard.rbs"), "class ProbeGuard\n  def guarded: (untyped) -> untyped\n  def failed: (untyped) -> untyped\n  def looped: () -> untyped\n  def exited: (untyped) -> untyped\n  def aborted: (untyped) -> untyped\n  def thrown: (untyped) -> untyped\n  def kernel_exit: (untyped) -> untyped\nend\n")
       File.write(File.join(dir, PATH), <<~CODE)
         class ProbeGuard
           def guarded(x)
@@ -231,6 +232,22 @@
             loop { }
             true
           end
+          def exited(x)
+            [1].each { exit(1) if x }
+            0
+          end
+          def aborted(x)
+            abort("no") if x
+            :ok
+          end
+          def thrown(x)
+            throw :done if x
+            "ok"
+          end
+          def kernel_exit(x)
+            Kernel.exit!(2) if x
+            1.0
+          end
         end
       CODE
       checkers = [Sigfactory::Project]
@@ -239,7 +256,7 @@
         project = checker.new(dir)
         project.reading([])
         bodies = project.results([PATH]).to_h { [_1.name, _1.body] }
-        assert_equal({ "guarded" => "bool", "failed" => "::Symbol", "looped" => "untyped" }, bodies.slice("guarded", "failed", "looped"), checker.name)
+        assert_equal({ "guarded" => "bool", "failed" => "::Symbol", "looped" => "untyped", "exited" => "::Integer", "aborted" => "::Symbol", "thrown" => "::String", "kernel_exit" => "::Float" }, bodies.slice("guarded", "failed", "looped", "exited", "aborted", "thrown", "kernel_exit"), checker.name)
       end
     end
   end

@@ -221,7 +221,7 @@ module Sigfactory
     # : (untyped, untyped) -> bool
     def untyped_send?: (untyped, untyped) -> bool
 
-    # Whether a call entry reached only Kernel#raise or fail (Project::RAISING).
+    # Whether a call entry reached only methods that never return (Project::RAISING).
     # @rbs entry: Hash[String, untyped]
     # : (Hash[String, untyped]) -> bool
     def raising_entry?: (Hash[String, untyped]) -> bool

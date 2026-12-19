@@ -1496,9 +1496,13 @@ module Sigfactory
     end
 
     # The methods whose bot says the call never returns: Kernel#raise and
-    # its alias fail raise in every case, so nothing after one runs and it
-    # gives no value. Other bot calls, such as loop, can end and give one.
-    RAISING = %w[::Kernel#raise ::Kernel#fail].freeze #: Array[String]
+    # its alias fail raise in every case, exit and abort raise SystemExit,
+    # exit! ends the process, and throw jumps to its catch or raises
+    # UncaughtThrowError, so nothing after one runs and it gives no value.
+    # Kernel declares each as a module function, so a call on Kernel
+    # itself reaches the same body. Other bot calls, such as loop, can end
+    # and give one.
+    RAISING = %w[raise fail exit exit! abort throw].flat_map { ["::Kernel##{_1}", "::Kernel.#{_1}"] }.freeze #: Array[String]
 
     # The kinds of call Steep's typing records, as Parameters names them.
     CALL_KINDS = {
@@ -2090,8 +2094,8 @@ module Sigfactory
       "untyped"
     end
 
-    # Whether the checker reached only Kernel#raise or fail with the call
-    # (RAISING), which never returns.
+    # Whether the checker reached only methods that never return with the
+    # call (RAISING).
     # @rbs node: untyped
     # @rbs typing: untyped
     #: (untyped, untyped) -> bool

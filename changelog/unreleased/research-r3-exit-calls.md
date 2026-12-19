@@ -1,0 +1,1 @@
+- Body inference no longer leaves a method untyped because a guard calls `exit`, `exit!`, `abort`, or `throw`, as it already did not for `raise` and `fail`. None of them returns, so the call hides no value the body ends with.
