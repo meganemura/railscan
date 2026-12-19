@@ -77,6 +77,7 @@ module Sigfactory
     # @rbs @unsaved_at: Hash[String, Hash[Integer, String]]
     # @rbs @held_at: Hash[String, Hash[Integer, [String, String]]]
     # @rbs @guarded_at: Hash[String, Hash[Integer, String]]
+    # @rbs @unhinted_at: Hash[String, Array[Integer]]
     # @rbs @raking: bool
     # @rbs @templates: Hash[String, Templates::Read]
     # @rbs @loaded: bool
@@ -173,6 +174,7 @@ module Sigfactory
       @unsaved_at = {}
       @held_at = {}
       @guarded_at = {}
+      @unhinted_at = {}
       @raking = false
       @templates = {}
       @loaded = false
@@ -359,6 +361,22 @@ module Sigfactory
       @guarded_at = notes
     end
 
+    # Names the lines of defs whose bodies the checker reads with no type
+    # expected of their result, by path. A def the skeleton declares
+    # untyped is checked against untyped, and the checker then solves the
+    # type variable of a call the body ends with, as the A of
+    # `transaction { ... }`, to untyped before it reads the block, though
+    # the block decides it. A note on the def's line that types the return as void
+    # has the checker read the body as it reads a value with no hint.
+    # @rbs notes: Hash[String, Array[Integer]]
+    #: (Hash[String, Array[Integer]]) -> void
+    def unhinted_at(notes)
+      return if notes == @unhinted_at
+
+      @unhinted_at = notes
+      reread
+    end
+
     # Hands the checker the app's templates, each read as a method body of
     # its view at a path of its own (Templates). Until then it reads none.
     # @rbs reads: Array[Templates::Read]
@@ -407,7 +425,11 @@ module Sigfactory
       text = Implements.noted(text, guarded) if guarded
       held = @held_at[path]
       text = Implements.held(text, held) if held
-      Implements.annotate(text, @known, @self_of, @instance_of, path)
+      text = Implements.annotate(text, @known, @self_of, @instance_of, path)
+      # After the other notes: a line that holds one keeps its hint.
+      unhinted = @unhinted_at[path]
+      text = Implements.unhinted(text, unhinted) if unhinted
+      text
     end
 
     # The text with test/ and spec/ where check_tests is on, db/ where
@@ -780,6 +802,7 @@ module Sigfactory
       @unsaved_at = other.unsaved_notes
       @held_at = other.held_notes
       @guarded_at = other.guarded_notes
+      @unhinted_at = other.unhinted_notes
       @templates = other.templates
       @service = nil
       reread
@@ -806,6 +829,9 @@ module Sigfactory
 
     #: () -> Hash[String, Hash[Integer, String]]
     def guarded_notes = @guarded_at
+
+    #: () -> Hash[String, Array[Integer]]
+    def unhinted_notes = @unhinted_at
 
     private
 

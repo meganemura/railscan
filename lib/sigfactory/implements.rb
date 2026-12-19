@@ -41,6 +41,46 @@ module Sigfactory
       lines.join
     end
 
+    # The text with a note that types the return as void at the end of each named
+    # def line, so the checker reads the def's body with no expected type
+    # (Project#unhinted_at). A line that ends in a comment already keeps
+    # it, since a second comment on the line is not read as a note.
+    # @rbs text: String
+    # @rbs lines: Array[Integer]
+    #: (String, Array[Integer]) -> String
+    def self.unhinted(text, lines)
+      return text if lines.empty?
+
+      rows = text.lines
+      lines.each do |line|
+        at = rows[line - 1] or next
+        next if at.include?("#")
+
+        rows[line - 1] = "#{at.chomp} # @type return: void#{"\n" if at.end_with?("\n")}"
+      end
+      rows.join
+    end
+
+    # The lines of the defs in the text whose body holds a `return`.
+    # @rbs text: String
+    #: (String) -> Array[Integer]
+    def self.returning_defs(text)
+      found = [] #: Array[Integer]
+      returns_in(Prism.parse(text).value, nil, found)
+      found.uniq
+    end
+
+    # Adds to found the line of the def each `return` under the node is in.
+    # @rbs node: Prism::Node
+    # @rbs inside: Integer?
+    # @rbs found: Array[Integer]
+    #: (Prism::Node, Integer?, Array[Integer]) -> void
+    def self.returns_in(node, inside, found)
+      inside = node.location.start_line if node.is_a?(Prism::DefNode)
+      found << inside if inside && node.is_a?(Prism::ReturnNode)
+      node.compact_child_nodes.each { returns_in(_1, inside, found) }
+    end
+
     # The text with a note at the end of each named line that gives an
     # instance variable its type in the def the line belongs to: the line,
     # and the variable's name and type. The checker never narrows an

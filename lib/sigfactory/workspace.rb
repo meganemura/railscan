@@ -1159,12 +1159,36 @@ module Sigfactory
       # A file whose target the switch did not reach answers nothing, so
       # its methods stay untyped rather than lose a nil.
       typed = checked - project.without_nil(checked)
+      last_results = nil #: Array[Results::Result]?
+      unhinted = Set.new #: Set[[String, Integer]]
+      returning = ENV["SIGFACTORY_UNHINTED_BODIES"] == "1" ? texts.flat_map { |path, text| Implements.returning_defs(text).map { [path, _1] } }.to_set : Set.new #: Set[[String, Integer]]
       loop do
         changed = write_signatures(facts, declared, outlines, decisions, written: writes, calls:)
         touched |= changed
         project.reread_signatures(changed)
         literal_exits = Set.new #: Set[String]
+        # Research (SIGFACTORY_UNHINTED_BODIES=1): from the second round,
+        # the checker reads with no type expected of its result the body
+        # of each def the skeleton types from its body that the last round
+        # left untyped or typed with untyped in it (Project#unhinted_at), so
+        # a call it ends with whose result is a type variable gets the
+        # block's type, not the skeleton's untyped. A def stays so once it
+        # is, so the rounds settle; one they typed keeps its hint, since
+        # without one the checker types some values otherwise, as an
+        # attribute write by its writer's result.
+        if ENV["SIGFACTORY_UNHINTED_BODIES"] == "1" && last_results
+          own = methods.reject { _1.declared || _1.overloaded }.to_set { [_1.owner, _1.name, _1.singleton] }
+          open = decisions.methods.reject { _1.type && !_1.type.include?("untyped") }.to_set { [_1.owner, _1.name, _1.singleton] }
+          # A `return` in such a body is checked against void, and the
+          # checker gives its value as void, so a def with one keeps the hint.
+          last_results.each do |row|
+            method_key = [row.owner, row.name, row.singleton]
+            unhinted << [row.path, row.line] if own.include?(method_key) && open.include?(method_key) && !returning.include?([row.path, row.line])
+          end
+          project.unhinted_at(unhinted.group_by(&:first).transform_values { |rows| rows.map(&:last).uniq.sort })
+        end
         results = project.is_a?(ScarpProject) ? project.results(typed, literal_exits: literal_exits) : project.results(typed)
+        last_results = results
         unfollowed, unfollowed_lines = unfollowed_locals(project, reassigned, typed, literal_exits)
         observed = project.calls(typed)
         reasons = {} #: Hash[[String, Integer], String]
@@ -1333,7 +1357,7 @@ module Sigfactory
       SIGFACTORY_CLASS_METHODS SIGFACTORY_CLOSED_WORLD SIGFACTORY_CURRENT_ATTRIBUTES SIGFACTORY_FOREIGN_IVARS
       SIGFACTORY_INDEX_WRITE_VALUE SIGFACTORY_LAST_STATEMENT SIGFACTORY_LITERAL_EXIT SIGFACTORY_MODULE_VARIABLES
       SIGFACTORY_PERMITTED_PARAMS SIGFACTORY_RELATION_READS SIGFACTORY_RESPOND_TO SIGFACTORY_TEST_SELF
-      SIGFACTORY_UNSAVED_BODIES SIGFACTORY_UNSAVED_TO_PARAM
+      SIGFACTORY_UNHINTED_BODIES SIGFACTORY_UNSAVED_BODIES SIGFACTORY_UNSAVED_TO_PARAM
     ].freeze #: Array[String]
 
     # The switches whose value names a file the rounds read.

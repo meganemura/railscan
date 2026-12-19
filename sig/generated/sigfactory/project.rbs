@@ -59,6 +59,8 @@ module Sigfactory
 
     @guarded_at: Hash[String, Hash[Integer, String]]
 
+    @unhinted_at: Hash[String, Array[Integer]]
+
     @raking: bool
 
     @templates: Hash[String, Templates::Read]
@@ -235,6 +237,17 @@ module Sigfactory
     # @rbs notes: Hash[String, Hash[Integer, String]]
     # : (Hash[String, Hash[Integer, String]]) -> void
     def guarded_at: (Hash[String, Hash[Integer, String]]) -> void
+
+    # Names the lines of defs whose bodies the checker reads with no type
+    # expected of their result, by path. A def the skeleton declares
+    # untyped is checked against untyped, and the checker then solves the
+    # type variable of a call the body ends with, as the A of
+    # `transaction { ... }`, to untyped before it reads the block, though
+    # the block decides it. A note on the def's line that types the return as void
+    # has the checker read the body as it reads a value with no hint.
+    # @rbs notes: Hash[String, Array[Integer]]
+    # : (Hash[String, Array[Integer]]) -> void
+    def unhinted_at: (Hash[String, Array[Integer]]) -> void
 
     # Hands the checker the app's templates, each read as a method body of
     # its view at a path of its own (Templates). Until then it reads none.
@@ -478,6 +491,9 @@ module Sigfactory
 
     # : () -> Hash[String, Hash[Integer, String]]
     def guarded_notes: () -> Hash[String, Hash[Integer, String]]
+
+    # : () -> Hash[String, Array[Integer]]
+    def unhinted_notes: () -> Hash[String, Array[Integer]]
 
     private
 
