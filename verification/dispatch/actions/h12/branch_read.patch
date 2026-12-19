@@ -1,0 +1,38 @@
+diff --git a/src/construction/synthesize.rs b/src/construction/synthesize.rs
+index 2a2d3c878386b935fd53215d0fcc58451a9304c1..8d1981d5e6f537095b14843275ca331cc73f289a 100644
+--- a/src/construction/synthesize.rs
++++ b/src/construction/synthesize.rs
+@@ -25,7 +25,7 @@ use crate::typing::{NodeType, Typing};
+
+ // Research-only, process-local evidence from the closed-entry analysis.
+ // A changed source or a duplicate claim discards the entire input for this read.
+-fn conditional_read(source: &crate::ruby::source::Source, node: &Node, name: &str) -> Option<Ty> {
++fn conditional_read(source: &crate::ruby::source::Source, node: &Node, name: &str, existing: Option<&Ty>) -> Option<Ty> {
+     use crate::rbs::ast::TypeName;
+     static PROOF: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
+     let raw = PROOF.get_or_init(|| {
+@@ -45,7 +45,13 @@ fn conditional_read(source: &crate::ruby::source::Source, node: &Node, name: &st
+         let start = fields.next()?.parse::<usize>().ok()?;
+         if start != range.start { continue; }
+         if result.is_some() || fields.next()? != name { return None; }
+-        let base = Ty::instance(TypeName::parse(fields.next()?), vec![]);
++        let label = fields.next()?;
++        let base = match (label.strip_prefix('+'), existing) {
++            (Some(owner), Some(t @ Ty::Name { kind: NameKind::Instance, name, .. }))
++                if *name == TypeName::parse(owner) => t.clone(),
++            (None, None | Some(Ty::Any)) => Ty::instance(TypeName::parse(label), vec![]),
++            _ => return None,
++        };
+         result = Some(match fields.next() {
+             Some(i) => Ty::intersection(vec![base, Ty::interface(TypeName::parse(i), vec![])]),
+             None => base,
+@@ -238,8 +244,7 @@ impl<'c, 'a> TypeConstruction<'c, 'a> {
+             "ivar" => {
+                 let name = sym(node, 0).unwrap_or("");
+                 let existing = self.type_env().var(name);
+-                if matches!(existing, None | Some(Ty::Any))
+-                    && let Some(ty) = conditional_read(self.source(), node, name)
++                if let Some(ty) = conditional_read(self.source(), node, name, existing.as_ref())
+                 {
+                     return self.add_typing(node, ty);
+                 }

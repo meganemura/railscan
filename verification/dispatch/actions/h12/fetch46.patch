@@ -1,0 +1,29 @@
+diff --git a/src/construction/helpers.rs b/src/construction/helpers.rs
+index 3083c97ca1feeafc26b17967fb2a1fcf551e69eb..ca720d88a6d458ce502a27381c90de22f1c0348d 100644
+--- a/src/construction/helpers.rs
++++ b/src/construction/helpers.rs
+@@ -155,6 +155,24 @@ impl<'c, 'a> TypeConstruction<'c, 'a> {
+         {
+             call.return_type = ty;
+         }
++        // At this exact fresh default, the hit and miss have the
++        // same array element contract. Do not narrow other fetches.
++        if let CallKind::Typed { method_decls, .. } = &call.kind
++            && let [decl] = method_decls.as_slice()
++            && decl.method_name.to_string() == "::Hash#fetch"
++            && call.node.ty == "send" && call.node.children.len() == 4
++            && let Some(default) = call.node.child_node(3)
++            && default.ty == "array" && default.children.is_empty()
++            && let Some(element) = super::synthesize::conditional_read(self.source(), default, "[]", None)
++            && let Some(Ty::Name { args, .. }) = HASH.instance_type_of(&call.receiver_type)
++            && let Some(value) = args.get(1)
++            && *value == ARRAY.instance_type(vec![element])
++            && let Ty::Union(arms) = &call.return_type
++            && arms.len() == 2 && arms.contains(value)
++            && arms.contains(&ARRAY.instance_type(vec![Ty::Any]))
++        {
++            call.return_type = value.clone();
++        }
+         // A source-bound proof supplies a nonnegative length for this exact slice.
+         if let (CallKind::Typed { method_decls, .. }, Ty::Union(ts)) = (&call.kind, &call.return_type)
+             && let [decl] = method_decls.as_slice()

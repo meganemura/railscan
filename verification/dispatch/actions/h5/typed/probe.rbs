@@ -1,0 +1,16 @@
+class Probe
+  def f: (Integer, Hash[Symbol, Integer]) -> String
+       | (Integer) -> Integer
+  def g: (Integer) { () -> void } -> String
+       | (Integer) -> Integer
+  def a: (untyped, untyped) -> untyped
+  def b: (untyped, untyped) -> untyped
+  def c: (untyped) -> untyped
+  def d: (untyped) -> untyped
+  def h: (untyped, *untyped) -> untyped
+  def k: (*untyped) -> untyped
+  def literal: () -> untyped
+  def block_pass: ((^() -> void) | nil) -> untyped
+  def pos: (Array[Hash[Symbol, Integer]]) -> untyped
+  def keys: (Hash[Symbol, Integer]) -> untyped
+end

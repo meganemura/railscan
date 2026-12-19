@@ -1,0 +1,41 @@
+diff --git a/src/construction/helpers.rs b/src/construction/helpers.rs
+index 80028ea..2233963 100644
+--- a/src/construction/helpers.rs
++++ b/src/construction/helpers.rs
+@@ -84,6 +84,19 @@ impl<'c, 'a> TypeConstruction<'c, 'a> {
+         mut call: MethodCall<'a>,
+         env: Option<(TypeEnv<'a>, TypeEnv<'a>)>,
+     ) -> Pair<'c, 'a> {
++        // Research-only: nullable zero-argument reader after a dominating write.
++        if let (CallKind::Typed { method_decls, .. }, Ty::Union(ts)) = (&call.kind, &call.return_type)
++            && let [decl] = method_decls.as_slice()
++            && call.node.ty == "send" && call.node.children.len() == 2
++            && let Some(name) = call.node.children.get(1).and_then(Value::sym)
++            && let Some(Ty::Name { name: owner, .. }) =
++                super::synthesize::conditional_read(self.source(), call.node, name, Some(&call.return_type))
++            && decl.method_name.to_string() == format!("{owner}#{name}")
++            && ts.iter().any(|t| matches!(t, Ty::Nil))
++        {
++            let rest: Vec<_> = ts.iter().filter(|t| !matches!(t, Ty::Nil)).cloned().collect();
++            if !rest.is_empty() { call.return_type = Ty::union(rest); }
++        }
+         // Preserve untyped dispatch and all exceptional paths. Only the
+         // value on a normal return is constrained by this side input.
+         if matches!(call.kind, CallKind::Untyped) && matches!(call.return_type, Ty::Any)
+diff --git a/src/construction/synthesize.rs b/src/construction/synthesize.rs
+index dd34256..cf79549 100644
+--- a/src/construction/synthesize.rs
++++ b/src/construction/synthesize.rs
+@@ -46,6 +46,12 @@ pub(super) fn conditional_read(source: &crate::ruby::source::Source, node: &Node
+         if start != range.start { continue; }
+         if result.is_some() || fields.next()? != name { return None; }
+         let label = fields.next()?;
++        if let Some(owner) = label.strip_prefix("nonnull:") {
++            if fields.next().is_some() { return None; }
++            if !matches!(existing, Some(Ty::Union(_))) { return None; }
++            result = Some(Ty::instance(TypeName::parse(owner), vec![]));
++            continue;
++        }
+         let base = match (label.strip_prefix('+'), existing) {
+             (Some(owner), Some(t @ Ty::Name { kind: NameKind::Instance, name, .. }))
+                 if *name == TypeName::parse(owner) => t.clone(),

@@ -1,0 +1,26 @@
+diff --git a/src/construction/synthesize.rs b/src/construction/synthesize.rs
+index fbbf0e20675031bd6cf7f5e40692bd24c80a8c4b..4660d6bb6c1a0fa9b29fd0d95a2bb7b606d82f60 100644
+--- a/src/construction/synthesize.rs
++++ b/src/construction/synthesize.rs
+@@ -56,6 +56,11 @@ pub(super) fn conditional_read(source: &crate::ruby::source::Source, node: &Node
+             result = Some(Ty::instance(TypeName::parse(owner), vec![]));
+             continue;
+         }
++        if node.ty == "lvar" && let Some(owner) = label.strip_prefix("guard_exit:") {
++            if fields.next().is_some() || !matches!(existing, Some(Ty::Union(_))) { return None; }
++            result = Some(Ty::instance(TypeName::parse(owner), vec![]));
++            continue;
++        }
+         if label == "guarded_string" && node.ty == "lvar" {
+             if fields.next().is_some() || !matches!(existing, Some(Ty::Union(_))) { return None; }
+             result = Some(STRING.instance_type(vec![]));
+@@ -283,8 +288,8 @@ impl<'c, 'a> TypeConstruction<'c, 'a> {
+                     if let Some(Ty::Union(arms)) = &existing
+                         && arms.len() == 2
+                         && arms.iter().any(|t| matches!(t, Ty::Nil))
+-                        && arms.iter().any(|t| *t == STRING.instance_type(vec![]))
+                         && let Some(ty) = conditional_read(self.source(), node, var, existing.as_ref())
++                        && arms.iter().any(|t| *t == ty)
+                     {
+                         return self.add_typing(node, ty);
+                     }

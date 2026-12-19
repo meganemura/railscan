@@ -1,0 +1,36 @@
+--- a/src/json_results.rs
++++ b/src/json_results.rs
+@@ -85,7 +85,10 @@
+
+ fn untyped_argument(typing: &Typing, node: &Node) -> bool {
+     match node.ty {
++        "forwarded_args" | "forwarded_restarg" | "forwarded_kwrestarg" => true,
++        "block_pass" if node.child_node(0).is_none() => true,
+         "hash" | "kwargs" => node.children.iter().filter_map(Value::node).any(|pair| {
++            pair.ty == "forwarded_kwrestarg" ||
+             (pair.ty == "pair" && pair.child_node(1).is_some_and(|v| untyped_value(typing, v)))
+                 || (pair.ty == "kwsplat" && pair.child_node(0).is_some_and(|v| untyped_value(typing, v)))
+         }),
+@@ -181,16 +184,18 @@
+                     .child_node(0)
+                     .is_some_and(|k| matches!(k.ty, "sym" | "str"))
+         };
++        let forwarded = positional.iter().any(|a| a.ty == "forwarded_args");
++        let spreads = positional.iter().filter(|a| matches!(a.ty, "splat" | "forwarded_restarg" | "forwarded_args")).count();
+         Shape {
+-            positionals: positional.iter().filter(|a| a.ty != "splat").count(),
+-            splat: positional.iter().any(|a| a.ty == "splat"),
++            positionals: positional.len() - spreads,
++            splat: spreads > 0,
+             keywords: pairs
+                 .iter()
+                 .filter(|p| literal_key(p))
+                 .filter_map(|p| p.child_node(0)?.children.first().and_then(key_text))
+                 .collect(),
+-            keyword_splat: pairs.iter().any(|p| !literal_key(p)),
+-            block: (!arguments.iter().any(|a| a.ty == "block_pass")).then_some(block),
++            keyword_splat: forwarded || pairs.iter().any(|p| !literal_key(p)),
++            block: (!forwarded && !arguments.iter().any(|a| a.ty == "block_pass")).then_some(block),
+         }
+     }
+ }

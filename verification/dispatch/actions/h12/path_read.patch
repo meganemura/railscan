@@ -1,0 +1,19 @@
+diff --git a/src/construction/synthesize.rs b/src/construction/synthesize.rs
+index 8d1981d..4036eb0 100644
+--- a/src/construction/synthesize.rs
++++ b/src/construction/synthesize.rs
+@@ -912,7 +912,13 @@ impl<'c, 'a> TypeConstruction<'c, 'a> {
+             }
+
+             "block" | "numblock" | "itblock" | "send" | "csend" => {
+-                self.synthesize_sendish(node, hint, None)
++                let pair = self.synthesize_sendish(node, hint, None);
++                if node.ty == "send" && sym(node, 1) == Some("params") {
++                    if let Some(ty) = conditional_read(self.source(), node, "params", Some(&pair.ty())) {
++                        return pair.constr.add_typing(node, ty);
++                    }
++                }
++                pair
+             }
+
+             "forwarded_args" | "forward_arg" => self.add_typing(node, Ty::Any),

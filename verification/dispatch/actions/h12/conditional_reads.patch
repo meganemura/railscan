@@ -1,0 +1,58 @@
+diff --git a/src/construction/synthesize.rs b/src/construction/synthesize.rs
+index 9968b35ab657ee420f965d345edb9fd2690218c7..2a2d3c878386b935fd53215d0fcc58451a9304c1 100644
+--- a/src/construction/synthesize.rs
++++ b/src/construction/synthesize.rs
+@@ -23,6 +23,38 @@ use crate::types::subtyping::Constraints;
+ use crate::types::{Entry, Lit, MethodOverload, NameKind, Proc, Ty};
+ use crate::typing::{NodeType, Typing};
+
++// Research-only, process-local evidence from the closed-entry analysis.
++// A changed source or a duplicate claim discards the entire input for this read.
++fn conditional_read(source: &crate::ruby::source::Source, node: &Node, name: &str) -> Option<Ty> {
++    use crate::rbs::ast::TypeName;
++    static PROOF: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
++    let raw = PROOF.get_or_init(|| {
++        std::fs::read_to_string(std::env::var_os("DISPATCH_READS")?).ok()
++    }).as_ref()?;
++    let mut proofs = raw.split('\0').filter(|p| p.lines().next() == Some(source.path.as_str()));
++    let (header, body) = proofs.next()?.split_once("\n\n")?;
++    if proofs.next().is_some() { return None; }
++    let mut lines = header.lines();
++    if lines.next()? != source.path || body.as_bytes() != source.text { return None; }
++    let range = node.expression()?;
++    let text = source.text.get(range.start..range.end)?;
++    if text != name.as_bytes() { return None; }
++    let mut result = None;
++    for line in lines {
++        let mut fields = line.split('\t');
++        let start = fields.next()?.parse::<usize>().ok()?;
++        if start != range.start { continue; }
++        if result.is_some() || fields.next()? != name { return None; }
++        let base = Ty::instance(TypeName::parse(fields.next()?), vec![]);
++        result = Some(match fields.next() {
++            Some(i) => Ty::intersection(vec![base, Ty::interface(TypeName::parse(i), vec![])]),
++            None => base,
++        });
++        if fields.next().is_some() { return None; }
++    }
++    result
++}
++
+ fn sym(node: &Node, i: usize) -> Option<&str> {
+     node.children.get(i).and_then(Value::sym)
+ }
+@@ -205,7 +237,13 @@ impl<'c, 'a> TypeConstruction<'c, 'a> {
+
+             "ivar" => {
+                 let name = sym(node, 0).unwrap_or("");
+-                match self.type_env().var(name) {
++                let existing = self.type_env().var(name);
++                if matches!(existing, None | Some(Ty::Any))
++                    && let Some(ty) = conditional_read(self.source(), node, name)
++                {
++                    return self.add_typing(node, ty);
++                }
++                match existing {
+                     Some(t) => self.add_typing(node, t),
+                     None => self.fallback_to_any(node, None),
+                 }

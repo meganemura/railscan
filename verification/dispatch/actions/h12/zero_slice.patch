@@ -1,0 +1,43 @@
+diff --git a/src/construction/helpers.rs b/src/construction/helpers.rs
+index 4fa6bc41c8ce2067841a227decbc56e98cbea0ad..3083c97ca1feeafc26b17967fb2a1fcf551e69eb 100644
+--- a/src/construction/helpers.rs
++++ b/src/construction/helpers.rs
+@@ -155,6 +155,22 @@ impl<'c, 'a> TypeConstruction<'c, 'a> {
+         {
+             call.return_type = ty;
+         }
++        // A source-bound proof supplies a nonnegative length for this exact slice.
++        if let (CallKind::Typed { method_decls, .. }, Ty::Union(ts)) = (&call.kind, &call.return_type)
++            && let [decl] = method_decls.as_slice()
++            && decl.method_name.to_string() == "::String#[]"
++            && call.node.ty == "send" && call.node.children.len() == 4
++            && call.receiver_type == crate::types::builtin::STRING.instance_type(vec![])
++            && ts.len() == 2 && ts.iter().any(|t| matches!(t, Ty::Nil))
++            && ts.iter().any(|t| *t == call.receiver_type)
++            && let Some(text) = call.node.expression().and_then(|r| self.source().text.get(r.start..r.end))
++                .and_then(|b| std::str::from_utf8(b).ok())
++            && text.contains("[0, ")
++            && let Some(ty) = super::synthesize::conditional_read(self.source(), call.node, text, Some(&call.return_type))
++            && ty == call.receiver_type
++        {
++            call.return_type = ty;
++        }
+         // Research-only: nullable zero-argument reader after a dominating write.
+         if let (CallKind::Typed { method_decls, .. }, Ty::Union(ts)) = (&call.kind, &call.return_type)
+             && let [decl] = method_decls.as_slice()
+diff --git a/src/construction/synthesize.rs b/src/construction/synthesize.rs
+index e33ab089b28315946d0a9421a4f0717614c35cd5..fbbf0e20675031bd6cf7f5e40692bd24c80a8c4b 100644
+--- a/src/construction/synthesize.rs
++++ b/src/construction/synthesize.rs
+@@ -87,6 +87,11 @@ pub(super) fn conditional_read(source: &crate::ruby::source::Source, node: &Node
+             result = Some(Ty::union(types));
+             continue;
+         }
++        if label == "zero_slice" && node.ty == "send" && name.contains("[0, ") {
++            if fields.next().is_some() || !matches!(existing, Some(Ty::Union(_))) { return None; }
++            result = Some(STRING.instance_type(vec![]));
++            continue;
++        }
+         if let Some(owner) = label.strip_prefix("nonnull:") {
+             if fields.next().is_some() { return None; }
+             if !matches!(existing, Some(Ty::Union(_))) { return None; }

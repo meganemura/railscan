@@ -1,0 +1,54 @@
+diff --git a/src/construction/send.rs b/src/construction/send.rs
+index c0af954ea9188fcf00b2b2d8fb4c73f74e9e7594..4fcaecaa6c301d3024d7720ac3d76b501b2554be 100644
+--- a/src/construction/send.rs
++++ b/src/construction/send.rs
+@@ -814,6 +814,7 @@ impl<'c, 'a> TypeConstruction<'c, 'a> {
+         &self,
+         method_name: Option<&str>,
+         args: &SendArgs<'a>,
++        nil_splat: bool,
+         constraints: &mut Constraints,
+         errors: &mut Vec<RubyDiagnostic>,
+     ) -> TypeConstruction<'c, 'a> {
+@@ -830,6 +831,15 @@ impl<'c, 'a> TypeConstruction<'c, 'a> {
+                     unreachable!()
+                 };
+                 let node: &'a Node = node;
++                // Research only. A lone positional *nil supplies zero
++                // arguments. Never use this for a required positional slot.
++                let ty = if node.ty == "splat"
++                    && args.arguments.len() == 1
++                    && matches!(args.params().positional.as_slice(), [crate::types::PositionalParam::Rest(_)])
++                    && nil_splat
++                {
++                    Ty::union(vec![ty, Ty::Nil])
++                } else { ty };
+                 let c = constr.clone();
+                 constr = c
+                     .bypass_splat(node, |n| {
+@@ -1095,7 +1105,11 @@ impl<'c, 'a> TypeConstruction<'c, 'a> {
+         let args = if method_type.ty.params.is_some() {
+             let args =
+                 SendArgs::of_method(node, arguments.to_vec(), &method_type).expect("typed params");
+-            constr = constr.type_check_args(Some(method_name), &args, constraints, &mut errors);
++            let nil_splat = method_name == "slice"
++                && HASH.instance_type_of(receiver_type).is_some()
++                && decls.len() == 1 && decls[0].method_name.to_string() == "::Hash#slice"
++                && std::env::var_os("DISPATCH_NIL_SPLAT").is_some();
++            constr = constr.type_check_args(Some(method_name), &args, nil_splat, constraints, &mut errors);
+             Some(args)
+         } else {
+             constr = constr.type_check_untyped_args(arguments);
+diff --git a/src/construction/synthesize.rs b/src/construction/synthesize.rs
+index 4660d6bb6c1a0fa9b29fd0d95a2bb7b606d82f60..11a1782bf77c2313221b1a991cde8c923eb9ce8c 100644
+--- a/src/construction/synthesize.rs
++++ b/src/construction/synthesize.rs
+@@ -1478,7 +1478,7 @@ impl<'c, 'a> TypeConstruction<'c, 'a> {
+                 let send_args = SendArgs::of_proc(node, args.clone(), &proc_type).expect("params");
+                 let mut errors = Vec::new();
+                 let constr =
+-                    self.type_check_args(None, &send_args, &mut Constraints::new(&[]), &mut errors);
++                    self.type_check_args(None, &send_args, false, &mut Constraints::new(&[]), &mut errors);
+                 for e in errors {
+                     self.add_error(e);
+                 }

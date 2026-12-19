@@ -1,0 +1,16 @@
+diff --git a/src/construction/collections.rs b/src/construction/collections.rs
+index 83da8db..15f5796 100644
+--- a/src/construction/collections.rs
++++ b/src/construction/collections.rs
+@@ -18,6 +18,11 @@ impl<'c, 'a> TypeConstruction<'c, 'a> {
+     /// `synthesize` of an `array` node.
+     pub fn synthesize_array(&self, node: &'a Node, hint: Option<&Ty>) -> Pair<'c, 'a> {
+         if each_child_node(node).next().is_none() {
++            if hint.is_none() {
++                if let Some(element) = super::synthesize::conditional_read(self.source(), node, "[]", None) {
++                    return self.add_typing(node, ARRAY.instance_type(vec![element]));
++                }
++            }
+             return match hint {
+                 Some(hint) => {
+                     let array = ARRAY.instance_type(vec![Ty::Any]);

@@ -1,0 +1,27 @@
+--- a/src/json_results.rs
++++ b/src/json_results.rs
+@@ -86,7 +86,8 @@
+ fn untyped_argument(typing: &Typing, node: &Node) -> bool {
+     match node.ty {
+         "forwarded_args" | "forwarded_restarg" | "forwarded_kwrestarg" => true,
+-        "block_pass" if node.child_node(0).is_none() => true,
++        "block_pass" if !node.child_node(0).is_some_and(|arg| arg.ty == "sym") => true,
++        "kwargs" if node.children.iter().filter_map(Value::node).any(|arg| arg.ty == "kwsplat") => true,
+         "hash" | "kwargs" => node.children.iter().filter_map(Value::node).any(|pair| {
+             pair.ty == "forwarded_kwrestarg" ||
+             (pair.ty == "pair" && pair.child_node(1).is_some_and(|v| untyped_value(typing, v)))
+@@ -195,7 +196,13 @@
+                 .filter_map(|p| p.child_node(0)?.children.first().and_then(key_text))
+                 .collect(),
+             keyword_splat: forwarded || pairs.iter().any(|p| !literal_key(p)),
+-            block: (!forwarded && !arguments.iter().any(|a| a.ty == "block_pass")).then_some(block),
++            block: if forwarded {
++                None
++            } else if let Some(pass) = arguments.iter().find(|a| a.ty == "block_pass") {
++                pass.child_node(0).filter(|arg| arg.ty == "sym").map(|_| true)
++            } else {
++                Some(block)
++            },
+         }
+     }
+ }

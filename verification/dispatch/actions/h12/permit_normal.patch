@@ -1,0 +1,44 @@
+diff --git a/src/construction/helpers.rs b/src/construction/helpers.rs
+index c62aeca..a32d892 100644
+--- a/src/construction/helpers.rs
++++ b/src/construction/helpers.rs
+@@ -92,6 +92,12 @@ impl<'c, 'a> TypeConstruction<'c, 'a> {
+         {
+             call.return_type = ty;
+         }
++        if matches!(call.kind, CallKind::Untyped) && call.node.ty == "send"
++            && call.node.children.get(1).and_then(Value::sym) == Some("permit")
++            && let Some(ty) = super::synthesize::conditional_read(self.source(), call.node, "params.require(", Some(&call.return_type))
++        {
++            call.return_type = ty;
++        }
+         // Research-only: nullable zero-argument reader after a dominating write.
+         if let (CallKind::Typed { method_decls, .. }, Ty::Union(ts)) = (&call.kind, &call.return_type)
+             && let [decl] = method_decls.as_slice()
+diff --git a/src/construction/synthesize.rs b/src/construction/synthesize.rs
+index 12ce89e..b9de3e7 100644
+--- a/src/construction/synthesize.rs
++++ b/src/construction/synthesize.rs
+@@ -39,7 +39,8 @@ pub(super) fn conditional_read(source: &crate::ruby::source::Source, node: &Node
+     let range = node.expression()?;
+     let text = source.text.get(range.start..range.end)?;
+     let mime = node.ty == "block" && name == "respond_to" && text.starts_with(b"respond_to ");
+-    if !mime && text != name.as_bytes() { return None; }
++    let permit = node.ty == "send" && name == "params.require(" && text.starts_with(name.as_bytes());
++    if !mime && !permit && text != name.as_bytes() { return None; }
+     let mut result = None;
+     for line in lines {
+         let mut fields = line.split('\t');
+@@ -47,6 +48,12 @@ pub(super) fn conditional_read(source: &crate::ruby::source::Source, node: &Node
+         if start != range.start { continue; }
+         if result.is_some() || fields.next()? != name { return None; }
+         let label = fields.next()?;
++        if permit {
++            if fields.next().is_some() || label != "::ActionController::Parameters"
++                || !matches!(existing, Some(Ty::Any)) { return None; }
++            result = Some(Ty::intersection(vec![Ty::instance(TypeName::parse(label), vec![]), Ty::interface(TypeName::parse("::_AllowedParameters"), vec![])]));
++            continue;
++        }
+         if mime {
+             if fields.next().is_some() || !matches!(existing, Some(Ty::Any)) { return None; }
+             let mut types = Vec::new();

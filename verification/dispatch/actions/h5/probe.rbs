@@ -1,0 +1,12 @@
+class Probe
+  def f: (Integer) -> Integer
+       | (Integer, Hash[Symbol, Integer]) -> String
+  def g: (Integer) -> Integer
+       | (Integer) { () -> void } -> String
+  def a: (untyped, untyped) -> untyped
+  def b: (untyped, untyped) -> untyped
+  def c: (untyped) -> untyped
+  def d: (untyped) -> untyped
+  def h: (untyped, *untyped) -> untyped
+  def k: (*untyped) -> untyped
+end

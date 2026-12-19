@@ -1,0 +1,4 @@
+class Probe
+  def f(x, *rest) = rest.empty? ? 1 : "hash"
+  def g(x, &block) = block ? "block" : 1
+end

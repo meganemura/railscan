@@ -1,0 +1,691 @@
+boot	b54a88c7de84149beb1087a8c0f31ea1e5f32fbe6ec2c4aba025f780e4a23f0b
+owner	singleton	method	slot	id	premise	type	kind	peer	comparison
+::Account	false	allows_outside_app?	client	Dce1e76b238f7	W1215-b7968581e156c377	::Oauth::Client	gain		not_in_peer_delta
+::Account	false	allows_outside_app?	return	Dd90655e10cd3	W1209-84a0dc9903d71181	bool	gain		not_in_peer_delta
+::Account	false	allows_outside_app_client_id?	client_id	D899be7077b8d	W1408-57bc75791db7cb72	::request_value	gain		not_in_peer_delta
+::Account	false	allows_outside_app_client_id?	return	D9066d8545ab1	W787-d8b60f0a62bcea51	bool	gain	B516a11195759	same_text
+::Account::Joinable	false	reset_join_code	return	D2515aec1b35b	S1815-7e18cbb8fc443480	true?	changed		not_in_peer_delta
+::Accounts::CustomStylesController	false	account_params	return	D06281008f153	W946-64d0b4e180695651	::ActionController::Parameters	gain	B48c4d31f5434	same_text
+::Accounts::JoinCodesController	false	create	return	Db517bccee332	W909-ef5fc49789d1a104	::Integer | ::String	gain	Ba0fbf2d9ffa3	same_text
+::Accounts::OutsideApps::ConnectionsController	false	destroy	return	D250607bcc319	W940-05f0e1feace9b057	::Integer	gain	B18582c334382	same_text
+::Accounts::OutsideApps::TrustsController	false	set_client	return	Dcf7894e62207	W845-664977762daae721	::Oauth::Client	gain	B5f6506e48e2e	review
+::Accounts::OutsideAppsController	false	index	return	Dce90ef697141	W946-64d0b4e180695651	::Hash[::Integer, ::Integer]	gain		not_in_peer_delta
+::ActionText	true	deprecator	return	Df491bf92541d	W1450-2e0cd71a2503d4d9	::ActiveSupport::Deprecation	gain		not_in_peer_delta
+::ActionText	true	gem_version	return	D24de42d18d74	W1666-664b4b49bcc19d78	::Gem::Version	gain		not_in_peer_delta
+::ActionText	true	html_document_class	return	D1cdb89514fb0	W1450-2e0cd71a2503d4d9	::Class	gain		not_in_peer_delta
+::ActionText	true	html_document_fragment_class	return	D847eb9aeb571	W1450-2e0cd71a2503d4d9	::Class	gain		not_in_peer_delta
+::ActionText	true	railtie_helpers_paths	return	Ddd465f4efba6	W1450-2e0cd71a2503d4d9	::Array[::String]	gain		not_in_peer_delta
+::ActionText	true	railtie_namespace	return	D085a8f4289d4	W1450-2e0cd71a2503d4d9	singleton(::Rails::Engine)	gain		not_in_peer_delta
+::ActionText	true	railtie_routes_url_helpers	include_path_helpers	Dc1ba4840c78c	W1682-cc3e163cbdaa4698	bool	gain		not_in_peer_delta
+::ActionText	true	railtie_routes_url_helpers	return	Df8cd589fe7e6	W1450-2e0cd71a2503d4d9	::Module	gain		not_in_peer_delta
+::ActionText	true	table_name_prefix	return	D6be07852fe7b	W1450-2e0cd71a2503d4d9	::String	gain		not_in_peer_delta
+::ActionText	true	use_relative_model_naming?	return	D805d7f50f961	W1450-2e0cd71a2503d4d9	true	gain		not_in_peer_delta
+::ActionText	true	version	return	D7d907dde49e2	W1666-664b4b49bcc19d78	::Gem::Version	gain		not_in_peer_delta
+::ActionText::HasMarkdown	false	safe_markdown_attribute	name	Dedd9c23a238a	S1834-7b95d85fca33147b	::Symbol | ::request_value	gain		not_in_peer_delta
+::ActionText::HasMarkdown	false	safe_markdown_attribute	return	Dca348cd5b45f	W1116-7afeaf8b569b4b4e	::ActionText::Markdown?	gain		not_in_peer_delta
+::ActionText::HasMarkdown::ClassMethods	false	has_markdown	name	D69bc9ae43fa5	W988-e3c3b7d3484db34a	::Symbol	gain		not_in_peer_delta
+::ActionText::HasMarkdown::ClassMethods	false	has_markdown	return	Dafa96d68d910	W1131-c950635f182b0e28	::Symbol?	gain		not_in_peer_delta
+::ActionText::HasMarkdown::ClassMethods	false	has_markdown	strict_loading	Db34eba80676e	W1131-c950635f182b0e28	bool	gain		not_in_peer_delta
+::ActionText::Markdown	false	renderer	return	Daff1228ca9d9	W1109-bb7c8436a6420c49	::Redcarpet::Markdown | ^() -> ::Redcarpet::Markdown	gain		not_in_peer_delta
+::ActionText::Markdown	false	renderer=	return	D4f9f02cc6873	W1372-292783e2e91bcea9	::Redcarpet::Markdown | ^() -> ::Redcarpet::Markdown	gain	B062fe8924777	review
+::ActionText::Markdown	false	renderer=	val	D7a42ced5e0b5	W1372-292783e2e91bcea9	::Redcarpet::Markdown | ^() -> ::Redcarpet::Markdown	gain	B70c5e8d457ce	review
+::ActionText::Markdown	false	to_html	return	D590d2d22aaf9	W1109-bb7c8436a6420c49	::String	gain		not_in_peer_delta
+::ActionText::Markdown	true	renderer	return	D360c5a16246f	W1109-bb7c8436a6420c49	::Redcarpet::Markdown | ^() -> ::Redcarpet::Markdown	gain		not_in_peer_delta
+::ActionText::Markdown	true	renderer=	return	D63a8b10a8897	W1109-bb7c8436a6420c49	^() -> ::Redcarpet::Markdown	gain		not_in_peer_delta
+::ActionText::Markdown	true	renderer=	val	Db521186b7063	W1109-bb7c8436a6420c49	^() -> ::Redcarpet::Markdown	gain		not_in_peer_delta
+::ActionText::Markdown::UploadsController	false	redirect_to_attachment_path	return	D3be371e43583	W946-64d0b4e180695651	true	gain		not_in_peer_delta
+::ActionText::Markdown::UploadsController	false	set_attachment	return	D8e6a4036a5e1	W1172-65116431de2bb93e	::Book?	gain		not_in_peer_delta
+::ActionText::Markdown::UploadsController	false	show	return	Dbb4c6c2ffe30	W946-64d0b4e180695651	true	gain		not_in_peer_delta
+::ActionText::TagHelper	false	house_toolbar	options	D8eb1914e979b	W1185-af7679ccbdf7baef	::String	gain		not_in_peer_delta
+::ActionText::TagHelper	false	house_toolbar	return	De02605d1fbe5	W988-e3c3b7d3484db34a	::String	gain		not_in_peer_delta
+::ActionText::TagHelper	false	house_toolbar_button	action	D0bb7722af71f	W988-e3c3b7d3484db34a	::String	gain		not_in_peer_delta
+::ActionText::TagHelper	false	house_toolbar_button	return	Db885cc982e36	W988-e3c3b7d3484db34a	::String	gain		not_in_peer_delta
+::ActionText::TagHelper	false	house_toolbar_file_upload_button	name	Dbfaf3e7cd565	W988-e3c3b7d3484db34a	::String	gain		not_in_peer_delta
+::ActionText::TagHelper	false	house_toolbar_file_upload_button	return	Dbc23400b8e88	W988-e3c3b7d3484db34a	::String	gain		not_in_peer_delta
+::ActionText::TagHelper	false	house_toolbar_file_upload_button	title	D079e9612dbf0	W988-e3c3b7d3484db34a	::String	gain		not_in_peer_delta
+::ActionText::TagHelper	false	markdown_area	name	D58a407421c51	W1185-af7679ccbdf7baef	::Symbol	gain	B1db3441eec4d	same_text
+::ActionText::TagHelper	false	markdown_area	options	D673c9d97d38e	S1828-ac87290dda24ccf9	::String | true	gain		not_in_peer_delta
+::ActionText::TagHelper	false	markdown_area	record	Dc60e95b27af5	S1932-0f16b51017e61dca	::Page | ::Section | ::Picture	gain		not_in_peer_delta
+::ActionText::TagHelper	false	markdown_area	return	D49341f8d292d	W1185-af7679ccbdf7baef	::String	gain		not_in_peer_delta
+::ActionText::TagHelper	false	markdown_area	value	D56cbd86f73c6	W1185-af7679ccbdf7baef	nil	gain		not_in_peer_delta
+::ActionText::TagHelper	false	rich_text_area_tag	return	Dd7567a4e1505	W1541-9edc7650c885ecb5	::String	gain	B29cde6f59770	same_text
+::ActionText::TagHelper	false	rich_textarea_tag	return	Da65094f8ef87	W1541-9edc7650c885ecb5	::String	gain	Bf8f932e9ecf4	same_text
+::ActionText::TagHelper	false	uploads_signed_id_for	record	D8a664fd25d11	W1185-af7679ccbdf7baef	::Page | ::Section | ::Picture	gain		not_in_peer_delta
+::ActionText::TagHelper	false	uploads_signed_id_for	return	D75179e120c9e	W1185-af7679ccbdf7baef	::String	gain		not_in_peer_delta
+::ActiveStorageAuthorization	false	blob_for_authorization	return	Dcc485c5d9147	W1070-1eea7f696787b07e	::ActiveStorage::Blob?	gain		not_in_peer_delta
+::ActiveStorageAuthorization	false	owning_books_of	blob	De74e7215ede5	W1076-b9c879b3c0d4ec98	::ActiveStorage::Blob?	gain		not_in_peer_delta
+::ActiveStorageAuthorization	false	readable?	blob	D9d1043861743	W1070-1eea7f696787b07e	::ActiveStorage::Blob?	gain		not_in_peer_delta
+::ActiveStorageAuthorization	false	readable?	return	D724395becbe8	W1070-1eea7f696787b07e	bool	gain		not_in_peer_delta
+::ActiveStorageAuthorization	false	reader	return	D15eeafeb7aee	W1090-73bdd034be807eb9	::User?	gain		not_in_peer_delta
+::ApiToken	false	raw_token	return	D248705e40f46	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::ApiToken	false	raw_token=	return	D15615cc2f905	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::ApiToken	false	record_use	return	Df05aac141301	W787-d8b60f0a62bcea51	bool?	gain		not_in_peer_delta
+::ApiToken	true	find_by_raw_token	raw_token	D00c483ccf064	W1414-4c4713ca1530cf56	::request_value	gain		not_in_peer_delta
+::ApiToken	true	find_by_raw_token	return	D4018dfeb8f78	W787-d8b60f0a62bcea51	::ApiToken?	gain	B7db99056128e	same_union
+::ApiToken	true	generate!	name	Ddddac3cd6267	W1510-02d3bffdbf9b8ce5	::String	gain	Bd1627c2cd9b1	same_text
+::ApplicationCable::Connection	false	connect	return	D2eaa9f702da6	W1096-77f7b47911834e19	::User?	gain		not_in_peer_delta
+::ApplicationCable::Connection	false	find_verified_user	return	D0fcda1972f8a	W1096-77f7b47911834e19	::User?	gain		not_in_peer_delta
+::ApplicationController::HelperMethods	false	admin_access?	return	De85ccab03032	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::ApplicationController::HelperMethods	false	authenticated_by	return	Dc08a6f5811f1	W787-d8b60f0a62bcea51	::ActiveSupport::StringInquirer	gain	B01f82270cb74	same_text
+::ApplicationController::HelperMethods	false	read_only_token?	return	D132fb23347cf	W787-d8b60f0a62bcea51	bool	gain	B1ee74e59b84f	same_text
+::ApplicationController::HelperMethods	false	signed_in?	return	Deb25aafbe893	W787-d8b60f0a62bcea51	bool	gain	B390e1824c312	same_text
+::ApplicationHelper	false	custom_styles_tag	return	D370b04f2343f	W856-404a71f031407e6e	::String?	gain		not_in_peer_delta
+::ApplicationHelper	false	hide_from_user_style_tag	return	De7492a4d162d	W856-404a71f031407e6e	::String	gain		not_in_peer_delta
+::ArrangementHelper	false	arrangement_tag	book	Dc45f9db95ac0	W1026-9d06dd88416ebd9b	::Book	gain		not_in_peer_delta
+::ArrangementHelper	false	arrangement_tag	return	D985652329b23	W856-404a71f031407e6e	::String	gain		not_in_peer_delta
+::Authentication	false	admin_access?	return	D064fcb934ef0	W787-d8b60f0a62bcea51	bool	gain	B981b4fdfa020	same_text
+::Authentication	false	authenticated_as	return	D36ce30e9ab7b	W787-d8b60f0a62bcea51	{ value: ::String, httponly: true, same_site: :lax }	gain		not_in_peer_delta
+::Authentication	false	authenticated_as	session	D525b4d973afc	W787-d8b60f0a62bcea51	::Session	gain	B5c1724aef13a	same_text
+::Authentication	false	authenticated_by	return	D2c68d2862798	W787-d8b60f0a62bcea51	::ActiveSupport::StringInquirer	gain	Ba99704d597b1	same_text
+::Authentication	false	post_authenticating_url	return	Df59459253aeb	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Authentication	false	read_only_token?	return	D41de6e4ad74e	W787-d8b60f0a62bcea51	bool	gain	Bf0964e47c6ab	same_text
+::Authentication	false	read_request?	return	Dc2aac7386645	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::Authentication	false	remove_authentication_cookie	return	D040460c780fb	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Authentication	false	request_full_access	scope	Da12cafecd00c	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Authentication	false	require_authentication	return	Dc26a6231837b	W787-d8b60f0a62bcea51	::ActiveSupport::StringInquirer | { value: ::String, httponly: true, same_site: :lax } | ::Integer | true	gain		not_in_peer_delta
+::Authentication	false	restore_authentication	return	D8f0beff7da14	W787-d8b60f0a62bcea51	::ActiveSupport::StringInquirer | { value: ::String, httponly: true, same_site: :lax } | nil	gain		not_in_peer_delta
+::Authentication	false	resume_authentication	return	D10597dca22ef	W787-d8b60f0a62bcea51	::ActiveSupport::StringInquirer | { value: ::String, httponly: true, same_site: :lax } | true | nil	gain		not_in_peer_delta
+::Authentication	false	resume_session	return	Dc534c9b959f7	W787-d8b60f0a62bcea51	{ value: ::String, httponly: true, same_site: :lax }	gain		not_in_peer_delta
+::Authentication	false	resume_session	session	Db048adc793c2	W787-d8b60f0a62bcea51	::Session	gain	Bc2c9e009f710	same_text
+::Authentication	false	resume_token	return	D986d170a5914	W787-d8b60f0a62bcea51	::ActiveSupport::StringInquirer?	gain	B46099d80f43d	same_union
+::Authentication	false	resume_token_access	return	D0d1242eab241	W787-d8b60f0a62bcea51	::ActiveSupport::StringInquirer?	gain	Bf6376ac7e1e0	same_union
+::Authentication	false	set_authenticated_by	method	D739fa38bcd22	W787-d8b60f0a62bcea51	::Symbol	gain	B2ecef1f725b6	same_text
+::Authentication	false	set_authenticated_by	return	D3f9b274a0eed	W787-d8b60f0a62bcea51	::ActiveSupport::StringInquirer	gain	Bc99bddbd1e00	same_text
+::Authentication	false	set_authentication_cookie	return	D2f13ad4a36f9	W787-d8b60f0a62bcea51	{ value: ::String, httponly: true, same_site: :lax }	gain		not_in_peer_delta
+::Authentication	false	set_authentication_cookie	session	D20c3334d7ef4	W787-d8b60f0a62bcea51	::Session	gain	Bbc9a144dbe30	same_text
+::Authentication	false	signed_in?	return	D4db947f7e3dc	W787-d8b60f0a62bcea51	bool	gain	B55eeb9ebb7bf	same_text
+::Authentication	false	start_new_session_for	return	D0e98c6290d6b	W787-d8b60f0a62bcea51	::Session	gain	Bba90e39c2808	same_text
+::Authentication	false	start_new_session_for	user	D68ea644e9566	W787-d8b60f0a62bcea51	::User	gain	B490cbb0528b1	same_text
+::Authentication	false	terminate_current_session	return	Dd3d974c18144	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Authentication::ClassMethods	false	allow_read_only_token_access	options	D770a39aad060	W1070-1eea7f696787b07e	::Symbol | ::Array[::Symbol]	gain		not_in_peer_delta
+::Authentication::ClassMethods	false	allow_read_only_token_access	return	Dbde1e7045003	W1076-b9c879b3c0d4ec98	::Array[::Symbol]	gain		not_in_peer_delta
+::Authentication::ClassMethods	false	allow_unauthenticated_access	options	Db6d361fbc065	W1070-1eea7f696787b07e	::Symbol | ::Array[::Symbol]	gain		not_in_peer_delta
+::Authentication::ClassMethods	false	allow_unauthenticated_access	return	Dd470359907fc	W1076-b9c879b3c0d4ec98	::Array[::Symbol]	gain		not_in_peer_delta
+::Authentication::ClassMethods	false	require_unauthenticated_access	options	D90e67b27663b	W1070-1eea7f696787b07e	::Array[::Symbol]	gain		not_in_peer_delta
+::Authentication::ClassMethods	false	require_unauthenticated_access	return	D32ac5b6aa6eb	W1076-b9c879b3c0d4ec98	::Array[::Symbol]	gain		not_in_peer_delta
+::Authentication::TokenLookup	false	bearer_token	return	Dee783c76f9dd	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Authentication::TokenLookup	false	find_access_token_by_header	return	Dad28b85a7625	S2048-b9269ea18dada5b7	::Oauth::AccessToken?	gain		not_in_peer_delta
+::Authentication::TokenLookup	false	find_api_token_by_header	return	D3cfa750e3820	W787-d8b60f0a62bcea51	::ApiToken?	gain	B7eb889a0bca8	same_union
+::Authentication::TokenLookup	false	find_read_only_token_by_header	return	D9e5aa3fc28df	W787-d8b60f0a62bcea51	::Oauth::AccessToken | ::ApiToken | nil	gain		not_in_peer_delta
+::Book	false	press	leaf_params	D1118ed2bcd5e	S1809-61559bdc66d7f038	::Hash[::String | ::Symbol, ::String | ::Numeric | bool | nil | ::ActionDispatch::Http::UploadedFile]	gain		not_in_peer_delta
+::Book	false	press	leafable	Dd8b7346e696b	W787-d8b60f0a62bcea51	::Page | ::Picture | ::Section	gain	Baa90770e9264	same_text
+::Book::Accessable	false	access_for	user	Dfc699f739183	W1090-73bdd034be807eb9	::User?	gain		not_in_peer_delta
+::Book::Accessable	false	accessable?	user	De8e917584726	W1090-73bdd034be807eb9	::User?	gain		not_in_peer_delta
+::Book::Accessable	false	editable?	return	D40f3eb0030d1	W787-d8b60f0a62bcea51	bool?	gain		not_in_peer_delta
+::Book::Accessable	false	editable?	user	D79cedec3b716	W1090-73bdd034be807eb9	::User?	gain		not_in_peer_delta
+::Book::Accessable	false	resync_access	return	Dce95c0cde787	W787-d8b60f0a62bcea51	::Integer	gain	B794f8f34d423	same_text
+::Book::Accessable	false	role_for	user	D92119f73c671	W1239-fed2b4c550d66916	::User	gain		not_in_peer_delta
+::Book::Accessable	false	update_access	editors	Dc63573e48b45	W1299-9738e5df5097b7d6	::Array[::Integer?]	gain		not_in_peer_delta
+::Book::Accessable	false	update_access	readers	D7b22b16f0703	S1802-af6e31fc98b9a6c5	::Array[::Integer?]	gain		not_in_peer_delta
+::Book::Accessable	false	update_access	return	D3e8dedec55f7	W787-d8b60f0a62bcea51	::Integer	gain	Ba55292078821	same_text
+::Book::Accessable	false	update_with_access	attributes	Deb17e9093fef	S1802-af6e31fc98b9a6c5	::ActionController::Parameters	gain		not_in_peer_delta
+::Book::Accessable	false	update_with_access	editors	D7db187bc4262	W787-d8b60f0a62bcea51	::Array[::Integer]?	gain		not_in_peer_delta
+::Book::Accessable	false	update_with_access	readers	Da5a6d3215e07	W787-d8b60f0a62bcea51	::Array[::Integer]?	gain		not_in_peer_delta
+::Book::Accessable::ClassMethods	false	accessable_or_published	return	D710a18f4a2b4	W787-d8b60f0a62bcea51	::Book::ActiveRecord_Relation	gain	Bc016c43dab89	same_text
+::Book::Accessable::ClassMethods	false	accessable_or_published	user	D88cb60ee3662	W1090-73bdd034be807eb9	::User?	gain	B3d9a9e3e1166	same_text
+::Book::Accessable::ClassMethods	false	accessable_or_published_books	return	Dd8fc326e84ec	W787-d8b60f0a62bcea51	::Book::ActiveRecord_Relation	gain	B386b65c03984	same_text
+::Book::Accessable::ClassMethods	false	accessable_or_published_books	user	D8e5f3a231dc9	W1686-b8080bdebd7b9cd5	::User?	gain	B5a2a7c3a2f0c	same_text
+::Book::Sluggable	false	generate_slug	return	De40039286ac8	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::BookScoped	false	set_book	return	Dffa3f4d6ab02	W924-b897e0db3b4622b6	::Book	gain	B12998d57728a	review
+::Books::BookmarksController	false	last_read_leaf_id	return	Dcb420136fcd3	W924-b897e0db3b4622b6	::String?	gain		not_in_peer_delta
+::Books::BookmarksController	false	show	return	D15e9e4ef943c	W924-b897e0db3b4622b6	::Leaf?	gain		not_in_peer_delta
+::Books::EditingHelper	false	editing_mode_toggle_switch	checked	Df88065df1695	W1031-6414492e2d8c27d1	bool	gain		not_in_peer_delta
+::Books::EditingHelper	false	editing_mode_toggle_switch	leaf	Db3b6b7cc8bc9	W1031-6414492e2d8c27d1	::Leaf	gain		not_in_peer_delta
+::Books::EditingHelper	false	editing_mode_toggle_switch	return	Dfcdf4f6b1ce2	W1031-6414492e2d8c27d1	::String	gain		not_in_peer_delta
+::Books::Leaves::MovesController	false	create	return	Dc2aac1212f81	W924-b897e0db3b4622b6	bool?	gain		not_in_peer_delta
+::Books::Leaves::MovesController	false	leaves	return	D67e410fd1108	W924-b897e0db3b4622b6	::Array[::Leaf]	gain		not_in_peer_delta
+::Books::Leaves::MovesController	false	position	return	D88f084cf71e5	W924-b897e0db3b4622b6	::Integer	gain		not_in_peer_delta
+::Books::ManifestsController	false	show	return	D35766e95dd04	W924-b897e0db3b4622b6	::ActiveRecord::Relation	gain		not_in_peer_delta
+::Books::PublicationsController	false	book_params	return	Db2ffd1f0fea7	W787-d8b60f0a62bcea51	::ActionController::Parameters	gain	Bc2484782a110	same_text
+::Books::PublicationsController	false	update	return	D9674eee9ea59	W909-ef5fc49789d1a104	::Integer | nil	gain	Bf90ff2596afb	same_text
+::Books::SearchesController	false	create	return	D9f419567e287	W924-b897e0db3b4622b6	::ActiveRecord::Relation	gain		not_in_peer_delta
+::Books::SearchesController	false	show	return	D4b0d05d8d245	W916-dec41a5305162c34	::String	gain	B981a10f79ada	same_text
+::BooksController	false	book_params	return	D5fdb6da83438	W787-d8b60f0a62bcea51	::ActionController::Parameters	gain	B79a4dc90134e	same_text
+::BooksController	false	create	return	Dde0677407696	W916-dec41a5305162c34	::Integer | ::String | true	gain	Bc1d75952795a	same_text
+::BooksController	false	destroy	return	Dc6d11b718b84	W909-ef5fc49789d1a104	::Integer | true	gain	B7701945658bc	same_text
+::BooksController	false	ensure_index_is_not_empty	return	De3b5c8688773	W946-64d0b4e180695651	(::ActiveSupport::StringInquirer | { value: ::String, httponly: true, same_site: :lax } | ::Integer | true)?	gain		not_in_peer_delta
+::BooksController	false	given_ids	key	D67e6f8351eb1	W787-d8b60f0a62bcea51	::Symbol	gain	Ba5c08098376c	review
+::BooksController	false	given_ids	return	Dd3ed79dad618	W787-d8b60f0a62bcea51	::Array[::Integer]?	gain		not_in_peer_delta
+::BooksController	false	index	return	Dd1c1288338ea	W903-761ebde954086430	nil	gain	B445aed8f66b9	same_text
+::BooksController	false	remove_cover	return	D446c7a3fe2b5	W1165-0b2cd0f45ad7a669	nil	gain		not_in_peer_delta
+::BooksController	false	render_errors	book	Dc232f0224eaf	W787-d8b60f0a62bcea51	::Book	gain		not_in_peer_delta
+::BooksController	false	render_errors	return	D20e76c752793	W909-ef5fc49789d1a104	true | ::String	gain	B2ed5bc815d74	same_union
+::BooksController	false	set_book	return	D38607898ecf0	W934-0b5e83376a614d68	::Book	gain	Bc7a1f060e872	review
+::BooksController	false	show	return	D50f66644ff84	W903-761ebde954086430	nil	gain	Bd6630d0c2ec1	same_text
+::BooksController	false	update	return	Dd66e819dda14	W916-dec41a5305162c34	::Integer | ::String	gain	B6af1cd29f5aa	review
+::BooksController	false	update_accesses	book	D0dcf770b36a4	W787-d8b60f0a62bcea51	::Book	gain		not_in_peer_delta
+::BooksController	false	update_accesses	return	D7111717702b3	W787-d8b60f0a62bcea51	::Integer	gain		not_in_peer_delta
+::BooksHelper	false	book_part_create_button	book	D3ed77e4a453b	W1031-6414492e2d8c27d1	::Book	gain		not_in_peer_delta
+::BooksHelper	false	book_part_create_button	kind	D035874a71ad0	W1031-6414492e2d8c27d1	singleton(::Page) | singleton(::Picture) | singleton(::Section)	gain		not_in_peer_delta
+::BooksHelper	false	book_part_create_button	return	D94bb5cf104d4	W856-404a71f031407e6e	::String	gain		not_in_peer_delta
+::BooksHelper	false	book_toc_tag	return	Dab2c95c10074	W856-404a71f031407e6e	::String	gain		not_in_peer_delta
+::BooksHelper	false	can_edit?	book	D5e5500dac658	W1263-9d704c49a65e506e	::Book	gain		not_in_peer_delta
+::BooksHelper	false	can_edit?	return	D70dd62cae246	W1263-9d704c49a65e506e	bool	gain		not_in_peer_delta
+::BooksHelper	false	hotkey_data_attributes	enabled	Dd8db4f3c9c42	W868-c3e42764fb56b9b3	bool	gain		not_in_peer_delta
+::BooksHelper	false	hotkey_data_attributes	key	Da30eae2d2f07	W868-c3e42764fb56b9b3	::String	gain		not_in_peer_delta
+::BooksHelper	false	hotkey_data_attributes	return	D64eeb60c5db0	W868-c3e42764fb56b9b3	::Hash[::Symbol, ::String]?	gain		not_in_peer_delta
+::BooksHelper	false	link_to_first_leafable	leaves	Daacf81d3cdad	W1037-5d86641a74d61858	::Leaf::ActiveRecord_Relation	gain		not_in_peer_delta
+::BooksHelper	false	link_to_first_leafable	return	Df7b35009ffd6	W856-404a71f031407e6e	::String?	gain		not_in_peer_delta
+::BooksHelper	false	link_to_next_leafable	for_edit	D52317c7872d5	W868-c3e42764fb56b9b3	bool	gain		not_in_peer_delta
+::BooksHelper	false	link_to_next_leafable	hotkey	D542c41c47c4f	W868-c3e42764fb56b9b3	bool	gain		not_in_peer_delta
+::BooksHelper	false	link_to_next_leafable	leaf	D7db1e6b58790	W1031-6414492e2d8c27d1	::Leaf	gain		not_in_peer_delta
+::BooksHelper	false	link_to_next_leafable	return	D023ea63dcec3	W856-404a71f031407e6e	::String	gain		not_in_peer_delta
+::BooksHelper	false	link_to_previous_leafable	for_edit	D61fae55fc62c	W868-c3e42764fb56b9b3	bool	gain		not_in_peer_delta
+::BooksHelper	false	link_to_previous_leafable	hotkey	D250d1fdce9fa	W868-c3e42764fb56b9b3	bool	gain		not_in_peer_delta
+::BooksHelper	false	link_to_previous_leafable	leaf	Dc783ab9ce8e6	W1031-6414492e2d8c27d1	::Leaf	gain		not_in_peer_delta
+::BooksHelper	false	link_to_previous_leafable	return	D1ec88de3d293	W856-404a71f031407e6e	::String	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper	false	resolve_hosts_to	addresses	Dd6d07df67da3	W1360-d604efa72aab5a68	::String	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper	false	resolve_hosts_to	return	D2417c3474e26	W1720-3bee9583f31e45d9	::Mocha::Expectation	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper	false	serve_metadata_document	body	Dc38242301d58	W1360-d604efa72aab5a68	::String?	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper	false	serve_metadata_document	code	Ddf49d06492f5	W1360-d604efa72aab5a68	::String	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper	false	serve_metadata_document	metadata	Dc6cceca7c255	W1726-e6a27b230b9be7fc	::String | ::Integer | nil | ::Array[::String | ::Integer | nil]	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper	false	serve_metadata_document	return	D13c85ac8c981	W1360-d604efa72aab5a68	[ ::String, ::String ]	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper	false	serve_metadata_document	url	Df77980535570	W1360-d604efa72aab5a68	::String	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper	true	included	base	D364f0445ce7a	W1565-da0cff12dcb8b5d5	singleton(::ActiveSupport::TestCase)	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper	true	included	return	D7ee4f6061fd2	W1565-da0cff12dcb8b5d5	::Array[::Class]	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper::FakeHttp	false	connections	return	D376074948783	W1523-aea80bb06337f756	::Array[::Hash[::Symbol, ::String | nil | true | ::Float | ::ActiveSupport::Duration]]	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper::FakeHttp	false	documents	return	D9ef15bdb1b7e	W1360-d604efa72aab5a68	::Hash[::String, [ ::String, ::String ]]	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper::FakeHttp	false	request_get	headers	D18db9be3e78f	W1360-d604efa72aab5a68	::Hash[::String, ::String]	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper::FakeHttp	false	request_get	path	Dba564cac1238	W1360-d604efa72aab5a68	::String	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper::FakeHttp	false	request_get	return	Df3821dfdfb87	W1360-d604efa72aab5a68	Result	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper::FakeHttp	false	start	host	D490a11d356b5	W1360-d604efa72aab5a68	::String	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper::FakeHttp	false	start	options	De442ec444899	W1523-aea80bb06337f756	::String | true | ::Float | ::ActiveSupport::Duration	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper::FakeHttp	false	start	port	Da2eb59e81ed6	W1360-d604efa72aab5a68	::Integer	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper::FakeHttp	false	start	proxy	D41338531b089	W1360-d604efa72aab5a68	nil	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper::FakeHttp	false	start	return	Da41a966913a6	W1360-d604efa72aab5a68	Result	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper::FakeHttp	false	unreachable_addresses	return	D9fb42f9c2df4	W1360-d604efa72aab5a68	::Array[::String]	gain		not_in_peer_delta
+::ClientMetadataDocumentTestHelper::FakeHttp::Response	false	read_body	return	D8a6363316701	W1360-d604efa72aab5a68	::Array[::String]	gain		not_in_peer_delta
+::Current	false	session=	return	D92d1a32921bc	W787-d8b60f0a62bcea51	::User?	gain		not_in_peer_delta
+::Current	false	session=	value	D857269cdb9b0	W787-d8b60f0a62bcea51	::Session	gain		not_in_peer_delta
+::DemoContent	true	attach_images	page	D35a0e4d33818	W787-d8b60f0a62bcea51	::Page	gain		not_in_peer_delta
+::DemoContent	true	attach_images	return	D516d6696c561	W787-d8b60f0a62bcea51	bool?	gain		not_in_peer_delta
+::DemoContent	true	create_book	user	D54b6b411bf64	W787-d8b60f0a62bcea51	::User	gain		not_in_peer_delta
+::DemoContent	true	create_manual	return	De53b535955d0	W787-d8b60f0a62bcea51	::Array[::Leaf]	gain	Bafac991b4690	same_text
+::DemoContent	true	create_manual	user	De1b585bdb345	W787-d8b60f0a62bcea51	::User	gain		not_in_peer_delta
+::DemoContent	true	load_markdown_page	book	D8bc8d4e7ec66	W787-d8b60f0a62bcea51	::Book	gain	Ba0c58807b58d	same_text
+::DemoContent	true	load_markdown_page	front_matter	D0b61ea0ade3c	W1366-842774d5e7a20db1	::FrontMatterParser::Parsed	gain	Ba708d39b25e6	same_text
+::DemoContent	true	load_markdown_page	return	D2c874628bab6	S1790-9d5eb9afdf5572b1	::Page	gain		not_in_peer_delta
+::DemoContent	true	load_markdown_pages	book	Dabf570f0dca9	W787-d8b60f0a62bcea51	::Book	gain	B9aa720424f98	same_text
+::DemoContent	true	load_markdown_pages	return	D3c01ec3acd7a	W787-d8b60f0a62bcea51	::Array[::Leaf]	gain	B0049430d1e1f	same_text
+::DemoContent	true	load_section	book	D340a776429dd	W787-d8b60f0a62bcea51	::Book	gain	B323a436e2604	same_text
+::DemoContent	true	load_section	front_matter	Dd40d0f32098c	W1366-842774d5e7a20db1	::FrontMatterParser::Parsed	gain	B912301a8003d	same_text
+::DemoContent	true	load_section	return	D445cd72fb230	W787-d8b60f0a62bcea51	::Leaf	gain	B7bd1649b8f36	same_text
+::DemoContent	true	localize_ref_links	page	Dc4b65cd6be4f	S1796-7e8bfe3aa51243c8	::Page	gain		not_in_peer_delta
+::DemoContent	true	localize_ref_links	pages	Dbf4b2d4d2eab	W1239-fed2b4c550d66916	::Hash[::String, ::Page]	gain		not_in_peer_delta
+::DemoContent	true	localize_ref_links	return	D289ae9abf62c	W787-d8b60f0a62bcea51	bool?	gain		not_in_peer_delta
+::DemoContent	true	with_attachment	filename	D506d8d37253c	W787-d8b60f0a62bcea51	::String?	gain	B52e422f5ab21	review
+::DemoContent	true	with_attachment	return	D3619177312e0	W1352-8b626da9e19cc33f	Result	gain	Bd697d966e561	same_text
+::Edit	false	destroy_superseded_leafable	return	Da378e22853e9	W787-d8b60f0a62bcea51	::Page | ::Section | ::Picture | false | nil	gain		not_in_peer_delta
+::EmbedProvider	false	allows?	return	Dea841d72dc82	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::EmbedProvider	false	allows?	uri	Db22661bdf238	W1016-818bcd44bfc8715e	::URI::HTTPS	gain		not_in_peer_delta
+::EmbedProvider	false	attributes	return	D1a38a872385c	W1011-90cfbf138ab1aec6	::Array[::String]	gain	Bca40507ab553	same_text
+::EmbedProvider	false	csp_sources	return	D3d9dce72ea87	W787-d8b60f0a62bcea51	::Array[::String]	gain	Bd0eb358dbedf	same_text
+::EmbedProvider	false	hosts	return	D9d8e18274802	W1011-90cfbf138ab1aec6	::Array[::String]	gain	Bc047eae6d1c8	same_text
+::EmbedProvider	false	initialize	attributes	Dd0bada47775a	W1011-90cfbf138ab1aec6	::Array[::String]?	gain	B68a73b3b4f15	same_text
+::EmbedProvider	false	initialize	hosts	Df333e54a16b6	W1011-90cfbf138ab1aec6	::Array[::String]	gain	B95a0ab396001	same_text
+::EmbedProvider	false	initialize	name	D6630fb64d6dd	W1011-90cfbf138ab1aec6	::String	gain	B43ddbd731029	same_text
+::EmbedProvider	false	initialize	path_prefix	Dfe4d1d11b72a	W1011-90cfbf138ab1aec6	::String	gain	Bfc9d5a62ae77	same_text
+::EmbedProvider	false	name	return	D29d436c92691	W1011-90cfbf138ab1aec6	::String	gain	B7be9c43eab33	same_text
+::EmbedProvider	false	normalize_host	host	Dcf3ef8a9365b	W1016-818bcd44bfc8715e	::String?	gain		not_in_peer_delta
+::EmbedProvider	false	normalize_host	return	D19fbf1f27c38	W1011-90cfbf138ab1aec6	::String	gain	B6a36caff5a48	same_text
+::EmbedProvider	false	path_allowed?	path	D2633bf8bdeca	W1016-818bcd44bfc8715e	::String?	gain		not_in_peer_delta
+::EmbedProvider	false	path_allowed?	return	D454773c1bd91	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::EmbedProvider	false	path_prefix	return	D39364cb3b97c	W1011-90cfbf138ab1aec6	::String	gain	B8abb5f7b5bf6	same_text
+::EmbedProvider	false	traversal?	path	Da39ec5135cd5	W1016-818bcd44bfc8715e	::String	gain		not_in_peer_delta
+::EmbedProvider	false	traversal?	return	Df8912148541b	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::EmbedProvider	true	all	return	D252d79f96c2f	W1011-90cfbf138ab1aec6	::Array[::EmbedProvider]	gain	B9f11699e24d0	same_text
+::EmbedProvider	true	allows?	return	D22ac36b8725c	W787-d8b60f0a62bcea51	bool	gain	B420461451627	same_text
+::EmbedProvider	true	allows?	src	Db1d3ac4786d2	W1269-3e5006d9727eafc6	::String?	gain		not_in_peer_delta
+::EmbedProvider	true	build	entries	D650b76d8d5cc	S1772-f2ea5734167f6122	::decoded_setting	gain		not_in_peer_delta
+::EmbedProvider	true	build	return	D1c34bf6c84ab	W787-d8b60f0a62bcea51	::Array[::EmbedProvider]	gain	B5278dec33840	same_text
+::EmbedProvider	true	cache_version	return	Dcbc3a6f628c4	W787-d8b60f0a62bcea51	::String	gain	B9edd8c4520b4	same_text
+::EmbedProvider	true	canonical_path_prefix	prefix	D36231248a139	S1768-291913738884eb8a	::decoded_setting	gain		not_in_peer_delta
+::EmbedProvider	true	configured?	return	D587a32d7ea5c	W787-d8b60f0a62bcea51	bool	gain	Ba017218ac76e	same_text
+::EmbedProvider	true	csp_frame_sources	return	Ddc993dd22497	W787-d8b60f0a62bcea51	::Array[::String] | [ :none ] | nil	gain	B572ea84fa30e	same_text
+::EmbedProvider	true	match	return	D9a81e186f6d1	W787-d8b60f0a62bcea51	::EmbedProvider?	gain	B946420dfa983	same_union
+::EmbedProvider	true	match	src	D3e13fa2388de	W1269-3e5006d9727eafc6	::String?	gain		not_in_peer_delta
+::EmbedProvider	true	normalize_config	entry	D8f1494f23a0e	S1772-f2ea5734167f6122	::decoded_setting	gain		not_in_peer_delta
+::EmbedProvider	true	normalize_config	return	Dbc2b282b325a	W1011-90cfbf138ab1aec6	{ name: ::String, hosts: ::Array[::String], path_prefix: ::String, attributes: ::Array[::String]? }?	gain	Be61a00ad9dd6	same_text
+::EmbedProvider	true	parse	src	Db08088c4664e	W1269-3e5006d9727eafc6	::String	gain		not_in_peer_delta
+::EmbedProvider	true	parse_environment	raw	D4ba63d97c8c4	W1011-90cfbf138ab1aec6	::String?	gain	B18603f033278	same_text
+::EmbedProvider	true	parse_environment	return	Dd3531ba8eecd	W1011-90cfbf138ab1aec6	::Array[::document_value] | nil	changed	B22cf7167d918	same_text
+::EmbedProvider	true	resolution	return	D2d895e732a90	W787-d8b60f0a62bcea51	::EmbedProvider::Resolution	gain	Bfc1442e52620	same_text
+::EmbedProvider	true	resolve	source	D1ec11f14a149	S1779-2809e25f4901aacc	[ ::String?, ::decoded_setting ]	gain		not_in_peer_delta
+::FirstRun	true	create!	user_params	D1465312396fa	W1340-10153182484c07a9	::ActionController::Parameters | { email_address: ::String, name: ::String, password: ::String }	gain	B4afb90dd8694	same_text
+::FirstRunsController	false	user_params	return	D1ad48b9c2d7d	W787-d8b60f0a62bcea51	::ActionController::Parameters	gain	B506acb1c6362	same_text
+::FormsHelper	false	auto_submit_form_with	attributes	D3545a7665bbe	S1819-cda2f176ce1700b3	::Symbol	gain		not_in_peer_delta
+::FormsHelper	false	auto_submit_form_with	return	D5521d663bbd5	W863-8948ae9a34dbf183	::String	gain		not_in_peer_delta
+::HtmlScrubber	false	keep_node?	node	D008f30ec9728	W1603-e0fac6b79036b009	::Nokogiri::XML::Node	gain	B22c7941de6a6	same_text
+::HtmlScrubber	false	keep_node?	return	D984c8a0b97f6	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::HtmlScrubber	false	remove_foreign_actions	node	Dcabbeb9c7e2c	W1603-e0fac6b79036b009	::Nokogiri::XML::Node	gain	Bd744df322e3e	same_text
+::HtmlScrubber	false	remove_foreign_actions	return	D00ed3cbbf4b4	W1603-e0fac6b79036b009	::Array[::Nokogiri::XML::Attr]	gain	Bac15e11f4375	same_text
+::HtmlScrubber	false	scrub	node	Dd76ac32a139c	W1603-e0fac6b79036b009	::Nokogiri::XML::Node	gain	Bd5f457f6fbb1	same_text
+::HtmlScrubber	false	scrub	return	D20281f5efade	S1902-b8c0b85900b9c018	::Object	gain		not_in_peer_delta
+::HtmlScrubber	false	scrub_attribute?	name	Dd2e4e08f2374	W1269-3e5006d9727eafc6	::String	gain		not_in_peer_delta
+::HtmlScrubber	false	scrub_attribute?	return	D9cf6e19f4f00	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::HtmlScrubber	false	scrub_attributes	node	Df3893bb4e305	W1603-e0fac6b79036b009	::Nokogiri::XML::Node	gain	B4ad4901a901b	same_text
+::HtmlScrubber	false	scrub_attributes	return	D4f42c69b1ab8	W1609-90408933c612cee9	::Array[::Nokogiri::XML::Attr] | ::String | nil	gain		not_in_peer_delta
+::InlineScriptHashes	false	script_hashes	return	Dff183454a329	W1011-90cfbf138ab1aec6	::Array[::String]	changed	Bd6ac25e0fe33	same_text
+::InlineScriptHashes	false	script_hashes	scripts	De523ed8a7572	W1011-90cfbf138ab1aec6	::String	gain		not_in_peer_delta
+::InlineScriptHashes	false	script_origins	importmap	D3258a7a9c067	W1011-90cfbf138ab1aec6	::String	gain		not_in_peer_delta
+::InlineScriptHashes	false	script_origins	return	Dbd4905da597f	W1011-90cfbf138ab1aec6	::Array[::String]	gain	Bcb161f3369fc	same_text
+::InvitationsHelper	false	button_to_copy_to_clipboard	return	D16d8f89b5f63	W856-404a71f031407e6e	::String	gain		not_in_peer_delta
+::InvitationsHelper	false	button_to_copy_to_clipboard	url	Ddb2186531c34	W845-664977762daae721	::String?	gain		not_in_peer_delta
+::InvitationsHelper	false	qr_code_image	return	Dcf6b1a134a72	W856-404a71f031407e6e	::String	gain		not_in_peer_delta
+::InvitationsHelper	false	qr_code_image	url	Dbafdaf7dab4c	W845-664977762daae721	::String	gain	Bfa2edb9ea613	same_text
+::InvitationsHelper	false	web_share_button	return	Df79d5ed180e5	W856-404a71f031407e6e	::String	gain		not_in_peer_delta
+::InvitationsHelper	false	web_share_button	text	D0fc156243678	W845-664977762daae721	::String	gain		not_in_peer_delta
+::InvitationsHelper	false	web_share_button	title	D827ad031d919	W845-664977762daae721	::String	gain		not_in_peer_delta
+::InvitationsHelper	false	web_share_button	url	D53056bc30142	W845-664977762daae721	::String	gain		not_in_peer_delta
+::Leaf	false	all_positioned_siblings	return	D5d2b9ec3ef5e	W787-d8b60f0a62bcea51	::Leaf::ActiveRecord_Relation	gain		not_in_peer_delta
+::Leaf	false	other_positioned_siblings	return	Df9a1b7cdc1d8	W787-d8b60f0a62bcea51	::Leaf::ActiveRecord_Relation	gain		not_in_peer_delta
+::Leaf	false	positioning_parent	return	Dadcde1244f67	W787-d8b60f0a62bcea51	::Book?	gain		not_in_peer_delta
+::Leaf::Editable	false	dup_leafable_with_attachments	leafable	D00749b6e7e98	W1444-fbb9d94a80cd39fe	::Page | ::Picture | ::Section	gain		not_in_peer_delta
+::Leaf::Editable	false	dup_leafable_with_attachments	return	Df992c9e12537	W787-d8b60f0a62bcea51	::Page | ::Section | ::Picture	gain		not_in_peer_delta
+::Leaf::Editable	false	edit	leaf_params	Dc54184e8565a	W790-3beee0f4befc1877	::Hash[::String | ::Symbol, ::String | ::Numeric | bool | nil | ::ActionDispatch::Http::UploadedFile]	gain	Ba4b88c94bd63	review
+::Leaf::Editable	false	edit	leafable_params	D89f10d732b2d	W787-d8b60f0a62bcea51	::ActionController::Parameters | ::Hash[::Symbol, ::String]	gain	Be4f0895fb34a	same_text
+::Leaf::Editable	false	edit	return	D6d0489ec372c	S1897-4fe261a2103a0c39	true?	gain	Bb6f1407b3dc5	same_union
+::Leaf::Editable	false	last_edit_old?	return	D58ed597141d1	W787-d8b60f0a62bcea51	bool	gain	B274b41bfa977	same_text
+::Leaf::Editable	false	record_new_edit?	leafable_params	D219d47f2644d	W787-d8b60f0a62bcea51	::ActionController::Parameters | ::Hash[::Symbol, ::String]	gain	Be6a3f21c29b7	same_text
+::Leaf::Editable	false	record_new_edit?	return	Db55cb915aefe	W787-d8b60f0a62bcea51	bool	gain	B4ad52e7b3c5b	same_text
+::Leaf::Editable	false	update_and_record_edit	leaf_params	Dbf4a73be100e	S1809-61559bdc66d7f038	::Hash[::String | ::Symbol, ::String | ::Numeric | bool | nil | ::ActionDispatch::Http::UploadedFile]	gain		not_in_peer_delta
+::Leaf::Editable	false	update_and_record_edit	leafable_params	D97d45d207ce5	S1809-61559bdc66d7f038	::ActionController::Parameters | ::Hash[::Symbol, ::String]	gain	B33d4e9b42388	same_text
+::Leaf::Editable	false	update_and_record_edit	return	Df15d439a96a6	S1897-4fe261a2103a0c39	true?	gain	B270415e71394	same_union
+::Leaf::Editable	false	update_without_recording_edit	leaf_params	Daa0fc585624a	S1809-61559bdc66d7f038	::Hash[::String | ::Symbol, ::String | ::Numeric | bool | nil | ::ActionDispatch::Http::UploadedFile]	gain		not_in_peer_delta
+::Leaf::Editable	false	update_without_recording_edit	leafable_params	Dae87699f4fbd	W787-d8b60f0a62bcea51	::ActionController::Parameters | ::Hash[::Symbol, ::String]	gain	B264915afad4d	same_text
+::Leaf::Editable	false	update_without_recording_edit	return	D84a7c66afde5	S1897-4fe261a2103a0c39	true?	gain	B4f3ce0bdea75	same_union
+::Leaf::Editable	false	was_trashed?	return	D1e028db0a414	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::Leaf::Editable	false	will_change_leafable?	leafable_params	D97719d4103e7	W787-d8b60f0a62bcea51	::ActionController::Parameters | ::Hash[::Symbol, ::String]	gain	B95a3e617eb35	same_text
+::Leaf::Editable	false	will_change_leafable?	return	Db9064aeebbcd	W787-d8b60f0a62bcea51	bool	gain	Bb1865a8ebbb9	same_text
+::Leaf::Searchable	false	create_in_search_index	return	Da415ecaa1420	W787-d8b60f0a62bcea51	::Integer?	gain	B505c058cd717	same_text
+::Leaf::Searchable	false	execute_sql_with_binds	return	D3022a190dc39	W787-d8b60f0a62bcea51	::Integer?	gain	B0a2ceba8be2b	same_text
+::Leaf::Searchable	false	execute_sql_with_binds	statement	Dbf5a0f251d17	W1311-5e827dd7e9bef185	::String | ::Integer | nil	gain	B425bae1bc537	same_text
+::Leaf::Searchable	false	matches_for_highlight	return	Dda87c08b4a64	W787-d8b60f0a62bcea51	::Array[::String]	gain	Bb4f24e6188e9	same_text
+::Leaf::Searchable	false	matches_for_highlight	terms	D2403cca2c34d	W1327-1b6dccf81ccc3912	::request_value	gain		not_in_peer_delta
+::Leaf::Searchable	false	reindex	return	D6783dd5b37f6	W787-d8b60f0a62bcea51	::Integer?	gain	Bd8aa6c475a6c	same_text
+::Leaf::Searchable	false	remove_from_search_index	return	D1185b9bcf3b9	W787-d8b60f0a62bcea51	::Integer?	gain	Bff2668eb6d1a	same_text
+::Leaf::Searchable	false	sanitize_for_index	return	Dddf53deba1ad	W826-683020c160560f9f	::String?	gain	Bdf4cf944b9b5	same_text
+::Leaf::Searchable	false	sanitize_for_index	text	D39b06111e4c1	W826-683020c160560f9f	::String?	gain	B0f71e374c64d	same_text
+::Leaf::Searchable	false	searchable?	return	D49cd7ade4fc1	W826-683020c160560f9f	::String?	gain	Bbe768ef2c6de	same_text
+::Leaf::Searchable	false	unique_matching_terms	content	Da3988e607839	S1842-ab61b156dfca03ba	::String	gain		not_in_peer_delta
+::Leaf::Searchable	false	unique_matching_terms	return	D5633bcc21f6a	W787-d8b60f0a62bcea51	::Array[::String]	gain	Bdea06504de25	same_text
+::Leaf::Searchable	false	update_in_search_index	return	D553290aac304	W787-d8b60f0a62bcea51	::Integer?	gain	B7c1f9b776e97	same_text
+::Leaf::Searchable::ClassMethods	false	quote_query_tokens	return	Dbb962fa1bf00	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Leaf::Searchable::ClassMethods	false	quote_query_tokens	terms	D7ff6751ff366	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Leaf::Searchable::ClassMethods	false	reindex_all	return	D05178fc30e06	W787-d8b60f0a62bcea51	::Array[::Integer?]	gain		not_in_peer_delta
+::Leaf::Searchable::ClassMethods	false	remove_invalid_search_characters	return	D9515d58cc471	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Leaf::Searchable::ClassMethods	false	remove_invalid_search_characters	terms	D112c2485a7a0	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Leaf::Searchable::ClassMethods	false	sanitize_query_syntax	return	D401ccb00ad98	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Leaf::Searchable::ClassMethods	false	sanitize_query_syntax	terms	D20d38a4ff91c	W1327-1b6dccf81ccc3912	::request_value	gain		not_in_peer_delta
+::Leaf::Searchable::ClassMethods	false	search	terms	D70b91fd1aeac	W1327-1b6dccf81ccc3912	::request_value	gain		not_in_peer_delta
+::Leaf::Searchable::ClassMethods	false	with_search_results_for	terms	D12f7648a3261	W1311-5e827dd7e9bef185	::String	gain		not_in_peer_delta
+::Leafable	false	leafable_name	return	Dd196ebda5297	W787-d8b60f0a62bcea51	::String	gain	Bb079cd2f4928	review
+::Leafable	false	searchable_content	return	D0bfb61c4b81d	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Leafable	false	text_preview	return	D931bf811b77e	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Leafable	false	text_preview_of	html	D5182702bec58	W1257-02dc1dc09bd9c900	::String	gain		not_in_peer_delta
+::Leafable	false	text_preview_of	return	D00408ccc2a1b	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Leafable	false	word_count	return	Dcb90a49efee8	W787-d8b60f0a62bcea51	::Integer?	gain		not_in_peer_delta
+::Leafable::ClassMethods	false	leafable_name	return	De7b9de037ef2	W787-d8b60f0a62bcea51	::String	gain	B5bc1786b20eb	review
+::LeafablesController	false	broadcast_being_edited_indicator	return	D4ddbf69f2b8f	W1172-65116431de2bb93e	::ActiveJob::Base | false	gain		not_in_peer_delta
+::LeafablesController	false	create	return	D84e16c9e11f1	W916-dec41a5305162c34	::String | true	gain	B64c370338fac	same_text
+::LeafablesController	false	default_leaf_params	return	Dbf6ef5ccb8af	W899-4b8b3694b86ee02e	{ title: ::String }	gain	Bf376554e2c94	same_text
+::LeafablesController	false	destroy	return	D0583363ab98d	W916-dec41a5305162c34	::String | ::Integer | true	gain	B2d017f696dcd	same_union
+::LeafablesController	false	leaf_params	return	D368d13c818a8	W790-3beee0f4befc1877	::Hash[::String | ::Symbol, ::String | ::Numeric | bool | nil | ::ActionDispatch::Http::UploadedFile]	gain	Bea96112e18fe	review
+::LeafablesController	false	leafable_params	return	De95436770b20	W787-d8b60f0a62bcea51	::ActionController::Parameters	gain		not_in_peer_delta
+::LeafablesController	false	new	return	D7d2f93b32c6e	W787-d8b60f0a62bcea51	(::Page & ::Page::_Unsaved) | (::Picture & ::Picture::_Unsaved) | (::Section & ::Section::_Unsaved)	gain	B61a593441cef	same_text
+::LeafablesController	false	new_leafable	return	D6bdfbd5d8258	W787-d8b60f0a62bcea51	(::Page & ::Page::_Unsaved) | (::Picture & ::Picture::_Unsaved) | (::Section & ::Section::_Unsaved)	gain		not_in_peer_delta
+::LeafablesController	false	position_new_leaf	leaf	Da5a345f9fcdf	W899-4b8b3694b86ee02e	::Leaf	gain		not_in_peer_delta
+::LeafablesController	false	position_new_leaf	return	Dc186d32cd2d0	W899-4b8b3694b86ee02e	bool?	gain		not_in_peer_delta
+::LeafablesController	false	show	return	D942e6726f9f3	W903-761ebde954086430	nil	gain	B05f19323afad	same_text
+::LeafablesController	false	stale_write?	return	D5f2e7b9486a7	W899-4b8b3694b86ee02e	bool	gain		not_in_peer_delta
+::LeafablesController	false	update	return	D162c7c36ed3d	W916-dec41a5305162c34	::String | true	gain	B31a7b330c742	same_text
+::LeavesHelper	false	leaf_item_tag	leaf	D703c54c39970	W1043-e0ea84f974add987	::Leaf	gain		not_in_peer_delta
+::LeavesHelper	false	leaf_item_tag	return	D9f93fcf90afb	W856-404a71f031407e6e	::String	gain		not_in_peer_delta
+::LeavesHelper	false	leaf_nav_tag	leaf	D565f45c15913	W1037-5d86641a74d61858	::Leaf	gain		not_in_peer_delta
+::LeavesHelper	false	leaf_nav_tag	return	D8280b9800266	W856-404a71f031407e6e	::String	gain		not_in_peer_delta
+::LeavesHelper	false	leafable_edit_form	leafable	De76d0232318b	W1043-e0ea84f974add987	(::Page | ::Section | ::Picture)?	gain		not_in_peer_delta
+::LeavesHelper	false	leafable_edit_form	return	Dfc08d4dfa78f	W863-8948ae9a34dbf183	::String	gain		not_in_peer_delta
+::MarkdownRenderer	false	header	header_level	De393ba517922	W1103-ede7099a945a6611	::Integer	gain		not_in_peer_delta
+::MarkdownRenderer	false	header	return	Dcc8c603ba2d7	W1103-ede7099a945a6611	::String	gain		not_in_peer_delta
+::MarkdownRenderer	false	header	text	D5cf447a19991	W1103-ede7099a945a6611	::String	gain		not_in_peer_delta
+::MarkdownRenderer	false	image	alt_text	Dbdbf6a42e870	W1103-ede7099a945a6611	::String?	gain		not_in_peer_delta
+::MarkdownRenderer	false	image	title	Dddbc4e078cdd	W1103-ede7099a945a6611	::String?	gain		not_in_peer_delta
+::MarkdownRenderer	false	image	url	Dddd41c91d3ac	W1103-ede7099a945a6611	::String?	gain		not_in_peer_delta
+::MarkdownRenderer	false	initialize	args	Dc1101012dce8	W1541-9edc7650c885ecb5	::Hash[::Symbol, bool]	gain	B42343c28bdfc	same_text
+::MarkdownRenderer	false	unique_id	return	D8aa36cdda760	W1103-ede7099a945a6611	::String	gain		not_in_peer_delta
+::MarkdownRenderer	false	unique_id	text	Da11a255c96d1	W1103-ede7099a945a6611	::String	gain		not_in_peer_delta
+::MarkdownRenderer	true	build	return	D545a04fe0450	W1103-ede7099a945a6611	::Redcarpet::Markdown	gain		not_in_peer_delta
+::Oauth::AccessToken	false	active?	return	D398b14566f79	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::Oauth::AccessToken	false	expires_in	return	D5126b37d945b	W787-d8b60f0a62bcea51	::Integer	gain		not_in_peer_delta
+::Oauth::AccessToken	false	issued_to?	client	Dddde053beb1c	W787-d8b60f0a62bcea51	::Oauth::Client?	gain		not_in_peer_delta
+::Oauth::AccessToken	false	issued_to?	return	D95a88e9f40ad	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::Oauth::AccessToken	false	raw_token	return	D60c0bd395308	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::AccessToken	false	raw_token=	return	Da9cfef91ae77	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Oauth::AccessToken	false	record_use	return	D7b016843a1b7	W787-d8b60f0a62bcea51	bool?	gain		not_in_peer_delta
+::Oauth::AccessToken	false	revoke	return	D7ee30b0bc2d8	W787-d8b60f0a62bcea51	::Integer?	gain		not_in_peer_delta
+::Oauth::AccessToken	false	revoked?	return	Df4626d4aa1ec	W787-d8b60f0a62bcea51	bool	gain	B481f7b1b6dc7	same_text
+::Oauth::AccessToken	true	exchange_for_mcp_server!	raw_subject_token	D72b511b37ca6	W1414-4c4713ca1530cf56	::request_value	gain		not_in_peer_delta
+::Oauth::AccessToken	true	find_active_by_raw_token	raw_token	D5aaeb28821c9	W1414-4c4713ca1530cf56	::request_value	gain		not_in_peer_delta
+::Oauth::AccessToken	true	find_by_raw_token	raw_token	D48f8bad8bed9	W1414-4c4713ca1530cf56	::request_value	gain		not_in_peer_delta
+::Oauth::AccessToken	true	generate!	audience	D78c4bc1cbf8e	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::AccessToken	true	generate!	expires_at	D6c03a0f6f3b0	W787-d8b60f0a62bcea51	::Time | ::ActiveSupport::TimeWithZone	gain		not_in_peer_delta
+::Oauth::AccessToken	true	generate!	refresh_token	Df18dc6dd3763	W787-d8b60f0a62bcea51	::Oauth::RefreshToken?	gain		not_in_peer_delta
+::Oauth::AccessToken	true	generate!	scope	D1a1ca72b21a4	W1589-562953fe0677548b	::String	gain		not_in_peer_delta
+::Oauth::AccessToken	true	generate!	user	D524231cd12b9	W1583-5a838862c54eec17	::User?	gain		not_in_peer_delta
+::Oauth::AuthorizationCode	false	raw_code	return	D24b0ec7b105e	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::AuthorizationCode	false	raw_code=	return	D8cc7573ba4b8	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Oauth::AuthorizationCode	true	find_by_raw_code	raw_code	Ddb0b0a612f8d	W1486-1ae0f929ccad2272	::request_value	gain		not_in_peer_delta
+::Oauth::AuthorizationCode	true	generate!	audience	D08f3714a9088	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::AuthorizationCode	true	generate!	client	D16f27fe65f43	W1215-b7968581e156c377	::Oauth::Client	gain		not_in_peer_delta
+::Oauth::AuthorizationCode	true	generate!	code_challenge	D834726b26019	S2076-b6a6b8189c66890a	::String	gain		not_in_peer_delta
+::Oauth::AuthorizationCode	true	generate!	redirect_uri	Dba7a494a385e	S2076-b6a6b8189c66890a	::String	gain		not_in_peer_delta
+::Oauth::AuthorizationCode	true	generate!	scope	Db6227c47560f	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Oauth::AuthorizationCode	true	generate!	user	D2c825726471f	W787-d8b60f0a62bcea51	::User	gain		not_in_peer_delta
+::Oauth::AuthorizationCode::Redemption	false	claim	return	D002576495c3e	W787-d8b60f0a62bcea51	bool	gain	B2332a9f4ed73	same_text
+::Oauth::AuthorizationCode::Redemption	false	mint_tokens	return	Dfda1126f141f	W787-d8b60f0a62bcea51	[ ::Oauth::AccessToken, ::Oauth::RefreshToken ]?	gain		not_in_peer_delta
+::Oauth::AuthorizationCode::Redemption	false	redeem!	audience	Dbb91c096b655	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::AuthorizationCode::Redemption	false	redeem!	client	Dd750c06b6ed6	W787-d8b60f0a62bcea51	::Oauth::Client?	gain		not_in_peer_delta
+::Oauth::AuthorizationCode::Redemption	false	redeem!	code_verifier	Dd08f8a4128a5	W1486-1ae0f929ccad2272	::request_value	gain		not_in_peer_delta
+::Oauth::AuthorizationCode::Redemption	false	redeem!	redirect_uri	D3206637346ca	W1486-1ae0f929ccad2272	::request_value	gain		not_in_peer_delta
+::Oauth::AuthorizationCode::Redemption	false	redeem!	return	D2f264411e62a	W787-d8b60f0a62bcea51	[ ::Oauth::AccessToken, ::Oauth::RefreshToken ]	gain		not_in_peer_delta
+::Oauth::AuthorizationCode::Redemption	false	refuse_reuse	return	Db6c759b8b6fa	W787-d8b60f0a62bcea51	bot	gain		not_in_peer_delta
+::Oauth::AuthorizationCode::Redemption	false	verify_presentation!	audience	D37df8e178479	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::AuthorizationCode::Redemption	false	verify_presentation!	client	D61dd018c22d2	W787-d8b60f0a62bcea51	::Oauth::Client?	gain		not_in_peer_delta
+::Oauth::AuthorizationCode::Redemption	false	verify_presentation!	code_verifier	D201ca8821f21	W1486-1ae0f929ccad2272	::request_value	gain		not_in_peer_delta
+::Oauth::AuthorizationCode::Redemption	false	verify_presentation!	redirect_uri	De4affbbc6e6b	W1486-1ae0f929ccad2272	::request_value	gain		not_in_peer_delta
+::Oauth::AuthorizationsController	false	authorization_request_params	return	D2172d9d4ce93	W953-4cf41059498841f0	::ActiveSupport::HashWithIndifferentAccess	gain	B4af352641af9	same_text
+::Oauth::AuthorizationsController	false	fetches_metadata_document?	return	Def421465ad1c	W934-0b5e83376a614d68	bool	gain		not_in_peer_delta
+::Oauth::AuthorizationsController	false	granted_scope	return	D4d5be8f8c907	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Oauth::AuthorizationsController	false	redirect_to_client	response_params	Deafd5de17a33	W965-39f227e2e837870a	::Hash[::Symbol, ::String | ::Symbol | nil]	gain		not_in_peer_delta
+::Oauth::AuthorizationsController	false	refuse_authorization_request	response_params	D866e97e5aa5e	W965-39f227e2e837870a	::Hash[::Symbol, ::String | ::Symbol]	gain	Bb8e6b164fff4	review
+::Oauth::AuthorizationsController	false	refuse_unusable_client	client	D03ca435cbee5	W965-39f227e2e837870a	::Oauth::Client?	gain		not_in_peer_delta
+::Oauth::AuthorizationsController	false	state	return	D5273daa3e1b5	W940-05f0e1feace9b057	::String?	gain	Bb62f9bbaf309	same_text
+::Oauth::AuthorizationsController	false	validate_authorization_request	return	D14bc2a7b0d80	W953-4cf41059498841f0	::Integer | ::String | nil	gain		not_in_peer_delta
+::Oauth::AuthorizationsController::HelperMethods	false	authorization_request_params	return	D563da8d1e346	W1352-8b626da9e19cc33f	::ActiveSupport::HashWithIndifferentAccess	gain	B45d2754ee729	same_text
+::Oauth::BaseController	false	mcp_server_authenticated?	return	Dfb55e731a8fc	W934-0b5e83376a614d68	bool	gain		not_in_peer_delta
+::Oauth::BaseController	false	prevent_response_caching	return	D18722b2d3c15	W934-0b5e83376a614d68	::String	gain	B2dd00abaffcd	same_text
+::Oauth::BaseController	false	render_oauth_error	error	D80094e1606c3	W787-d8b60f0a62bcea51	::Oauth::Error	gain		not_in_peer_delta
+::Oauth::Client	false	all_but_port	uri	De202425debf0	W1352-8b626da9e19cc33f	::URI::FTP | ::URI::File | ::URI::Generic | ::URI::HTTP | ::URI::HTTPS | ::URI::LDAP | ::URI::LDAPS | ::URI::MailTo | ::URI::WS | ::URI::WSS	gain	Bec5499ee1158	same_text
+::Oauth::Client	false	disconnect	return	D76ba31cd7f2b	W787-d8b60f0a62bcea51	::Integer?	gain		not_in_peer_delta
+::Oauth::Client	false	disconnect	user	D4c596d36b00f	W1504-bbf425108cf90a24	::User	gain		not_in_peer_delta
+::Oauth::Client	false	disconnect_everyone	return	D6fc1e1d874d8	W787-d8b60f0a62bcea51	::Integer?	gain		not_in_peer_delta
+::Oauth::Client	false	distrust	return	D05c02b932d5f	S1815-7e18cbb8fc443480	true?	changed		not_in_peer_delta
+::Oauth::Client	false	home	return	D16876d9427f8	W1396-b1c7de8664605947	::String?	gain		not_in_peer_delta
+::Oauth::Client	false	loopback?	return	Dfdeed20ec2d3	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::Oauth::Client	false	loopback?	uri	D25f399926fab	W787-d8b60f0a62bcea51	::URI::FTP | ::URI::File | ::URI::Generic | ::URI::HTTP | ::URI::HTTPS | ::URI::LDAP | ::URI::LDAPS | ::URI::MailTo | ::URI::WS | ::URI::WSS	gain	Bb85b9c22411c	same_text
+::Oauth::Client	false	private_use_scheme?	return	Db3501f73ae00	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::Oauth::Client	false	private_use_scheme?	uri	Df650116c936b	W787-d8b60f0a62bcea51	::URI::FTP | ::URI::File | ::URI::Generic | ::URI::HTTP | ::URI::HTTPS | ::URI::LDAP | ::URI::LDAPS | ::URI::MailTo | ::URI::WS | ::URI::WSS	gain	B9eec1e334bd4	same_text
+::Oauth::Client	false	redirect_destination	return	D1b0660bab185	W1396-b1c7de8664605947	::String?	gain	Bb70f671a9576	same_union
+::Oauth::Client	false	redirect_uri_registered?	redirect_uri	D4f69127df8ae	W1402-da76d80d0027a117	::request_value	gain	Bd4f854971cc4	same_text
+::Oauth::Client	false	redirect_uri_registered?	return	D177b9adb6dd3	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::Oauth::Client	false	revoke_access	authorization_codes	D8661ae1e59c6	W1352-8b626da9e19cc33f	::Oauth::AuthorizationCode::ActiveRecord_Associations_CollectionProxy | ::Oauth::AuthorizationCode::ActiveRecord_Relation	gain	Bbc6ef3d9073d	same_text
+::Oauth::Client	false	revoke_access	refresh_tokens	D1d00790911f2	W1352-8b626da9e19cc33f	::Oauth::RefreshToken::ActiveRecord_Associations_CollectionProxy | ::Oauth::RefreshToken::ActiveRecord_Relation	gain	Bf8ab6476dca9	same_text
+::Oauth::Client	false	revoke_access	return	D03e823a21231	W787-d8b60f0a62bcea51	::Integer?	gain		not_in_peer_delta
+::Oauth::Client	false	safe_redirect_uri?	redirect_uri	D1b2d72513f67	W1402-da76d80d0027a117	::document_value	gain		not_in_peer_delta
+::Oauth::Client	false	safe_redirect_uri?	return	D90dce88ffc22	W787-d8b60f0a62bcea51	bool?	gain		not_in_peer_delta
+::Oauth::Client	false	same_loopback_uri_but_port?	presented	Db84f7bd2052d	W1402-da76d80d0027a117	::request_value	gain	B488451b836ac	same_text
+::Oauth::Client	false	same_loopback_uri_but_port?	registered	Daa735193bb96	W1402-da76d80d0027a117	::String	gain	Bde40267291c6	same_text
+::Oauth::Client	false	same_loopback_uri_but_port?	return	D3a7b8165d0bf	W787-d8b60f0a62bcea51	bool?	gain		not_in_peer_delta
+::Oauth::Client	false	trust	return	D8b5aa5fb0aa6	S1815-7e18cbb8fc443480	true?	changed		not_in_peer_delta
+::Oauth::Client	false	verified?	return	D76092e509474	W787-d8b60f0a62bcea51	bool	gain	B78df936b9ea0	same_text
+::Oauth::Client	true	connected_user_counts	return	Deb3f8ec7bced	W787-d8b60f0a62bcea51	::Hash[::Integer, ::Integer]	gain		not_in_peer_delta
+::Oauth::Client	true	find_by_client_id	client_id	D75a6c7135017	W1408-57bc75791db7cb72	::request_value	gain		not_in_peer_delta
+::Oauth::Client	true	malformed_registration_field	metadata	Df57977814145	W1000-8c63061fab21590e	::ActiveSupport::HashWithIndifferentAccess	gain		not_in_peer_delta
+::Oauth::Client	true	prune_unused	return	Da04a5233ea47	W787-d8b60f0a62bcea51	::Integer	gain	B4ab71e669bed	same_text
+::Oauth::Client	true	prune_unused_later	return	Dc1e368f30986	W787-d8b60f0a62bcea51	::Oauth::PruneClientsJob | false	gain		not_in_peer_delta
+::Oauth::Client	true	redirect_destination	redirect_uri	De8a85ee7d58b	W1396-b1c7de8664605947	Input	gain	Be924c6306d9e	same_text
+::Oauth::Client	true	redirect_destination	return	D8c4cfb4b7c99	W1396-b1c7de8664605947	Input | ::String | nil	gain	Ba3a766e1a18c	same_text
+::Oauth::Client	true	register	metadata	D70118a849ac9	W1000-8c63061fab21590e	::ActiveSupport::HashWithIndifferentAccess	gain		not_in_peer_delta
+::Oauth::Client	true	register	return	De81150f20b04	W787-d8b60f0a62bcea51	::Oauth::Client	gain	B6604b51a1bf4	same_text
+::Oauth::Client	true	verified_client_id?	client_id	Db2ef3eb42ee7	W1408-57bc75791db7cb72	::request_value	gain		not_in_peer_delta
+::Oauth::Client	true	verified_client_id?	return	Db31fcaf1acb4	W787-d8b60f0a62bcea51	bool	gain	B86a39fa4cae8	same_text
+::Oauth::Client::MetadataDocument	false	metadata_document?	return	Dd06348216423	W787-d8b60f0a62bcea51	bool	gain	Bc719dbb752b0	same_text
+::Oauth::Client::MetadataDocument	false	metadata_fresh?	return	D9497a9ce5264	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::Oauth::Client::MetadataDocument	false	refresh_metadata_document	return	D1f3c379cfcdd	W965-39f227e2e837870a	self | ::Oauth::Client | nil	gain		not_in_peer_delta
+::Oauth::Client::MetadataDocument::ClassMethods	false	resolve	client_id	D61c2232b2683	W1408-57bc75791db7cb72	::request_value	gain		not_in_peer_delta
+::Oauth::Client::MetadataDocument::ClassMethods	false	resolve	return	D50d6369abe61	W965-39f227e2e837870a	::Oauth::Client?	gain		not_in_peer_delta
+::Oauth::ClientMetadataDocument	false	download	return	D9d50d9eb4546	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Oauth::ClientMetadataDocument	false	download_from	address	D2852ab4dee16	W1523-aea80bb06337f756	::String	gain		not_in_peer_delta
+::Oauth::ClientMetadataDocument	false	fetch	return	D87cb128509db	W1011-90cfbf138ab1aec6	{ name: ::String?, redirect_uris: ::document_value }	gain		not_in_peer_delta
+::Oauth::ClientMetadataDocument	false	grants_authorization_code?	metadata	D2d594eb70236	W1005-d57c9ea609ea6ce7	::Hash[::String, ::document_value]	gain		not_in_peer_delta
+::Oauth::ClientMetadataDocument	false	grants_authorization_code?	return	D4ed7d9559f5e	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::Oauth::ClientMetadataDocument	false	http	return	D11a572eea62d	S2063-cce18adede18798b	singleton(::Net::HTTP) | ::ClientMetadataDocumentTestHelper::FakeHttp	gain		not_in_peer_delta
+::Oauth::ClientMetadataDocument	false	http=	return	D082f19a40432	W1372-292783e2e91bcea9	Value	gain	B2b316601b39d	same_text
+::Oauth::ClientMetadataDocument	false	http=	val	De52fef424c96	W1372-292783e2e91bcea9	Value	gain	B1242f0ad4be1	same_text
+::Oauth::ClientMetadataDocument	false	initialize	url	Dde78ce216f38	W979-bb6d6fa0b8c4edef	::String	gain		not_in_peer_delta
+::Oauth::ClientMetadataDocument	false	parse	body	Db0c4ddab9b25	W1005-d57c9ea609ea6ce7	::String	gain		not_in_peer_delta
+::Oauth::ClientMetadataDocument	false	parse	return	D1a216258e239	W1005-d57c9ea609ea6ce7	::Hash[::String, ::document_value]	changed		not_in_peer_delta
+::Oauth::ClientMetadataDocument	false	public_addresses	return	Def18c006cacc	S2069-0adb2f5ff56e9483	::Array[::String]	gain		not_in_peer_delta
+::Oauth::ClientMetadataDocument	false	public_client?	metadata	D72a45e6a5870	W1005-d57c9ea609ea6ce7	::Hash[::String, ::document_value]	gain		not_in_peer_delta
+::Oauth::ClientMetadataDocument	false	remaining_time	return	D3259072ffa6a	W787-d8b60f0a62bcea51	::ActiveSupport::Duration	changed		not_in_peer_delta
+::Oauth::ClientMetadataDocument	false	timeouts	return	Ddd66dc36d3e8	W787-d8b60f0a62bcea51	{ open_timeout: ::ActiveSupport::Duration | ::Float, read_timeout: ::ActiveSupport::Duration, write_timeout: ::ActiveSupport::Duration, ssl_timeout: ::ActiveSupport::Duration }	gain		not_in_peer_delta
+::Oauth::ClientMetadataDocument	false	url	return	D58776d326971	W979-bb6d6fa0b8c4edef	::String	gain		not_in_peer_delta
+::Oauth::ClientMetadataDocument	true	http	return	D15e5f8d0ffbb	W1390-f0989062b798107d	singleton(::Net::HTTP) | ::ClientMetadataDocumentTestHelper::FakeHttp	gain		not_in_peer_delta
+::Oauth::ClientMetadataDocument	true	http=	return	Da72930872204	W1372-292783e2e91bcea9	Value	gain	Ba5ceff3f990a	same_text
+::Oauth::ClientMetadataDocument	true	http=	val	D64eed8c02177	W1372-292783e2e91bcea9	Value	gain	B1f0a0129c1d1	same_text
+::Oauth::ClientMetadataDocument	true	url?	client_id	D32776a58439b	W1408-57bc75791db7cb72	::request_value	gain		not_in_peer_delta
+::Oauth::ClientMetadataDocument	true	url?	return	D3bf0716bd67b	W787-d8b60f0a62bcea51	bool	gain	B9ed6dbcb9c71	same_text
+::Oauth::ClientsController	false	client_metadata	return	Df6577707a5b7	W953-4cf41059498841f0	::ActiveSupport::HashWithIndifferentAccess	gain		not_in_peer_delta
+::Oauth::DeviceGrant	false	approve!	admin_confirmed	D274b32c2f132	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::Oauth::DeviceGrant	false	approve!	return	D82006624b3e1	W787-d8b60f0a62bcea51	bool	gain	B306f6da2c5cf	same_text
+::Oauth::DeviceGrant	false	approve!	user	Dbe49e30cbb91	W787-d8b60f0a62bcea51	::User	gain		not_in_peer_delta
+::Oauth::DeviceGrant	false	deny!	return	D2518d01ccd7e	W787-d8b60f0a62bcea51	bool	gain	B0da190783113	same_text
+::Oauth::DeviceGrant	false	raw_approval_code	return	D4f23fca493d9	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::DeviceGrant	false	raw_approval_code=	return	D1047312459d9	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Oauth::DeviceGrant	false	raw_device_code	return	D9cabc873128e	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::DeviceGrant	false	raw_device_code=	return	Dcb753d8c15c4	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Oauth::DeviceGrant	true	find_by_raw_device_code	raw_device_code	De56770353716	W1426-b7b80fe29178e23f	::request_value	gain		not_in_peer_delta
+::Oauth::DeviceGrant	true	find_pending_by_user_code	user_code	Daf0a70ead5aa	W1426-b7b80fe29178e23f	::request_value	gain		not_in_peer_delta
+::Oauth::DeviceGrant	true	format_code	code	D5cfcfc4b7e71	W1621-4371ef68d6a30c41	::String	gain	Beb904f0fed64	review
+::Oauth::DeviceGrant	true	generate!	scope	Dbc3923ec2d4a	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Oauth::DeviceGrant	true	generate_code	return	Da3334b560904	W787-d8b60f0a62bcea51	::String	gain	B700642c10ef8	same_text
+::Oauth::DeviceGrant	true	normalize_code	code	Dcf7420d45334	W1426-b7b80fe29178e23f	::request_value	gain		not_in_peer_delta
+::Oauth::DeviceGrant	true	normalize_code	return	Dbb4ffdcaf214	W787-d8b60f0a62bcea51	::String	gain	B1aa6dfc9f327	same_text
+::Oauth::DeviceGrant::Redemption	false	consume!	return	D5b05f603ebf4	W787-d8b60f0a62bcea51	bool	gain	B6d5f4bcd1ec6	same_text
+::Oauth::DeviceGrant::Redemption	false	judge_approval_code!	approval_code	D37bcf1bc4482	W1426-b7b80fe29178e23f	::request_value	gain		not_in_peer_delta
+::Oauth::DeviceGrant::Redemption	false	judge_poll!	approval_code	D1b5b2a69ad2e	W1426-b7b80fe29178e23f	::request_value	gain		not_in_peer_delta
+::Oauth::DeviceGrant::Redemption	false	polled_too_fast?	return	D91b8585556e0	W787-d8b60f0a62bcea51	bool	gain	B276972ec9ec6	same_text
+::Oauth::DeviceGrant::Redemption	false	record_poll	return	D4e755a60cf5a	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::Oauth::DeviceGrant::Redemption	false	redeem!	return	Db66fb7db7447	W787-d8b60f0a62bcea51	[ ::Oauth::AccessToken, ::Oauth::RefreshToken ]?	gain		not_in_peer_delta
+::Oauth::Error	false	code	return	D478a994b00f7	W787-d8b60f0a62bcea51	::Symbol	gain	B3f63a8b8771e	same_text
+::Oauth::Error	false	description	return	D4691f751b6b0	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::Error	false	http_status	return	Dc246eb1e3f92	W787-d8b60f0a62bcea51	::Symbol	gain	B9df9c7a9ce45	review
+::Oauth::Error	false	initialize	code	D90a69379a5fb	W787-d8b60f0a62bcea51	::Symbol	gain	Bdc2d7a21dfd8	same_text
+::Oauth::Error	false	initialize	description	D29db83f7c0e7	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::Error	true	access_denied	description	Dab0f30b1d82a	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::Error	true	authorization_pending	description	Dfd8112fc7023	W1444-fbb9d94a80cd39fe	::String?	gain		not_in_peer_delta
+::Oauth::Error	true	expired_token	description	Dbb1a544158b0	W1444-fbb9d94a80cd39fe	::String?	gain		not_in_peer_delta
+::Oauth::Error	true	invalid_client	description	D0aab2c7870b6	W1444-fbb9d94a80cd39fe	::String?	gain		not_in_peer_delta
+::Oauth::Error	true	invalid_client_metadata	description	D956100a0d3c3	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::Error	true	invalid_grant	description	D045dc14861e1	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::Error	true	invalid_redirect_uri	description	De3f9e841675e	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::Error	true	invalid_request	description	D51ca909c77bc	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::Error	true	invalid_scope	description	Da498fcaad81a	W1444-fbb9d94a80cd39fe	::String?	gain		not_in_peer_delta
+::Oauth::Error	true	invalid_target	description	D80076d5351a5	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::Error	true	slow_down	description	D91b678b06f48	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::Error	true	unauthorized_client	description	D554503b8761b	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::Error	true	unsupported_grant_type	description	Dc8ed14870f13	W1444-fbb9d94a80cd39fe	::String?	gain		not_in_peer_delta
+::Oauth::McpServer	false	audience_for	resource	D5aa9af211ad5	W1529-01220cbb02a3f664	::request_value	gain		not_in_peer_delta
+::Oauth::McpServer	false	authenticates?	client_secret	D88b19114fc3c	W1529-01220cbb02a3f664	::raw_form_value	gain		not_in_peer_delta
+::Oauth::McpServer	false	authenticates?	return	Dadd1b4cc76ca	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::Oauth::McpServer	false	canonical	url	D81aed74465d6	W1529-01220cbb02a3f664	::String	gain	B57d14c9af8a1	same_text
+::Oauth::McpServer	false	secret	return	Ddba893a03d33	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::Pkce	false	challenge_for	code_verifier	D1fbdb66f9a0e	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Oauth::Pkce	false	valid_challenge?	code_challenge	Db8f46cacdf44	W1535-e1dff27d74a6b8be	::request_value	gain		not_in_peer_delta
+::Oauth::Pkce	false	valid_challenge?	return	D6a4bfa57cb37	W787-d8b60f0a62bcea51	bool	gain	Bb376f44c39ae	same_text
+::Oauth::Pkce	false	verified?	code_challenge	D9d80e98a1f5a	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Oauth::Pkce	false	verified?	code_verifier	D7c051a46dac2	W1535-e1dff27d74a6b8be	::request_value	gain		not_in_peer_delta
+::Oauth::Pkce	false	verified?	return	D507e7c03c703	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::Oauth::PruneClientsJob	false	perform	return	D9f90f5b5480c	W787-d8b60f0a62bcea51	::Integer	gain		not_in_peer_delta
+::Oauth::RefreshToken	false	issued_to?	client	De61d734bd766	W787-d8b60f0a62bcea51	::Oauth::Client?	gain		not_in_peer_delta
+::Oauth::RefreshToken	false	issued_to?	return	D742bb20aefee	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::Oauth::RefreshToken	false	revoked?	return	Daa3ba1979ed3	W787-d8b60f0a62bcea51	bool	gain	Bfcc0aec1422e	same_text
+::Oauth::RefreshToken	true	find_by_raw_token	raw_token	D6deaa5ceee3e	W1414-4c4713ca1530cf56	::request_value	gain		not_in_peer_delta
+::Oauth::RefreshToken	true	find_presented!	audience	D3efa16bca7c8	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::RefreshToken	true	find_presented!	client	Dbb28ebee1013	W787-d8b60f0a62bcea51	::Oauth::Client?	gain		not_in_peer_delta
+::Oauth::RefreshToken	true	find_presented!	raw_token	D3a98d626e378	W1414-4c4713ca1530cf56	::request_value	gain		not_in_peer_delta
+::Oauth::RefreshToken	true	generate!	audience	D45f7db26d057	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::RefreshToken	true	generate!	client	D8d51bc41ed54	W787-d8b60f0a62bcea51	::Oauth::Client?	gain		not_in_peer_delta
+::Oauth::RefreshToken	true	generate!	family_id	D20c7aeafa4af	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Oauth::RefreshToken	true	generate!	scope	D79511a16d802	W1583-5a838862c54eec17	::String	gain		not_in_peer_delta
+::Oauth::RefreshToken	true	generate!	user	D917f98b49bff	W1583-5a838862c54eec17	::User?	gain		not_in_peer_delta
+::Oauth::RefreshToken	true	revoke_families	family_ids	D6fb740e282d5	W1352-8b626da9e19cc33f	::String | nil | ::Array[::String]	gain	B1ecfba3b6149	same_text
+::Oauth::RefreshToken	true	revoke_families	return	Db2ecc810a16e	W787-d8b60f0a62bcea51	::Integer	gain	Bd64355932ece	same_text
+::Oauth::RefreshToken::Rotation	false	rotate_to?	successor	Db81bfdd90b8e	W787-d8b60f0a62bcea51	::Oauth::RefreshToken	gain		not_in_peer_delta
+::Oauth::RefreshToken::Rotation	false	within_grace_window?	return	De2ca853c4731	W787-d8b60f0a62bcea51	bool	gain	Bc9e792808bab	same_text
+::Oauth::Scoped	false	scope_without_admin	return	D8f83cfd2582e	W1589-562953fe0677548b	::String	gain	B7547c4407d4c	nil_delta
+::Oauth::Scoped::ClassMethods	false	grantable_scope	admin_confirmed	D1789ddd7e3dd	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::Oauth::Scoped::ClassMethods	false	grantable_scope	return	Dfbcbc6fd07fd	W787-d8b60f0a62bcea51	::String	gain	B03d05fd790b2	review
+::Oauth::Scoped::ClassMethods	false	grantable_scope	scope	Df29e50f491fa	W787-d8b60f0a62bcea51	::String	gain	B2eaec82f6910	review
+::Oauth::Scoped::ClassMethods	false	grantable_scope	user	Dd43f4f3b331a	W787-d8b60f0a62bcea51	::User	gain		not_in_peer_delta
+::Oauth::Scoped::ClassMethods	false	normalize_scope	requested	D4a3fca88e32f	W1504-bbf425108cf90a24	::request_value	gain		not_in_peer_delta
+::Oauth::Scoped::ClassMethods	false	normalize_scope	return	D45c5f012e9c0	W787-d8b60f0a62bcea51	::String	gain	Bfbbe1247b1bb	same_text
+::Oauth::Scoped::ClassMethods	false	without_admin	return	D719065fb71af	W787-d8b60f0a62bcea51	::String	gain	B6cec48b89354	review
+::Oauth::Scoped::ClassMethods	false	without_admin	scope	D580034f72b7a	W787-d8b60f0a62bcea51	::String	gain	B46cc29f04340	review
+::Oauth::TokenDigester	false	digest	raw_token	D46d6149174f2	W1571-ab4816c9a0427ad3	::String	gain		not_in_peer_delta
+::Oauth::TokenDigester	false	pepper	return	D492c040ada4c	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Oauth::TokenGenerator	false	generate	type	D7a8fc2a56f13	W787-d8b60f0a62bcea51	::Symbol	gain		not_in_peer_delta
+::Oauth::TokensController	false	token_exchange?	return	Da91c1d10025d	W934-0b5e83376a614d68	bool	gain		not_in_peer_delta
+::Oauth::TokensController	false	token_response	access_token	Dc501cc6ea84b	W965-39f227e2e837870a	::Oauth::AccessToken?	gain		not_in_peer_delta
+::Oauth::TokensController	false	token_response	refresh_token	D7c65bbc05dac	W965-39f227e2e837870a	::Oauth::RefreshToken?	gain		not_in_peer_delta
+::Oauth::TokensController	false	token_response	return	Dc008c391dbd7	W787-d8b60f0a62bcea51	{ access_token: ::String?, token_type: "Bearer", expires_in: ::Integer, refresh_token: ::String?, scope: ::String? }	gain		not_in_peer_delta
+::OauthTestHelper	false	bearer_headers	return	Dfc8a2f94ffba	W1432-d3e8ebd0c41fe67f	::Hash[::String, ::String]	gain		not_in_peer_delta
+::OauthTestHelper	false	bearer_headers	token	D15c1e646650c	W1658-9a5e85f6a14cc9dc	::String?	gain		not_in_peer_delta
+::OauthTestHelper	false	configure_mcp_server	return	D71efdd520d0b	W1432-d3e8ebd0c41fe67f	::String?	gain		not_in_peer_delta
+::OauthTestHelper	false	configure_mcp_server	secret	D06b23aa6ad2c	W1432-d3e8ebd0c41fe67f	::String?	gain		not_in_peer_delta
+::OauthTestHelper	false	configure_mcp_server	url	D201baa67defc	W1432-d3e8ebd0c41fe67f	::String?	gain	B3dc1e0fac90e	same_text
+::OauthTestHelper	true	included	base	D75bf7c6ba4b6	S1911-e4cf3c08ed52d74b	singleton(::ActiveSupport::TestCase)	gain		not_in_peer_delta
+::OauthTestHelper	true	included	return	Dfe2742a1ba9d	W1565-da0cff12dcb8b5d5	::Array[::Class]	gain		not_in_peer_delta
+::Page	false	body	return	D760ebf7d16c2	W1116-7afeaf8b569b4b4e	::ActionText::Markdown	gain		not_in_peer_delta
+::Page	false	body=	content	D7896e32fbd54	W1131-c950635f182b0e28	::String | ::Symbol | nil | ::Numeric | bool | ::Date | ::Time | ::StringIO | ::IO | ::ActionDispatch::Http::UploadedFile | ::Rack::Test::UploadedFile	gain		not_in_peer_delta
+::Page	false	body=	return	Def836fe1d6ce	W1131-c950635f182b0e28	::String | ::Symbol | nil | ::Numeric | bool | ::Date | ::Time | ::StringIO | ::IO | ::ActionDispatch::Http::UploadedFile | ::Rack::Test::UploadedFile	gain		not_in_peer_delta
+::Page	false	body?	return	D2c558e467689	W1116-7afeaf8b569b4b4e	bool	gain		not_in_peer_delta
+::Page	false	fingerprintable_content	return	D5d25a9f51fe2	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Page	false	html_preview	return	Dd944372811ab	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Page	false	markable	return	D5a4c260a6218	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Page	false	markdown_source	return	D45b7d9f3ebb5	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Page	false	plain_text	return	Df92624c5612a	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Page	false	preview_renderer	return	Dd3a67ba60661	W1116-7afeaf8b569b4b4e	::Redcarpet::Markdown	gain		not_in_peer_delta
+::Page	false	preview_renderer=	return	Dda2a23d00799	W1372-292783e2e91bcea9	Value	gain	B2103c6dbb972	same_text
+::Page	false	preview_renderer=	val	Dc6e370158189	W1372-292783e2e91bcea9	Value	gain	B92aa70693954	same_text
+::Page	false	rendered_html	return	Ddc91dbe5be3d	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Page	false	rendered_html	source	D478c0379fca9	W1251-0d384eeb0fd1cc93	::String	gain		not_in_peer_delta
+::Page	false	searchable_content	return	Dc30757a7a69a	W787-d8b60f0a62bcea51	::String	gain	B6b37a441d0d7	same_text
+::Page	false	text_preview	return	D76d1aa586f97	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Page	false	title	return	D5d6dee9acde0	W1257-02dc1dc09bd9c900	::String?	gain	B585918ecf7ad	same_text
+::Page	false	word_count	return	D1ef68719c380	W787-d8b60f0a62bcea51	::Integer	gain		not_in_peer_delta
+::Page	true	preview_renderer	return	D186892c50d75	W1116-7afeaf8b569b4b4e	::Redcarpet::Markdown	gain		not_in_peer_delta
+::Page	true	preview_renderer=	return	D71186aa6d2e2	W1372-292783e2e91bcea9	Value	gain	B18f405448773	same_text
+::Page	true	preview_renderer=	val	Db24777e52d61	W1372-292783e2e91bcea9	Value	gain	Bcc268854193a	same_text
+::PageLeafScoped	false	set_leaf	return	Dc96abf14cd80	W899-4b8b3694b86ee02e	::Leaf	gain	Bac1d0ac7ce33	review
+::Pages::EditsController	false	set_edit	return	D7961a83eaac9	W899-4b8b3694b86ee02e	::Edit?	gain	Bff2321a80582	review
+::PagesController	false	default_leaf_params	return	D6e8c5f45ec55	W790-3beee0f4befc1877	{ title: "Untitled" }	gain	Ba26f3867604f	same_text
+::PagesController	false	forget_reading_progress	return	D62b21632a04b	W1158-f8832ec55702d2a0	::String?	gain		not_in_peer_delta
+::PagesController	false	leafable_params	return	D9c86fbcf039c	W787-d8b60f0a62bcea51	::ActionController::Parameters	gain	B1e738aa961a7	same_text
+::PagesController	false	new_leafable	return	Dfc6eb4e5d8be	W787-d8b60f0a62bcea51	::Page & ::Page::_Unsaved	gain	Befda6c2b5073	same_text
+::PagesHelper	false	page_title	book	Dc8010dde774c	W899-4b8b3694b86ee02e	::Book	gain		not_in_peer_delta
+::PagesHelper	false	page_title	leaf	D915f042d4c00	W899-4b8b3694b86ee02e	::Leaf	gain		not_in_peer_delta
+::PagesHelper	false	page_title	return	D738d4bc14dec	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::PagesHelper	false	sanitize_content	content	Df14d276ce12c	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::PagesHelper	false	sanitize_content	return	D0278557bdb61	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::PagesHelper	false	word_count	content	D45e863b012f5	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::PagesHelper	false	word_count	return	D67eafee6c833	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::Picture	false	large_image	return	D92281ad54ee7	W1165-0b2cd0f45ad7a669	::ActiveStorage::Attached::One | ::ActiveStorage::Variant | ::ActiveStorage::VariantWithRecord | nil	gain		not_in_peer_delta
+::Picture	false	title	return	D75a75b44545f	W1257-02dc1dc09bd9c900	::String?	gain	B6a5f0f0a4b10	same_text
+::PicturesController	false	leafable_params	return	Dc8a2b618ffec	W787-d8b60f0a62bcea51	::ActionController::Parameters	gain	B748af2a07937	same_text
+::PicturesController	false	new_leafable	return	D9f8173d79fe1	W787-d8b60f0a62bcea51	::Picture & ::Picture::_Unsaved	gain	Be5f1171b9399	same_text
+::Positionable	false	before_and_after_for	moving	Da115b9986a16	W1251-0d384eeb0fd1cc93	::Array[self | ::Leaf]	gain		not_in_peer_delta
+::Positionable	false	before_and_after_for	offset	Dd9b5b98efe47	W1142-01811c6c8c7a3e8d	::Integer	gain		not_in_peer_delta
+::Positionable	false	insert_at_default_position	return	D81923d0aabf6	W1352-8b626da9e19cc33f	Result?	gain	B2f539a9297ab	same_text
+::Positionable	false	move_to_position	followed_by	Db44195155df8	W924-b897e0db3b4622b6	::Array[::Leaf]	gain		not_in_peer_delta
+::Positionable	false	move_to_position	offset	Dca8bbd85d483	W924-b897e0db3b4622b6	::Integer	gain		not_in_peer_delta
+::Positionable	false	move_to_position	return	D22eb6defa676	W787-d8b60f0a62bcea51	bool?	gain	Bddb32a8b7378	same_text
+::Positionable	false	next	return	Da800851ec1dc	W787-d8b60f0a62bcea51	::Leaf?	gain		not_in_peer_delta
+::Positionable	false	ordinal_position	return	D3652487cd0f9	W1142-01811c6c8c7a3e8d	::Integer	gain		not_in_peer_delta
+::Positionable	false	position_as_percentage	return	D15d97287db78	W1444-fbb9d94a80cd39fe	::Numeric	gain		not_in_peer_delta
+::Positionable	false	position_at_end	return	D7ee75e823dc0	W787-d8b60f0a62bcea51	::Integer | ::Float	gain		not_in_peer_delta
+::Positionable	false	position_at_start	return	Dcbd59b0701e2	W787-d8b60f0a62bcea51	::Integer | ::Float	gain		not_in_peer_delta
+::Positionable	false	previous	return	D165274da6489	W787-d8b60f0a62bcea51	::Leaf?	gain		not_in_peer_delta
+::Positionable	false	rebalance_required?	return	Dd527dc5a6127	W787-d8b60f0a62bcea51	bool?	gain	B4215b08e9f4d	same_text
+::Positionable	false	with_positioning_lock	return	D59c371fff1b6	W1352-8b626da9e19cc33f	Result?	gain	Bffae043b6af7	same_text
+::Positionable::ClassMethods	false	positioned_within	association	D7bdfefee2cc9	W1057-741849ba4abd4871	::Symbol	gain		not_in_peer_delta
+::Positionable::ClassMethods	false	positioned_within	filter	D16ddf4505f32	W1057-741849ba4abd4871	::Symbol	gain		not_in_peer_delta
+::Positionable::ClassMethods	false	positioned_within	parent	D828db2f53d29	W1057-741849ba4abd4871	::Symbol	gain		not_in_peer_delta
+::QrCodeLink	false	signed	return	D0da815d538af	W787-d8b60f0a62bcea51	::String	gain	Ba82f76018d84	same_text
+::QrCodeLink	true	from_signed	signed	Ddf4fe12011f6	W845-664977762daae721	::String	gain		not_in_peer_delta
+::QrCodeLink	true	secret	return	D8281c07774c6	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::SearchesController	false	show	return	Da1860ef77a5b	W903-761ebde954086430	nil	gain	Bc354c3fc421c	same_text
+::SearchesHelper	false	highlight_searched_content	content	D30eacb2e213e	W899-4b8b3694b86ee02e	::String?	gain		not_in_peer_delta
+::SearchesHelper	false	highlight_searched_content	leaf	D49b5642d813c	W899-4b8b3694b86ee02e	::Leaf	gain		not_in_peer_delta
+::SearchesHelper	false	highlight_searched_content	query	D9c88b750af24	W1327-1b6dccf81ccc3912	::request_value	gain		not_in_peer_delta
+::SearchesHelper	false	highlight_searched_content	return	Ddfb27bf5b5ba	W899-4b8b3694b86ee02e	::String?	gain		not_in_peer_delta
+::SearchesHelper	false	sanitize_search_result	html	Dc0fb9121bfd5	W1050-0f8f0cc69b7b2d71	::String?	gain		not_in_peer_delta
+::SearchesHelper	false	sanitize_search_result	return	D34c995ba6940	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::SearchesHelper	false	search_result_text	html	Dcdfb7c75ac6a	W787-d8b60f0a62bcea51	::String?	gain		not_in_peer_delta
+::SearchesHelper	false	whole_word_matchers	return	D7a0e23cadd5d	W787-d8b60f0a62bcea51	::Array[::Regexp]	gain		not_in_peer_delta
+::SearchesHelper	false	whole_word_matchers	terms	Dca11497fe883	W899-4b8b3694b86ee02e	::Array[::String]	gain		not_in_peer_delta
+::Section	false	searchable_content	return	Dc98f6ce7cc70	W787-d8b60f0a62bcea51	::String?	gain	B3c77c331a052	same_union
+::Section	false	text_preview	return	D76da32949da6	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::Section	false	title	return	D2787970b6c1b	W1257-02dc1dc09bd9c900	::String?	gain	B46ededc924fa	same_text
+::SectionsController	false	default_body	return	D9c765911fff2	W1327-1b6dccf81ccc3912	::request_value	gain		not_in_peer_delta
+::SectionsController	false	leafable_params	return	De001256a181f	W787-d8b60f0a62bcea51	::ActionController::Parameters	gain	B90c08518c099	same_text
+::SectionsController	false	new_leafable	return	D5b9e06bad8d1	W787-d8b60f0a62bcea51	::Section & ::Section::_Unsaved	gain	B5b0d03f7daf1	same_text
+::Session	false	resume	ip_address	D54011ce80b77	W1063-c970eba11e25c93e	::String	gain		not_in_peer_delta
+::Session	false	resume	user_agent	D3a949e55fcce	W1063-c970eba11e25c93e	::String?	gain		not_in_peer_delta
+::Session	true	start!	ip_address	Dcfa6bb1d7116	W1063-c970eba11e25c93e	::String	gain		not_in_peer_delta
+::Session	true	start!	user_agent	Dc3109e245219	W1063-c970eba11e25c93e	::String?	gain		not_in_peer_delta
+::SessionTestHelper	false	parsed_cookies	return	D68c300a5ffb0	W1652-05fdf79f6d352006	::ActionDispatch::Cookies::CookieJar	gain		not_in_peer_delta
+::SessionTestHelper	false	sign_in	return	Da06957e1e943	W1432-d3e8ebd0c41fe67f	true	gain		not_in_peer_delta
+::SessionTestHelper	false	sign_in	user	Ddef473d8afb2	W1209-84a0dc9903d71181	::Symbol	gain		not_in_peer_delta
+::SessionTestHelper	false	sign_out	return	D9d00cab72b50	W1432-d3e8ebd0c41fe67f	true	gain		not_in_peer_delta
+::SessionsController	false	render_rejection	status	D8a18829c6305	W1057-741849ba4abd4871	::Symbol	gain	Bf21401fb8d7e	review
+::SetBookLeaf	false	controller_leafable_name	return	D06112546a2a1	W899-4b8b3694b86ee02e	::String	gain	B268e02eb8ce4	same_text
+::SetBookLeaf	false	instance_name	return	D238e8cf1c43d	W899-4b8b3694b86ee02e	::String	gain	Bfe9f6e2c7a0d	same_text
+::SetBookLeaf	false	model_class	return	Deac88db20364	W1456-42959ba609d624a9	singleton(::Leafable) | singleton(::Page) | singleton(::Picture) | singleton(::Section)	gain		not_in_peer_delta
+::SetBookLeaf	false	set_book	return	D60d8739eae49	W899-4b8b3694b86ee02e	::Book	gain	Bf8a32480e7ed	review
+::SetBookLeaf	false	set_leaf	return	D13c39a85051b	W899-4b8b3694b86ee02e	::Leaf	gain	B69c79a26d9a8	review
+::SetBookLeaf	false	set_leafable	return	Decbd9877f713	W899-4b8b3694b86ee02e	(::Page | ::Section | ::Picture)?	gain	B12178fb19f3f	same_text
+::SystemTestHelper	false	fill_house_editor	content	De29ccc7b9b95	W1197-d9665287fa3d08ba	{ with: ::String }	gain		not_in_peer_delta
+::SystemTestHelper	false	fill_house_editor	name	D4ade4bf97944	W1197-d9665287fa3d08ba	::String	gain		not_in_peer_delta
+::SystemTestHelper	false	fill_house_editor	return	D1b9f5dff89b2	W1595-7508175ab775ccdb	nil	gain		not_in_peer_delta
+::SystemTestHelper	false	sign_in	email_address	D8bb6e7b99a3b	W1197-d9665287fa3d08ba	::String	gain		not_in_peer_delta
+::SystemTestHelper	false	sign_in	password	D3bc23dbc3b65	W1197-d9665287fa3d08ba	::String	gain		not_in_peer_delta
+::SystemTestHelper	false	sign_in	return	D031f1f1d7124	W1595-7508175ab775ccdb	true	gain		not_in_peer_delta
+::TranslationsHelper	false	translation_button	return	D2d75fa5ee6c5	W856-404a71f031407e6e	::String	gain		not_in_peer_delta
+::TranslationsHelper	false	translation_button	translation_key	Ddb93dcc01b90	W1026-9d06dd88416ebd9b	::Symbol	gain		not_in_peer_delta
+::TranslationsHelper	false	translations_for	return	D080a084dab10	W856-404a71f031407e6e	::String	gain		not_in_peer_delta
+::TranslationsHelper	false	translations_for	translation_key	Dad879e906a56	W1026-9d06dd88416ebd9b	::Symbol	gain		not_in_peer_delta
+::TurboStreamActionsHelper	false	scroll_into_view	animation	D9af2e449aed2	W1026-9d06dd88416ebd9b	::Symbol?	gain		not_in_peer_delta
+::TurboStreamActionsHelper	false	scroll_into_view	id	D86615773067d	W1026-9d06dd88416ebd9b	::Leaf	gain		not_in_peer_delta
+::TurboStreamActionsHelper	false	scroll_into_view	return	Ddc0222f684f5	W1026-9d06dd88416ebd9b	::String	gain		not_in_peer_delta
+::UploadedFiles	false	uploaded_file?	return	D78c53deb1fd1	W984-3aa152c1e8a7760e	bool	gain		not_in_peer_delta
+::UploadedFiles	false	uploaded_file?	value	D88bd034207b4	W1340-10153182484c07a9	::request_value	gain		not_in_peer_delta
+::UploadedFiles	false	uploaded_files_only	names	Dfa99c18d6d4e	W1057-741849ba4abd4871	::Symbol	gain		not_in_peer_delta
+::UploadedFiles	false	uploaded_files_only	params	D425052f0b7ca	W787-d8b60f0a62bcea51	::ActionController::Parameters	gain		not_in_peer_delta
+::UploadedFiles	false	uploaded_files_only	return	D8042dd75048a	W787-d8b60f0a62bcea51	::ActionController::Parameters	gain		not_in_peer_delta
+::User	false	current?	return	D2a18ed5a48c5	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::User	false	deactivate	return	D7487d9a4ced6	S1897-4fe261a2103a0c39	true?	gain		not_in_peer_delta
+::User	false	editor_of?	book	Dfc47f22a5be5	W1263-9d704c49a65e506e	::Book	gain		not_in_peer_delta
+::User	false	editor_of?	return	D5577005cefae	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::User	false	grant_access_to_everyone_books	return	Dc3d304bfe95b	W787-d8b60f0a62bcea51	::ActiveRecord::Result	gain		not_in_peer_delta
+::User	false	revoke_oauth_tokens	return	D17b48fd638ab	W787-d8b60f0a62bcea51	::Integer	gain	Bb6a7b494fc77	same_text
+::User::Role	false	can_administer?	return	D9dd4bd63a703	W787-d8b60f0a62bcea51	bool	gain		not_in_peer_delta
+::User::Transferable	false	transfer_id	return	Dee1c60af0416	W787-d8b60f0a62bcea51	::String	gain		not_in_peer_delta
+::User::Transferable::ClassMethods	false	find_by_transfer_id	id	D52e16916417a	W1462-cecbd8ae80f81a3d	::String	gain	B3ab499a1b267	same_text
+::UserScoped	false	set_user	return	D2aed0cf5a919	W845-664977762daae721	::User	gain	Bcf9c8aa5174d	review
+::Users::ApiTokensController	false	api_token_name	return	D5bfb69bdba0a	W940-05f0e1feace9b057	::String	gain	B46bdb1a8357f	same_text
+::Users::ApiTokensController	false	create	return	D89e3fcab5857	W940-05f0e1feace9b057	::String	gain	B23e4336b741c	same_text
+::Users::ConnectedAppsController	false	destroy	return	D5cbd8af769ff	W940-05f0e1feace9b057	::Integer	gain	B48d4c5a22014	same_text
+::Users::ProfilesController	false	changes_sign_in?	return	D6b50c23e3d6f	W934-0b5e83376a614d68	bool	gain		not_in_peer_delta
+::Users::ProfilesController	false	ensure_current_password_confirms_sign_in_changes	return	Dcc34631d7367	W916-dec41a5305162c34	true | ::String | nil	gain	B8d5a28dfc6b7	same_union
+::Users::ProfilesController	false	render_errors	errors	Db5c6e67c4898	W1251-0d384eeb0fd1cc93	::Array[::String]	gain		not_in_peer_delta
+::Users::ProfilesController	false	render_errors	return	Dd10ab59df108	W909-ef5fc49789d1a104	true | ::String	gain	B64adb58bcfb4	same_union
+::Users::ProfilesController	false	update	return	D6c2d179089bf	W916-dec41a5305162c34	::Integer | ::String | true	gain	B7cb9dfe35686	same_text
+::Users::ProfilesController	false	user_params	return	D14a5552e122e	W787-d8b60f0a62bcea51	::ActionController::Parameters	gain	Bef10b27b943d	same_text
+::UsersController	false	destroy	return	D524810920cfd	W909-ef5fc49789d1a104	::Integer | true	gain	Bd02bb9679082	same_text
+::UsersController	false	role_params	return	Da3a68148aee9	W953-4cf41059498841f0	{ role: ::String }	gain	Bbf9a88e42296	review
+::UsersController	false	set_user	return	Dd232403ec45d	W845-664977762daae721	::User	gain	B317d8af1428f	review
+::UsersController	false	update	return	De66287b3ecd8	W909-ef5fc49789d1a104	::Integer | nil	gain	Bbea4646aad60	same_text
+::UsersController	false	user_params	return	Da7d8ca4f2f82	W787-d8b60f0a62bcea51	::ActionController::Parameters	gain	B810fb3e9affe	same_text
+::VersionHeaders	false	set_version_headers	return	D7fe76e75ada8	W984-3aa152c1e8a7760e	::String?	gain	Bdf2c890d76fe	same_union
+::VersionHelper	false	version_badge	return	De470c767e6db	W856-404a71f031407e6e	::String	gain		not_in_peer_delta

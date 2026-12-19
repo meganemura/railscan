@@ -1,0 +1,20 @@
+diff --git a/src/interface/builder.rs b/src/interface/builder.rs
+index e036797..3fdac9a 100644
+--- a/src/interface/builder.rs
++++ b/src/interface/builder.rs
+@@ -805,6 +805,15 @@ impl Builder {
+             if same_defs(&defs1, &defs2) {
+                 return Some(overloads1);
+             }
++            // Research mode: identical ordered types have identical overload
++            // priorities. Retain both owners on every matching alternative.
++            if types1.len() > 1 && std::env::var_os("DISPATCH_ZIP_EQUAL").is_some() {
++                return Some(overloads1.iter().zip(&overloads2).map(|(left, right)| {
++                    let mut defs = left.method_defs.clone();
++                    defs.extend(right.method_defs.iter().cloned());
++                    self.overload(h, left.method_type.clone(), defs)
++                }).collect());
++            }
+         }
+         // A hash keyed by the overload objects, which have no `==` of their
+         // own: no two are merged.
