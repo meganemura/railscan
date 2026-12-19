@@ -246,6 +246,7 @@ class RedefinedTest < Minitest::Test
       "method_missing on another class" => "class Box\n  def x = 1\nend\nclass Box\n  undef x\nend\nclass Other\n  def method_missing(*) = 2\nend\n",
       "undef on the class" => "class Box\n  def x = 1\nend\nclass Box\n  undef x\nend\n",
       "undef_method with a plain ancestor" => "class Box < StandardError\n  include Comparable\n  def x = 1\nend\nBox.undef_method(:x)\n",
+      "a sent name no mixer has" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nBox.send(:\"emit_\#{mode}=\", true)\n",
       "a computed send on another class" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nclass Other\nend\nOther.send(name, true)\n",
       "a scoped name in a namespace" => "module Shop\n  module Tools\n  end\n  class Tools::Box\n    def x = 1\n  end\n  class Tools::Box\n    undef x\n  end\nend\n",
       "a mixin of a plain module of the texts" => "module Shape\nend\nclass Box\n  def x = 1\nend\nBox.undef_method(:x)\nBox.send(:include, Shape)\n"

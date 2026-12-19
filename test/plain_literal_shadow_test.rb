@@ -61,6 +61,14 @@ class PlainLiteralShadowTest < Minitest::Test
     assert held('alias_method "on_#{id}", original; define_method(other) { 0 }', "other")
   end
 
+  def test_a_sent_name_no_definer_has_is_a_plain_call
+    refute held('send(:"emit_#{mode}=", true)', "price")
+    refute held('send("on_#{id}", 1)', "price")
+    assert held('send(:"define_#{kind}", :price) { 1 }', "price")
+    assert held('send("#{verb}_method", :price) { 1 }', "price")
+    assert held('send(name, :price) { 1 }', "price")
+  end
+
   def test_recovery_and_real_shadow_in_one_gem
     Dir.mktmpdir do |root|
       FileUtils.mkdir_p(File.join(root, "lib"))

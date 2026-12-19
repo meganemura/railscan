@@ -3,6 +3,7 @@
 
 require "prism"
 require "set"
+require_relative "redefined"
 
 module Sigfactory
   # A text-only skeleton cannot rule out a dynamic implementation between
@@ -165,6 +166,9 @@ module Sigfactory
 
       first, *rest = args
       return [first.unescaped.to_sym, rest] if first.is_a?(Prism::SymbolNode) || first.is_a?(Prism::StringNode)
+      # A name with a literal start or end that no definer, eval, send, or
+      # reflection has, as `send(:"emit_#{mode}=", value)`, is a plain call.
+      return [:"(computed)", rest] if Redefined::Answered.unlike?(first, DEFINERS + EVALS + SENDS + REFLECTS + %i[eval])
 
       [:define_method, []]
     end

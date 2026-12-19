@@ -235,6 +235,13 @@ module Sigfactory
       # : (Prism::Node, Array[[Array[String]?, Array[[String?, Array[String]]]]]) -> Set[Integer]
       def read: (Prism::Node, Array[[ Array[String]?, Array[[ String?, Array[String] ]] ]]) -> Set[Integer]
 
+      # Whether a name built with interpolation has a literal start or end
+      # that none of the names has, so it can be none of them.
+      # @rbs node: Prism::Node?
+      # @rbs names: Array[Symbol]
+      # : (Prism::Node?, Array[Symbol]) -> bool
+      def self.unlike?: (Prism::Node?, Array[Symbol]) -> bool
+
       # The superclass as written: a constant, Struct or Data for the
       # classes they make, else UNWRITTEN.
       # @rbs node: Prism::Node?

@@ -312,7 +312,11 @@ module Sigfactory
             first = args.first
             sent = SENDS.include?(node.name)
             literal = first.is_a?(Prism::SymbolNode) || first.is_a?(Prism::StringNode) ? first.unescaped.to_sym : nil
-            if MIXERS.include?(node.name) || (sent && (literal.nil? || MIXERS.include?(literal)))
+            if sent && literal.nil? && Answered.unlike?(first, MIXERS)
+              # A name with a literal start or end that no mixer has, as
+              # `send(:"emit_#{mode}=", value)`, mixes nothing in.
+              placed << line
+            elsif MIXERS.include?(node.name) || (sent && (literal.nil? || MIXERS.include?(literal)))
               given = sent ? args.drop(1) : args
               modules = given.map { [_1.is_a?(Prism::ConstantReadNode) || _1.is_a?(Prism::ConstantPathNode) ? Outline.written(_1) : nil, nesting] } #: Array[[String?, Array[String]]]
               unnamed = [nil, nesting] #: [String?, Array[String]]
@@ -326,6 +330,23 @@ module Sigfactory
           node.compact_child_nodes.each { queue << [_1, inner, inner_blocked] }
         end
         placed - other
+      end
+
+      # Whether a name built with interpolation has a literal start or end
+      # that none of the names has, so it can be none of them.
+      # @rbs node: Prism::Node?
+      # @rbs names: Array[Symbol]
+      #: (Prism::Node?, Array[Symbol]) -> bool
+      def self.unlike?(node, names)
+        return false unless node.is_a?(Prism::InterpolatedSymbolNode) || node.is_a?(Prism::InterpolatedStringNode)
+
+        first = node.parts.first
+        last = node.parts.last
+        prefix = first.is_a?(Prism::StringNode) ? first.unescaped : ""
+        suffix = last.is_a?(Prism::StringNode) ? last.unescaped : ""
+        return false if prefix.empty? && suffix.empty?
+
+        names.none? { |name| name.length >= prefix.length + suffix.length && name.start_with?(prefix) && name.end_with?(suffix) }
       end
 
       # The superclass as written: a constant, Struct or Data for the
