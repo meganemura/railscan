@@ -241,9 +241,36 @@ module Sigfactory
     # - a block of instance_eval, instance_exec, and the class and module
     #   forms runs with another self, which the checker does not follow;
     # - a string that an eval runs, read as Ruby when it is a literal.
+    # iterators names the core iterators, as "Class#name", whose block
+    # runs with self as it is (Outline.followed_block?), which the caller
+    # found no text gives another body.
     # @rbs text: String
-    # : (String) -> Array[[String?, Integer]]
-    def self.variable_sets: (String) -> Array[[ String?, Integer ]]
+    # @rbs iterators: Array[String]
+    # : (String, ?iterators: Array[String]) -> Array[[String?, Integer]]
+    def self.variable_sets: (String, ?iterators: Array[String]) -> Array[[ String?, Integer ]]
+
+    # The iterators that the class of a literal defines itself and that
+    # call their block with `yield`, so it runs with the caller's self.
+    # Only a method the class defines itself counts: a module the texts
+    # include in the class sits below it and cannot answer the name first,
+    # as it could one of Enumerable's. Behind
+    # SIGFACTORY_CORE_ITERATOR_BLOCKS, a block passed to one of them on a
+    # literal writes on the caller's self, as code outside a block does.
+    CORE_ITERATORS: Hash[String, Array[String]]
+
+    # The class of a literal receiver: an array, a hash, a range, or an
+    # integer, also in parentheses.
+    # @rbs receiver: Prism::Node?
+    # : (Prism::Node?) -> String?
+    def self.literal_class: (Prism::Node?) -> String?
+
+    # Whether a call passes its literal block to one of iterators on a
+    # literal whose class defines it: the core method yields to the block,
+    # so self stays the caller's.
+    # @rbs call: Prism::CallNode
+    # @rbs iterators: Array[String]
+    # : (Prism::CallNode, Array[String]) -> bool
+    def self.followed_block?: (Prism::CallNode, Array[String]) -> bool
 
     # The calls of instance_variable_set with a literal name on self (or
     # no receiver) written in an instance method of a class, outside any
@@ -290,8 +317,9 @@ module Sigfactory
     # reach one family and are left to it.
     # @rbs tree: Prism::Node
     # @rbs own: Set[Integer]
-    # : (Prism::Node, ?Set[Integer]) -> Array[[String?, Integer]]
-    def self.variable_sets_in: (Prism::Node, ?Set[Integer]) -> Array[[ String?, Integer ]]
+    # @rbs iterators: Array[String]
+    # : (Prism::Node, ?Set[Integer], ?Array[String]) -> Array[[String?, Integer]]
+    def self.variable_sets_in: (Prism::Node, ?Set[Integer], ?Array[String]) -> Array[[ String?, Integer ]]
 
     # The libraries that revive objects from data. Marshal, Oj, and Ox
     # build any class from their data.
