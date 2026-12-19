@@ -47,6 +47,7 @@ Find the rule that the change adds or widens. For each type it now writes, write
 - Who can replace the method that the type reads: a reopening, `define_method`, an alias, `prepend`, `extend` on one object, a singleton method, a refinement, a string given to `eval`, `class_eval`, or `instance_eval`.
 - Who can write the instance variable: another method, a module mixed in later, `instance_variable_set` and its spellings, a block that runs on the object, a revived object (`Marshal`, `YAML`), a subclass.
 - Which calls the rule counts: a call through `send`, `public_send`, `method(...).call`, `bind_call`, `Symbol#to_proc`, a constant alias (`D = C`, `::Object::C`), or a class found by name.
+- How `self` or a receiver reaches another call: a local alias (`me = self; allow(me)`), `itself`, `tap { |o| ... }`, `binding.receiver`, or `eval` inside a hook, which bypass checks that look only for a literal `self` node or a list of dynamic method names.
 - Which control flow it follows: `break` and `next` in a block, `rescue`, `ensure`, `retry`, an early `return`, a callback that rolls back.
 - Which library behavior it takes as given: the type a library method returns for each argument, a hook that runs first, a value the library replaces.
 
