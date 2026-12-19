@@ -188,6 +188,8 @@ module Sigfactory
 
       @children: Hash[String, Array[String]]
 
+      @owned: Set[String]
+
       @spaces: Hash[String, [ String?, Array[String] ]]
 
       @everywhere: bool
@@ -253,8 +255,17 @@ module Sigfactory
       # reads another mixin from is not placed.
       # @rbs tree: Prism::Node
       # @rbs mixes: Array[[Array[String]?, Array[[String?, Array[String]]]]]
-      # : (Prism::Node, Array[[Array[String]?, Array[[String?, Array[String]]]]]) -> Set[Integer]
-      def read: (Prism::Node, Array[[ Array[String]?, Array[[ String?, Array[String] ]] ]]) -> Set[Integer]
+      # @rbs path: String
+      # : (Prism::Node, Array[[Array[String]?, Array[[String?, Array[String]]]]], String) -> Set[Integer]
+      def read: (Prism::Node, Array[[ Array[String]?, Array[[ String?, Array[String] ]] ]], String) -> Set[Integer]
+
+      # Whether a file is named after a class or module, as an autoloader
+      # names it: its base name, without `_` or `-`, is the last part of
+      # the name, case aside.
+      # @rbs path: String
+      # @rbs name: String
+      # : (String, String) -> bool
+      def self.named_after?: (String, String) -> bool
 
       # Whether a name built with interpolation has a literal start or end
       # that none of the names has, so it can be none of them.

@@ -174,6 +174,7 @@ module Sigfactory
     class Answered
       # @rbs @everywhere: bool
       # @rbs @spaces: Hash[String, [String?, Array[String]]]
+      # @rbs @owned: Set[String]
       # @rbs @children: Hash[String, Array[String]]
       # @rbs @open: Set[String]
 
@@ -200,6 +201,7 @@ module Sigfactory
         @spaces = {}
         @children = {}
         @open = Set.new
+        @owned = Set.new
         # A definition that may be method_missing opens the classes it is
         # on, and every class where the text does not settle them.
         found.each do |each|
@@ -215,11 +217,11 @@ module Sigfactory
         end
 
         mixes = [] #: Array[[Array[String]?, Array[[String?, Array[String]]]]]
-        texts.each_value do |text|
+        texts.each do |path, text|
           result = Prism.parse(text)
           next unless result.success?
 
-          placed = read(result.value, mixes)
+          placed = read(result.value, mixes, path)
           Outline.dynamic_mixins(text).each do |name, line|
             mixes << [nil, [[name, []]]] unless placed.include?(line)
           end
@@ -265,6 +267,11 @@ module Sigfactory
         return outside?(name) unless space
 
         superclass, nesting = space
+        # A class or module written with no superclass may be a library's
+        # the text opens again, as `class OpenStruct`, whose ancestry the
+        # texts do not show, unless a file named after it defines it.
+        return outside?(name) if superclass.nil? && !@owned.include?(name)
+
         up = superclass.nil? || begin
           found = resolve(superclass, nesting)
           found.empty? ? outside?(superclass.delete_prefix("::")) : found.all? { plain?(_1, seen) }
@@ -313,8 +320,9 @@ module Sigfactory
       # reads another mixin from is not placed.
       # @rbs tree: Prism::Node
       # @rbs mixes: Array[[Array[String]?, Array[[String?, Array[String]]]]]
-      #: (Prism::Node, Array[[Array[String]?, Array[[String?, Array[String]]]]]) -> Set[Integer]
-      def read(tree, mixes)
+      # @rbs path: String
+      #: (Prism::Node, Array[[Array[String]?, Array[[String?, Array[String]]]]], String) -> Set[Integer]
+      def read(tree, mixes, path)
         placed = Set.new #: Set[Integer]
         other = Set.new #: Set[Integer]
         # Each node with the names of the classes and modules around it,
@@ -333,6 +341,7 @@ module Sigfactory
               superclass = node.is_a?(Prism::ClassNode) ? superclass_of(node.superclass) : nil
               before = @spaces.fetch(full, nil)
               @spaces[full] = [before&.first || superclass, nesting]
+              @owned << full if Answered.named_after?(path, full)
               inner = [*nesting, full]
               inner_blocked = false
             else
@@ -366,6 +375,16 @@ module Sigfactory
           node.compact_child_nodes.each { queue << [_1, inner, inner_blocked] }
         end
         placed - other
+      end
+
+      # Whether a file is named after a class or module, as an autoloader
+      # names it: its base name, without `_` or `-`, is the last part of
+      # the name, case aside.
+      # @rbs path: String
+      # @rbs name: String
+      #: (String, String) -> bool
+      def self.named_after?(path, name)
+        File.basename(path, ".rb").delete("_-").casecmp?(name.split("::").fetch(-1, ""))
       end
 
       # Whether a name built with interpolation has a literal start or end

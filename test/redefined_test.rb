@@ -342,7 +342,8 @@ class RedefinedTest < Minitest::Test
       "a sent name no mixer has" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nBox.send(:\"emit_\#{mode}=\", true)\n",
       "a computed send on another class" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nclass Other\nend\nOther.send(name, true)\n",
       "a scoped name in a namespace" => "module Shop\n  module Tools\n  end\n  class Tools::Box\n    def x = 1\n  end\n  class Tools::Box\n    undef x\n  end\nend\n",
-      "a mixin of a plain module of the texts" => "module Shape\nend\nclass Box\n  def x = 1\nend\nBox.undef_method(:x)\nBox.send(:include, Shape)\n"
+      "a mixin of a plain module of the texts" => { PATH => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nBox.send(:include, Shape)\n", "lib/shape.rb" => "module Shape\nend\n" },
+      "a plain class of Ruby's opened again" => "class String\n  def x = 1\n  def drop(k) = k.undef_method(:x)\nend\n"
     }
     withdrawn = {
       "method_missing on a class above" => "class Base\n  def method_missing(*) = 2\nend\nclass Box < Base\n  def x = 1\nend\nclass Box\n  undef x\nend\n",
@@ -359,9 +360,11 @@ class RedefinedTest < Minitest::Test
       "a computed send on a class above" => "class Base\nend\nclass Box < Base\n  def x = 1\nend\nBox.undef_method(:x)\nBase.send(name, value)\n",
       "a mixin in a block" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nconfigure { include Outside }\n",
       "a plain module opened by a mixin" => "module Shape\n  include Outside\nend\nclass Box\n  include Shape\n  def x = 1\nend\nBox.undef_method(:x)\n",
-      "a superclass not written as a constant" => "class Box < base_class\n  def x = 1\nend\nBox.undef_method(:x)\n"
+      "a superclass not written as a constant" => "class Box < base_class\n  def x = 1\nend\nBox.undef_method(:x)\n",
+      "a library class opened again" => "require \"ostruct\"\nclass OpenStruct\n  def x = 1\n  def drop(k) = k.undef_method(:x)\nend\n"
     }
-    kept.each { |label, text| assert_empty places(text).keys, label }
-    withdrawn.each { |label, text| refute_empty places(text).keys, label }
+    found = ->(text) { text.is_a?(Hash) ? Sigfactory::Redefined.places(text) : places(text) }
+    kept.each { |label, text| assert_empty found.(text).keys, label }
+    withdrawn.each { |label, text| refute_empty found.(text).keys, label }
   end
 end
