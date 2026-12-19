@@ -316,6 +316,58 @@ end
           .sub("  def find_parcel\n", "  def draw_show\n    render :show\n  end\n\n  def find_parcel\n")
   end
 
+  def test_with_the_switch_on_a_model_send_beside_a_named_render_still_types
+    files = {
+      "app/models/parcel.rb" => <<~RUBY
+        class Parcel
+          def label(key)
+            send(key)
+          end
+
+          def other(record, key)
+            record.public_send(key)
+          end
+        end
+      RUBY
+    }
+    show = [template("app/views/parcels/show.html.erb", "@parcel.weight\n")]
+
+    with_render_callers(true) do
+      assert_equal ["::Parcel", nil], decide(show, text: drawing_show, files:).fetch([VIEW, "@parcel"])
+    end
+  end
+
+  def test_with_the_switch_on_a_controller_send_with_no_literal_name_keeps_the_named_render_untyped
+    text = drawing_show.sub("  def index\n    @parcels = Parcel.all\n  end",
+                            "  def index\n    @parcels = Parcel.all\n    send(key)\n  end")
+    show = [template("app/views/parcels/show.html.erb", "@parcel.weight\n")]
+
+    with_render_callers(true) do
+      found = decide(show, text:)
+      assert_match(/renders app\/views\/parcels\/show.html.erb outside an action of ParcelsController, #{LEFT}\z/,
+                   found.fetch([VIEW, "@parcel"]).last)
+    end
+  end
+
+  def test_with_the_switch_on_a_send_on_the_controller_constant_keeps_the_named_render_untyped
+    files = {
+      "app/models/parcel.rb" => <<~RUBY
+        class Parcel
+          def relay(key)
+            ParcelsController.public_send(key)
+          end
+        end
+      RUBY
+    }
+    show = [template("app/views/parcels/show.html.erb", "@parcel.weight\n")]
+
+    with_render_callers(true) do
+      found = decide(show, text: drawing_show, files:)
+      assert_match(/renders app\/views\/parcels\/show.html.erb outside an action of ParcelsController, #{LEFT}\z/,
+                   found.fetch([VIEW, "@parcel"]).last)
+    end
+  end
+
   def test_with_the_switch_on_a_block_callback_that_calls_the_named_render_stays_untyped
     text = drawing_show.sub("  before_action :find_parcel, only: [:edit]\n",
                             "  before_action :find_parcel, only: [:edit]\n  before_action { draw_show if params[:early] }\n")

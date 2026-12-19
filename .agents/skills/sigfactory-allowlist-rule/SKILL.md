@@ -26,6 +26,7 @@ A rule types a shape only where every way the code can run is one you listed and
 - The latest Targets documents live on the `targets` branch (`runs/<run>/<target>.json` holds `kpi.slots.causes`) and in the run's `signatures-*` / `numbers-*` artifacts. A cause that leaves one app at 0 typed slots is often one open definition, not hundreds of sites: run `Redefined.places` on that app's `app/` and `lib/` texts and count the reasons before grouping.
 - `gh` on the cloud VM may read issues and still fail `bin/queue claim` with `Resource not accessible by integration`. If a local machine's `gh` is logged in as a user who can write the issue, claim and comment from there, with that machine's `~/.config/gh` (`GH_CONFIG_DIR` of a worker session can be empty).
 - Follow each freed slot to the reason it would stop at next. A slot whose only blocker is this cause frees; a slot with a second cause behind it frees nothing until that cause goes too. Name that next cause now, so the gain you expect is honest.
+- A research switch already on main may already list the shape. Measure that switch off and on before writing another. The Targets run still counts the slots, because it measures the switch off.
 
 ## 3. Write the allowlist
 
@@ -94,6 +95,8 @@ A rule types a shape only where every way the code can run is one you listed and
 - An interpolated `class_eval` string is not a `Prism::StringNode`, so Redefined records any name on any owner and every def of the app looks replaceable. Read the template only when every interpolation, in a def name or in the body, is an identifier literal from the enclosing method's calls. A body interpolation of an unsettled value can write a `def` the placeholder parse never showed. A `send` of a computed name with no further argument cannot fill that parameter; one that passes an argument can. `instance_eval` and `eval` of an interpolated string stay any name on any owner.
 - `bin/queue claim` needs `issues: write`. A token that can `git push` can still fail the claim.
 - A Rails target that loads image libraries fails `run.sh` with `libvips or the ruby-vips gem is not available` until the C library is installed. `gem_app.sh` then needs the booted copy `run.sh --prepare-only` leaves, and the off/on measure is `sigfactory rbs` with types from bodies, not the portable check.
+- Targets measures every research switch off. Before writing a new allowlist, measure a switch already on main for that cause. A class-body `rescue_from` whose `respond_to` arms render no template is already listed by `SIGFACTORY_RENDER_CALLERS`. That switch can free the cause and still type nothing, because the freed slots stop at a helper `render(*args)`.
+- A send on a model, or on a helper's other receiver, cannot call a controller method. Counting every send in the app refuses every named render outside an action, and the slots of that shape stay on this cause. Count a send in a controller or a mailer, and a send whose receiver is a controller or mailer constant.
 
 ## Improve this skill
 
