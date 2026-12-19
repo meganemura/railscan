@@ -12,10 +12,10 @@ module Sigfactory
   # from code (define_method, attr_reader, Struct.new, Forwardable's
   # def_delegator, Active Support's delegate, send of any of these, undef)
   # takes the name as such a literal. A text that may define a name it does
-  # not write out keeps none: a definer or a send of one given a computed
-  # name, a send whose name is computed and that passes something other
-  # than a literal, or a string run as Ruby. It knows Prism and nothing of
-  # Steep, files, or Rails.
+  # not write out keeps none: a symbol built at run time, a definer, a send
+  # of one, Struct.new, or Data.define given a computed name, a send whose
+  # name is computed and that passes something other than a literal, or a
+  # string run as Ruby. It knows Prism and nothing of Steep, files, or Rails.
   module Raising
     # The methods whose bot says the call never returns: Kernel#raise and
     # its alias fail raise in every case, exit and abort raise SystemExit,
@@ -26,6 +26,12 @@ module Sigfactory
 
     # Calls that define methods named by their arguments.
     DEFINERS: Array[Symbol]
+
+    # The options of the macros that change the names they define.
+    NAMING_OPTIONS: Array[String]
+
+    # The calls that make a class with a reader per member they are given.
+    MEMBER_CLASSES: Array[[ Symbol, Symbol ]]
 
     # Calls that run their first argument as a method name.
     SENDS: Array[Symbol]
@@ -59,9 +65,22 @@ module Sigfactory
     # : (Prism::CallNode) -> bool
     def self.settled_call?: (Prism::CallNode) -> bool
 
+    # Whether a hash key is an option that changes the names a macro defines.
+    # @rbs key: Prism::Node
+    # : (Prism::Node) -> bool
+    def self.naming?: (Prism::Node) -> bool
+
+    # Whether a call makes a class with a reader per argument, as
+    # Struct.new and Data.define do.
+    # @rbs call: Prism::CallNode
+    # : (Prism::CallNode) -> bool
+    def self.member_class?: (Prism::CallNode) -> bool
+
     # Whether an argument names nothing the text does not write out: a
-    # literal, or a hash or array of literals: delegate's `prefix:` changes
-    # the names it defines, so a computed value counts as much as a key.
+    # literal, an array of literals, a lambda, or a hash whose keys are
+    # literals: the value of an option such as `default:` or `to:` defines no
+    # name, but delegate's `prefix:` and enum's `_suffix:` change the names
+    # they define, so a computed value of one counts.
     # @rbs node: Prism::Node
     # : (Prism::Node) -> bool
     def self.settled_argument?: (Prism::Node) -> bool

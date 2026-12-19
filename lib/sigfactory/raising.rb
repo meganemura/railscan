@@ -15,10 +15,10 @@ module Sigfactory
   # from code (define_method, attr_reader, Struct.new, Forwardable's
   # def_delegator, Active Support's delegate, send of any of these, undef)
   # takes the name as such a literal. A text that may define a name it does
-  # not write out keeps none: a definer or a send of one given a computed
-  # name, a send whose name is computed and that passes something other
-  # than a literal, or a string run as Ruby. It knows Prism and nothing of
-  # Steep, files, or Rails.
+  # not write out keeps none: a symbol built at run time, a definer, a send
+  # of one, Struct.new, or Data.define given a computed name, a send whose
+  # name is computed and that passes something other than a literal, or a
+  # string run as Ruby. It knows Prism and nothing of Steep, files, or Rails.
   module Raising
     # The methods whose bot says the call never returns: Kernel#raise and
     # its alias fail raise in every case, exit and abort raise SystemExit,
@@ -31,7 +31,16 @@ module Sigfactory
     DEFINERS = %i[define_method define_singleton_method alias_method attr attr_reader attr_writer attr_accessor
                   def_delegator def_delegators def_instance_delegator def_instance_delegators
                   def_single_delegator def_single_delegators instance_delegate single_delegate delegate
-                  remove_method undef_method].freeze #: Array[Symbol]
+                  remove_method undef_method attribute alias_attribute enum store_accessor scope
+                  class_attribute cattr_reader cattr_writer cattr_accessor mattr_reader mattr_writer mattr_accessor
+                  thread_mattr_reader thread_mattr_writer thread_mattr_accessor delegate_missing_to
+                  has_many has_one belongs_to has_and_belongs_to_many].freeze #: Array[Symbol]
+
+    # The options of the macros that change the names they define.
+    NAMING_OPTIONS = %w[prefix suffix _prefix _suffix].freeze #: Array[String]
+
+    # The calls that make a class with a reader per member they are given.
+    MEMBER_CLASSES = [%i[Struct new], %i[Data define]].freeze #: Array[[Symbol, Symbol]]
 
     # Calls that run their first argument as a method name.
     SENDS = %i[send public_send __send__].freeze #: Array[Symbol]
@@ -78,6 +87,10 @@ module Sigfactory
           names << current.name.to_s
         when Prism::SymbolNode, Prism::StringNode
           names << current.unescaped
+        when Prism::InterpolatedSymbolNode
+          # A symbol built at run time can name any method wherever a
+          # definer takes it, as `Struct.new(:"exit")` does.
+          return nil
         when Prism::CallNode
           return nil unless settled_call?(current)
         end
@@ -92,7 +105,7 @@ module Sigfactory
     def self.settled_call?(call)
       arguments = call.arguments&.arguments || []
       return arguments.empty? if EVALS.include?(call.name)
-      return arguments.all? { settled_argument?(_1) } if DEFINERS.include?(call.name)
+      return arguments.all? { settled_argument?(_1) } if DEFINERS.include?(call.name) || member_class?(call)
       return true unless SENDS.include?(call.name)
 
       first, *rest = arguments
@@ -105,9 +118,29 @@ module Sigfactory
       !DEFINERS.include?(sent) || rest.all? { settled_argument?(_1) }
     end
 
+    # Whether a hash key is an option that changes the names a macro defines.
+    # @rbs key: Prism::Node
+    #: (Prism::Node) -> bool
+    def self.naming?(key) = key.is_a?(Prism::SymbolNode) && NAMING_OPTIONS.include?(key.unescaped)
+
+    # Whether a call makes a class with a reader per argument, as
+    # Struct.new and Data.define do.
+    # @rbs call: Prism::CallNode
+    #: (Prism::CallNode) -> bool
+    def self.member_class?(call)
+      receiver = call.receiver
+      name = case receiver
+             when Prism::ConstantReadNode then receiver.name
+             when Prism::ConstantPathNode then receiver.name
+             end
+      MEMBER_CLASSES.include?([name, call.name])
+    end
+
     # Whether an argument names nothing the text does not write out: a
-    # literal, or a hash or array of literals: delegate's `prefix:` changes
-    # the names it defines, so a computed value counts as much as a key.
+    # literal, an array of literals, a lambda, or a hash whose keys are
+    # literals: the value of an option such as `default:` or `to:` defines no
+    # name, but delegate's `prefix:` and enum's `_suffix:` change the names
+    # they define, so a computed value of one counts.
     # @rbs node: Prism::Node
     #: (Prism::Node) -> bool
     def self.settled_argument?(node)
@@ -116,8 +149,8 @@ module Sigfactory
       case node
       when Prism::ArrayNode then node.elements.all? { settled_argument?(_1) }
       when Prism::KeywordHashNode, Prism::HashNode
-        node.elements.all? { _1.is_a?(Prism::AssocNode) && settled_argument?(_1.key) && settled_argument?(_1.value) }
-      when Prism::BlockArgumentNode then true
+        node.elements.all? { |element| element.is_a?(Prism::AssocNode) && settled_argument?(element.key) && (!naming?(element.key) || settled_argument?(element.value)) }
+      when Prism::BlockArgumentNode, Prism::LambdaNode then true
       else false
       end
     end
