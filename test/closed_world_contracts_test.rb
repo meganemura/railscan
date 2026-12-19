@@ -30,6 +30,18 @@ class ClosedWorldContractsTest < Minitest::Test
       text = File.read(File.join(dir, "sig/sigfactory/notes_controller.rbs"))
       assert_match(/def create: .* -> ::Integer$/, text)
       assert_match(/def done: .* -> true$/, text)
+      # The shop prepends a module to Active Model's errors, a class that
+      # holds none of the controller modules, so a def there answers behind
+      # them; a def on Action Controller's base, which includes them,
+      # answers ahead.
+      typed = File.read(controller)
+      File.write(controller, "#{typed}\nclass ActionController::Base\n  def head(...) = super\nend\n")
+      status, out, err = Shop.sigfactory(dir, "rbs")
+      assert_equal 0, status, out + err
+      text = File.read(File.join(dir, "sig/sigfactory/notes_controller.rbs"))
+      assert_match(/def create: .* -> ::Integer$/, text)
+      assert_match(/def done: .* -> untyped$/, text)
+      File.write(controller, typed)
 
       File.write(controller, File.read(controller).sub("class NotesController < ActionController::Base\n", <<~'APP'))
         class NotesController < ActionController::Base

@@ -733,10 +733,11 @@ module Sigfactory
       expanded.flat_map(&:guards).each { |guard| (kept = guard.kept) && (readers[kept] ||= []) << guard.owner }
       writers = (typed.flat_map(&:writers) + expanded.flat_map(&:answered).flat_map(&:overridden_by)).uniq
       closed = typed.select(&:closed).flat_map { [_1.name, *_1.calls.map { |call| call.split("#", 2).last }] }.uniq
+      held = typed.select(&:closed).flat_map { [_1.owner, *_1.calls.map { |call| call.split("#", 2).first.to_s }] }.uniq
       return {} if readers.empty? && writers.empty? && closed.empty?
 
       texts = checked.sort.to_h { [_1, File.read(File.join(@root, _1), encoding: "UTF-8")] }
-      found = answered_ahead(texts, closed, facts.models.map(&:name))
+      found = answered_ahead(texts, closed, aside(facts, texts, held))
       hierarchy = receivers(texts.values, facts) unless readers.empty?
       texts.each do |path, text|
         Outline.writes_on(text, readers.keys).each do |name, owner|
@@ -759,27 +760,90 @@ module Sigfactory
     # (ClosedWorld.may_answer_ahead?), keyed by "#" and the name, so no
     # variable or writer meets it, the place that may: the first mixin
     # that may run late, or the first definition that may give the name a
-    # body. The closed members are a controller's, and an Active Record
-    # model is no controller and no ancestor of one, so a definition whose
-    # every owner is a model of the booted app answers no call of theirs,
-    # on either side: the class-body macros of a model, which Redefined
-    # reads as definitions of any name, do not count.
+    # body. The closed members are a controller's, so a definition whose
+    # every owner is a class aside from them (Workspace#aside) answers no
+    # call of theirs, on either side: the class-body macros of
+    # a model, which Redefined reads as definitions of any name, and a
+    # prepend on a library class such as a model's errors do not count.
     # @rbs texts: Hash[String, String]
     # @rbs names: Array[String]
-    # @rbs models: Array[String]
-    #: (Hash[String, String], Array[String], Array[String]) -> Hash[String, String]
-    def answered_ahead(texts, names, models)
+    # @rbs aside: Set[String]
+    #: (Hash[String, String], Array[String], Set[String]) -> Hash[String, String]
+    def answered_ahead(texts, names, aside)
       return {} if names.empty?
 
       late = ClosedWorld.late_mixins(texts).first
       definitions = Redefined.definitions(texts).reject do |definition|
         owners = definition.owners #: Array[String]?
-        owners && !owners.empty? && owners.all? { models.include?(_1.delete_prefix("::")) }
+        owners && !owners.empty? && owners.all? { aside.include?(_1.delete_prefix("::")) }
       end
       found = {} #: Hash[String, String]
       names.each do |name|
         place = late || definitions.find { ClosedWorld.may_define?(texts, name, definitions: [_1]) }&.then { "#{_1.path}:#{_1.line}" }
         found["##{name}"] = place if place
+      end
+      found
+    end
+
+    # The classes on which no definition answers a closed member's call
+    # ahead of the method it stands on: the models, and each class the facts
+    # name whose ancestors, as the facts give them in full, hold none of the
+    # modules the members' methods are written in (held). A receiver that
+    # reaches such a method has it from a module some class D on its chain
+    # mixes in; a class that does not hold that module is above D, and
+    # Ruby looks at D's modules first, so a def there, or a module prepended
+    # or mixed in there, answers behind it. A class whose ancestors the
+    # facts do not settle, a module, and a class the facts do not name are
+    # never aside. The facts hold the mixins as the booted app made them, so
+    # where a checked file mixes in a module of Action Controller or
+    # Abstract Controller, which may hold one of them, only the models are.
+    # @rbs facts: Facts
+    # @rbs texts: Hash[String, String]
+    # @rbs held: Array[String]
+    #: (Facts, Hash[String, String], Array[String]) -> Set[String]
+    def aside(facts, texts, held)
+      models = facts.models.to_set { _1.name.delete_prefix("::") }
+      mixes = /\b(?:include|prepend|extend)\b[^\n]*\b(?:ActionController|AbstractController)::/
+      return models if texts.each_value.any? { mixes.match?(_1) }
+
+      named = {} #: Hash[String, Facts::Namespace]
+      [*facts.namespaces, *(facts.outside || []).map(&:namespace)].each { named[_1.name.delete_prefix("::")] = _1 }
+      settled = {} #: Hash[String, Array[String]]
+      facts.patches.each { settled[_1.name.delete_prefix("::")] = _1.ancestors.map { |name| name.delete_prefix("::") } }
+      held = held.map { _1.delete_prefix("::") }
+      found = models.dup
+      named.each do |name, namespace|
+        next unless namespace.kind == "class"
+
+        ancestors = ancestors_of(name, named, settled, Set.new)
+        found << name if ancestors && !ancestors.intersect?(held)
+      end
+      found
+    end
+
+    # Every ancestor of a class or module, from the patches' ancestors where
+    # Ruby's own listed them, else from the facts' superclass and mixins of
+    # each one, or nil where one of them is neither.
+    # @rbs name: String
+    # @rbs named: Hash[String, Facts::Namespace]
+    # @rbs settled: Hash[String, Array[String]]
+    # @rbs seen: Set[String]
+    #: (String, Hash[String, Facts::Namespace], Hash[String, Array[String]], Set[String]) -> Set[String]?
+    def ancestors_of(name, named, settled, seen)
+      return settled.fetch(name).to_set if settled.key?(name)
+      return Set.new unless seen.add?(name)
+
+      namespace = named[name] #: Facts::Namespace?
+      return nil unless namespace
+
+      above = [*namespace.includes, *namespace.prepends].map { _1.delete_prefix("::") }
+      above << (namespace.superclass&.delete_prefix("::") || "Object") if namespace.kind == "class"
+      found = Set[name]
+      above.each do |upper|
+        more = ancestors_of(upper, named, settled, seen)
+        return nil unless more
+
+        found.merge(more)
       end
       found
     end
