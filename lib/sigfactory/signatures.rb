@@ -1284,6 +1284,26 @@ module Sigfactory
         [*helpers, *given.select { shared.include?(_1.name) }].select { !_1.singleton && _1.visibility == "public" }.uniq(&:name)
       end
 
+      # The type a contract gives a method the views of the helper module
+      # named answer, where exactly one of the other helper modules they mix
+      # in defines it and no helper_method gives the name: with several, the
+      # order the views mix them in decides which def runs, and the fellows
+      # are read here in no such order. Nil where no contract types it.
+      # @rbs name: String
+      # @rbs method: String
+      #: (String, String) -> String?
+      def view_contract_type(name, method)
+        views = @facts.views.select { _1.helpers.include?(name) }
+        return nil if views.empty? || views.any? { |view| view.helper_methods.any? { _1.name == method } }
+
+        fellows = views.map { _1.helpers.to_set }.reduce(:&).to_a - [name]
+        owners = fellows.select { |fellow| (namespace_named(fellow)&.defined_methods || []).any? { !_1.singleton && _1.name == method } }
+        return nil unless owners.size == 1
+
+        found = namespace_named(owners.first.to_s)&.defined_methods&.find { !_1.singleton && _1.name == method } or return nil
+        contract_type(owners.first.to_s, found)
+      end
+
       # The tag of each column name across the models (Signatures.column_tags).
       # @rbs each: bool
       #: (bool) -> Hash[String, Integer]
@@ -3700,7 +3720,8 @@ module Sigfactory
         @view_lines ||= @writer.view_methods(@name).filter_map do |method|
           next if method.name.include?("`") || defines?(false, method.name)
 
-          "def #{Signatures.method_name(method.name)}: #{Signatures.parameters(method.parameters)} #{BLOCK} -> untyped"
+          type = @writer.view_contract_type(@name, method.name) || "#{Signatures.parameters(method.parameters)} #{BLOCK} -> untyped"
+          "def #{Signatures.method_name(method.name)}: #{type}"
         end
       end
 

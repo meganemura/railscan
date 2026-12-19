@@ -14,7 +14,7 @@ module ::ActionView::Helpers::UrlHelper
   def button_to_generates_button_tag=: (untyped val) ?{ (untyped) -> untyped } -> untyped
   private def convert_options_to_data_attributes: (untyped options, untyped html_options) ?{ (untyped) -> untyped } -> untyped
   def current_page?: (?untyped options, ?check_parameters: untyped, ?method: untyped, **untyped options_as_kwargs) ?{ (untyped) -> untyped } -> untyped
-  def link_to: (?untyped name, ?untyped options, ?untyped html_options) ?{ (untyped) -> untyped } -> untyped
+  def link_to: (?untyped name, ?untyped options, ?untyped html_options) ?{ (?) -> untyped } -> ::ActiveSupport::SafeBuffer
   def link_to_if: (untyped condition, untyped name, ?untyped options, ?untyped html_options) ?{ (untyped) -> untyped } -> untyped
   private def link_to_remote_options?: (untyped options) ?{ (untyped) -> untyped } -> untyped
   def link_to_unless: (untyped condition, untyped name, ?untyped options, ?untyped html_options) ?{ (untyped) -> untyped } -> untyped

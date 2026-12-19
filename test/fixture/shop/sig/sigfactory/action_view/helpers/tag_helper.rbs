@@ -11,7 +11,7 @@ module ::ActionView::Helpers::TagHelper
   private def build_tag_values: (*untyped args) ?{ (untyped) -> untyped } -> untyped
   def cdata_section: (untyped content) ?{ (untyped) -> untyped } -> untyped
   def class_names: (*untyped args) ?{ (untyped) -> untyped } -> untyped
-  def content_tag: (untyped name, ?untyped content_or_options_with_block, ?untyped options, ?untyped escape) ?{ (untyped) -> untyped } -> untyped
+  def content_tag: (untyped name, ?untyped content_or_options_with_block, ?untyped options, ?untyped escape) ?{ (?) -> untyped } -> ::ActiveSupport::SafeBuffer
   private def ensure_valid_html5_tag_name: (untyped name) ?{ (untyped) -> untyped } -> untyped
   def escape_once: (untyped html) ?{ (untyped) -> untyped } -> untyped
   def tag: (?untyped name, ?untyped options, ?untyped open, ?untyped escape) ?{ (untyped) -> untyped } -> untyped

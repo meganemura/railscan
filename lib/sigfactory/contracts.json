@@ -3197,6 +3197,194 @@
       "routed_tests": []
     },
     {
+      "name": "actionview/tag_strings: ActionView::Helpers::TagHelper#content_tag",
+      "premises": [
+        {
+          "gem": "actionview",
+          "path": "lib/action_view/helpers/tag_helper.rb",
+          "key": "ActionView::Helpers::TagHelper#content_tag@0",
+          "bodies": [
+            "a631fb89d7347dfabc337226b8ac0834acdb6747835f300ba81277f09b5b0925"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionview",
+          "path": "lib/action_view/helpers/tag_helper.rb",
+          "key": "ActionView::Helpers::TagHelper#tag_builder@0",
+          "bodies": [
+            "a5e19c38eb176427a0bb83df7da6a20909a849a11796e06e05ce341fd6028396"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionview",
+          "path": "lib/action_view/helpers/tag_helper.rb",
+          "key": "ActionView::Helpers::TagHelper::TagBuilder#content_tag_string@0",
+          "bodies": [
+            "84a5d1e32cefe530cd6f1b3b1e300cd878615021b907250f70bb1fa9cfda6a2d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/string/output_safety.rb",
+          "key": "String#html_safe@0",
+          "bodies": [
+            "0045c04d1e9eb7f5f6342e6f1927df260b805c160fef75dbef60872a93ce6cbe"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "ActionView::Helpers::TagHelper",
+          "name": "content_tag",
+          "gem": "actionview",
+          "path": "lib/action_view/helpers/tag_helper.rb",
+          "shape": "(untyped name, ?untyped content_or_options_with_block, ?untyped options, ?untyped escape)",
+          "type": "(untyped name, ?untyped content_or_options_with_block, ?untyped options, ?untyped escape) ?{ (?) -> untyped } -> ::ActiveSupport::SafeBuffer",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": "@tag_builder",
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "ActionView::Helpers::TagHelper#content_tag",
+            "ActionView::Helpers::TagHelper#tag_builder",
+            "ActionView::Helpers::TagHelper::TagBuilder#content_tag_string",
+            "String#html_safe"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": [
+            "ActionView::Helpers::TagHelper#tag_builder"
+          ]
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "no file of the application writes @tag_builder on a view"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "actionview/tag_strings: ActionView::Helpers::UrlHelper#link_to",
+      "premises": [
+        {
+          "gem": "actionview",
+          "path": "lib/action_view/helpers/url_helper.rb",
+          "key": "ActionView::Helpers::UrlHelper#link_to@0",
+          "bodies": [
+            "424a5e58ecd4a2b761f85559a461acf27514ae7bdb24cc50fb7e9ae4dec6f3ef"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionview",
+          "path": "lib/action_view/helpers/tag_helper.rb",
+          "key": "ActionView::Helpers::TagHelper#content_tag@0",
+          "bodies": [
+            "a631fb89d7347dfabc337226b8ac0834acdb6747835f300ba81277f09b5b0925"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionview",
+          "path": "lib/action_view/helpers/tag_helper.rb",
+          "key": "ActionView::Helpers::TagHelper#tag_builder@0",
+          "bodies": [
+            "a5e19c38eb176427a0bb83df7da6a20909a849a11796e06e05ce341fd6028396"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionview",
+          "path": "lib/action_view/helpers/tag_helper.rb",
+          "key": "ActionView::Helpers::TagHelper::TagBuilder#content_tag_string@0",
+          "bodies": [
+            "84a5d1e32cefe530cd6f1b3b1e300cd878615021b907250f70bb1fa9cfda6a2d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/string/output_safety.rb",
+          "key": "String#html_safe@0",
+          "bodies": [
+            "0045c04d1e9eb7f5f6342e6f1927df260b805c160fef75dbef60872a93ce6cbe"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "ActionView::Helpers::UrlHelper",
+          "name": "link_to",
+          "gem": "actionview",
+          "path": "lib/action_view/helpers/url_helper.rb",
+          "shape": "(?untyped name, ?untyped options, ?untyped html_options)",
+          "type": "(?untyped name, ?untyped options, ?untyped html_options) ?{ (?) -> untyped } -> ::ActiveSupport::SafeBuffer",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "ActionView::Helpers::UrlHelper#link_to",
+            "ActionView::Helpers::TagHelper#content_tag",
+            "ActionView::Helpers::TagHelper#tag_builder",
+            "ActionView::Helpers::TagHelper::TagBuilder#content_tag_string",
+            "String#html_safe"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": [
+            "ActionView::Helpers::TagHelper#content_tag",
+            "ActionView::Helpers::TagHelper#tag_builder"
+          ]
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "no file of the application writes @tag_builder on a view"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
       "name": "activemodel/error_add: ActiveModel::Errors#add",
       "premises": [
         {

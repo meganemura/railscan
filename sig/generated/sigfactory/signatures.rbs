@@ -763,6 +763,16 @@ module Sigfactory
       # : (String) -> Array[Facts::Method]
       def view_methods: (String) -> Array[Facts::Method]
 
+      # The type a contract gives a method the views of the helper module
+      # named answer, where exactly one of the other helper modules they mix
+      # in defines it and no helper_method gives the name: with several, the
+      # order the views mix them in decides which def runs, and the fellows
+      # are read here in no such order. Nil where no contract types it.
+      # @rbs name: String
+      # @rbs method: String
+      # : (String, String) -> String?
+      def view_contract_type: (String, String) -> String?
+
       # The tag of each column name across the models (Signatures.column_tags).
       # @rbs each: bool
       # : (bool) -> Hash[String, Integer]

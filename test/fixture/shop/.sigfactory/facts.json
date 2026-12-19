@@ -70238,6 +70238,917 @@
     {
       "library": "activesupport",
       "namespace": {
+        "name": "ActiveSupport::SafeBuffer",
+        "kind": "class",
+        "superclass": "String",
+        "includes": [],
+        "extends": [],
+        "self_type": null,
+        "constants": [
+          "UNSAFE_STRING_METHODS",
+          "UNSAFE_STRING_METHODS_WITH_BACKREF"
+        ],
+        "defined_methods": [
+          {
+            "name": "%",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "req",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "*",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "req",
+                "_"
+              ]
+            ]
+          },
+          {
+            "name": "+",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "req",
+                "other"
+              ]
+            ]
+          },
+          {
+            "name": "<<",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "req",
+                "value"
+              ]
+            ]
+          },
+          {
+            "name": "[]",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "[]=",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "req",
+                "arg1"
+              ],
+              [
+                "req",
+                "arg2"
+              ],
+              [
+                "opt",
+                "arg3"
+              ]
+            ]
+          },
+          {
+            "name": "as_json",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "*"
+              ]
+            ]
+          },
+          {
+            "name": "bytesplice",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "req",
+                "value"
+              ]
+            ]
+          },
+          {
+            "name": "capitalize",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "capitalize!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "chomp",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "chomp!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "chop",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "chop!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "chr",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": []
+          },
+          {
+            "name": "concat",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "req",
+                "value"
+              ]
+            ]
+          },
+          {
+            "name": "delete",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "delete!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "delete_prefix",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "delete_prefix!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "delete_suffix",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "delete_suffix!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "downcase",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "downcase!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "encode_with",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "req",
+                "coder"
+              ]
+            ]
+          },
+          {
+            "name": "explicit_html_escape_interpolated_argument",
+            "singleton": false,
+            "visibility": "private",
+            "parameters": [
+              [
+                "req",
+                "arg"
+              ]
+            ]
+          },
+          {
+            "name": "gsub",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "gsub!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "html_safe?",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": []
+          },
+          {
+            "name": "implicit_html_escape_interpolated_argument",
+            "singleton": false,
+            "visibility": "private",
+            "parameters": [
+              [
+                "req",
+                "arg"
+              ]
+            ]
+          },
+          {
+            "name": "initialize",
+            "singleton": false,
+            "visibility": "private",
+            "parameters": [
+              [
+                "opt",
+                "_str"
+              ]
+            ]
+          },
+          {
+            "name": "initialize_copy",
+            "singleton": false,
+            "visibility": "private",
+            "parameters": [
+              [
+                "req",
+                "other"
+              ]
+            ]
+          },
+          {
+            "name": "insert",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "req",
+                "index"
+              ],
+              [
+                "req",
+                "value"
+              ]
+            ]
+          },
+          {
+            "name": "lstrip",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "lstrip!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "mark_unsafe!",
+            "singleton": false,
+            "visibility": "protected",
+            "parameters": []
+          },
+          {
+            "name": "next",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "next!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "original_concat",
+            "singleton": false,
+            "visibility": "private",
+            "parameters": [
+              [
+                "rest"
+              ]
+            ]
+          },
+          {
+            "name": "prepend",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "req",
+                "value"
+              ]
+            ]
+          },
+          {
+            "name": "replace",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "req",
+                "value"
+              ]
+            ]
+          },
+          {
+            "name": "reverse",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "reverse!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "rstrip",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "rstrip!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "safe_concat",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "req",
+                "value"
+              ]
+            ]
+          },
+          {
+            "name": "scrub",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "scrub!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "set_block_back_references",
+            "singleton": false,
+            "visibility": "private",
+            "parameters": [
+              [
+                "req",
+                "block"
+              ],
+              [
+                "req",
+                "match_data"
+              ]
+            ]
+          },
+          {
+            "name": "slice",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "slice!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "squeeze",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "squeeze!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "string_into_safe_buffer",
+            "singleton": false,
+            "visibility": "private",
+            "parameters": [
+              [
+                "req",
+                "new_string"
+              ],
+              [
+                "req",
+                "is_html_safe"
+              ]
+            ]
+          },
+          {
+            "name": "strip",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "strip!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "sub",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "sub!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "succ",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "succ!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "swapcase",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "swapcase!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "to_param",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": []
+          },
+          {
+            "name": "to_s",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": []
+          },
+          {
+            "name": "tr",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "tr!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "tr_s",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "tr_s!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "unicode_normalize",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "unicode_normalize!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          },
+          {
+            "name": "upcase",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ],
+              [
+                "block",
+                "block"
+              ]
+            ]
+          },
+          {
+            "name": "upcase!",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "args"
+              ]
+            ]
+          }
+        ],
+        "record": null,
+        "url_helpers": null,
+        "generated_methods": [],
+        "mailer_actions": [],
+        "mailer_prefixes": [],
+        "prepends": [],
+        "gem_methods": []
+      },
+      "app_methods": []
+    },
+    {
+      "library": "activesupport",
+      "namespace": {
         "name": "ActiveSupport::TestCase",
         "kind": "class",
         "superclass": "Minitest::Test",
@@ -84924,6 +85835,14 @@
       "nesting": []
     },
     {
+      "path": "::ActionView::Helpers::TagHelper",
+      "nesting": []
+    },
+    {
+      "path": "::ActionView::Helpers::UrlHelper",
+      "nesting": []
+    },
+    {
       "path": "::ActiveModel::Error",
       "nesting": []
     },
@@ -85001,6 +85920,10 @@
     },
     {
       "path": "::ActiveSupport",
+      "nesting": []
+    },
+    {
+      "path": "::ActiveSupport::SafeBuffer",
       "nesting": []
     },
     {
@@ -86152,6 +87075,42 @@
       "path": "lib/action_view/helpers/rendering_helper.rb",
       "key": "ActionView::Helpers::RenderingHelper#render@0",
       "digest": "dd3264aa9c781f9b9b8d30ec2f1a457fa46c132c443d279c11c5a98dee8ea8d4",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "actionview",
+      "version": "8.1.4.1",
+      "path": "lib/action_view/helpers/tag_helper.rb",
+      "key": "ActionView::Helpers::TagHelper#content_tag@0",
+      "digest": "a631fb89d7347dfabc337226b8ac0834acdb6747835f300ba81277f09b5b0925",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "actionview",
+      "version": "8.1.4.1",
+      "path": "lib/action_view/helpers/tag_helper.rb",
+      "key": "ActionView::Helpers::TagHelper#tag_builder@0",
+      "digest": "a5e19c38eb176427a0bb83df7da6a20909a849a11796e06e05ce341fd6028396",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "actionview",
+      "version": "8.1.4.1",
+      "path": "lib/action_view/helpers/tag_helper.rb",
+      "key": "ActionView::Helpers::TagHelper::TagBuilder#content_tag_string@0",
+      "digest": "84a5d1e32cefe530cd6f1b3b1e300cd878615021b907250f70bb1fa9cfda6a2d",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "actionview",
+      "version": "8.1.4.1",
+      "path": "lib/action_view/helpers/url_helper.rb",
+      "key": "ActionView::Helpers::UrlHelper#link_to@0",
+      "digest": "424a5e58ecd4a2b761f85559a461acf27514ae7bdb24cc50fb7e9ae4dec6f3ef",
       "state": "active",
       "detail": null
     },
@@ -87835,6 +88794,15 @@
       "path": "lib/active_support/core_ext/object/blank.rb",
       "key": "TrueClass#present?@0",
       "digest": "999e3916df8648182ed569984d844df72461404c9d8b18ad0f47ef46e74888e5",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activesupport",
+      "version": "8.1.4.1",
+      "path": "lib/active_support/core_ext/string/output_safety.rb",
+      "key": "String#html_safe@0",
+      "digest": "0045c04d1e9eb7f5f6342e6f1927df260b805c160fef75dbef60872a93ce6cbe",
       "state": "active",
       "detail": null
     },
@@ -96879,6 +97847,39 @@
       "path": "lib/action_view/helpers/controller_helper.rb",
       "defined_as": "statement",
       "defined_by": "193c168fc0d5abff52f498a59dc4c69e631c531b584a4f275118e5ccc1235817",
+      "reads": null,
+      "ahead": []
+    },
+    {
+      "owner": "ActionView::Helpers::TagHelper",
+      "name": "content_tag",
+      "state": "defined",
+      "gem": "actionview",
+      "path": "lib/action_view/helpers/tag_helper.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": []
+    },
+    {
+      "owner": "ActionView::Helpers::TagHelper",
+      "name": "tag_builder",
+      "state": "defined",
+      "gem": "actionview",
+      "path": "lib/action_view/helpers/tag_helper.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": []
+    },
+    {
+      "owner": "ActionView::Helpers::UrlHelper",
+      "name": "link_to",
+      "state": "defined",
+      "gem": "actionview",
+      "path": "lib/action_view/helpers/url_helper.rb",
+      "defined_as": "def",
+      "defined_by": null,
       "reads": null,
       "ahead": []
     },

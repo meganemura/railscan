@@ -578,6 +578,18 @@ assert_redirected_to in an integration test: a string or a pattern and a status,
 - Takes for true: standard response assertions after a request
 - Lean model: [RedirectAssertions.lean](gems/actionpack/redirect_assertions/RedirectAssertions.lean)
 
+### tag_strings
+
+The tags a view writes: content_tag gives the string of the tag that the tag builder marks html_safe, an ActiveSupport::SafeBuffer, with a block or without, and link_to gives the a tag that content_tag writes.
+
+- Folder: [gems/actionview/tag_strings](gems/actionview/tag_strings/)
+- Reads the signatures after: `helper_methods`
+- Stands on actionview: 5 lines of 2 files
+- Stands on activesupport: 1 line of 1 file
+- Conformance: runs on the gems that the conformances share
+- Takes for true: no file of the application writes @tag_builder on a view
+- Lean model: none
+
 ### delegated_types
 
 The readers delegated_type makes for each listed class: <singular>? is a bool, and <singular> is the delegate when the type column names that class and nil when it does not.
