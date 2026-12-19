@@ -78,7 +78,9 @@ module Contracts
     DELEGATE = ["Module#delegate", "ActiveSupport::Delegation::<<self#generate"].freeze
 
     %w[find_each find_in_batches].each do |method|
-      %w[ActiveRecord_Relation ActiveRecord_Associations_CollectionProxy].each do |made|
+      # A model's where can give its association relation, under an
+      # association's scoping, and that class answers with the same defs.
+      %w[ActiveRecord_Relation ActiveRecord_Associations_CollectionProxy ActiveRecord_AssociationRelation].each do |made|
         gives "%{model}::#{made}##{method}", type(method, "::%{model}"), by: BY.fetch(method), expands: "models", answered_by: "ActiveRecord::Batches"
       end
       # The model's own object hands the call to `all`, a relation of the

@@ -9306,6 +9306,15 @@
     {
       "gem": "actionview",
       "version": "8.1.4.1",
+      "path": "lib/action_view/template.rb",
+      "key": "ActionView::Template#render@0",
+      "digest": "08ee175c26a88c541e6981c9d29638bbd9bb88d4642a52841b256e1b16a67aa1",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "actionview",
+      "version": "8.1.4.1",
       "path": "lib/action_view/test_case.rb",
       "key": "ActionView::TestCase::Behavior#method_missing@0",
       "digest": "3de24121cb397fe17e2d09b4f22b7ed075234803b4fde4f62ad2204492937583",
@@ -16545,6 +16554,630 @@
     },
     {
       "owner": "Comment::ActiveRecord_AssociationRelation",
+      "name": "find_each",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/batches.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "key",
+          "start"
+        ],
+        [
+          "key",
+          "finish"
+        ],
+        [
+          "key",
+          "batch_size"
+        ],
+        [
+          "key",
+          "error_on_ignore"
+        ],
+        [
+          "key",
+          "cursor"
+        ],
+        [
+          "key",
+          "order"
+        ],
+        [
+          "block",
+          "block"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::ActiveRecord_AssociationRelation",
+      "name": "find_each",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/batches.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "key",
+          "start"
+        ],
+        [
+          "key",
+          "finish"
+        ],
+        [
+          "key",
+          "batch_size"
+        ],
+        [
+          "key",
+          "error_on_ignore"
+        ],
+        [
+          "key",
+          "cursor"
+        ],
+        [
+          "key",
+          "order"
+        ],
+        [
+          "block",
+          "block"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::ActiveRecord_AssociationRelation",
+      "name": "find_each",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/batches.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "key",
+          "start"
+        ],
+        [
+          "key",
+          "finish"
+        ],
+        [
+          "key",
+          "batch_size"
+        ],
+        [
+          "key",
+          "error_on_ignore"
+        ],
+        [
+          "key",
+          "cursor"
+        ],
+        [
+          "key",
+          "order"
+        ],
+        [
+          "block",
+          "block"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::ActiveRecord_AssociationRelation",
+      "name": "find_each",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/batches.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "key",
+          "start"
+        ],
+        [
+          "key",
+          "finish"
+        ],
+        [
+          "key",
+          "batch_size"
+        ],
+        [
+          "key",
+          "error_on_ignore"
+        ],
+        [
+          "key",
+          "cursor"
+        ],
+        [
+          "key",
+          "order"
+        ],
+        [
+          "block",
+          "block"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::ActiveRecord_AssociationRelation",
+      "name": "find_each",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/batches.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "key",
+          "start"
+        ],
+        [
+          "key",
+          "finish"
+        ],
+        [
+          "key",
+          "batch_size"
+        ],
+        [
+          "key",
+          "error_on_ignore"
+        ],
+        [
+          "key",
+          "cursor"
+        ],
+        [
+          "key",
+          "order"
+        ],
+        [
+          "block",
+          "block"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::ActiveRecord_AssociationRelation",
+      "name": "find_each",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/batches.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "key",
+          "start"
+        ],
+        [
+          "key",
+          "finish"
+        ],
+        [
+          "key",
+          "batch_size"
+        ],
+        [
+          "key",
+          "error_on_ignore"
+        ],
+        [
+          "key",
+          "cursor"
+        ],
+        [
+          "key",
+          "order"
+        ],
+        [
+          "block",
+          "block"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::ActiveRecord_AssociationRelation",
+      "name": "find_each",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/batches.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "key",
+          "start"
+        ],
+        [
+          "key",
+          "finish"
+        ],
+        [
+          "key",
+          "batch_size"
+        ],
+        [
+          "key",
+          "error_on_ignore"
+        ],
+        [
+          "key",
+          "cursor"
+        ],
+        [
+          "key",
+          "order"
+        ],
+        [
+          "block",
+          "block"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::ActiveRecord_AssociationRelation",
+      "name": "find_each",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/batches.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "key",
+          "start"
+        ],
+        [
+          "key",
+          "finish"
+        ],
+        [
+          "key",
+          "batch_size"
+        ],
+        [
+          "key",
+          "error_on_ignore"
+        ],
+        [
+          "key",
+          "cursor"
+        ],
+        [
+          "key",
+          "order"
+        ],
+        [
+          "block",
+          "block"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::ActiveRecord_AssociationRelation",
+      "name": "find_in_batches",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/batches.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "key",
+          "start"
+        ],
+        [
+          "key",
+          "finish"
+        ],
+        [
+          "key",
+          "batch_size"
+        ],
+        [
+          "key",
+          "error_on_ignore"
+        ],
+        [
+          "key",
+          "cursor"
+        ],
+        [
+          "key",
+          "order"
+        ]
+      ]
+    },
+    {
+      "owner": "Coupon::ActiveRecord_AssociationRelation",
+      "name": "find_in_batches",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/batches.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "key",
+          "start"
+        ],
+        [
+          "key",
+          "finish"
+        ],
+        [
+          "key",
+          "batch_size"
+        ],
+        [
+          "key",
+          "error_on_ignore"
+        ],
+        [
+          "key",
+          "cursor"
+        ],
+        [
+          "key",
+          "order"
+        ]
+      ]
+    },
+    {
+      "owner": "Customer::ActiveRecord_AssociationRelation",
+      "name": "find_in_batches",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/batches.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "key",
+          "start"
+        ],
+        [
+          "key",
+          "finish"
+        ],
+        [
+          "key",
+          "batch_size"
+        ],
+        [
+          "key",
+          "error_on_ignore"
+        ],
+        [
+          "key",
+          "cursor"
+        ],
+        [
+          "key",
+          "order"
+        ]
+      ]
+    },
+    {
+      "owner": "GiftCoupon::ActiveRecord_AssociationRelation",
+      "name": "find_in_batches",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/batches.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "key",
+          "start"
+        ],
+        [
+          "key",
+          "finish"
+        ],
+        [
+          "key",
+          "batch_size"
+        ],
+        [
+          "key",
+          "error_on_ignore"
+        ],
+        [
+          "key",
+          "cursor"
+        ],
+        [
+          "key",
+          "order"
+        ]
+      ]
+    },
+    {
+      "owner": "LineItem::ActiveRecord_AssociationRelation",
+      "name": "find_in_batches",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/batches.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "key",
+          "start"
+        ],
+        [
+          "key",
+          "finish"
+        ],
+        [
+          "key",
+          "batch_size"
+        ],
+        [
+          "key",
+          "error_on_ignore"
+        ],
+        [
+          "key",
+          "cursor"
+        ],
+        [
+          "key",
+          "order"
+        ]
+      ]
+    },
+    {
+      "owner": "Order::ActiveRecord_AssociationRelation",
+      "name": "find_in_batches",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/batches.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "key",
+          "start"
+        ],
+        [
+          "key",
+          "finish"
+        ],
+        [
+          "key",
+          "batch_size"
+        ],
+        [
+          "key",
+          "error_on_ignore"
+        ],
+        [
+          "key",
+          "cursor"
+        ],
+        [
+          "key",
+          "order"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Scan::ActiveRecord_AssociationRelation",
+      "name": "find_in_batches",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/batches.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "key",
+          "start"
+        ],
+        [
+          "key",
+          "finish"
+        ],
+        [
+          "key",
+          "batch_size"
+        ],
+        [
+          "key",
+          "error_on_ignore"
+        ],
+        [
+          "key",
+          "cursor"
+        ],
+        [
+          "key",
+          "order"
+        ]
+      ]
+    },
+    {
+      "owner": "Tracking::Shipment::ActiveRecord_AssociationRelation",
+      "name": "find_in_batches",
+      "state": "defined",
+      "gem": "activerecord",
+      "path": "lib/active_record/relation/batches.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [],
+      "parameters": [
+        [
+          "key",
+          "start"
+        ],
+        [
+          "key",
+          "finish"
+        ],
+        [
+          "key",
+          "batch_size"
+        ],
+        [
+          "key",
+          "error_on_ignore"
+        ],
+        [
+          "key",
+          "cursor"
+        ],
+        [
+          "key",
+          "order"
+        ]
+      ]
+    },
+    {
+      "owner": "Comment::ActiveRecord_AssociationRelation",
       "name": "first",
       "state": "defined",
       "gem": "activerecord",
@@ -23205,7 +23838,7 @@
         "model": "Tracking::Shipment"
       }
     ],
-    "plain_renderers": [
+    "plain_renders": [
       {}
     ],
     "rails_application": [

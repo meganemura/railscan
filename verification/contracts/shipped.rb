@@ -83,7 +83,7 @@ module Contracts
                     else
                       member(folder, row, sources ||= locked(folder, lock, cache, reviewed), lock, cache)
                     end
-          typed = typed.with(calls: row.fetch(:calls, []))
+          typed = typed.with(calls: row.fetch(:calls, []), closed: row.fetch(:closed, false))
           Sigfactory::Contracts::Contract.new(name: "#{folder.gem}/#{folder.name}: #{label}", premises:, typed: [typed], guards: [], assumed: assumed(folder) + row.fetch(:assumes, []))
         end
       end

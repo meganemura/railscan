@@ -65,6 +65,66 @@ module Sigfactory
       end
     end
 
+    # The iterators, as "Class#name", that the class answers with Ruby's
+    # own method: no definition of the texts may give the name a body on
+    # the class, where one whose owner the texts do not settle may, and a
+    # prepend puts its module's names ahead.
+    # @rbs texts: Hash[String, String]
+    # @rbs iterators: Hash[String, Array[String]]
+    #: (Hash[String, String], Hash[String, Array[String]]) -> Array[String]
+    def self.core_answers(texts, iterators)
+      definitions = Redefined.definitions(texts)
+      refined = refined_classes(texts)
+      iterators.flat_map do |owner, names|
+        # A refinement of the class may give any of its names a body in the
+        # files that use it.
+        next [] if refined.nil? || refined.include?(owner)
+
+        names.reject do |name|
+          definitions.any? do |definition|
+            listed = definition.names
+            named = listed.nil? || listed.any? { |each| each.is_a?(Regexp) ? each.match?(name) : each == name }
+            owners = definition.owners
+            named && definition.singleton != true && (owners.nil? || owners.any? { _1.delete_prefix("::") == owner })
+          end
+        end.map { "#{owner}##{_1}" }
+      end
+    end
+
+    # The classes the texts refine, or nil where a refine names a class the
+    # text does not write as a constant, or a `using` names a module no
+    # text defines, whose refinements the texts do not show.
+    # @rbs texts: Hash[String, String]
+    #: (Hash[String, String]) -> Array[String]?
+    def self.refined_classes(texts)
+      found = [] #: Array[String]
+      used = [] #: Array[String?]
+      modules = Set.new #: Set[String]
+      texts.each_value do |text|
+        result = Prism.parse(text)
+        next unless result.success?
+
+        nodes = [result.value] #: Array[Prism::Node]
+        nodes.each do |node|
+          nodes.concat(node.compact_child_nodes)
+          modules << node.constant_path.slice.split("::").last.to_s if node.is_a?(Prism::ModuleNode)
+          next unless node.is_a?(Prism::CallNode) && %i[refine using].include?(node.name)
+
+          written = (first = node.arguments&.arguments&.first) && Outline.written(first)
+          if node.name == :using
+            used << written
+            next
+          end
+          return nil unless written
+
+          found << written.delete_prefix("::")
+        end
+      end
+      return nil if used.any? { _1.nil? || !modules.include?(_1.split("::").last.to_s) }
+
+      found
+    end
+
     # Calls that put a module's methods ahead of a class's own.
     MIXERS = %i[include prepend extend extend_object append_features prepend_features].freeze #: Array[Symbol]
 
@@ -99,6 +159,7 @@ module Sigfactory
     #: (Hash[String, String]) -> Array[String]
     def self.late_mixins(texts)
       texts.sort.flat_map do |path, text|
+        spec = path.start_with?("spec/") || path.include?("/spec/") || path.end_with?("_spec.rb")
         late = [] #: Array[String]
         pending = [[Prism.parse(text).value, false, false]] #: Array[[Prism::Node, bool, bool]]
         until pending.empty?
@@ -109,6 +170,10 @@ module Sigfactory
           inner = deferred || node.is_a?(Prism::DefNode) || node.is_a?(Prism::LambdaNode)
           if node.is_a?(Prism::CallNode) && node.block.is_a?(Prism::BlockNode)
             made = node.name == :new && %w[Module Class].include?(node.receiver&.slice&.delete_prefix("::"))
+            made ||= spec && spec_self?(node)
+            # A block that runs where it is written with the self around it
+            # keeps what self is there.
+            made ||= fresh && LEXICAL_BLOCKS.include?(node.name)
             node.compact_child_nodes.each do |child|
               next pending << [child, inner, false] unless child.equal?(node.block)
 
@@ -122,13 +187,39 @@ module Sigfactory
       end
     end
 
+    # RSpec's blocks, in a spec file: a group's block is the body of a new
+    # example group class, and an example's or a hook's block runs on an
+    # example, which is no module, so a mixer with no receiver there is
+    # the group's own mixin or one of RSpec's matchers.
+    SPEC_GROUPS = %i[describe context feature shared_examples shared_examples_for shared_context example_group xdescribe fdescribe xcontext fcontext].freeze #: Array[Symbol]
+    SPEC_EXAMPLES = %i[it specify example scenario its xit fit before after around let let! subject prepend_before append_before].freeze #: Array[Symbol]
+    # Blocks that run with the self around them.
+    LEXICAL_BLOCKS = %i[each each_with_index map tap then times].freeze #: Array[Symbol]
+
+    #: (Prism::CallNode) -> bool
+    def self.spec_self?(node)
+      receiver = node.receiver
+      return false unless receiver.nil? || receiver.slice.delete_prefix("::") == "RSpec"
+
+      SPEC_GROUPS.include?(node.name) || (receiver.nil? && SPEC_EXAMPLES.include?(node.name))
+    end
+    private_class_method :spec_self?
+
+    # Literals that are never a module, so a mixer handed only those raises
+    # and mixes in nothing.
+    NOT_MODULES = [Prism::StringNode, Prism::InterpolatedStringNode, Prism::SymbolNode, Prism::IntegerNode, Prism::FloatNode,
+                   Prism::ArrayNode, Prism::HashNode, Prism::NilNode, Prism::TrueNode, Prism::FalseNode, Prism::RegularExpressionNode].freeze #: Array[singleton(Prism::Node)]
+
     #: (Prism::CallNode) -> bool
     def self.late_mixin?(node)
       arguments = node.arguments&.arguments || []
+      return false if MIXERS.include?(node.name) && !arguments.empty? && arguments.all? { |each| NOT_MODULES.any? { each.is_a?(_1) } }
       first = arguments.first
-      named = first.is_a?(Prism::SymbolNode) || first.is_a?(Prism::StringNode) ? first.unescaped.to_sym : nil
+      # Compared as text: a literal of bytes that are not UTF-8 names no
+      # mixer, and to_sym would raise on it.
+      named = first.is_a?(Prism::SymbolNode) || first.is_a?(Prism::StringNode) ? first.unescaped : nil
       return MIXERS.include?(node.name) unless SENDS.include?(node.name) || METHOD_OBJECTS.include?(node.name)
-      return MIXERS.include?(named) if named
+      return MIXERS.any? { _1.name == named } if named
 
       METHOD_OBJECTS.include?(node.name) || arguments.size > 1 || arguments.any?(Prism::SplatNode)
     end

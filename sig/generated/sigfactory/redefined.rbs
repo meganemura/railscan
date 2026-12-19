@@ -18,6 +18,21 @@ module Sigfactory
 
     EVALS: Array[Symbol]
 
+    # The calls that put a module's methods ahead of a class's own:
+    # `Box.prepend(M)`, and `M.prepend_features(Box)`, which prepend runs.
+    PREPENDERS: Array[Symbol]
+
+    # A singleton definition on a receiver the texts do not name may be on
+    # any object, and an object's singleton class answers ahead of its
+    # class's instance methods: such a definition is on either side.
+    # @rbs owners: Array[String]?
+    # @rbs singleton: bool?
+    # : (Array[String]?, bool?) -> bool?
+    def self.side: (Array[String]?, bool?) -> bool?
+
+    # Calls an object answers itself that put a method ahead of its class's.
+    OBJECT_DEFINERS: Array[Symbol]
+
     # Calls whose block runs later on a class the text does not name, as a
     # concern's included block runs on each class that includes it.
     HOOKS: Array[Symbol]
@@ -113,7 +128,7 @@ module Sigfactory
     # namespace around makes of an instance method's self: "object" in a
     # class whose instances are no modules, "module" where they may be.
     # @rbs nesting: Array[String]
-    # @rbs singleton: bool
+    # @rbs singleton: bool?
     # @rbs settled: bool
     # @rbs bound: Hash[Symbol, Array[String]]
     # @rbs instance: bool
@@ -182,11 +197,133 @@ module Sigfactory
     # : (Hash[String, String], ?static: bool) -> Hash[[String, Integer], String]
     def self.places: (Hash[String, String], ?static: bool) -> Hash[[ String, Integer ], String]
 
+    # The definitions with the names of each prepend: the instance methods
+    # the texts define on the module it names, or any name where it names
+    # a module the texts do not define, one that mixes in another, or one
+    # that a definition of any name may reach. With static, the mixins and
+    # definitions the texts leave open count for nothing, as the static
+    # hypothesis takes them.
+    # @rbs found: Array[Definition]
+    # @rbs prepends: Array[[Definition, Array[String]?]]
+    # @rbs hierarchy: Hierarchy
+    # @rbs static: bool
+    # : (Array[Definition], Array[[Definition, Array[String]?]], Hierarchy, ?static: bool) -> Array[Definition]
+    def self.prepended: (Array[Definition], Array[[ Definition, Array[String]? ]], Hierarchy, ?static: bool) -> Array[Definition]
+
     # Whether a definition leaves its names or its owners open, so only
     # what runs can say what it defines.
     # @rbs definition: Definition
     # : (Definition) -> bool
     def self.open?: (Definition) -> bool
+
+    # The visibility calls a new module's block may make beside its defs:
+    # they change no name the module answers.
+    VISIBILITY: Array[Symbol]
+
+    # The locals of a text that hold a module `Module.new` made from a
+    # block of plain defs, each with the names of those defs. A prepend of
+    # one puts only those names ahead, wherever it runs. A local counts
+    # only where the text writes it once and reads it only as the argument
+    # of a mixin, so nothing else can reach the module to add a method,
+    # and not where the text may set a local by name (binding, eval).
+    # @rbs tree: Prism::Node
+    # : (Prism::Node) -> Hash[Symbol, Array[String]]
+    def self.new_modules: (Prism::Node) -> Hash[Symbol, Array[String]]
+
+    # The names of the defs of a `Module.new` block that holds only plain
+    # defs and visibility calls, or nil for any other value.
+    # @rbs value: Prism::Node
+    # : (Prism::Node) -> Array[String]?
+    def self.new_module_names: (Prism::Node) -> Array[String]?
+
+    # Whether a def's body holds a def or a class body, which define on
+    # whatever self is when the method runs.
+    # @rbs node: Prism::Node?
+    # : (Prism::Node?) -> bool
+    def self.nests_def?: (Prism::Node?) -> bool
+
+    # Kernel#load runs a file as code, and a template's methods run its
+    # text as Ruby where the texts name a template class (ERB's, Erubi's).
+    CODE_RUNNERS: Array[Symbol]
+
+    TEMPLATE_RUNNERS: Array[Symbol]
+
+    TEMPLATES: Regexp
+
+    # The calls that run text as Ruby by a name other than eval's, each a
+    # definition of any name on any owner: an instruction sequence's eval
+    # (`RubyVM::InstructionSequence.compile(text).eval`), a template's
+    # result, run, or def_method where the texts name a template class, and
+    # a `load` of a path the text does not settle (Kernel#load, which
+    # Marshal's load is not), which runs a file again each time, and may
+    # run one that no text is, as a script; each by a send of its literal
+    # name too. A require loads a library file once: one of the texts is
+    # read where it is, and another is code outside the texts, which no
+    # rule here reads.
+    # templates is what Redefined.templates gives: nil where any receiver
+    # may hold a template.
+    # @rbs trees: Array[[String, Prism::Node]]
+    # @rbs templates: Hash[String, Array[Symbol]]?
+    # : (Array[[String, Prism::Node]], Hash[String, Array[Symbol]]?) -> Array[Definition]
+    def self.runners: (Array[[ String, Prism::Node ]], Hash[String, Array[Symbol]]?) -> Array[Definition]
+
+    # Whether a receiver may hold a template: any receiver where templates
+    # is nil, else a template made in place (`ERB.new(text)`) or a local
+    # of the file that only ever holds one.
+    # @rbs receiver: Prism::Node?
+    # @rbs templates: Hash[String, Array[Symbol]]?
+    # @rbs path: String
+    # : (Prism::Node?, Hash[String, Array[Symbol]]?, String) -> bool
+    def self.template?: (Prism::Node?, Hash[String, Array[Symbol]]?, String) -> bool
+
+    # Whether a node makes a template: `new` on a template class.
+    # @rbs node: Prism::Node?
+    # : (Prism::Node?) -> bool
+    def self.made?: (Prism::Node?) -> bool
+
+    # The calls on a template that hand it to no other code: its runners
+    # and the setters of where its text came from, directly or by a send
+    # of the literal name. Any other, as `dup` or `tap`, may pass it on.
+    TEMPLATE_USES: Array[Symbol]
+
+    # @rbs call: Prism::CallNode
+    # : (Prism::CallNode) -> bool
+    def self.template_use?: (Prism::CallNode) -> bool
+
+    # The template classes whose objects run their text as Ruby.
+    TEMPLATE_CLASSES: Array[String]
+
+    # Where the texts hold templates: for each file that makes one, the
+    # locals that hold one, or nil where a template may reach a receiver
+    # the texts do not follow. A file follows a template only where every
+    # name of a template class in it is ERB::Util, whose helpers escape
+    # text and run none, or a `new` whose template is the receiver of a
+    # call or the value of a local that is read only as the receiver of
+    # calls. Any other mention, as a subclass, a constant held in a value,
+    # or the class's name in a string or a comment, may hand a template to
+    # any receiver.
+    # @rbs trees: Array[[String, Prism::Node]]
+    # : (Array[[String, Prism::Node]]) -> Hash[String, Array[Symbol]]?
+    def self.templates: (Array[[ String, Prism::Node ]]) -> Hash[String, Array[Symbol]]?
+
+    # Whether a call on receiver reaches Kernel#load, which is private:
+    # with no receiver, on self, or on Kernel itself. Marshal's, YAML's,
+    # and JSON's load read data, not code.
+    # @rbs receiver: Prism::Node?
+    # : (Prism::Node?) -> bool
+    def self.kernel?: (Prism::Node?) -> bool
+
+    # Whether a path argument is one the text does not settle.
+    # @rbs node: Prism::Node?
+    # : (Prism::Node?) -> bool
+    def self.computed?: (Prism::Node?) -> bool
+
+    # The name a literal symbol or string gives, else nil: a send of a
+    # computed name is any call already, and bytes that are no valid text
+    # name no method this reads.
+    # @rbs node: Prism::Node?
+    # : (Prism::Node?) -> Symbol?
+    def self.literal_name: (Prism::Node?) -> Symbol?
 
     # The methods that define, run code, or hand on a name to one that
     # does, by name: an alias of one of them is one too.
@@ -207,8 +344,9 @@ module Sigfactory
     # only where the texts may make a runner's method object (procs).
     # @rbs pairs: Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]]
     # @rbs procs: bool
-    # : (Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]], bool) -> Hash[Symbol | Regexp, Symbol]
-    def self.alias_map: (Array[[ Array[String | Regexp]?, Array[String | Regexp]? | Symbol ]], bool) -> Hash[Symbol | Regexp, Symbol]
+    # @rbs code: Array[Symbol]
+    # : (Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]], bool, ?Array[Symbol]) -> Hash[Symbol | Regexp, Symbol]
+    def self.alias_map: (Array[[ Array[String | Regexp]?, Array[String | Regexp]? | Symbol ]], bool, ?Array[Symbol]) -> Hash[Symbol | Regexp, Symbol]
 
     # What a call of name runs, by the aliases: a runner, WILD, or nil.
     # @rbs aliases: Hash[Symbol | Regexp, Symbol]
@@ -279,6 +417,19 @@ module Sigfactory
       # Calls that mix a module into a class or a module.
       MIXERS: Array[Symbol]
 
+      # The mixers that change only singleton classes.
+      SINGLETON_MIXERS: Array[Symbol]
+
+      @assigned: Set[String]
+
+      @mixing_any: bool
+
+      @unknown_into: Set[String]
+
+      @mixed_into: Hash[String, Array[Array[String]]]
+
+      @defined: Set[String]
+
       @depth: Integer
 
       @pending: Array[[ Symbol, Array[String], Array[String] ]]
@@ -308,6 +459,23 @@ module Sigfactory
       # @rbs modules: Array[String]?
       # : (Array[String]?) -> Array[String]?
       def extenders: (Array[String]?) -> Array[String]?
+
+      # The modules among the names that the texts define, with every module
+      # the texts mix into one of them, or nil where one may hold methods the
+      # texts do not show: a module the texts do not define, or one that a
+      # mixin of a module the texts do not name, or on a receiver they do
+      # not name, may reach. With static, those mixins are open definitions,
+      # which the static hypothesis takes to mix in nothing.
+      # @rbs names: Array[String]
+      # @rbs static: bool
+      # : (Array[String], ?static: bool) -> Array[String]?
+      def own_modules: (Array[String], ?static: bool) -> Array[String]?
+
+      # Whether some text writes a constant of the last name with `=`, so
+      # the name may hold any class or module.
+      # @rbs name: String
+      # : (String) -> bool
+      def assigned?: (String) -> bool
 
       # Whether an instance of one of the owners may answer a missing name.
       # @rbs owners: Array[String]?
@@ -361,33 +529,45 @@ module Sigfactory
 
     # One walk of one text.
     class Walk
-      @assigned: Set[Symbol]
-
-      @call: Prism::CallNode?
-
-      @pairs: Array[[ Array[String | Regexp]?, Array[String | Regexp]? | Symbol ]]
-
-      @aliases: Hash[Symbol | Regexp, Symbol]
-
-      @module_function: bool
-
-      @guards: Hash[Symbol, Guard]
-
-      @guard: Guard
-
-      @forwarding: [ Symbol, Symbol?, Symbol? ]?
-
-      @hierarchy: Hierarchy
-
-      @objects: Set[Symbol]
-
-      @at: Prism::Node?
-
-      @found: Array[Definition]
+      @path: String
 
       @tables: Hash[Symbol, Prism::ArrayNode]
 
-      @path: String
+      @found: Array[Definition]
+
+      @at: Prism::Node?
+
+      @objects: Set[Symbol]
+
+      @hierarchy: Hierarchy
+
+      @forwarding: [ Symbol, Symbol?, Symbol? ]?
+
+      @guard: Guard
+
+      @guards: Hash[Symbol, Guard]
+
+      @module_function: bool
+
+      @aliases: Hash[Symbol | Regexp, Symbol]
+
+      @pairs: Array[[ Array[String | Regexp]?, Array[String | Regexp]? | Symbol ]]
+
+      @call: Prism::CallNode?
+
+      @prepends: Array[[ Definition, Array[String]? ]]
+
+      @pathed: Integer
+
+      @body: bool
+
+      @keys: Set[Integer]
+
+      @assigned: Set[Symbol]
+
+      @new_modules: Hash[Symbol, Array[String]]
+
+      @code: Array[Symbol]
 
       # at is the call whose string this walk reads, where each definition
       # is placed, none of them a def of the file's.
@@ -398,9 +578,11 @@ module Sigfactory
       # @rbs at: Prism::Node?
       # @rbs aliases: Hash[Symbol | Regexp, Symbol]
       # @rbs pairs: Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]]
+      # @rbs prepends: Array[[Definition, Array[String]?]]
       # @rbs assigned: Set[Symbol]
-      # : (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]], ?Set[Symbol]) -> void
-      def initialize: (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[ Array[String | Regexp]?, Array[String | Regexp]? | Symbol ]], ?Set[Symbol]) -> void
+      # @rbs code: Array[Symbol]
+      # : (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[Array[String | Regexp]?, Array[String | Regexp]? | Symbol]], ?Array[[Definition, Array[String]?]], ?Set[Symbol], ?Array[Symbol]) -> void
+      def initialize: (String, Hash[Symbol, Prism::ArrayNode], Array[Definition], Hierarchy, ?Prism::Node?, ?Hash[Symbol | Regexp, Symbol], ?Array[[ Array[String | Regexp]?, Array[String | Regexp]? | Symbol ]], ?Array[[ Definition, Array[String]? ]], ?Set[Symbol], ?Array[Symbol]) -> void
 
       # The bodies that `module_function` with no arguments changes the
       # defs of, from the call to the body's end.
@@ -444,6 +626,26 @@ module Sigfactory
       # @rbs scope: Scope
       # : (Prism::Node?, Scope) -> Array[String | Regexp]?
       def names: (Prism::Node?, Scope) -> Array[String | Regexp]?
+
+      # A prepend puts the module's methods ahead of every def of the
+      # class, wherever the call stands, so it is a definition that is never
+      # before a def (settled false). Its names wait for every text
+      # (Redefined.places): here they are the modules it may name.
+      # @rbs node: Prism::CallNode
+      # @rbs scope: Scope
+      # @rbs receiver: Prism::Node?
+      # @rbs given: Array[Prism::Node]
+      # : (Prism::CallNode, Scope, Prism::Node?, Array[Prism::Node]) -> void
+      def prepend: (Prism::CallNode, Scope, Prism::Node?, Array[Prism::Node]) -> void
+
+      # `M.prepend_features(Box)` prepends the receiver to the argument, as
+      # `Box.prepend(M)` does.
+      # @rbs node: Prism::CallNode
+      # @rbs scope: Scope
+      # @rbs receiver: Prism::Node?
+      # @rbs given: Array[Prism::Node]
+      # : (Prism::CallNode, Scope, Prism::Node?, Array[Prism::Node]) -> void
+      def features: (Prism::CallNode, Scope, Prism::Node?, Array[Prism::Node]) -> void
 
       # The method a call runs and the arguments it gets: for a send of a
       # literal name, the named method with the arguments after the name.
@@ -583,6 +785,16 @@ module Sigfactory
       # @rbs scope: Scope
       # : (Prism::Node?, Scope) -> Array[String]?
       def owners_of: (Prism::Node?, Scope) -> Array[String]?
+
+      # The owners and the side a body or a string runs on. instance_eval
+      # and instance_exec run on the receiver's singleton class for a def,
+      # and on the receiver itself for a call of define_method, so either
+      # side. A body on `X.singleton_class` runs on X's singleton class.
+      # @rbs called: Symbol
+      # @rbs receiver: Prism::Node?
+      # @rbs scope: Scope
+      # : (Symbol, Prism::Node?, Scope) -> [Array[String]?, bool?]
+      def body_owners: (Symbol, Prism::Node?, Scope) -> [ Array[String]?, bool? ]
 
       # The nesting entry for a block that runs on the owners: any, none,
       # or each that a constant may name.

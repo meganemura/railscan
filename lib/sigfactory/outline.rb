@@ -440,14 +440,62 @@ module Sigfactory
     # - a block of instance_eval, instance_exec, and the class and module
     #   forms runs with another self, which the checker does not follow;
     # - a string that an eval runs, read as Ruby when it is a literal.
+    # iterators names the core iterators, as "Class#name", whose block
+    # runs with self as it is (Outline.followed_block?), which the caller
+    # found no text gives another body.
     # @rbs text: String
-    #: (String) -> Array[[String?, Integer]]
-    def self.variable_sets(text)
+    # @rbs iterators: Array[String]
+    #: (String, ?iterators: Array[String]) -> Array[[String?, Integer]]
+    def self.variable_sets(text, iterators: [])
       result = Prism.parse(text)
       return [] unless result.success?
 
       own = own_variable_sets_in(result.value).to_set { _1[3] }
-      variable_sets_in(result.value, own)
+      variable_sets_in(result.value, own, iterators)
+    end
+
+    # The iterators that the class of a literal defines itself and that
+    # call their block with `yield`, so it runs with the caller's self.
+    # Only a method the class defines itself counts: a module the texts
+    # include in the class sits below it and cannot answer the name first,
+    # as it could one of Enumerable's. Behind
+    # SIGFACTORY_CORE_ITERATOR_BLOCKS, a block passed to one of them on a
+    # literal writes on the caller's self, as code outside a block does.
+    CORE_ITERATORS = {
+      "Array" => %w[each each_index reverse_each map collect select filter reject any? all? none? count sum cycle take_while
+                    delete_if keep_if map! select! reject!],
+      "Hash" => %w[each each_pair each_key each_value select filter reject any? transform_values delete_if keep_if],
+      "Range" => %w[each reverse_each step count],
+      "Integer" => %w[times upto downto]
+    }.freeze #: Hash[String, Array[String]]
+
+    # The class of a literal receiver: an array, a hash, a range, or an
+    # integer, also in parentheses.
+    # @rbs receiver: Prism::Node?
+    #: (Prism::Node?) -> String?
+    def self.literal_class(receiver)
+      if receiver.is_a?(Prism::ParenthesesNode) && (body = receiver.body).is_a?(Prism::StatementsNode) && body.body.size == 1
+        receiver = body.body.first
+      end
+      case receiver
+      when Prism::ArrayNode then "Array"
+      when Prism::HashNode then "Hash"
+      when Prism::RangeNode then "Range"
+      when Prism::IntegerNode then "Integer"
+      end
+    end
+
+    # Whether a call passes its literal block to one of iterators on a
+    # literal whose class defines it: the core method yields to the block,
+    # so self stays the caller's.
+    # @rbs call: Prism::CallNode
+    # @rbs iterators: Array[String]
+    #: (Prism::CallNode, Array[String]) -> bool
+    def self.followed_block?(call, iterators)
+      return false unless call.block.is_a?(Prism::BlockNode)
+
+      owner = literal_class(call.receiver)
+      !owner.nil? && iterators.include?("#{owner}##{call.name}")
     end
 
     # The calls of instance_variable_set with a literal name on self (or
@@ -591,8 +639,10 @@ module Sigfactory
     # reach one family and are left to it.
     # @rbs tree: Prism::Node
     # @rbs own: Set[Integer]
-    #: (Prism::Node, ?Set[Integer]) -> Array[[String?, Integer]]
-    def self.variable_sets_in(tree, own = Set.new)
+    # @rbs iterators: Array[String]
+    #: (Prism::Node, ?Set[Integer], ?Array[String]) -> Array[[String?, Integer]]
+    def self.variable_sets_in(tree, own = Set.new, iterators = [])
+      followed = Set.new #: Set[Prism::Node]
       literal = ->(node) { node.is_a?(Prism::SymbolNode) || node.is_a?(Prism::StringNode) ? node.unescaped : nil } #: ^(Prism::Node?) -> String?
       found = [] #: Array[[String?, Integer]]
       named = Set.new #: Set[Prism::Node]
@@ -614,8 +664,13 @@ module Sigfactory
         end
         # Any block or lambda may run with another self: define_method,
         # instance_exec, or a callee that hands it to either.
-        found.concat(ivar_writes(node)) if node.is_a?(Prism::BlockNode) || node.is_a?(Prism::LambdaNode)
+        found.concat(ivar_writes(node)) if (node.is_a?(Prism::BlockNode) || node.is_a?(Prism::LambdaNode)) && !followed.include?(node)
         next unless node.is_a?(Prism::CallNode)
+
+        # A core iterator yields to its block, which writes on this self.
+        # The call is read before its block, which is one of its children.
+        block = node.block
+        followed << block if block && followed_block?(node, iterators)
 
         args = node.arguments&.arguments || []
         line = node.location.start_line
@@ -1595,6 +1650,40 @@ module Sigfactory
       named.nil? || named.start_with?("@__") || receiver.nil? || holds_self?(receiver)
     end
 
+    # Calls that give their receiver back, or hand it to a block, or a
+    # value that answers it (Method#receiver, Binding#receiver).
+    SELF_GIVERS = %i[itself then yield_self tap method public_method singleton_method public_send send __send__ binding instance_eval instance_exec].freeze #: Array[Symbol]
+
+    # The first line where a text takes self as a value: self anywhere
+    # but as the receiver of a call written on it, or a call on self of
+    # SELF_GIVERS, whose result or block parameter is self. Nil where it
+    # holds none. ObjectSpace reaches any object, the example among them.
+    # @rbs tree: Prism::Node
+    #: (Prism::Node) -> Integer?
+    def self.example_escapes(tree)
+      pending = [[tree, nil]] #: Array[[Prism::Node, Prism::Node?]]
+      until pending.empty?
+        node, parent = pending.pop || raise
+        line = node.location.start_line
+        case node
+        when Prism::SelfNode
+          return line unless parent.is_a?(Prism::CallNode) && parent.receiver.equal?(node) && !SELF_GIVERS.include?(parent.name)
+        when Prism::CallNode
+          if node.receiver.nil? && SELF_GIVERS.include?(node.name)
+            sends = %i[send public_send __send__].include?(node.name)
+            first = node.arguments&.arguments&.first
+            sent = first.is_a?(Prism::SymbolNode) || first.is_a?(Prism::StringNode) ? first.unescaped : nil
+            # A send of a literal name gives what that method gives.
+            return line unless sends && sent && !SELF_GIVERS.map(&:to_s).include?(sent)
+          end
+        when Prism::ConstantReadNode
+          return line if node.name == :ObjectSpace
+        end
+        node.compact_child_nodes.each { pending << [_1, node] }
+      end
+      nil
+    end
+
     # Whether an expression holds self, other than as the receiver of a
     # call written on it (`self.x`), which reads the example and hands it
     # nowhere.
@@ -1621,6 +1710,12 @@ module Sigfactory
       result = Prism.parse(text)
       return nil unless result.success?
 
+      # Once the example is held in a value, any code may stub it or
+      # change its memo through that value, as `me = self; allow(me)` and
+      # `allow(itself)` do, so the place is not one the checks below see.
+      if (line = Outline.example_escapes(result.value))
+        return "#{path} holds the example as a value at line #{line}, which any code may then change"
+      end
       reader = Reader.new([], path)
       reader.read(result.value)
       read = reader.let_calls

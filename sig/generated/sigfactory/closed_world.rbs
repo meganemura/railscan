@@ -60,6 +60,22 @@ module Sigfactory
     # : (Hash[String, String], String, ?definitions: Array[Redefined::Definition]) -> bool
     def self.may_define?: (Hash[String, String], String, ?definitions: Array[Redefined::Definition]) -> bool
 
+    # The iterators, as "Class#name", that the class answers with Ruby's
+    # own method: no definition of the texts may give the name a body on
+    # the class, where one whose owner the texts do not settle may, and a
+    # prepend puts its module's names ahead.
+    # @rbs texts: Hash[String, String]
+    # @rbs iterators: Hash[String, Array[String]]
+    # : (Hash[String, String], Hash[String, Array[String]]) -> Array[String]
+    def self.core_answers: (Hash[String, String], Hash[String, Array[String]]) -> Array[String]
+
+    # The classes the texts refine, or nil where a refine names a class the
+    # text does not write as a constant, or a `using` names a module no
+    # text defines, whose refinements the texts do not show.
+    # @rbs texts: Hash[String, String]
+    # : (Hash[String, String]) -> Array[String]?
+    def self.refined_classes: (Hash[String, String]) -> Array[String]?
+
     # Calls that put a module's methods ahead of a class's own.
     MIXERS: Array[Symbol]
 
@@ -94,6 +110,24 @@ module Sigfactory
     # @rbs texts: Hash[String, String]
     # : (Hash[String, String]) -> Array[String]
     def self.late_mixins: (Hash[String, String]) -> Array[String]
+
+    # RSpec's blocks, in a spec file: a group's block is the body of a new
+    # example group class, and an example's or a hook's block runs on an
+    # example, which is no module, so a mixer with no receiver there is
+    # the group's own mixin or one of RSpec's matchers.
+    SPEC_GROUPS: Array[Symbol]
+
+    SPEC_EXAMPLES: Array[Symbol]
+
+    # Blocks that run with the self around them.
+    LEXICAL_BLOCKS: Array[Symbol]
+
+    # : (Prism::CallNode) -> bool
+    def self.spec_self?: (Prism::CallNode) -> bool
+
+    # Literals that are never a module, so a mixer handed only those raises
+    # and mixes in nothing.
+    NOT_MODULES: Array[singleton(Prism::Node)]
 
     # : (Prism::CallNode) -> bool
     def self.late_mixin?: (Prism::CallNode) -> bool

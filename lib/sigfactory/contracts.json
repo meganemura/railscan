@@ -37,7 +37,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -136,7 +137,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -311,7 +313,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -380,7 +383,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -461,7 +465,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -566,6 +571,17 @@
           ],
           "where_loaded": false,
           "where_written": false
+        },
+        {
+          "gem": "actionview",
+          "path": "lib/action_view/template.rb",
+          "key": "ActionView::Template#render@0",
+          "bodies": [
+            "08ee175c26a88c541e6981c9d29638bbd9bb88d4642a52841b256e1b16a67aa1",
+            "1ed9efa2052b0682e0c3d87006f71e920b3938de9bb3945853fe1ab048dd5edb"
+          ],
+          "where_loaded": false,
+          "where_written": false
         }
       ],
       "typed": [
@@ -575,14 +591,14 @@
           "gem": "actionpack",
           "path": "lib/action_controller/metal/instrumentation.rb",
           "shape": "(*untyped)",
-          "type": "(?(::String | ::Symbol) template, ?action: untyped, ?template: untyped, ?partial: untyped, ?plain: ::String, ?html: ::String, ?inline: ::String, ?body: ::String?, ?status: untyped, ?layout: untyped, ?formats: untyped, ?content_type: untyped, ?locals: untyped, ?location: untyped) -> ::String | (*untyped, **untyped) -> untyped",
+          "type": "(?(::String | ::Symbol) template, ?action: untyped, ?template: untyped, ?partial: untyped, ?plain: ::String, ?html: ::String, ?body: ::String?, ?status: untyped, ?layout: untyped, ?formats: untyped, ?content_type: untyped, ?locals: untyped, ?location: untyped) -> ::String | (*untyped, **untyped) -> untyped",
           "defined_by": null,
           "statement": null,
           "reads": null,
           "reaches": null,
           "writers": [],
           "generator": null,
-          "expands": "plain_renderers",
+          "expands": "plain_renders",
           "answered_by": null,
           "by": [
             "ActionController::Instrumentation#render",
@@ -592,17 +608,20 @@
             "ActionController::Renderers#render_to_body",
             "ActionView::Rendering#render_to_body",
             "ActionView::Rendering#_render_template",
-            "ActionController::Streaming#_render_template"
+            "ActionController::Streaming#_render_template",
+            "ActionView::Template#render"
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": true
         }
       ],
       "guards": [],
       "answered": [],
       "assumed": [
-        "no module defines render ahead of Action Pack's in a controller where the booted app cannot see it"
+        "no gem mixes a module into a controller after the app booted that defines render; what the app's own code may mix in or define later, the gem asks the checked code on each run (closed: true)",
+        "no helper a template calls replaces the view's buffer without putting it back, and no controller adds a view path after the app booted"
       ],
       "string_ids": false,
       "forwards": [],
@@ -649,13 +668,14 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": true
         }
       ],
       "guards": [],
       "answered": [],
       "assumed": [
-        "no module of the app or a gem defines redirect_to, head, or _extract_redirect_to_status ahead of Action Pack's in a controller; the gem withholds the type where the booted app shows one"
+        "no gem mixes a module into a controller after the app booted that defines redirect_to, head, or _extract_redirect_to_status; what the booted app holds ahead, the gem reads, and what the app's own code may mix in or define later, it asks the checked code on each run (closed: true)"
       ],
       "string_ids": false,
       "forwards": [],
@@ -737,13 +757,14 @@
           "partial": false,
           "calls": [
             "ActionController::Redirecting#_extract_redirect_to_status"
-          ]
+          ],
+          "closed": true
         }
       ],
       "guards": [],
       "answered": [],
       "assumed": [
-        "no module of the app or a gem defines redirect_to, head, or _extract_redirect_to_status ahead of Action Pack's in a controller; the gem withholds the type where the booted app shows one"
+        "no gem mixes a module into a controller after the app booted that defines redirect_to, head, or _extract_redirect_to_status; what the booted app holds ahead, the gem reads, and what the app's own code may mix in or define later, it asks the checked code on each run (closed: true)"
       ],
       "string_ids": false,
       "forwards": [],
@@ -837,13 +858,14 @@
           "calls": [
             "ActionController::Instrumentation#redirect_to",
             "ActionController::Redirecting#_extract_redirect_to_status"
-          ]
+          ],
+          "closed": true
         }
       ],
       "guards": [],
       "answered": [],
       "assumed": [
-        "no module of the app or a gem defines redirect_to, head, or _extract_redirect_to_status ahead of Action Pack's in a controller; the gem withholds the type where the booted app shows one"
+        "no gem mixes a module into a controller after the app booted that defines redirect_to, head, or _extract_redirect_to_status; what the booted app holds ahead, the gem reads, and what the app's own code may mix in or define later, it asks the checked code on each run (closed: true)"
       ],
       "string_ids": false,
       "forwards": [],
@@ -916,7 +938,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -1011,7 +1034,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -1080,7 +1104,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -1160,7 +1185,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -1244,7 +1270,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -1339,7 +1366,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -1888,7 +1916,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -1980,7 +2009,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -2201,7 +2231,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -2334,7 +2365,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -2399,7 +2431,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -2453,7 +2486,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -3310,7 +3344,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -3385,7 +3420,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -3450,7 +3486,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -3514,7 +3551,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -3578,7 +3616,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -3642,7 +3681,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -3824,7 +3864,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -3880,7 +3921,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -4744,7 +4786,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -5089,7 +5132,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -5434,7 +5478,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -5723,7 +5768,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -6068,7 +6114,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -6133,7 +6180,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -6209,7 +6257,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -6447,7 +6496,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -6567,7 +6617,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -6698,7 +6749,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -6840,7 +6892,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -6960,7 +7013,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -7091,7 +7145,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -7177,7 +7232,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -7274,7 +7330,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -7382,7 +7439,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -7501,7 +7559,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -7598,7 +7657,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -7706,7 +7766,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -7792,7 +7853,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -7889,7 +7951,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -8008,7 +8071,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -8138,7 +8202,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -8235,7 +8300,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -8343,7 +8409,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -8418,7 +8485,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -8504,7 +8572,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -8601,7 +8670,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -8709,7 +8779,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -8795,7 +8866,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -8892,7 +8964,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -8945,7 +9018,8 @@
           ],
           "registry": "assign_attributes",
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -9009,7 +9083,8 @@
           ],
           "registry": "decrement",
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -9095,7 +9170,8 @@
           ],
           "registry": "decrement!",
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -9204,7 +9280,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -9257,7 +9334,8 @@
           ],
           "registry": "increment",
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -9332,7 +9410,8 @@
           ],
           "registry": "increment!",
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -9452,7 +9531,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -9572,7 +9652,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -9625,7 +9706,8 @@
           ],
           "registry": "toggle",
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -9766,7 +9848,8 @@
           ],
           "registry": "toggle!",
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -9908,7 +9991,8 @@
           ],
           "registry": "update",
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -10050,7 +10134,8 @@
           ],
           "registry": "update!",
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -10114,7 +10199,8 @@
           ],
           "registry": "update_column",
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -10167,7 +10253,8 @@
           ],
           "registry": "update_columns",
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -10220,7 +10307,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -10273,7 +10361,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -10406,7 +10495,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -10528,7 +10618,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -10639,6 +10730,194 @@
           ],
           "registry": null,
           "partial": false,
+          "calls": [],
+          "closed": false
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a model's relation class, its collection class, and its own object answer find_each, find_in_batches, and in_batches with Active Record's own defs; the gem withholds the type where the app holds another"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/relation_batches: %{model}::ActiveRecord_AssociationRelation#find_each",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/batches.rb",
+          "key": "ActiveRecord::Batches#find_each@0",
+          "bodies": [
+            "a38961e52a68f823d9b9cb9c5e49f6dea2f60b6ab6a9e0765a00636349e77646"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/batches.rb",
+          "key": "ActiveRecord::Batches#find_in_batches@0",
+          "bodies": [
+            "514869a3ffc4370d996cdce485502826cc130ae2b4d05d949bcd8d29a05369a7"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/batches.rb",
+          "key": "ActiveRecord::Batches#in_batches@0",
+          "bodies": [
+            "034da0b48d43bd36634fa536a19a77d84e7e3b67974ed68d7a1fbe0e532472e3",
+            "8a1928397eeec2f384caf171202aed28f0ed64bbcd258c35fb8f2f118b373d71"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/batches.rb",
+          "key": "ActiveRecord::Batches#batch_on_loaded_relation@0",
+          "bodies": [
+            "e7624515879500f781fd52de02509a70d86a3a125cb1a8a0d7423d285d528eac"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/batches.rb",
+          "key": "ActiveRecord::Batches#batch_on_unloaded_relation@0",
+          "bodies": [
+            "3cc7f44380c2b9aa33fbce0361bbede68723742ab31b548990c2d21398862d18",
+            "a60e667ec5f1af6fa57e82b5a5e56989d25a90311b5080c7d4c5b448feb9e212"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::ActiveRecord_AssociationRelation",
+          "name": "find_each",
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/batches.rb",
+          "shape": "(?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped)",
+          "type": "(?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped) { (::%{model}) -> void } -> nil | (?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped) -> ::Enumerator[::%{model}, nil]",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Batches",
+          "by": [
+            "ActiveRecord::Batches#find_each",
+            "ActiveRecord::Batches#find_in_batches",
+            "ActiveRecord::Batches#in_batches",
+            "ActiveRecord::Batches#batch_on_loaded_relation",
+            "ActiveRecord::Batches#batch_on_unloaded_relation"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "a model's relation class, its collection class, and its own object answer find_each, find_in_batches, and in_batches with Active Record's own defs; the gem withholds the type where the app holds another"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "activerecord/relation_batches: %{model}::ActiveRecord_AssociationRelation#find_in_batches",
+      "premises": [
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/batches.rb",
+          "key": "ActiveRecord::Batches#find_in_batches@0",
+          "bodies": [
+            "514869a3ffc4370d996cdce485502826cc130ae2b4d05d949bcd8d29a05369a7"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/batches.rb",
+          "key": "ActiveRecord::Batches#in_batches@0",
+          "bodies": [
+            "034da0b48d43bd36634fa536a19a77d84e7e3b67974ed68d7a1fbe0e532472e3",
+            "8a1928397eeec2f384caf171202aed28f0ed64bbcd258c35fb8f2f118b373d71"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/batches.rb",
+          "key": "ActiveRecord::Batches#batch_on_loaded_relation@0",
+          "bodies": [
+            "e7624515879500f781fd52de02509a70d86a3a125cb1a8a0d7423d285d528eac"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/batches.rb",
+          "key": "ActiveRecord::Batches#batch_on_unloaded_relation@0",
+          "bodies": [
+            "3cc7f44380c2b9aa33fbce0361bbede68723742ab31b548990c2d21398862d18",
+            "a60e667ec5f1af6fa57e82b5a5e56989d25a90311b5080c7d4c5b448feb9e212"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "%{model}::ActiveRecord_AssociationRelation",
+          "name": "find_in_batches",
+          "gem": "activerecord",
+          "path": "lib/active_record/relation/batches.rb",
+          "shape": "(?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped)",
+          "type": "(?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped) { (::Array[::%{model}]) -> void } -> nil | (?start: untyped, ?finish: untyped, ?batch_size: untyped, ?error_on_ignore: untyped, ?cursor: untyped, ?order: untyped) -> ::Enumerator[::Array[::%{model}], nil]",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": "models",
+          "answered_by": "ActiveRecord::Batches",
+          "by": [
+            "ActiveRecord::Batches#find_in_batches",
+            "ActiveRecord::Batches#in_batches",
+            "ActiveRecord::Batches#batch_on_loaded_relation",
+            "ActiveRecord::Batches#batch_on_unloaded_relation"
+          ],
+          "registry": null,
+          "partial": false,
           "calls": []
         }
       ],
@@ -10738,7 +11017,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -10826,7 +11106,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -10903,7 +11184,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -11002,7 +11284,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -11090,7 +11373,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -11167,7 +11451,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -11351,7 +11636,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -11448,7 +11734,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -11556,7 +11843,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -11804,7 +12092,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -12053,7 +12342,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -12268,7 +12558,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -12483,7 +12774,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -12698,7 +12990,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -12786,7 +13079,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -12860,7 +13154,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -12911,7 +13206,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -12964,7 +13260,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -13017,7 +13314,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -13070,7 +13368,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -13123,7 +13422,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -13176,7 +13476,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -13333,7 +13634,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -13414,7 +13716,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -13731,7 +14034,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -13839,7 +14143,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -13936,7 +14241,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -14000,7 +14306,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -14086,7 +14393,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -14150,7 +14458,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -14203,7 +14512,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -14267,7 +14577,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -14320,7 +14631,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -14384,7 +14696,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -14784,7 +15097,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -15061,7 +15375,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -15327,7 +15642,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -15603,7 +15919,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -15846,7 +16163,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -16100,7 +16418,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -16376,7 +16695,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -16664,7 +16984,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -16941,7 +17262,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -17228,7 +17550,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -17482,7 +17805,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -17747,7 +18071,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -18023,7 +18348,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -18311,7 +18637,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -18588,7 +18915,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -18875,7 +19203,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -19129,7 +19458,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -19394,7 +19724,8 @@
           ],
           "registry": null,
           "partial": true,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -19448,7 +19779,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -19524,7 +19856,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -19579,7 +19912,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -19661,7 +19995,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -19723,7 +20058,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],
@@ -19783,7 +20119,8 @@
           ],
           "registry": null,
           "partial": false,
-          "calls": []
+          "calls": [],
+          "closed": false
         }
       ],
       "guards": [],

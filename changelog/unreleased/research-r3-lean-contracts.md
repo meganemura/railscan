@@ -1,0 +1,1 @@
+- `find_each` and `find_in_batches` on a model's association relation are typed as on its relation: with a block they take the model's records and give nil, and without one an enumerator. A model's `where` gives the union of the two relation classes, so a `find_each` on it was untyped before.
