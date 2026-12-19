@@ -1,0 +1,1 @@
+- `sigfactory untyped` names the input inside the block where a method that gives back its block's value, such as `transaction`, is untyped because the value the block ends with is. It named the call itself before, which read as if the library method had no type.
