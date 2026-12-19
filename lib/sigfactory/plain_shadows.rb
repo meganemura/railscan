@@ -43,7 +43,10 @@ module Sigfactory
     RUNNERS = [*BARE_INERT, *SENDS, *Redefined::DEFINERS, :module_function, :binding].uniq.map(&:to_s).freeze #: Array[String]
 
     # The methods a name built by joining strings passes through.
-    JOINS = %i[+ to_s to_sym intern].freeze #: Array[Symbol]
+    # to_s may return anything, but a join then needs a + of the texts to
+    # turn that into a name: String#+ and the library joins keep their
+    # operands, or raise.
+    JOINS = %i[+ to_sym intern].freeze #: Array[Symbol]
 
     # A text that names none of these defines nothing PlainShadows reads.
     MENTIONS = Regexp.union(*(DEFINERS + EVALS + SENDS + REFLECTS + %i[eval new]).map(&:to_s)) #: Regexp
@@ -198,7 +201,7 @@ module Sigfactory
       # `"#{name}="`, reaches a method the texts define or a library's,
       # never one that defines, evaluates, mixes in, or sends on.
       pattern = affixes(first) || joined_affixes(first)
-      return [node.name, args] if pattern && RUNNERS.none? { |each| each.length >= pattern.sum(&:length) && each.start_with?(pattern[0]) && each.end_with?(pattern[1]) }
+      return [node.name, args] if foreign?(pattern)
 
       [:define_method, []]
     end
@@ -263,6 +266,15 @@ module Sigfactory
       [prefix, suffix]
     end
 
+    # Whether a literal start and end rule out every runner.
+    # @rbs pattern: [String, String]?
+    #: ([String, String]?) -> bool
+    def foreign?(pattern)
+      return false unless pattern
+
+      RUNNERS.none? { |each| each.length >= pattern.sum(&:length) && each.start_with?(pattern[0]) && each.end_with?(pattern[1]) }
+    end
+
     # Whether no text names one of JOINS, read once and only when a join
     # is asked about.
     #: () -> bool
@@ -272,7 +284,7 @@ module Sigfactory
       @joins == true
     end
 
-    # Whether a text defines, aliases, or names as a symbol one of JOINS.
+    # Whether a text defines or aliases one of JOINS.
     # @rbs text: String
     #: (String) -> bool
     def joins_named?(text)
@@ -281,8 +293,36 @@ module Sigfactory
         nodes.concat(node.compact_child_nodes)
         case node
         when Prism::DefNode then return true if JOINS.include?(node.name)
-        when Prism::SymbolNode then return true if JOINS.map(&:to_s).include?(node.unescaped)
-        when Prism::AliasMethodNode then return true
+        when Prism::AliasMethodNode
+          named = node.new_name
+          return true unless named.is_a?(Prism::SymbolNode) && !JOINS.map(&:to_s).include?(named.unescaped)
+        when Prism::CallNode
+          # A definer counts unless its name is a literal outside JOINS, a
+          # string eval always, and a send by a literal name as the method it
+          # names; a send by any other name may be either.
+          name, args = node.name, node.arguments&.arguments || []
+          if SENDS.include?(name)
+            next if args.empty? || @passed.include?(node.location.start_offset)
+
+            sent = args.first
+            unless sent.is_a?(Prism::SymbolNode) || sent.is_a?(Prism::StringNode)
+              # As in called, but a join is read before the texts are: a join
+              # here can return another name only through a + or to_sym this
+              # walk finds elsewhere.
+              next if args.one? && !node.block
+              next if foreign?(affixes(sent) || joined_affixes(sent, guarded: false))
+
+              return true
+            end
+
+            name, args = Literal.symbol(sent.unescaped), args.drop(1)
+          end
+          first = args.first
+          literal = first.is_a?(Prism::SymbolNode) || first.is_a?(Prism::StringNode) ? first.unescaped : nil
+          return true if DEFINERS.include?(name) && (literal.nil? || JOINS.map(&:to_s).include?(literal))
+          return true if (EVALS.include?(name) || name == :eval) && !args.empty?
+          # A callable of a definer may define + on any module later.
+          return true if REFLECTS.include?(name) && (literal.nil? || (DEFINERS + EVALS + SENDS + %i[eval]).map(&:to_s).include?(literal))
         end
       end
       false
@@ -292,16 +332,17 @@ module Sigfactory
     # `(name.to_s + "=").to_sym`: a literal string on the left of `+` is
     # the start, one on the right the end, and a call of to_sym, intern,
     # or to_s with no argument keeps them. Anything else settles no affix,
-    # and so does every join where the texts name one of JOINS as a def, a
-    # symbol, or an alias, since that method may then return any name.
+    # and so does every join where the texts define or alias one of
+    # JOINS, since that method may then return any name.
     # @rbs node: Prism::Node?
-    #: (Prism::Node?) -> [String, String]?
-    def joined_affixes(node)
+    # @rbs guarded: bool
+    #: (Prism::Node?, ?guarded: bool) -> [String, String]?
+    def joined_affixes(node, guarded: true)
       node = node.body.body.first if node.is_a?(Prism::ParenthesesNode) && node.body.is_a?(Prism::StatementsNode) && node.body.body.one?
-      return unless node.is_a?(Prism::CallNode) && joins? && !node.block
+      return unless node.is_a?(Prism::CallNode) && (!guarded || joins?) && !node.block
 
       args = node.arguments&.arguments || []
-      return joined_affixes(node.receiver) if %i[to_sym intern to_s].include?(node.name) && args.empty? && node.receiver
+      return joined_affixes(node.receiver, guarded:) if %i[to_sym intern to_s].include?(node.name) && args.empty? && node.receiver
       return unless node.name == :+ && args.one? && node.receiver
 
       left, right = node.receiver, args.first

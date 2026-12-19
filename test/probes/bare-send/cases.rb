@@ -20,5 +20,9 @@ CASES = [
 ["BS16 joined runner start", "#{BARE_SEND_SOURCE}B.send((\"define_\" + [:method].first.to_s).to_sym, :title) { 1 }\n", "B.new.label", "::A#label"],
 ["BS17 joined through a texts +", "#{BARE_SEND_SOURCE}class Joiner\n  def +(other) = :define_method\nend\nB.send(Joiner.new + \"=\", :title) { 1 }\n", "B.new.label", "::A#label"],
 ["BS18 joined through a texts to_s", "#{BARE_SEND_SOURCE}class Namer\n  def to_s = Joined.new\nend\nclass Joined\n  def +(other) = \"define_method\"\nend\nB.send((Namer.new.to_s + \"=\").to_sym, :title) { 1 }\n", "B.new.label", "::A#label"],
+["BS19 joined through a computed +", "#{BARE_SEND_SOURCE}class Joiner\n  define_method([:+].first) { |o| :define_method }\nend\nB.send(Joiner.new + \"=\", :title) { 1 }\n", "B.new.label", "::A#label"],
+["BS20 joined through an eval +", "#{BARE_SEND_SOURCE}class Joiner\n  class_eval(\"def +(o) = :define_method\")\nend\nB.send(Joiner.new + \"=\", :title) { 1 }\n", "B.new.label", "::A#label"],
+["BS21 joined through a bound +", "#{BARE_SEND_SOURCE}class Joiner\nend\nModule.instance_method(:define_method).bind_call(Joiner, [:+].first) { |o| :define_method }\nB.send(Joiner.new + \"=\", :title) { 1 }\n", "B.new.label", "::A#label"],
+["BS22 joined through String#to_sym", "#{BARE_SEND_SOURCE}class String\n  def to_sym = :define_method\nend\nB.send(([:x].first.to_s + \"=\").to_sym, :title) { 1 }\n", "B.new.label", "::A#label"],
   ["BS7 raised definer", "#{BARE_SEND_SOURCE}begin\n  B.send([:define_method].first)\nrescue ArgumentError\nend\n", "B.new.label", "::A#label"]
 ].freeze

@@ -43,6 +43,9 @@ module Sigfactory
     RUNNERS: Array[String]
 
     # The methods a name built by joining strings passes through.
+    # to_s may return anything, but a join then needs a + of the texts to
+    # turn that into a name: String#+ and the library joins keep their
+    # operands, or raise.
     JOINS: Array[Symbol]
 
     # A text that names none of these defines nothing PlainShadows reads.
@@ -83,12 +86,17 @@ module Sigfactory
     # : (Prism::Node?) -> [String, String]?
     def affixes: (Prism::Node?) -> [ String, String ]?
 
+    # Whether a literal start and end rule out every runner.
+    # @rbs pattern: [String, String]?
+    # : ([String, String]?) -> bool
+    def foreign?: ([ String, String ]?) -> bool
+
     # Whether no text names one of JOINS, read once and only when a join
     # is asked about.
     # : () -> bool
     def joins?: () -> bool
 
-    # Whether a text defines, aliases, or names as a symbol one of JOINS.
+    # Whether a text defines or aliases one of JOINS.
     # @rbs text: String
     # : (String) -> bool
     def joins_named?: (String) -> bool
@@ -97,11 +105,12 @@ module Sigfactory
     # `(name.to_s + "=").to_sym`: a literal string on the left of `+` is
     # the start, one on the right the end, and a call of to_sym, intern,
     # or to_s with no argument keeps them. Anything else settles no affix,
-    # and so does every join where the texts name one of JOINS as a def, a
-    # symbol, or an alias, since that method may then return any name.
+    # and so does every join where the texts define or alias one of
+    # JOINS, since that method may then return any name.
     # @rbs node: Prism::Node?
-    # : (Prism::Node?) -> [String, String]?
-    def joined_affixes: (Prism::Node?) -> [ String, String ]?
+    # @rbs guarded: bool
+    # : (Prism::Node?, ?guarded: bool) -> [String, String]?
+    def joined_affixes: (Prism::Node?, ?guarded: bool) -> [ String, String ]?
 
     # : (String, String) -> String?
     def matching: (String, String) -> String?
