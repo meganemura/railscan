@@ -1,0 +1,4 @@
+set -e
+cd "$(dirname "$0")/$1"
+shift
+ruby -rbundler -Ilib:test "$@"
