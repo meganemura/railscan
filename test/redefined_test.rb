@@ -149,6 +149,8 @@ class RedefinedTest < Minitest::Test
     "result of a template" => "class Box\n  def x = 1\nend\nERB.new(code).result\n",
     "load of a computed path" => "class Box\n  def x = 1\nend\nload File.join(dir, name)\n",
     "send of load of a computed path" => "class Box\n  def x = 1\nend\nKernel.send(:load, path)\n",
+    "def_method of a template" => "class Box\n  def x = 1\nend\nERB.new(code).def_method(Box, :x)\n",
+    "send of eval of an instruction sequence" => "class Box\n  def x = 1\nend\nRubyVM::InstructionSequence.compile(code).send(:eval)\n",
     "module_function before a def" => "module Box\n  def self.x = 1\n  module_function\n  def x = 2\nend\n",
     "send of module_function" => "module Box\n  def self.x = 1\n  send(:module_function)\n  def x = 2\nend\n",
     "computed send before a def" => "module Box\n  def self.x = 1\n  send(name)\n  def x = 2\nend\n",
