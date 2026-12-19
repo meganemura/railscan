@@ -32,7 +32,7 @@ class RedefinedTest < Minitest::Test
   def boot(live: [], shadowed: {}, loaded: [PATH]) = Sigfactory::Redefined::Boot.new(loaded:, live:, shadowed:)
 
   def test_a_booted_def_stands_on_what_the_app_answers
-    text = "class Box\n  def x = 1\n  define_method(:x) { 2 } if false\nend\n"
+    text = "class Box\n  def x = 1\n  define_method(NAME) { 2 }\nend\n"
     assert_equal({ [PATH, 2] => "define_method at #{PATH}:3 may replace it" }, places(text))
     assert_empty Sigfactory::Redefined.places({ PATH => text }, boot(live: ["#{PATH}:2:x"]))
     assert_equal({ [PATH, 2] => "the booted app answers x with another method on its owner" },
@@ -53,6 +53,19 @@ class RedefinedTest < Minitest::Test
     test = "test/box_test.rb"
     texts = { PATH => "class Box\n  def x = 1\nend\n", test => "Box.define_method(:x) { 2 }\n" }
     assert_equal [[PATH, 2]], Sigfactory::Redefined.places(texts, boot(live: ["#{PATH}:2:x"])).keys
+  end
+
+  def test_a_definition_that_a_condition_guards_is_read_from_the_text
+    live = ["#{PATH}:2:x"]
+    [
+      "class Box\n  def x = 1\n  define_method(:x) { 2 } if ENV[\"FLAG\"]\nend\n",
+      "class Box\n  def x = 1\n  begin\n    require \"gem\"\n    define_method(:x) { 2 }\n  rescue LoadError\n  end\nend\n",
+      "class Box\n  def x = 1\n  case flag\n  when 1 then define_method(:x) { 2 }\n  end\nend\n",
+      "class Box\n  def x = 1\nend\nreturn unless ENV[\"FLAG\"]\nBox.define_method(:x) { 2 }\n"
+    ].each do |text|
+      assert_equal [[PATH, 2]], Sigfactory::Redefined.places({ PATH => text }, boot(live:)).keys, text
+    end
+    assert_empty Sigfactory::Redefined.places({ PATH => "class Box\n  def x = 1\n  define_method(:x) { 2 }\nend\n" }, boot(live:)), "unguarded"
   end
 
   def test_a_def_left_unnamed_is_the_one_ruby_keeps
