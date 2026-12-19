@@ -316,14 +316,11 @@ end
           (strict ? narrowed : read) << cond.name
           next
         end
+        (strict ? narrowed : read) << cond.name if cond.is_a?(Prism::LocalVariableWriteNode)
         tested_call = cond if cond.is_a?(Prism::CallNode) && NARROWING.include?(cond.name)
-        cond.compact_child_nodes.each do |child|
-          if child.is_a?(Prism::ArgumentsNode)
-            child.arguments.each { conditions << [_1, !tested_call.nil?] }
-          else
-            conditions << [child, !!tested_call&.receiver&.equal?(child)]
-          end
-        end
+        # The checker reads a test through parentheses and through the value
+        # of a write, so every local under a test or a subject counts.
+        cond.compact_child_nodes.each { conditions << [_1, strict || !tested_call.nil?] }
       end
       [narrowed, read - narrowed]
     end
