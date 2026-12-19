@@ -23,6 +23,8 @@ A rule types a shape only where every way the code can run is one you listed and
 ## 2. Group the sites first
 
 - From the reasons in the `untyped.jsonl` of the `signatures-*` artifacts, or from `bin/typediff --reasons RESULTS`, list where the slots of the cause come from, grouped by shape: the code around the site, who calls it, and how. Post the grouping on the issue, as counts and shapes in invented names, before you write code. It often shows that one or two sites hold most of the slots.
+- The latest Targets documents live on the `targets` branch (`runs/<run>/<target>.json` holds `kpi.slots.causes`) and in the run's `signatures-*` / `numbers-*` artifacts. A cause that leaves one app at 0 typed slots is often one open definition, not hundreds of sites: run `Redefined.places` on that app's `app/` and `lib/` texts and count the reasons before grouping.
+- `gh` on the cloud VM may read issues and still fail `bin/queue claim` with `Resource not accessible by integration`. If a local machine's `gh` is logged in as a user who can write the issue, claim and comment from there, with that machine's `~/.config/gh` (`GH_CONFIG_DIR` of a worker session can be empty).
 - Follow each freed slot to the reason it would stop at next. A slot whose only blocker is this cause frees; a slot with a second cause behind it frees nothing until that cause goes too. Name that next cause now, so the gain you expect is honest.
 
 ## 3. Write the allowlist
@@ -89,6 +91,9 @@ A rule types a shape only where every way the code can run is one you listed and
 - A helper that no Ruby or view calls by name is not a reason to refuse every page; a caller you cannot see is a reason only when something could call it by a computed name.
 - `probe.accepts ... as:` passes for `untyped`. Show a type by refusing it as a wrong class.
 - Fixtures, tests, probes, and the issue use invented names. Write no real app's names, code, or schema.
+- An interpolated `class_eval` string is not a `Prism::StringNode`, so Redefined records any name on any owner and every def of the app looks replaceable. Read the template only when every interpolation, in a def name or in the body, is an identifier literal from the enclosing method's calls. A body interpolation of an unsettled value can write a `def` the placeholder parse never showed. A `send` of a computed name with no further argument cannot fill that parameter; one that passes an argument can. `instance_eval` and `eval` of an interpolated string stay any name on any owner.
+- `bin/queue claim` needs `issues: write`. A token that can `git push` can still fail the claim.
+- A Rails target that loads image libraries fails `run.sh` with `libvips or the ruby-vips gem is not available` until the C library is installed. `gem_app.sh` then needs the booted copy `run.sh --prepare-only` leaves, and the off/on measure is `sigfactory rbs` with types from bodies, not the portable check.
 
 ## Improve this skill
 
