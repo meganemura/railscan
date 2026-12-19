@@ -135,3 +135,11 @@ A site with a literal name can replace only that method; a site whose name the t
 `kept` proves that a method the rule leaves typed (no computed-name site, no literal site of its name) keeps its definition through any run of the sites, in any order and any number of times.
 `starNeeded` is the counterexample for a rule that counts literal sites only.
 Axioms: `kept` uses `propext`, `starNeeded` none.
+
+## Checked withdrawal of a layered ledger (LedgerCheck.lean)
+
+The withdrawal a script proposes is checked, not trusted.
+`rowOk` asks of one row only that it is withdrawn exactly when one of its own hypotheses is refuted or one of its deps is withdrawn.
+`certified` proves that when every row passes, the proposal is exactly the set of rows whose context holds a refuted hypothesis, and `agrees` that it equals `Hypotheses.withdrawn`.
+The executable builds the graph from the TSV, takes its Boolean layer check as the proof of `lower`, proposes the withdrawal in layer order, and checks every row.
+On the layered ledger v0 (16,252 rows) it runs in under a second: refuting `core:::String#+` withdraws 149 rows, and `core:::Kernel#dup` with `hyp:rails/activerecord` withdraws 792, both certified and equal to gamma_check.rb.
