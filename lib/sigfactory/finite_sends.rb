@@ -23,6 +23,7 @@ module Sigfactory
   # do not close stays open.
   module FiniteSends
     SENDS = %w[send public_send __send__].freeze #: Array[String]
+    DEFINERS = %w[define_method define_singleton_method].freeze #: Array[String]
     EACH = %w[each each_with_index].freeze #: Array[String]
     VISIBILITY = %w[private public protected private_constant module_function].freeze #: Array[String]
     METHOD_OBJECTS = %w[method public_method instance_method public_instance_method singleton_method].freeze #: Array[String]
@@ -317,10 +318,10 @@ module Sigfactory
           return
         end
 
-        if %w[define_method define_singleton_method].include?(node.name.to_s) && block.is_a?(Prism::BlockNode)
+        if (definer = definer_of(node)) && block.is_a?(Prism::BlockNode)
           params = block_parameters(block)
-          written = Def.new(name: literal_of(node.arguments&.arguments&.first).to_s, owner: scope.owner,
-                            singleton: node.name.to_s == "define_singleton_method",
+          written = Def.new(name: literal_of(defined_name_of(node)).to_s, owner: scope.owner,
+                            singleton: definer == "define_singleton_method",
                             path: path, line: node.location.start_line, parameters: params.map { [_1, "req"] },
                             writes: writes_in(block.body), define_method: true, private: false,
                             defaults: {}, body: block.body, keyword_rest: false)
@@ -439,9 +440,8 @@ module Sigfactory
       #: (Prism::CallNode, String, Scope) -> void
       def note_call(node, path, scope)
         @calls << [path, node, scope]
-        if %w[define_method define_singleton_method].include?(node.name.to_s)
-          first = node.arguments&.arguments&.first
-          literal = literal_of(first)
+        if definer_of(node)
+          literal = literal_of(defined_name_of(node))
           @define_method_names << literal if literal
         end
         if node.receiver.is_a?(Prism::ConstantReadNode) && MUTATORS.include?(node.name.to_s)
@@ -766,6 +766,22 @@ module Sigfactory
       #: (Found) -> bool
       def define_method_around?(found)
         found.scope.define_method_param || found.scope.defs.any?(&:define_method)
+      end
+
+      # define_method, or a send of that name. The block still runs later.
+      #: (Prism::CallNode) -> String?
+      def definer_of(node)
+        return node.name.to_s if DEFINERS.include?(node.name.to_s)
+        return nil unless SENDS.include?(node.name.to_s)
+
+        name = literal_of(node.arguments&.arguments&.first)
+        DEFINERS.include?(name) ? name : nil
+      end
+
+      #: (Prism::CallNode) -> Prism::Node?
+      def defined_name_of(node)
+        arguments = node.arguments&.arguments || []
+        SENDS.include?(node.name.to_s) ? arguments[1] : arguments[0]
       end
 
       #: (Found) -> bool

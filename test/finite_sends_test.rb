@@ -105,6 +105,28 @@ class FiniteSendsTest < Minitest::Test
     assert_equal "define_method around the send", F.opened(texts, seen: [seen("build", 5)]).fetch([PATH, 3])
   end
 
+  def test_a_send_of_define_method_leaves_the_inner_send_open
+    seen_build = [seen("build", 5)]
+    {
+      "send" => "send(:define_method, :go) { send(name) }",
+      "public_send" => "public_send(:define_method, :go) { send(name) }",
+      "__send__" => "__send__(:define_method, :go) { send(name) }",
+      "define_singleton_method" => "send(:define_singleton_method, :go) { send(name) }"
+    }.each do |_how, body|
+      texts = { PATH => <<~RUBY }
+        class Crate
+          def self.build(name)
+            #{body}
+          end
+          def self.boot = build(:pack)
+          def pack = 1
+        end
+      RUBY
+      assert_empty F.sites(texts, seen: seen_build)
+      assert_equal "define_method around the send", F.opened(texts, seen: seen_build).fetch([PATH, 3])
+    end
+  end
+
   def test_a_private_enclosing_method_still_leaves_the_define_method_send_open
     texts = { PATH => <<~RUBY }
       class Crate

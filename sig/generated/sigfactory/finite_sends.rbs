@@ -20,6 +20,8 @@ module Sigfactory
   module FiniteSends
     SENDS: Array[String]
 
+    DEFINERS: Array[String]
+
     EACH: Array[String]
 
     VISIBILITY: Array[String]
@@ -306,6 +308,13 @@ module Sigfactory
       # method. The block runs later, on a class the texts may not name.
       # : (Found) -> bool
       def define_method_around?: (Found) -> bool
+
+      # define_method, or a send of that name. The block still runs later.
+      # : (Prism::CallNode) -> String?
+      def definer_of: (Prism::CallNode) -> String?
+
+      # : (Prism::CallNode) -> Prism::Node?
+      def defined_name_of: (Prism::CallNode) -> Prism::Node?
 
       # : (Found) -> bool
       def class_receiver?: (Found) -> bool
