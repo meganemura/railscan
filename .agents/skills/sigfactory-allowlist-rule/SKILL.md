@@ -17,7 +17,7 @@ A rule types a shape only where every way the code can run is one you listed and
   ruby bin/queue rule next --claim --as NAME   # exits 3 when nothing is free
   ~~~
 
-  The head of `bin/queue` has the rest: extend a hold, give an item back, finish it.
+  If it exits 4, the token may not write the claim comment: stop and tell your user what it printed, and never work on an item without a claim that succeeded. The head of `bin/queue` has the rest: extend a hold, give an item back, finish it.
 - With no issue, start from the cause table of the latest Targets run on main (`kpi.slots.causes` in a `numbers-*` artifact, written by `verification/targets/slots.rb`): take the cause with the largest `freed_alone` whose reason is a rule's refusal in the app's own code, not `library method with no type`.
 
 ## 2. Group the sites first
@@ -48,12 +48,20 @@ A rule types a shape only where every way the code can run is one you listed and
   SIGFACTORY_<NAME>=1 bundle exec bin/probe /tmp/variants_cases.rb
   ~~~
 
+  Compare the HOLEs with the switch on against main on a seed where the rule does not apply (`bin/probe --env SIGFACTORY_<NAME>=1 CASES.rb`, then the same seed with the rule's shape removed on main): a way that replaces the method is a HOLE on main too wherever the method is typed (`test/probes/variants/`), so the gate fails only on a HOLE that is new. `bin/probe-variants` replaces the method and writes the variable; it writes no call that hands the method a value. For a rule that types parameters, add those ways yourself, in another class with the name computed: a send with one value, a splat, a keyword splat, and a method object called with a value.
   Keep each case that matters under `test/probes/` ([its README](../../../test/probes/README.md)), and run the known ones against main: `bundle exec bin/probe --ref BRANCH --base main test/probes`. [sigfactory-soundness-hunt](../sigfactory-soundness-hunt/SKILL.md) has the verdicts and the form.
 - Run the checks CI runs: `bundle exec steep check`, `bundle exec scarp check --severity-level=hint` (CI fails on a hint), `bundle exec rbs-inline --output=sig/generated lib` with no diff left, and `bundle exec bin/test`.
 
 ## 6. Show the slots it frees
 
-- The Targets workflow has no input for a new switch, so a dispatch on your branch measures the switch off. Measure off and on yourself: run `sigfactory rbs` with types from bodies on a copy of an app (or of a plain project), once with the switch unset and once with it set to 1, then compare:
+- Measure on Targets, off and on at one commit: the normal main run is the off side, and a dispatch with the `switches` input is the on side, kept apart as `<ref>/with-<switches>` (`verification/targets/README.md`):
+
+  ~~~sh
+  gh api -X POST repos/meganemura/sigfactory/actions/workflows/targets.yml/dispatches \
+    -f ref=BRANCH -f 'inputs[switches]=SIGFACTORY_NAME=1' -f 'inputs[targets]=["writebook"]'
+  ~~~
+
+  The run's page compares it with the last main run. To see the types before you push, run `sigfactory rbs` with types from bodies on a copy of an app (or of a plain project), once with the switch unset and once with it set to 1, then compare:
 
   ~~~sh
   bin/typediff OFF/.sigfactory/results.json ON/.sigfactory/results.json
