@@ -1136,13 +1136,16 @@ def self.places(texts, static: false, closed: false)
 
         values = macros.values(definition.name, reads.map(&:last).uniq) or return nil
         values.map do |given|
-          code = text.parts.map do |part|
-            next part.unescaped if part.is_a?(Prism::StringNode)
-
-            first = part.is_a?(Prism::EmbeddedStatementsNode) ? part.statements&.body&.first : nil
-            found = reads.find { |each, _| each.equal?(first) } or return nil
-            given.fetch(found.last)
-          end.join
+          code = +""
+          text.parts.each do |part|
+            if part.is_a?(Prism::StringNode)
+              code << part.unescaped
+            else
+              first = part.is_a?(Prism::EmbeddedStatementsNode) ? part.statements&.body&.first : nil
+              found = reads.find { |each, _| each.equal?(first) } or return nil
+              code << given.fetch(found.last)
+            end
+          end
           parsed = Prism.parse(code)
           return nil unless parsed.success?
 
