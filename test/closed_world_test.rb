@@ -59,6 +59,22 @@ def test_a_mixin_that_may_run_after_the_boot_may_answer_ahead_of_a_library_metho
   assert Sigfactory::ClosedWorld.may_answer_ahead?({ "app/a.rb" => "class A\n  def redirect_to(*) = nil\nend\n" }, "redirect_to")
 end
 
+# In a spec file, a group block is the body of a new example group class
+# and an example or hook block runs on an example, so a mixer with no
+# receiver there mixes into no class of the app: it is the group's own
+# mixin or RSpec's include matcher. A mixer handed only literals that
+# are never modules mixes in nothing. A receiver, or a file outside the
+# specs, still counts.
+def test_rspec_blocks_and_literal_arguments_mix_into_no_class_of_the_app
+  late = ->(path, body) { Sigfactory::ClosedWorld.late_mixins({ path => body }) }
+  spec = "RSpec.describe Story do\n  include ActiveJob::TestHelper\n  context \"x\" do\n    it { expect(list).to include(story) }\n    before { [1].each { include(helper) } }\n  end\nend\n"
+  assert_empty late.("spec/models/story_spec.rb", spec)
+  refute_empty late.("app/models/story.rb", spec)
+  refute_empty late.("spec/models/story_spec.rb", "RSpec.describe Story do\n  it { Story.include(Extra) }\nend\n")
+  assert_empty late.("app/a.rb", "class A\n  def hook = include(\"text\", :sym, [1])\nend\n")
+  refute_empty late.("app/a.rb", "class A\n  def hook(m) = include(\"text\", m)\nend\n")
+end
+
   def test_the_rules_read_one_list_of_each_kind_of_runner
     assert_same Sigfactory::ClosedWorld::SENDS, Sigfactory::Redefined::SENDS
     assert_same Sigfactory::ClosedWorld::SENDS, Sigfactory::PlainShadows::SENDS

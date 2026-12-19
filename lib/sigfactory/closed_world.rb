@@ -91,6 +91,7 @@ module Sigfactory
     #: (Hash[String, String]) -> Array[String]
     def self.late_mixins(texts)
       texts.sort.flat_map do |path, text|
+        spec = path.start_with?("spec/") || path.include?("/spec/") || path.end_with?("_spec.rb")
         late = [] #: Array[String]
         pending = [[Prism.parse(text).value, false, false]] #: Array[[Prism::Node, bool, bool]]
         until pending.empty?
@@ -101,6 +102,10 @@ module Sigfactory
           inner = deferred || node.is_a?(Prism::DefNode) || node.is_a?(Prism::LambdaNode)
           if node.is_a?(Prism::CallNode) && node.block.is_a?(Prism::BlockNode)
             made = node.name == :new && %w[Module Class].include?(node.receiver&.slice&.delete_prefix("::"))
+            made ||= spec && spec_self?(node)
+            # A block that runs where it is written with the self around it
+            # keeps what self is there.
+            made ||= fresh && LEXICAL_BLOCKS.include?(node.name)
             node.compact_child_nodes.each do |child|
               next pending << [child, inner, false] unless child.equal?(node.block)
 
@@ -114,9 +119,33 @@ module Sigfactory
       end
     end
 
+    # RSpec's blocks, in a spec file: a group's block is the body of a new
+    # example group class, and an example's or a hook's block runs on an
+    # example, which is no module, so a mixer with no receiver there is
+    # the group's own mixin or one of RSpec's matchers.
+    SPEC_GROUPS = %i[describe context feature shared_examples shared_examples_for shared_context example_group xdescribe fdescribe xcontext fcontext].freeze #: Array[Symbol]
+    SPEC_EXAMPLES = %i[it specify example scenario its xit fit before after around let let! subject prepend_before append_before].freeze #: Array[Symbol]
+    # Blocks that run with the self around them.
+    LEXICAL_BLOCKS = %i[each each_with_index map tap then times].freeze #: Array[Symbol]
+
+    #: (Prism::CallNode) -> bool
+    def self.spec_self?(node)
+      receiver = node.receiver
+      return false unless receiver.nil? || receiver.slice.delete_prefix("::") == "RSpec"
+
+      SPEC_GROUPS.include?(node.name) || (receiver.nil? && SPEC_EXAMPLES.include?(node.name))
+    end
+    private_class_method :spec_self?
+
+    # Literals that are never a module, so a mixer handed only those raises
+    # and mixes in nothing.
+    NOT_MODULES = [Prism::StringNode, Prism::InterpolatedStringNode, Prism::SymbolNode, Prism::IntegerNode, Prism::FloatNode,
+                   Prism::ArrayNode, Prism::HashNode, Prism::NilNode, Prism::TrueNode, Prism::FalseNode, Prism::RegularExpressionNode].freeze #: Array[singleton(Prism::Node)]
+
     #: (Prism::CallNode) -> bool
     def self.late_mixin?(node)
       arguments = node.arguments&.arguments || []
+      return false if MIXERS.include?(node.name) && !arguments.empty? && arguments.all? { |each| NOT_MODULES.any? { each.is_a?(_1) } }
       first = arguments.first
       # Compared as text: a literal of bytes that are not UTF-8 names no
       # mixer, and to_sym would raise on it.
