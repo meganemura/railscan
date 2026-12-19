@@ -145,13 +145,13 @@ module Sigfactory
 
     # One walk of one text.
     class Walk
-      @path: String
-
-      @tables: Hash[Symbol, Prism::ArrayNode]
+      @at: Prism::Node?
 
       @found: Array[Definition]
 
-      @at: Prism::Node?
+      @tables: Hash[Symbol, Prism::ArrayNode]
+
+      @path: String
 
       # at is the call whose string this walk reads, where each definition
       # is placed, none of them a def of the file's.
@@ -195,6 +195,31 @@ module Sigfactory
       # @rbs scope: Scope
       # : (Prism::Node?, Scope) -> Array[String | Regexp]?
       def names: (Prism::Node?, Scope) -> Array[String | Regexp]?
+
+      # The names a definer may define from the arguments a call passes it:
+      # every argument that may be a name, as `attr_accessor` and
+      # `undef_method` take each, with the writer `attr_writer` makes of it.
+      # A value that is no name (a number, nil, a literal array or hash, a
+      # block) defines none, and nil means any name: a splat, forwarded
+      # arguments, or a value the text does not settle.
+      # @rbs arguments: Array[Prism::Node]
+      # @rbs scope: Scope
+      # : (Array[Prism::Node], Scope) -> Array[String | Regexp]?
+      def passed_names: (Array[Prism::Node], Scope) -> Array[String | Regexp]?
+
+      # The locals of a def that only ever hold literal names: each write of
+      # the local in the def, its blocks included, is a symbol or a string,
+      # or a condition whose arms are. A local any other node writes (a
+      # parameter, a multiple or operator write, a rescue, a match), or a def
+      # that may write locals by name (binding, eval), binds nothing.
+      # @rbs node: Prism::DefNode
+      # : (Prism::DefNode) -> Hash[Symbol, Array[String]]
+      def literal_locals: (Prism::DefNode) -> Hash[Symbol, Array[String]]
+
+      # The names a value may be, where every value it ends with is a literal.
+      # @rbs node: Prism::Node?
+      # : (Prism::Node?) -> Array[String]?
+      def literal_values: (Prism::Node?) -> Array[String]?
 
       # The literal table a receiver holds: a literal array, or a constant
       # written once to one.
