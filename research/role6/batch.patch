@@ -1,0 +1,434 @@
+diff --git a/verification/execution/m8/batch/Alias.lean b/verification/execution/m8/batch/Alias.lean
+new file mode 100644
+index 00000000..6bd5e847
+--- /dev/null
++++ b/verification/execution/m8/batch/Alias.lean
+@@ -0,0 +1,28 @@
++import Body
++open Body
++namespace Snapshot
++-- All possible last definitions have to respect the proposed result.
++def covers (P : V → Prop) (xs : List V) := ∀ v ∈ xs, P v
++
++theorem merge (P : V → Prop) (xs ys : List V) :
++    covers P (xs ++ ys) ↔ covers P xs ∧ covers P ys := by
++  constructor
++  · intro h
++    exact ⟨fun v hv => h v (List.mem_append_left _ hv),
++      fun v hv => h v (List.mem_append_right _ hv)⟩
++  · rintro ⟨a,b⟩ v hv
++    exact (List.mem_append.mp hv).elim (a v) (b v)
++
++def stringValue : V → Prop | .str _ => True | _ => False
++
++theorem conflict : ¬ covers stringValue [.str "s", .num 1] := by
++  intro h
++  exact h (.num 1) (by simp)
++
++theorem recovered (prior : Body.Map) (k : String) :
++    Body.read (Body.write prior k (.num 42)) k = .num 42 := by
++  simp [Body.write,Body.read]
++#print axioms merge
++#print axioms conflict
++#print axioms recovered
++end Snapshot
+diff --git a/verification/execution/m8/batch/alias.rb b/verification/execution/m8/batch/alias.rb
+new file mode 100644
+index 00000000..20ed083b
+--- /dev/null
++++ b/verification/execution/m8/batch/alias.rb
+@@ -0,0 +1,19 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ a="class Hidden\n def number = 1\n alias item number\nend"
++ b="class Hidden\n def label = 's'\n alias item label\nend"
++ File.write("#{root}/lib/a.rb",a)
++ File.write("#{root}/lib/b.rb",b)
++ load "#{root}/lib/b.rb"
++ load "#{root}/lib/a.rb"
++ raise unless Hidden.new.item==1
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ puts text
++ expected=ENV["SIGFACTORY_OVERRIDES_ALIASES"]=="1" && File.basename(Dir.pwd)=="on" ? "::String" : "untyped"
++ raise unless text.lines.grep(/def item:/).first.strip.end_with?("-> #{expected}")
++end
+diff --git a/verification/execution/m8/batch/apply.sh b/verification/execution/m8/batch/apply.sh
+new file mode 100644
+index 00000000..5e00dbaa
+--- /dev/null
++++ b/verification/execution/m8/batch/apply.sh
+@@ -0,0 +1,13 @@
++set -eu
++cd "$(dirname "$0")"
++tmp=$(mktemp -d)
++cp -r main/. "$tmp"
++here=$PWD
++cd "$tmp"
++for p in p0 p1;do
++ git apply --check "$here/$p"
++ git apply "$here/$p"
++ rbs-inline --output="regen-$p" lib
++ cmp "regen-$p/sigfactory/project.rbs" "$here/regenerated.rbs"
++done
++cmp lib/sigfactory/project.rb "$here/recover/lib/sigfactory/project.rb"
+diff --git a/verification/execution/m8/batch/break.rb b/verification/execution/m8/batch/break.rb
+new file mode 100644
+index 00000000..ee472de0
+--- /dev/null
++++ b/verification/execution/m8/batch/break.rb
+@@ -0,0 +1,36 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def bare = [1].each { break }
++   def rev = [1].reverse_each { break }
++   def carried = [1].each { break "s" }
++   def normal = [1].each { next }
++   def nested = [1].each { [2].each { break } }
++   def looped = [1].each { while true; break; end }
++   def send_it; x=[1].each { break }; accept(x); end
++   private def accept(v) = v
++   def copied; x=[1].each { break }; x; end
++   def init; @a=[1].each { break }; end
++   def read = @a
++ end
++ SRC
++ eval(src)
++ obj=Hidden.new
++ p [:bare,:rev,:carried,:normal,:copied,:init,:read].map{|k|obj.send(k)}
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++puts text
++ raise unless [:bare,:rev,:copied,:init,:read,:send_it].all? { |k| obj.send(k).nil? } && obj.carried=="s"
++ raise unless obj.nested==[1]
++ raise unless text.match?(/def nested:.* -> untyped$/) unless File.basename(Dir.pwd)=="main"
++ [:looped,:normal].each { |k| raise unless obj.send(k)==[1] && text.match?(/def #{k}:.* -> ::Array/) }
++ expected=File.basename(Dir.pwd)=="main" ? "::Array[::Integer]" : "untyped"
++ [:bare,:rev,:carried,:copied,:init,:accept,:send_it].each { |k| raise k.to_s unless text.lines.grep(/def #{k}:/).fetch(0).strip.end_with?("-> #{expected}") }
++ raise unless text.include?("accept: (#{expected} v)")
++end
+diff --git a/verification/execution/m8/batch/check.sh b/verification/execution/m8/batch/check.sh
+new file mode 100644
+index 00000000..a06e68b3
+--- /dev/null
++++ b/verification/execution/m8/batch/check.sh
+@@ -0,0 +1,30 @@
++set -eu
++cd "$(dirname "$0")"
++source env.sh
++ruby -rscarp -e 'raise unless Scarp::VERSION=="0.3.2"'
++ruby -Imain/lib scope.rb
++FIX=1 ruby -Imain/lib reflect.rb
++bash run main test/scope_bodies_test.rb
++bash run main test/reassigned_test.rb
++bash run main test/project_results_test.rb -n /scarp_passes_a_hash/
++bash run on test/results_test.rb
++bash run on test/outline_test.rb -n /alias/
++for d in hold recover;do
++ (cd "$d";rbs-inline --output=sig/generated lib)
++ cmp "$d/sig/generated/sigfactory/project.rbs" regenerated.rbs
++done
++for c in steep scarp;do
++ export SIGFACTORY_CHECKER=$c
++ for d in hold recover;do
++  bash run "$d" test/block_break_test.rb
++  bash run "$d" ../break.rb
++ done
++ bash run main ../hash.rb
++ bash run hashfix ../hash.rb
++ SIGFACTORY_OVERRIDES_ALIASES=0 bash run on ../alias.rb
++ SIGFACTORY_OVERRIDES_ALIASES=1 bash run on ../alias.rb
++ SIGFACTORY_OVERRIDES_ALIASES=1 bash run fixed ../alias.rb
++done
++(cd ../lean;lean -o SourceExits.olean SourceExits.lean;LEAN_PATH=. lean -o Body.olean Body.lean)
++LEAN_PATH=../lean lean Alias.lean
++ruby delta.rb
+diff --git a/verification/execution/m8/batch/delta.rb b/verification/execution/m8/batch/delta.rb
+new file mode 100644
+index 00000000..27eb941e
+--- /dev/null
++++ b/verification/execution/m8/batch/delta.rb
+@@ -0,0 +1,49 @@
++lines=File.readlines("base.tsv",chomp:true)
++header=lines.shift
++rows=lines.map{_1.split("\t",-1)}
++sha=File.read("HEAD").strip
++changed=[]
++rows.each do |r|
++ r[14]=sha
++ f,n=r[1].split(":")
++ if %w[project.rb reassigned.rb scarp_project.rb facts.rb reflect.rb].include?(f)
++  old=File.readlines("../gate/main/lib/sigfactory/#{f}")[n.to_i-1]
++  src=File.readlines("main/lib/sigfactory/#{f}")
++  pos=src.each_index.select{src[_1]==old}.min_by{(_1+1-n.to_i).abs}
++  r[1]="#{f}:#{pos+1}" if pos
++  raise r.first unless pos || r.first=="Steep.hash"
++ end
++ case r.first
++ when "scope"
++  r[12,2]=["unknown","empty splats now withheld"]
++  r[16,2]=["batch/scope.rb 22 cases, reflect.rb","probe-only"]
++ when "scope.extension","query.forward","query.grouped"
++  r[16]+="; batch/scope.rb chained relation checks"
++ when "Steep.hash"
++  r[1]="project.rb:2296"
++  r[12,2]=["unknown","conditional and subsequent write now withheld with Steep"]
++  r[16,2]=["batch/hash.rb Steep","probe-only"]
++ when "Scarp.value"
++  r[12,2]=["yes","conditional local hash returns String despite Integer"]
++  r[16,2]=["batch/hash.rb Scarp 0.3.2","counterexample"]
++ when "Reassigned.loose","Reassigned","Parameters.private","Results.integerMemo","Results.ivar","Steep.value"
++  r[16]+="; batch/hash.rb and reassigned_test.rb"
++ else next
++ end
++ changed<<r
++end
++def add(rows,changed,id,src,loc,pre,out,probe)
++ r=rows.find{_1.first==src}.dup
++ r[0,3]=[id,loc,"pending"]
++ r[4,7]=[pre,out,*(["unknown"]*5)]
++ r[11,11]=["no","unknown","finite checks only",r[14],"-",probe,"probe-only","r#{rows.size+1}","M8.#{id}","withdraw on untracked mutation, lost branch or redefinition","-"]
++ rows<<r
++ changed<<r
++end
++add(rows,changed,"Scarp.hashInput","Parameters.private","scarp_project.rb:163","every nested hash argument covered including keywords","hold nonliteral hashes","batch/main/test/project_results_test.rb 1/3")
++add(rows,changed,"Scarp.hashLocal","Reassigned.loose","scarp_project.rb:475","all component types and aliases accounted for","hold loose reads","batch/hash.rb")
++rows.last[12,2]=["yes","conditional branch missed"]
++rows.last[17]="counterexample"
++raise unless rows.map(&:first).uniq.size==347 && rows.all?{_1.size==22}
++{"../ledger.tsv"=>rows,"changed.tsv"=>changed}.each{|path,rs|File.open(path,"w"){|f|f.puts header;rs.each{|row|f.puts row.join("\t")}}}
++p rows.group_by{_1[17]}.transform_values(&:size)
+diff --git a/verification/execution/m8/batch/env.sh b/verification/execution/m8/batch/env.sh
+new file mode 100644
+index 00000000..f306b06f
+--- /dev/null
++++ b/verification/execution/m8/batch/env.sh
+@@ -0,0 +1,8 @@
++dest=/workspace/.devtools/scarp032
++if ! test -d "$dest/gems/scarp-0.3.2-x86_64-linux-gnu";then
++ file=$(mktemp --suffix=.gem)
++ curl -fsSL https://rubygems.org/gems/scarp-0.3.2-x86_64-linux-gnu.gem -o "$file"
++ echo "ea592b5e07c44d9e23cd7a29074d0a41802e8cbe667ffc5c945271eab195072e  $file" | sha256sum -c -
++ gem install --local "$file" --install-dir "$dest" --ignore-dependencies --no-document
++fi
++export RUBYLIB="$dest/gems/scarp-0.3.2-x86_64-linux-gnu/lib:$RUBYLIB"
+diff --git a/verification/execution/m8/batch/fix.rb b/verification/execution/m8/batch/fix.rb
+new file mode 100644
+index 00000000..d46982e5
+--- /dev/null
++++ b/verification/execution/m8/batch/fix.rb
+@@ -0,0 +1,12 @@
++path="lib/sigfactory/workspace.rb"
++s=File.read("on/"+path)
++s.sub!("        checked.each do |path|\n          Outline.aliases", "        conflicts = Set.new\n        checked.each do |path|\n          Outline.aliases") or raise
++s.sub!(".each { |owner, name, singleton, copied| aliases[[owner, name, singleton]] = copied }",<<~'CODE'.strip.gsub("\n","\n          ")) or raise
++.each do |owner, name, singleton, copied|
++  key = [owner, name, singleton]
++  conflicts << key if aliases.key?(key) && aliases[key] != copied
++  aliases[key] = copied
++end
++CODE
++s.sub!("      in_blocks = checked.flat_map", "      conflicts.each { |key| aliases.delete(key) } if ENV[\"SIGFACTORY_OVERRIDES_ALIASES\"] == \"1\"\n      in_blocks = checked.flat_map") or raise
++File.write("fixed/"+path,s)
+diff --git a/verification/execution/m8/batch/hash.rb b/verification/execution/m8/batch/hash.rb
+new file mode 100644
+index 00000000..7504d953
+--- /dev/null
++++ b/verification/execution/m8/batch/hash.rb
+@@ -0,0 +1,31 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def built(x) = {"k"=>1,"v"=>x}
++   def alias_read(x); h={"k"=>1,"v"=>x}; k=h; k["v"]; end
++   def nested(x); h={"k"=>1,"v"=>x}; [h].first.fetch("v"); end
++   def direct(x) = {"k"=>1,"v"=>x}["v"]
++   def branch(x); h={"k"=>1,"v"=>(x || 2)}; h.fetch("v"); end
++   def conditional(x); h={"k"=>1,"v"=>(x ? x : 2)}; h.fetch("v"); end
++   def wrapped(x); {"k"=>1,"v"=>[x,2].first}.fetch("v"); end
++   def other(x); h={"k"=>1}; h["v"]=x; h.fetch("v"); end
++   def plain = {"k"=>1,"v"=>2}
++ end
++ SRC
++ eval(src)
++ p [:built,:alias_read,:nested,:direct].map{|m|Hidden.new.send(m,"s")}
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ raise unless text.lines.grep(/def (alias_read|built|direct|nested):.* -> untyped$/).size==4 && text.include?("::Hash[::String, ::Integer]")
++ raise unless [:alias_read,:direct,:nested].all? { |m| Hidden.new.send(m,"s")=="s" }
++ raise unless Hidden.new.conditional("s")=="s" && Hidden.new.other("s")=="s"
++ expected=ENV["SIGFACTORY_CHECKER"]=="scarp" && File.basename(Dir.pwd)=="main" ? "::Integer" : "untyped"
++ raise unless text.lines.grep(/def conditional:/).first.strip.end_with?("-> #{expected}") && text.match?(/def other:.* -> untyped$/)
++ puts text
++end
+diff --git a/verification/execution/m8/batch/hashfix.rb b/verification/execution/m8/batch/hashfix.rb
+new file mode 100644
+index 00000000..3901c5a7
+--- /dev/null
++++ b/verification/execution/m8/batch/hashfix.rb
+@@ -0,0 +1,24 @@
++path="lib/sigfactory/scarp_project.rb"
++s=File.read("main/"+path)
++s.sub!("        entries.map do |entry|\n          place =",<<~'CODE'.lines.map{|l|"        "+l}.join+"        entries.map do |entry|\n          place =") or raise
++unless containers.empty?
++  tree = Prism.parse_file(File.join(@root, path))
++  tree.value.breadth_first_search do |node|
++    if node.is_a?(Prism::LocalVariableWriteNode) && node.value.is_a?(Prism::HashNode)
++      uncertain = node.value.elements.any? do |e|
++        next false unless e.is_a?(Prism::AssocNode)
++        value = e.value
++        value = value.body.body.first while value.is_a?(Prism::ParenthesesNode) && value.body.is_a?(Prism::StatementsNode) && value.body.body.one?
++        next false unless value.is_a?(Prism::IfNode)
++        branches = [value.statements, value.subsequent&.statements]
++        branches.compact.any? { |arm| !self.class.literal?(arm.body.last) }
++      end
++      if uncertain
++        handed << [node.location.start_line, node.location.start_column]
++      end
++    end
++    false
++  end
++end
++CODE
++File.write("hashfix/"+path,s)
+diff --git a/verification/execution/m8/batch/memo.rb b/verification/execution/m8/batch/memo.rb
+new file mode 100644
+index 00000000..26d6a289
+--- /dev/null
++++ b/verification/execution/m8/batch/memo.rb
+@@ -0,0 +1,22 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def size = @size ||= 3
++   def weight = @weight ||= 3
++   def set; @weight="x"; end
++ end
++ SRC
++ eval(src)
++ obj=Hidden.new
++ obj.set; raise unless obj.size==3 && obj.weight=="x"
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ raise unless text.match?(/def size:.* -> ::Integer$/) && text.match?(/def weight:.* -> untyped$/)
++ puts text
++end
+diff --git a/verification/execution/m8/batch/reflect.rb b/verification/execution/m8/batch/reflect.rb
+new file mode 100644
+index 00000000..27772cd9
+--- /dev/null
++++ b/verification/execution/m8/batch/reflect.rb
+@@ -0,0 +1,24 @@
++require "active_record"
++require "sigfactory/reflect"
++require "tmpdir"
++ActiveRecord::Base.establish_connection(adapter:"sqlite3",database:":memory:")
++ActiveRecord::Base.connection.create_table(:trays){}
++Dir.mktmpdir do |root|
++ path="#{root}/tray.rb"
++ File.write(path,<<~SRC)
++ class Tray < ActiveRecord::Base
++   scope :empty_args, -> { where(*[]) }
++   scope :empty_keys, -> { where(**{}) }
++   scope :one, -> { where(id: 1) }
++   scope :scalar, -> { 7 }
++ end
++ SRC
++ load path
++ names=%w[empty_args empty_keys one scalar]
++ Sigfactory::Reflect::SCOPE_BODIES[Tray]=names.each_with_index.to_h{|n,i|[n,[path,i+2]]}
++ missing,known=Sigfactory::Reflect.unshown_scopes(Tray,names,root,[root])
++ p [missing.keys,known]
++ raise unless Tray.empty_args.is_a?(ActiveRecord::QueryMethods::WhereChain) && Tray.empty_keys.is_a?(ActiveRecord::QueryMethods::WhereChain)
++ raise unless known.include?("one") && missing.key?("scalar")
++ raise unless known.include?("empty_args")==!ENV.key?("FIX") && known.include?("empty_keys")==!ENV.key?("FIX")
++end
+diff --git a/verification/execution/m8/batch/run b/verification/execution/m8/batch/run
+new file mode 100644
+index 00000000..85a4160b
+--- /dev/null
++++ b/verification/execution/m8/batch/run
+@@ -0,0 +1,4 @@
++set -e
++cd "$(dirname "$0")/$1"
++shift
++ruby -rbundler -Ilib:test "$@"
+diff --git a/verification/execution/m8/batch/scope.rb b/verification/execution/m8/batch/scope.rb
+new file mode 100644
+index 00000000..87654507
+--- /dev/null
++++ b/verification/execution/m8/batch/scope.rb
+@@ -0,0 +1,23 @@
++require "active_record"
++require "sigfactory/scope_bodies"
++ActiveRecord::Base.establish_connection(adapter:"sqlite3",database:":memory:")
++ActiveRecord::Base.connection.create_table(:items){}
++ActiveRecord::Base.connection.create_table(:parts){_1.integer :item_id}
++class Item < ActiveRecord::Base
++ has_many :parts
++end
++class Part < ActiveRecord::Base;end
++cases=["where(*[])","where(**{})","order(:id).where(*[])","order(:id).where(**{})","where","where(*[{}])","where(nil,*[])","where(*[],id: 1)","where(**{},id:1)","where({})"]
++["not(id:1)","missing(:parts)","associated(:parts)"].each do |x|
++ ["where","order(:id).where","where(*[])","where(**{})"].each{|k|cases<<"#{k}.#{x}"}
++end
++cases.each_with_index do |expr,i|
++ text="scope :audit#{i}, -> { #{expr} }"
++ Item.class_eval(text)
++ r=Sigfactory::ScopeBodies.read(text,1,"audit#{i}")
++ value=Item.public_send("audit#{i}")
++ ok=r.reason.nil? && r.scopes.empty?
++ p [expr,ok,value.class.name]
++ raise expr if ok && !value.is_a?(ActiveRecord::Relation)
++ raise expr if i>=6 && i<10 && !ok
++end
+diff --git a/verification/execution/m8/batch/screen.rb b/verification/execution/m8/batch/screen.rb
+new file mode 100644
+index 00000000..c2955bff
+--- /dev/null
++++ b/verification/execution/m8/batch/screen.rb
+@@ -0,0 +1,21 @@
++require "steep"
++require "sigfactory/workspace"
++include Sigfactory
++%w[lb wb].each do |id|
++ sources=Dir["../gate/data/#{id}/{app,lib,test,spec}/**/*.rb"]
++ raise if sources.empty?
++ aliases=[]
++ defs=Hash.new(0)
++ sources.each do |file|
++  src=File.read(file)
++  aliases.concat(Outline.aliases(src))
++  tree=Prism.parse(src)
++  raise file unless tree.success?
++  tree.value.breadth_first_search do |n|
++   defs[n.name]+=1 if n.is_a?(Prism::DefNode)
++   false
++  end
++ end
++ conflicts=aliases.group_by{_1.first(3)}.count{|_,xs|xs.map(&:last).uniq.size>1}
++ p [id,sources.size,defs[:to_param],defs[:perform],aliases.size,conflicts]
++end

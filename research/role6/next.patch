@@ -1,0 +1,848 @@
+diff --git a/verification/execution/m8/next/Effects.lean b/verification/execution/m8/next/Effects.lean
+new file mode 100644
+index 00000000..71189fe7
+--- /dev/null
++++ b/verification/execution/m8/next/Effects.lean
+@@ -0,0 +1,75 @@
++import Audit
++open Body
++namespace Audit.Effects
++
++-- A shadowing method changes the effective implementation, even if the
++-- body of the method inherited before installation stays identical.
++abbrev Lookup := Nat → Nat → V
++def install (old : Lookup) (host selector : Nat) (result : V) : Lookup :=
++  fun h s => if h = host ∧ s = selector then result else old h s
++
++theorem transfer (old : Lookup) (host selector h s : Nat) (v : V) (T : TypeSet)
++    (prior : T (old h s)) (recheck : h = host → s = selector → T v) :
++    T (install old host selector v h s) := by
++  unfold install
++  split
++  · rename_i hit
++    exact recheck hit.1 hit.2
++  · exact prior
++
++theorem shadowMiss (old : Lookup) (h s : Nat) :
++    ¬ ∃ b, install old h s (.str "changed") h s = .bool b := by
++  simp [install]
++
++abbrev Heap := Nat → List V
++def push (heap : Heap) (receiver : Nat) (v : V) : Heap :=
++  fun i => if i = receiver then heap i ++ [v] else heap i
++
++def tapPush (heap : Heap) (receiver : Nat) (v : V) :=
++  (receiver, push heap receiver v)
++
++theorem tapLast (heap : Heap) (receiver : Nat) (v : V) :
++    let out := tapPush heap receiver v
++    (out.2 out.1).getLast? = some v := by
++  simp [tapPush,push]
++
++theorem tapPreserves (heap : Heap) (reader aliasId : Nat) (v : V) (T : TypeSet)
++    (base : ∀ a ∈ heap reader, T a) :
++    (∀ a ∈ (tapPush heap aliasId v).2 reader, T a) ↔
++      (reader = aliasId → T v) := by
++  by_cases h : reader = aliasId
++  · subst aliasId
++    simp [tapPush,push]
++    constructor
++    · intro all
++      exact all v (Or.inr rfl)
++    · intro ok a ha
++      rcases ha with mem | rfl
++      · exact base a mem
++      · exact ok
++  · simp [tapPush,push,h]
++    exact base
++
++#print axioms transfer
++#print axioms shadowMiss
++#print axioms tapLast
++#print axioms tapPreserves
++end Audit.Effects
++
++namespace Audit.Effects
++abbrev Target := Nat × Nat
++
++def reviewed (chain : List Target) (hit : Target) := hit ∈ chain
++
++theorem ownerAlone : (1 : Nat) ∈ ([(1, 2)] : List Target).map Prod.fst ∧
++    ¬ reviewed [(1,2)] (1,3) := by simp [reviewed]
++
++theorem checkedLookup (chain : List Target) (hit : Target)
++    (result : Target → V) (T : TypeSet)
++    (known : ∀ p ∈ chain, T (result p))
++    (resolved : reviewed chain hit) : T (result hit) :=
++  known hit resolved
++
++#print axioms ownerAlone
++#print axioms checkedLookup
++end Audit.Effects
+diff --git a/verification/execution/m8/next/NOTES.md b/verification/execution/m8/next/NOTES.md
+new file mode 100644
+index 00000000..736b03cd
+--- /dev/null
++++ b/verification/execution/m8/next/NOTES.md
+@@ -0,0 +1,17 @@
++# Incremental review
++
++Run bash next/check.sh from the audit directory. Use a disposable unpacking.
++The root scripts are the previous snapshot. Running the previous run.sh
++rewrites the baseline ledger. The incremental suite regenerates the new one
++from next/a91293ad.tsv and the changed files in next/current.
++next/HEAD pins the code under audit. The individual review directories
++are separate patch overlays, not the integrated product. Probe scripts use
++the real plain-gem CLI on synthetic source and require that the two
++counterexamples reproduce. They should fail once fixed.
++The peer table records reported observations, not additional local tests.
++Only the two selectors withdrawn in the immediate-send change lose their
++old evidence. Other rows keep the older observations unless explicitly
++rechecked. The two new model lemmas about dispatch and two about tap do not
++prove extraction correctness. Revoke the first transfer if the host or
++selector can change. Revoke a container invariant on a possible alias write
++unless the written value also satisfies the invariant.
+diff --git a/verification/execution/m8/next/alias_test.rb b/verification/execution/m8/next/alias_test.rb
+new file mode 100644
+index 00000000..2a0f0e5c
+--- /dev/null
++++ b/verification/execution/m8/next/alias_test.rb
+@@ -0,0 +1,94 @@
++require_relative "alias/lib/sigfactory/changed_reads"
++require_relative "alias/lib/sigfactory/guarded"
++require "active_record"
++include Sigfactory
++ActiveRecord::Base.establish_connection(adapter:"sqlite3",database:":memory:")
++ActiveRecord::Base.connection.create_table(:examples){ |t| t.string :name }
++class Example < ActiveRecord::Base; end
++["x.name = nil", "y.name = nil","x.reload"].each do |operation|
++  text=<<~SRC
++    def probe(x)
++      y=x
++      return unless x.name
++      #{operation}
++      x.name.length
++    end
++  SRC
++  calls=[3,5].map { |i| Parameters::Call.new("x.rb",i,"name","typed","x","::Example",["::Example#name"],[],{},nil) }
++  calls << Parameters::Call.new("x.rb",5,"length","typed","x.name","::String",["::String#length"],[],{},nil)
++  answer=ChangedReads.of({"x.rb"=>text},calls,Set["::Example#name"],Set.new)
++  eval(text)
++  x=Example.create!(name:(operation=="x.reload" ? nil : "x"))
++  x.name="x"
++  actual=begin;probe(x);rescue NoMethodError=>e;e.name;end
++  p [operation,answer,actual]
++end
++text=<<~SRC
++  class G
++    def fail = nil
++    def get
++      return @x if @x
++      fail
++      @x
++    end
++  end
++SRC
++p Guarded.notes({"x.rb"=>text},[],[["::G","@x","::Integer | nil"]])
++require_relative "alias/lib/sigfactory/view_variables"
++require "action_controller"
++require "tmpdir"
++source=<<~SRC
++  class HaltViewController < ActionController::Base
++    def head(*) = nil
++    def index
++      return head(:ok) if params[:skip]
++      @x=1
++    end
++  end
++SRC
++eval(source)
++code=Assigned::Code.new({"a.rb"=>source})
++owner="::HaltViewController"
++ctrl=Struct.new(:name,:callbacks).new(owner,[])
++d=ViewVariables::Decision.allocate
++d.instance_variable_set(:@code,code)
++d.instance_variable_set(:@facts,Struct.new(:controllers).new([]))
++found=code.find(owner,:index).last
++v=d.send(:written_at,ctrl,"index",found,[],true,"@x")
++Dir.mktmpdir do |dir|
++  Dir.mkdir("#{dir}/halt_view")
++  File.write("#{dir}/halt_view/index.html.erb","<%= @x.inspect %>")
++  HaltViewController.prepend_view_path(dir)
++  p [:implicit,v,HaltViewController.action(:index).call(Rack::MockRequest.env_for("/?skip=1")).last.each.to_a]
++end
++class ExampleHolder
++  attr_reader :record
++  def initialize(record) = @record=record
++  delegate :name, to: :@record, allow_nil: true
++end
++var=Results::Variable.new("::ExampleHolder","@record","::Example | nil",nil)
++vars={["::ExampleHolder","@record"]=>var}
++ask=Results::Decision.new("::ExampleHolder","name",false,nil,nil,false)
++via=Results::Delegation.new(ask.owner,ask.name,"name","@record",true)
++raise unless Results.reader(ask,"@record",vars)==[var.type,nil]
++decided=Results.delegated(ask,via,{},vars,Set.new,{["::Example","name"]=>"::String | nil"})
++raise unless decided.type=="::String | nil"
++raise unless [nil,Example.new(name:"s")].map { ExampleHolder.new(_1).name }==[nil,"s"]
++puts "delegate and attribute reader nullable"
++require_relative "alias/lib/sigfactory/signatures"
++module Sharing
++  extend ActiveSupport::Concern
++  class_methods do
++    def own = self
++  end
++end
++class East < Example; include Sharing; end
++class West < Example; include Sharing; end
++members=[West,East].map { |k| Struct.new(:name,:kind,:extends).new(k.name,"class",["Sharing::ClassMethods"]) }
++writer=Signatures::Writer.allocate
++facts=Struct.new(:namespaces,:patches).new(members,[])
++writer.instance_variable_set(:@facts,facts)
++raise unless writer.extenders("Sharing::ClassMethods")==[East.own.name,West.own.name]
++facts.patches << members.first
++raise if writer.extenders("Sharing::ClassMethods")
++puts "class methods: two hosts, patch revoked"
+diff --git a/verification/execution/m8/next/audit.rb b/verification/execution/m8/next/audit.rb
+new file mode 100644
+index 00000000..c162bc60
+--- /dev/null
++++ b/verification/execution/m8/next/audit.rb
+@@ -0,0 +1,18 @@
++require_relative "current/reassigned"
++require_relative "current/results"
++include Sigfactory
++r=Reassigned
++q=r.scan("def f(a); x=1; x=2; a.each{|v|x=v}; x; end").checks.fetch(0)
++[["::Integer","::Integer",true],["::String","::Integer",false],["::Integer","untyped",false],["::Integer",nil,false]].each do |middle,last,expected|
++  table={}
++  [q.first,*q.same,*q.again].zip(["::Integer",middle,last]).each do |loc,t|
++    table[[loc.line,loc.column]]=r::LocalWrite.new("t",loc.line,loc.column,"x",t) if t
++  end
++  raise unless r.followed([q],table,Set.new).any? == expected
++  raise if r.followed([q],table,Set[1]).any?
++end
++m=Results::Method.new("T","v",false,false,false,[],"Lib")
++site=Results::Result.new(path:"f",line:1,owner:"T",name:"v",singleton:false,body:"::String",body_text:"x",returns:[])
++raise if Results.verdict(m,[site],Set.new).first
++raise unless Results.verdict(m.with(library:nil),[site],Set.new).first=="::String"
++puts "reassigned 8, override 2"
+diff --git a/verification/execution/m8/next/check.sh b/verification/execution/m8/next/check.sh
+new file mode 100644
+index 00000000..b38a7c8d
+--- /dev/null
++++ b/verification/execution/m8/next/check.sh
+@@ -0,0 +1,37 @@
++set -euo pipefail
++cd "$(dirname "$0")"
++ruby audit.rb
++ruby ../dynamic.rb next/current/parameters
++bash run shadow test/plain_shadow_test.rb
++bash run shadow probe.rb
++bash run flow test/collection_flow_test.rb
++bash run flow probe.rb
++bash run alias test/changed_reads_test.rb
++ruby alias_test.rb
++bash run review test/plain_dependency_test.rb
++bash run review test/plain_ancestors_test.rb
++bash run review test/plain_project_test.rb -n '/module_mixed|signature_directory/'
++bash run loop test/project_results_test.rb -n '/partial_results|one_rejected/'
++bash run core test/project_results_test.rb -n /hidden_normal_exits/
++bash run core probe.rb
++export LEAN_PATH=..:../lean
++lean Effects.lean
++ruby refresh.rb
++lean Rows.lean
++ruby h6.rb
++ruby h6module.rb
++bash run fixed29 test/plain_shadow_test.rb
++bash run fixed29 probe.rb
++bash run fixed29 variant.rb
++bash run fixed11 test/collection_flow_test.rb
++bash run fixed11 probe.rb
++bash run fixed11 variant.rb
++bash run write test/project_results_test.rb -n '/partial_results|one_rejected/'
++ruby merged_class.rb
++ruby merged.rb
++bash run final29 test/plain_shadow_test.rb
++bash run final11 test/collection_flow_test.rb
++for d in final29 final11;do
++  bash run "$d" probe.rb
++  bash run "$d" variant.rb
++done
+diff --git a/verification/execution/m8/next/core/probe.rb b/verification/execution/m8/next/core/probe.rb
+new file mode 100644
+index 00000000..f7d4f674
+--- /dev/null
++++ b/verification/execution/m8/next/core/probe.rb
+@@ -0,0 +1,18 @@
++require "sigfactory"
++klass=Class.new do
++ def probe
++   loop { raise StopIteration }
++   self
++ end
++ def eigen(x)
++   class << x; self; end
++ end
++end
++x=klass.new
++raise unless x.probe.equal?(x) && x.eigen(x).equal?(x.singleton_class)
++pjt=Sigfactory::Project.allocate
++{"loop { raise StopIteration }; self"=>true, "class << x; self; end"=>true, "1"=>false}.each do |text,want|
++ node=Steep::Source.new_parser.parse(Parser::Source::Buffer.new("x.rb",1,source:text))
++ raise text unless pjt.send(:hidden_exit?,node,->(n){ n.type==:block })==want
++end
++puts "MRI 2, selector 3"
+diff --git a/verification/execution/m8/next/final11/probe.rb b/verification/execution/m8/next/final11/probe.rb
+new file mode 100644
+index 00000000..6e8ee21f
+--- /dev/null
++++ b/verification/execution/m8/next/final11/probe.rb
+@@ -0,0 +1,26 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def add(x)
++     scopes.tap { |a| a << x }
++   end
++   def last = scopes.last
++   private
++   def scopes
++     @scopes ||= [nil]
++   end
++ end
++ SRC
++ eval(src)
++ x=Hidden.new; x.add(42);p x.last
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ puts text
++ raise unless x.last==42 && text.match?(/def last: .* -> untyped$/)
++end
+diff --git a/verification/execution/m8/next/final11/variant.rb b/verification/execution/m8/next/final11/variant.rb
+new file mode 100644
+index 00000000..75f82d30
+--- /dev/null
++++ b/verification/execution/m8/next/final11/variant.rb
+@@ -0,0 +1,27 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def add(x)
++     scopes.itself << x
++   end
++   def last = scopes.last
++   private
++   def scopes
++     @scopes ||= [nil]
++   end
++ end
++ SRC
++ eval(src)
++ x=Hidden.new; x.add(42);p x.last
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ puts text
++ raise unless text.match?(/def last: .* -> untyped$/)
++
++end
+diff --git a/verification/execution/m8/next/final29/probe.rb b/verification/execution/m8/next/final29/probe.rb
+new file mode 100644
+index 00000000..380840b2
+--- /dev/null
++++ b/verification/execution/m8/next/final29/probe.rb
+@@ -0,0 +1,24 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def result(x)
++     self == x
++   end
++ end
++ Hidden.class_eval do
++   define_method(:==) { |x| "changed" }
++ end
++ SRC
++ eval(src)
++ p Hidden.new.result(1)
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ puts text
++ raise unless Hidden.new.result(1)=="changed" && text.match?(/def result: .* -> untyped$/)
++end
+diff --git a/verification/execution/m8/next/final29/variant.rb b/verification/execution/m8/next/final29/variant.rb
+new file mode 100644
+index 00000000..0f0e88e3
+--- /dev/null
++++ b/verification/execution/m8/next/final29/variant.rb
+@@ -0,0 +1,26 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def result(x)
++     self == x
++   end
++ end
++ AliasHost = Hidden
++ AliasHost.class_eval do
++   define_method(:==) { |x| "changed" }
++ end
++ SRC
++ eval(src)
++ p Hidden.new.result(1)
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ puts text
++ raise unless text.match?(/def result: .* -> untyped$/)
++
++end
+diff --git a/verification/execution/m8/next/fixed11/probe.rb b/verification/execution/m8/next/fixed11/probe.rb
+new file mode 100644
+index 00000000..6e8ee21f
+--- /dev/null
++++ b/verification/execution/m8/next/fixed11/probe.rb
+@@ -0,0 +1,26 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def add(x)
++     scopes.tap { |a| a << x }
++   end
++   def last = scopes.last
++   private
++   def scopes
++     @scopes ||= [nil]
++   end
++ end
++ SRC
++ eval(src)
++ x=Hidden.new; x.add(42);p x.last
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ puts text
++ raise unless x.last==42 && text.match?(/def last: .* -> untyped$/)
++end
+diff --git a/verification/execution/m8/next/fixed11/variant.rb b/verification/execution/m8/next/fixed11/variant.rb
+new file mode 100644
+index 00000000..88042684
+--- /dev/null
++++ b/verification/execution/m8/next/fixed11/variant.rb
+@@ -0,0 +1,27 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def add(x)
++     scopes.itself << x
++   end
++   def last = scopes.last
++   private
++   def scopes
++     @scopes ||= [nil]
++   end
++ end
++ SRC
++ eval(src)
++ x=Hidden.new; x.add(42);p x.last
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ puts text
++ raise unless text.match?(/def last: .* -> nil$/)
++
++end
+diff --git a/verification/execution/m8/next/fixed29/probe.rb b/verification/execution/m8/next/fixed29/probe.rb
+new file mode 100644
+index 00000000..380840b2
+--- /dev/null
++++ b/verification/execution/m8/next/fixed29/probe.rb
+@@ -0,0 +1,24 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def result(x)
++     self == x
++   end
++ end
++ Hidden.class_eval do
++   define_method(:==) { |x| "changed" }
++ end
++ SRC
++ eval(src)
++ p Hidden.new.result(1)
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ puts text
++ raise unless Hidden.new.result(1)=="changed" && text.match?(/def result: .* -> untyped$/)
++end
+diff --git a/verification/execution/m8/next/fixed29/variant.rb b/verification/execution/m8/next/fixed29/variant.rb
+new file mode 100644
+index 00000000..9cc72888
+--- /dev/null
++++ b/verification/execution/m8/next/fixed29/variant.rb
+@@ -0,0 +1,26 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def result(x)
++     self == x
++   end
++ end
++ AliasHost = Hidden
++ AliasHost.class_eval do
++   define_method(:==) { |x| "changed" }
++ end
++ SRC
++ eval(src)
++ p Hidden.new.result(1)
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ puts text
++ raise unless text.match?(/def result: .* -> bool$/)
++
++end
+diff --git a/verification/execution/m8/next/flow/probe.rb b/verification/execution/m8/next/flow/probe.rb
+new file mode 100644
+index 00000000..9c9e4088
+--- /dev/null
++++ b/verification/execution/m8/next/flow/probe.rb
+@@ -0,0 +1,26 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def add(x)
++     scopes.tap { |a| a << x }
++   end
++   def last = scopes.last
++   private
++   def scopes
++     @scopes ||= [nil]
++   end
++ end
++ SRC
++ eval(src)
++ x=Hidden.new; x.add(42);p x.last
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ puts text
++ raise unless x.last==42 && text.match?(/def last: .* -> nil$/)
++end
+diff --git a/verification/execution/m8/next/h6.rb b/verification/execution/m8/next/h6.rb
+new file mode 100644
+index 00000000..8f309348
+--- /dev/null
++++ b/verification/execution/m8/next/h6.rb
+@@ -0,0 +1,29 @@
++require "action_controller"
++require "action_controller/railtie";ActionController::Base
++require_relative "redirect/lib/sigfactory/contracts"
++require_relative "redirect/lib/sigfactory/definitions"
++require_relative "redirect/lib/sigfactory/signatures"
++include Sigfactory
++specs=Contracts.read(File.read("redirect/lib/sigfactory/contracts.json"))
++members=specs.flat_map(&:typed).select { !_1.calls.empty? }
++raise unless members.map(&:name).sort==%w[redirect_back_or_to redirect_to]
++def check(members)
++  writer=Signatures::Writer.allocate
++  rows=Definitions.typed([{"owner"=>"ActionController::Instrumentation","name"=>"redirect_to"},{"owner"=>"ActionController::Redirecting","name"=>"_extract_redirect_to_status"}],Dir.pwd)
++  answers=rows.map { |r| Facts::TypedMethod.new(**r.merge(ahead:r[:ahead].map { Facts::Ahead.new(**_1) })) }
++  p rows.map { _1[:ahead] }
++  members.map { |m| !!writer.send(:displaced_call,m,answers) }
++end
++raise unless check(members)==[false,false]
++class C < ActionController::Base
++ private
++ def _extract_redirect_to_status(*) = "302"
++end
++raise unless check(members)==[true,true]
++members.each do |m|
++ c=C.new
++ c.set_request! ActionDispatch::TestRequest.create
++ c.set_response! ActionDispatch::Response.new
++ raise unless c.public_send(m.name,"/login")=="302"
++end
++puts "H6 2 kept, 2 revoked, 2 MRI"
+diff --git a/verification/execution/m8/next/h6module.rb b/verification/execution/m8/next/h6module.rb
+new file mode 100644
+index 00000000..ea57ecd1
+--- /dev/null
++++ b/verification/execution/m8/next/h6module.rb
+@@ -0,0 +1,30 @@
++require "action_controller"
++require "action_controller/railtie";ActionController::Base
++require_relative "redirect/lib/sigfactory/contracts"
++require_relative "redirect/lib/sigfactory/definitions"
++require_relative "redirect/lib/sigfactory/signatures"
++include Sigfactory
++specs=Contracts.read(File.read("redirect/lib/sigfactory/contracts.json"))
++members=specs.flat_map(&:typed).select { !_1.calls.empty? }
++raise unless members.map(&:name).sort==%w[redirect_back_or_to redirect_to]
++def check(members)
++  writer=Signatures::Writer.allocate
++  rows=Definitions.typed([{"owner"=>"ActionController::Instrumentation","name"=>"redirect_to"},{"owner"=>"ActionController::Redirecting","name"=>"_extract_redirect_to_status"}],Dir.pwd)
++  answers=rows.map { |r| Facts::TypedMethod.new(**r.merge(ahead:r[:ahead].map { Facts::Ahead.new(**_1) })) }
++  p rows.map { _1[:ahead] }
++  members.map { |m| !!writer.send(:displaced_call,m,answers) }
++end
++raise unless check(members)==[false,false]
++module ActionController::Instrumentation
++  private
++  def _extract_redirect_to_status(*) = "302"
++end
++class C < ActionController::Base;end
++p check(members)
++members.each do |m|
++ c=C.new
++ c.set_request! ActionDispatch::TestRequest.create
++ c.set_response! ActionDispatch::Response.new
++ p [m.name,c.public_send(m.name,"/login")]
++end
++raise unless check(members)==[false,false]
+diff --git a/verification/execution/m8/next/merged.rb b/verification/execution/m8/next/merged.rb
+new file mode 100644
+index 00000000..693f8422
+--- /dev/null
++++ b/verification/execution/m8/next/merged.rb
+@@ -0,0 +1,30 @@
++require "action_controller"
++require "action_controller/railtie";ActionController::Base
++require_relative "current/contracts"
++require_relative "current/definitions"
++require_relative "current/signatures"
++include Sigfactory
++specs=Contracts.read(File.read("current/contracts.json"))
++members=specs.flat_map(&:typed).select { !_1.calls.empty? }
++raise unless members.map(&:name).sort==%w[redirect_back_or_to redirect_to]
++def check(members)
++  writer=Signatures::Writer.allocate
++  rows=Definitions.typed([{"owner"=>"ActionController::Instrumentation","name"=>"redirect_to"},{"owner"=>"ActionController::Redirecting","name"=>"_extract_redirect_to_status"}],Dir.pwd)
++  answers=rows.map { |r| Facts::TypedMethod.new(**r.merge(ahead:r[:ahead].map { Facts::Ahead.new(**_1) })) }
++  p rows.map { _1[:ahead] }
++  members.map { |m| !!writer.send(:displaced_call,m,answers) }
++end
++raise unless check(members)==[false,false]
++module ActionController::Instrumentation
++  private
++  def _extract_redirect_to_status(*) = "302"
++end
++class C < ActionController::Base;end
++p check(members)
++members.each do |m|
++ c=C.new
++ c.set_request! ActionDispatch::TestRequest.create
++ c.set_response! ActionDispatch::Response.new
++ p [m.name,c.public_send(m.name,"/login")]
++end
++raise unless check(members)==[false,false]
+diff --git a/verification/execution/m8/next/merged_class.rb b/verification/execution/m8/next/merged_class.rb
+new file mode 100644
+index 00000000..6638bcec
+--- /dev/null
++++ b/verification/execution/m8/next/merged_class.rb
+@@ -0,0 +1,29 @@
++require "action_controller"
++require "action_controller/railtie";ActionController::Base
++require_relative "current/contracts"
++require_relative "current/definitions"
++require_relative "current/signatures"
++include Sigfactory
++specs=Contracts.read(File.read("current/contracts.json"))
++members=specs.flat_map(&:typed).select { !_1.calls.empty? }
++raise unless members.map(&:name).sort==%w[redirect_back_or_to redirect_to]
++def check(members)
++  writer=Signatures::Writer.allocate
++  rows=Definitions.typed([{"owner"=>"ActionController::Instrumentation","name"=>"redirect_to"},{"owner"=>"ActionController::Redirecting","name"=>"_extract_redirect_to_status"}],Dir.pwd)
++  answers=rows.map { |r| Facts::TypedMethod.new(**r.merge(ahead:r[:ahead].map { Facts::Ahead.new(**_1) })) }
++  p rows.map { _1[:ahead] }
++  members.map { |m| !!writer.send(:displaced_call,m,answers) }
++end
++raise unless check(members)==[false,false]
++class C < ActionController::Base
++ private
++ def _extract_redirect_to_status(*) = "302"
++end
++raise unless check(members)==[true,true]
++members.each do |m|
++ c=C.new
++ c.set_request! ActionDispatch::TestRequest.create
++ c.set_response! ActionDispatch::Response.new
++ raise unless c.public_send(m.name,"/login")=="302"
++end
++puts "H6 2 kept, 2 revoked, 2 MRI"
+diff --git a/verification/execution/m8/next/refresh.rb b/verification/execution/m8/next/refresh.rb
+new file mode 100644
+index 00000000..e530ece5
+--- /dev/null
++++ b/verification/execution/m8/next/refresh.rb
+@@ -0,0 +1,79 @@
++require "digest"
++require "json"
++sha=File.read("HEAD").strip
++specs=JSON.parse(File.read("current/contracts.json"))["contracts"]
++locations=File.readlines("current/contracts.json").each_with_index.filter_map { |l,i| i+1 if l.start_with?("      \"name\": ") }
++baseline=File.readlines("a91293ad.tsv",chomp:true)
++rules=File.readlines("../families.psv",chomp:true).map { _1.split("|") }.to_h { |id,file,needle,*| [id,[file,needle]] }
++rules["Results.override"]=["signatures","library = nil if library && how"]
++updates={
++ "Parameters.public"=>["immediate and deferred names must retain every feasible caller","dynamic.rb:main splat/handle refused, zero-arg control kept"],
++ "Parameters.dynamic"=>["method handles retain unknown argument counts, ordinary direct sends preserve arity","dynamic.rb:main splat/handle refused, zero-arg control kept"],
++ "Reassigned"=>["same-type writes known, repeated writes covered, no reported diagnostics","audit.rb:8 checks incl missing and diagnostic"],
++ "Results.override"=>["library answer and contract lookup complete for each effective owner","audit.rb:library hold and body control"]
++}
++File.open("../ledger.tsv","w") do |out|
++ File.open("changed.tsv","w") do |changes|
++  head=baseline.shift
++  [changes,out].each { _1.puts head }
++  baseline.each do |line|
++    row=line.split("\t",-1)
++    id=row.first
++    row[14]=sha
++    if id.start_with?("Contract.")
++      idx=id.split(".")[1].to_i-1
++      row[1]="contracts.json:#{locations.fetch(idx)}"
++      if [6,7,8].include?(idx)
++        spec=specs.fetch(idx)
++        row[4]=row[4].split(" / ").first+" / "+spec["assumed"].join(" / ")
++        if idx>6
++          row[4]+=" / exact helper identity even inside previously reviewed modules"
++          row[13]="merged.rb:Instrumentation helper"
++          row[16]="class override withdrawn, module override not withdrawn"
++          row[15]+=";Effects.ownerAlone,checkedLookup"
++        end
++        changes.puts row.join("\t")
++      end
++    end
++    if rules.key?(id)
++      file,needle=rules.fetch(id)
++      line_no=File.readlines("current/#{file}.rb").index { _1.include?(needle) }
++      raise id unless line_no
++      row[1]="#{file}.rb:#{line_no+1}"
++    end
++    if updates.key?(id)
++      row[4],row[16]=updates.fetch(id)
++      row[12]="unknown"
++      row[13]="not established"
++      row[17]="probe-only"
++      changes.puts row.join("\t")
++    end
++    out.puts row.join("\t")
++  end
++ end
++end
++rows=File.readlines("../ledger.tsv",chomp:true).drop(1).map { _1.split("\t",-1) }
++additional=[
++ ["Plain.objectMixin","signatures.rb","under_object =","include,prepend","module self remains valid under Object ancestry and no unknown host","BasicObject","ancestor cycle and retained includes"],
++ ["Plain.externalRBS","project.rb","def external_signatures","@unknown","external signatures truthful and matched by target, group, file and digest","external declaration","changed and removed constant"],
++ ["Plain.cache","workspace.rb","checked + project.dependency_signatures","@unknown","signature content or path change invalidates cached decisions","recomputed result","same directory and changed file"]
++]
++File.open("../ledger.tsv","a") do |out|
++ File.open("changed.tsv","a") do |changes|
++  additional.each_with_index do |(name,file,anchor,sel,pre,type,probe),i|
++    loc=File.readlines("current/#{file}").index { _1.include?(anchor) }+1
++    counts=sel=="@unknown" ? ["NA"]*5 : rows.find { _1[2]==sel }.slice(6,5)
++    row=[name,"#{file}:#{loc}",sel,"dispatch",pre,type,*counts,"no","unknown","not established",sha,"-",probe,"probe-only","r#{rows.size+i+1}","M8."+name,"withdraw on source, ancestry or external signature change","-"]
++    [out,changes].each { _1.puts row.join("\t") }
++  end
++ end
++end
++File.open("Rows.lean","w") do |f|
++ f.puts "import Audit","namespace Audit.Current"
++ File.readlines("../ledger.tsv",chomp:true).drop(1).each do |l|
++   r=l.split("\t",-1)
++   raise r.first unless r.size==22
++   f.puts "-- #{r[0]}: #{r[4]}","def #{r[18]} (facts : Facts) : Prop := Premise facts .#{r[3]}"
++ end
++ f.puts "end Audit.Current"
++end
+diff --git a/verification/execution/m8/next/run b/verification/execution/m8/next/run
+new file mode 100644
+index 00000000..85a4160b
+--- /dev/null
++++ b/verification/execution/m8/next/run
+@@ -0,0 +1,4 @@
++set -e
++cd "$(dirname "$0")/$1"
++shift
++ruby -rbundler -Ilib:test "$@"
+diff --git a/verification/execution/m8/next/shadow/probe.rb b/verification/execution/m8/next/shadow/probe.rb
+new file mode 100644
+index 00000000..40301a01
+--- /dev/null
++++ b/verification/execution/m8/next/shadow/probe.rb
+@@ -0,0 +1,24 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def result(x)
++     self == x
++   end
++ end
++ Hidden.class_eval do
++   define_method(:==) { |x| "changed" }
++ end
++ SRC
++ eval(src)
++ p Hidden.new.result(1)
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ puts text
++ raise unless Hidden.new.result(1)=="changed" && text.match?(/def result: .* -> bool$/)
++end

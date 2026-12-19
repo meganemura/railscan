@@ -1,0 +1,486 @@
+diff --git a/verification/execution/m8/gate/Block.lean b/verification/execution/m8/gate/Block.lean
+new file mode 100644
+index 00000000..b9dd700d
+--- /dev/null
++++ b/verification/execution/m8/gate/Block.lean
+@@ -0,0 +1,54 @@
++import Body
++open Body
++namespace Block
++abbrev Out := Except Body.Exit V
++
++-- Forwarders preserve a nonlocal exit. Only the originating send catches it.
++def forward (tail : V) : Out → Out
++  | .ok _ => .ok tail
++  | .error e => .error e
++
++def origin : Out → Out
++  | .error (.brk v) => .ok v
++  | other => other
++
++def invoke : Out → Out
++  | .error (.next v) => .ok v
++  | other => other
++
++def chain (tails : List V) (v : Out) := tails.foldl (fun a t => forward t a) v
++
++theorem escape (tails : List V) (x : V) :
++    chain tails (.error (.brk x)) = .error (.brk x) := by
++  induction tails with
++  | nil => rfl
++  | cons h t ih => exact ih
++
++theorem carried (tails : List V) (x : V) :
++    origin (chain tails (invoke (.error (.brk x)))) = .ok x := by
++  change origin (chain tails (.error (.brk x))) = _
++  rw [escape]
++  rfl
++
++theorem normalNext (x tail : V) :
++    origin (forward tail (invoke (.error (.next x)))) = .ok tail := rfl
++
++-- Constant body outcome on every iteration, standard Array dispatch.
++def each (arr : List V) (body : Out) : Out :=
++  match arr with
++  | [] => .ok (.array [])
++  | _ :: _ => origin (forward (.array arr) (invoke body))
++
++theorem firstBreak (x head : V) (rest : List V) :
++    each (head :: rest) (.error (.brk x)) = .ok x := rfl
++
++theorem bareMiss (v : V) : each [v] (.error (.brk .null)) ≠ .ok (.array [v]) := by
++  intro h
++  cases h
++
++#print axioms escape
++#print axioms carried
++#print axioms normalNext
++#print axioms firstBreak
++#print axioms bareMiss
++end Block
+diff --git a/verification/execution/m8/gate/break.rb b/verification/execution/m8/gate/break.rb
+new file mode 100644
+index 00000000..253e6f61
+--- /dev/null
++++ b/verification/execution/m8/gate/break.rb
+@@ -0,0 +1,34 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def bare = [1].each { break }
++   def rev = [1].reverse_each { break }
++   def carried = [1].each { break "s" }
++   def normal = [1].each { next }
++   def nested = [1].each { [2].each { break } }
++   def looped = [1].each { while true; break; end }
++   def send_it; x=[1].each { break }; accept(x); end
++   private def accept(v) = v
++   def copied; x=[1].each { break }; x; end
++   def init; @a=[1].each { break }; end
++   def read = @a
++ end
++ SRC
++ eval(src)
++ obj=Hidden.new
++ p [:bare,:rev,:carried,:normal,:copied,:init,:read].map{|k|obj.send(k)}
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ raise unless [:bare,:rev,:copied,:init,:read,:send_it].all? { |k| obj.send(k).nil? } && obj.carried=="s"
++ [:nested,:looped,:normal].each { |k| raise unless obj.send(k)==[1] && text.match?(/def #{k}:.* -> ::Array/) }
++ expected=File.basename(Dir.pwd)=="main" ? "::Array[::Integer]" : "untyped"
++ [:bare,:rev,:carried,:copied,:init,:accept,:send_it].each { |k| raise k.to_s unless text.lines.grep(/def #{k}:/).fetch(0).strip.end_with?("-> #{expected}") }
++ raise unless text.include?("accept: (#{expected} v)")
++ puts File.read("#{root}/sig/sigfactory/hidden.rbs")
++end
+diff --git a/verification/execution/m8/gate/check.sh b/verification/execution/m8/gate/check.sh
+new file mode 100644
+index 00000000..c51bcbfc
+--- /dev/null
++++ b/verification/execution/m8/gate/check.sh
+@@ -0,0 +1,14 @@
++set -eu
++cd "$(dirname "$0")"
++bash run v11 test/scope_bodies_test.rb
++ruby -Iv11/lib scope.rb
++FIX=1 ruby -Iv11/lib reflect.rb
++bash run h10 test/plain_literal_shadow_test.rb
++bash run h10 test/plain_shadow_test.rb
++for f in input memo forward break;do bash run main "../$f.rb";done
++ruby patch.rb
++bash run trial ../break.rb
++ruby origin.rb
++(cd ../lean;lean -o SourceExits.olean SourceExits.lean;LEAN_PATH=. lean -o Body.olean Body.lean)
++LEAN_PATH=../lean lean Block.lean
++ruby delta.rb
+diff --git a/verification/execution/m8/gate/delta.rb b/verification/execution/m8/gate/delta.rb
+new file mode 100644
+index 00000000..a6c3b296
+--- /dev/null
++++ b/verification/execution/m8/gate/delta.rb
+@@ -0,0 +1,46 @@
++lines=File.readlines("base.tsv",chomp:true)
++header=lines.shift
++rows=lines.map{_1.split("\t",-1)}
++sha=File.read("HEAD").strip
++changed=[]
++rows.each do |r|
++ r[14]=sha
++ f,n=r[1].split(":")
++ if %w[project.rb results.rb scarp_project.rb].include?(f)
++  old=File.readlines("../pin/main/lib/sigfactory/#{f}")[n.to_i-1]
++  src=File.readlines("main/lib/sigfactory/#{f}")
++  pos=src.each_index.select{src[_1]==old}.min_by{(_1+1-n.to_i).abs}
++  raise r.first unless pos
++  r[1]="#{f}:#{pos+1}"
++ end
++ case r.first
++ when "Steep.value","Results.ivar","Parameters.private"
++  r[12,2]=["yes","while.itself withheld; each break still Array vs nil or String"]
++  r[16,2]=["gate/break.rb, input.rb, forward.rb","counterexample"]
++ when "Scarp.value","Results.union","Results.tail","Results.return","Results.reader","Steep.hash"
++  r[4]+=" / partial exits, including forwarded breaks, accounted for"
++  r[16]+="; gate/forward.rb (plain only, external checker not run)"
++ else next
++ end
++ changed<<r
++end
++def add(rows,changed,id,src,loc,pre,out,proof,probe)
++ r=rows.find{_1.first==src}.dup
++ r[0,2]=[id,loc]
++ r[2]="pending"
++ r[6,5]=["unknown"]*5
++ r[4,2]=[pre,out]
++ r[11,11]=["no","unknown","finite checks only",r[14],proof,probe,"probe-only","r#{rows.size+1}","M8.#{id}","withdraw on untracked writes, transfers or changed dispatch","-"]
++ rows<<r
++ changed<<r
++end
++add(rows,changed,"Results.integerMemo","Results.ivar","results.rb:415","whole integer memo, old value limited to nil or Integer","Integer","Exit.intMemo","gate/memo.rb")
++add(rows,changed,"Results.partialExit","Steep.value","project.rb:2138","all possible exits represented, loop break values included","withhold partial result","Block.firstBreak","gate/break.rb")
++rows.last[12,2]=["yes","iterator break omitted"]
++rows.last[17]="counterexample"
++add(rows,changed,"Parameters.loop","Parameters.private","project.rb:1477","accurate loop dependence and argument locations","withhold affected argument","-","gate/input.rb")
++rows.last[12,2]=["yes","iterator break argument inferred Array"]
++rows.last[17]="counterexample"
++raise unless rows.map(&:first).uniq.size==345 && rows.all?{_1.size==22}
++{"../ledger.tsv"=>rows,"changed.tsv"=>changed}.each{|path,rs|File.open(path,"w"){|f|f.puts header;rs.each{|row|f.puts row.join("\t")}}}
++p rows.group_by{_1[17]}.transform_values(&:size)
+diff --git a/verification/execution/m8/gate/forward.rb b/verification/execution/m8/gate/forward.rb
+new file mode 100644
+index 00000000..8e32f473
+--- /dev/null
++++ b/verification/execution/m8/gate/forward.rb
+@@ -0,0 +1,33 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def argument; x=while true; break "s"; end; [].fetch(0,x); end
++   def safe; x=while true; break "s"; end; x&.itself; end
++   def passed; x=while true; break "s"; end; [x].first; end
++   def direct; while true; break "s"; end; end
++   def copied; x=while true; break "s"; end; x; end
++   def wrapped; x=while true; break "s"; end; x.itself; end
++   def init; x=while true; break "s"; end; @a=x.itself; end
++   def read = @a
++   def done; while true; break "s"; end; 1; end
++ end
++ SRC
++ eval(src)
++ obj=Hidden.new
++ p [:argument,:safe,:passed,:direct,:copied,:wrapped,:init,:read,:done].map{|k| obj.send(k)}
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ raise unless [:argument,:safe,:passed,:direct,:copied,:wrapped,:init,:read].all? { |k| obj.send(k)=="s" } && obj.done==1
++ dir=File.basename(Dir.pwd)
++ [:argument,:safe,:passed,:direct,:copied,:wrapped,:init,:read,:done].each do |k|
++   expected=k==:done ? "::Integer" : (%w[main].include?(dir) || (dir=="loops" && [:direct,:copied].include?(k)) ? "untyped" : "nil")
++   raise k.to_s unless text.lines.grep(/def #{k}:/).fetch(0).strip.end_with?("-> #{expected}")
++ end
++ puts text
++end
+diff --git a/verification/execution/m8/gate/input.rb b/verification/execution/m8/gate/input.rb
+new file mode 100644
+index 00000000..86a56514
+--- /dev/null
++++ b/verification/execution/m8/gate/input.rb
+@@ -0,0 +1,22 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def foo; x=while true; break "s"; end; accept(x); end
++   private def accept(v) = v
++ end
++ SRC
++ eval(src)
++ obj=Hidden.new
++ raise unless obj.foo=="s"
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ expected=File.basename(Dir.pwd)=="combined" ? "nil" : "untyped"
++ raise unless text.include?("accept: (#{expected} v)")
++ puts text
++end
+diff --git a/verification/execution/m8/gate/memo.rb b/verification/execution/m8/gate/memo.rb
+new file mode 100644
+index 00000000..26d6a289
+--- /dev/null
++++ b/verification/execution/m8/gate/memo.rb
+@@ -0,0 +1,22 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def size = @size ||= 3
++   def weight = @weight ||= 3
++   def set; @weight="x"; end
++ end
++ SRC
++ eval(src)
++ obj=Hidden.new
++ obj.set; raise unless obj.size==3 && obj.weight=="x"
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ raise unless text.match?(/def size:.* -> ::Integer$/) && text.match?(/def weight:.* -> untyped$/)
++ puts text
++end
+diff --git a/verification/execution/m8/gate/origin.rb b/verification/execution/m8/gate/origin.rb
+new file mode 100644
+index 00000000..d7d08842
+--- /dev/null
++++ b/verification/execution/m8/gate/origin.rb
+@@ -0,0 +1,9 @@
++def via(&b)
++ [1].each(&b)
++ :normal
++end
++raise unless via { break 42 } == 42 && via { break }.nil? && via { next 42 } == :normal
++raise unless via { [1].each { break 42 } } == :normal
++raise unless [].each { break 42 } == []
++raise unless [1].reverse_each { break }.nil?
++puts "6 MRI checks"
+diff --git a/verification/execution/m8/gate/patch.rb b/verification/execution/m8/gate/patch.rb
+new file mode 100644
+index 00000000..31749f23
+--- /dev/null
++++ b/verification/execution/m8/gate/patch.rb
+@@ -0,0 +1,23 @@
++path="trial/lib/sigfactory/project.rb"
++s=File.read("main/lib/sigfactory/project.rb")
++s.sub!("      return calls unless nodes.any? { %i[while until while_post until_post for].include?(_1.type) }","      return calls unless nodes.any? { %i[while until while_post until_post for break].include?(_1.type) }")
++s.sub!("          pending << parts.first << parts.last\n        when :or", "          return true if carried_break?(part)\n          pending << parts.first << parts.last\n        when :or") or raise
++s.sub!("      when :block, :numblock, :itblock\n        return true if check.call(node)\n        # A fold", "      when :block, :numblock, :itblock\n        return true if carried_break?(node) || check.call(node)\n        # A fold") or raise
++s.sub!("    def loop_source?(value, parents)", <<~'CODE'.lines.map{|l|"    "+l}.join+"    def loop_source?(value, parents)")
++def carried_break?(block)
++  pending = [block.children.last]
++  until pending.empty?
++    n = pending.pop
++    next unless n.is_a?(::Parser::AST::Node)
++    case n.type
++    when :break then return true
++    when :block, :numblock, :itblock then pending << n.children.first
++    when :while, :until, :while_post, :until_post, :def, :defs, :class, :module, :sclass then next
++    when :for then pending << n.children[1]
++    else pending.concat(n.children)
++    end
++  end
++  false
++end
++CODE
++File.write(path,s)
+diff --git a/verification/execution/m8/gate/reflect.rb b/verification/execution/m8/gate/reflect.rb
+new file mode 100644
+index 00000000..27772cd9
+--- /dev/null
++++ b/verification/execution/m8/gate/reflect.rb
+@@ -0,0 +1,24 @@
++require "active_record"
++require "sigfactory/reflect"
++require "tmpdir"
++ActiveRecord::Base.establish_connection(adapter:"sqlite3",database:":memory:")
++ActiveRecord::Base.connection.create_table(:trays){}
++Dir.mktmpdir do |root|
++ path="#{root}/tray.rb"
++ File.write(path,<<~SRC)
++ class Tray < ActiveRecord::Base
++   scope :empty_args, -> { where(*[]) }
++   scope :empty_keys, -> { where(**{}) }
++   scope :one, -> { where(id: 1) }
++   scope :scalar, -> { 7 }
++ end
++ SRC
++ load path
++ names=%w[empty_args empty_keys one scalar]
++ Sigfactory::Reflect::SCOPE_BODIES[Tray]=names.each_with_index.to_h{|n,i|[n,[path,i+2]]}
++ missing,known=Sigfactory::Reflect.unshown_scopes(Tray,names,root,[root])
++ p [missing.keys,known]
++ raise unless Tray.empty_args.is_a?(ActiveRecord::QueryMethods::WhereChain) && Tray.empty_keys.is_a?(ActiveRecord::QueryMethods::WhereChain)
++ raise unless known.include?("one") && missing.key?("scalar")
++ raise unless known.include?("empty_args")==!ENV.key?("FIX") && known.include?("empty_keys")==!ENV.key?("FIX")
++end
+diff --git a/verification/execution/m8/gate/run b/verification/execution/m8/gate/run
+new file mode 100644
+index 00000000..85a4160b
+--- /dev/null
++++ b/verification/execution/m8/gate/run
+@@ -0,0 +1,4 @@
++set -e
++cd "$(dirname "$0")/$1"
++shift
++ruby -rbundler -Ilib:test "$@"
+diff --git a/verification/execution/m8/gate/scope.rb b/verification/execution/m8/gate/scope.rb
+new file mode 100644
+index 00000000..87654507
+--- /dev/null
++++ b/verification/execution/m8/gate/scope.rb
+@@ -0,0 +1,23 @@
++require "active_record"
++require "sigfactory/scope_bodies"
++ActiveRecord::Base.establish_connection(adapter:"sqlite3",database:":memory:")
++ActiveRecord::Base.connection.create_table(:items){}
++ActiveRecord::Base.connection.create_table(:parts){_1.integer :item_id}
++class Item < ActiveRecord::Base
++ has_many :parts
++end
++class Part < ActiveRecord::Base;end
++cases=["where(*[])","where(**{})","order(:id).where(*[])","order(:id).where(**{})","where","where(*[{}])","where(nil,*[])","where(*[],id: 1)","where(**{},id:1)","where({})"]
++["not(id:1)","missing(:parts)","associated(:parts)"].each do |x|
++ ["where","order(:id).where","where(*[])","where(**{})"].each{|k|cases<<"#{k}.#{x}"}
++end
++cases.each_with_index do |expr,i|
++ text="scope :audit#{i}, -> { #{expr} }"
++ Item.class_eval(text)
++ r=Sigfactory::ScopeBodies.read(text,1,"audit#{i}")
++ value=Item.public_send("audit#{i}")
++ ok=r.reason.nil? && r.scopes.empty?
++ p [expr,ok,value.class.name]
++ raise expr if ok && !value.is_a?(ActiveRecord::Relation)
++ raise expr if i>=6 && i<10 && !ok
++end
+diff --git a/verification/execution/m8/gate/screen.rb b/verification/execution/m8/gate/screen.rb
+new file mode 100644
+index 00000000..a66c6b34
+--- /dev/null
++++ b/verification/execution/m8/gate/screen.rb
+@@ -0,0 +1,79 @@
++require "steep"
++require "sigfactory/scarp_project"
++require "sigfactory/workspace"
++include Sigfactory
++raise unless ENV.values_at("SIGFACTORY_TEST_SELF","SIGFACTORY_RESPOND_TO")==["1","1"]
++contracts=Contracts.shipped
++writers=(contracts.flat_map(&:typed).flat_map(&:writers)+contracts.flat_map(&:answered).flat_map(&:overridden_by)).uniq
++raise if writers.empty?
++%w[lb wb].each do |id|
++ root=File.join("data",id)
++ paths=Dir.chdir(root){Dir["{app,lib,test,spec}/**/*.rb"]}
++ raise if paths.empty?
++ files=paths.to_h{|f|[f,File.read(File.join(root,f))]}
++ names=files.values.flat_map{|s| Assigned::Code.defined_names(Prism.parse(s).value)}.to_set
++ names.merge(%i[raise fail]) if names.include?(Assigned::Code::UNKNOWN)
++docs=files.to_h{|path,_|[path,{"kind"=>"ruby","path"=>path,"status"=>"typed","results"=>[],"calls"=>[]}]}
++checker=ScarpProject.allocate
++checker.instance_variable_set(:@templates,{})
++checker.instance_variable_set(:@trees,{})
++checker.instance_variable_set(:@root,root)
++checker.define_singleton_method(:files_with_results){docs}
++counts=Hash.new(0)
++
++ files.each do |file,src|
++  ast=Prism.parse(src)
++  counts[:parse_error]+=1 unless ast.success?
++  if file.start_with?("spec/","test/")
++   counts[:tests]+=1
++   off=Outline.calls(src,writers,bare_outside:true)
++   on=Outline.calls(src,writers,bare_outside:false)
++   counts[:removed]+=(off-on).size
++   warn [id,file,off-on].inspect if off!=on
++  end
++  ast.value.breadth_first_search do |n|
++   counts[:breaks]+=1 if n.type==:break_node && !n.arguments
++   false
++  end
++  next unless src.include?("respond_to")
++  tree=Steep::Source.new_parser.parse(Parser::Source::Buffer.new(file,1,source:src))
++  next unless tree
++  todo=[tree]
++  todo.each do |n|
++   todo.concat(n.children.grep(Parser::AST::Node))
++   next unless n.type==:def && n.children.last
++   body=n.children.last
++   body=body.children.last while body&.type==:begin
++   next unless body&.type==:block && body.children.first.children[1]==:respond_to
++   counts[:terminal]+=1
++   key=FormatArms.place(body.children.first)
++   ty=FormatArms.type(body,->(k){k==key ? ["untyped",[FormatArms::MIME_RESPONDS]] : ["untyped",[]]},names)
++docs[file]["results"]<<{"start"=>{"line"=>n.location.line},"method_name"=>n.children.first.to_s,"singleton"=>false,"returns"=>[],"body_type"=>"untyped"}
++docs[file]["calls"]<<{"method_name"=>"respond_to","start"=>{"line"=>key[0],"column"=>key[1]},"end"=>{"line"=>key[2],"column"=>key[3]},"return_type"=>"untyped","method_decls"=>[FormatArms::MIME_RESPONDS]}
++   counts[:independent]+=1 if ty
++   seen=[]
++   FormatArms.type(body,->(k){k==key ? ["untyped",[FormatArms::MIME_RESPONDS]] : (seen<<k;["::Object",[]])},names)
++   counts[:requires_calls]+=1 unless seen.empty?
++   warn [id,file,n.location.line,ty,seen.size].inspect
++  end
++ end
++selected=docs.select{|_,d|!d["results"].empty?}.keys
++off,on=["0","1"].map do |flag|
++  ENV["SIGFACTORY_RESPOND_TO"]=flag
++  checker.results(selected).map(&:body)
++end
++raise unless off.all?{|t| t=="untyped"} && on.size==counts[:terminal]
++counts[:synthetic_changes]=on.zip(off).count{|x,y|x!=y}
++raise unless counts[:synthetic_changes]==counts[:independent]
++counts[:removed_calls]=files.sum do |path,src|
++  next 0 unless path.start_with?("spec/","test/")
++  names=Outline.calls(src,writers)-Outline.calls(src,writers,bare_outside:false)
++  total=0
++  Prism.parse(src).value.breadth_first_search do |n|
++    total+=1 if Prism::CallNode===n && names.include?(n.name.to_s)
++    false
++  end
++  total
++end
++ p [id,paths.size,writers.size,counts]
++end
+diff --git a/verification/execution/m8/gate/test_self.rb b/verification/execution/m8/gate/test_self.rb
+new file mode 100644
+index 00000000..f9411ae1
+--- /dev/null
++++ b/verification/execution/m8/gate/test_self.rb
+@@ -0,0 +1,15 @@
++require "steep"
++require "sigfactory/workspace"
++include Sigfactory
++FactsView=Data.define(:namespaces,:expansions,:views)
++%w[lb wb].each do |id|
++ root=File.expand_path("data/#{id}")
++ paths=Dir.chdir(root){Dir["{app,lib,test,spec}/**/*.rb"]}
++ raise if paths.empty?
++ workspace=Workspace.new(root)
++ off,on=["0","1"].map do |flag|
++  ENV["SIGFACTORY_TEST_SELF"]=flag
++  workspace.send(:written_variables,paths,FactsView.new([],{},[]))
++ end
++ p [id,off.size,on.size,(off.keys-on.keys).size,(on.keys-off.keys).size]
++end

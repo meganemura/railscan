@@ -1,0 +1,1652 @@
+diff --git a/verification/execution/m8/audit/Initial.lean b/verification/execution/m8/audit/Initial.lean
+new file mode 100644
+index 00000000..575ebc3c
+--- /dev/null
++++ b/verification/execution/m8/audit/Initial.lean
+@@ -0,0 +1,34 @@
++import Audit
++open Body
++namespace Initial
++
++inductive Entry where | raw | constructed
++def field (value : V) : Entry → V
++  | .raw => .null
++  | .constructed => value
++
++theorem exactBound (value : V) (T : Audit.TypeSet) (ok : T value)
++    (possible : Entry → Prop) :
++    (∀ e, possible e → T (field value e)) ↔ (possible .raw → T .null) := by
++  constructor
++  · intro h
++    exact h .raw
++  · intro h e possibleEntry
++    cases e
++    · exact h possibleEntry
++    · exact ok
++
++def approved (names : List String) (key : String) := key ∉ names
++
++theorem mustNotReturn (names : List String) (key : String)
++    (normal : Prop) (complete : normal → key ∈ names)
++    (checked : approved names key) : ¬ normal :=
++  fun h => checked (complete h)
++
++theorem missed : approved [] "fail" ∧ field (.num 1) .raw ≠ .num 1 := by
++  simp [approved,field]
++
++#print axioms exactBound
++#print axioms mustNotReturn
++#print axioms missed
++end Initial
+diff --git a/verification/execution/m8/audit/before_alloc.rb b/verification/execution/m8/audit/before_alloc.rb
+new file mode 100644
+index 00000000..5e373540
+--- /dev/null
++++ b/verification/execution/m8/audit/before_alloc.rb
+@@ -0,0 +1,870 @@
++# frozen_string_literal: true
++# rbs_inline: enabled
++
++require "prism"
++require "set"
++require_relative "facts"
++require_relative "receivers"
++
++module Sigfactory
++  # Decides, for each instance variable that a class of the app writes in
++  # its methods, whether every read of it in the app's code is reached
++  # only after a write. Such a variable needs no nil in its type; any
++  # other keeps nil, since a read can find it unset.
++  #
++  # A read is settled when one of these holds for the def that holds it:
++  # a write comes before it on every path of the def; the def is an
++  # action and every controller that runs it has a before_action that
++  # writes the variable on every path that goes on to the action; the def
++  # is private or protected and the class calls it only where the
++  # variable is written; or initialize writes the variable. A callback
++  # that renders, redirects, or raises stops the chain, so its path does
++  # not reach the action. Rails resolves only: and except: to action
++  # names, so the facts give each callback's actions, in the order the
++  # chain runs them.
++  #
++  # Anything the text does not settle counts as a read before a write:
++  # a read in a module, in the class body, in a public method that is no
++  # action, in a method that a symbol names (a callback, helper_method,
++  # send), or in a callback that is a block or has another condition.
++  #
++  # It is pure: the app's Ruby texts and the facts' controllers in, a
++  # verdict for each variable out. It knows Prism and the facts, and
++  # nothing of Steep or files.
++  module Assigned
++    # A variable that a class writes, and when its reads are not all
++    # settled, the first one that is not and why.
++    Variable = Data.define(
++      :owner, #: String
++      :name, #: String
++      :path, #: String?
++      :line, #: Integer?
++      :reason #: String?
++    )
++
++    class Variable
++      #: () -> bool
++      def settled? = reason.nil?
++    end
++
++    # The calls that end a path of the def they are in.
++    ENDS = %i[raise fail].to_set.freeze #: Set[Symbol]
++
++    # The calls that end a before_action's path to the action: the chain
++    # stops once the controller has performed or raised.
++    HALTS = (ENDS | %i[render redirect_to redirect_back redirect_back_or_to head]).freeze #: Set[Symbol]
++
++    # @rbs files: Hash[String, String]
++    # @rbs controllers: Array[Facts::Controller]
++    # @rbs plain: bool
++    #: (Hash[String, String], Array[Facts::Controller], ?plain: bool) -> Array[Variable]
++    def self.variables(files, controllers, plain: false)
++      code = Code.new(files)
++      code.classes.keys.sort.flat_map do |owner|
++        code.written(owner).sort.map { |name| Verdict.new(code, controllers, owner, name).variable(plain) }
++      end
++    end
++
++    # A module alone has no one receiver. The booted controller gives
++    # both the effective callback chain and the def reached by a symbol.
++    # Keep the source of the write so a missing checker answer cannot
++    # silently turn another writer into the callback's answer.
++    Concern = Data.define(
++      :owner, #: String
++      :name, #: String
++      :source, #: String
++      :method_name, #: String
++      :path, #: String
++      :line, #: Integer
++      :reason #: String?
++    )
++
++    # @rbs code: Code
++    # @rbs controllers: Array[Facts::Controller]
++    # @rbs hierarchy: Receivers::Hierarchy
++    #: (Code, Array[Facts::Controller], Receivers::Hierarchy) -> Array[Concern]
++    def self.concerns(code, controllers, hierarchy)
++      methods = {} #: Hash[[String, Facts::Place], [String, Def]]
++      code.modules.each do |source, body|
++        body.defs.each do |name, found|
++          place = Facts::Place.new(path: found.path, line: found.node.location.start_line)
++          methods[[name.to_s, place]] = [source, found]
++        end
++      end
++      rows = [] #: Array[Concern]
++      controllers.each do |controller|
++        next if controller.actions.empty?
++
++        owner = controller.name
++        family = Receivers.descendants(hierarchy, owner.delete_prefix("::")).map { "::#{_1}" }
++        running = controllers.select { _1.name == owner || family.include?(_1.name) }
++        controller.callbacks.each do |callback|
++          method = callback.method or next
++          place = controller.defined[method] or next
++          pair = methods[[method, place]] or next
++          source, found = pair
++          Code.writes(found.node).uniq.each do |name|
++            # A direct first write cannot be passed over by an early return.
++            body = found.node.body
++            first = body.is_a?(Prism::StatementsNode) ? body.body.first : nil
++            direct = first.is_a?(Prism::InstanceVariableWriteNode) && first.name == name
++            reached = running.all? do |host|
++              host.defined[method] == place && first && code.clear_expression?(first, host, name, Set.new) &&
++                host.actions.all? { |action| code.before_read?(host, action, method, name) }
++            end
++            reason = unless direct && reached
++                       "a read of #{name} can come before #{source}##{method} writes it, so sigfactory leaves it untyped"
++                     end
++            rows << Concern.new(owner:, name: name.to_s, source:, method_name: method, path: found.path,
++              line: first ? first.location.start_line : place.line, reason:)
++          end
++        end
++      end
++      rows.uniq
++    end
++
++    # A def of a class body: its node, file, and visibility.
++    Def = Data.define(
++      :node, #: Prism::DefNode
++      :path, #: String
++      :visibility #: Symbol
++    )
++
++    # What a class body says, merged over the bodies that reopen it.
++    class Body
++      attr_reader :defs #: Hash[Symbol, Def]
++      attr_reader :named #: Set[Symbol]
++      attr_reader :loose #: Array[[String, Prism::InstanceVariableReadNode]]
++      attr_accessor :superclass #: String?
++
++      #: () -> void
++      def initialize
++        @defs = {}
++        @named = Set.new
++        @loose = []
++        @superclass = nil
++      end
++    end
++
++    # The classes the texts define, by absolute name, and the variables
++    # that modules read.
++    class Code
++      attr_reader :classes #: Hash[String, Body]
++      attr_reader :modules #: Hash[String, Body]
++      attr_reader :module_reads #: Set[Symbol]
++
++      # @rbs @written: Hash[String, Set[Symbol]]
++      # @rbs @defined: Set[Symbol]
++      # @rbs @readers: Hash[String?, Set[Symbol]]
++      # @rbs @fetched: Set[Symbol]
++      # @rbs @fetches_any: bool
++
++      # @rbs files: Hash[String, String]
++      #: (Hash[String, String]) -> void
++      def initialize(files)
++        @classes = {}
++        @modules = {}
++        @module_reads = Set.new
++        @readers = {}
++        @fetched = Set.new
++        @fetches_any = false
++        files.sort.each do |path, text|
++          tree = Prism.parse(text).value
++          visit(tree, [], path, nil)
++          fetches(tree)
++        end
++        @written = {} #: Hash[String, Set[Symbol]]
++        @defined = files.values.flat_map { Code.defined_names(Prism.parse(_1).value) }.to_set
++      end
++
++      # Whether a call of the name with no receiver ends the path. raise and
++      # fail end it, and render and the redirects end a before_action's,
++      # only as the library defines them: a def of the name anywhere in the
++      # app's texts may be the one the call reaches, and it may return.
++      #: (Symbol, bool) -> bool
++      def ends?(name, halts) = (halts ? HALTS : ENDS).include?(name) && !defines?(name)
++
++      # Whether a text of the app defines a method of the name anywhere.
++      #: (Symbol) -> bool
++      def defines?(name) = @defined.include?(name)
++
++      # The names a text defines a method under: a def, wherever it is
++      # written, an alias, and define_method or alias_method with a literal.
++      #: (Prism::Node) -> Array[Symbol]
++      def self.defined_names(node)
++        found = [] #: Array[Symbol]
++        pending = [node] #: Array[Prism::Node]
++        until pending.empty?
++          child = pending.pop or break
++          case child
++          when Prism::DefNode then found << child.name
++          when Prism::AliasMethodNode
++            name = child.new_name
++            found << name.unescaped.to_sym if name.is_a?(Prism::SymbolNode)
++          when Prism::CallNode
++            args = child.arguments&.arguments || []
++            keys = case child.name
++                   when :define_method, :alias_method, :define_singleton_method then args.take(1)
++                   when :attr_reader, :attr_accessor, :attr then args
++                   else []
++                   end
++            keys.each do |arg|
++              if Prism::SymbolNode === arg || Prism::StringNode === arg
++                found << arg.unescaped.to_sym
++              end
++            end
++          end
++          pending.concat(child.compact_child_nodes)
++        end
++        found
++      end
++
++      # Whether some text can fetch the variable's value without a read
++      # that the flow sees: `instance_variable_get` with its name, with a
++      # name that is not a literal, or an eval of a string. Such a fetch
++      # can hand on the nil of an unset variable, which `@x ||= v` never
++      # does.
++      #: (Symbol) -> bool
++      def fetches?(name) = @fetches_any || @fetched.include?(name)
++
++      # The facts already omit skipped callbacks. A conditional earlier
++      # callback may still read the variable, even if it need not run.
++      #: (Facts::Controller, String, String, Symbol) -> bool
++      def before_read?(host, action, method, name)
++        host.callbacks.each do |callback|
++          next if (only = callback.only) && !only.include?(action)
++          next if callback.except.include?(action)
++
++          called = callback.method or return false
++          return !callback.conditional if called == method
++
++          return false if callback.conditional || !clear_before?(host, called, name, Set.new)
++        end
++        false
++      end
++
++      # A helper reached by a callback runs before the action too.
++      # Follow the controller's actual method lookup, including overrides.
++      #: (Facts::Controller, String, Symbol, Set[String]) -> bool
++      def clear_before?(host, called, name, seen)
++        return true unless seen.add?(called)
++
++        place = host.defined[called] or return false
++        found = (@classes.values + @modules.values).filter_map { _1.defs[called.to_sym] }.find do |entry|
++          entry.path == place.path && entry.node.location.start_line == place.line
++        end
++        found or return false
++        clear_expression?(found.node, host, name, seen)
++      end
++
++      #: (Prism::Node, Facts::Controller, Symbol, Set[String]) -> bool
++      def clear_expression?(node, host, name, seen)
++        case node
++        when Prism::InstanceVariableReadNode, Prism::InstanceVariableOrWriteNode,
++             Prism::InstanceVariableOperatorWriteNode, Prism::InstanceVariableAndWriteNode
++          return false if node.name == name
++        when Prism::CallNode
++          if !node.receiver || node.receiver.is_a?(Prism::SelfNode)
++            return false if %i[send __send__ public_send instance_variable_get].include?(node.name)
++            if host.defined.key?(node.name.to_s)
++              return false unless clear_before?(host, node.name.to_s, name, seen)
++            end
++          end
++        when Prism::SuperNode, Prism::ForwardingSuperNode, Prism::YieldNode
++          return false
++        end
++        node.compact_child_nodes.all? { clear_expression?(_1, host, name, seen) }
++      end
++
++      # The variables the class writes in its instance methods.
++      #: (String) -> Set[Symbol]
++      def written(owner)
++        found = @written[owner]
++        return found if found
++
++        names = Set.new #: Set[Symbol]
++        @classes.fetch(owner).defs.each_value { |written| Code.writes(written.node).each { names << _1 } }
++        @written[owner] = names
++      end
++
++      # A visibility modifier, conditional or a loop can wrap a reader.
++      # A block may run with a different self.
++      #: (Prism::Node, String?) -> void
++      def readers(node, owner)
++        case node
++        when Prism::ClassNode, Prism::ModuleNode, Prism::SingletonClassNode, Prism::DefNode then return
++        when Prism::BlockNode then owner = nil
++        when Prism::CallNode then reader(node, owner)
++        end
++        node.compact_child_nodes.each { readers(_1, owner) }
++      end
++
++      # These calls install methods whose bodies have no Prism read node.
++      # A module can supply such a method to more than one class.
++      #: (Prism::CallNode, String?) -> void
++      def reader(node, owner)
++        return unless %i[attr attr_reader attr_accessor].include?(node.name)
++
++        host = node.receiver.nil? || node.receiver.is_a?(Prism::SelfNode) ? owner : nil
++        names = (@readers[host] ||= Set.new)
++        node.arguments&.arguments&.each do |arg|
++          case arg
++          when Prism::SymbolNode, Prism::StringNode then names << :"@#{arg.unescaped}"
++          when Prism::TrueNode, Prism::FalseNode then next
++          else names << :*
++          end
++        end
++      end
++
++      #: (String, Symbol) -> bool
++      def reader?(owner, name)
++        return false if @readers.empty?
++
++        @readers.any? do |host, names|
++          (names.include?(name) || names.include?(:*)) &&
++            (!host || descends?(owner, host) || descends?(host, owner))
++        end
++      end
++
++      # The class and every class the texts derive from it.
++      #: (String) -> Array[String]
++      def family(owner) = @classes.keys.select { descends?(_1, owner) }
++
++      #: (String, String) -> bool
++      def descends?(name, owner) = chain(name).include?(owner)
++
++      # The class and the classes above it that the texts define, nearest
++      # first, up to the first that the texts do not define.
++      #: (String, ?Array[String]) -> Array[String]
++      def chain(name, names = [])
++        return names if names.include?(name)
++
++        names << name
++        above = @classes[name]&.superclass
++        above ? chain(above, names) : names
++      end
++
++      # The def a call on self reaches from the class: its own, or the
++      # nearest class above it that the texts define.
++      #: (String, Symbol) -> [String, Def]?
++      def find(owner, name)
++        chain(owner).each do |at|
++          found = @classes[at]&.defs&.[](name)
++          return [at, found] if found
++        end
++        nil
++      end
++
++      #: (Prism::Node) -> Array[Symbol]
++      def self.writes(node)
++        names = [] #: Array[Symbol]
++        pending = [node] #: Array[Prism::Node]
++        until pending.empty?
++          child = pending.pop or break
++          case child
++          when Prism::InstanceVariableWriteNode, Prism::InstanceVariableOrWriteNode, Prism::InstanceVariableAndWriteNode,
++               Prism::InstanceVariableOperatorWriteNode, Prism::InstanceVariableTargetNode
++            names << child.name
++          end
++          pending.concat(child.compact_child_nodes)
++        end
++        names
++      end
++
++      #: (Prism::Node) -> void
++      def fetches(node)
++        pending = [node] #: Array[Prism::Node]
++        until pending.empty?
++          child = pending.pop or break
++          pending.concat(child.compact_child_nodes)
++          next unless child.is_a?(Prism::CallNode)
++
++          first = child.arguments&.arguments&.first
++          case child.name
++          when :instance_variable_get
++            case first
++            when Prism::SymbolNode, Prism::StringNode then @fetched << first.unescaped.to_sym
++            else @fetches_any = true
++            end
++          when :eval, :instance_eval, :class_eval, :module_eval
++            @fetches_any = true if first
++          end
++        end
++      end
++
++      # Whether the node holds `@name ||= v`.
++      #: (Prism::Node, Symbol) -> bool
++      def self.replaces?(node, name)
++        pending = [node] #: Array[Prism::Node]
++        until pending.empty?
++          child = pending.pop or break
++          return true if child.is_a?(Prism::InstanceVariableOrWriteNode) && child.name == name
++          pending.concat(child.compact_child_nodes)
++        end
++        false
++      end
++
++      #: (Prism::Node) -> Array[Prism::InstanceVariableReadNode]
++      def self.reads(node)
++        found = [] #: Array[Prism::InstanceVariableReadNode]
++        pending = [node] #: Array[Prism::Node]
++        until pending.empty?
++          child = pending.pop or break
++          found << child if child.is_a?(Prism::InstanceVariableReadNode)
++          pending.concat(child.compact_child_nodes)
++        end
++        found
++      end
++
++      private
++
++      # `owner` is the absolute name of the class whose body holds the
++      # node; nil in a module, where a def's reads count as reads of no
++      # settled place; :singleton where a def is the class's own and reads
++      # the class's variables, not an instance's.
++      #: (Prism::Node, Array[String], String, (String | :singleton)?) -> void
++      def visit(node, nesting, path, owner)
++        case node
++        when Prism::ClassNode
++          inner = [*nesting, absolute(node.constant_path.slice, nesting)]
++          name = inner.last.to_s
++          body = (@classes[name] ||= Body.new)
++          written = node.superclass&.slice
++          body.superclass ||= resolve(written, nesting) if written
++          statements(node.body, inner, path, name, body)
++        when Prism::ModuleNode
++          inner = [*nesting, absolute(node.constant_path.slice, nesting)]
++          node.body&.compact_child_nodes&.each { visit(_1, inner, path, nil) }
++        when Prism::SingletonClassNode
++          node.body&.compact_child_nodes&.each { visit(_1, nesting, path, :singleton) }
++        when Prism::DefNode
++          if owner.nil? && node.receiver.nil?
++            Code.reads(node).each { @module_reads << _1.name }
++            if (source = nesting.last)
++              concern = (@modules[source] ||= Body.new)
++              concern.defs[node.name] = Def.new(node:, path:, visibility: :public)
++            end
++          end
++        when Prism::CallNode
++          reader(node, nil) if owner.nil?
++          node.compact_child_nodes.each { visit(_1, nesting, path, owner) }
++        else node.compact_child_nodes.each { visit(_1, nesting, path, owner) }
++        end
++      end
++
++      # The statements of a class body: its defs with their visibility,
++      # the symbols it names, and the reads outside a def, which run with
++      # no write before them that the text shows.
++      #: (Prism::Node?, Array[String], String, String, Body) -> void
++      def statements(node, nesting, path, owner, body)
++        visibility = :public
++        list = node.is_a?(Prism::StatementsNode) ? node.body : [] #: Array[Prism::Node]
++        list.each do |child|
++          if child.is_a?(Prism::DefNode) && child.receiver.nil?
++            body.defs[child.name] = Def.new(node: child, path:, visibility:)
++            next
++          end
++          readers(child, owner)
++          if child.is_a?(Prism::CallNode) && child.receiver.nil? && %i[private protected public].include?(child.name)
++            arguments = child.arguments&.arguments || []
++            visibility = child.name if arguments.empty?
++            arguments.each do |argument|
++              case argument
++              when Prism::DefNode then body.defs[argument.name] = Def.new(node: argument, path:, visibility: child.name)
++              when Prism::SymbolNode
++                name = argument.unescaped.to_sym
++                found = body.defs[name]
++                body.defs[name] = found.with(visibility: child.name) if found
++              end
++            end
++            next
++          end
++          case child
++          when Prism::ClassNode, Prism::ModuleNode, Prism::SingletonClassNode then visit(child, nesting, path, owner)
++          else
++            symbols(child).each { body.named << _1 }
++            Code.reads(child).each { body.loose << [path, _1] }
++          end
++        end
++      end
++
++      #: (Prism::Node) -> Array[Symbol]
++      def symbols(node)
++        found = [] #: Array[Symbol]
++        pending = [node] #: Array[Prism::Node]
++        until pending.empty?
++          child = pending.pop or break
++          found << child.unescaped.to_sym if child.is_a?(Prism::SymbolNode)
++          pending.concat(child.compact_child_nodes)
++        end
++        found
++      end
++
++      #: (String, Array[String]) -> String
++      def absolute(written, nesting)
++        return written if written.start_with?("::")
++
++        "#{nesting.last}::#{written}"
++      end
++
++      # A superclass as written, by the nesting Ruby looks it up through,
++      # among the classes the texts define, else from the top.
++      #: (String, Array[String]) -> String
++      def resolve(written, nesting)
++        return written if written.start_with?("::")
++
++        nesting.reverse.map { "#{_1}::#{written}" }.find { @classes.key?(_1) } || "::#{written}"
++      end
++    end
++
++    # The reads of one variable of one class and its subclasses, and
++    # whether each is settled.
++    class Verdict
++      # @rbs @code: Code
++      # @rbs @controllers: Array[Facts::Controller]
++      # @rbs @owner: String
++      # @rbs @name: Symbol
++      # @rbs @memo: Hash[[String, Symbol, bool], bool]
++      # @rbs @calls: Hash[[String, Symbol], Array[bool]]
++
++      #: (Code, Array[Facts::Controller], String, Symbol) -> void
++      def initialize(code, controllers, owner, name)
++        @code = code
++        @controllers = controllers
++        @owner = owner
++        @name = name
++        @memo = {}
++        @calls = Hash.new { |hash, at| hash[at] = [] }
++      end
++
++      # A plain gem can have callers outside the checked files. Only its
++      # constructor can establish a value for all those callers.
++      #: (bool) -> Variable
++      def variable(plain)
++        constructor = @code.find(@owner, :initialize)&.last
++        if constructor && Code.writes(constructor.node).include?(@name)
++          flow = Flow.new(self, @owner, @name, halts: false)
++          if reader?
++            # A descendant can expose the reader without running this initializer.
++            unless @code.family(@owner).all? { @code.find(_1, :initialize)&.last == constructor }
++              return verdict(nil, nil, "a subclass can skip the write in initialize")
++            end
++            flow.run(constructor.node.parameters, false)
++          end
++          after = flow.run(constructor.node.body, false)
++          return verdict(nil, nil, nil) if flow.unsettled.empty? && !flow.early_return && after == true
++        end
++        return verdict(nil, nil, "a generated reader can run before a write") if @code.reader?(@owner, @name)
++        return verdict(nil, nil, "initialize does not settle every read") if plain && !only_replaced?
++
++        family = @code.family(@owner)
++        family.each do |klass|
++          @code.classes.fetch(klass).loose.each do |path, read|
++            return verdict(path, read.location.start_line, "the body of #{klass} reads it outside a method") if read.name == @name
++          end
++        end
++        return verdict(nil, nil, "a module reads it") if @code.module_reads.include?(@name)
++
++        defs = family.flat_map { |klass| @code.classes.fetch(klass).defs.map { |name, found| [klass, name, found] } } #: Array[[String, Symbol, Def]]
++        entries = settle(defs)
++        first = nil #: [String, Integer, String]?
++        defs.each do |klass, name, written|
++          Flow.new(self, klass, @name, halts: false).tap { _1.run(written.node.body, entries.fetch([klass, name])) }.unsettled.each do |read|
++            row = [written.path, read.start_line, why(klass, name, written)] #: [String, Integer, String]
++            first = row if first.nil? || (row <=> first).to_i.negative?
++          end
++        end
++        return verdict(nil, nil, nil) unless first
++
++        verdict(first[0], first[1], first[2])
++      end
++
++      # Whether the def that a call on self reaches from the class writes
++      # the variable on every path that returns. With halts, a path that
++      # renders or redirects ends too, as a before_action's does.
++      #: (String, Symbol, bool) -> bool
++      def writes?(klass, name, halts)
++        key = [klass, name, halts] #: [String, Symbol, bool]
++        return @memo.fetch(key) if @memo.key?(key)
++
++        @memo[key] = false
++        found = @code.find(klass, name) or return false
++        if halts
++          controller = @controllers.find { _1.name == klass } or return false
++          place = controller.defined[name.to_s] or return false
++          return false unless place.path == found.last.path && place.line == found.last.node.location.start_line
++        end
++
++        # A return ends this method but its caller can still read the
++        # variable. The paths that reach the last statement are not enough.
++        flow = Flow.new(self, klass, @name, halts:)
++        @memo[key] = flow.run(found.last.node.body, false) != false && !flow.early_return
++      end
++
++      #: (Symbol, bool) -> bool
++      def ends?(name, halts) = @code.ends?(name, halts)
++
++      # The def a call on self reaches, by where it is written.
++      #: (String, Symbol) -> [String, Symbol]?
++      def target(klass, name)
++        found = @code.find(klass, name) or return nil
++        [found.first, name]
++      end
++
++      # A call site of a def, with whether the variable is written there.
++      #: ([String, Symbol], bool) -> void
++      def called(key, written) = @calls[key] << written
++
++      #: () -> bool
++      def reader? = @code.reader?(@owner, @name)
++
++      # Whether some text can fetch the value without a read the flow sees.
++      #: () -> bool
++      def fetched? = @code.fetches?(@name)
++
++      private
++
++      #: (String?, Integer?, String?) -> Variable
++      def verdict(path, line, reason) = Variable.new(owner: @owner, name: @name.to_s, path:, line:, reason:)
++
++      # A plain gem's callers can call any method first, so every def
++      # starts with the variable unset. It is settled when no def, no body
++      # outside a def, and no module reads it, and only `@x ||= v` takes it:
++      # the nil it finds goes nowhere.
++      #: () -> bool
++      def only_replaced?
++        return false if fetched? || @code.module_reads.include?(@name)
++
++        classes = @code.family(@owner) | @code.chain(@owner)
++        replaced = classes.any? do |klass|
++          @code.classes[klass]&.defs&.each_value&.any? { |found| Code.replaces?(found.node, @name) }
++        end
++        return false unless replaced
++
++        classes.all? do |klass|
++          body = @code.classes[klass] or next true
++          body.loose.none? { |_, read| read.name == @name } && body.defs.each_value.all? do |found|
++            Flow.new(self, klass, @name, halts: false).tap { _1.run(found.node.body, false) }.unsettled.empty?
++          end
++        end
++      end
++
++      # Whether each def starts with the variable written: an action when
++      # every controller that runs it writes it first, a private or
++      # protected def when every call of it in the class sits after a
++      # write. The calls are read again until nothing changes; each round
++      # can only add a def, since a written start never makes a call less
++      # written.
++      #: (Array[[String, Symbol, Def]]) -> Hash[[String, Symbol], bool]
++      def settle(defs)
++        entries = defs.to_h { |klass, name, found| [[klass, name], found.visibility == :public && action?(klass, name, found)] } #: Hash[[String, Symbol], bool]
++        loop do
++          @calls = Hash.new { |hash, at| hash[at] = [] } #: Hash[[String, Symbol], Array[bool]]
++          defs.each { |klass, name, found| Flow.new(self, klass, @name, halts: false).run(found.node.body, entries.fetch([klass, name])) }
++          calls = @calls
++          changed = false
++          defs.each do |klass, name, found|
++            next if found.visibility == :public || named?(name)
++
++            sites = calls.fetch([klass, name], [])
++            now = !sites.empty? && sites.all?
++            changed ||= now != entries[[klass, name]]
++            entries[[klass, name]] = now
++          end
++          return entries unless changed
++        end
++      end
++
++      # An action that each controller running it reaches through a
++      # before_action that writes the variable. A def no controller runs
++      # as an action is not settled.
++      #: (String, Symbol, Def) -> bool
++      def action?(klass, name, found)
++        place = Facts::Place.new(path: found.path, line: found.node.location.start_line)
++        running = @controllers.select { _1.actions.include?(name.to_s) && _1.defined[name.to_s] == place }
++        !running.empty? && running.all? { |controller| before?(controller, name.to_s) }
++      end
++
++      #: (Facts::Controller, String) -> bool
++      def before?(controller, action)
++        controller.callbacks.any? do |callback|
++          method = callback.method
++          next false unless method && !callback.conditional
++          next false if (only = callback.only) && !only.include?(action)
++          next false if callback.except.include?(action)
++
++          writes?(controller.name, method.to_sym, true)
++        end
++      end
++
++      #: (Symbol) -> bool
++      def named?(name) = @code.family(@owner).any? { @code.classes.fetch(_1).named.include?(name) }
++
++      #: (String, Symbol, Def) -> String
++      def why(klass, name, found)
++        if found.visibility == :public
++          return "#{klass}##{name} reads it before a write" unless @controllers.any? { _1.actions.include?(name.to_s) }
++
++          "#{klass}##{name} is an action that no before_action writes it for"
++        elsif named?(name)
++          "#{klass}##{name} is named by a symbol, so Rails or a send can run it before a write"
++        else
++          "#{klass}##{name} is called before a write, or nothing in the class calls it"
++        end
++      end
++    end
++
++    # One walk of a def's body in the order Ruby runs it, with whether the
++    # variable is written: true, false, or :gone where the path has ended.
++    # A write in a block, a loop, or the right side of `and` and `or` may
++    # not run, so it does not count after them; a read in one counts as a
++    # read at the place the code is.
++    class Flow
++      # @rbs!
++      #   type state = bool | :gone
++
++      # Where the variable is read while it may be unset.
++      attr_reader :early_return #: bool
++      attr_reader :unsettled #: Array[Prism::Location]
++      # Each return the flow reached, with whether the variable was written
++      # there, and the state at each call whose offset the caller probes.
++      attr_reader :returns #: Array[[Prism::ReturnNode, bool]]
++      attr_reader :probed #: Hash[Integer, state]
++
++      # @rbs @verdict: Verdict
++      # @rbs @klass: String
++      # @rbs @name: Symbol
++      # @rbs @halts: bool
++      # @rbs @probes: Set[Integer]
++
++      #: (Verdict, String, Symbol, halts: bool, ?probes: Set[Integer]) -> void
++      def initialize(verdict, klass, name, halts:, probes: Set.new)
++        @verdict = verdict
++        @klass = klass
++        @name = name
++        @halts = halts
++        @early_return = false
++        @unsettled = []
++        @returns = []
++        @probes = probes
++        @probed = {}
++      end
++
++      #: (Prism::Node?, bool) -> state
++      def run(node, written) = node ? step(node, written) : written
++
++      private
++
++      #: (state, state) -> state
++      def meet(left, right)
++        return right if left == :gone
++        return left if right == :gone
++
++        left && right
++      end
++
++      #: (Prism::Node?, state) -> state
++      def step(node, state)
++        return state if state == :gone || node.nil?
++
++        case node
++        when Prism::InstanceVariableReadNode
++          @unsettled << node.location if node.name == @name && !state
++          state
++        when Prism::InstanceVariableWriteNode
++          after = step(node.value, state)
++          after == :gone || node.name != @name ? after : true
++        when Prism::InstanceVariableOrWriteNode
++          # `@x ||= v` reads an unset @x only to write v over it: the nil
++          # goes nowhere, so the read needs no write before it, unless
++          # some text can fetch the value in another way.
++          @unsettled << node.name_loc if node.name == @name && !state && @verdict.fetched?
++          after = step(node.value, state)
++          after == :gone || node.name != @name ? after : true
++        when Prism::InstanceVariableOperatorWriteNode, Prism::InstanceVariableAndWriteNode
++          @unsettled << node.name_loc if node.name == @name && !state
++          after = step(node.value, state)
++          after == :gone || node.name != @name ? after : true
++        when Prism::MultiWriteNode
++          after = step(node.value, state)
++          targets = [*node.lefts, node.rest, *node.rights].compact
++          after != :gone && targets.any? { _1.is_a?(Prism::InstanceVariableTargetNode) && _1.name == @name } ? true : after
++        when Prism::StatementsNode
++          node.body.inject(state) { |at, child| step(child, at) }
++        when Prism::ParenthesesNode then step(node.body, state)
++        when Prism::BeginNode
++          body = step(node.else_clause, step(node.statements, state))
++          rescued = rescues(node.rescue_clause, state)
++          ensured = step(node.ensure_clause&.statements, state)
++          ensured == :gone ? :gone : meet(body, rescued)
++        when Prism::RescueModifierNode then meet(step(node.expression, state), step(node.rescue_expression, state))
++        when Prism::IfNode
++          at = step(node.predicate, state)
++          meet(step(node.statements, at), node.subsequent ? step(node.subsequent, at) : at)
++        when Prism::UnlessNode
++          at = step(node.predicate, state)
++          meet(step(node.statements, at), node.else_clause ? step(node.else_clause, at) : at)
++        when Prism::ElseNode then step(node.statements, state)
++        when Prism::CaseNode, Prism::CaseMatchNode
++          at = step(node.predicate, state)
++          branches = node.conditions.map do |branch|
++            case branch
++            when Prism::WhenNode then step(branch.statements, branch.conditions.inject(at) { |each, condition| step(condition, each) })
++            else step(branch.statements, step(branch.pattern, at))
++            end
++          end
++          [*branches, node.else_clause ? step(node.else_clause, at) : at].inject { |left, right| meet(left, right) } || at
++        when Prism::WhileNode, Prism::UntilNode
++          at = step(node.predicate, state)
++          step(node.statements, at)
++          at
++        when Prism::AndNode, Prism::OrNode
++          at = step(node.left, state)
++          step(node.right, at)
++          at
++        when Prism::ReturnNode, Prism::BreakNode, Prism::NextNode
++          @early_return = true if node.is_a?(Prism::ReturnNode) && !state
++          @returns << [node, state == true] if node.is_a?(Prism::ReturnNode)
++          step(node.arguments, state)
++          :gone
++        when Prism::BlockNode, Prism::LambdaNode
++          step(node.body, state)
++          state
++        when Prism::SelfNode, Prism::SuperNode, Prism::ForwardingSuperNode, Prism::YieldNode
++          @unsettled << node.location if !state && @verdict.reader?
++          node.compact_child_nodes.inject(state) { |at, child| step(child, at) }
++        when Prism::DefNode then state
++        when Prism::CallNode then call(node, state)
++        else node.compact_child_nodes.inject(state) { |at, child| step(child, at) }
++        end
++      end
++
++      #: (Prism::RescueNode?, state) -> state
++      def rescues(clause, state)
++        return :gone unless clause
++
++        meet(step(clause.statements, state), rescues(clause.subsequent, state))
++      end
++
++      #: (Prism::CallNode, state) -> state
++      def call(node, state)
++        at = step(node.receiver, state)
++        at = step(node.arguments, at)
++        block = node.block
++        step(block, at) if block
++        @probed[node.location.start_offset] = at if @probes.include?(node.location.start_offset)
++        return at if at == :gone
++
++        on_self = node.receiver.nil? || node.receiver.is_a?(Prism::SelfNode)
++        return at unless on_self
++        return :gone if node.receiver.nil? && @verdict.ends?(node.name, @halts)
++
++        # A helper can call the reader before the first write.
++        @unsettled << node.location if !at && @verdict.reader?
++        key = @verdict.target(@klass, node.name) or return at
++        @verdict.called(key, at == true)
++        at == true || @verdict.writes?(@klass, node.name, @halts) ? true : at
++      end
++    end
++  end
++end
+diff --git a/verification/execution/m8/audit/boundary.rb b/verification/execution/m8/audit/boundary.rb
+new file mode 100644
+index 00000000..308560bf
+--- /dev/null
++++ b/verification/execution/m8/audit/boundary.rb
+@@ -0,0 +1,23 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   attr_reader :label
++   def initialize; @label = "ok"; end
++   def self.blank = allocate
++   def read = @label
++ end
++ SRC
++ eval(src)
++ p [Hidden.blank.label,Hidden.blank.read]
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ raise unless Hidden.blank.read.nil? && Hidden.blank.label.nil?
++ raise unless text.lines.grep(/@label:|def (label|read):/).count { |line| line.include?("::String") && line.include?("nil")==%w[h14b candidate handles].include?(File.basename(Dir.pwd)) }==3
++ puts text
++end
+diff --git a/verification/execution/m8/audit/check.sh b/verification/execution/m8/audit/check.sh
+new file mode 100644
+index 00000000..9abec749
+--- /dev/null
++++ b/verification/execution/m8/audit/check.sh
+@@ -0,0 +1,30 @@
++set -euo pipefail
++cd "$(dirname "$0")"
++export LEAN_PATH=..:../lean
++(cd ..;export LEAN_PATH=lean:.;for f in SourceExits Body;do lean -o lean/$f.olean lean/$f.lean;done;lean -o Audit.olean Audit.lean)
++for d in h14 combined h14b candidate;do
++  bash run "$d" test/assigned_test.rb
++  ruby -I"$d/lib" probes.rb
++done
++bash run h14b test/plain_project_test.rb -n /allocate/
++for d in main combined h14b candidate; do
++  bash run "$d" ../boundary.rb
++done
++bash run h14b ../handle.rb
++for d in main candidate;do
++  ruby -I"$d/lib" halt.rb
++  ruby -I"$d/lib" selectors.rb
++  bash run "$d" ../literal.rb
++done
++ruby -Imain/lib persistence.rb
++ruby -Imain/lib literal_exit.rb
++ruby -Imain/lib d2.rb
++for f in h6 state state_string exits formats_string;do ruby "$f.rb";done
++ruby delta.rb
++lean Initial.lean
++lean Rows.lean
++bash run handles test/assigned_test.rb
++bash run handles test/plain_project_test.rb -n /allocate/
++bash run handles ../handle.rb
++bash run hash test/reassigned_test.rb
++bash run hash ../hash_probe.rb
+diff --git a/verification/execution/m8/audit/d2.rb b/verification/execution/m8/audit/d2.rb
+new file mode 100644
+index 00000000..0be9929f
+--- /dev/null
++++ b/verification/execution/m8/audit/d2.rb
+@@ -0,0 +1,13 @@
++require "active_record"
++require "sigfactory/contracts"
++ActiveRecord::Base.establish_connection(adapter:"sqlite3",database:":memory:")
++ActiveRecord::Base.connection.create_table(:records){}
++class Record < ActiveRecord::Base; end
++members=Sigfactory::Contracts.read(File.read("d2/lib/sigfactory/contracts.json")).select { _1.name.include?("record_presence:") }.flat_map(&:typed)
++raise unless members.size==2
++[Record.new,Record.create!,Record.create!.destroy!].each do |x|
++ members.each do |m|
++  raise unless x.method(m.name).owner==ActiveRecord::Core && m.type=="() -> #{x.public_send(m.name)}"
++ end
++end
++puts "D2 6/6"
+diff --git a/verification/execution/m8/audit/delta.rb b/verification/execution/m8/audit/delta.rb
+new file mode 100644
+index 00000000..bcb409ed
+--- /dev/null
++++ b/verification/execution/m8/audit/delta.rb
+@@ -0,0 +1,85 @@
++require "json"
++sha=File.read("HEAD").strip
++base=File.readlines("d7084628.tsv",chomp:true)
++header=base.shift
++dir="main/lib/sigfactory"
++specs=JSON.parse(File.read("#{dir}/contracts.json"))["contracts"]
++raw=File.readlines("#{dir}/contracts.json")
++locs=raw.each_index.select { |i| raw[i].start_with?('      "name": ') }
++anchors=File.readlines("../families.psv",chomp:true).to_h { |s| a=s.split("|");[a[0],a[2]] }
++anchors.merge!("Results.override"=>"library = nil if library","Assigned.halts"=>"@verdict.ends?", "Guards.halts"=>"def stops?", "Plain.cache"=>"checked + project.dependency_signatures","Plain.externalRBS"=>"def external_signatures","Plain.objectMixin"=>"under_object =")
++changed=[]
++rows=base.map do |l|
++ r=l.split("\t",-1)
++ id=r.first
++ file=r[1].split(":").first
++ r[14]=sha
++ if id.start_with?("Contract.")
++   idx=id.split(".")[1].to_i-1
++   raise id unless id.split(".",3).last==specs[idx]["name"]
++   r[1]="contracts.json:#{locs.fetch(idx)+1}"
++ elsif (anchor=anchors[id])
++   pos=File.readlines("#{dir}/#{file}").index { |line| line.include?(anchor) }
++   raise id unless pos
++   r[1]="#{file}:#{pos+1}"
++ elsif file=="signatures.rb"
++   old=File.readlines("../next/current/signatures.rb")
++   line=r[1].split(":").last.to_i-1
++   places=File.readlines("#{dir}/signatures.rb").each_with_index.filter_map { |str,i| i if str==old[line] }
++   raise id if places.empty?
++   r[1]="signatures.rb:#{places.min_by { |i| (i-line).abs }+1}"
++ end
++ probe=nil
++ witness=nil
++ case id
++ when /record_persistence: .*#(save!?|update!?|toggle!)$/
++   r[5]=specs[idx]["typed"].first["type"]
++   probe="persistence.rb: absorbed rollback now covered"
++ when "Registry.update","Registry.update!","Registry.toggle!"
++   r[5]=r[5].sub(%r{/(bool|true) },'/\1_or_nil ')
++   probe="persistence.rb: nil in bound"
++ when "enum.bang"
++   r[4]="include absorbed rollback and true on successful update"
++   r[5]="true?"
++   probe="persistence.rb: rollback nil"
++ when /controller_results: .*#redirect_(to|back_or_to)$/
++   probe="h6.rb: same module different selector revoked"
++ when "Assigned","Assigned.halts","Results.ivar","Guarded","Guards","Guards.halts","ViewVariables","FormatArms"
++   r[4]+=" / all literal and generated halt names recognized"
++   r[15]=[r[15],"Initial.mustNotReturn"].reject { _1=="-" }.join(",")
++   probe="ordinary def recognized"
++   witness=case id
++   when "Guarded","ViewVariables" then "state_string.rb:string method"
++   when "Guards","Guards.halts" then "selectors.rb:string render"
++   when "FormatArms" then "formats_string.rb:string fail"
++   else "literal.rb:actual CLI StringNode fail" end
++ when "Results.reader"
++   r[4]+=" / construction must run initializer before observations"
++   r[15]="Initial.exactBound"
++   probe="direct allocation"
++   witness="boundary.rb:raw allocation"
++ when "test.self"
++   probe="selectors.rb: six lexical and receiver cases"
++ end
++ if probe
++   r[12]=witness ? "yes" : "unknown"
++   r[13]=witness||"prior witness withdrawn"
++   r[16]=probe
++   r[17]=witness ? "counterexample" : "probe-only"
++   changed<<r
++ end
++ r
++end
++extra=["Scarp.literalExit","scarp_project.rb:258","@def","exit","SIGFACTORY_LITERAL_EXIT=1, unique def, accurate node and unknown flags, normal completion only","terminal literal",*rows.find { _1.first=="Results.last" }[6..10],"no","unknown","not established",sha,"-","literal_exit.rb:5 positive,16 negative","probe-only","r#{rows.size+1}","M8.Scarp.literalExit","withdraw on changed source or analysis flags","-"]
++changed<<extra
++rows<<extra
++raise unless rows.all? { _1.size==22 } && rows.map(&:first).uniq.size==rows.size
++{"../ledger.tsv"=>rows,"changed.tsv"=>changed}.each do |path,subset|
++ File.open(path,"w") { |f| f.puts header;subset.each { f.puts _1.join("\t") } }
++end
++File.open("Rows.lean","w") do |f|
++ f.puts "import Audit","namespace Audit.Latest"
++ rows.each { |r| f.puts "-- #{r[0]}: #{r[4]}","def #{r[18]} (facts : Facts) : Prop := Premise facts .#{r[3]}" }
++ f.puts "end Audit.Latest"
++end
++p rows.group_by { _1[17] }.transform_values(&:size)
+diff --git a/verification/execution/m8/audit/exits.rb b/verification/execution/m8/audit/exits.rb
+new file mode 100644
+index 00000000..8c9a6376
+--- /dev/null
++++ b/verification/execution/m8/audit/exits.rb
+@@ -0,0 +1,30 @@
++require "steep"
++require "action_controller"
++require_relative "main/lib/sigfactory/scarp_project"
++include Sigfactory
++def parsed(text)
++  Steep::Source.new_parser.parse(Parser::Source::Buffer.new("e.rb",1,source:text))
++end
++class ArmsController < ActionController::Base
++  def fail = 7
++end
++["fail", 'missing&.name = "s"'].each do |expr|
++  text=%Q{respond_to { |f| f.html { #{expr} }; f.json { "ok" } }}
++  ty=FormatArms.type(parsed(text),->(_) { ["untyped",[FormatArms::MIME_RESPONDS]] },[:fail])
++  ArmsController.class_eval("def missing = nil")
++  ArmsController.class_eval("def probe; #{text}; end")
++  c=ArmsController.new
++  c.set_request! ActionDispatch::TestRequest.create
++  c.set_response! ActionDispatch::Response.new
++  c.request.format=:html
++  p [expr,ty,c.probe]
++end
++[true,false].product([true,false]).each do |a,b|
++  v=ScarpProject.exact({"chosen_by_untyped"=>a,"untyped_branch"=>b},"nil")
++  raise unless v==((a || b) ? "untyped" : "nil")
++end
++proj=Project.allocate
++p [proj.send(:writes_local?,parsed("set(x = 1)")),proj.send(:writes_local?,parsed("1"))]
++typing=Object.new
++def typing.type_of(node:) = node.type==:int ? "untyped" : "nil"
++raise unless proj.send(:value_type,parsed("if true then 1 else nil end"),typing,{})=="untyped"
+diff --git a/verification/execution/m8/audit/exposure.rb b/verification/execution/m8/audit/exposure.rb
+new file mode 100644
+index 00000000..6154d065
+--- /dev/null
++++ b/verification/execution/m8/audit/exposure.rb
+@@ -0,0 +1,26 @@
++require "prism"
++require "set"
++require "sigfactory/assigned"
++root=ENV.fetch("DATA","/workspace/ruby-semantics/tmp")
++%w[lb wb].each do |app|
++ paths=Dir["#{root}/#{app}/app/**/*.rb"]
++ files=paths.to_h { [_1,File.read(_1)] }
++ found=Hash.new(0)
++ files.each_value do |s|
++  ast=Prism.parse(s)
++  raise unless ast.success?
++  ast.value.breadth_first_search do |node|
++    if Prism::CallNode===node
++      found[:allocate]+=1 if node.name==:allocate
++      if %i[define_method alias_method attr attr_reader attr_accessor].include?(node.name)
++        node.arguments&.arguments&.each do |a|
++          found[:literal_halt]+=1 if a.respond_to?(:unescaped) && %w[raise fail head redirect_to render redirect_back].include?(a.unescaped)
++        end
++      end
++    end
++    false
++  end
++ end
++ vars=Sigfactory::Assigned.variables(files,[],plain:true)
++ puts [app,paths.size,found[:allocate],found[:literal_halt],vars.size,vars.count(&:settled?)].join("\t")
++end
+diff --git a/verification/execution/m8/audit/formats_string.rb b/verification/execution/m8/audit/formats_string.rb
+new file mode 100644
+index 00000000..7a14287d
+--- /dev/null
++++ b/verification/execution/m8/audit/formats_string.rb
+@@ -0,0 +1,30 @@
++require "steep"
++require "action_controller"
++require_relative "main/lib/sigfactory/scarp_project"
++include Sigfactory
++def parsed(text)
++  Steep::Source.new_parser.parse(Parser::Source::Buffer.new("e.rb",1,source:text))
++end
++class ArmsController < ActionController::Base
++  define_method("fail") { 7 }
++end
++["fail", 'missing&.name = "s"'].each do |expr|
++  text=%Q{respond_to { |f| f.html { #{expr} }; f.json { "ok" } }}
++  ty=FormatArms.type(parsed(text),->(_) { ["untyped",[FormatArms::MIME_RESPONDS]] },Assigned::Code.defined_names(Prism.parse(%q{define_method("fail") { 7 }}).value))
++  ArmsController.class_eval("def missing = nil")
++  ArmsController.class_eval("def probe; #{text}; end")
++  c=ArmsController.new
++  c.set_request! ActionDispatch::TestRequest.create
++  c.set_response! ActionDispatch::Response.new
++  c.request.format=:html
++  p [expr,ty,c.probe]
++end
++[true,false].product([true,false]).each do |a,b|
++  v=ScarpProject.exact({"chosen_by_untyped"=>a,"untyped_branch"=>b},"nil")
++  raise unless v==((a || b) ? "untyped" : "nil")
++end
++proj=Project.allocate
++p [proj.send(:writes_local?,parsed("set(x = 1)")),proj.send(:writes_local?,parsed("1"))]
++typing=Object.new
++def typing.type_of(node:) = node.type==:int ? "untyped" : "nil"
++raise unless proj.send(:value_type,parsed("if true then 1 else nil end"),typing,{})=="untyped"
+diff --git a/verification/execution/m8/audit/h6.rb b/verification/execution/m8/audit/h6.rb
+new file mode 100644
+index 00000000..588472e0
+--- /dev/null
++++ b/verification/execution/m8/audit/h6.rb
+@@ -0,0 +1,31 @@
++require "action_controller"
++require "action_controller/railtie";ActionController::Base
++require_relative "main/lib/sigfactory/contracts"
++require_relative "main/lib/sigfactory/definitions"
++require_relative "main/lib/sigfactory/signatures"
++include Sigfactory
++specs=Contracts.read(File.read("main/lib/sigfactory/contracts.json"))
++members=specs.flat_map(&:typed).select { !_1.calls.empty? }
++raise unless members.map(&:name).sort==%w[redirect_back_or_to redirect_to]
++def specs_for(m) = Contracts.read(File.read("main/lib/sigfactory/contracts.json")).find { _1.typed.include?(m) }.premises
++def check(members)
++  writer=Signatures::Writer.allocate
++  rows=Definitions.typed([{"owner"=>"ActionController::Instrumentation","name"=>"redirect_to"},{"owner"=>"ActionController::Redirecting","name"=>"_extract_redirect_to_status"}],Dir.pwd)
++  answers=rows.map { |r| Facts::TypedMethod.new(**r.merge(ahead:r[:ahead].map { Facts::Ahead.new(**_1) })) }
++  p rows.map { _1[:ahead] }
++  members.map { |m| !!writer.send(:displaced_call,m,answers,specs_for(m)) }
++end
++raise unless check(members)==[false,false]
++module ActionController::Instrumentation
++  private
++  def _extract_redirect_to_status(*) = "302"
++end
++class C < ActionController::Base;end
++p check(members)
++members.each do |m|
++ c=C.new
++ c.set_request! ActionDispatch::TestRequest.create
++ c.set_response! ActionDispatch::Response.new
++ p [m.name,c.public_send(m.name,"/login")]
++end
++raise unless check(members)==[true,true]
+diff --git a/verification/execution/m8/audit/halt.rb b/verification/execution/m8/audit/halt.rb
+new file mode 100644
+index 00000000..43e17fec
+--- /dev/null
++++ b/verification/execution/m8/audit/halt.rb
+@@ -0,0 +1,11 @@
++require "sigfactory/assigned"
++require "sigfactory/results"
++include Sigfactory
++['def fail = nil','define_method(:fail) { nil }','define_method("fail") { nil }','attr_reader :fail'].each do |decl|
++ s="class C; #{decl}; def initialize(ok); if ok; @x=1; else; fail; end; end; def read; @x; end; end"
++ mod=Module.new
++ mod.module_eval(s)
++ v=Assigned.variables({"t.rb"=>s},[],plain:true).first
++ write=Results::Assignment.new(path:"t.rb",line:1,owner:"::C",name:"@x",type:"::Integer",within:"initialize",singleton:false)
++ p [decl,v.settled?,Results.variable([write],false,v.settled?).first,mod.const_get(:C).new(false).read]
++end
+diff --git a/verification/execution/m8/audit/handle.rb b/verification/execution/m8/audit/handle.rb
+new file mode 100644
+index 00000000..badb04cc
+--- /dev/null
++++ b/verification/execution/m8/audit/handle.rb
+@@ -0,0 +1,23 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   attr_reader :label
++   def initialize; @label = "ok"; end
++   def self.blank = public_method(:allocate).call
++   def read = @label
++ end
++ SRC
++ eval(src)
++ p [Hidden.blank.label,Hidden.blank.read]
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ raise unless Hidden.blank.read.nil? && Hidden.blank.label.nil?
++ raise unless text.lines.grep(/@label:|def (label|read):/).count { |line| line.include?("::String") && line.include?("nil")==(File.basename(Dir.pwd)=="handles") }==3
++ puts text
++end
+diff --git a/verification/execution/m8/audit/hash_probe.rb b/verification/execution/m8/audit/hash_probe.rb
+new file mode 100644
+index 00000000..f0d7f98a
+--- /dev/null
++++ b/verification/execution/m8/audit/hash_probe.rb
+@@ -0,0 +1,24 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def built(x) = {"k"=>1,"v"=>x}
++   def alias_read(x); h={"k"=>1,"v"=>x}; k=h; k["v"]; end
++   def nested(x); h={"k"=>1,"v"=>x}; [h].first.fetch("v"); end
++   def direct(x) = {"k"=>1,"v"=>x}["v"]
++   def plain = {"k"=>1,"v"=>2}
++ end
++ SRC
++ eval(src)
++ p [:built,:alias_read,:nested,:direct].map{|m|Hidden.new.send(m,"s")}
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ raise unless text.lines.grep(/def (alias_read|built|direct|nested):.* -> untyped$/).size==4 && text.include?("::Hash[::String, ::Integer]")
++ raise unless [:alias_read,:direct,:nested].all? { |m| Hidden.new.send(m,"s")=="s" }
++ puts text
++end
+diff --git a/verification/execution/m8/audit/literal.rb b/verification/execution/m8/audit/literal.rb
+new file mode 100644
+index 00000000..eaf80339
+--- /dev/null
++++ b/verification/execution/m8/audit/literal.rb
+@@ -0,0 +1,27 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   define_method("fail") { nil }
++   def initialize(ok)
++     if ok
++       @label=1
++     else
++       fail
++     end
++   end
++   def read = @label
++ end
++ SRC
++ eval(src)
++ p Hidden.new(false).read
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ raise unless Hidden.new(false).read.nil? && text.lines.grep(/def read:/).fetch(0).include?("nil")==(File.basename(Dir.pwd)=="candidate")
++ puts text
++end
+diff --git a/verification/execution/m8/audit/literal_exit.rb b/verification/execution/m8/audit/literal_exit.rb
+new file mode 100644
+index 00000000..48bc1a9f
+--- /dev/null
++++ b/verification/execution/m8/audit/literal_exit.rb
+@@ -0,0 +1,23 @@
++require "steep"
++require "sigfactory/scarp_project"
++include Sigfactory
++def parse(s) = Steep::Source.new_parser.parse(Parser::Source::Buffer.new("x.rb",1,source:s))
++record=Results::Result.new("x.rb",1,"::Box","m",false,"untyped",nil,nil,[],false)
++def check(row,body,t,unknown=Set.new)
++  file={"results"=>[{"body_type"=>t,"chosen_by_untyped"=>true}]}
++  root=parse("def m; #{body}; end")
++  ScarpProject.allocate.send(:with_literal_exits,file,[row],root,{},unknown).first.body
++end
++def effect = 7
++['"ok"','"#{effect}"','1','1.2',':x'].each do |last|
++  body="effect; #{last}"
++  eval("def m; #{body}; end")
++  type="::#{m.class}"
++  raise unless check(record,body,type)==type
++  raise unless check(record,body,type,Set[[1,"m",false]])=="untyped"
++  raise unless check(record.with(built:true),body,type)=="untyped"
++end
++['effect; render("a")','effect; redirect_to("/login")','return 7; "ok"','effect; "#{return 7}"','effect; begin; "ok"; ensure; return 3; end','effect; "x".to_i'].each do |body|
++  raise body unless check(record,body,"::String")=="untyped"
++end
++puts "literal 5 MRI, 16 negative"
+diff --git a/verification/execution/m8/audit/persistence.rb b/verification/execution/m8/audit/persistence.rb
+new file mode 100644
+index 00000000..3e907d1d
+--- /dev/null
++++ b/verification/execution/m8/audit/persistence.rb
+@@ -0,0 +1,20 @@
++require_relative "../ar"
++require "sigfactory/contracts"
++require "sigfactory/registry"
++include Sigfactory
++rows=Contracts.read(File.read("main/lib/sigfactory/contracts.json")).select { _1.name.include?("record_persistence:") }.flat_map(&:typed)
++[:save,:save!,:update,:update!,:toggle!,:high!].each do |k|
++ item=Item.create!(name:"control")
++ item.rollback=true
++ args=case k
++ when :toggle! then [:flag]
++ when :update,:update! then [{name:"x"}]
++ else []
++ end
++ item.name="changed"
++ result=item.public_send(k,*args)
++ raise k.to_s unless result.nil? && Item.find(item.id).name=="control"
++ next if k==:high!
++ raise k.to_s unless rows.find { _1.name==k.to_s }.type.end_with?("?")
++end
++puts "rollback 6/6"
+diff --git a/verification/execution/m8/audit/probes.rb b/verification/execution/m8/audit/probes.rb
+new file mode 100644
+index 00000000..d7f4dbb9
+--- /dev/null
++++ b/verification/execution/m8/audit/probes.rb
+@@ -0,0 +1,20 @@
++require "sigfactory/assigned"
++cases={
++ initial:'def set; @label=1; end',
++ safe:'def initialize; @label=1; end',
++ default:'def initialize(x=label); @label=1; end',
++ early:'def initialize; return if true; @label=1; end',
++ via_alias:'alias title label; def initialize; title; @label=1; end',
++ inherited:'def initialize; @label=1; end; end;class D < C;def initialize;end',
++ block:'def initialize; yield if block_given?; @label=1;end',
++ passed:'def initialize; self; @label=1;end',
++ boundary:'def initialize; @label=1; end; def self.blank; allocate;end'
++}
++cases.each do |id,body|
++ s="class C; attr_reader :label; #{body};end"
++ scope=Module.new
++ scope.module_eval(s)
++ k=scope.const_get(id==:inherited ? :D : :C)
++ val=(id==:boundary ? k.blank : k.new).label
++ p [id,Sigfactory::Assigned.variables({"c.rb"=>s},[]).first.settled?,val]
++end
+diff --git a/verification/execution/m8/audit/run b/verification/execution/m8/audit/run
+new file mode 100644
+index 00000000..85a4160b
+--- /dev/null
++++ b/verification/execution/m8/audit/run
+@@ -0,0 +1,4 @@
++set -e
++cd "$(dirname "$0")/$1"
++shift
++ruby -rbundler -Ilib:test "$@"
+diff --git a/verification/execution/m8/audit/selectors.rb b/verification/execution/m8/audit/selectors.rb
+new file mode 100644
+index 00000000..0b9ed7a5
+--- /dev/null
++++ b/verification/execution/m8/audit/selectors.rb
+@@ -0,0 +1,14 @@
++require "sigfactory/guards"
++require "sigfactory/outline"
++include Sigfactory
++g=Struct.new(:reader,:test,:callback,:library).new("current_user","logged_in?","auth",false)
++["def render(*) = nil",'define_method("render"){|*|nil}',"def bar = nil"].each do |decl|
++  s="class C; #{decl};def auth;render 'login' unless current_user;end;end"
++  w=Guards::Walk.allocate
++  w.instance_variable_set(:@code,Assigned::Code.new({"t.rb"=>s}))
++  w.instance_variable_set(:@refusals,{})
++  p [decl,w.send(:stops?,"::C",g)]
++end
++["probe", "def foo; probe;end","x.instance_eval {probe}","Class.new {probe}","FactoryBot.define {probe}","example { probe }"].each do |s|
++ p [s,Outline.calls(s,["probe"],bare_outside:false)]
++end
+diff --git a/verification/execution/m8/audit/state.rb b/verification/execution/m8/audit/state.rb
+new file mode 100644
+index 00000000..93fe491d
+--- /dev/null
++++ b/verification/execution/m8/audit/state.rb
+@@ -0,0 +1,94 @@
++require_relative "main/lib/sigfactory/changed_reads"
++require_relative "main/lib/sigfactory/guarded"
++require "active_record"
++include Sigfactory
++ActiveRecord::Base.establish_connection(adapter:"sqlite3",database:":memory:")
++ActiveRecord::Base.connection.create_table(:examples){ |t| t.string :name }
++class Example < ActiveRecord::Base; end
++["x.name = nil", "y.name = nil","x.reload"].each do |operation|
++  text=<<~SRC
++    def probe(x)
++      y=x
++      return unless x.name
++      #{operation}
++      x.name.length
++    end
++  SRC
++  calls=[3,5].map { |i| Parameters::Call.new("x.rb",i,"name","typed","x","::Example",["::Example#name"],[],{},nil) }
++  calls << Parameters::Call.new("x.rb",5,"length","typed","x.name","::String",["::String#length"],[],{},nil)
++  answer=ChangedReads.of({"x.rb"=>text},calls,Set["::Example#name"],Set.new)
++  eval(text)
++  x=Example.create!(name:(operation=="x.reload" ? nil : "x"))
++  x.name="x"
++  actual=begin;probe(x);rescue NoMethodError=>e;e.name;end
++  p [operation,answer,actual]
++end
++text=<<~SRC
++  class G
++    def fail = nil
++    def get
++      return @x if @x
++      fail
++      @x
++    end
++  end
++SRC
++p Guarded.notes({"x.rb"=>text},[],[["::G","@x","::Integer | nil"]])
++require_relative "main/lib/sigfactory/view_variables"
++require "action_controller"
++require "tmpdir"
++source=<<~SRC
++  class HaltViewController < ActionController::Base
++    def head(*) = nil
++    def index
++      return head(:ok) if params[:skip]
++      @x=1
++    end
++  end
++SRC
++eval(source)
++code=Assigned::Code.new({"a.rb"=>source})
++owner="::HaltViewController"
++ctrl=Struct.new(:name,:callbacks).new(owner,[])
++d=ViewVariables::Decision.allocate
++d.instance_variable_set(:@code,code)
++d.instance_variable_set(:@facts,Struct.new(:controllers).new([]))
++found=code.find(owner,:index).last
++v=d.send(:written_at,ctrl,"index",found,[],true,"@x")
++Dir.mktmpdir do |dir|
++  Dir.mkdir("#{dir}/halt_view")
++  File.write("#{dir}/halt_view/index.html.erb","<%= @x.inspect %>")
++  HaltViewController.prepend_view_path(dir)
++  p [:implicit,v,HaltViewController.action(:index).call(Rack::MockRequest.env_for("/?skip=1")).last.each.to_a]
++end
++class ExampleHolder
++  attr_reader :record
++  def initialize(record) = @record=record
++  delegate :name, to: :@record, allow_nil: true
++end
++var=Results::Variable.new("::ExampleHolder","@record","::Example | nil",nil)
++vars={["::ExampleHolder","@record"]=>var}
++ask=Results::Decision.new("::ExampleHolder","name",false,nil,nil,false)
++via=Results::Delegation.new(ask.owner,ask.name,"name","@record",true)
++raise unless Results.reader(ask,"@record",vars)==[var.type,nil]
++decided=Results.delegated(ask,via,{},vars,Set.new,{["::Example","name"]=>"::String | nil"})
++raise unless decided.type=="::String | nil"
++raise unless [nil,Example.new(name:"s")].map { ExampleHolder.new(_1).name }==[nil,"s"]
++puts "delegate and attribute reader nullable"
++require_relative "main/lib/sigfactory/signatures"
++module Sharing
++  extend ActiveSupport::Concern
++  class_methods do
++    def own = self
++  end
++end
++class East < Example; include Sharing; end
++class West < Example; include Sharing; end
++members=[West,East].map { |k| Struct.new(:name,:kind,:extends).new(k.name,"class",["Sharing::ClassMethods"]) }
++writer=Signatures::Writer.allocate
++facts=Struct.new(:namespaces,:patches).new(members,[])
++writer.instance_variable_set(:@facts,facts)
++raise unless writer.extenders("Sharing::ClassMethods")==[East.own.name,West.own.name]
++facts.patches << members.first
++raise if writer.extenders("Sharing::ClassMethods")
++puts "class methods: two hosts, patch revoked"
+diff --git a/verification/execution/m8/audit/state_string.rb b/verification/execution/m8/audit/state_string.rb
+new file mode 100644
+index 00000000..862b091d
+--- /dev/null
++++ b/verification/execution/m8/audit/state_string.rb
+@@ -0,0 +1,94 @@
++require_relative "main/lib/sigfactory/changed_reads"
++require_relative "main/lib/sigfactory/guarded"
++require "active_record"
++include Sigfactory
++ActiveRecord::Base.establish_connection(adapter:"sqlite3",database:":memory:")
++ActiveRecord::Base.connection.create_table(:examples){ |t| t.string :name }
++class Example < ActiveRecord::Base; end
++["x.name = nil", "y.name = nil","x.reload"].each do |operation|
++  text=<<~SRC
++    def probe(x)
++      y=x
++      return unless x.name
++      #{operation}
++      x.name.length
++    end
++  SRC
++  calls=[3,5].map { |i| Parameters::Call.new("x.rb",i,"name","typed","x","::Example",["::Example#name"],[],{},nil) }
++  calls << Parameters::Call.new("x.rb",5,"length","typed","x.name","::String",["::String#length"],[],{},nil)
++  answer=ChangedReads.of({"x.rb"=>text},calls,Set["::Example#name"],Set.new)
++  eval(text)
++  x=Example.create!(name:(operation=="x.reload" ? nil : "x"))
++  x.name="x"
++  actual=begin;probe(x);rescue NoMethodError=>e;e.name;end
++  p [operation,answer,actual]
++end
++text=<<~SRC
++  class G
++    define_method("fail") { nil }
++    def get
++      return @x if @x
++      fail
++      @x
++    end
++  end
++SRC
++p Guarded.notes({"x.rb"=>text},[],[["::G","@x","::Integer | nil"]])
++require_relative "main/lib/sigfactory/view_variables"
++require "action_controller"
++require "tmpdir"
++source=<<~SRC
++  class HaltViewController < ActionController::Base
++    define_method("head") { |*| nil }
++    def index
++      return head(:ok) if params[:skip]
++      @x=1
++    end
++  end
++SRC
++eval(source)
++code=Assigned::Code.new({"a.rb"=>source})
++owner="::HaltViewController"
++ctrl=Struct.new(:name,:callbacks).new(owner,[])
++d=ViewVariables::Decision.allocate
++d.instance_variable_set(:@code,code)
++d.instance_variable_set(:@facts,Struct.new(:controllers).new([]))
++found=code.find(owner,:index).last
++v=d.send(:written_at,ctrl,"index",found,[],true,"@x")
++Dir.mktmpdir do |dir|
++  Dir.mkdir("#{dir}/halt_view")
++  File.write("#{dir}/halt_view/index.html.erb","<%= @x.inspect %>")
++  HaltViewController.prepend_view_path(dir)
++  p [:implicit,v,HaltViewController.action(:index).call(Rack::MockRequest.env_for("/?skip=1")).last.each.to_a]
++end
++class ExampleHolder
++  attr_reader :record
++  def initialize(record) = @record=record
++  delegate :name, to: :@record, allow_nil: true
++end
++var=Results::Variable.new("::ExampleHolder","@record","::Example | nil",nil)
++vars={["::ExampleHolder","@record"]=>var}
++ask=Results::Decision.new("::ExampleHolder","name",false,nil,nil,false)
++via=Results::Delegation.new(ask.owner,ask.name,"name","@record",true)
++raise unless Results.reader(ask,"@record",vars)==[var.type,nil]
++decided=Results.delegated(ask,via,{},vars,Set.new,{["::Example","name"]=>"::String | nil"})
++raise unless decided.type=="::String | nil"
++raise unless [nil,Example.new(name:"s")].map { ExampleHolder.new(_1).name }==[nil,"s"]
++puts "delegate and attribute reader nullable"
++require_relative "main/lib/sigfactory/signatures"
++module Sharing
++  extend ActiveSupport::Concern
++  class_methods do
++    def own = self
++  end
++end
++class East < Example; include Sharing; end
++class West < Example; include Sharing; end
++members=[West,East].map { |k| Struct.new(:name,:kind,:extends).new(k.name,"class",["Sharing::ClassMethods"]) }
++writer=Signatures::Writer.allocate
++facts=Struct.new(:namespaces,:patches).new(members,[])
++writer.instance_variable_set(:@facts,facts)
++raise unless writer.extenders("Sharing::ClassMethods")==[East.own.name,West.own.name]
++facts.patches << members.first
++raise if writer.extenders("Sharing::ClassMethods")
++puts "class methods: two hosts, patch revoked"

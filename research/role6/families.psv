@@ -1,0 +1,84 @@
+Results.tail|results|def self.verdict|@def|exit|typed terminal expression and all normal paths|body
+Results.return|results|found.returns.map|@return|exit|all nonlocal returns cross the intended boundary|union
+Results.ivar|results|def self.variable(|@ivar|state|every reaching write represented incl inherited and external|union writes
+Results.concern|results|def self.with_concerns|include,prepend|dispatch|all hosts and overrides represented|host union
+Results.forward|results|def self.forwarded|@super|dispatch|same target arguments and normal result|target
+Results.delegate|results|def self.delegated|delegate|dispatch|nil policy and receiver lookup stable|target or nil
+Results.reader|results|def self.reader|attr_reader,attr_accessor|state|reader corresponds to field and initialization|field
+Results.union|results|def self.union|@branch|exit|all branches including nil and exceptional exits|arm union
+Parameters.private|parameters|def self.decide(|@def|entry|all private and initialize callers seen|argument union
+Parameters.public|parameters|def self.decide_public|@def|entry|closed world and exact call targets|argument union
+Parameters.dynamic|parameters|def self.public_opening|@params|entry|indirect invocation and arity never bypass caller inventory|caller closure
+Parameters.bind|parameters|def self.match|@kw|entry|positional keyword rest and forwarding bind correctly|parameter
+Assigned|assigned|def self.variables|@read|state|write dominates every read including callbacks|non-nil
+Assigned.concern|assigned|def self.concerns|include|dispatch|every implementation reaches same initialization|non-nil
+Guarded|guarded|def self.held|@read|state|guarded read unchanged on all incoming paths|narrow ivar
+Guards|guards|def self.notes|before_action,prepend_before_action|state|all action entries pass callback, no skips|narrow self
+ViewVariables|view_variables|def self.decide|render|state|every render transfers assigned variable with same type|template
+ChangedReads|changed_reads|def self.of|@write,reload|state|aliasing and mutation invalidate stale guards|restore nil
+Overloads|overloads|def self.agree?|@call|entry|every runtime shape represented, all reachable results agree|common result
+Reassigned|reassigned|def self.followed|@local|state|every reachable assignment checked, initialization dominates|first write
+Replaced|replaced|def self.writes|@ivar|state|intermediate nil cannot escape before replacement|non-nil
+CurrentAttributes|current_attributes|def self.decide|attribute,attributes|state|no unknown writes, reset and isolation covered|reader
+Unsaved|unsaved|def self.notes|new,build,create|state|track until save, failed save retains nullability|optional
+FormatArms|format_arms|def self.type|respond_to|exit|SIGFACTORY_RESPOND_TO=1 and each selected format arm returns known type|arm union
+Receivers|receivers|def self.hierarchy|include,extend,prepend|dispatch|lineage complete and stable|self
+class_methods.union|signatures|classes = writer.extenders|class_methods|dispatch|all extending hosts checked|singleton union
+class_methods.intersection|signatures|def class_of_includers|included|dispatch|declared base and mixin actually present|intersection
+module.union|signatures|models = writer.shared_implementers|include|dispatch|includer set closed|self union
+polymorphic.constructor|signatures|def self.singular_table|@poly|dispatch|no Rails generated builder for polymorphic singular|constructor exclusion
+record.constructors|signatures|def constructors(record)|new,define|entry|struct and data fields and initializer agree|instance
+record.data|signatures|def data_constructors|define|entry|Data keyword names and frozen state|instance
+attribute.alias|signatures|def alias_methods|alias_attribute|dispatch|alias names same cast surface|reader
+attribute.cast|signatures|def self.column_read|attribute|state|type descriptor agrees with value incl nil|read
+attribute.writer|signatures|def writers|@write|state|accepted values and column conversion|write
+attribute.store|signatures|def accessor_methods|store_accessor|state|store keys and serializer stable|accessor
+enum.bang|signatures|def enum_methods|enum|exit|no absorbed rollback|true
+enum.mapping|signatures|def enum_methods|enum|state|mapping and exposed key names complete|mapping
+enum.predicate|signatures|def enum_methods|enum|exit|predicate owner unchanged|bool
+scope|signatures|def scope_names|scope|dispatch|named scope returns relation, not arbitrary truthy value|relation
+scope.extension|signatures|def scope_extensions|scope|dispatch|extension applies to this scope|module
+query.columns|signatures|def column_overloads|pluck,pick,minimum,maximum|state|projection shape and casts preserved|scalar or tuple
+query.associations|signatures|def association_overloads|includes,joins,preload|dispatch|known associations, no displaced query|relation
+query.permitted|signatures|def permitted_parameters|permit,expect|entry|permitted keys and parameter semantics|attributes
+query.forward|signatures|def delegated(receiver|scope|dispatch|relation delegates to target without result adaptation|target
+query.registry|signatures|def registered(key|in_batches,find_each|dispatch|method answered by reviewed owner|contract
+association.ids|signatures|def collection_methods|has_many|state|identity and key serialization stable|array
+association.held|signatures|def singular_methods|belongs_to|state|database constraint plus visible target and saved owner|target
+relation.macros|signatures|def macros|belongs_to,has_many,has_one|entry|macro parameter surface known|void
+route|signatures|def route_helpers|@route|dispatch|helper defined and returns string|String
+route.polymorphic|signatures|def polymorphic_routes|polymorphic_url,polymorphic_path|dispatch|helper lookup and URL generation stable|String
+mailer|signatures|def mailer_actions|mail,deliver_later|dispatch|mailer action exposed and delivery wrapper preserved|delivery
+template.locals|templates|def self.parameters|render|entry|locals supplied on every template entry|locals
+spec.groups|specs|def self.groups|describe,context|dispatch|block self uses expected group|self
+test.blocks|signatures|def test_blocks|test|dispatch|test DSL runs on instance|self
+controller.macros|signatures|def controller_macros|before_action,after_action|dispatch|block self matches controller|self
+contract.answered|signatures|def answered_names|@owner|dispatch|reflected owner and reviewed answering body|member
+contract.guard|signatures|def guarded(|@branch|state|guard reader remains stable after check|narrow reader
+proxy.reload|signatures|def proxy_methods|reload|dispatch|proxy target and transaction outcome including abort|proxy signature
+proxy.replace|signatures|def proxy_methods|replace|dispatch|proxy target and transaction outcome including abort|proxy signature
+proxy.delete|signatures|def proxy_methods|delete|dispatch|proxy target and transaction outcome including abort|proxy signature
+proxy.destroy|signatures|def proxy_methods|destroy|dispatch|proxy target and transaction outcome including abort|proxy signature
+proxy.<<|signatures|def proxy_methods|<<|dispatch|proxy target and transaction outcome including abort|proxy signature
+proxy.push|signatures|def proxy_methods|push|dispatch|proxy target and transaction outcome including abort|proxy signature
+proxy.concat|signatures|def proxy_methods|concat|dispatch|proxy target and transaction outcome including abort|proxy signature
+Steep.value|project|def value_type|@call|exit|no untyped branch, builder loss or differing overload|value
+Scarp.value|scarp_project|def self.exact|@call|exit|no chosen_by_untyped or untyped_branch|value
+Parameters.class|signatures|def own_class_publics|@params|entry|closed public singleton dispatch|arguments
+Parameters.initialize|parameters|def self.builds_another?|new,allocate|entry|constructor paths including subclasses closed|arguments
+Results.override|signatures|SIGFACTORY_OVERRIDES|@super|dispatch|no missing declared inherited target|body
+Results.index|project|SIGFACTORY_INDEX_WRITE_VALUE|[]=|exit|assignment returns RHS, not send result|RHS
+Results.last|project|SIGFACTORY_LAST_STATEMENT|@def|exit|SIGFACTORY_LAST_STATEMENT=1 and prior expressions cannot alter selected exit type|terminal
+Foreign.ivars|workspace|SIGFACTORY_FOREIGN_IVARS|@read|state|external evidence matches revision and owner|variable
+test.self|workspace|SIGFACTORY_TEST_SELF|@unknown|dispatch|correct test framework and block self|self
+record.generated|signatures|def generated_methods|@owner|dispatch|reflected generated methods have unique owner|member
+unsaved.to_param|signatures|def unsaved_to_param|to_param|state|persisted and unsaved records separated|optional
+route.mounted|signatures|def mounted_helpers|@route|dispatch|engine helper owner and mounting stable|proxy
+included.hook|signatures|def included_hook|included|dispatch|all extension hosts represented|singleton union
+fixture.spec|signatures|def spec_blocks|@unknown|dispatch|group helper receiver closed|self
+column.tags|signatures|def self.column_tags|pick,pluck|dispatch|same-name columns agree across receiver union|tagged arm
+query.batch|signatures|def before_enumerable|in_batches,find_each,find_in_batches|dispatch|enumerator and block paths distinguished|contract
+Overloads.emptyKw|project|keyword_splat: pairs|@splat|entry|unknown keyword splat admits empty and nonempty|reachable arities
+Overloads.nilBlock|project|block: block |@pass|entry|nil block pass does not supply a block|reachable block shapes
+Assigned.halts|assigned|return :gone if node.receiver|@halt|state|implicit raise and fail cannot return normally|settled
+Guards.halts|guards|unless halt.is_a?|render,redirect_to,head,raise|state|all actual dispatches perform or raise|non-nil

@@ -1,0 +1,267 @@
+diff --git a/verification/execution/m8/README.md b/verification/execution/m8/README.md
+index cb0a7607..2df396ec 100644
+--- a/verification/execution/m8/README.md
++++ b/verification/execution/m8/README.md
+@@ -15,7 +15,7 @@ The runner expects src/ to contain the pinned library and checks blobs.tsv.
+ It checks patch.tsv before building disposable overlays. The D1 and D3
+ overlays apply parameters.rb only and D4 applies keyword_record.rb only.
+ Conflicting workspace/cache edits are outside the combined selector test.
+-The literal alternative runs separately on a fresh copy with the two overload
++The literal alternative runs separately on a fresh copy with the three overload
+ patches. It does not stack on either superseded normal-exit patch.
+ 
+ ## Meaning
+@@ -63,3 +63,10 @@ new emitters, dependency changes and toolchain changes manually. Re-run the
+ relevant probe files separately for changed rows. Never apply historical
+ patches blindly to a new main. The archived baseline uses the same counters
+ and source inputs with the previous strategy authoring file.
++
++For a synthetic-only replay from the archive use bash verify.sh. It stages
++a fresh temporary copy, reuses the recorded counts, skips the application
++screens, and repeats the isolated rule probes and Lean checks. runtime.tsv
++is a separate check of body digests and active methods against the installed
++libraries. The writer probe assumes a public method and declared core String
++and Integer. It checks withheld and obstruction without emitting an RBS file.
+diff --git a/verification/execution/m8/ar.rb b/verification/execution/m8/ar.rb
+index 7d1b2b75..e39ece79 100644
+--- a/verification/execution/m8/ar.rb
++++ b/verification/execution/m8/ar.rb
+@@ -22,3 +22,4 @@ p [Item.truthy_scalar, Item.where(id:1).truthy_scalar]
+ p [x.update!(name:"b"),x.reload.name]
+ x.rollback=true
+ p [:rollback,:update,x.update(name:"b"),:save,x.save,:save_bang,x.save!,:toggle,x.toggle!(:flag)] if Item.column_names.include?("flag")
++p [:grouped_size,Item.grouped.size,Item.grouped.length]
+diff --git a/verification/execution/m8/finish.rb b/verification/execution/m8/finish.rb
+index 22d6c706..0a75dbb9 100644
+--- a/verification/execution/m8/finish.rb
++++ b/verification/execution/m8/finish.rb
+@@ -27,7 +27,7 @@ File.open("ledger.tsv","w") do |f|
+     when "Overloads.nilBlock" then "overload.rb:nil-block"
+     when "Overloads.emptyKw","Overloads" then "overload.rb:empty-kwargs"
+     when "Registry.update!","Registry.update","Registry.toggle!","enum.bang",%r{record_persistence:.*#(update!?|toggle!|save!?)$} then "ar.rb:rollback"
+-    when "Registry.minimum","Registry.maximum","Registry.count" then "ar.rb:grouped"
++    when "Registry.minimum","Registry.maximum","Registry.count","Registry.size" then "ar.rb:grouped"
+     when /controller_results: .*#redirect_(to|back_or_to)$/ then "extra.rb:helper-override"
+     when /controller_renders:/ then "gates.rb:render-override"
+     end
+@@ -42,13 +42,15 @@ File.open("ledger.tsv","w") do |f|
+       lemma="family:"+names.join(",") unless names.empty?
+       lemma=[lemma=="-" ? nil : lemma,"active body:changed,displaced"].compact.join(";")
+       spec=JSON.parse(File.read("src/contracts.json"))["contracts"].fetch(id.split(".")[1].to_i-1)
+-      row[4]+=" / "+spec["assumed"].join(" / ").gsub(/[\t\n]/," ") unless spec["assumed"].empty?
++      row[4]+=" / "+spec["assumed"].join(" / ").gsub(/[\t\n]/," ") unless spec["assumed"].empty? || row[4].include?(" / ")
+     end
+     probe=entries[id] || case id
+     when "Results.last" then "exits.rb:local write predicate"
+     when "Scarp.value" then "exits.rb:4 flag pairs"
+     when "Steep.value" then "exits.rb:synthetic untyped branch"
+     when "class_methods.union" then "state.rb:two hosts and patch"
++    when "Receivers","Replaced","Results.forward","Parameters.initialize" then "runtime.rb:selector control"
++    when "Parameters.private" then "extra.rb:keyword record and alias"
+     when "Parameters.bind" then "17 accepted bindings"
+     when "Reassigned" then "nil capture refused"
+     when "Results.tail","Results.return","Results.union" then "String + nil"
+diff --git a/verification/execution/m8/follow.rb b/verification/execution/m8/follow.rb
+index 4bed22cb..8fd8e3d0 100644
+--- a/verification/execution/m8/follow.rb
++++ b/verification/execution/m8/follow.rb
+@@ -38,3 +38,30 @@ end
+   raise body unless check(record,body,"::String")=="untyped"
+ end
+ puts "literal 5 MRI, 16 negative"
++require "tmpdir"
++Dir.mktmpdir do |root|
++  File.write("#{root}/Steepfile","target :probe do\n  signature \".\"\n  check \".\"\nend\n")
++  File.write("#{root}/probe.rb",<<~SRC)
++    class Probe
++      def empty = f(1, **{})
++      def mixed(h) = f(1, **h)
++      def star(xs) = f(1,*xs)
++      def cb(b) = g(1,&b)
++    end
++  SRC
++  File.write("#{root}/probe.rbs",<<~RBS)
++    class Probe
++      def f: (Integer, Hash[Symbol, Integer]) -> String
++           | (Integer) -> Integer
++      def g: (Integer) { () -> void } -> String
++           | (Integer) -> Integer
++      def empty: () -> untyped
++      def mixed: (Hash[Symbol, Integer]) -> untyped
++      def star: (Array[Hash[Symbol, Integer]]) -> untyped
++      def cb: ((^() -> void) | nil) -> untyped
++    end
++  RBS
++  project=Project.new(root)
++  p project.results.to_h { [_1.name,_1.body] }
++  p project.failed
++end
+diff --git a/verification/execution/m8/follow.sh b/verification/execution/m8/follow.sh
+index 26b57868..54adccda 100644
+--- a/verification/execution/m8/follow.sh
++++ b/verification/execution/m8/follow.sh
+@@ -2,7 +2,9 @@ set -eu
+ t=$(mktemp -d)
+ mkdir -p "$t/lib/sigfactory"
+ cp src/* "$t/lib/sigfactory/"
+-for p in H5 H5-forward W2-literal; do
+-  (cd "$t";git apply --include='lib/*' "$OLDPWD/patches/$p")
++for p in H5 H5-forward H5-typed W2-literal; do
++  (cd "$t";git apply --include='lib/*' --include='test/typed_overload_test.rb' "$OLDPWD/patches/$p")
+ done
+ ruby -I"$t/lib" follow.rb
++echo 'require "minitest/autorun";require "steep";require "tmpdir"' > "$t/test/test_helper.rb"
++ruby -I"$t/lib:$t/test" "$t/test/typed_overload_test.rb"
+diff --git a/verification/execution/m8/ledger.rb b/verification/execution/m8/ledger.rb
+index 3f3c8137..9e1ae4b6 100644
+--- a/verification/execution/m8/ledger.rb
++++ b/verification/execution/m8/ledger.rb
+@@ -42,6 +42,10 @@ def scan(app,table,schema,total)
+       mark.call("@halt") if !n.receiver && [:raise,:fail].include?(n.name)
+       name=n.name.to_s
+       mark.call(name)
++      mark.call("@current") if name.match?(/\Acurrent_\w+\z/)
++      mark.call("@signedin") if name.match?(/\A\w+_signed_in\?\z/)
++      mark.call("@authenticate") if name.match?(/\Aauthenticate_\w+!\z/)
++
+       calls << [name,inside]
+       mark.call("@call")
+       mark.call("@route") if name.end_with?("_path","_url")
+@@ -126,7 +130,17 @@ json=JSON.parse(File.read("src/contracts.json"))
+ json.fetch("contracts").each_with_index do |c,i|
+   name=c.fetch("name")
+   keys=c["typed"].map { _1["name"] }.compact
+-  keys << name.split("#").last if keys.empty? && name.include?("#")
++  keys << name.split("#").last.split(" through ").first if keys.empty? && name.include?("#")
++  keys=keys.flat_map do |k|
++    case k
++    when "%{scope}_signed_in?" then "@signedin"
++    when "current_%{scope}" then "@current"
++    when "authenticate_%{scope}!" then "@authenticate"
++    when /\A%\{strategy\}/ then %w[build build_stubbed create].map { |v| k.sub("%{strategy}",v) }
++    else k
++    end
++  end
++
+   pre=c["premises"].map { _1["key"] }.join(",")
+   t=c["typed"].map { _1["type"] }.join(";")
+   t=c.keys.select { |k| Array===c[k] && !c[k].empty? && k!="premises" }.join(",") if t.empty?
+diff --git a/verification/execution/m8/run.sh b/verification/execution/m8/run.sh
+index 5c08d70a..de694cc2 100644
+--- a/verification/execution/m8/run.sh
++++ b/verification/execution/m8/run.sh
+@@ -25,6 +25,7 @@ ruby dynamic.rb test/lib/sigfactory/parameters
+ ruby overload.rb
+ ruby flow.rb
+ ruby sweep.rb
++ruby runtime.rb
+ ruby ledger.rb
+ ruby risks.rb
+ ruby finish.rb
+diff --git a/verification/execution/m8/runtime.rb b/verification/execution/m8/runtime.rb
+new file mode 100644
+index 00000000..313a5ac4
+--- /dev/null
++++ b/verification/execution/m8/runtime.rb
+@@ -0,0 +1,81 @@
++require "active_record"
++require "action_controller"
++require "action_mailer"
++require "action_dispatch/middleware/flash"
++require_relative "src/definitions"
++require_relative "src/facts"
++require_relative "src/contracts"
++require_relative "src/signatures"
++include Sigfactory
++ActiveRecord::Base.establish_connection(adapter:"sqlite3",database:":memory:")
++ActiveRecord::Base.connection.create_table(:samples) { |t| t.string :name }
++class Sample < ActiveRecord::Base; end
++Sample.create!(name:"a")
++class SessionProbeController < ActionController::Base
++  def ping = head(:ok)
++end
++SessionProbeController.action(:ping).call(Rack::MockRequest.env_for("/"))
++c=Contracts.read(File.read("src/contracts.json"))
++asked=Contracts.asked(c).map { _1.to_h.transform_keys(&:to_s) }
++answers=Definitions.read(asked,Dir.pwd).map { Facts::Body.new(**_1) }
++standing=Contracts.standing(c,answers)
++p answers.map(&:state).tally
++p standing.map { _1.broken.empty? }.tally
++File.open("runtime.tsv","w") do |f|
++  f.puts "rule\tpremises\tbroken\treasons"
++  standing.each_with_index do |s,i|
++    f.puts ["Contract.#{i+1}.#{s.contract.name}",s.contract.premises.size,s.broken.size,s.broken.map(&:state).tally.to_json].join("\t")
++  end
++end
++class DisplacedController < ActionController::Base
++  def render_to_body(*) = ["x"]
++  private
++  def _extract_redirect_to_status(*) = "302"
++end
++["render","redirect_to","redirect_back_or_to"].each do |selector|
++  ctrl=DisplacedController.new
++  ctrl.set_request! ActionDispatch::TestRequest.create
++  ctrl.set_response! ActionDispatch::Response.new
++  spec=c.find { |k| k.name.start_with?("actionpack/controller_") && k.name.end_with?("##{selector}") }
++  bodies=Definitions.read(Contracts.asked([spec]).map { _1.to_h.transform_keys(&:to_s) },Dir.pwd)
++  broken=Contracts.standing([spec],bodies.map { Facts::Body.new(**_1) }).first.broken
++  member=spec.typed.first
++  r=Definitions.typed([{"owner"=>member.owner,"name"=>member.name}],Dir.pwd).first
++  meth=Definitions.constant(member.owner).instance_method(selector)
++  params=meth.parameters.map { |k,n| Facts::Parameter.new(k.to_s,n&.to_s) }
++  m=Facts::Method.new(name:selector,singleton:false,parameters:params,visibility:"public")
++  writer=Signatures::Writer.allocate
++  writer.instance_variable_set(:@written,{})
++  writer.instance_variable_set(:@declared,Struct.new(:names) { def declared?(name) = names.include?(name) }.new(%w[String Integer]))
++  answer=Facts::TypedMethod.new(**r)
++  stood=Contracts.standing([spec],bodies.map { Facts::Body.new(**_1) }).first
++  p [selector,writer.send(:withheld,stood,member,m,answer),writer.send(:obstruction,answer,member.type,{})]
++  p [selector,broken.size,r[:state],r[:ahead],member.type,ctrl.public_send(selector,"/login").class]
++end
++require_relative "src/receivers"
++require_relative "src/replaced"
++require_relative "src/assigned"
++require_relative "src/results"
++require_relative "src/parameters"
++source=<<~SRC
++  class T
++    def a
++      @x=nil
++      @x ||= 1
++    end
++  end
++SRC
++host=Struct.new(:defined,:after_raise).new({"a"=>Struct.new(:path,:line).new("x.rb",2)},false)
++code=Assigned::Code.new({"x.rb"=>source})
++raise unless Replaced.writes(code,[host])==Set[["x.rb",3,"@x"]]
++host.after_raise=true
++raise unless Replaced.writes(code,[host]).empty?
++tree=Receivers.hierarchy(parents:{"X"=>nil,"Y"=>"X","Z"=>"Y"},modules:Set.new,mixins:{})
++raise unless Receivers.descendants(tree,"X").sort==%w[Y Z]
++raise if Receivers.ancestry({"X"=>"Y","Y"=>"X"},"X").last
++decision=Results::Decision.new("X","a",false,nil,nil,false)
++raise unless Results.forwarded(decision,["Y","a"],decision.with(type:"nil")).type=="nil"
++raise if Results.forwarded(decision,["Y","a"],nil).type
++target=Parameters::Method.new("::X","initialize",[Facts::Parameter.new("req","a")],["::X"],nil,[])
++raise unless Parameters.called_as(target)=="new"
++puts "Replaced, Receivers, forward and constructor selector controls"
+diff --git a/verification/execution/m8/verify.sh b/verification/execution/m8/verify.sh
+new file mode 100644
+index 00000000..a9b2d490
+--- /dev/null
++++ b/verification/execution/m8/verify.sh
+@@ -0,0 +1,14 @@
++# Repeat synthetic tests and the Lean checks without the source snapshots.
++set -euo pipefail
++out=$(mktemp -d)
++cp -R src lean models patches *.rb *.lean *.sh *.json *.tsv *.psv HEAD "$out/"
++cd "$out"
++cp ledger.tsv expected.tsv
++# The frozen input to the second pass consists only of per-rule counts.
++cut -f1-15 ledger.tsv > counted.tsv
++mv counted.tsv ledger.tsv
++sed -i '/^%w\[lb wb\].each do |app|$/,/^end$/d' flow.rb
++sed -i '/^ruby ledger.rb$/d; /^ruby risks.rb$/d; /^ruby delta.rb/d' run.sh
++bash run.sh
++cmp expected.tsv ledger.tsv
++echo "Synthetic replay completed in $out"

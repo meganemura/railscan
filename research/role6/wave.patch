@@ -1,0 +1,390 @@
+diff --git a/verification/execution/m8/wave/Exit.lean b/verification/execution/m8/wave/Exit.lean
+new file mode 100644
+index 00000000..ca70b522
+--- /dev/null
++++ b/verification/execution/m8/wave/Exit.lean
+@@ -0,0 +1,32 @@
++import Body
++open Body
++namespace Exit
++inductive Stop where
++  | exhausted
++  | carried (v : V)
++def result : Stop → V
++  | .exhausted => .null
++  | .carried v => v
++theorem coverage (P : V → Prop) (allowed : Stop → Prop) :
++    (∀ s, allowed s → P (result s)) ↔
++    (allowed .exhausted → P .null) ∧ (∀ v, allowed (.carried v) → P v) := by
++  constructor
++  · intro h
++    exact ⟨h .exhausted, fun v => h (.carried v)⟩
++  · rintro ⟨done,br⟩ s hs
++    cases s with
++    | exhausted => exact done hs
++    | carried v => exact br v hs
++theorem through (f : V → V) (same : ∀ x, f x = x) (v : V) :
++    f (result (.carried v)) = v := same v
++
++def memo (v : V) : V := if truthy v then v else .num 3
++theorem intMemo (v : V) (ok : v = .null ∨ ∃ i, v = .num i) :
++    ∃ j, memo v = .num j := by
++  rcases ok with rfl | ⟨i,rfl⟩
++  · exact ⟨3,rfl⟩
++  · exact ⟨i,rfl⟩
++#print axioms coverage
++#print axioms through
++#print axioms intMemo
++end Exit
+diff --git a/verification/execution/m8/wave/callback.rb b/verification/execution/m8/wave/callback.rb
+new file mode 100644
+index 00000000..24fd846b
+--- /dev/null
++++ b/verification/execution/m8/wave/callback.rb
+@@ -0,0 +1,17 @@
++require "active_record"
++ActiveRecord::Base.establish_connection(adapter:"sqlite3",database:":memory:")
++ActiveRecord::Base.connection.create_table(:samples){}
++module Marker
++ extend ActiveSupport::Concern
++ included do
++  after_initialize { @marker="set" }
++ end
++ attr_reader :marker
++end
++class Sample < ActiveRecord::Base
++ include Marker
++end
++s=Sample.create!
++values=[Sample.new,s,Sample.find(s.id),Sample.instantiate("id"=>s.id),Sample.allocate].map(&:marker)
++raise unless values==["set"]*4+[nil]
++p [ActiveRecord.version.to_s,values]
+diff --git a/verification/execution/m8/wave/check.sh b/verification/execution/m8/wave/check.sh
+new file mode 100644
+index 00000000..0c139920
+--- /dev/null
++++ b/verification/execution/m8/wave/check.sh
+@@ -0,0 +1,15 @@
++set -eu
++cd "$(dirname "$0")"
++ruby -Imain/lib gate.rb
++bash run main test/plain_shadow_test.rb
++bash run f3 test/parent_lookup_test.rb
++bash run memo test/results_test.rb -n /integer_memo/
++ruby permit.rb
++ruby callback.rb
++for d in main loops trial;do bash run "$d" ../loop.rb;done
++bash run memo ../memo.rb
++for f in probe variant;do bash run main "../$f.rb";done
++(cd ../lean;lean -o SourceExits.olean SourceExits.lean;LEAN_PATH=. lean -o Body.olean Body.lean)
++LEAN_PATH=../lean lean Exit.lean
++ruby delta.rb
++bash run forward ../forward.rb
+diff --git a/verification/execution/m8/wave/delta.rb b/verification/execution/m8/wave/delta.rb
+new file mode 100644
+index 00000000..87f593bd
+--- /dev/null
++++ b/verification/execution/m8/wave/delta.rb
+@@ -0,0 +1,43 @@
++lines=File.readlines("base.tsv",chomp:true)
++header=lines.shift
++rows=lines.map{_1.split("\t",-1)}
++sha=File.read("HEAD").strip
++changed=[]
++rows.each do |r|
++ r[14]=sha
++ f,n=r[1].split(":")
++ if %w[workspace.rb scarp_project.rb].include?(f)
++  old=File.readlines("../red/main/lib/sigfactory/#{f}")[n.to_i-1]
++  src=File.readlines("main/lib/sigfactory/#{f}")
++  pos=src.each_index.select{src[_1]==old}.min_by{(_1+1-n.to_i).abs}
++  raise old unless pos
++  r[1]="#{f}:#{pos+1}"
++ end
++ case r[0]
++ when "Assigned.concern","Results.reader"
++  r[4]+=" / callback executed on each receiver before read"
++  r[16]+="; wave/callback.rb 4 initialized, raw allocation nil"
++ when "Scarp.literalExit","Reassigned.loose","Scarp.value"
++  r[16]="wave/gate.rb: unique literal exemption, four paths, call lines preserved"
++  r[4]+=" / loose hold exemption only for unique independent literal"
++ when "Plain.cache","Plain.objectMixin"
++  r[16]+="; wave/plain_shadow_test.rb and two CLI probes"
++ when "Results.ivar","Steep.value"
++  r[12]="yes"
++  r[13]+="; break string vs nil through local.itself (default pipeline)"
++  r[16]+="; wave/loop.rb"
++  r[17]="counterexample"
++ else next
++ end
++ changed<<r
++end
++r=rows.find{_1.first=="Steep.value"}.dup
++r[0,2]=["Plain.shadows","plain_shadows.rb:212"]
++r[3,3]=["dispatch","complete owner and selector discovery including dynamic aliases","withhold affected inherited call"]
++r[11,3]=["no","unknown","not established"]
++r[15,7]=["-","wave/main/test/plain_shadow_test.rb 1/29, probe and variant","probe-only","r341","M8.Plain.shadows","withdraw on unknown owner or selector","-"]
++rows<<r
++changed<<r
++raise unless rows.map(&:first).uniq.size==341 && rows.all?{_1.size==22}
++{"../ledger.tsv"=>rows,"changed.tsv"=>changed}.each{|path,rs|File.open(path,"w"){|f|f.puts header;rs.each{|row|f.puts row.join("\t")}}}
++p rows.group_by{_1[17]}.transform_values(&:size)
+diff --git a/verification/execution/m8/wave/forward.rb b/verification/execution/m8/wave/forward.rb
+new file mode 100644
+index 00000000..ed0c444c
+--- /dev/null
++++ b/verification/execution/m8/wave/forward.rb
+@@ -0,0 +1,33 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def argument; x=while true; break "s"; end; [].fetch(0,x); end
++   def safe; x=while true; break "s"; end; x&.itself; end
++   def passed; x=while true; break "s"; end; [x].first; end
++   def direct; while true; break "s"; end; end
++   def copied; x=while true; break "s"; end; x; end
++   def wrapped; x=while true; break "s"; end; x.itself; end
++   def init; x=while true; break "s"; end; @a=x.itself; end
++   def read = @a
++   def done; while true; break "s"; end; 1; end
++ end
++ SRC
++ eval(src)
++ obj=Hidden.new
++ p [:argument,:safe,:passed,:direct,:copied,:wrapped,:init,:read,:done].map{|k| obj.send(k)}
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ raise unless [:argument,:safe,:passed,:direct,:copied,:wrapped,:init,:read].all? { |k| obj.send(k)=="s" } && obj.done==1
++ dir=File.basename(Dir.pwd)
++ [:argument,:safe,:passed,:direct,:copied,:wrapped,:init,:read,:done].each do |k|
++   expected=k==:done ? "::Integer" : (%w[trial forward].include?(dir) || (dir=="loops" && [:direct,:copied].include?(k)) ? "untyped" : "nil")
++   raise k.to_s unless text.lines.grep(/def #{k}:/).fetch(0).strip.end_with?("-> #{expected}")
++ end
++ puts text
++end
+diff --git a/verification/execution/m8/wave/gate.rb b/verification/execution/m8/wave/gate.rb
+new file mode 100644
+index 00000000..8a861466
+--- /dev/null
++++ b/verification/execution/m8/wave/gate.rb
+@@ -0,0 +1,35 @@
++require "steep"
++require "sigfactory/scarp_project"
++require "sigfactory/workspace"
++require "tmpdir"
++include Sigfactory
++src="def m(item)\n  h = {'v'=>3,'f'=>item}\n  send_it(h['f'])\n  1\nend"
++root=Steep::Source.new_parser.parse(Parser::Source::Buffer.new("x.rb",1,source:src))
++entry={"start"=>{"line"=>1},"method_name"=>"m","singleton"=>false,"class_name"=>"::Box","returns"=>[],"body_type"=>"::Integer","chosen_by_untyped"=>true}
++pjt=ScarpProject.allocate
++pjt.instance_variable_set(:@templates,{})
++pjt.define_singleton_method(:tree){|_| [root,{}]}
++pjt.define_singleton_method(:body_ends_in){|*| [{},{},Set.new]}
++pjt.define_singleton_method(:built_ends_in){|*| Set.new}
++pjt.define_singleton_method(:local_writes){|*| [Reassigned::LocalWrite.new(path:"x.rb",line:2,column:2,name:"h",type:"untyped",loose:true)]}
++box=Class.new do
++ def send_it(v) = @v=v
++ attr_reader :v
++end
++box.class_eval(src)
++obj=box.new
++raise unless obj.m("x")==1 && obj.v=="x"
++Dir.mktmpdir do |d|
++ File.write("#{d}/x.rb",src)
++ w=Workspace.allocate
++ w.instance_variable_set(:@root,d)
++ [[1,[entry],true],[0,[entry],false],[1,[entry,entry.merge("method_name"=>"n")],false],[1,[entry.merge("untyped_branch"=>true)],false]].each do |flag,rows,ok|
++  ENV["SIGFACTORY_LITERAL_EXIT"]=flag.to_s
++  pjt.define_singleton_method(:files_with_results){ {"x.rb"=>{"kind"=>"ruby","path"=>"x.rb","status"=>"typed","results"=>rows}} }
++  keys=Set.new
++  pjt.results(literal_exits:keys)
++  defs,lines=w.send(:unfollowed_locals,pjt,{},["x.rb"],keys)
++  p [keys,defs,lines]
++  raise unless defs==(ok ? [] : ["x.rb:1"]) && lines==Set[["x.rb",3]]
++ end
++end
+diff --git a/verification/execution/m8/wave/loop.rb b/verification/execution/m8/wave/loop.rb
+new file mode 100644
+index 00000000..e34c0b59
+--- /dev/null
++++ b/verification/execution/m8/wave/loop.rb
+@@ -0,0 +1,30 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def direct; while true; break "s"; end; end
++   def copied; x=while true; break "s"; end; x; end
++   def wrapped; x=while true; break "s"; end; x.itself; end
++   def init; x=while true; break "s"; end; @a=x.itself; end
++   def read = @a
++   def done; while true; break "s"; end; 1; end
++ end
++ SRC
++ eval(src)
++ obj=Hidden.new
++ p [:direct,:copied,:wrapped,:init,:read,:done].map{|k| obj.send(k)}
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ raise unless [:direct,:copied,:wrapped,:init,:read].all? { |k| obj.send(k)=="s" } && obj.done==1
++ dir=File.basename(Dir.pwd)
++ [:direct,:copied,:wrapped,:init,:read,:done].each do |k|
++   expected=k==:done ? "::Integer" : (dir=="trial" || (dir=="loops" && [:direct,:copied].include?(k)) ? "untyped" : "nil")
++   raise k.to_s unless text.lines.grep(/def #{k}:/).fetch(0).strip.end_with?("-> #{expected}")
++ end
++ puts text
++end
+diff --git a/verification/execution/m8/wave/memo.rb b/verification/execution/m8/wave/memo.rb
+new file mode 100644
+index 00000000..26d6a289
+--- /dev/null
++++ b/verification/execution/m8/wave/memo.rb
+@@ -0,0 +1,22 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def size = @size ||= 3
++   def weight = @weight ||= 3
++   def set; @weight="x"; end
++ end
++ SRC
++ eval(src)
++ obj=Hidden.new
++ obj.set; raise unless obj.size==3 && obj.weight=="x"
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ raise unless text.match?(/def size:.* -> ::Integer$/) && text.match?(/def weight:.* -> untyped$/)
++ puts text
++end
+diff --git a/verification/execution/m8/wave/permit.rb b/verification/execution/m8/wave/permit.rb
+new file mode 100644
+index 00000000..0ddc34f2
+--- /dev/null
++++ b/verification/execution/m8/wave/permit.rb
+@@ -0,0 +1,13 @@
++require_relative "verification/inference/permit_boot"
++class BootModel
++ attr_accessor :field
++end
++class BootController
++ def params = nil
++ def helper = nil
++end
++autoload :DeferredModel, "never_load_this"
++raise unless PermitBoot.loaded("DeferredModel").nil? && Object.autoload?(:DeferredModel)
++x=PermitBoot.capture("BootModel","BootController","helper",["field"],__FILE__)
++raise unless x[:status]=="open" && x[:targets].size==8 && x[:targets]["BootModel#field"]
++p x[:status]
+diff --git a/verification/execution/m8/wave/probe.rb b/verification/execution/m8/wave/probe.rb
+new file mode 100644
+index 00000000..380840b2
+--- /dev/null
++++ b/verification/execution/m8/wave/probe.rb
+@@ -0,0 +1,24 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def result(x)
++     self == x
++   end
++ end
++ Hidden.class_eval do
++   define_method(:==) { |x| "changed" }
++ end
++ SRC
++ eval(src)
++ p Hidden.new.result(1)
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ puts text
++ raise unless Hidden.new.result(1)=="changed" && text.match?(/def result: .* -> untyped$/)
++end
+diff --git a/verification/execution/m8/wave/run b/verification/execution/m8/wave/run
+new file mode 100644
+index 00000000..85a4160b
+--- /dev/null
++++ b/verification/execution/m8/wave/run
+@@ -0,0 +1,4 @@
++set -e
++cd "$(dirname "$0")/$1"
++shift
++ruby -rbundler -Ilib:test "$@"
+diff --git a/verification/execution/m8/wave/screen.rb b/verification/execution/m8/wave/screen.rb
+new file mode 100644
+index 00000000..4ca89385
+--- /dev/null
++++ b/verification/execution/m8/wave/screen.rb
+@@ -0,0 +1,18 @@
++require "prism"
++%w[lb wb].each do |id|
++ paths=Dir[File.join(ENV.fetch("DATA","/workspace/ruby-semantics/tmp"),id,"app/**/*.rb")]
++ abort if paths.empty?
++ counts=Hash.new(0)
++ paths.each do |file|
++  ast=Prism.parse_file(file)
++  raise file unless ast.success?
++  ast.value.breadth_first_search do |n|
++   counts[:loops]+=1 if %i[while_node until_node for_node].include?(n.type)
++   counts[:breaks]+=1 if n.type==:break_node && n.arguments
++   counts[:memo]+=1 if n.type==:instance_variable_or_write_node && n.value.type==:integer_node
++   counts[:itself]+=1 if n.type==:call_node && n.name==:itself
++   false
++  end
++ end
++ puts [id,paths.size,*counts.values_at(:loops,:breaks,:memo,:itself)].join("\t")
++end
+diff --git a/verification/execution/m8/wave/variant.rb b/verification/execution/m8/wave/variant.rb
+new file mode 100644
+index 00000000..0f0e88e3
+--- /dev/null
++++ b/verification/execution/m8/wave/variant.rb
+@@ -0,0 +1,26 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def result(x)
++     self == x
++   end
++ end
++ AliasHost = Hidden
++ AliasHost.class_eval do
++   define_method(:==) { |x| "changed" }
++ end
++ SRC
++ eval(src)
++ p Hidden.new.result(1)
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ puts text
++ raise unless text.match?(/def result: .* -> untyped$/)
++
++end

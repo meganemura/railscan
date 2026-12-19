@@ -1,0 +1,356 @@
+diff --git a/verification/execution/m8/pin/Args.lean b/verification/execution/m8/pin/Args.lean
+new file mode 100644
+index 00000000..c65f5fd0
+--- /dev/null
++++ b/verification/execution/m8/pin/Args.lean
+@@ -0,0 +1,21 @@
++namespace Args
++inductive Arg where
++  | fixed
++  | spread (n : Nat)
++def arity : List Arg → Nat
++  | [] => 0
++  | .fixed :: xs => arity xs + 1
++  | .spread n :: xs => arity xs + n
++theorem positive (xs : List Arg) (h : Arg.fixed ∈ xs) : 0 < arity xs := by
++  induction xs with
++  | nil => cases h
++  | cons x xs ih =>
++    cases x with
++    | fixed => exact Nat.zero_lt_succ _
++    | spread n =>
++      have tail : Arg.fixed ∈ xs := by simpa using h
++      exact Nat.lt_of_lt_of_le (ih tail) (Nat.le_add_right _ _)
++theorem empty : arity [.spread 0] = 0 := rfl
++#print axioms positive
++#print axioms empty
++end Args
+diff --git a/verification/execution/m8/pin/check.sh b/verification/execution/m8/pin/check.sh
+new file mode 100644
+index 00000000..d8ccddec
+--- /dev/null
++++ b/verification/execution/m8/pin/check.sh
+@@ -0,0 +1,17 @@
++set -eu
++cd "$(dirname "$0")"
++bash run main test/assigned_test.rb
++bash run main test/scope_bodies_test.rb
++ruby -rbundler -Ifix:main/test main/test/scope_bodies_test.rb
++ruby -Imain/lib scope.rb
++FIX=1 ruby -Ifix scope.rb
++ruby -Imain/lib reflect.rb
++FIX=1 ruby -Ifix reflect.rb
++ruby -Imain/lib group.rb
++bash run main ../literal.rb
++bash run p27 test/attribute_writer_test.rb
++bash run p28 test/direct_send_test.rb
++bash run combined ../input.rb
++for f in input forward memo; do bash run call "../$f.rb";done
++lean Args.lean
++ruby delta.rb
+diff --git a/verification/execution/m8/pin/delta.rb b/verification/execution/m8/pin/delta.rb
+new file mode 100644
+index 00000000..e9c41a7b
+--- /dev/null
++++ b/verification/execution/m8/pin/delta.rb
+@@ -0,0 +1,49 @@
++lines=File.readlines("base.tsv",chomp:true)
++head=lines.shift
++rows=lines.map{_1.split("\t",-1)}
++sha=File.read("HEAD").strip
++changed=[]
++rows.each do |r|
++ r[14]=sha
++ f,n=r[1].split(":")
++ if %w[assigned.rb reflect.rb signatures.rb facts.rb scarp_project.rb].include?(f)
++  old=File.readlines("../wave/main/lib/sigfactory/#{f}")[n.to_i-1]
++  src=File.readlines("main/lib/sigfactory/#{f}")
++  pos=src.each_index.select{src[_1]==old}.min_by{(_1+1-n.to_i).abs}
++  r[1]="#{f}:#{pos+1}" if pos
++  warn r.first unless pos
++ end
++ case r.first
++ when "scope"
++  r[1]="signatures.rb:4662"
++  r[4]="each normal exit gives an ungrouped relation, nil or false; where receives a nonempty argument list after expansion"
++  r[13]="empty positional or keyword splat returns WhereChain despite admitted reading"
++  r[15,2]=["Args.positive (arity only)","pin/reflect.rb (synthetic body locations)"]
++ when "Assigned","Assigned.halts"
++  r[1]="assigned.rb:183" if r.first=="Assigned.halts"
++  r[12,2]=["unknown","prior string fail no longer typed Integer"]
++  r[16,2]=["pin/literal.rb and assigned_test.rb 19/54","probe-only"]
++ when "Scarp.value"
++  r[16]+="; UNKNOWN expands to raise/fail; external checker not rerun"
++ when "Registry.count","Registry.size","Registry.minimum","Registry.maximum","query.registry","query.associations"
++  r[4]+=" / ungrouped default and collection scopes"
++  r[16]="pin/group.rb: default and association grouping, 8 reads"
++  r[17]="probe-only" if r[17]=="open"
++ when "query.forward","scope.extension"
++  r[4]+=" / scope proof survives dependencies and grouping"
++  r[16]+="; pin/reflect.rb (dependency only)"
++ else next
++ end
++ changed<<r
++end
++r=rows.find{_1.first=="scope"}.dup
++r[0,2]=["query.grouped","signatures.rb:4699"]
++r[2]="default_scope,has_many,has_and_belongs_to_many"
++r[4,7]=["default and collection checks cover all grouping paths","withhold scalar aggregate","65","unknown","13","unknown","unknown"]
++r[12,2]=["unknown","finite cases only"]
++r[15,7]=["-","pin/group.rb","probe-only","r342","M8.query.grouped","retract on unresolved grouping or changed receiver","-"]
++rows<<r
++changed<<r
++raise unless rows.map(&:first).uniq.size==342 && rows.all?{_1.size==22}
++{"../ledger.tsv"=>rows,"changed.tsv"=>changed}.each{|path,rs|File.open(path,"w"){|f|f.puts head;rs.each{|row|f.puts row.join("\t")}}}
++p rows.group_by{_1[17]}.transform_values(&:size)
+diff --git a/verification/execution/m8/pin/forward.rb b/verification/execution/m8/pin/forward.rb
+new file mode 100644
+index 00000000..1d1e0f0a
+--- /dev/null
++++ b/verification/execution/m8/pin/forward.rb
+@@ -0,0 +1,33 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def argument; x=while true; break "s"; end; [].fetch(0,x); end
++   def safe; x=while true; break "s"; end; x&.itself; end
++   def passed; x=while true; break "s"; end; [x].first; end
++   def direct; while true; break "s"; end; end
++   def copied; x=while true; break "s"; end; x; end
++   def wrapped; x=while true; break "s"; end; x.itself; end
++   def init; x=while true; break "s"; end; @a=x.itself; end
++   def read = @a
++   def done; while true; break "s"; end; 1; end
++ end
++ SRC
++ eval(src)
++ obj=Hidden.new
++ p [:argument,:safe,:passed,:direct,:copied,:wrapped,:init,:read,:done].map{|k| obj.send(k)}
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ raise unless [:argument,:safe,:passed,:direct,:copied,:wrapped,:init,:read].all? { |k| obj.send(k)=="s" } && obj.done==1
++ dir=File.basename(Dir.pwd)
++ [:argument,:safe,:passed,:direct,:copied,:wrapped,:init,:read,:done].each do |k|
++   expected=k==:done ? "::Integer" : (%w[trial forward call combined].include?(dir) || (dir=="loops" && [:direct,:copied].include?(k)) ? "untyped" : "nil")
++   raise k.to_s unless text.lines.grep(/def #{k}:/).fetch(0).strip.end_with?("-> #{expected}")
++ end
++ puts text
++end
+diff --git a/verification/execution/m8/pin/group.rb b/verification/execution/m8/pin/group.rb
+new file mode 100644
+index 00000000..6faa283e
+--- /dev/null
++++ b/verification/execution/m8/pin/group.rb
+@@ -0,0 +1,28 @@
++require "active_record"
++require "sigfactory/reflect"
++require "tmpdir"
++ActiveRecord::Base.establish_connection(adapter:"sqlite3",database:":memory:")
++ActiveRecord::Base.connection.create_table(:bins){}
++ActiveRecord::Base.connection.create_table(:parts){_1.integer :bin_id}
++Dir.mktmpdir do |root|
++ path="#{root}/bin.rb"
++ File.write(path,<<~SRC)
++ class Bin < ActiveRecord::Base
++   default_scope { group(:id) }
++   has_many :parts, -> { group(:id) }
++ end
++ class Part < ActiveRecord::Base
++ end
++ SRC
++ load path
++ Bin.create!
++ Part.create!(bin_id:1)
++ [Bin,Part].each do |klass|
++   subjects=Sigfactory::Reflect.grouping(klass,[Bin,Part],root,Set.new).map{_1.fetch(:subject)}
++   raise unless subjects==[klass==Bin ? "grouped relation" : "grouped proxy"]
++   query=klass==Bin ? Bin.all : Bin.first.parts
++   values=[query.count,query.size,query.minimum(:id),query.maximum(:id)]
++   raise unless values.map(&:class)==[Hash,klass==Bin ? Hash : Integer,Hash,Hash]
++   p [subjects,values]
++ end
++end
+diff --git a/verification/execution/m8/pin/input.rb b/verification/execution/m8/pin/input.rb
+new file mode 100644
+index 00000000..86a56514
+--- /dev/null
++++ b/verification/execution/m8/pin/input.rb
+@@ -0,0 +1,22 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def foo; x=while true; break "s"; end; accept(x); end
++   private def accept(v) = v
++ end
++ SRC
++ eval(src)
++ obj=Hidden.new
++ raise unless obj.foo=="s"
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ expected=File.basename(Dir.pwd)=="combined" ? "nil" : "untyped"
++ raise unless text.include?("accept: (#{expected} v)")
++ puts text
++end
+diff --git a/verification/execution/m8/pin/literal.rb b/verification/execution/m8/pin/literal.rb
+new file mode 100644
+index 00000000..246692cc
+--- /dev/null
++++ b/verification/execution/m8/pin/literal.rb
+@@ -0,0 +1,27 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   define_method("fail") { nil }
++   def initialize(ok)
++     if ok
++       @label=1
++     else
++       fail
++     end
++   end
++   def read = @label
++ end
++ SRC
++ eval(src)
++ p Hidden.new(false).read
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ raise unless Hidden.new(false).read.nil? && text.match?(/def read:.* -> untyped$/)
++ puts text
++end
+diff --git a/verification/execution/m8/pin/memo.rb b/verification/execution/m8/pin/memo.rb
+new file mode 100644
+index 00000000..26d6a289
+--- /dev/null
++++ b/verification/execution/m8/pin/memo.rb
+@@ -0,0 +1,22 @@
++require "test_helper"
++Dir.mktmpdir do |root|
++ Dir.mkdir("#{root}/lib")
++ File.write("#{root}/t.gemspec","Gem::Specification.new { |s| s.name = 't' }")
++ src=<<~SRC
++ class Hidden
++   def size = @size ||= 3
++   def weight = @weight ||= 3
++   def set; @weight="x"; end
++ end
++ SRC
++ eval(src)
++ obj=Hidden.new
++ obj.set; raise unless obj.size==3 && obj.weight=="x"
++ File.write("#{root}/lib/t.rb",src)
++ raise unless Shop.sigfactory(root,"init").first==0
++ File.write("#{root}/config/sigfactory.rb","Sigfactory.types_from_bodies = true\n")
++ raise unless Shop.sigfactory(root,"rbs").first==0
++ text=File.read("#{root}/sig/sigfactory/hidden.rbs")
++ raise unless text.match?(/def size:.* -> ::Integer$/) && text.match?(/def weight:.* -> untyped$/)
++ puts text
++end
+diff --git a/verification/execution/m8/pin/reflect.rb b/verification/execution/m8/pin/reflect.rb
+new file mode 100644
+index 00000000..27772cd9
+--- /dev/null
++++ b/verification/execution/m8/pin/reflect.rb
+@@ -0,0 +1,24 @@
++require "active_record"
++require "sigfactory/reflect"
++require "tmpdir"
++ActiveRecord::Base.establish_connection(adapter:"sqlite3",database:":memory:")
++ActiveRecord::Base.connection.create_table(:trays){}
++Dir.mktmpdir do |root|
++ path="#{root}/tray.rb"
++ File.write(path,<<~SRC)
++ class Tray < ActiveRecord::Base
++   scope :empty_args, -> { where(*[]) }
++   scope :empty_keys, -> { where(**{}) }
++   scope :one, -> { where(id: 1) }
++   scope :scalar, -> { 7 }
++ end
++ SRC
++ load path
++ names=%w[empty_args empty_keys one scalar]
++ Sigfactory::Reflect::SCOPE_BODIES[Tray]=names.each_with_index.to_h{|n,i|[n,[path,i+2]]}
++ missing,known=Sigfactory::Reflect.unshown_scopes(Tray,names,root,[root])
++ p [missing.keys,known]
++ raise unless Tray.empty_args.is_a?(ActiveRecord::QueryMethods::WhereChain) && Tray.empty_keys.is_a?(ActiveRecord::QueryMethods::WhereChain)
++ raise unless known.include?("one") && missing.key?("scalar")
++ raise unless known.include?("empty_args")==!ENV.key?("FIX") && known.include?("empty_keys")==!ENV.key?("FIX")
++end
+diff --git a/verification/execution/m8/pin/run b/verification/execution/m8/pin/run
+new file mode 100644
+index 00000000..85a4160b
+--- /dev/null
++++ b/verification/execution/m8/pin/run
+@@ -0,0 +1,4 @@
++set -e
++cd "$(dirname "$0")/$1"
++shift
++ruby -rbundler -Ilib:test "$@"
+diff --git a/verification/execution/m8/pin/scope.rb b/verification/execution/m8/pin/scope.rb
+new file mode 100644
+index 00000000..90a1bf1b
+--- /dev/null
++++ b/verification/execution/m8/pin/scope.rb
+@@ -0,0 +1,16 @@
++require "active_record"
++require "sigfactory/scope_bodies"
++ActiveRecord::Base.establish_connection(adapter:"sqlite3",database:":memory:")
++ActiveRecord::Base.connection.create_table(:items){}
++class Item < ActiveRecord::Base;end
++["where(*[])","where(**{})","where","where(id: 1)","false","nil","7","group(:id)","where(*[{}])","where(*[],id:1)","where(nil,*[])","where({})","where(*[*[]])"].each_with_index do |expr,i|
++ text="scope :audit#{i}, -> { #{expr} }"
++ Item.class_eval(text)
++ reading=Sigfactory::ScopeBodies.read(text,1,"audit#{i}")
++ value=Item.public_send("audit#{i}")
++ if ENV["FIX"]
++  expected=[3,4,5,8,9,10,11].include?(i)
++  raise expr unless reading.reason.nil? == expected && (!expected || value.is_a?(ActiveRecord::Relation))
++ end
++ p [expr,reading.reason.nil?,reading.scopes,value.class.name]
++end
+diff --git a/verification/execution/m8/pin/screen.rb b/verification/execution/m8/pin/screen.rb
+new file mode 100644
+index 00000000..85e4634e
+--- /dev/null
++++ b/verification/execution/m8/pin/screen.rb
+@@ -0,0 +1,21 @@
++require "prism"
++%w[lb wb].each do |id|
++ files=Dir[File.join(ENV.fetch("DATA","/workspace/ruby-semantics/tmp"),id,"app/**/*.rb")]
++ raise if files.empty?
++ c=Hash.new(0)
++ files.each do |file|
++  ast=Prism.parse_file(file)
++  raise file unless ast.success?
++  ast.value.breadth_first_search do |n|
++   if Prism::CallNode===n
++    c[n.name]+=1
++    if n.name==:where
++     args=n.arguments&.arguments||[]
++     c[:spread]+=1 if args.any?{|a| Prism::SplatNode===a || (Prism::KeywordHashNode===a && a.elements.any?{|e|Prism::AssocSplatNode===e})}
++    end
++   end
++   false
++  end
++ end
++ puts [id,files.size,*c.values_at(:scope,:default_scope,:where,:spread,:alias_method,:attr_writer,:attr_accessor,:has_many,:has_and_belongs_to_many)].join("\t")
++end

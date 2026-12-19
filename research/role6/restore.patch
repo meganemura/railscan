@@ -1,0 +1,1403 @@
+diff --git a/verification/execution/m8/Audit.lean b/verification/execution/m8/Audit.lean
+new file mode 100644
+index 00000000..677f61f6
+--- /dev/null
++++ b/verification/execution/m8/Audit.lean
+@@ -0,0 +1,156 @@
++import Body
++open Body
++namespace Audit
++
++abbrev TypeSet := V → Prop
++
++-- Per-rule obligations. Runtime events, enumerated alternatives, inferred
++-- component types and target RBS denotations have separate interpretations.
++inductive Kind where | entry | state | exit | dispatch
++
++structure Facts where
++  calls : Nat → V → Prop
++  writes : Nat → V → Prop
++  exits : Nat → V → Prop
++  sends : Nat → V → Prop
++  sites : List Nat
++  component : Nat → TypeSet
++  result : TypeSet
++
++def events (f : Facts) : Kind → Nat → V → Prop
++  | .entry => f.calls
++  | .state => f.writes
++  | .exit => f.exits
++  | .dispatch => f.sends
++
++structure Premise (f : Facts) (k : Kind) : Prop where
++  coverage : ∀ i v, events f k i v → i ∈ f.sites
++  accurate : ∀ i v, i ∈ f.sites → events f k i v → f.component i v
++  subtype : ∀ i ∈ f.sites, ∀ v, f.component i v → f.result v
++
++theorem covered {f k} (p : Premise f k) {i v} (h : events f k i v) :
++    f.result v :=
++  p.subtype i (p.coverage i v h) v (p.accurate i v (p.coverage i v h) h)
++
++theorem bodyExit {f w n body s v t} (p : Premise f .exit)
++    (project : ∀ value state, Allows w n body s (.normal value) state →
++      ∃ i, f.exits i value)
++    (ok : Allows w n body s (.normal v) t) : f.result v := by
++  obtain ⟨i,h⟩ := project v t ok
++  exact covered p (i := i) h
++
++-- Empty ** contributes no positional argument. Nonempty ** contributes
++-- one Hash if the callee declares no keyword parameters.
++def possible (n : Nat) (hasPair spread : Bool) (arity : Nat) :=
++  (hasPair = false ∧ arity = n) ∨ ((hasPair || spread) = true ∧ arity = n+1)
++
++theorem keywordCover (n : Nat) (known spread : Bool) (extra : List V)
++    (faithful : spread = false → extra = []) :
++    possible n known spread (if known || !extra.isEmpty then n+1 else n) := by
++  cases known <;> cases spread <;> cases extra <;> simp_all [possible]
++
++theorem oldMiss (n : Nat) : n ≠ n+1 := by omega
++
++inductive Halt where | continues | raises
++def initialized (assigned : Bool) (halt : Halt) :=
++  assigned = true ∨ halt = .raises
++
++theorem mustWrite (a : Bool) (h : Halt) (ok : initialized a h)
++    (normal : h = .continues) : a = true := by
++  simp [initialized,normal] at ok
++  exact ok
++
++inductive Commit where | saved | absorbed | raised
++def saveResult : Commit → Option V
++  | .saved => some (.bool true)
++  | .absorbed => some .null
++  | .raised => none
++
++theorem saveBound (c : Commit) :
++    (∀ v, saveResult c = some v → v = .bool true) ↔ c ≠ .absorbed := by
++  cases c <;> simp [saveResult]
++
++theorem wrongScope : ¬(∀ x : V, truthy x = true → ∃ id, x = .obj id) := by
++  intro h
++  obtain ⟨_,hx⟩ := h (.num 7) rfl
++  cases hx
++
++theorem identityWrite (v : V) (T : TypeSet) (hv : T v) (actual : V)
++    (direct : actual = v) : T actual := direct.symm ▸ hv
++
++#print axioms covered
++#print axioms bodyExit
++#print axioms keywordCover
++#print axioms mustWrite
++#print axioms saveBound
++#print axioms wrongScope
++#print axioms identityWrite
++end Audit
++
++namespace Audit
++
++def update (heap : Nat → V) (writer : Nat) (v : V) :=
++  fun receiver => if receiver = writer then v else heap receiver
++
++theorem keepRead (h : Nat → V) (r w : Nat) (v : V)
++    (separate : r ≠ w) : update h w v r = h r := by
++  simp [update,separate]
++
++theorem aliasLoss (h : Nat → V) (r w : Nat) (same : r = w)
++    (held : h r ≠ .null) : update h w .null r ≠ h r := by
++  simpa [update,same] using (show V.null ≠ h r from Ne.symm held)
++
++theorem viewWrite (exits : Nat → Prop) (performed wrote : Nat → Prop)
++    (checked : ∀ i, exits i → performed i ∨ wrote i)
++    (i : Nat) (normal : exits i) (implicitRender : ¬ performed i) :
++    wrote i := (checked i normal).resolve_left implicitRender
++
++def blockOK (known : Option Bool) (observed : Bool) :=
++  known = none ∨ known = some observed
++
++theorem blockPass (actual : Bool) : blockOK none actual :=
++  Or.inl rfl
++
++#print axioms keepRead
++#print axioms aliasLoss
++#print axioms viewWrite
++#print axioms blockPass
++#print axioms oldMiss
++end Audit
++
++namespace Audit
++structure BodyKey where
++  allowed : List Nat
++  active : Bool
++  digest : Option Nat
++
++def stands (b : BodyKey) : Prop :=
++  b.active = true ∧ ∃ d, b.digest = some d ∧ d ∈ b.allowed
++
++theorem displaced (b : BodyKey) (h : b.active = false) : ¬ stands b := by
++  simp [stands,h]
++
++theorem changed (b : BodyKey) (d : Nat) (h : b.digest = some d)
++    (fresh : d ∉ b.allowed) : ¬ stands b := by
++  simp [stands,h,fresh]
++
++#print axioms displaced
++#print axioms changed
++end Audit
++
++namespace Audit
++def safeAssignment (receiver rhs : V) :=
++  match receiver with
++  | .null => V.null
++  | _ => rhs
++
++theorem safeBound (receiver rhs : V) (T : TypeSet) (rhsOK : T rhs) :
++    T (safeAssignment receiver rhs) ∨ safeAssignment receiver rhs = .null := by
++  cases receiver <;> simp [safeAssignment,rhsOK]
++
++theorem safeMiss : safeAssignment .null (.str "s") ≠ .str "s" := by
++  simp [safeAssignment]
++
++#print axioms safeBound
++#print axioms safeMiss
++end Audit
+diff --git a/verification/execution/m8/README.md b/verification/execution/m8/README.md
+new file mode 100644
+index 00000000..cb0a7607
+--- /dev/null
++++ b/verification/execution/m8/README.md
+@@ -0,0 +1,65 @@
++# Rule audit
++
++Run from the unpacked directory. Use Bash, Ruby with Prism, Active Record,
++SQLite, Action Pack, Action Mailer, Steep and Lean. The runner uses local
++sources only. No server or application database is used.
++
++    bash run.sh >run.log 2>&1
++    ruby delta.rb baseline/fd208876.json
++
++DATA points at two frozen source snapshots under lb/app and wb/app, schema.rb
++and wb-schema.rb, tables/s5.tsv and base943.tsv, and kw2/{lb,wb}/rows.json.
++These private inputs are not included. Without them use the included ledger
++and run individual probes, or run the Lean commands at the end of run.sh.
++The runner expects src/ to contain the pinned library and checks blobs.tsv.
++It checks patch.tsv before building disposable overlays. The D1 and D3
++overlays apply parameters.rb only and D4 applies keyword_record.rb only.
++Conflicting workspace/cache edits are outside the combined selector test.
++The literal alternative runs separately on a fresh copy with the two overload
++patches. It does not stack on either superseded normal-exit patch.
++
++## Meaning
++
++families.psv is a manual inventory of rule families. ledger.rb expands query
++entries, generated method tables and all serialized contracts. New emitters
++require a fresh source review. Line numbers locate the first matching anchor.
++The source areas are models, controllers, helpers and jobs. Exposed means
++syntactic candidate occurrences, including incompatible receivers. NA means
++no usable static selector. In particular, zero cannot exclude dynamic use.
++Typed context counts unique enclosing slots from earlier snapshots; result
++rows use return slots, parameter rows use argument slots. A dash or untyped
++is not counted as typed. Weight sums both contexts. No evidence of a rule
++actually firing follows from a match. risks.tsv narrows selected syntactic
++patterns without resolving calls. No application source is executed.
++
++Theorem means a complete source-to-signature proof. model_lemma names related
++results only. Family names do not assert that a theorem covers a given member.
++Rows.lean instantiates four shared event obligations. The comments record
++additional premises which are not discharged by these definitions. Missing
++evidence invalidates the dependent judgment, including after a change in
++source, resolution, configuration, body or effects. Discard and recompute
++affected slots. No new axioms. BodyKey models active bodies only, excluding
++the special unloaded and unwritten cases.
++
++A counterexample can break a premise or an isolated selector without
++demonstrating a false output of a complete checker. Unknown means no witness
++recorded. Probe-only includes selector reuse and observations of related
++receiver shapes. Exceptions are observations, never successful type checks.
++Open rows lack a specific runtime probe. body_checks counts negative
++mutations of the shipped standing predicate independently of runtime coverage.
++A verified hash does not guarantee effective dispatch. For the test of
++method displacement the synthetic answer is marked displaced. The runner
++does not install a replacement in every library.
++
++## Incremental review
++
++Preserve index.json before refreshing the snapshot. Compare the main trees,
++check the source manifests, update anchors, rerun ledger.rb, finish.rb,
++bodies.rb, and pass the preserved index to delta.rb. Review changed keys,
++including added and removed keys. The index conservatively includes whole
++source files and common dependencies. A contract also depends on its decoded
++entry and authoring file. It ignores line shifts and revision labels. Check
++new emitters, dependency changes and toolchain changes manually. Re-run the
++relevant probe files separately for changed rows. Never apply historical
++patches blindly to a new main. The archived baseline uses the same counters
++and source inputs with the previous strategy authoring file.
+diff --git a/verification/execution/m8/ar.rb b/verification/execution/m8/ar.rb
+new file mode 100644
+index 00000000..7d1b2b75
+--- /dev/null
++++ b/verification/execution/m8/ar.rb
+@@ -0,0 +1,24 @@
++require "active_record"
++ActiveRecord::Base.establish_connection(adapter:"sqlite3",database:":memory:")
++db=ActiveRecord::Base.connection
++db.create_table(:items) { |t| t.integer :state, null:false, default:0; t.string :name, null:false; t.integer :parent_id; t.boolean :flag, default:false }
++class Item < ActiveRecord::Base
++  enum :state, %i[low high]
++  belongs_to :parent, class_name:"Item", optional:true
++  has_many :parts, class_name:"Item", foreign_key: :parent_id
++  attr_accessor :rollback
++  after_update { raise ActiveRecord::Rollback if rollback }
++  scope :grouped, -> { group(:state) }
++end
++x=Item.create!(name:"a")
++x.rollback=true
++p [x.high!,x.state,Item.find(x.id).state]
++p [Item.grouped.minimum(:id),Item.grouped.maximum(:id),Item.grouped.count]
++p Item.new.name
++class Item
++  scope :truthy_scalar, -> { 7 }
++end
++p [Item.truthy_scalar, Item.where(id:1).truthy_scalar]
++p [x.update!(name:"b"),x.reload.name]
++x.rollback=true
++p [:rollback,:update,x.update(name:"b"),:save,x.save,:save_bang,x.save!,:toggle,x.toggle!(:flag)] if Item.column_names.include?("flag")
+diff --git a/verification/execution/m8/bodies.rb b/verification/execution/m8/bodies.rb
+new file mode 100644
+index 00000000..ce53d873
+--- /dev/null
++++ b/verification/execution/m8/bodies.rb
+@@ -0,0 +1,30 @@
++require_relative "src/facts"
++require_relative "src/contracts"
++include Sigfactory
++contracts=Contracts.read(File.read("src/contracts.json"))
++tests=0
++lines=File.readlines("ledger.tsv",chomp:true)
++File.open("ledger.tsv","w") do |f|
++  f.puts lines.shift+"\tbody_checks"
++  lines.each do |line|
++    id=line.split("\t").first
++    unless id.start_with?("Contract.")
++      f.puts line+"\t-"
++      next
++    end
++    c=contracts.fetch(id.split(".")[1].to_i-1)
++    items=c.premises.map { |p| Facts::Body.new(p.gem,nil,p.path,p.key,p.bodies.fetch(0),"active",nil) }
++    run=->(a){ Contracts.standing([c],a).first.broken }
++    raise id unless run.call(items).empty?
++    items.each_index do |i|
++      [nil,items[i].with(digest:"0"*64),items[i].with(state:"displaced")].each do |bad|
++        a=items.dup
++        a[i]=bad
++        raise id if run.call(a.compact).empty?
++        tests+=1
++      end
++    end
++    f.puts line+"\t#{items.size*3}"
++  end
++end
++puts "#{contracts.size} shipped, #{tests} body mutations"
+diff --git a/verification/execution/m8/delta.rb b/verification/execution/m8/delta.rb
+new file mode 100644
+index 00000000..b1a41238
+--- /dev/null
++++ b/verification/execution/m8/delta.rb
+@@ -0,0 +1,38 @@
++require "digest"
++require "json"
++# Build a content index. Contract numbering, source line moves, rankings
++# and revision identifiers are metadata, not semantic changes.
++def digest(s) = Digest::SHA256.hexdigest(s)
++files=Dir["src/*"].to_h { |p| [File.basename(p),digest(File.binread(p))] }
++specs=JSON.parse(File.read("src/contracts.json")).fetch("contracts")
++common=files.reject { |file,_| file=="contracts.json" || File.readlines("ledger.tsv").any? { |l| l.split("\t")[1].start_with?(file+":") } }
++index={}
++seen=Hash.new(0)
++File.readlines("ledger.tsv",chomp:true).drop(1).each do |l|
++  r=l.split("\t",-1)
++  name=r[0].sub(/^Contract\.\d+\./,"Contract.")
++  key=[name,seen[name]+=1].join("@")
++  file=r[1].split(":").first
++  body=file=="contracts.json" ? specs.fetch(r[0].split(".")[1].to_i-1) : files.fetch(file)
++  deps=case r[3]
++  when "dispatch" then %w[reflect contracts definitions]
++  when "entry" then %w[parameters project]
++  when "exit" then %w[results overloads]
++  when "state" then %w[assigned changed_reads]
++  end
++  if file=="contracts.json"
++    pattern=ENV.fetch("MODEL_DIR","models")+"/verification__contracts__gems__"+name.delete_prefix("Contract.").split(":").first.gsub("/","__")+"__*.rb"
++    body=[body,Dir[pattern].sort.map { digest(File.binread(_1)) }]
++  end
++  index[key]=digest(JSON.generate([r[2..10],body,common.sort,deps.map { files[_1+".rb"] },files["workspace.rb"],files["signatures.rb"]]))
++end
++old=ARGV.empty? ? {} : JSON.parse(File.read(ARGV.first))
++File.write("index.json",JSON.pretty_generate(index))
++File.open("delta.tsv","w") do |f|
++  f.puts "rule\tchange"
++  (index.keys|old.keys).each do |k|
++    next if old[k]==index[k]
++    f.puts [k,!index.key?(k) ? "deleted" : old.key?(k) ? "modified" : "added"].join("\t")
++  end
++end
++puts "delta #{File.foreach("delta.tsv").count-1}"
+diff --git a/verification/execution/m8/dynamic.rb b/verification/execution/m8/dynamic.rb
+new file mode 100644
+index 00000000..f14ed40b
+--- /dev/null
++++ b/verification/execution/m8/dynamic.rb
+@@ -0,0 +1,15 @@
++require_relative ARGV.fetch(0)
++include Sigfactory
++m=Parameters::Method.new("::Box","take",[Facts::Parameter.new("req","x")],["::Box"],nil,[])
++c=Parameters::Call.new("t",1,"take","typed",nil,"self",["::Box#take"],[["int","::Integer"]],{},nil)
++class Box
++  def take(x) = x
++  def splat(*values) = send(*values)
++  def handle(n) = method(n).call("late")
++end
++raise unless Box.new.splat(:take,"late")=="late" && Box.new.handle(:take)=="late"
++["send(*xs)","method(n).call('late')","send(n)"].each do |expr|
++  names=Parameters.names_in("t","class Box;def f(n,*xs);#{expr};end;end")
++  d=Parameters.decide_public([m],[c],names,{}).first
++  puts [expr,d.type||"refused"].join(" ")
++end
+diff --git a/verification/execution/m8/exits.rb b/verification/execution/m8/exits.rb
+new file mode 100644
+index 00000000..a65d2ae1
+--- /dev/null
++++ b/verification/execution/m8/exits.rb
+@@ -0,0 +1,30 @@
++require "steep"
++require "action_controller"
++require_relative "src/scarp_project"
++include Sigfactory
++def parsed(text)
++  Steep::Source.new_parser.parse(Parser::Source::Buffer.new("e.rb",1,source:text))
++end
++class ArmsController < ActionController::Base
++  def fail = 7
++end
++["fail", 'missing&.name = "s"'].each do |expr|
++  text=%Q{respond_to { |f| f.html { #{expr} }; f.json { "ok" } }}
++  ty=FormatArms.type(parsed(text),->(_) { ["untyped",[FormatArms::MIME_RESPONDS]] })
++  ArmsController.class_eval("def missing = nil")
++  ArmsController.class_eval("def probe; #{text}; end")
++  c=ArmsController.new
++  c.set_request! ActionDispatch::TestRequest.create
++  c.set_response! ActionDispatch::Response.new
++  c.request.format=:html
++  p [expr,ty,c.probe]
++end
++[true,false].product([true,false]).each do |a,b|
++  v=ScarpProject.exact({"chosen_by_untyped"=>a,"untyped_branch"=>b},"nil")
++  raise unless v==((a || b) ? "untyped" : "nil")
++end
++proj=Project.allocate
++p [proj.send(:writes_local?,parsed("set(x = 1)")),proj.send(:writes_local?,parsed("1"))]
++typing=Object.new
++def typing.type_of(node:) = node.type==:int ? "untyped" : "nil"
++raise unless proj.send(:value_type,parsed("if true then 1 else nil end"),typing,{})=="untyped"
+diff --git a/verification/execution/m8/extra.rb b/verification/execution/m8/extra.rb
+new file mode 100644
+index 00000000..891107d8
+--- /dev/null
++++ b/verification/execution/m8/extra.rb
+@@ -0,0 +1,52 @@
++require_relative "test/lib/sigfactory/signatures"
++require "action_controller"
++require_relative "test/lib/sigfactory/keyword_record"
++require_relative "test/lib/sigfactory/normal_exit"
++include Sigfactory
++raise if NormalExit::RETURNS.key?("render")
++class RedirectProbe < ActionController::Base
++  private
++  def _extract_redirect_to_status(*) = "302"
++end
++c=RedirectProbe.new
++c.set_request! ActionDispatch::TestRequest.create
++c.set_response! ActionDispatch::Response.new
++p [c.method(:redirect_to).owner,c.redirect_to("/login"),c.status]
++P=Parameters
++K=KeywordRecord
++m=P::Method.new("::Box","pack",[Facts::Parameter.new("req","data")],["::Box"],nil,[])
++s=P::Call.new("box.rb",1,"pack","typed",nil,nil,["::Box#pack"],[],{"x"=>"::String"},nil)
++def pack_site(m,s,text)
++  K.apply([m],[s],{"box.rb"=>text}).first
++end
++a=pack_site(m,s,'pack(x: "x")')
++p P.decide([m],[a],[]).first
++raise unless pack_site(m,s,'pack(x: "x"); pack(x: 0)')==s
++raise unless pack_site(m,s.with(name:"other"),"other(x: 0)")==s.with(name:"other")
++class Box
++  def run = pack(x:"x")
++  def run2 = other(x:0)
++  private
++  def pack(data)
++    before=data[:x]
++    data[:x]=false
++    [before,data[:x]]
++  end
++  alias other pack
++end
++p [Box.new.run,Box.new.run2]
++p Signatures.singular_table(Struct.new(:polymorphic,:macro).new(true,"belongs_to")).map(&:first)
++names=P.names_in("box.rb","class Box; alias other pack; end")
++raise if P.decide([m],[a],names).first.type
++raise if P.decide([m],[a,s],[]).first.type
++puts "alias and mixed entry revoked"
++require_relative "test/lib/sigfactory/definitions"
++p Definitions.typed([{"owner"=>"ActionController::Instrumentation","name"=>"redirect_to"},{"owner"=>"ActionController::Redirecting","name"=>"_extract_redirect_to_status"}],Dir.pwd).map { |r| r.values_at(:name,:state,:ahead) }
++require_relative "test/lib/sigfactory/contracts"
++requested=Contracts.typed(Contracts.read(File.read("src/contracts.json")))
++raise if requested.any? { |_,n,_| n=="_extract_redirect_to_status" }
++puts "helper not requested"
++other=RedirectProbe.new
++other.set_request! ActionDispatch::TestRequest.create
++other.set_response! ActionDispatch::Response.new
++p [:redirect_back_or_to,other.redirect_back_or_to("/fallback")]
+diff --git a/verification/execution/m8/families.psv b/verification/execution/m8/families.psv
+new file mode 100644
+index 00000000..0e27c6ef
+--- /dev/null
++++ b/verification/execution/m8/families.psv
+@@ -0,0 +1,84 @@
++Results.tail|results|def self.verdict|@def|exit|typed terminal expression and all normal paths|body
++Results.return|results|found.returns.map|@return|exit|all nonlocal returns cross the intended boundary|union
++Results.ivar|results|def self.variable(|@ivar|state|every reaching write represented incl inherited and external|union writes
++Results.concern|results|def self.with_concerns|include,prepend|dispatch|all hosts and overrides represented|host union
++Results.forward|results|def self.forwarded|@super|dispatch|same target arguments and normal result|target
++Results.delegate|results|def self.delegated|delegate|dispatch|nil policy and receiver lookup stable|target or nil
++Results.reader|results|def self.reader|attr_reader,attr_accessor|state|reader corresponds to field and initialization|field
++Results.union|results|def self.union|@branch|exit|all branches including nil and exceptional exits|arm union
++Parameters.private|parameters|def self.decide(|@def|entry|all private and initialize callers seen|argument union
++Parameters.public|parameters|def self.decide_public|@def|entry|closed world and exact call targets|argument union
++Parameters.dynamic|parameters|def self.public_opening|@params|entry|indirect invocation and arity never bypass caller inventory|caller closure
++Parameters.bind|parameters|def self.match|@kw|entry|positional keyword rest and forwarding bind correctly|parameter
++Assigned|assigned|def self.variables|@read|state|write dominates every read including callbacks|non-nil
++Assigned.concern|assigned|def self.concerns|include|dispatch|every implementation reaches same initialization|non-nil
++Guarded|guarded|def self.held|@read|state|guarded read unchanged on all incoming paths|narrow ivar
++Guards|guards|def self.notes|before_action,prepend_before_action|state|all action entries pass callback, no skips|narrow self
++ViewVariables|view_variables|def self.decide|render|state|every render transfers assigned variable with same type|template
++ChangedReads|changed_reads|def self.of|@write,reload|state|aliasing and mutation invalidate stale guards|restore nil
++Overloads|overloads|def self.agree?|@call|entry|every runtime shape represented, all reachable results agree|common result
++Reassigned|reassigned|def self.followed|@local|state|every reachable assignment checked, initialization dominates|first write
++Replaced|replaced|def self.writes|@ivar|state|intermediate nil cannot escape before replacement|non-nil
++CurrentAttributes|current_attributes|def self.decide|attribute,attributes|state|no unknown writes, reset and isolation covered|reader
++Unsaved|unsaved|def self.notes|new,build,create|state|track until save, failed save retains nullability|optional
++FormatArms|format_arms|def self.type|respond_to|exit|SIGFACTORY_RESPOND_TO=1 and each selected format arm returns known type|arm union
++Receivers|receivers|def self.hierarchy|include,extend,prepend|dispatch|lineage complete and stable|self
++class_methods.union|signatures|classes = writer.extenders|class_methods|dispatch|all extending hosts checked|singleton union
++class_methods.intersection|signatures|def class_of_includers|included|dispatch|declared base and mixin actually present|intersection
++module.union|signatures|models = writer.shared_implementers|include|dispatch|includer set closed|self union
++polymorphic.constructor|signatures|def self.singular_table|@poly|dispatch|no Rails generated builder for polymorphic singular|constructor exclusion
++record.constructors|signatures|def constructors(record)|new,define|entry|struct and data fields and initializer agree|instance
++record.data|signatures|def data_constructors|define|entry|Data keyword names and frozen state|instance
++attribute.alias|signatures|def alias_methods|alias_attribute|dispatch|alias names same cast surface|reader
++attribute.cast|signatures|def self.column_read|attribute|state|type descriptor agrees with value incl nil|read
++attribute.writer|signatures|def writers|@write|state|accepted values and column conversion|write
++attribute.store|signatures|def accessor_methods|store_accessor|state|store keys and serializer stable|accessor
++enum.bang|signatures|def enum_methods|enum|exit|no absorbed rollback|true
++enum.mapping|signatures|def enum_methods|enum|state|mapping and exposed key names complete|mapping
++enum.predicate|signatures|def enum_methods|enum|exit|predicate owner unchanged|bool
++scope|signatures|def scope_names|scope|dispatch|named scope returns relation, not arbitrary truthy value|relation
++scope.extension|signatures|def scope_extensions|scope|dispatch|extension applies to this scope|module
++query.columns|signatures|def column_overloads|pluck,pick,minimum,maximum|state|projection shape and casts preserved|scalar or tuple
++query.associations|signatures|def association_overloads|includes,joins,preload|dispatch|known associations, no displaced query|relation
++query.permitted|signatures|def permitted_parameters|permit,expect|entry|permitted keys and parameter semantics|attributes
++query.forward|signatures|def delegated(receiver|scope|dispatch|relation delegates to target without result adaptation|target
++query.registry|signatures|def registered(key|in_batches,find_each|dispatch|method answered by reviewed owner|contract
++association.ids|signatures|def collection_methods|has_many|state|identity and key serialization stable|array
++association.held|signatures|def singular_methods|belongs_to|state|database constraint plus visible target and saved owner|target
++relation.macros|signatures|def macros|belongs_to,has_many,has_one|entry|macro parameter surface known|void
++route|signatures|def route_helpers|@route|dispatch|helper defined and returns string|String
++route.polymorphic|signatures|def polymorphic_routes|polymorphic_url,polymorphic_path|dispatch|helper lookup and URL generation stable|String
++mailer|signatures|def mailer_actions|mail,deliver_later|dispatch|mailer action exposed and delivery wrapper preserved|delivery
++template.locals|templates|def self.parameters|render|entry|locals supplied on every template entry|locals
++spec.groups|specs|def self.groups|describe,context|dispatch|block self uses expected group|self
++test.blocks|signatures|def test_blocks|test|dispatch|test DSL runs on instance|self
++controller.macros|signatures|def controller_macros|before_action,after_action|dispatch|block self matches controller|self
++contract.answered|signatures|def answered_names|@owner|dispatch|reflected owner and reviewed answering body|member
++contract.guard|signatures|def guarded(|@branch|state|guard reader remains stable after check|narrow reader
++proxy.reload|signatures|def proxy_methods|reload|dispatch|proxy target and transaction outcome including abort|proxy signature
++proxy.replace|signatures|def proxy_methods|replace|dispatch|proxy target and transaction outcome including abort|proxy signature
++proxy.delete|signatures|def proxy_methods|delete|dispatch|proxy target and transaction outcome including abort|proxy signature
++proxy.destroy|signatures|def proxy_methods|destroy|dispatch|proxy target and transaction outcome including abort|proxy signature
++proxy.<<|signatures|def proxy_methods|<<|dispatch|proxy target and transaction outcome including abort|proxy signature
++proxy.push|signatures|def proxy_methods|push|dispatch|proxy target and transaction outcome including abort|proxy signature
++proxy.concat|signatures|def proxy_methods|concat|dispatch|proxy target and transaction outcome including abort|proxy signature
++Steep.value|project|def value_type|@call|exit|no untyped branch, builder loss or differing overload|value
++Scarp.value|scarp_project|def self.exact|@call|exit|no chosen_by_untyped or untyped_branch|value
++Parameters.class|signatures|def own_class_publics|@params|entry|closed public singleton dispatch|arguments
++Parameters.initialize|parameters|def self.builds_another?|new,allocate|entry|constructor paths including subclasses closed|arguments
++Results.override|signatures|SIGFACTORY_OVERRIDES|@super|dispatch|no missing declared inherited target|body
++Results.index|project|SIGFACTORY_INDEX_WRITE_VALUE|[]=|exit|assignment returns RHS, not send result|RHS
++Results.last|project|SIGFACTORY_LAST_STATEMENT|@def|exit|SIGFACTORY_LAST_STATEMENT=1 and prior expressions cannot alter selected exit type|terminal
++Foreign.ivars|workspace|SIGFACTORY_FOREIGN_IVARS|@read|state|external evidence matches revision and owner|variable
++test.self|workspace|SIGFACTORY_TEST_SELF|@unknown|dispatch|correct test framework and block self|self
++record.generated|signatures|def generated_methods|@owner|dispatch|reflected generated methods have unique owner|member
++unsaved.to_param|signatures|def unsaved_to_param|to_param|state|persisted and unsaved records separated|optional
++route.mounted|signatures|def mounted_helpers|@route|dispatch|engine helper owner and mounting stable|proxy
++included.hook|signatures|def included_hook|included|dispatch|all extension hosts represented|singleton union
++fixture.spec|signatures|def spec_blocks|@unknown|dispatch|group helper receiver closed|self
++column.tags|signatures|def self.column_tags|pick,pluck|dispatch|same-name columns agree across receiver union|tagged arm
++query.batch|signatures|def before_enumerable|in_batches,find_each,find_in_batches|dispatch|enumerator and block paths distinguished|contract
++Overloads.emptyKw|project|keyword_splat: pairs|@splat|entry|unknown keyword splat admits empty and nonempty|reachable arities
++Overloads.nilBlock|project|block: block |@pass|entry|nil block pass does not supply a block|reachable block shapes
++Assigned.halts|assigned|return :gone if node.receiver|@halt|state|implicit raise and fail cannot return normally|settled
++Guards.halts|guards|unless halt.is_a?|render,redirect_to,head,raise|state|all actual dispatches perform or raise|non-nil
+diff --git a/verification/execution/m8/finish.rb b/verification/execution/m8/finish.rb
+new file mode 100644
+index 00000000..22d6c706
+--- /dev/null
++++ b/verification/execution/m8/finish.rb
+@@ -0,0 +1,71 @@
++require "json"
++entries=JSON.parse(File.read("observations.json"))
++lines=File.readlines("ledger.tsv",chomp:true)
++header=lines.shift
++lookup={
++ "FormatArms"=>"safeBound,safeMiss",
++ "ViewVariables"=>"viewWrite","ChangedReads"=>"keepRead,aliasLoss","Guarded"=>"mustWrite","Overloads.nilBlock"=>"blockPass",
++ "Results.tail"=>"bodyExit","Results.return"=>"bodyExit",
++ "Results.union"=>"bodyExit","Assigned"=>"mustWrite","Assigned.halts"=>"mustWrite",
++ "Overloads.emptyKw"=>"keywordCover","Overloads"=>"oldMiss",
++ "scope"=>"wrongScope","enum.bang"=>"saveBound","Registry.update!"=>"saveBound"
++}
++File.open("ledger.tsv","w") do |f|
++  f.puts header+"\tmodel_lemma\tprobe\tstatus\tobligation\tassumption_id\twithdraw"
++  lines.each_with_index do |line,i|
++    row=line.split("\t",-1)
++    id=row[0]
++    witness=case id
++    when "FormatArms" then "exits.rb:safe-write,fail (SIGFACTORY_RESPOND_TO=1)"
++    when "Guarded" then "state.rb:fail-override"
++    when "ViewVariables" then "state.rb:implicit"
++    when "ChangedReads" then "state.rb:alias"
++    when "Assigned","Assigned.halts","Results.ivar" then "flow.rb:fail-override"
++    when "Guards","Guards.halts" then "flow.rb:render-override"
++    when "scope" then "ar.rb:scalar"
++    when "Parameters.dynamic","Parameters.public" then "dynamic.rb:main-only-D0"
++    when "Overloads.nilBlock" then "overload.rb:nil-block"
++    when "Overloads.emptyKw","Overloads" then "overload.rb:empty-kwargs"
++    when "Registry.update!","Registry.update","Registry.toggle!","enum.bang",%r{record_persistence:.*#(update!?|toggle!|save!?)$} then "ar.rb:rollback"
++    when "Registry.minimum","Registry.maximum","Registry.count" then "ar.rb:grouped"
++    when /controller_results: .*#redirect_(to|back_or_to)$/ then "extra.rb:helper-override"
++    when /controller_renders:/ then "gates.rb:render-override"
++    end
++    if witness
++      row[12]="yes";row[13]=witness
++    end
++    lemma=lookup.fetch(id,"-")
++    if id.start_with?("Contract.")
++      group=id.split(".",3).last.split(":").first.gsub("/","__")
++      files=Dir.glob("models/verification__contracts__gems__#{group}__*.lean")
++      names=files.flat_map { |path| File.read(path).scan(/^theorem (\S+)/).flatten }
++      lemma="family:"+names.join(",") unless names.empty?
++      lemma=[lemma=="-" ? nil : lemma,"active body:changed,displaced"].compact.join(";")
++      spec=JSON.parse(File.read("src/contracts.json"))["contracts"].fetch(id.split(".")[1].to_i-1)
++      row[4]+=" / "+spec["assumed"].join(" / ").gsub(/[\t\n]/," ") unless spec["assumed"].empty?
++    end
++    probe=entries[id] || case id
++    when "Results.last" then "exits.rb:local write predicate"
++    when "Scarp.value" then "exits.rb:4 flag pairs"
++    when "Steep.value" then "exits.rb:synthetic untyped branch"
++    when "class_methods.union" then "state.rb:two hosts and patch"
++    when "Parameters.bind" then "17 accepted bindings"
++    when "Reassigned" then "nil capture refused"
++    when "Results.tail","Results.return","Results.union" then "String + nil"
++    when "Results.delegate","Results.reader" then "state.rb:nullable pair"
++    when "polymorphic.constructor" then "table exclusion"
++    else "-"
++    end
++    status=witness ? "counterexample" : probe=="-" ? "open" : "probe-only"
++    f.puts [*row,lemma,probe,status,"r#{i+1}","M8."+id,"invalidate dependent slot and recompute on premise, source or dispatch change"].join("\t")
++  end
++end
++File.open("Rows.lean","w") do |f|
++  f.puts "import Audit","namespace Audit.Rows"
++  lines.each_with_index do |line,i|
++    id,_,_,domain,pre=line.split("\t")
++    f.puts "-- #{id}: #{pre}"
++    f.puts "def r#{i+1} (f : Facts) : Prop := Premise f .#{domain}"
++  end
++  f.puts "end Audit.Rows"
++end
+diff --git a/verification/execution/m8/flow.rb b/verification/execution/m8/flow.rb
+new file mode 100644
+index 00000000..37e5e8e4
+--- /dev/null
++++ b/verification/execution/m8/flow.rb
+@@ -0,0 +1,77 @@
++require_relative "src/assigned"
++require_relative "src/guarded"
++require_relative "src/reassigned"
++require_relative "src/parameters"
++require_relative "src/overloads"
++include Sigfactory
++src=<<~'SRC'
++class Tester
++  def fail = nil
++  def initialize(flag)
++    if flag
++      @x = 1
++    else
++      fail
++    end
++  end
++  def value
++    @x
++  end
++end
++SRC
++eval(src)
++p [Assigned.variables({"test.rb"=>src},[],plain:true),Tester.new(false).value]
++p Guarded.notes({"test.rb"=>src},[],[["::Tester","@x","::Integer | nil"]])
++p Reassigned.scan("def f(xs);x=nil;xs.each{|v| x=v};x;end").defs
++p Results.verdict(Results::Method.new("T","v",false,false,false,[],nil),[Results::Result.new(path:"f",line:1,owner:"T",name:"v",singleton:false,body:"::String",body_text:"x",returns:["nil"])],Set.new)
++v = Assigned.variables({"test.rb"=>src},[],plain:true).first
++raise unless v.settled? && Tester.new(false).value.nil?
++raise unless Reassigned.scan("def f(xs);x=nil;xs.each{|v| x=v};x;end").defs == [1]
++# Use actual Ruby formal binding and the shipped binder side by side.
++total=0
++%w[a a,b a=0,b a,*mid,b a,b=0,*mid,c a:,b:0 a,**kw].each do |formal|
++  target=Class.new
++  target.class_eval("def f(#{formal}); binding; end")
++  pars=target.instance_method(:f).parameters.map { |k,n| Facts::Parameter.new(k.to_s,n.to_s) }
++  (0..5).each do |n|
++    [{},{a:8},{a:8,b:9}].each do |kw|
++      args=(1..n).to_a
++      call=Parameters::Call.new("x",1,"f","typed",nil,"self",[],args.map { |i| ["int",i.to_s] },kw.transform_keys(&:to_s).transform_values(&:to_s),nil)
++      matches=Parameters.match(pars,call)
++      next unless matches
++      bound=target.new.f(*args,**kw)
++      matches.each { |key,val| raise [key,val].inspect if val && bound.local_variable_get(key.to_sym).to_s != val }
++      total+=1
++    end
++  end
++end
++p checked_bindings:total
++# Run the source-only screens on each target, without booting the target.
++require_relative "src/replaced"
++require_relative "src/changed_reads"
++require_relative "src/guards"
++%w[lb wb].each do |app|
++  root=ENV.fetch("DATA","/workspace/ruby-semantics/tmp")
++  files=Dir.glob("#{root}/#{app}/app/**/*.rb").to_h { |f| [f,File.read(f)] }
++  assigned=Assigned.variables(files,[],plain:true)
++  names=files.flat_map { |f,t| Parameters.names_in(f,t) }
++  reassigned=files.values.sum { Reassigned.scan(_1).defs.size }
++  p app:app,assigned:assigned.size,settled_plain:assigned.count(&:settled?),dynamic:names.count { %w[dynamic public].include?(_1.how) },reassigned:reassigned
++end
++write=Results::Assignment.new(path:"t",line:1,owner:"::Tester",name:"@x",type:"::Integer",within:"initialize",singleton:false)
++p ivar:Results.variable([write],false,v.settled?),control:Results.variable([write],false,false)
++require "action_controller"
++class HaltProbeController < ActionController::Base
++  before_action :auth
++  def render(*) = nil
++  def current_user = nil
++  def auth
++    render "login" unless current_user
++  end
++  def index
++    self.response_body="continued"
++  end
++end
++node=Prism.parse('def auth; render "login" unless current_user; end').value.statements.body.first
++guard=Struct.new(:callback,:test,:reader).new("auth","signed_in?","current_user")
++p guard:Guards.refusal(node,guard),response:HaltProbeController.action(:index).call(Rack::MockRequest.env_for("/")).last.each.to_a
+diff --git a/verification/execution/m8/follow.rb b/verification/execution/m8/follow.rb
+new file mode 100644
+index 00000000..4bed22cb
+--- /dev/null
++++ b/verification/execution/m8/follow.rb
+@@ -0,0 +1,40 @@
++require "steep"
++require "sigfactory/scarp_project"
++include Sigfactory
++def parse(s) = Steep::Source.new_parser.parse(Parser::Source::Buffer.new("x.rb",1,source:s))
++pjt=Project.allocate
++def f(*xs,&b) = [xs.length,!!b]
++["*", "**", "&", "..."].each do |kind|
++  source="def forward(#{kind}) = f(#{kind})"
++  args=parse(source).children.last.children.drop(2)
++  shape=pjt.send(:call_shape,args,false)
++  eval(source)
++  actual=[forward]
++  actual<<forward(1) if ["*","..."].include?(kind)
++  actual<<forward(x:1) if ["**","..."].include?(kind)
++  actual<<forward{} if ["&","..."].include?(kind)
++  actual.each do |n,b|
++    o=Overloads::Overload.new(n,0,false,[],[],false,b ? "required" : nil,"X",false)
++    raise [shape,n,b].inspect unless Overloads.reachable?(o,shape)
++  end
++  p [kind,shape,actual]
++end
++record=Results::Result.new("x.rb",1,"::Box","m",false,"untyped",nil,nil,[],false)
++def check(row,body,t,unknown=Set.new)
++  file={"results"=>[{"body_type"=>t,"chosen_by_untyped"=>true}]}
++  root=parse("def m; #{body}; end")
++  ScarpProject.allocate.send(:with_literal_exits,file,[row],root,{},unknown).first.body
++end
++def effect = 7
++['"ok"','"#{effect}"','1','1.2',':x'].each do |last|
++  body="effect; #{last}"
++  eval("def m; #{body}; end")
++  type="::#{m.class}"
++  raise unless check(record,body,type)==type
++  raise unless check(record,body,type,Set[[1,"m",false]])=="untyped"
++  raise unless check(record.with(built:true),body,type)=="untyped"
++end
++['effect; render("a")','effect; redirect_to("/login")','return 7; "ok"','effect; "#{return 7}"','effect; begin; "ok"; ensure; return 3; end','effect; "x".to_i'].each do |body|
++  raise body unless check(record,body,"::String")=="untyped"
++end
++puts "literal 5 MRI, 16 negative"
+diff --git a/verification/execution/m8/follow.sh b/verification/execution/m8/follow.sh
+new file mode 100644
+index 00000000..26b57868
+--- /dev/null
++++ b/verification/execution/m8/follow.sh
+@@ -0,0 +1,8 @@
++set -eu
++t=$(mktemp -d)
++mkdir -p "$t/lib/sigfactory"
++cp src/* "$t/lib/sigfactory/"
++for p in H5 H5-forward W2-literal; do
++  (cd "$t";git apply --include='lib/*' "$OLDPWD/patches/$p")
++done
++ruby -I"$t/lib" follow.rb
+diff --git a/verification/execution/m8/gates.rb b/verification/execution/m8/gates.rb
+new file mode 100644
+index 00000000..e4a31b3a
+--- /dev/null
++++ b/verification/execution/m8/gates.rb
+@@ -0,0 +1,78 @@
++require "active_record"
++require "action_controller"
++require_relative "test/lib/sigfactory/parameters"
++require_relative "test/lib/sigfactory/reflect"
++require_relative "test/lib/sigfactory/normal_exit"
++ActiveRecord::Base.establish_connection(adapter:"sqlite3",database:":memory:")
++ActiveRecord::Base.connection.create_table(:probes) { |t| t.string :label }
++class Probe < ActiveRecord::Base
++  attr_writer :parcel
++  cattr_accessor :token
++  def take(x) = x
++  def named(x:) = x
++end
++pmod = Sigfactory::Parameters
++%w[send(*xs) public_send(*xs) method(n).call(1) send(...) send(n)].each do |expr|
++  ns = pmod.names_in("probe.rb","class Probe; def f(...); #{expr}; end; end")
++  raise expr unless ns.any? { |s| s.passes == (expr == "send(n)" ? 0 : nil) }
++end
++v = Probe.create!(label:"a")
++raise unless v.send(*[:take,1]) == 1 && v.method(:take).call(2) == 2
++puts "D0v2 5 selector shapes, 2 executions"
++m = Struct.new(:name,:parameters)
++c = Struct.new(:name,:arguments,:spread,:keywords,:kind,:reached).new("send",[["lvar","untyped"]],nil,{},"typed",["::Kernel#send"])
++[:take,:named].each do |name|
++  pars = v.method(name).parameters.map { |k,_| Struct.new(:kind).new(k.to_s) }
++  raise unless pmod.missing_value?(m.new(name.to_s,pars),c)
++  begin
++    v.send(name)
++    raise "bound"
++  rescue ArgumentError
++  end
++end
++class Adapter < Probe
++  define_method(:send) { |name| name == :take ? public_send(name,3) : public_send(name,x:4) }
++end
++raise unless Adapter.new.send(:take) == 3 && Adapter.new.send(:named) == 4
++puts "D1/D3 direct refused, custom adapters bind"
++item = Object.new
++raise unless v.public_send(:parcel=,item).equal?(item) && RubyVM::InstructionSequence.of(v.method(:parcel=)).nil?
++reader = Sigfactory::Reflect::Namespaces.allocate
++raise unless reader.send(:class_variable_writer?,Probe.method(:token=),:token=)
++raise unless Probe.public_send(:token=,item).equal?(item)
++def v.parcel=(value)
++  false
++end
++raise unless v.public_send(:parcel=,item) == false
++raise unless (v.parcel = item).equal?(item)
++puts "W1/W3 identity, singleton displacement, assignment masking"
++[Probe.new,Probe.first,v.destroy!].each { |r| raise unless r.present? == true && r.blank? == false }
++def v.blank? = true
++raise unless v.blank? && v.method(:blank?).owner != ActiveRecord::Core
++puts "D2 three lifecycles plus override"
++class Sample < ActionController::Base
++  def render_to_body(*) = ["x"]
++end
++controller = Sample.new
++controller.set_request! ActionDispatch::TestRequest.create
++controller.set_response! ActionDispatch::Response.new
++raise unless controller.method(:render).owner == ActionController::Instrumentation && controller.render("a") == ["x"]
++puts "W2 render owner stable, result array"
++# Feed the proposed selector with an isolated observation, not a fake
++# claim that the end-to-end checker chose this entry.
++normal=Sigfactory::NormalExit
++owner=normal::OWNER
++row=Struct.new(:owner,:name,:state,:ahead).new(owner,"render","defined",[])
++facts=Struct.new(:typed_methods).new([row])
++writer=Object.new
++contracts=JSON.parse(File.read("src/contracts.json")).fetch("contracts")
++render=contracts.flat_map { _1.fetch("typed") }.find { |r| r["owner"]==owner && r["name"]=="render" }
++writer.define_singleton_method(:contract_type) { |_,_| render.fetch("type") }
++raise unless normal.available(facts,writer)["render"]=="::String"
++entry={"kind"=>"typed","receiver_type"=>"self","self_type"=>"::Sample","method_name"=>"render",
++       "method_decls"=>["::#{owner}#render"],"return_type"=>"::String","keywords"=>{},
++       "keyword_splats"=>[],"arguments"=>[{"type"=>"::String"}]}
++raise unless normal.exact?(entry,"::Sample","render","::String")
++row.ahead << "Override"
++raise unless normal.available(facts,writer).empty?
++puts "W2 synthetic selector accepted, ahead revocation held"
+diff --git a/verification/execution/m8/h5.rb b/verification/execution/m8/h5.rb
+new file mode 100644
+index 00000000..07b68771
+--- /dev/null
++++ b/verification/execution/m8/h5.rb
+@@ -0,0 +1,23 @@
++require_relative "test/lib/sigfactory/overloads"
++O=Sigfactory::Overloads
++def observe(*xs,&b) = [xs.size,!!b]
++n=0
++(0..5).each do |pos|
++  [false,true].product([{}, {x:1}, {"x"=>1}],[nil,proc{}],[false,true]).each do |label,h,b,splat|
++    args=Array.new(pos,1)
++    count,block= label ? observe(*args,k:1,**h,&b) : observe(*args,**h,&b)
++    call=O::Call.new(splat ? 0 : pos,splat,label ? ["k"] : [],true,nil)
++    target=O::Overload.new(count,0,false,[],[],false,block ? "required" : nil,"X",false)
++    raise unless O.reachable?(target,call)
++    n+=1
++  end
++end
++puts "H5 #{n} reachable"
++require "steep"
++require_relative "test/lib/sigfactory/project"
++["f(**{})","f(1,**x,&nil)","f(a:1,**x,&b)"].each do |source|
++  args=Steep::Source.new_parser.parse(Parser::Source::Buffer.new("test.rb",1,source:source)).children.drop(2)
++  c=Sigfactory::Project.allocate.send(:call_shape,args,false)
++  raise unless c.keyword_splat && (source.include?("&") ? c.block.nil? : c.block==false)
++  p c
++end
+diff --git a/verification/execution/m8/ledger.rb b/verification/execution/m8/ledger.rb
+new file mode 100644
+index 00000000..3f3c8137
+--- /dev/null
++++ b/verification/execution/m8/ledger.rb
+@@ -0,0 +1,151 @@
++require "json"
++require "prism"
++require "set"
++require "digest"
++require_relative "src/signatures"
++require_relative "src/registry"
++BASE=ENV.fetch("DATA","/workspace/ruby-semantics/tmp")
++SHA=File.read("HEAD").strip
++def tree(n,&block)
++  return unless n
++  yield n
++  n.compact_child_nodes.each { |ch| tree(ch,&block) }
++end
++def scan(app,table,schema,total)
++  slots=File.readlines("#{BASE}/#{table}",chomp:true).drop(1).map { _1.split("\t") }
++  raise unless slots.size==total
++  typed=slots.reject { |r| %w[untyped -].include?(r[4]) }
++  by=typed.group_by { |o,s,n,*| [o.delete_prefix("::"),s,n] }
++  ids=JSON.parse(File.read("#{BASE}/kw2/#{app}/rows.json")).group_by { |r| [r["file"],r["line"],r["name"]] }
++  counts=Hash.new { |h,k| h[k]=[0,Set.new] }
++  cols=Set["id","created_at","updated_at"]
++  tree(Prism.parse_file("#{BASE}/#{schema}").value) do |n|
++    next unless Prism::CallNode===n && Prism::LocalVariableReadNode===n.receiver
++    a=n.arguments&.arguments&.first
++    cols << a.unescaped if a.respond_to?(:unescaped)
++  end
++  ass=Hash.new { |h,k| h[k]=Set.new }
++  calls=[]
++  walk=lambda do |n,f,inside|
++    if Prism::DefNode===n
++      found=ids[[f,n.location.start_line,n.name.to_s]] || []
++      inside=found.flat_map { |r| by.fetch([r["owner"].to_s.delete_prefix("::"),r["singleton"].to_s,r["name"]],[]) }
++    end
++    mark=lambda do |key|
++      c=counts[key]; c[0]+=1
++      inside.each { |row| c[1]<<row[0,4] }
++    end
++    case n
++    when Prism::CallNode
++      mark.call("@splat") if n.arguments&.arguments&.any? { |a| Prism::KeywordHashNode===a && a.elements.any? { |e| Prism::AssocSplatNode===e } }
++      mark.call("@pass") if Prism::BlockArgumentNode===n.block
++      mark.call("@halt") if !n.receiver && [:raise,:fail].include?(n.name)
++      name=n.name.to_s
++      mark.call(name)
++      calls << [name,inside]
++      mark.call("@call")
++      mark.call("@route") if name.end_with?("_path","_url")
++      mark.call("@write") if n.attribute_write?
++      mark.call("@params") if %w[send try __send__ public_send method public_method instance_method].include?(name)
++      if %w[belongs_to has_one has_many has_and_belongs_to_many].include?(name)
++        a=n.arguments&.arguments&.first
++        if a.respond_to?(:unescaped)
++          ass[name]<<a.unescaped
++          mark.call("@poly") if n.slice.match?(/polymorphic:\s*true/)
++        end
++      end
++    when Prism::InstanceVariableReadNode then mark.call("@read")
++    when Prism::DefNode then mark.call("@def")
++    when Prism::ReturnNode then mark.call("@return")
++    when Prism::IfNode,Prism::UnlessNode then mark.call("@branch")
++    when Prism::LocalVariableWriteNode,Prism::LocalVariableOperatorWriteNode then mark.call("@local")
++    when Prism::ClassNode,Prism::ModuleNode then mark.call("@owner")
++    when Prism::KeywordHashNode then mark.call("@kw")
++    when Prism::SuperNode,Prism::ForwardingSuperNode then mark.call("@super")
++    end
++    mark.call("@ivar") if n.type.to_s.match?(/instance_variable_.*(write|target)/)
++    n.compact_child_nodes.each { |ch| walk.call(ch,f,inside) }
++  end
++  files=Dir.glob("#{BASE}/#{app}/app/**/*.rb").sort
++  files.each do |file|
++    result=Prism.parse_file(file);raise file unless result.success?
++    walk.call(result.value,file.delete_prefix("#{BASE}/#{app}/"),[])
++  end
++  puts [app,files.size,counts["@def"][0],total,typed.size,counts["@def"][1].size].join(" ")
++  {"ATTRIBUTE"=>cols,"SINGULAR"=>ass["belongs_to"]|ass["has_one"],"BELONGS_TO"=>ass["belongs_to"],"COLLECTION"=>ass["has_many"]|ass["has_and_belongs_to_many"]}.each do |kind,fields|
++    Sigfactory::Signatures.const_get("#{kind}_METHODS").each do |pat,_|
++      fields.each do |field|
++        a=counts[pat % field]; b=counts["#{kind}.#{pat}"]
++        b[0]+=a[0];b[1].merge(a[1])
++      end
++    end
++  end
++  counts
++end
++data=[scan("lb","tables/s5.tsv","schema.rb",1353),scan("wb","base943.tsv","wb-schema.rb",943)]
++rows=[]
++register=lambda do |id,file,needle,keys,domain,premise,typ|
++  line=File.readlines("src/#{file}").index { |s| s.include?(needle) }
++  line=File.readlines("src/contracts.json").each_index.select { |j| @json_src[j].start_with?("      \"name\": ") }.fetch(id.split(".")[1].to_i-1) if file=="contracts.json"
++  raise "#{file} #{needle}" unless line
++  hits=data.map do |c|
++    matches=keys.split(",").map { |k| c[k] }
++    slots=matches.flat_map { _1.last.to_a }.uniq
++    slots.select! { _1[3]=="return" } if id.start_with?("Results.")
++    slots.reject! { _1[3]=="return" } if id.start_with?("Parameters.")
++    [matches.sum(&:first),slots.size]
++
++  end
++  rows << [id,"#{file}:#{line+1}",keys,domain,premise,typ,*hits.flatten,hits.sum(&:last)]
++end
++File.foreach("families.psv",chomp:true) do |l|
++  next if l.empty?
++  id,file,needle,keys,domain,premise,typ=l.split("|")
++  register.call(id,file+".rb",needle,keys,domain,premise,typ)
++end
++reg=Sigfactory::Registry
++(reg::METHODS+reg::RELATION_READS).uniq.each do |e|
++  k=e.name
++  needle=File.read("src/registry.rb").include?('entry("'+k+'"') ? 'entry("'+k+'"' : k
++  pre=case k
++  when "minimum","maximum","count","size","average","calculate","sum" then "no hidden grouping, projection and cast match"
++  when "create","find_or_create_by","new","build","find_or_initialize_by" then "failed save and unsaved reads admitted"
++  when "update!","update","toggle!","increment!","decrement!" then "callback, abort and joined rollback exits included"
++  when "select","find","first","last","take" then "block and arity distinguish scalar, collection and relation"
++  else "receiver, argument form, adapter and overload match"
++  end
++  register.call("Registry.#{k}","registry.rb",needle,k,"dispatch",pre,"#{e.kind}/#{e.returns} #{e.receivers.join(',')}")
++end
++%w[ATTRIBUTE SINGULAR BELONGS_TO COLLECTION].each do |kind|
++  Sigfactory::Signatures.const_get("#{kind}_METHODS").each do |pat,t|
++    register.call("#{kind}.#{pat}","signatures.rb","#{kind}_METHODS =", "#{kind}.#{pat}",kind=="ATTRIBUTE" ? "state" : "dispatch",kind=="ATTRIBUTE" ? "column loaded, nullability and cast stable across writes" : "generated target, nil and rollback paths, actual dispatch",t)
++  end
++end
++@json_src=File.readlines("src/contracts.json")
++json=JSON.parse(File.read("src/contracts.json"))
++json.fetch("contracts").each_with_index do |c,i|
++  name=c.fetch("name")
++  keys=c["typed"].map { _1["name"] }.compact
++  keys << name.split("#").last if keys.empty? && name.include?("#")
++  pre=c["premises"].map { _1["key"] }.join(",")
++  t=c["typed"].map { _1["type"] }.join(";")
++  t=c.keys.select { |k| Array===c[k] && !c[k].empty? && k!="premises" }.join(",") if t.empty?
++  register.call("Contract.#{i+1}.#{name}","contracts.json",JSON.generate(name),keys.empty? ? "@unknown" : keys.uniq.join(","),"dispatch","reviewed bodies + receiver chain + runtime configuration: "+pre,t)
++end
++raise unless rows.map(&:first).uniq.size==rows.size
++rows.sort_by! { |r| [-r.last,r.first] }
++File.open("ledger.tsv","w") do |f|
++  f.puts %w[rule source candidates domain premise output LB_exposed LB_typed_context WB_exposed WB_typed_context weight theorem counterexample evidence rev].join("\t")
++  rows.each do |r|
++    id=r[0]; key=r[2]
++    witness=case id
++    when "Overloads" then "empty_keywords"
++    when "enum.bang","Registry.update!" then "rollback"
++    when "Registry.minimum","Registry.maximum","Registry.count" then "grouped"
++    when /controller_renders:/ then "render_override"
++    end
++    r[6,4]=["NA"]*4 if key=="@unknown" || key.include?("%{")
++    r[10]="NA" if r[6]=="NA"
++    f.puts [*r,"no",witness ? "yes" : "unknown",witness||"not established",SHA].map { |x| x.to_s.gsub(/[\t\n]/," ") }.join("\t")
++  end
++end
+diff --git a/verification/execution/m8/overload.rb b/verification/execution/m8/overload.rb
+new file mode 100644
+index 00000000..2bbb7318
+--- /dev/null
++++ b/verification/execution/m8/overload.rb
+@@ -0,0 +1,10 @@
++require_relative "src/overloads"
++include Sigfactory
++def pick(*xs) = xs.empty? ? 1 : "hash"
++o = [0,1].map { |n| Overloads::Overload.new(n,0,false,[],[],false,nil,%w[Integer String][n],false) }
++c = Overloads::Call.new(0,false,[],true,false)
++p [Overloads.agree?(o,c),o.select { Overloads.reachable?(_1,c) }.map(&:returns),[{}, {x:1}].map { |h| pick(**h).class }]
++def with_optional(&b) = b ? "block" : 1
++o=[nil,"required"].zip(%w[Integer String]).map { |block,t| Overloads::Overload.new(0,0,false,[],[],false,block,t,false) }
++c=Overloads::Call.new(0,false,[],false,true)
++p [Overloads.agree?(o,c),o.select { Overloads.reachable?(_1,c) }.map(&:returns),[nil,->{}].map { |b| with_optional(&b).class }]
+diff --git a/verification/execution/m8/probe_keys.json b/verification/execution/m8/probe_keys.json
+new file mode 100644
+index 00000000..dad779db
+--- /dev/null
++++ b/verification/execution/m8/probe_keys.json
+@@ -0,0 +1,21 @@
++{
++  "48": "activerecord/migrations: ActiveRecord::Schema::<<self#[]",
++  "27": "actionpack/strong_parameters: ActionController::StrongParameters#params",
++  "10": "actionpack/flash_and_session: ActionController::Base#flash",
++  "11": "actionpack/flash_and_session: ActionController::Metal#session",
++  "14": "actionpack/flash_and_session: ActionView::Helpers::ControllerHelper#flash",
++  "15": "actionpack/flash_and_session: ActionView::Helpers::ControllerHelper#session",
++  "22": "actionpack/request_and_response: ActionController::Metal#request",
++  "23": "actionpack/request_and_response: ActionController::Metal#response",
++  "32": "activemodel/model_errors: ActiveModel::Validations#errors",
++  "31": "activemodel/error_add: ActiveModel::Errors#add",
++  "92": "activerecord/relation_iteration: %{model}::ActiveRecord_Associations_CollectionProxy#each",
++  "93": "activerecord/relation_iteration: %{model}::ActiveRecord_Relation#each",
++  "7": "actionpack/controller_results: ActionController::Head#head",
++  "96": "activesupport/blank_literals: FalseClass#blank?",
++  "97": "activesupport/blank_literals: FalseClass#present?",
++  "98": "activesupport/blank_literals: NilClass#blank?",
++  "99": "activesupport/blank_literals: NilClass#present?",
++  "100": "activesupport/blank_literals: TrueClass#blank?",
++  "101": "activesupport/blank_literals: TrueClass#present?"
++}
+\ No newline at end of file
+diff --git a/verification/execution/m8/risks.rb b/verification/execution/m8/risks.rb
+new file mode 100644
+index 00000000..8452cf7f
+--- /dev/null
++++ b/verification/execution/m8/risks.rb
+@@ -0,0 +1,48 @@
++require "prism"
++require "set"
++require "json"
++root=ENV.fetch("DATA","/workspace/ruby-semantics/tmp")
++File.open("risks.tsv","w") do |out|
++  out.puts %w[app pattern sites defs typed_slots].join("\t")
++  %w[lb wb].each do |app|
++    slots=File.readlines(root+"/"+(app=="lb" ? "tables/s5.tsv" : "base943.tsv"),chomp:true).drop(1).map { _1.split("\t") }.reject { %w[untyped -].include?(_1[4]) }.group_by { [_1[0].delete_prefix("::"),_1[1],_1[2]] }
++    defs=JSON.parse(File.read("#{root}/kw2/#{app}/rows.json")).group_by { [_1["file"],_1["line"],_1["name"]] }
++    hits=Hash.new { |h,k| h[k]=[0,Set.new,Set.new] }
++    visit=lambda do |n,file,owner,formats|
++      if Prism::DefNode===n
++        owner=[file,n.location.start_line,n.name.to_s]
++        formats=false
++      end
++      hit=lambda do |name|
++        z=hits[name]
++        z[0]+=1
++        next unless owner
++        z[1]<<owner
++        defs.fetch(owner,[]).each do |r|
++          slots.fetch([r["owner"].to_s.delete_prefix("::"),r["singleton"].to_s,r["name"]],[]).each { |s| z[2]<<s.take(4) }
++        end
++      end
++      if Prism::CallNode===n
++        formats=true if n.name==:respond_to && n.block
++        hit.call("format_safe_writer") if formats && n.safe_navigation? && n.attribute_write?
++        hit.call("format_halt") if formats && !n.receiver && [:fail,:raise].include?(n.name)
++        hit.call("bare_fail") if !n.receiver && n.name==:fail
++        hit.call("keyword_spread_only") if n.arguments&.arguments&.any? { |v| Prism::KeywordHashNode===v && v.elements.all? { Prism::AssocSplatNode===_1 } }
++        hit.call("literal_nil_block") if Prism::BlockArgumentNode===n.block && Prism::NilNode===n.block.expression
++        hit.call("rollback_literal") if n.name==:raise && n.arguments&.arguments&.first&.slice&.end_with?("Rollback")
++        hit.call("group_in_scope") if n.name==:scope && (n.block || n.arguments) && n.slice.match?(/\bgroup\b/)
++      elsif Prism::DefNode===n
++        hit.call("override_#{n.name}") if %i[fail raise head render render_to_body _extract_redirect_to_status].include?(n.name)
++      elsif Prism::ReturnNode===n
++        arg=n.arguments&.arguments&.first
++        hit.call("early_response") if Prism::CallNode===arg && !arg.receiver && %i[head redirect_to redirect_back fail raise].include?(arg.name)
++      end
++      n.compact_child_nodes.each { visit.call(_1,file,owner,formats) }
++    end
++    Dir["#{root}/#{app}/app/**/*.rb"].sort.each { |path| visit.call(Prism.parse_file(path).value,path.delete_prefix("#{root}/#{app}/"),nil,false) }
++    %w[format_safe_writer format_halt bare_fail keyword_spread_only literal_nil_block rollback_literal group_in_scope override_fail override_raise override_head override_render override_render_to_body override__extract_redirect_to_status early_response].each do |k|
++      n,d,t=hits[k]
++      out.puts [app,k,n,d.size,t.size].join("\t")
++    end
++  end
++end
+diff --git a/verification/execution/m8/run.sh b/verification/execution/m8/run.sh
+new file mode 100644
+index 00000000..5c08d70a
+--- /dev/null
++++ b/verification/execution/m8/run.sh
+@@ -0,0 +1,36 @@
++set -euo pipefail
++export LEAN_PATH=lean:.
++while read -r path hash; do test "$(git hash-object "src/$path")" = "$hash"; done <blobs.tsv
++awk '{print $4 "  patches/" $1}' patch.tsv | sha256sum -c -
++if test -e test; then test -f test/.generated || { echo "unmanaged test directory" >&2; exit 1; }; mv test "$(mktemp -d)/previous"; fi
++mkdir -p test/lib/sigfactory
++touch test/.generated
++cp src/* test/lib/sigfactory/
++(
++ cd test
++ for p in D0v2 W1 D2 W2 W3; do git apply --include='lib/*' ../patches/$p; done
++ for p in D1 D3; do git apply --include=lib/sigfactory/parameters.rb ../patches/$p; done
++ git apply --include=lib/sigfactory/keyword_record.rb ../patches/D4
++)
++ruby gates.rb
++(cd test && git apply --include='lib/*' ../patches/W2-fix)
++ruby extra.rb
++(cd test && git apply --include="lib/*" ../patches/H5)
++ruby h5.rb
++bash follow.sh
++ruby state.rb
++ruby exits.rb
++ruby dynamic.rb src/parameters
++ruby dynamic.rb test/lib/sigfactory/parameters
++ruby overload.rb
++ruby flow.rb
++ruby sweep.rb
++ruby ledger.rb
++ruby risks.rb
++ruby finish.rb
++ruby bodies.rb
++ruby delta.rb "${1:-baseline/fd208876.json}"
++for file in models/*contracts*lean; do lean "$file"; done
++for file in SourceExits Body; do lean -o lean/$file.olean lean/$file.lean; done
++lean -o Audit.olean Audit.lean
++lean Rows.lean
+diff --git a/verification/execution/m8/state.rb b/verification/execution/m8/state.rb
+new file mode 100644
+index 00000000..b61849f7
+--- /dev/null
++++ b/verification/execution/m8/state.rb
+@@ -0,0 +1,94 @@
++require_relative "src/changed_reads"
++require_relative "src/guarded"
++require "active_record"
++include Sigfactory
++ActiveRecord::Base.establish_connection(adapter:"sqlite3",database:":memory:")
++ActiveRecord::Base.connection.create_table(:examples){ |t| t.string :name }
++class Example < ActiveRecord::Base; end
++["x.name = nil", "y.name = nil","x.reload"].each do |operation|
++  text=<<~SRC
++    def probe(x)
++      y=x
++      return unless x.name
++      #{operation}
++      x.name.length
++    end
++  SRC
++  calls=[3,5].map { |i| Parameters::Call.new("x.rb",i,"name","typed","x","::Example",["::Example#name"],[],{},nil) }
++  calls << Parameters::Call.new("x.rb",5,"length","typed","x.name","::String",["::String#length"],[],{},nil)
++  answer=ChangedReads.of({"x.rb"=>text},calls,Set["::Example#name"],Set.new)
++  eval(text)
++  x=Example.create!(name:(operation=="x.reload" ? nil : "x"))
++  x.name="x"
++  actual=begin;probe(x);rescue NoMethodError=>e;e.name;end
++  p [operation,answer,actual]
++end
++text=<<~SRC
++  class G
++    def fail = nil
++    def get
++      return @x if @x
++      fail
++      @x
++    end
++  end
++SRC
++p Guarded.notes({"x.rb"=>text},[],[["::G","@x","::Integer | nil"]])
++require_relative "src/view_variables"
++require "action_controller"
++require "tmpdir"
++source=<<~SRC
++  class HaltViewController < ActionController::Base
++    def head(*) = nil
++    def index
++      return head(:ok) if params[:skip]
++      @x=1
++    end
++  end
++SRC
++eval(source)
++code=Assigned::Code.new({"a.rb"=>source})
++owner="::HaltViewController"
++ctrl=Struct.new(:name,:callbacks).new(owner,[])
++d=ViewVariables::Decision.allocate
++d.instance_variable_set(:@code,code)
++d.instance_variable_set(:@facts,Struct.new(:controllers).new([]))
++found=code.find(owner,:index).last
++v=d.send(:written_at,ctrl,"index",found,[],true,"@x")
++Dir.mktmpdir do |dir|
++  Dir.mkdir("#{dir}/halt_view")
++  File.write("#{dir}/halt_view/index.html.erb","<%= @x.inspect %>")
++  HaltViewController.prepend_view_path(dir)
++  p [:implicit,v,HaltViewController.action(:index).call(Rack::MockRequest.env_for("/?skip=1")).last.each.to_a]
++end
++class ExampleHolder
++  attr_reader :record
++  def initialize(record) = @record=record
++  delegate :name, to: :@record, allow_nil: true
++end
++var=Results::Variable.new("::ExampleHolder","@record","::Example | nil",nil)
++vars={["::ExampleHolder","@record"]=>var}
++ask=Results::Decision.new("::ExampleHolder","name",false,nil,nil,false)
++via=Results::Delegation.new(ask.owner,ask.name,"name","@record",true)
++raise unless Results.reader(ask,"@record",vars)==[var.type,nil]
++decided=Results.delegated(ask,via,{},vars,Set.new,{["::Example","name"]=>"::String | nil"})
++raise unless decided.type=="::String | nil"
++raise unless [nil,Example.new(name:"s")].map { ExampleHolder.new(_1).name }==[nil,"s"]
++puts "delegate and attribute reader nullable"
++require_relative "src/signatures"
++module Sharing
++  extend ActiveSupport::Concern
++  class_methods do
++    def own = self
++  end
++end
++class East < Example; include Sharing; end
++class West < Example; include Sharing; end
++members=[West,East].map { |k| Struct.new(:name,:kind,:extends).new(k.name,"class",["Sharing::ClassMethods"]) }
++writer=Signatures::Writer.allocate
++facts=Struct.new(:namespaces,:patches).new(members,[])
++writer.instance_variable_set(:@facts,facts)
++raise unless writer.extenders("Sharing::ClassMethods")==[East.own.name,West.own.name]
++facts.patches << members.first
++raise if writer.extenders("Sharing::ClassMethods")
++puts "class methods: two hosts, patch revoked"
+diff --git a/verification/execution/m8/sweep.rb b/verification/execution/m8/sweep.rb
+new file mode 100644
+index 00000000..0a9aed82
+--- /dev/null
++++ b/verification/execution/m8/sweep.rb
+@@ -0,0 +1,119 @@
++require_relative "ar"
++require_relative "src/registry"
++require_relative "src/signatures"
++require "json"
++require "set"
++
++def probe(k)
++  x=Item.first!
++  rel=Item.where(id:x.id)
++  case k
++  when "find" then Item.find(x.id)
++  when "find_by","find_by!","find_or_create_by","find_or_create_by!","find_or_initialize_by","exists?" then Item.public_send(k,id:x.id)
++  when "find_signed" then Item.find_signed("bad")
++  when "or" then rel.or(Item.none)
++  when "where","rewhere","create_with" then rel.public_send(k,name:"a")
++  when "not" then Item.where.not(name:"b")
++  when "associated","missing" then Item.where.public_send(k,:parts)
++  when "joins","eager_load","includes","preload","left_joins","left_outer_joins" then Item.public_send(k,:parts)
++  when "new","build","create","create!" then Item.public_send(k,name:"b")
++  when "delete_by","destroy_by" then Item.public_send(k,id:-1)
++  when "update","update!","assign_attributes","update_columns" then x.public_send(k,name:"b")
++  when "update_column" then x.update_column(:name,"a")
++  when "increment","decrement","increment!","decrement!" then x.public_send(k,:parent_id)
++  when "toggle","toggle!" then x.public_send(k,:flag)
++  when "order","reorder","select","group","pick","pluck","maximum","minimum","sum","average" then rel.public_send(k,:id)
++  when "calculate" then rel.calculate(:sum,:id)
++  else rel.public_send(k)
++  end
++end
++def observe
++  value=nil
++  Item.transaction(requires_new:true) do
++    value=yield
++    raise ActiveRecord::Rollback
++  end
++  value.class.name
++rescue StandardError => e
++  "raised:#{e.class}"
++end
++# Only synthetic rows. A class observation cannot prove an RBS result.
++rows={}
++s=Sigfactory::Signatures
++(Sigfactory::Registry::METHODS+Sigfactory::Registry::RELATION_READS).uniq.each do |entry|
++  rows["Registry.#{entry.name}"]=observe {probe(entry.name)}
++end
++%w[ATTRIBUTE SINGULAR BELONGS_TO COLLECTION].each do |kind|
++  s.const_get("#{kind}_METHODS").each do |pat,t|
++    rows["#{kind}.#{pat}"]=observe do
++      record=Item.first!
++      name={"ATTRIBUTE"=>"name","SINGULAR"=>"parent","BELONGS_TO"=>"parent","COLLECTION"=>"parts"}.fetch(kind)
++      key=pat % name
++      arg={"ATTRIBUTE"=>"z","SINGULAR"=>nil,"COLLECTION"=>[]}[kind]
++      args=key.end_with?("=") ? [arg] : []
++      args=[{name:"child"}] if key.start_with?("build_","create_")
++      record.public_send(key,*args)
++    end
++  end
++end
++%w[reload replace delete destroy << push concat].each do |name|
++  rows["proxy.#{name}"]=observe do
++    a=Item.first!.parts
++    child=Item.create!(name:"child")
++    args=case name
++    when "reload" then []
++    when "replace","concat" then [[child]]
++    else [child]
++    end
++    a.public_send(name,*args)
++  end
++end
++c=JSON.parse(File.read("src/contracts.json"))["contracts"]
++c.each_with_index do |r,i|
++  k=r["typed"].first&.dig("name")
++  next unless r["name"].start_with?("activerecord/") && k
++  id="Contract.#{i+1}.#{r["name"]}"
++  case k
++  when "save","save!","errors" then rows[id]=observe {Item.first!.public_send(k)}
++  when "transaction" then rows[id]=observe {Item.transaction { 7 }}
++  when "find_each","find_in_batches","in_batches" then rows[id]=observe {Item.all.public_send(k)}
++  else rows[id]=rows["Registry.#{k}"] if rows.key?("Registry.#{k}")
++  end
++end
++File.write("observations.json",JSON.pretty_generate(rows))
++p rows.size,rows.select { |_,v| v.start_with?("raised:") }
++require "action_controller"
++require "action_dispatch/middleware/flash"
++require "action_mailer"
++class ReaderProbeController < ActionController::Base; end
++ctrl=ReaderProbeController.new
++ctrl.set_request! ActionDispatch::TestRequest.create
++ctrl.set_response! ActionDispatch::Response.new
++x=Item.first!
++more={
++  48=>ActiveRecord::Schema[7.1],27=>ctrl.params,10=>ctrl.flash,11=>ctrl.session,
++  14=>ctrl.view_context.flash,15=>ctrl.view_context.session,
++  22=>ctrl.request,23=>ctrl.response,32=>x.errors,31=>x.errors.add(:name,:invalid),
++  92=>x.parts.each{},93=>Item.all.each{},7=>ctrl.head(:ok)
++}
++[nil,false,true].zip([98,96,100]).each do |v,n|
++  more[n]=v.blank?
++  more[n+1]=v.present?
++end
++probe_keys=JSON.parse(File.read("probe_keys.json"))
++more.each do |n,v|
++  name=probe_keys.fetch(n.to_s)
++  n=c.index { _1["name"]==name }
++  next unless n
++  n+=1
++  rows["Contract.#{n}.#{name}"]=v.class.name
++end
++rows.merge!({"attribute.writer"=>x.public_send(:name=,"b").class.name,
++ "Unsaved"=>Item.new.name.class.name,"unsaved.to_param"=>Item.new.to_param.class.name,
++ "record.constructors"=>Item.new.class.name,"query.associations"=>x.parts.class.name,
++ "association.ids"=>x.part_ids.class.name,"enum.mapping"=>Item.states.class.name,
++ "enum.predicate"=>x.low?.class.name,"attribute.cast"=>Item.new(flag:"0").flag.class.name,
++ "query.columns"=>Item.pluck(:id).class.name,"query.batch"=>Item.find_each.class.name,
++ "scope.extension"=>Item.grouped.class.name})
++File.write("observations.json",JSON.pretty_generate(rows))
++puts "observations #{rows.size}"

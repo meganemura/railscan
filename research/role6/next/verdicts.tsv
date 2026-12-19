@@ -1,0 +1,16 @@
+gate	pd1530	verdict	evidence
+W1#27	cdf2cd40	条件付き	04cc9506 追加削除一致、純正writer、実装差替えで撤回
+D1#28	c90acd6e	条件付き	27cf471b 追加削除一致、送信時引数注入で撤回
+H10-table	f2f5ae83	穴あり	class_eval owner不一致、生成bool/MRI String
+PR26	07ab6714	条件付き	追補3blob一致、外部宣言の真偽は別、5試験49検査
+H11c	23b03959	穴あり	tap経由の書込、生成nil/MRI Integer
+H7	89e8f5cb	条件付き	14試験113検査、SQLite 3失効、局所別名限定
+H12	e7240f65	保留	2試験6検査、⑤分担変更後の縮小版待ち
+H12-core-only	496ce479	条件付き	Steepの4結果、MRI2件、selector3件、Scarp未実行
+PR29-eval	075d2566	穴あり	元の反例撤回、定数別名で誤bool
+H11d	4e7353df	穴あり	tap修正、itself経由で誤nil
+H12#64	87f51be2	条件付き	88e815d5採用へ変更、縮小版不採用
+H6#30	69c4ab44	穴あり	内部helperの同名module誤許可
+H12-write	101a2358	条件付き	2試験7検査、複合代入、Scarp未実行
+PR29-alias	10acea86	穴なし	既報2形のみ、1試験29検査
+H11e	6da22ab4	穴なし	既報2形のみ、2試験58検査
