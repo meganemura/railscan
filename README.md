@@ -8,7 +8,7 @@ The first share includes every method asked about. The second excludes names fix
 
 | Run | sigfactory | codetriage | lobsters | writebook |
 | --- | --- | --- | --- | --- |
-| 2026-12-19T0653Z-2b30d87 | 2b30d87 | failed (exit 1) |  | failed (exit 1) |
+| 2026-12-19T0653Z-2b30d87 | 2b30d87 | failed (exit 1) | failed (exit 1) | failed (exit 1) |
 | 2026-12-19T0537Z-79dc5b6 | 79dc5b6 | failed (exit 1) | failed (exit 1) | failed (exit 1) |
 | 2026-12-18T2117Z-512d133 | 512d133 | failed (exit 1) | failed (exit 1) | failed (exit 1) |
 | 2026-12-18T1555Z-fd20887 | fd20887 | 109 errors, 1254 untyped; gem 66 lines, 804 untyped, methods 124/318, ivars 42/123; renamable 113/318; free names 113/248; template refusals 162; free with tests 175/249 | 211 errors, 3631 untyped; gem 142 lines, 3359 untyped, methods 442/778, ivars 109/225; renamable 283/776; free names 283/638; template refusals 1257; free with tests 399/641 | 266 errors, 2697 untyped; gem 23 lines, 1031 untyped, methods 245/540, ivars 14/60; renamable 261/542; free names 261/464; template refusals 248; free with tests 343/470 |
