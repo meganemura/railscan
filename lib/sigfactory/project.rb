@@ -89,6 +89,9 @@ module Sigfactory
     # with implicitly_returns_nil! on; nil when they do not.
     # @rbs @unmarked: String?
     # @rbs @alias_builder: untyped
+    # The declarations of Kernel whose bot still says a call never returns
+    # (Raising); nil until a call asks, and again once the checked files change.
+    # @rbs @raising: Array[String]?
 
     # The diagnostics about a call's arguments. Any other diagnostic is about
     # something else, even when it sits inside the arguments.
