@@ -49,6 +49,9 @@ Find the rule that the change adds or widens. For each type it now writes, write
 - Which calls the rule counts: a call through `send`, `public_send`, `method(...).call`, `bind_call`, `Symbol#to_proc`, a constant alias (`D = C`, `::Object::C`), or a class found by name.
 - Which control flow it follows: `break` and `next` in a block, `rescue`, `ensure`, `retry`, an early `return`, a callback that rolls back.
 - Which library behavior it takes as given: the type a library method returns for each argument, a hook that runs first, a value the library replaces.
+- Which names it trusts: a list of core methods taken to neither yield nor return self, or a maker called with no argument, holds only while no text defines or aliases that name (`alias puts tap`, `singleton_class.alias_method :instance_method, :class_eval`), under any owner.
+- Which receiver answers: a model-level call goes through `all`, so a default scope or an association scope that calls `extending`, or a model that defines its own `all`, answers before the library does.
+- What a template returns: a `.ruby` template, and a `return` in an ERB template or an inline text, make `render` give that value instead of a String.
 
 A rule that types only a listed set of shapes (an allowlist) is easier to check: check that every shape outside the list stays `untyped`, then attack the shapes on it.
 
@@ -106,6 +109,7 @@ Tell the author of the rule, with each hole: the case name and file, the source,
 - `--ref` with an old commit and a `SHOP` file can fail, because the shop case loads this checkout's `test/test_helper.rb` with the old `lib/`. Test an old commit from a worktree (`bin/worktree REF`) with the new `bin/probe` copied in and a fresh `SIGFACTORY_PROBE_CACHE`.
 - The row cache sits in `~/.cache/sigfactory/probe` by default. Keep it on the local disk: a cache of many small files on a network folder is slow and can hit the folder's file limit.
 - A `SHOP` case finds its row by `Owner#name`. Rows that sigfactory names itself, such as an RSpec group, take a `*` in the owner (`Sigfactory::Specs::Group*L8#y`, the group opened on line 8).
+- `--ref` also fails on a `SHOP` file when the branch changes the facts format, since the copied shop's facts no longer parse. Run `bin/probe` in a worktree of that branch instead.
 - A case that raises gives `raised`, not `HOLE`. Make the expression return the value the type reads.
 
 ## Improve this skill
