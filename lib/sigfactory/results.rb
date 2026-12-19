@@ -543,8 +543,14 @@ module Sigfactory
     # in: a def of such a module, or of a module it mixes in, writes on the
     # class's objects, so a class's variable takes those writes too.
     # @rbs mixins: Receivers::Hierarchy?
-    #: (Array[Assignment], ?declared: Array[[String, String]], ?modules: Array[String], ?settled: Array[[String, String]], ?related: Hash[String, Array[String]], ?attributes: Array[[String, String]], ?reads: Array[[String, Integer, String, String]], ?before: Array[Variable], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?hosted: Receivers::Hierarchy?, ?mixins: Receivers::Hierarchy?) -> Array[Variable]
-    def self.variables(assignments, declared: [], modules: [], settled: [], related: {}, attributes: [], reads: [], before: [], unchecked: {}, ancestors: nil, hosted: nil, mixins: nil)
+    # counted, where the caller gives it (a research switch,
+    # `SIGFACTORY_WRITER_READS=1`), holds each variable whose every store
+    # through an attribute writer is a call the checker saw. The writer
+    # then stores no value those calls do not, and the variable is not
+    # left untyped for the writer.
+    # @rbs counted: Array[[String, String]]
+    #: (Array[Assignment], ?declared: Array[[String, String]], ?modules: Array[String], ?settled: Array[[String, String]], ?related: Hash[String, Array[String]], ?attributes: Array[[String, String]], ?reads: Array[[String, Integer, String, String]], ?before: Array[Variable], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?hosted: Receivers::Hierarchy?, ?mixins: Receivers::Hierarchy?, ?counted: Array[[String, String]]) -> Array[Variable]
+    def self.variables(assignments, declared: [], modules: [], settled: [], related: {}, attributes: [], reads: [], before: [], unchecked: {}, ancestors: nil, hosted: nil, mixins: nil, counted: [])
       known = declared.to_set
       within = modules.to_set
       external = attributes.to_set
@@ -609,6 +615,7 @@ module Sigfactory
           writer = mixed.map { "::#{_1}" }.find { external.include?([_1, name]) }
         end
         writer ||= [owner, *related.fetch(owner, [])].find { external.include?([_1, name]) }
+        writer = nil if writer && counted_writer?(owner, name, related, attributes, counted)
         # A file the checker gave no answer for may write it with any value.
         unread = unchecked.fetch(name, nil)
         type, reason = if two_paths
@@ -674,8 +681,9 @@ module Sigfactory
     # @rbs ancestors: Hash[String, Array[String]]?
     # @rbs reads: Array[[String, Integer, String, String]]
     # @rbs before: Array[Variable]
-    #: (Array[Variable], Array[Assignment], Array[Assigned::Concern], Receivers::Hierarchy, Array[[String, String]], ?attributes: Array[[String, String]], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?reads: Array[[String, Integer, String, String]], ?before: Array[Variable]) -> Array[Variable]
-    def self.with_concerns(decisions, assignments, concerns, hierarchy, declared, attributes: [], unchecked: {}, ancestors: nil, reads: [], before: [])
+    # @rbs counted: Array[[String, String]]
+    #: (Array[Variable], Array[Assignment], Array[Assigned::Concern], Receivers::Hierarchy, Array[[String, String]], ?attributes: Array[[String, String]], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?reads: Array[[String, Integer, String, String]], ?before: Array[Variable], ?counted: Array[[String, String]]) -> Array[Variable]
+    def self.with_concerns(decisions, assignments, concerns, hierarchy, declared, attributes: [], unchecked: {}, ancestors: nil, reads: [], before: [], counted: [])
       return decisions if concerns.empty?
 
       rows = decisions.to_h { |row| [[row.owner, row.name], row] } #: Hash[[String, String], Variable]
@@ -710,7 +718,7 @@ module Sigfactory
         unread = unchecked.fetch(name, nil)
         reason = if unread
                    "#{unread} names it, and the checker gave no answer for that file, so sigfactory leaves it untyped"
-                 elsif writer
+                 elsif writer && !counted.include?([owner, name])
                    "an attribute writer on #{writer.first} can store other values in #{name}, so sigfactory leaves it untyped"
                  end
         reason ||= callbacks.find { _1.reason }&.reason
@@ -783,6 +791,22 @@ module Sigfactory
         [from, seen]
       end
       reached.to_h { |from, seen| [from, seen.select { reached.fetch(_1, Set.new).include?(from) }.to_set] }
+    end
+
+    # Whether every class of the family that has the attribute writer is
+    # one whose writer calls were counted. A related class whose writer
+    # was not counted can store a value the counted calls do not.
+    # @rbs owner: String
+    # @rbs name: String
+    # @rbs related: Hash[String, Array[String]]
+    # @rbs attributes: Array[[String, String]]
+    # @rbs counted: Array[[String, String]]
+    #: (String, String, Hash[String, Array[String]], Array[[String, String]], Array[[String, String]]) -> bool
+    def self.counted_writer?(owner, name, related, attributes, counted)
+      return false unless counted.include?([owner, name])
+
+      held = attributes.to_set
+      [owner, *related.fetch(owner, [])].none? { |klass| held.include?([klass, name]) && !counted.include?([klass, name]) }
     end
 
     # @rbs writes: Array[Assignment]

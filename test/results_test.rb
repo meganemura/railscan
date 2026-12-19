@@ -424,6 +424,15 @@ end
     end
   end
 
+  def test_a_counted_writer_call_decides_the_variable
+    writes = [write("@label", "::String", within: "ship")]
+    label = R.variables(writes, attributes: [[OWNER, "@label"]], counted: [[OWNER, "@label"]]).fetch(0)
+    assert_equal "::String | nil", label.type
+    kept = R.variables(writes, attributes: [[OWNER, "@label"]]).fetch(0)
+    assert_nil kept.type
+    assert_includes kept.reason, "an attribute writer on #{OWNER}"
+  end
+
   def test_a_variable_gets_the_union_of_its_writes_and_nil_unless_settled
     variables = R.variables([write("@weight", "::Integer"), write("@weight", "::Float", line: 8),
                              write("@label", "::String", within: "initialize"), write("@label", "::Symbol", within: "rename")], settled: [[OWNER, "@label"]])

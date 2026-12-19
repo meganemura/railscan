@@ -1,0 +1,153 @@
+# Generated from lib/sigfactory/writer_calls.rb with RBS::Inline
+
+module Sigfactory
+  # Pure: the checked texts, the calls the checker read, and Ruby's own
+  # attribute writers in; the writes those calls make, and the variables
+  # whose every store is one of those writes, out. A call of `name=`
+  # stores its argument in `@name` when Ruby's writer is still the method
+  # that runs. The checker reports no `@name =` for that call, so a reader
+  # of the variable otherwise has no type. It knows Prism and nothing of
+  # Steep, files, or Rails.
+  #
+  # A variable is counted only when every way to store it is a plain call
+  # of that writer, the checker typed the call, and the receiver is the
+  # class that holds the variable. A replaced writer, a send, a method
+  # object, an operator write, and a writer no checked call reaches leave
+  # the variable uncounted.
+  module WriterCalls
+    # Writes through a call that are not a plain `name = value`.
+    COMPOUND: Array[singleton(Prism::Node)]
+
+    # Evals that can define a method the texts do not show as a def.
+    EVALS: Array[Symbol]
+
+    # A send, a computed definition, or an eval that can name any writer.
+    OPEN: String
+
+    # One call of a writer, as the text places it.
+    class Place < Data
+      attr_reader path(): String
+
+      attr_reader line(): Integer
+
+      attr_reader name(): String
+
+      attr_reader within(): String?
+
+      attr_reader owner(): String?
+
+      def self.new: (String path, Integer line, String name, String? within, String? owner) -> instance
+                  | (path: String, line: Integer, name: String, within: String?, owner: String?) -> instance
+
+      def self.members: () -> [ :path, :line, :name, :within, :owner ]
+
+      def members: () -> [ :path, :line, :name, :within, :owner ]
+    end
+
+    # What the texts say of the writers.
+    class Seen < Data
+      attr_reader places(): Hash[[ String, Integer, String ], Place]
+
+      attr_reader closed(): Set[String]
+
+      attr_reader opened_owners(): Set[String]
+
+      def self.new: (Hash[[ String, Integer, String ], Place] places, Set[String] closed, Set[String] opened_owners) -> instance
+                  | (places: Hash[[ String, Integer, String ], Place], closed: Set[String], opened_owners: Set[String]) -> instance
+
+      def self.members: () -> [ :places, :closed, :opened_owners ]
+
+      def members: () -> [ :places, :closed, :opened_owners ]
+    end
+
+    # @rbs texts: Hash[String, String]
+    # @rbs calls: Array[Parameters::Call]
+    # @rbs writers: Array[[String, String]]
+    # : (Hash[String, String], Array[Parameters::Call], Array[[String, String]]) -> [Array[Results::Assignment], Array[[String, String]]]
+    def self.decide: (Hash[String, String], Array[Parameters::Call], Array[[ String, String ]]) -> [ Array[Results::Assignment], Array[[ String, String ]] ]
+
+    # @rbs call: Parameters::Call
+    # @rbs owners: Array[String]
+    # @rbs seen: Seen
+    # : (Parameters::Call, Array[String], Seen) -> bool
+    def self.plain?: (Parameters::Call, Array[String], Seen) -> bool
+
+    # The one class a call writes. nil is dropped: a call on nil stores
+    # nothing. self with no type is the class the call is written in.
+    # @rbs call: Parameters::Call
+    # @rbs seen: Seen
+    # : (Parameters::Call, Seen) -> Array[String]
+    def self.receiver_owners: (Parameters::Call, Seen) -> Array[String]
+
+    # @rbs arm: String
+    # : (String) -> String?
+    def self.class_arm: (String) -> String?
+
+    # @rbs texts: Hash[String, String]
+    # : (Hash[String, String]) -> Seen
+    def self.scan: (Hash[String, String]) -> Seen
+
+    # Methods whose body can define another method.
+    # @rbs texts: Hash[String, String]
+    # : (Hash[String, String]) -> Set[String]
+    def self.eval_bodies: (Hash[String, String]) -> Set[String]
+
+    # @rbs node: Prism::Node?
+    # @rbs found: ^(String, Prism::Node?) -> void
+    # : (Prism::Node?) { (String, Prism::Node?) -> void } -> void
+    def self.each_def: (Prism::Node?) { (String, Prism::Node?) -> void } -> void
+
+    # @rbs node: Prism::Node
+    # : (Prism::Node) -> bool
+    def self.contains_eval?: (Prism::Node) -> bool
+
+    # @rbs node: Prism::Node?
+    # @rbs path: String
+    # @rbs owner: String?
+    # @rbs within: String?
+    # @rbs class_body: bool
+    # @rbs places: Hash[[String, Integer, String], Place]
+    # @rbs closed: Set[String]
+    # @rbs opened_owners: Set[String]
+    # @rbs bodies: Set[String]
+    # : (Prism::Node?, String, String?, String?, bool, Hash[[String, Integer, String], Place], Set[String], Set[String], Set[String]) -> void
+    def self.walk: (Prism::Node?, String, String?, String?, bool, Hash[[ String, Integer, String ], Place], Set[String], Set[String], Set[String]) -> void
+
+    # @rbs name: String
+    # : (String) -> bool
+    def self.writer_name?: (String) -> bool
+
+    # @rbs node: Prism::CallNode
+    # @rbs path: String
+    # @rbs owner: String?
+    # @rbs within: String?
+    # @rbs class_body: bool
+    # @rbs places: Hash[[String, Integer, String], Place]
+    # @rbs closed: Set[String]
+    # @rbs opened_owners: Set[String]
+    # @rbs bodies: Set[String]
+    # : (Prism::CallNode, String, String?, String?, bool, Hash[[String, Integer, String], Place], Set[String], Set[String], Set[String]) -> void
+    def self.note_call: (Prism::CallNode, String, String?, String?, bool, Hash[[ String, Integer, String ], Place], Set[String], Set[String], Set[String]) -> void
+
+    # @rbs node: Prism::Node?
+    # : (Prism::Node?) -> String?
+    def self.literal_name: (Prism::Node?) -> String?
+
+    # A send stores through a writer only when it passes the value. One
+    # argument calls a reader, and a writer called with no value stores
+    # nothing.
+    # @rbs node: Prism::CallNode
+    # : (Prism::CallNode) -> bool
+    def self.passes_value?: (Prism::CallNode) -> bool
+
+    # @rbs node: Prism::CallNode
+    # @rbs owner: String
+    # : (Prism::CallNode, String) -> bool
+    def self.eval_on_owner?: (Prism::CallNode, String) -> bool
+
+    # @rbs name: String
+    # @rbs owner: String?
+    # : (String, String?) -> String
+    def self.absolute: (String, String?) -> String
+  end
+end
