@@ -37,6 +37,17 @@ class DashboardTest < Minitest::Test
     assert_includes found, "+10 pt</td>"
   end
 
+  def test_a_share_shows_the_counts_it_is_made_of
+    page = Dashboard.page(Dashboard.runs(history))
+    found = chart(page, "Methods with a type")
+
+    assert_includes found, %(<th class="num">count</th>)
+    assert_includes found, %(parcels.json">50%</a></td><td class="num">50 of 100</td>)
+    assert_includes found, "parcels: 50% (50 of 100)", "the hover says the counts too"
+    assert_includes page[0, page.index('id="types-methods"')], %(<span class="dim">50 of 100</span>), "and the tile at the top"
+    refute_includes page[page.index(%(id="check-false"))..][0, 3000], %(<th class="num">count</th>), "a count has no column of counts"
+  end
+
   def test_a_failed_run_keeps_the_value_of_the_run_before
     page = Dashboard.page(Dashboard.runs(history))
     found = chart(page, "Methods with a type")
@@ -92,6 +103,27 @@ class DashboardTest < Minitest::Test
     assert_includes theorems, %(<span style="width: 33.3%"></span></td><td class="num">3</td>)
     assert_includes contracts, %(title="devise: 1")
     refute_includes Dashboard.page(Dashboard.runs(history)), "By gem", "a run that wrote only the total shows no list"
+  end
+
+  def test_what_the_types_stand_on_comes_from_the_newest_run_that_split_them
+    split = kpi(50).merge("gamma" => { "methods_typed" => 40, "unconditional" => 30, "conditional" => 10 })
+    page = Dashboard.page(Dashboard.runs(history + line("2026-12-16T0100Z-ddddddd", "parcels" => { "status" => 0, "kpi" => split })))
+    found = page[page.index('id="types-methods"')...page.index('id="types-ivars"')]
+
+    assert_includes found, "What the gem's types stand on"
+    assert_includes found, %(<span class="sure" style="width: 75.0%"></span><span class="assumed" style="width: 25.0%"></span>)
+    assert_includes found, "30 + 10 = 40"
+    refute_includes found, ">crates</th><td class=\"stack\"", "a target with no split has no row"
+    refute_includes Dashboard.page(Dashboard.runs(history)), "What the gem", "no run split them yet"
+  end
+
+  def test_the_page_ends_with_the_related_projects
+    [Dashboard.page([]), Dashboard.page(Dashboard.runs(history))].each do |page|
+      related = page[page.index('id="related"')..]
+
+      assert_includes related, %(<a href="https://github.com/meganemura/tydy">tydy</a>: )
+      refute_includes related, "<section", "nothing comes after it"
+    end
   end
 
   def test_no_run_yet_is_a_page_that_says_so
