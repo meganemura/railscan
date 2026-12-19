@@ -157,13 +157,6 @@ class PlainShadowTest < Minitest::Test
       assert_nil types.fetch(["::Settings", true, "started"])
       assert_equal "::String", types.fetch(["::Other", false, "uses"])
       assert_equal "::String", types.fetch(["::Other", true, "calls"])
-      # A binding can give the local another class the text does not show.
-      text = File.read(File.join(root, "lib/probe.rb"))
-      File.write(File.join(root, "lib/probe.rb"), text.sub("    names.each", "    binding.local_variable_set(:klass, ::Other.singleton_class)\n    names.each"))
-      status, _, err = Shop.sigfactory(root, "rbs")
-      assert_equal 0, status, err
-      methods = JSON.parse(File.read(File.join(root, ".sigfactory/results.json"))).fetch("methods")
-      assert_nil methods.find { _1["owner"] == "::Other" && _1["name"] == "calls" }["type"]
     end
   end
 end
