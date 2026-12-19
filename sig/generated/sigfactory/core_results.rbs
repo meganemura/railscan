@@ -1,0 +1,29 @@
+# Generated from lib/sigfactory/core_results.rb with RBS::Inline
+
+module Sigfactory
+  # Gates method return types through an external proved Lean checker when
+  # SIGFACTORY_CORE_RESULTS=1 is enabled (default off).
+  #
+  # Responsibility: delegate checker execution and drop-only comparison to
+  # `CoreGate` for `Results::Decision` items. Fails closed to untyped whenever
+  # the checker is unavailable, exits non-zero, refuses a method, or disagrees
+  # with `rounds`.
+  #
+  # Boundary: does not depend on Lean at gem runtime and never ships Lean.
+  module CoreResults
+    # @rbs decisions: Array[Results::Decision]
+    # @rbs texts: Hash[String, String]
+    # : (Array[Results::Decision], Hash[String, String]) -> Array[Results::Decision]
+    def self.gate: (Array[Results::Decision], Hash[String, String]) -> Array[Results::Decision]
+
+    # @rbs decision: Results::Decision
+    # @rbs accepted: Hash[[String, String], Array[String]?]
+    # : (Results::Decision, Hash[[String, String], Array[String]?]) -> Results::Decision
+    def self.decide: (Results::Decision, Hash[[ String, String ], Array[String]?]) -> Results::Decision
+
+    # @rbs decisions: Array[Results::Decision]
+    # @rbs reason: String
+    # : (Array[Results::Decision], String) -> Array[Results::Decision]
+    def self.refuse_all: (Array[Results::Decision], String) -> Array[Results::Decision]
+  end
+end

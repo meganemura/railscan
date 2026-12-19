@@ -1,0 +1,1 @@
+- Add opt-in `SIGFACTORY_CORE_RESULTS=1` (default off) to gate inferred method return types through the proved Lean Core Ruby checker (`SIGFACTORY_CORE_CHECKER`), sharing `CoreGate` drop-only comparison with `SIGFACTORY_CORE_IVAR=1`.

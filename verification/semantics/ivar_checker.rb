@@ -205,6 +205,51 @@ module Sigfactory
         parse_lean_results(out["results"])
       end
 
+      def build_result_plan(program)
+        base = build_plan(program)
+        # Recompute canonical class name via const_aliases union-find?
+        # Even simpler: map each class name to its canon from base["queries"] or
+        # directly using build_plan's reach keys (matching classes in order).
+        parent = {}
+        find = lambda do |n|
+          parent[n] ||= n
+          parent[n] = find.call(parent[n]) while parent[n] != parent[parent[n]]
+          parent[n]
+        end
+        defined_names = program.classes.map(&:name).to_set | program.modules.map(&:name).to_set
+        program.const_aliases.each do |ca|
+          next unless defined_names.include?(ca.target)
+
+          ra = find.call(ca.name)
+          rb = find.call(ca.target)
+          parent[ra] = rb if ra != rb
+        end
+
+        seen = Set.new
+        queries = []
+        program.classes.each do |cls|
+          canon = find.call(cls.name)
+          cls.methods.each do |m|
+            key = [cls.name, m.name.to_s]
+            next unless seen.add?(key)
+
+            queries << { "klass" => cls.name, "canon" => canon, "method" => m.name.to_s }
+          end
+        end
+
+        base.merge("rule" => "result", "queries" => queries)
+      end
+
+      def check_results_lean(program)
+        plan = build_result_plan(program)
+        return {} if plan["queries"].empty?
+
+        out = self.class.run_lean_json(plan)
+        out["results"].each_with_object({}) do |r, h|
+          h[[r["klass"], r["method"]]] = r["types"]&.map(&:to_sym)
+        end
+      end
+
       def self.run_lean_batch(id_to_plan)
         payload = { "plans" => id_to_plan.map { |id, plan| plan.merge("id" => id.to_s) } }
         out = run_lean_json(payload)
