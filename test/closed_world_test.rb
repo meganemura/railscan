@@ -49,8 +49,11 @@ def test_a_mixin_that_may_run_after_the_boot_may_answer_ahead_of_a_library_metho
     refute_empty late.(body), body
     assert Sigfactory::ClosedWorld.may_answer_ahead?({ "app/a.rb" => body }, "redirect_to"), body
   end
-  ["class A\n  include Extra\n  prepend(some_module)\n  extend self\nend\n",
-   "Rails.application.config.to_prepare do\n  A.include(Extra)\n  A.class_eval { prepend Extra }\n  [A, B].each { _1.include(Extra) }\nend\n",
+  # A class body runs at boot, so none of its mixins is late, though a
+  # prepend of a module the texts do not show may still define the name.
+  assert_empty late.("class A\n  prepend(some_module)\nend\n")
+  ["class A\n  include Extra\n  extend self\nend\n",
+   "Rails.application.config.to_prepare do\n  A.include(Extra)\n  A.class_eval { include Extra }\n  [A, B].each { _1.include(Extra) }\nend\n",
    "module Search\n  def self.[](*cols) = Module.new { extend Concern\n include Extra }\nend\n",
    "class A\n  def show = send(name)\nend\n"].each do |body|
     assert_empty late.(body), body
@@ -80,5 +83,27 @@ end
     assert_same Sigfactory::ClosedWorld::SENDS, Sigfactory::PlainShadows::SENDS
     assert_same Sigfactory::ClosedWorld::METHOD_OBJECTS, Sigfactory::PlainShadows::REFLECTS
     assert_includes Sigfactory::ClosedWorld::METHOD_OBJECTS, :public_instance_method
+  end
+
+  # Each method-object call raises without the name it holds, so a call
+  # with no argument hands out no callable (ClosedWorld.method_object?).
+  def test_a_method_object_call_with_no_argument_raises
+    refute Sigfactory::ClosedWorld.method_object?([])
+    Sigfactory::ClosedWorld::METHOD_OBJECTS.each do |name|
+      [Module.new, Class.new, Object.new].each do |object|
+        next unless object.respond_to?(name, true)
+
+        assert_raises(ArgumentError, "#{name} on #{object.class}") { object.__send__(name) }
+      end
+    end
+  end
+
+  # A reader named method on another object, called with no argument,
+  # makes no call an alias of a definer.
+  def test_a_reader_named_method_leaves_the_other_defs_closed
+    texts = { "lib/box.rb" => "class Box\n  def title = \"t\"\n  def verb(request) = request.method\n  alias_method :label, :title\nend\n" }
+    assert_empty Sigfactory::ClosedWorld.replaceable_defs(texts)
+    texts = { "lib/box.rb" => "class Box\n  def title = \"t\"\n  def verb(request, name) = request.method(name)\n  alias_method :label, :title\nend\n" }
+    refute_empty Sigfactory::ClosedWorld.replaceable_defs(texts)
   end
 end

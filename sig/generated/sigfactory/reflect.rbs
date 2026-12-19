@@ -386,6 +386,41 @@ module Sigfactory
     # : (untyped) -> bool
     def self.tabled?: (untyped) -> bool
 
+    # Whether every template a controller's render can reach ends its
+    # compiled method with Action View's buffer, which Template#render
+    # makes a String: each file under each view path of every controller
+    # class the app holds has a handler of Action View's own that ends
+    # with the buffer (ERB, Builder, Raw), and its compiled Ruby holds no
+    # `return` outside a def or a lambda, which would end the method with
+    # another value, and no write of the buffer or of a variable by a name
+    # it does not spell. A view path that is no folder of files holds
+    # templates nobody can list, so it does not hold there.
+    module PlainTemplates
+      # The handlers whose compiled method ends with the buffer, by the
+      # extension Action View registers each under.
+      HANDLERS: Hash[String, String]
+
+      # Calls that may write the buffer, or run code the text does not
+      # spell, so a template that names one is not read as ending with it.
+      UNSPELLED: Array[String]
+
+      # : () -> bool
+      def self.hold?: () -> bool
+
+      # @rbs file: String
+      # @rbs parsed: untyped
+      # @rbs handler_name: Symbol
+      # : (String, untyped, Symbol) -> bool
+      def self.plain?: (String, untyped, Symbol) -> bool
+
+      # Whether a Ripper tree holds none of what may end the method with
+      # another value. A def and a lambda are methods and blocks of their
+      # own, where a `return` ends only them.
+      # @rbs node: untyped
+      # : (untyped) -> bool
+      def self.ends_with_buffer?: (untyped) -> bool
+    end
+
     # The fixture sets of an app, as `fixtures :all` names them, each with
     # the name a test reads it by and, where the text settles them, its
     # model and the names of its fixtures. It reads each file as text and
@@ -419,6 +454,28 @@ module Sigfactory
       # @rbs set: String
       # : (String) -> String?
       def self.model: (String) -> String?
+    end
+
+    # Whether the count of rows that update_all and delete_all give is
+    # SQLite3's adapter's own. A model may run on any database
+    # configuration of any environment (connected_to), and on the one its
+    # own class names, so the class of its connection is settled only
+    # where all of them name SQLite3's adapter class itself, not a
+    # subclass a gem makes. That class must also answer each method a
+    # statement goes through with the module the shipped contract read,
+    # since a module the app or a gem prepends could give another count.
+    # The configurations are read as the app gives them; none is
+    # connected to.
+    module Counted
+      ADAPTER: String
+
+      # Each method on the way, with the module that answers it in
+      # Active Record: update and delete are the ones the query cache
+      # writes on the abstract adapter.
+      OWNERS: Hash[Symbol, String]
+
+      # : () -> bool
+      def self.sqlite?: () -> bool
     end
 
     # What a migration's connection is, where the booted app settles it.
