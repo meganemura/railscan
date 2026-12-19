@@ -43,6 +43,29 @@ Contracts::Conformance.run("cookies", plan: :required) do |check|
     pairs = []
     walked = walking.each { |name, value| pairs << [name, value] }
     check.holds("each yields each name as a string with its value and gives a hash") { pairs == [%w[one 1], %w[two 2]] && walked.instance_of?(Hash) }
+    walking[:three] = 3
+    walking.update(four: 4, 5 => "five")
+    check.holds("each gives String names after a write and an update with Symbol and other keys, and an Enumerator with no block") do
+      walking.each.instance_of?(Enumerator) && walking.each { nil }.keys.all?(String) && walking.each { nil }.key?("5")
+    end
+    check.holds("a controller's cookies are a CookieJar, also where forgery protection puts a NullCookieJar") do
+      jar.is_a?(ActionDispatch::Cookies::CookieJar) &&
+        ActionController::RequestForgeryProtection::ProtectionMethods::NullSession::NullCookieJar < ActionDispatch::Cookies::CookieJar
+    end
+    tested = Class.new { include ActionDispatch::TestProcess }.new
+    tested.instance_variable_set(:@request, request.("six=6"))
+    check.holds("a test's cookies are one CookieJar built over its request's cookies") do
+      tested.cookies.instance_of?(ActionDispatch::Cookies::CookieJar) && tested.cookies.equal?(tested.cookies) && tested.cookies["six"] == "6"
+    end
+    require "action_view"
+    viewer = Class.new { include ActionView::Helpers::ControllerHelper; attr_accessor :controller }.new
+    viewer.controller = controller
+    check.holds("a view's cookies call the controller's private cookies and raise") do
+      viewer.cookies
+      false
+    rescue NoMethodError
+      true
+    end
     deleted = [walking.delete(:one), walking.delete(:absent)]
     check.holds("delete gives the value it removed, and nil for a name the jar lacks") { deleted == ["1", nil] && !walking.key?("one") }
     { initial:, in_memory:, after_wire:, signed_false: decoded.signed[:signed], signed_integer: decoded.signed[:number],

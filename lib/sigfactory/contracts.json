@@ -778,6 +778,518 @@
       "routed_tests": []
     },
     {
+      "name": "actionpack/cookies: ActionController::Base::HelperMethods#cookies",
+      "premises": [
+        {
+          "gem": "actionpack",
+          "path": "lib/abstract_controller/helpers.rb",
+          "key": "AbstractController::Helpers::ClassMethods#helper_method@0",
+          "bodies": [
+            "106349123fa5c5254a9f7a08adf1d2532baa792c03935db2d985e0f352273ab5",
+            "4f3a0d849cde78f2d80c7f547eccb2b88e7fe2e456d8928707403c6de28412e8"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionpack",
+          "path": "lib/action_controller/metal/cookies.rb",
+          "key": "ActionController::Cookies#cookies@0",
+          "bodies": [
+            "0064aeafd9533b9ca31c068c0a705949074f8addfa0a6bdd8b79a984e66c4f58"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/testing/test_process.rb",
+          "key": "ActionDispatch::TestProcess#cookies@0",
+          "bodies": [
+            "dd27eedbcddd947c08c16bb7a4dbf63c93c0dab42774d03157bf3228ff76fbd4"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/middleware/cookies.rb",
+          "key": "ActionDispatch::RequestCookieMethods#cookie_jar@0",
+          "bodies": [
+            "a2b36e6db2e8e21ead00c1b5f3ee88a8daec70845818a5b94c5daf6190cf29dd"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/middleware/cookies.rb",
+          "key": "ActionDispatch::Cookies::CookieJar.build@0",
+          "bodies": [
+            "a48af03d3eba911be029cb61392582c51f07941752d1b8cb37afa51ccaabee2f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "ActionController::Base::HelperMethods",
+          "name": "cookies",
+          "gem": "actionpack",
+          "path": "lib/action_controller/metal/cookies.rb",
+          "shape": "(*untyped, **untyped)",
+          "type": "() -> ::ActionDispatch::Cookies::CookieJar",
+          "defined_by": "e677cf4b67beba9570e0f227bfd3ba4e7a487e8e9a75739c8160b7037e3796a9",
+          "statement": "helper_method :cookies",
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "AbstractController::Helpers::ClassMethods#helper_method",
+            "ActionController::Cookies#cookies",
+            "ActionDispatch::TestProcess#cookies",
+            "ActionDispatch::RequestCookieMethods#cookie_jar",
+            "ActionDispatch::Cookies::CookieJar.build"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": [
+            "ActionController::Cookies#cookies"
+          ]
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "Rack keeps the parsed cookie cache and its source header under these keys. Middleware does not replace the cache.",
+        "The controller uses the current request and the request caches its own cookie jar.",
+        "The jar keeps string keys from the header and converts each written name to a string.",
+        "Each cached jar is the wrapper built by the corresponding accessor.",
+        "standard Rails request and cookie dispatch",
+        "Rack cookie cache derives from an HTTP header",
+        "no middleware or application replacement of Rack's parsed cookie cache",
+        "the request's action_dispatch.cookies header holds a CookieJar, as cookie_jar and forgery protection write it",
+        "to_s of a cookie name gives a String"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "actionpack/cookies: ActionController::Cookies#cookies",
+      "premises": [
+        {
+          "gem": "actionpack",
+          "path": "lib/action_controller/metal/cookies.rb",
+          "key": "ActionController::Cookies#cookies@0",
+          "bodies": [
+            "0064aeafd9533b9ca31c068c0a705949074f8addfa0a6bdd8b79a984e66c4f58"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/middleware/cookies.rb",
+          "key": "ActionDispatch::RequestCookieMethods#cookie_jar@0",
+          "bodies": [
+            "a2b36e6db2e8e21ead00c1b5f3ee88a8daec70845818a5b94c5daf6190cf29dd"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/middleware/cookies.rb",
+          "key": "ActionDispatch::Cookies::CookieJar.build@0",
+          "bodies": [
+            "a48af03d3eba911be029cb61392582c51f07941752d1b8cb37afa51ccaabee2f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "ActionController::Cookies",
+          "name": "cookies",
+          "gem": "actionpack",
+          "path": "lib/action_controller/metal/cookies.rb",
+          "shape": "()",
+          "type": "() -> ::ActionDispatch::Cookies::CookieJar",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": "@_request",
+          "writers": [
+            "dispatch",
+            "request=",
+            "set_request!"
+          ],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "ActionController::Cookies#cookies",
+            "ActionDispatch::RequestCookieMethods#cookie_jar",
+            "ActionDispatch::Cookies::CookieJar.build"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "Rack keeps the parsed cookie cache and its source header under these keys. Middleware does not replace the cache.",
+        "The controller uses the current request and the request caches its own cookie jar.",
+        "The jar keeps string keys from the header and converts each written name to a string.",
+        "Each cached jar is the wrapper built by the corresponding accessor.",
+        "standard Rails request and cookie dispatch",
+        "Rack cookie cache derives from an HTTP header",
+        "no middleware or application replacement of Rack's parsed cookie cache",
+        "the request's action_dispatch.cookies header holds a CookieJar, as cookie_jar and forgery protection write it",
+        "to_s of a cookie name gives a String"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "actionpack/cookies: ActionDispatch::Cookies::CookieJar#each",
+      "premises": [
+        {
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/middleware/cookies.rb",
+          "key": "ActionDispatch::Cookies::CookieJar#each@0",
+          "bodies": [
+            "141a347f60915df551b6ccfb7e7eda356c0faf167dec46b4e4f3fa8c1daf2b4d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/middleware/cookies.rb",
+          "key": "ActionDispatch::Cookies::CookieJar#initialize@0",
+          "bodies": [
+            "a04e4c765fa37b5b484f6d6dfc101ec096d7c3c6dce86e04865c5c0fc58c67e0"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/middleware/cookies.rb",
+          "key": "ActionDispatch::Cookies::CookieJar#[]=@0",
+          "bodies": [
+            "b642fc9d261cafa0e14a470b067eeed04eb8aeb167cd9a6aca8072d480fb3c8b"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/middleware/cookies.rb",
+          "key": "ActionDispatch::Cookies::CookieJar#update@0",
+          "bodies": [
+            "4ea2b0df7800be38077e4c823bfa0d5eae846996234cf95272a94beea0a21d29"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/middleware/cookies.rb",
+          "key": "ActionDispatch::Cookies::CookieJar#update_cookies_from_jar@0",
+          "bodies": [
+            "18b43aed1211d51c3916197fa61b02e9beaddf406e694f49408d2fefbfa7de9d"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/middleware/cookies.rb",
+          "key": "ActionDispatch::Cookies::CookieJar.build@0",
+          "bodies": [
+            "a48af03d3eba911be029cb61392582c51f07941752d1b8cb37afa51ccaabee2f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/hash/keys.rb",
+          "key": "Hash#stringify_keys@0",
+          "bodies": [
+            "db6098a8dfb05ba63d0010d1f2fae1f220a2e60fa346a8b3c542022aec30bae3"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "ActionDispatch::Cookies::CookieJar",
+          "name": "each",
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/middleware/cookies.rb",
+          "shape": "()",
+          "type": "() { ([::String, untyped]) -> void } -> ::Hash[::String, untyped] | () -> ::Enumerator[[::String, untyped], ::Hash[::String, untyped]]",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "ActionDispatch::Cookies::CookieJar#each",
+            "ActionDispatch::Cookies::CookieJar#initialize",
+            "ActionDispatch::Cookies::CookieJar#[]=",
+            "ActionDispatch::Cookies::CookieJar#update",
+            "ActionDispatch::Cookies::CookieJar#update_cookies_from_jar",
+            "ActionDispatch::Cookies::CookieJar.build",
+            "Hash#stringify_keys"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "Rack keeps the parsed cookie cache and its source header under these keys. Middleware does not replace the cache.",
+        "The controller uses the current request and the request caches its own cookie jar.",
+        "The jar keeps string keys from the header and converts each written name to a string.",
+        "Each cached jar is the wrapper built by the corresponding accessor.",
+        "standard Rails request and cookie dispatch",
+        "Rack cookie cache derives from an HTTP header",
+        "no middleware or application replacement of Rack's parsed cookie cache",
+        "the request's action_dispatch.cookies header holds a CookieJar, as cookie_jar and forgery protection write it",
+        "to_s of a cookie name gives a String"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "actionpack/cookies: ActionDispatch::TestProcess#cookies",
+      "premises": [
+        {
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/testing/test_process.rb",
+          "key": "ActionDispatch::TestProcess#cookies@0",
+          "bodies": [
+            "dd27eedbcddd947c08c16bb7a4dbf63c93c0dab42774d03157bf3228ff76fbd4"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/middleware/cookies.rb",
+          "key": "ActionDispatch::Cookies::CookieJar.build@0",
+          "bodies": [
+            "a48af03d3eba911be029cb61392582c51f07941752d1b8cb37afa51ccaabee2f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "ActionDispatch::TestProcess",
+          "name": "cookies",
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/testing/test_process.rb",
+          "shape": "()",
+          "type": "() -> ::ActionDispatch::Cookies::CookieJar",
+          "defined_by": null,
+          "statement": null,
+          "reads": null,
+          "reaches": "@cookie_jar",
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "ActionDispatch::TestProcess#cookies",
+            "ActionDispatch::Cookies::CookieJar.build"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": []
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "Rack keeps the parsed cookie cache and its source header under these keys. Middleware does not replace the cache.",
+        "The controller uses the current request and the request caches its own cookie jar.",
+        "The jar keeps string keys from the header and converts each written name to a string.",
+        "Each cached jar is the wrapper built by the corresponding accessor.",
+        "standard Rails request and cookie dispatch",
+        "Rack cookie cache derives from an HTTP header",
+        "no middleware or application replacement of Rack's parsed cookie cache",
+        "the request's action_dispatch.cookies header holds a CookieJar, as cookie_jar and forgery protection write it",
+        "to_s of a cookie name gives a String"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
+      "name": "actionpack/cookies: ActionView::Helpers::ControllerHelper#cookies",
+      "premises": [
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/core_ext/module/delegation.rb",
+          "key": "Module#delegate@0",
+          "bodies": [
+            "8320c6f6a6f35145c42162f18e00cb81e3ec026d7497167cbdbff0b1d8007c91"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "activesupport",
+          "path": "lib/active_support/delegation.rb",
+          "key": "ActiveSupport::Delegation::<<self#generate@0",
+          "bodies": [
+            "dd6b26c4bfb37217c95e29600b91d009625bf6cceb46faf4a37dd9d4515ffb31"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionpack",
+          "path": "lib/action_controller/metal/cookies.rb",
+          "key": "ActionController::Cookies#cookies@0",
+          "bodies": [
+            "0064aeafd9533b9ca31c068c0a705949074f8addfa0a6bdd8b79a984e66c4f58"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/testing/test_process.rb",
+          "key": "ActionDispatch::TestProcess#cookies@0",
+          "bodies": [
+            "dd27eedbcddd947c08c16bb7a4dbf63c93c0dab42774d03157bf3228ff76fbd4"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/middleware/cookies.rb",
+          "key": "ActionDispatch::RequestCookieMethods#cookie_jar@0",
+          "bodies": [
+            "a2b36e6db2e8e21ead00c1b5f3ee88a8daec70845818a5b94c5daf6190cf29dd"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        },
+        {
+          "gem": "actionpack",
+          "path": "lib/action_dispatch/middleware/cookies.rb",
+          "key": "ActionDispatch::Cookies::CookieJar.build@0",
+          "bodies": [
+            "a48af03d3eba911be029cb61392582c51f07941752d1b8cb37afa51ccaabee2f"
+          ],
+          "where_loaded": false,
+          "where_written": false
+        }
+      ],
+      "typed": [
+        {
+          "owner": "ActionView::Helpers::ControllerHelper",
+          "name": "cookies",
+          "gem": "actionview",
+          "path": "lib/action_view/helpers/controller_helper.rb",
+          "shape": "(*untyped, **untyped)",
+          "type": "() -> ::ActionDispatch::Cookies::CookieJar",
+          "defined_by": "193c168fc0d5abff52f498a59dc4c69e631c531b584a4f275118e5ccc1235817",
+          "statement": "delegate(*CONTROLLER_DELEGATES, to: :controller)",
+          "reads": null,
+          "reaches": null,
+          "writers": [],
+          "generator": null,
+          "expands": null,
+          "answered_by": null,
+          "by": [
+            "Module#delegate",
+            "ActiveSupport::Delegation::<<self#generate",
+            "ActionController::Cookies#cookies",
+            "ActionDispatch::TestProcess#cookies",
+            "ActionDispatch::RequestCookieMethods#cookie_jar",
+            "ActionDispatch::Cookies::CookieJar.build"
+          ],
+          "registry": null,
+          "partial": false,
+          "calls": [
+            "ActionController::Cookies#cookies"
+          ]
+        }
+      ],
+      "guards": [],
+      "answered": [],
+      "assumed": [
+        "Rack keeps the parsed cookie cache and its source header under these keys. Middleware does not replace the cache.",
+        "The controller uses the current request and the request caches its own cookie jar.",
+        "The jar keeps string keys from the header and converts each written name to a string.",
+        "Each cached jar is the wrapper built by the corresponding accessor.",
+        "standard Rails request and cookie dispatch",
+        "Rack cookie cache derives from an HTTP header",
+        "no middleware or application replacement of Rack's parsed cookie cache",
+        "the request's action_dispatch.cookies header holds a CookieJar, as cookie_jar and forgery protection write it",
+        "to_s of a cookie name gives a String"
+      ],
+      "string_ids": false,
+      "forwards": [],
+      "renders": [],
+      "writes": [],
+      "spec_shared": [],
+      "spec_groups": {},
+      "spec_folders": {},
+      "helper_tests": [],
+      "routed_tests": []
+    },
+    {
       "name": "actionpack/flash_and_session: ActionController::Base#flash",
       "premises": [
         {

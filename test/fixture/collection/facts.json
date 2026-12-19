@@ -5746,6 +5746,199 @@
     {
       "library": "actionpack",
       "namespace": {
+        "name": "ActionController::Base::HelperMethods",
+        "kind": "module",
+        "superclass": null,
+        "includes": [],
+        "extends": [],
+        "self_type": null,
+        "constants": [],
+        "defined_methods": [
+          {
+            "name": "alert",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "*"
+              ],
+              [
+                "keyrest",
+                "**"
+              ],
+              [
+                "block",
+                "&"
+              ]
+            ]
+          },
+          {
+            "name": "combined_fragment_cache_key",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "*"
+              ],
+              [
+                "keyrest",
+                "**"
+              ],
+              [
+                "block",
+                "&"
+              ]
+            ]
+          },
+          {
+            "name": "content_security_policy?",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "*"
+              ],
+              [
+                "keyrest",
+                "**"
+              ],
+              [
+                "block",
+                "&"
+              ]
+            ]
+          },
+          {
+            "name": "content_security_policy_nonce",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "*"
+              ],
+              [
+                "keyrest",
+                "**"
+              ],
+              [
+                "block",
+                "&"
+              ]
+            ]
+          },
+          {
+            "name": "cookies",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "*"
+              ],
+              [
+                "keyrest",
+                "**"
+              ],
+              [
+                "block",
+                "&"
+              ]
+            ]
+          },
+          {
+            "name": "form_authenticity_token",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "*"
+              ],
+              [
+                "keyrest",
+                "**"
+              ],
+              [
+                "block",
+                "&"
+              ]
+            ]
+          },
+          {
+            "name": "notice",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "*"
+              ],
+              [
+                "keyrest",
+                "**"
+              ],
+              [
+                "block",
+                "&"
+              ]
+            ]
+          },
+          {
+            "name": "protect_against_forgery?",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "*"
+              ],
+              [
+                "keyrest",
+                "**"
+              ],
+              [
+                "block",
+                "&"
+              ]
+            ]
+          },
+          {
+            "name": "view_cache_dependencies",
+            "singleton": false,
+            "visibility": "public",
+            "parameters": [
+              [
+                "rest",
+                "*"
+              ],
+              [
+                "keyrest",
+                "**"
+              ],
+              [
+                "block",
+                "&"
+              ]
+            ]
+          }
+        ],
+        "record": null,
+        "url_helpers": null,
+        "generated_methods": [],
+        "mailer_actions": [],
+        "mailer_prefixes": [],
+        "prepends": [],
+        "gem_methods": []
+      },
+      "app_methods": []
+    },
+    {
+      "library": "actionpack",
+      "namespace": {
         "name": "ActionMailer::Base::HelperMethods",
         "kind": "module",
         "superclass": null,
@@ -8101,6 +8294,10 @@
   ],
   "referenced": [
     {
+      "path": "::ActionController::Base::HelperMethods",
+      "nesting": []
+    },
+    {
       "path": "::ActiveRecord::TypedStore::DSL",
       "nesting": []
     },
@@ -8794,6 +8991,15 @@
     {
       "gem": "actionpack",
       "version": "8.1.4.1",
+      "path": "lib/action_controller/metal/cookies.rb",
+      "key": "ActionController::Cookies#cookies@0",
+      "digest": "0064aeafd9533b9ca31c068c0a705949074f8addfa0a6bdd8b79a984e66c4f58",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "actionpack",
+      "version": "8.1.4.1",
       "path": "lib/action_controller/metal/flash.rb",
       "key": "ActionController::Flash#redirect_to@0",
       "digest": "de33c548a18c71c8b4b23a2e80f05d31f22c269d50ac3dfca5c493f2f840a0b5",
@@ -8983,6 +9189,69 @@
     {
       "gem": "actionpack",
       "version": "8.1.4.1",
+      "path": "lib/action_dispatch/middleware/cookies.rb",
+      "key": "ActionDispatch::Cookies::CookieJar#[]=@0",
+      "digest": "b642fc9d261cafa0e14a470b067eeed04eb8aeb167cd9a6aca8072d480fb3c8b",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "actionpack",
+      "version": "8.1.4.1",
+      "path": "lib/action_dispatch/middleware/cookies.rb",
+      "key": "ActionDispatch::Cookies::CookieJar#each@0",
+      "digest": "141a347f60915df551b6ccfb7e7eda356c0faf167dec46b4e4f3fa8c1daf2b4d",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "actionpack",
+      "version": "8.1.4.1",
+      "path": "lib/action_dispatch/middleware/cookies.rb",
+      "key": "ActionDispatch::Cookies::CookieJar#initialize@0",
+      "digest": "a04e4c765fa37b5b484f6d6dfc101ec096d7c3c6dce86e04865c5c0fc58c67e0",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "actionpack",
+      "version": "8.1.4.1",
+      "path": "lib/action_dispatch/middleware/cookies.rb",
+      "key": "ActionDispatch::Cookies::CookieJar#update@0",
+      "digest": "4ea2b0df7800be38077e4c823bfa0d5eae846996234cf95272a94beea0a21d29",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "actionpack",
+      "version": "8.1.4.1",
+      "path": "lib/action_dispatch/middleware/cookies.rb",
+      "key": "ActionDispatch::Cookies::CookieJar#update_cookies_from_jar@0",
+      "digest": "18b43aed1211d51c3916197fa61b02e9beaddf406e694f49408d2fefbfa7de9d",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "actionpack",
+      "version": "8.1.4.1",
+      "path": "lib/action_dispatch/middleware/cookies.rb",
+      "key": "ActionDispatch::Cookies::CookieJar.build@0",
+      "digest": "a48af03d3eba911be029cb61392582c51f07941752d1b8cb37afa51ccaabee2f",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "actionpack",
+      "version": "8.1.4.1",
+      "path": "lib/action_dispatch/middleware/cookies.rb",
+      "key": "ActionDispatch::RequestCookieMethods#cookie_jar@0",
+      "digest": "a2b36e6db2e8e21ead00c1b5f3ee88a8daec70845818a5b94c5daf6190cf29dd",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "actionpack",
+      "version": "8.1.4.1",
       "path": "lib/action_dispatch/middleware/flash.rb",
       "key": "ActionDispatch::Flash::RequestMethods#flash@0",
       "digest": "da7cb9d468a06d662cb7a56ac3e8022d2d782c3ec7cb414270e124dc18c636cf",
@@ -9040,6 +9309,15 @@
       "path": "lib/action_dispatch/testing/integration.rb",
       "key": "ActionDispatch::Integration::Runner#respond_to_missing?@0",
       "digest": "28bb3e171625474d1c8ad6b08aa97ea028475146e1b76b084f8f5dd821377cf6",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "actionpack",
+      "version": "8.1.4.1",
+      "path": "lib/action_dispatch/testing/test_process.rb",
+      "key": "ActionDispatch::TestProcess#cookies@0",
+      "digest": "dd27eedbcddd947c08c16bb7a4dbf63c93c0dab42774d03157bf3228ff76fbd4",
       "state": "active",
       "detail": null
     },
@@ -10714,6 +10992,15 @@
       "path": "lib/active_support/concern.rb",
       "key": "ActiveSupport::Concern#append_features@0",
       "digest": "1fe7baac4dfe1214ab1867c4c0f1279666ab7547d4ed3d44427fb78662d44ea1",
+      "state": "active",
+      "detail": null
+    },
+    {
+      "gem": "activesupport",
+      "version": "8.1.4.1",
+      "path": "lib/active_support/core_ext/hash/keys.rb",
+      "key": "Hash#stringify_keys@0",
+      "digest": "db6098a8dfb05ba63d0010d1f2fae1f220a2e60fa346a8b3c542022aec30bae3",
       "state": "active",
       "detail": null
     },
@@ -19488,6 +19775,33 @@
       ]
     },
     {
+      "owner": "ActionController::Base::HelperMethods",
+      "name": "cookies",
+      "state": "defined",
+      "gem": "actionpack",
+      "path": "lib/action_controller/metal/cookies.rb",
+      "defined_as": "statement",
+      "defined_by": "e677cf4b67beba9570e0f227bfd3ba4e7a487e8e9a75739c8160b7037e3796a9",
+      "reads": null,
+      "ahead": []
+    },
+    {
+      "owner": "ActionController::Cookies",
+      "name": "cookies",
+      "state": "defined",
+      "gem": "actionpack",
+      "path": "lib/action_controller/metal/cookies.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [
+        {
+          "name": "ActionDispatch::TestProcess",
+          "kind": "module"
+        }
+      ]
+    },
+    {
       "owner": "ActionController::Head",
       "name": "head",
       "state": "defined",
@@ -19618,6 +19932,17 @@
       ]
     },
     {
+      "owner": "ActionDispatch::Cookies::CookieJar",
+      "name": "each",
+      "state": "defined",
+      "gem": "actionpack",
+      "path": "lib/action_dispatch/middleware/cookies.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": []
+    },
+    {
       "owner": "ActionDispatch::Integration::Session",
       "name": "flash",
       "state": "defined",
@@ -19706,6 +20031,26 @@
     },
     {
       "owner": "ActionDispatch::TestProcess",
+      "name": "cookies",
+      "state": "defined",
+      "gem": "actionpack",
+      "path": "lib/action_dispatch/testing/test_process.rb",
+      "defined_as": "def",
+      "defined_by": null,
+      "reads": null,
+      "ahead": [
+        {
+          "name": "ActionDispatch::Integration::Session",
+          "kind": "class"
+        },
+        {
+          "name": "ActionView::Helpers::ControllerHelper",
+          "kind": "module"
+        }
+      ]
+    },
+    {
+      "owner": "ActionDispatch::TestProcess",
       "name": "flash",
       "state": "defined",
       "gem": "actionpack",
@@ -19778,6 +20123,17 @@
       "defined_as": "generated",
       "defined_by": "Module#attr_internal_define@0",
       "reads": "@_message",
+      "ahead": []
+    },
+    {
+      "owner": "ActionView::Helpers::ControllerHelper",
+      "name": "cookies",
+      "state": "defined",
+      "gem": "actionview",
+      "path": "lib/action_view/helpers/controller_helper.rb",
+      "defined_as": "statement",
+      "defined_by": "193c168fc0d5abff52f498a59dc4c69e631c531b584a4f275118e5ccc1235817",
+      "reads": null,
       "ahead": []
     },
     {
@@ -36430,6 +36786,14 @@
     {
       "name": "action_cable_connection",
       "base": "ActionCable::Connection::Base"
+    },
+    {
+      "name": "action_controller",
+      "base": "ActionController::Base"
+    },
+    {
+      "name": "action_controller_base",
+      "base": "ActionController::Base"
     },
     {
       "name": "action_dispatch_request",

@@ -2295,7 +2295,11 @@ module Sigfactory
                   end
         return unless methods
 
-        methods.find { _1.singleton == singleton && _1.name == name && _1.visibility == "public" }
+        # A private def of a library, as a controller's cookies, takes its
+        # type behind SIGFACTORY_PRIVATE_MEMBERS: the app's override, private
+        # or public, is ahead of it in the facts as a public one's is.
+        private_too = ENV["SIGFACTORY_PRIVATE_MEMBERS"] == "1"
+        methods.find { _1.singleton == singleton && _1.name == name && (_1.visibility == "public" || (private_too && _1.visibility == "private")) }
       end
 
       # Why a def whose type names a class the booted app decides stays

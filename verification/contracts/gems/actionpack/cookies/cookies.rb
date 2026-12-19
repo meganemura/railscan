@@ -40,10 +40,71 @@ module Contracts
       "lib/rack/request.rb" => ["hash.replace Utils.parse_cookies_header(string)", "string = get_header(HTTP_COOKIE)"],
       "lib/rack/utils.rb" => ["def parse_cookies_header(value)", "key, value = cookie.split('=', 2)",
         "cookies[key] = (unescape(value) rescue value) unless cookies.key?(key)"]
+    # The jar keeps every name as a String: it starts empty, a write and a
+    # delete convert the name with to_s, update stringifies the keys of the
+    # hash it takes, and a jar built for a request reads Rack's parsed
+    # header, whose keys are Strings. update_cookies_from_jar copies the
+    # names of another jar.
+    stands_on "actionpack", "lib/action_dispatch/middleware/cookies.rb" => [
+      "ActionDispatch::Cookies::CookieJar.build: jar.update(cookies)",
+      "ActionDispatch::Cookies::CookieJar#initialize: @cookies = {}",
+      "ActionDispatch::Cookies::CookieJar#update: @cookies.update other_hash.stringify_keys",
+      "ActionDispatch::Cookies::CookieJar#update_cookies_from_jar: request_jar = @request.cookie_jar.instance_variable_get(:@cookies)"
+    ]
+    stands_on "activesupport", "lib/active_support/core_ext/hash/keys.rb" => ["Hash#stringify_keys: transform_keys { |k| Symbol === k ? k.name : k.to_s }"]
+    # The types the gem ships. A controller's cookies are the request's jar,
+    # which the request builds once with CookieJar.build or which a
+    # NullCookieJar, a subclass, replaces. each walks the jar's hash and
+    # gives it; with no block Hash#each gives an Enumerator over it. A value
+    # stays untyped: an in-memory write keeps any object.
+    REQUEST = "ActionController::Metal#request"
+    JAR = "::ActionDispatch::Cookies::CookieJar"
+    gives "ActionController::Cookies#cookies", "() -> #{JAR}",
+      by: ["ActionController::Cookies#cookies", "ActionDispatch::RequestCookieMethods#cookie_jar", "ActionDispatch::Cookies::CookieJar.build"],
+      through: REQUEST
+    # A test that includes TestProcess answers cookies ahead of the
+    # controller's, as it does flash and session, with a jar it builds once
+    # over its request's cookies and keeps in @cookie_jar, which no other
+    # def of the gem writes.
+    stands_on "actionpack", "lib/action_dispatch/testing/test_process.rb" => [
+      "ActionDispatch::TestProcess#cookies: @cookie_jar ||= Cookies::CookieJar.build(@request, @request.cookies)"
+    ]
+    gives "ActionDispatch::TestProcess#cookies", "() -> #{JAR}",
+      by: ["ActionDispatch::TestProcess#cookies", "ActionDispatch::Cookies::CookieJar.build"], keeps: "@cookie_jar"
+    # A view reads cookies through the `helper_method :cookies` that the
+    # controller's module writes into ActionController::Base::HelperMethods,
+    # a def that sends cookies to the view's controller, and a view that
+    # holds no such module through a `delegate` line to the controller,
+    # which raises there, since a controller's cookies are private. Both
+    # give what the controller's cookies give, so both stand on
+    # ActionController::Cookies#cookies and fall with it, and an app's own
+    # cookies on a controller answers ahead of it and takes both away
+    # (calls:). TestProcess#cookies is named too: it answers ahead of the
+    # controller's in a test's controller with the same type.
+    stands_on "actionview", "lib/action_view/helpers/controller_helper.rb" => []
+    stands_on "actionpack", "lib/action_controller/metal/cookies.rb" => []
+    stands_on "activesupport",
+      "lib/active_support/core_ext/module/delegation.rb" => ["def delegate(*methods, to: nil, prefix: nil, allow_nil: nil, private: nil)"],
+      "lib/active_support/delegation.rb" => ["ActiveSupport::Delegation::<<self#generate: owner.module_eval(method_def.join(\";\"), file, line)"]
+    stands_on "actionpack", "lib/abstract_controller/helpers.rb" => [
+      "AbstractController::Helpers::ClassMethods#helper_method: _helpers_for_modification.class_eval <<~ruby_eval.lines.map(&:strip).join(\";\"), file, line"
+    ]
+    CONTROLLERS = ["ActionController::Cookies#cookies", "ActionDispatch::TestProcess#cookies", "ActionDispatch::RequestCookieMethods#cookie_jar",
+      "ActionDispatch::Cookies::CookieJar.build"].freeze
+    gives "ActionView::Helpers::ControllerHelper#cookies", "() -> #{JAR}",
+      defined_by: "delegate(*CONTROLLER_DELEGATES, to: :controller)", shape: "(*untyped, **untyped)",
+      by: ["Module#delegate", "ActiveSupport::Delegation::<<self#generate", *CONTROLLERS], calls: ["ActionController::Cookies#cookies"]
+    gives "ActionController::Base::HelperMethods#cookies", "() -> #{JAR}",
+      defined_by: "helper_method :cookies", shape: "(*untyped, **untyped)",
+      by: ["AbstractController::Helpers::ClassMethods#helper_method", *CONTROLLERS], calls: ["ActionController::Cookies#cookies"]
+    EACH = "() { ([::String, untyped]) -> void } -> ::Hash[::String, untyped] " \
+      "| () -> ::Enumerator[[::String, untyped], ::Hash[::String, untyped]]"
+    gives "ActionDispatch::Cookies::CookieJar#each", EACH,
+      by: %w[#each #initialize #[]= #update #update_cookies_from_jar .build].map { "ActionDispatch::Cookies::CookieJar#{_1}" } + ["Hash#stringify_keys"]
     # It reads the header and the jars of a request on the booted application.
     observed_by "cookies_conformance"
     assumes "standard Rails request and cookie dispatch", "Rack cookie cache derives from an HTTP header",
-      "no middleware or application replacement of Rack's parsed cookie cache"
+      "no middleware or application replacement of Rack's parsed cookie cache", "the request's action_dispatch.cookies header holds a CookieJar, as cookie_jar and forgery protection write it", "to_s of a cookie name gives a String"
 
     # each yields names as strings: the jar keeps each name as a string,
     # from the header and from each write. delete gives the value it
@@ -65,8 +126,7 @@ module Contracts
             include ChainedCookieJars
             def []: (cookie_name) -> top
             def []=: (cookie_name, top) -> void
-            def each: () { ([::String, top]) -> void } -> ::Hash[::String, top]
-                    | () -> ::Enumerator[[::String, top], ::Hash[::String, top]]
+            def each: #{EACH}
             def delete: (cookie_name, ?::Hash[untyped, untyped]) -> top
           end
           class AbstractCookieJar
@@ -111,7 +171,7 @@ module Contracts
       probe.accepts "cookies.permanent.signed", as: SIGNED
       probe.accepts "cookies.encrypted", as: "::ActionDispatch::Cookies::EncryptedKeyRotatingCookieJar"
       probe.accepts "cookies[:count] = 42", as: "void"
-      probe.accepts 'cookies.each { |name, _value| name.start_with?("a") }', as: "::Hash[::String, top]"
+      probe.accepts 'cookies.each { |name, _value| name.start_with?("a") }', as: "::Hash[::String, untyped]"
       probe.accepts "cookies.delete(:count)", as: "top"
       probe.refuses "cookies.delete(:count)", as: "::String?"
       probe.refuses 'request.cookies["flag"]', as: "::String"
