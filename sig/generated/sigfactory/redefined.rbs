@@ -138,6 +138,54 @@ module Sigfactory
     # : (Hash[String, String]) -> Hash[[String, Integer], String]
     def self.places: (Hash[String, String]) -> Hash[[ String, Integer ], String]
 
+    # The labels of a definition that takes a name away and puts nothing in
+    # its place. A call of the name then raises NoMethodError unless
+    # method_missing answers, so it returns no value the def's type leaves
+    # out, where nothing but BasicObject's method_missing can answer.
+    # remove_method is not one: the ancestor's def answers in its place.
+    UNDEFS: Array[String]
+
+    # The classes and modules of Ruby's own outside the texts that an
+    # ancestry may hold without a method_missing of theirs.
+    PLAIN: Array[String]
+
+    # Whether method_missing other than BasicObject's may answer a call
+    # on an owner's objects: a definition of it in any text, or of a name
+    # the text does not give, or an ancestor of the owner, or a class
+    # below it, that the texts do not define and Ruby does not ship plain,
+    # or a mixin the text does not settle.
+    class Answered
+      @everywhere: bool
+
+      @spaces: Hash[String, Outline::Namespace]
+
+      @children: Hash[String, Array[String]]
+
+      # @rbs texts: Hash[String, String]
+      # @rbs found: Array[Definition]
+      # : (Hash[String, String], Array[Definition]) -> void
+      def initialize: (Hash[String, String], Array[Definition]) -> void
+
+      # @rbs mine: Definition
+      # : (Definition) -> bool
+      def may?: (Definition) -> bool
+
+      private
+
+      # Whether every class and module the owner's objects run, up and
+      # down, is one the texts define with plain mixins, or one of PLAIN.
+      # @rbs name: String
+      # @rbs seen: Set[String]
+      # : (String, Set[String]) -> bool
+      def plain?: (String, Set[String]) -> bool
+
+      # The name of the text's class or module a constant names, as
+      # Ruby looks it up through the nesting, nil where no text defines it.
+      # @rbs reference: Outline::Reference
+      # : (Outline::Reference) -> String?
+      def resolve: (Outline::Reference) -> String?
+    end
+
     # The constants written once in all the texts, each to a frozen
     # literal array, by name. A constant written twice, anywhere,
     # settles nothing.

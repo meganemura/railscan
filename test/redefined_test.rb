@@ -176,7 +176,7 @@ class RedefinedTest < Minitest::Test
     "local" => "class Box\n  def x = 1\nend\nk = Box\nk.define_method(:x) { 2 }\n",
     "parameter sent a definer" => "class Box\n  def x = 1\nend\ndef patch(k) = k.send(:define_method, :x) { 2 }\n",
     "computed send on an object" => "class Box\n  def x = 1\n  def relay(name) = other.__send__(name)\nend\n",
-    "definer on an instance variable" => "class Box\n  def x = 1\n  def build = @builder.undef_method(:x)\nend\n",
+    "definer on an instance variable" => "class Box\n  def x = 1\n  def build = @builder.remove_method(:x)\nend\n",
     "block on a parameter" => "class Box\n  def x = 1\nend\ndef hook(klass) = klass.instance_eval { alias_method :x, :to_s }\n",
     "class_eval block on a parameter" => "class Box\n  def x = 1\nend\ndef hook(klass) = klass.class_eval { define_method(:x) { 2 } }\n",
     "superclass" => "class Box\n  def x = 1\nend\nclass Crate < Box\nend\nCrate.superclass.define_method(:x) { 2 }\n",
@@ -235,5 +235,27 @@ class RedefinedTest < Minitest::Test
     KEPT.each do |label, text|
       assert_empty places(text), label
     end
+  end
+  # An undef leaves a call to raise NoMethodError, which returns no value,
+  # unless a method_missing other than BasicObject's answers it: one the
+  # texts define anywhere, or one an ancestor or a class below the owner
+  # may hold that the texts do not define.
+  def test_an_undef_withdraws_a_def_only_where_method_missing_may_answer
+    kept = {
+      "undef_method on an instance variable" => "class Box\n  def x = 1\n  def build = @builder.undef_method(:x)\nend\n",
+      "undef on the class" => "class Box\n  def x = 1\nend\nclass Box\n  undef x\nend\n",
+      "undef_method with a plain ancestor" => "class Box < StandardError\n  include Comparable\n  def x = 1\nend\nBox.undef_method(:x)\n"
+    }
+    withdrawn = {
+      "method_missing in the texts" => "class Box\n  def x = 1\nend\nclass Box\n  undef x\nend\nclass Other\n  def method_missing(*) = 2\nend\n",
+      "method_missing defined by name" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nBox.define_method(:method_missing) { |*| 2 }\n",
+      "an ancestor outside the texts" => "class Box < Delegator\n  def x = 1\nend\nBox.undef_method(:x)\n",
+      "a mixin outside the texts" => "class Box\n  include Outside\n  def x = 1\nend\nBox.undef_method(:x)\n",
+      "a class below with a mixin outside the texts" => "class Box\n  def x = 1\nend\nclass Crate < Box\n  include Outside\nend\nBox.undef_method(:x)\n",
+      "a computed definer" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nBox.send(name) { 2 }\n",
+      "a mixin by a call" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nBox.include(Outside)\n"
+    }
+    kept.each { |label, text| assert_empty places(text).keys, label }
+    withdrawn.each { |label, text| refute_empty places(text).keys, label }
   end
 end

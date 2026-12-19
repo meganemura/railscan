@@ -95,14 +95,104 @@ module Sigfactory
       found = [] #: Array[Definition]
       trees.each { |path, tree| Walk.new(path, tables, found).visit(tree, Scope.new(nesting: [], singleton: false, settled: true, bound: {}, instance: false)) }
       reasons = {} #: Hash[[String, Integer], String]
+      answered = Answered.new(texts, found)
       found.select(&:def).each do |mine|
-        other = found.find { |each| !each.equal?(mine) && same?(mine, each) && !before?(each, mine) }
+        other = found.find do |each|
+          !each.equal?(mine) && same?(mine, each) && !before?(each, mine) && (!UNDEFS.include?(each.label) || answered.may?(mine))
+        end
         next unless other
 
         why = other.def ? "a def at #{other.path}:#{other.line} defines it again" : "#{other.label} at #{other.path}:#{other.line} may replace it"
         reasons[[mine.path, mine.line]] ||= why
       end
       reasons
+    end
+
+    # The labels of a definition that takes a name away and puts nothing in
+    # its place. A call of the name then raises NoMethodError unless
+    # method_missing answers, so it returns no value the def's type leaves
+    # out, where nothing but BasicObject's method_missing can answer.
+    # remove_method is not one: the ancestor's def answers in its place.
+    UNDEFS = %w[undef undef_method].freeze #: Array[String]
+
+    # The classes and modules of Ruby's own outside the texts that an
+    # ancestry may hold without a method_missing of theirs.
+    PLAIN = %w[Object BasicObject Kernel Comparable Enumerable Module Class Struct Data Exception StandardError RuntimeError
+               ArgumentError TypeError NameError NoMethodError IOError EncodingError ScriptError NotImplementedError KeyError
+               IndexError RangeError StopIteration FrozenError SecurityError ZeroDivisionError FloatDomainError
+               Array Hash String Symbol Integer Float Numeric Range Proc Set Time].freeze #: Array[String]
+
+    # Whether method_missing other than BasicObject's may answer a call
+    # on an owner's objects: a definition of it in any text, or of a name
+    # the text does not give, or an ancestor of the owner, or a class
+    # below it, that the texts do not define and Ruby does not ship plain,
+    # or a mixin the text does not settle.
+    class Answered
+      # @rbs @everywhere: bool
+      # @rbs @spaces: Hash[String, Outline::Namespace]
+      # @rbs @children: Hash[String, Array[String]]
+
+      # @rbs texts: Hash[String, String]
+      # @rbs found: Array[Definition]
+      #: (Hash[String, String], Array[Definition]) -> void
+      def initialize(texts, found)
+        @everywhere = found.any? do |each|
+          next false if UNDEFS.include?(each.label) || each.label == "remove_method"
+
+          names = each.names
+          names.nil? || names.any? { |name| name.is_a?(Regexp) ? name.match?("method_missing") : name == "method_missing" }
+        end
+        @everywhere ||= texts.each_value.any? { |text| !Outline.dynamic_mixins(text).empty? || !Outline.prepended(text).empty? }
+        @spaces = {}
+        @children = {}
+        texts.each_value { |text| Outline.of(text).each { @spaces[_1.name] = _1 } } unless @everywhere
+        @spaces.each_value do |space|
+          parent = space.superclass && resolve(space.superclass)
+          (@children[parent] ||= []) << space.name if parent
+        end
+      end
+
+      # @rbs mine: Definition
+      #: (Definition) -> bool
+      def may?(mine)
+        return true if @everywhere
+
+        owners = mine.owners or return true
+        owners.any? { |owner| !plain?(owner, Set.new) }
+      end
+
+      private
+
+      # Whether every class and module the owner's objects run, up and
+      # down, is one the texts define with plain mixins, or one of PLAIN.
+      # @rbs name: String
+      # @rbs seen: Set[String]
+      #: (String, Set[String]) -> bool
+      def plain?(name, seen)
+        return true unless seen.add?(name)
+
+        space = @spaces.fetch(name, nil)
+        return PLAIN.include?(name) unless space
+
+        up = [space.superclass, *space.includes, *space.extends].compact.all? do |reference|
+          found = resolve(reference)
+          found ? plain?(found, seen) : PLAIN.include?(reference.path.delete_prefix("::"))
+        end
+        up && @children.fetch(name, []).all? { plain?(_1, seen) }
+      end
+
+      # The name of the text's class or module a constant names, as
+      # Ruby looks it up through the nesting, nil where no text defines it.
+      # @rbs reference: Outline::Reference
+      #: (Outline::Reference) -> String?
+      def resolve(reference)
+        path = reference.path
+        return path.delete_prefix("::") if path.start_with?("::") && @spaces.key?(path.delete_prefix("::"))
+        return nil if path.start_with?("::")
+
+        reference.nesting.each { |outer| return "#{outer}::#{path}" if @spaces.key?("#{outer}::#{path}") }
+        @spaces.key?(path) ? path : nil
+      end
     end
 
     # The constants written once in all the texts, each to a frozen
