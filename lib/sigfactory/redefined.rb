@@ -126,11 +126,17 @@ module Sigfactory
     # on an owner's objects: a definition of it in any text, or of a name
     # the text does not give, or an ancestor of the owner, or a class
     # below it, that the texts do not define and Ruby does not ship plain,
-    # or a mixin the text does not settle.
+    # or a mixin the text does not settle. A mixin that runs as code, as
+    # `Default.send(name, value)` with a name the text does not give, opens
+    # only its receiver's class, since a module it may mix in reaches only
+    # the objects of that class and the classes below it; it opens every
+    # class where the receiver is no constant or self, or where it may mix
+    # in more than a method taken out of a module.
     class Answered
       # @rbs @everywhere: bool
       # @rbs @spaces: Hash[String, Outline::Namespace]
       # @rbs @children: Hash[String, Array[String]]
+      # @rbs @open: Set[String]
 
       # @rbs texts: Hash[String, String]
       # @rbs found: Array[Definition]
@@ -142,13 +148,42 @@ module Sigfactory
           names = each.names
           names.nil? || names.any? { |name| name.is_a?(Regexp) ? name.match?("method_missing") : name == "method_missing" }
         end
-        @everywhere ||= texts.each_value.any? { |text| !Outline.dynamic_mixins(text).empty? || !Outline.prepended(text).empty? }
         @spaces = {}
         @children = {}
-        texts.each_value { |text| Outline.of(text).each { @spaces[_1.name] = _1 } } unless @everywhere
+        @open = Set.new
+        return if @everywhere
+
+        texts.each_value { |text| Outline.of(text).each { @spaces[_1.name] = _1 } }
         @spaces.each_value do |space|
           parent = space.superclass && resolve(space.superclass)
           (@children[parent] ||= []) << space.name if parent
+        end
+        mixes = [] #: Array[[Array[String]?, Array[String?]]]
+        texts.each_value do |text|
+          result = Prism.parse(text)
+          next unless result.success?
+
+          handled = mixes_in(result.value, [], mixes)
+          # What Outline reads as a mixin that runs as code and the scan
+          # above did not place, as a method taken out of a module or a
+          # mixin in a string an eval runs, may reach any class.
+          Outline.dynamic_mixins(text).each do |name, line|
+            next if handled.include?(line)
+
+            mixes << [nil, [name]]
+          end
+        end
+        # A module that a mixin opens a class with may itself be opened by
+        # another, so the classes are opened until nothing changes.
+        loop do
+          before = @open.size
+          mixes.each do |receivers, modules|
+            next if modules.all? { |name| name && settled?(name) }
+            return @everywhere = true unless receivers
+
+            @open.merge(receivers)
+          end
+          break if @open.size == before
         end
       end
 
@@ -170,6 +205,7 @@ module Sigfactory
       #: (String, Set[String]) -> bool
       def plain?(name, seen)
         return true unless seen.add?(name)
+        return false if @open.include?(name)
 
         space = @spaces.fetch(name, nil)
         return PLAIN.include?(name) unless space
@@ -179,6 +215,85 @@ module Sigfactory
           found ? plain?(found, seen) : PLAIN.include?(reference.path.delete_prefix("::"))
         end
         up && @children.fetch(name, []).all? { plain?(_1, seen) }
+      end
+
+      # Whether a module, as a mixin writes it with no nesting, is one of
+      # PLAIN or every one of the texts' modules it may name is plain.
+      # @rbs written: String
+      #: (String) -> bool
+      def settled?(written)
+        bare = written.delete_prefix("::")
+        return true if PLAIN.include?(bare) && candidates(bare).empty?
+
+        found = candidates(bare)
+        !found.empty? && found.all? { plain?(_1, Set.new) }
+      end
+
+      # The texts' classes and modules a constant written with no nesting
+      # may name: the one of that full name, and each it ends.
+      # @rbs written: String
+      #: (String) -> Array[String]
+      def candidates(written)
+        @spaces.keys.select { _1 == written || _1.end_with?("::#{written}") }
+      end
+
+      MIXERS = %i[include extend prepend].freeze #: Array[Symbol]
+      SENDS = %i[send public_send __send__].freeze #: Array[Symbol]
+
+      # Collects each include, extend, or prepend in a tree, written or
+      # sent with a name that may be one, as the classes it may open (nil
+      # for any) and the modules it may mix in (nil for one the text does
+      # not name), and gives the lines of those it placed. A line that
+      # also runs a call Outline reads another mixin from is not placed.
+      # @rbs tree: Prism::Node
+      # @rbs nesting: Array[String]
+      # @rbs mixes: Array[[Array[String]?, Array[String?]]]
+      #: (Prism::Node, Array[String], Array[[Array[String]?, Array[String?]]]) -> Set[Integer]
+      def mixes_in(tree, nesting, mixes)
+        placed = Set.new #: Set[Integer]
+        other = Set.new #: Set[Integer]
+        queue = [[tree, nesting]] #: Array[[Prism::Node, Array[String]]]
+        while (pair = queue.shift)
+          node, outer = pair
+          inner = outer
+          if node.is_a?(Prism::ClassNode) || node.is_a?(Prism::ModuleNode)
+            name = Outline.written(node.constant_path)
+            inner = name ? [*outer, outer.empty? || name.start_with?("::") ? name.delete_prefix("::") : "#{outer.last}::#{name}"] : outer
+          elsif node.is_a?(Prism::CallNode)
+            line = node.location.start_line
+            args = node.arguments&.arguments || []
+            first = args.first
+            sent = SENDS.include?(node.name)
+            literal = first.is_a?(Prism::SymbolNode) || first.is_a?(Prism::StringNode) ? first.unescaped.to_sym : nil
+            if MIXERS.include?(node.name) || (sent && (literal.nil? || MIXERS.include?(literal)))
+              modules = (sent ? args.drop(1) : args).map { _1.is_a?(Prism::ConstantReadNode) || _1.is_a?(Prism::ConstantPathNode) ? Outline.written(_1) : nil }
+              modules = [nil] if modules.empty? && sent
+              mixes << [receivers(node.receiver, inner), modules]
+              placed << line
+            elsif sent || %i[instance_method public_instance_method unbind bind bind_call define_method append_features prepend_features extend_object import_methods instance_eval class_eval module_eval eval].include?(node.name)
+              other << line
+            end
+          end
+          node.compact_child_nodes.each { queue << [_1, inner] }
+        end
+        placed - other
+      end
+
+      # The classes a mixin on a receiver opens, nil for any: a constant's
+      # class or module, or the one self is written in.
+      # @rbs receiver: Prism::Node?
+      # @rbs nesting: Array[String]
+      #: (Prism::Node?, Array[String]) -> Array[String]?
+      def receivers(receiver, nesting)
+        name = if receiver.nil? || receiver.is_a?(Prism::SelfNode)
+                 nesting.last
+               elsif receiver.is_a?(Prism::ConstantReadNode) || receiver.is_a?(Prism::ConstantPathNode)
+                 Outline.written(receiver)&.delete_prefix("::")
+               end
+        return nil unless name
+
+        found = @spaces.key?(name) ? [name] : candidates(name)
+        found.empty? ? nil : found
       end
 
       # The name of the text's class or module a constant names, as
