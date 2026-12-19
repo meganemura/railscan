@@ -1,0 +1,1723 @@
+{
+  "target": "codetriage",
+  "sigfactory": "2b30d87a66abc3d60f856ed3590e89fcbfd70873",
+  "target_commit": "b1041cb92c9dba6f7fc07f15d1bd1b6a8f429d80",
+  "started": "2026-12-19T06:53:42Z",
+  "status": 1,
+  "stages": [
+    [
+      "prepare static copy",
+      0.13
+    ],
+    [
+      "prepare archives",
+      0.307
+    ],
+    [
+      "prepare booted copy",
+      0.004
+    ],
+    [
+      "prepare shop bundle",
+      0.003
+    ],
+    [
+      "reached and inventory",
+      18.416
+    ],
+    [
+      "conformance action_callbacks",
+      43.14
+    ],
+    [
+      "conformance actions",
+      24.241
+    ],
+    [
+      "conformance any_instance",
+      5.115
+    ],
+    [
+      "conformance application_surface",
+      5.144
+    ],
+    [
+      "conformance assertion_calls",
+      6.455
+    ],
+    [
+      "conformance assertions",
+      11.23
+    ],
+    [
+      "conformance association_extensions",
+      7.78
+    ],
+    [
+      "conformance association_macros",
+      6.614
+    ],
+    [
+      "conformance attribute_aliases",
+      8.069
+    ],
+    [
+      "conformance attribute_index",
+      8.57
+    ],
+    [
+      "conformance blank_literals",
+      1.729
+    ],
+    [
+      "conformance cable_assertions",
+      46.129
+    ],
+    [
+      "conformance capybara",
+      1.84
+    ],
+    [
+      "conformance collection_counts",
+      7.416
+    ],
+    [
+      "conformance column_plucks",
+      7.286
+    ],
+    [
+      "conformance column_predicates",
+      8.401
+    ],
+    [
+      "conformance column_writers",
+      10.499
+    ],
+    [
+      "conformance column_writes",
+      7.633
+    ],
+    [
+      "conformance concerns",
+      8.175
+    ],
+    [
+      "conformance configure_block",
+      49.399
+    ],
+    [
+      "conformance constants",
+      1.995
+    ],
+    [
+      "conformance construction",
+      7.087
+    ],
+    [
+      "conformance controller_renders",
+      5.517
+    ],
+    [
+      "conformance controller_responses",
+      5.506
+    ],
+    [
+      "conformance controller_results",
+      5.374
+    ],
+    [
+      "conformance controller_tests",
+      7.449
+    ],
+    [
+      "conformance cookie_writers",
+      5.408
+    ],
+    [
+      "conformance cookies",
+      5.539
+    ],
+    [
+      "conformance cop_base",
+      1.756
+    ],
+    [
+      "conformance core_ext",
+      1.895
+    ],
+    [
+      "conformance current_attributes",
+      4.942
+    ],
+    [
+      "conformance data_members",
+      0.676
+    ],
+    [
+      "conformance delegated_types",
+      7.767
+    ],
+    [
+      "conformance delegations",
+      5.071
+    ],
+    [
+      "conformance devise",
+      1.805
+    ],
+    [
+      "conformance devise_controllers",
+      15.9
+    ],
+    [
+      "conformance duration",
+      1.816
+    ],
+    [
+      "conformance effects",
+      3.097
+    ],
+    [
+      "conformance enum_members",
+      7.946
+    ],
+    [
+      "conformance error_add",
+      5.075
+    ],
+    [
+      "conformance extended_collections",
+      0.0
+    ],
+    [
+      "conformance fixture_readers",
+      9.025
+    ],
+    [
+      "conformance flash_and_session",
+      5.924
+    ],
+    [
+      "conformance flow",
+      8.409
+    ],
+    [
+      "conformance global_id",
+      28.001
+    ],
+    [
+      "conformance helper_methods",
+      5.844
+    ],
+    [
+      "conformance helper_tests",
+      41.987
+    ],
+    [
+      "conformance integer_keys",
+      7.378
+    ],
+    [
+      "conformance integration",
+      1.958
+    ],
+    [
+      "conformance integration_readers",
+      5.621
+    ],
+    [
+      "conformance joined_relations",
+      7.971
+    ],
+    [
+      "conformance mailbox_mail",
+      10.357
+    ],
+    [
+      "conformance mailer_actions",
+      5.706
+    ],
+    [
+      "conformance mailer_mail",
+      6.587
+    ],
+    [
+      "conformance migrations",
+      6.953
+    ],
+    [
+      "conformance missing_delegation",
+      6.688
+    ],
+    [
+      "conformance model_errors",
+      7.019
+    ],
+    [
+      "conformance money",
+      7.728
+    ],
+    [
+      "conformance named_scopes",
+      0.0
+    ],
+    [
+      "conformance numeric_parsers",
+      2.006
+    ],
+    [
+      "conformance objects",
+      1.907
+    ],
+    [
+      "conformance order_columns",
+      9.363
+    ],
+    [
+      "conformance partial_renders",
+      42.33
+    ],
+    [
+      "conformance perform_all_later",
+      1.711
+    ],
+    [
+      "conformance plucked_columns",
+      7.58
+    ],
+    [
+      "conformance polymorphic_associations",
+      7.716
+    ],
+    [
+      "conformance postgres_timestamps",
+      6.949
+    ],
+    [
+      "conformance predicates",
+      0.0
+    ],
+    [
+      "conformance primary_abstract_class",
+      6.401
+    ],
+    [
+      "conformance query_conditions",
+      8.059
+    ],
+    [
+      "conformance rate_limit",
+      10.625
+    ],
+    [
+      "conformance reader_expressions",
+      1.692
+    ],
+    [
+      "conformance record_callbacks",
+      7.574
+    ],
+    [
+      "conformance record_finders",
+      7.59
+    ],
+    [
+      "conformance record_persistence",
+      7.757
+    ],
+    [
+      "conformance record_presence",
+      1.909
+    ],
+    [
+      "conformance redirect_assertions",
+      5.363
+    ],
+    [
+      "conformance redirects",
+      5.69
+    ],
+    [
+      "conformance relation_batches",
+      7.759
+    ],
+    [
+      "conformance relation_class_methods",
+      7.166
+    ],
+    [
+      "conformance relation_iteration",
+      7.32
+    ],
+    [
+      "conformance request_and_response",
+      5.328
+    ],
+    [
+      "conformance route_parameters",
+      16.983
+    ],
+    [
+      "conformance routed_tests",
+      43.595
+    ],
+    [
+      "conformance routes",
+      17.785
+    ],
+    [
+      "conformance saved_belongs_to_readers",
+      7.547
+    ],
+    [
+      "conformance saved_column_readers",
+      7.572
+    ],
+    [
+      "conformance scalars",
+      8.204
+    ],
+    [
+      "conformance selected_columns",
+      7.784
+    ],
+    [
+      "conformance singular_associations",
+      7.42
+    ],
+    [
+      "conformance sqlite_datetimes",
+      7.45
+    ],
+    [
+      "conformance strong_parameters",
+      6.993
+    ],
+    [
+      "conformance subqueries",
+      7.468
+    ],
+    [
+      "conformance through_associations",
+      7.599
+    ],
+    [
+      "conformance through_collections",
+      0.0
+    ],
+    [
+      "conformance transaction",
+      1.828
+    ],
+    [
+      "conformance typed_ids",
+      7.552
+    ],
+    [
+      "conformance unsaved_callbacks",
+      7.075
+    ],
+    [
+      "conformance updates",
+      8.159
+    ],
+    [
+      "conformance validations",
+      8.09
+    ],
+    [
+      "conformance virtual_attributes",
+      7.43
+    ],
+    [
+      "conformance model queries",
+      9.173
+    ],
+    [
+      "conformance writers",
+      10.721
+    ],
+    [
+      "conformance gem constants",
+      2.181
+    ],
+    [
+      "conformance library surface",
+      8.554
+    ],
+    [
+      "job: gem_app",
+      22.397
+    ],
+    [
+      "job: own_results",
+      26.664
+    ],
+    [
+      "job: untyped_default",
+      1.989
+    ],
+    [
+      "job: rename",
+      3.471
+    ],
+    [
+      "job: renamable",
+      27.683
+    ],
+    [
+      "job: refusal_sets",
+      0.216
+    ],
+    [
+      "job: unresolved",
+      16.328
+    ],
+    [
+      "job: full_check",
+      21.359
+    ],
+    [
+      "job: untyped_full",
+      3.026
+    ],
+    [
+      "job: full_check_tests",
+      34.288
+    ],
+    [
+      "job: rename_tests",
+      7.433
+    ],
+    [
+      "job: renamable_tests",
+      31.627
+    ]
+  ],
+  "conformances_reused": 17,
+  "gem": {
+    "status": 0,
+    "check_lines": 62,
+    "check_lines_by_id": {
+      "Ruby::ArgumentTypeMismatch": 1,
+      "Ruby::NoMethod": 37,
+      "Ruby::UnannotatedEmptyCollection": 22,
+      "Ruby::UnknownConstant": 1,
+      "Ruby::UnresolvedOverloading": 1
+    },
+    "untyped_calls": 809,
+    "untyped_roots": {
+      "nodes": {
+        "ivar": 149,
+        "lvar": 347,
+        "send": 172,
+        "int": 4,
+        "begin": 17,
+        "const": 49,
+        "yield": 1,
+        "(none)": 11,
+        "self": 4,
+        "if": 1,
+        "cvar": 1
+      },
+      "sends": {
+        "::GitHubAuthenticator#auth": 14,
+        "::ActionController::StrongParameters#params": 13,
+        "::ActionController::Metal#request": 9,
+        "::Devise::Controllers::Helpers#current_user": 9,
+        "::PagesController#valid_params": 8,
+        "::GithubFetcher::Resource#response": 6,
+        "::Repo#fetcher": 6,
+        "::GithubFetcher::Resource#as_json": 5,
+        "::Random::CachedIdQuery#query": 5,
+        "::Repo#fetcher_json": 5,
+        "::GithubFetcher::Resource#status": 4,
+        "::TopicsController#valid_params": 4,
+        "::ActionController::Metal#response": 3,
+        "::PopulateIssuesJob#repo": 3,
+        "::RepoLabelAssigner#repo": 3,
+        "::User#favorite_languages": 3,
+        "::User#repos_fetcher": 3,
+        "::BadgesController#permitted": 2,
+        "::BadgesController#width_of": 2,
+        "::DependencyParser::PHP::Parse#errors": 2,
+        "::DependencyParser::Ruby::Parse#errors": 2,
+        "::DocMailerMaker#mail": 2,
+        "::DocMailerMaker#read_docs": 2,
+        "::DocMailerMaker#write_docs": 2,
+        "::DocMethod#raw_file": 2,
+        "::DocsDoctor::Loader#name": 2,
+        "::DocsDoctor::Loader#version": 2,
+        "::Repo#class_for_doc_language": 2,
+        "::Repo#issues_fetcher": 2,
+        "::RepoLabelAssigner#github_bub_response": 2,
+        "::RepoSubscription#last_sent_at": 2,
+        "::RepoSubscriptionsController#repo_subscription_params": 2,
+        "::User#fetcher": 2,
+        "::ActionController::Base#flash": 1,
+        "::ActionView::Helpers::ControllerHelper#request": 1,
+        "::ActiveJob::Base#logger": 1,
+        "::DependencyParser::Ruby::Parse#fetcher": 1,
+        "::DocMailerMaker#any?": 1,
+        "::DocMailerMaker#subs": 1,
+        "::DocsDoctor::Loader#constant": 1,
+        "::DocsDoctor::Loader#lang": 1,
+        "::DocsDoctor::Parsers::Ruby::Yard#root_path": 1,
+        "::EmailRateLimit#now?": 1,
+        "::GitHubAuthenticator#auth_email": 1,
+        "::GitHubAuthenticator#github_params": 1,
+        "::GitHubAuthenticator#user_params": 1,
+        "::GithubFetcher::Resource#null_response_body": 1,
+        "::GithubFetcher::Resource#options": 1,
+        "::GithubFetcher::Resource#success?": 1,
+        "::Issue#commenting_users": 1,
+        "::IssueAssigner#subscriptions": 1,
+        "::MailBuilder::GroupedIssuesDocs#any_docs": 1,
+        "::MailBuilder::GroupedIssuesDocs#any_issues": 1,
+        "::MailBuilder::GroupedIssuesDocs#assignments": 1,
+        "::MailBuilder::GroupedIssuesDocs#read_docs": 1,
+        "::MailBuilder::GroupedIssuesDocs#write_docs": 1,
+        "::Repo#commit_sha_fetcher": 1,
+        "::Repo#docs_subscriber_count": 1,
+        "::RepoLabelAssigner#remote_labels": 1,
+        "::RepoSubscription#ready_for_next?": 1,
+        "::ReposController#repo_params": 1,
+        "::SendDailyTriageEmailJob#email_decider": 1,
+        "::SendSingleTriageEmailJob#assignment": 1,
+        "::User#effective_streak_count": 1,
+        "::User#github_json": 1,
+        "::User#issue_assigner": 1,
+        "::User#last_clicked_at": 1,
+        "::User#repo_subscriptions": 1,
+        "::User#sub_from_repo": 1,
+        "::User#subscribed_to?": 1
+      }
+    },
+    "lines": [
+      {
+        "path": "app/controllers/doc_methods_controller.rb",
+        "line": 51,
+        "column": 48,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(nil | ::DocMethod)` does not have method `to_github`"
+      },
+      {
+        "path": "app/controllers/issue_assignments_controller.rb",
+        "line": 5,
+        "column": 28,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::User | nil)` does not have method `repo_subscriptions`"
+      },
+      {
+        "path": "app/controllers/issue_assignments_controller.rb",
+        "line": 14,
+        "column": 22,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::User | nil)` does not have method `record_click!`"
+      },
+      {
+        "path": "app/controllers/issue_assignments_controller.rb",
+        "line": 16,
+        "column": 22,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::User | nil)` does not have method `update`"
+      },
+      {
+        "path": "app/controllers/issue_assignments_controller.rb",
+        "line": 17,
+        "column": 35,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Issue | nil)` does not have method `html_url`"
+      },
+      {
+        "path": "app/controllers/topics_controller.rb",
+        "line": 14,
+        "column": 43,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Label | nil)` does not have method `id`"
+      },
+      {
+        "path": "app/controllers/users_controller.rb",
+        "line": 37,
+        "column": 37,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/controllers/users_controller.rb",
+        "line": 89,
+        "column": 26,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/helpers/repos_helper.rb",
+        "line": 5,
+        "column": 11,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Object & ::ActionView::Base & ::ReposHelper::_View & ::ReposHelper)` does not have method `user_signed_in?`"
+      },
+      {
+        "path": "app/jobs/populate_issues_job.rb",
+        "line": 48,
+        "column": 26,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/mailers/user_mailer.rb",
+        "line": 26,
+        "column": 37,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Integer | nil)` does not have method `+`"
+      },
+      {
+        "path": "app/models/doc_mailer_maker.rb",
+        "line": 18,
+        "column": 18,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/models/doc_mailer_maker.rb",
+        "line": 19,
+        "column": 17,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/models/doc_method.rb",
+        "line": 35,
+        "column": 67,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `name`"
+      },
+      {
+        "path": "app/models/doc_method.rb",
+        "line": 41,
+        "column": 39,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `github_url`"
+      },
+      {
+        "path": "app/models/doc_method.rb",
+        "line": 41,
+        "column": 56,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `commit_sha`"
+      },
+      {
+        "path": "app/models/email_rate_limit.rb",
+        "line": 40,
+        "column": 29,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `::EmailRateLimit` does not have method `frequency`"
+      },
+      {
+        "path": "app/models/github_fetcher/email.rb",
+        "line": 13,
+        "column": 7,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty hash doesn't have type annotation"
+      },
+      {
+        "path": "app/models/github_fetcher/repo.rb",
+        "line": 46,
+        "column": 20,
+        "severity": "error",
+        "id": "Ruby::UnresolvedOverloading",
+        "message": "Cannot find compatible overloading of method `capture2e` of type `singleton(::Open3)`"
+      },
+      {
+        "path": "app/models/issue.rb",
+        "line": 60,
+        "column": 9,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `name`"
+      },
+      {
+        "path": "app/models/issue.rb",
+        "line": 64,
+        "column": 9,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `user_name`"
+      },
+      {
+        "path": "app/models/issue.rb",
+        "line": 68,
+        "column": 37,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `user_name`"
+      },
+      {
+        "path": "app/models/issue.rb",
+        "line": 68,
+        "column": 55,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `name`"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 55,
+        "column": 20,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty hash doesn't have type annotation"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 56,
+        "column": 24,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty hash doesn't have type annotation"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 57,
+        "column": 27,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty hash doesn't have type annotation"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 105,
+        "column": 32,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty hash doesn't have type annotation"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 107,
+        "column": 46,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 108,
+        "column": 44,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 109,
+        "column": 45,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 120,
+        "column": 19,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/models/mail_builder/grouped_issues_docs.rb",
+        "line": 121,
+        "column": 18,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "app/models/repo.rb",
+        "line": 65,
+        "column": 119,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Integer | nil)` does not have method `zero?`"
+      },
+      {
+        "path": "app/models/repo.rb",
+        "line": 184,
+        "column": 36,
+        "severity": "error",
+        "id": "Ruby::ArgumentTypeMismatch",
+        "message": "Cannot pass a value of type `(::String | nil)` as an argument of type `::path`"
+      },
+      {
+        "path": "app/models/repo.rb",
+        "line": 217,
+        "column": 23,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `::Repo` does not have method `path`"
+      },
+      {
+        "path": "app/models/repo.rb",
+        "line": 233,
+        "column": 9,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::String | nil)` does not have method `downcase!`"
+      },
+      {
+        "path": "app/models/repo.rb",
+        "line": 234,
+        "column": 14,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::String | nil)` does not have method `downcase!`"
+      },
+      {
+        "path": "app/models/repo.rb",
+        "line": 246,
+        "column": 9,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::String | nil)` does not have method `strip!`"
+      },
+      {
+        "path": "app/models/repo.rb",
+        "line": 247,
+        "column": 14,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::String | nil)` does not have method `strip!`"
+      },
+      {
+        "path": "app/models/repo_subscription.rb",
+        "line": 42,
+        "column": 16,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `methods_with_docs`"
+      },
+      {
+        "path": "app/models/repo_subscription.rb",
+        "line": 55,
+        "column": 16,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `methods_missing_docs`"
+      },
+      {
+        "path": "app/models/user.rb",
+        "line": 44,
+        "column": 39,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Integer | nil)` does not have method `<=`"
+      },
+      {
+        "path": "app/models/user.rb",
+        "line": 45,
+        "column": 27,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Integer | nil)` does not have method `-`"
+      },
+      {
+        "path": "app/models/user.rb",
+        "line": 58,
+        "column": 29,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Integer | nil)` does not have method `-`"
+      },
+      {
+        "path": "app/models/user.rb",
+        "line": 64,
+        "column": 37,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Integer | nil)` does not have method `zero?`"
+      },
+      {
+        "path": "app/models/user.rb",
+        "line": 128,
+        "column": 4,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `::User` does not have method `background_inactive_email`"
+      },
+      {
+        "path": "app/models/user.rb",
+        "line": 132,
+        "column": 29,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::String | nil)` does not have method `downcase`"
+      },
+      {
+        "path": "app/models/user.rb",
+        "line": 206,
+        "column": 50,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Repo | nil)` does not have method `active?`"
+      },
+      {
+        "path": "lib/dependency_parser/php/parse.rb",
+        "line": 12,
+        "column": 18,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "lib/dependency_parser/php/parse.rb",
+        "line": 13,
+        "column": 18,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "lib/dependency_parser/ruby/parse.rb",
+        "line": 13,
+        "column": 18,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "lib/dependency_parser/ruby/parse.rb",
+        "line": 14,
+        "column": 18,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "lib/docs_doctor/loader.rb",
+        "line": 31,
+        "column": 13,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `singleton(::Ruby)` does not have method `new`"
+      },
+      {
+        "path": "lib/docs_doctor/loader.rb",
+        "line": 44,
+        "column": 19,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `::DocsDoctor::Loader` does not have method `extension`"
+      },
+      {
+        "path": "lib/docs_doctor/parsers/ruby/yard.rb",
+        "line": 28,
+        "column": 26,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "lib/docs_doctor/parsers/ruby/yard.rb",
+        "line": 29,
+        "column": 23,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "lib/docs_doctor/parsers/ruby/yard.rb",
+        "line": 45,
+        "column": 39,
+        "severity": "warning",
+        "id": "Ruby::UnannotatedEmptyCollection",
+        "message": "Empty array doesn't have type annotation"
+      },
+      {
+        "path": "lib/docs_doctor/parsers/ruby/yard.rb",
+        "line": 64,
+        "column": 105,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `::YARD::CodeObjects::MethodObject` does not have method `is_constructor?`"
+      },
+      {
+        "path": "lib/docs_doctor/parsers/ruby/yard.rb",
+        "line": 137,
+        "column": 16,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `(::Process::Status | nil)` does not have method `success?`"
+      },
+      {
+        "path": "lib/docs_doctor/task.rb",
+        "line": 3,
+        "column": 0,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `::Object` does not have method `namespace`"
+      },
+      {
+        "path": "lib/docs_doctor/task.rb",
+        "line": 4,
+        "column": 2,
+        "severity": "error",
+        "id": "Ruby::NoMethod",
+        "message": "Type `::Object` does not have method `task`"
+      },
+      {
+        "path": "lib/docs_doctor/task.rb",
+        "line": 5,
+        "column": 25,
+        "severity": "warning",
+        "id": "Ruby::UnknownConstant",
+        "message": "Cannot find the declaration of constant: `Runner`"
+      }
+    ],
+    "own_results": {
+      "methods": 318,
+      "methods_typed": 128,
+      "ivars": 123,
+      "ivars_typed": 41,
+      "untyped_calls": 724,
+      "check_lines": 64
+    }
+  },
+  "renamable": {
+    "status": 0,
+    "asked": 318,
+    "renamable": 97,
+    "renamable_with_other_assumptions": 15,
+    "refused": 206,
+    "tydy_failed": 0,
+    "groups": {
+      "no_type": 79,
+      "unchecked": 118,
+      "interface": 0,
+      "fixed": 2,
+      "other": 7
+    },
+    "fixed_names": 70,
+    "free_renamable": 112,
+    "template_lines": 162,
+    "unchecked_folders": {
+      "config": 32,
+      "test/functional": 36,
+      "test/integration": 15,
+      "perf_scripts": 6,
+      "test/mailers": 18,
+      "test/unit": 81,
+      "app/views": 37,
+      "db/migrate": 14,
+      "db": 18,
+      ".": 8,
+      "bin": 1,
+      "config/environments": 1,
+      "config/initializers": 32,
+      "lib/tasks": 16,
+      "test/dependency_parsers": 10,
+      "test/emails": 10,
+      "test/jobs": 23,
+      "test": 6,
+      "test/helpers": 3
+    },
+    "interfaces": {},
+    "compiled_templates": 0,
+    "checked_templates": 0,
+    "noted_files": 13,
+    "sources": {
+      "block parameter of ::DocMailerMaker#subs": {
+        "unlocks": 2,
+        "blocks": 4,
+        "sites": 6
+      },
+      "parameter user of ::SendDailyTriageEmailJob#skip_daily_email?": {
+        "unlocks": 1,
+        "blocks": 3,
+        "sites": 4
+      },
+      "app method ::DependencyParser::Ruby::Parse#fetcher returns untyped": {
+        "unlocks": 1,
+        "blocks": 2,
+        "sites": 2
+      },
+      "app method ::SendDailyTriageEmailJob#email_decider returns untyped": {
+        "unlocks": 1,
+        "blocks": 2,
+        "sites": 2
+      },
+      "constant DocsDoctor::Runner": {
+        "unlocks": 1,
+        "blocks": 2,
+        "sites": 2
+      },
+      "app method ::GitHubAuthenticator#auth returns untyped": {
+        "unlocks": 1,
+        "blocks": 1,
+        "sites": 1
+      },
+      "block parameter of ::DocMailerMaker.new": {
+        "unlocks": 1,
+        "blocks": 1,
+        "sites": 1
+      },
+      "instance variable @grouped_issues_docs of ::UserMailer": {
+        "unlocks": 1,
+        "blocks": 1,
+        "sites": 1
+      },
+      "library method ::Repo::ActiveRecord_Relation#first returns untyped": {
+        "unlocks": 1,
+        "blocks": 1,
+        "sites": 1
+      },
+      "parameter user of ::SubscribeUserToDocs#perform": {
+        "unlocks": 1,
+        "blocks": 1,
+        "sites": 1
+      }
+    },
+    "refused_by_reason": {
+      "the receiver is untyped, so the call may reach _": 79,
+      "a template names _, and the type checker does not read templates": 37,
+      "the gem _ looks up _ by name, and may call it on the project's objects as a hook": 31,
+      "_ is a constructor called through .new, which tydy does not change": 23,
+      "def initialize in a file the type checker did not read": 23,
+      "_(:_) names the method by a literal": 19,
+      "a resources route may reach _ without spelling it, and tydy does not read routes": 19,
+      "_ is declared by a library, which tydy does not change": 13,
+      "the string \"show\" in a file the type checker did not read": 9,
+      "the symbol :show in a file the type checker did not read": 9,
+      "a call of perform in a file the type checker did not read": 8,
+      "perf_scripts/partial_cache.rb chooses a template or a view path by name, which tydy does not follow": 6,
+      "Rails renders this template by default for show, so its file name follows the action's name": 5,
+      "_ may inherit from _ but is missing from its RBS descendants": 4,
+      "a call of call in a file the type checker did not read": 4,
+      "a call of fetcher in a file the type checker did not read": 4,
+      "def call in a file the type checker did not read": 4,
+      "def fetcher in a file the type checker did not read": 4,
+      "the symbol :update in a file the type checker did not read": 4,
+      "a call of create in a file the type checker did not read": 3,
+      "a call of error? in a file the type checker did not read": 3,
+      "a call of success? in a file the type checker did not read": 3,
+      "the symbol :create in a file the type checker did not read": 3,
+      "the symbol :error? in a file the type checker did not read": 3,
+      "&:_ calls the method by name": 2,
+      "Rails renders this template by default for edit, so its file name follows the action's name": 2,
+      "Rails renders this template by default for index, so its file name follows the action's name": 2,
+      "a call of authenticate in a file the type checker did not read": 2,
+      "a call of direct in a file the type checker did not read": 2,
+      "a call of each in a file the type checker did not read": 2,
+      "a call of github_url in a file the type checker did not read": 2,
+      "a call of inactive in a file the type checker did not read": 2,
+      "a call of index in a file the type checker did not read": 2,
+      "a call of read_docs in a file the type checker did not read": 2,
+      "a call of write_docs in a file the type checker did not read": 2,
+      "the string \"index\" in a file the type checker did not read": 2,
+      "the symbol :destroy in a file the type checker did not read": 2,
+      "the symbol :edit in a file the type checker did not read": 2,
+      "the symbol :index in a file the type checker did not read": 2,
+      "the symbol :read_docs in a file the type checker did not read": 2,
+      "the symbol :write_docs in a file the type checker did not read": 2,
+      "the type checker could not resolve the call (_) on _": 2,
+      "Rails renders this template by default for list, so its file name follows the action's name": 1,
+      "Rails renders this template by default for new, so its file name follows the action's name": 1,
+      "Rails renders this template by default for privacy, so its file name follows the action's name": 1,
+      "Rails renders this template by default for support, so its file name follows the action's name": 1,
+      "Rails renders this template by default for token_delete, so its file name follows the action's name": 1,
+      "Rails renders this template by default for what, so its file name follows the action's name": 1,
+      "a call of able_to_edit_repo? in a file the type checker did not read": 1,
+      "a call of account_delete_token in a file the type checker did not read": 1,
+      "a call of account_delete_token= in a file the type checker did not read": 1,
+      "a call of active in a file the type checker did not read": 1,
+      "a call of all_languages in a file the type checker did not read": 1,
+      "a call of any? in a file the type checker did not read": 1,
+      "a call of as_json in a file the type checker did not read": 1,
+      "a call of assign! in a file the type checker did not read": 1,
+      "a call of assignments in a file the type checker did not read": 1,
+      "a call of bad_token? in a file the type checker did not read": 1,
+      "a call of branchname in a file the type checker did not read": 1,
+      "a call of cleanup in a file the type checker did not read": 1,
+      "a call of clone in a file the type checker did not read": 1,
+      "a call of commenters in a file the type checker did not read": 1,
+      "a call of commenting_users in a file the type checker did not read": 1,
+      "a call of comments_fetcher in a file the type checker did not read": 1,
+      "a call of commit_sha in a file the type checker did not read": 1,
+      "a call of commit_sha_fetcher in a file the type checker did not read": 1,
+      "a call of count in a file the type checker did not read": 1,
+      "a call of create_and_associate_labels! in a file the type checker did not read": 1,
+      "a call of daily_docs in a file the type checker did not read": 1,
+      "a call of default_branch in a file the type checker did not read": 1,
+      "a call of deliver_later in a file the type checker did not read": 1,
+      "a call of doc_methods in a file the type checker did not read": 1,
+      "a call of effective_streak_count in a file the type checker did not read": 1,
+      "a call of empty? in a file the type checker did not read": 1,
+      "a call of exists_with_name? in a file the type checker did not read": 1,
+      "a call of fast_rand in a file the type checker did not read": 1,
+      "a call of favorite_language? in a file the type checker did not read": 1,
+      "a call of flash_class in a file the type checker did not read": 1,
+      "a call of force_issues_count_sync! in a file the type checker did not read": 1,
+      "a call of github in a file the type checker did not read": 1,
+      "a call of has_favorite_languages? in a file the type checker did not read": 1,
+      "a call of in_fork in a file the type checker did not read": 1,
+      "a call of invalid_token in a file the type checker did not read": 1,
+      "a call of issue_assignments_to_deliver in a file the type checker did not read": 1,
+      "a call of issues_fetcher in a file the type checker did not read": 1,
+      "a call of last_page? in a file the type checker did not read": 1,
+      "a call of list in a file the type checker did not read": 1,
+      "a call of missing_docs in a file the type checker did not read": 1,
+      "a call of new in a file the type checker did not read": 1,
+      "a call of now? in a file the type checker did not read": 1,
+      "a call of open_issues in a file the type checker did not read": 1,
+      "a call of own_repos_json in a file the type checker did not read": 1,
+      "a call of owner_name in a file the type checker did not read": 1,
+      "a call of page in a file the type checker did not read": 1,
+      "a call of page= in a file the type checker did not read": 1,
+      "a call of path in a file the type checker did not read": 1,
+      "a call of poke_inactive in a file the type checker did not read": 1,
+      "a call of populate_docs! in a file the type checker did not read": 1,
+      "a call of process in a file the type checker did not read": 1,
+      "a call of public_url in a file the type checker did not read": 1,
+      "a call of queue_mark_old_as_closed! in a file the type checker did not read": 1,
+      "a call of record_click! in a file the type checker did not read": 1,
+      "a call of repo in a file the type checker did not read": 1,
+      "a call of repo= in a file the type checker did not read": 1,
+      "a call of repo_name in a file the type checker did not read": 1,
+      "a call of repo_name= in a file the type checker did not read": 1,
+      "a call of repo_path in a file the type checker did not read": 1,
+      "a call of repos_fetcher in a file the type checker did not read": 1,
+      "a call of repos_needing_help_for_user in a file the type checker did not read": 1,
+      "a call of response in a file the type checker did not read": 1,
+      "a call of root_path in a file the type checker did not read": 1,
+      "a call of safe_clone_url? in a file the type checker did not read": 1,
+      "a call of search_by in a file the type checker did not read": 1,
+      "a call of send_daily_triage in a file the type checker did not read": 1,
+      "a call of send_triage in a file the type checker did not read": 1,
+      "a call of size in a file the type checker did not read": 1,
+      "a call of skip? in a file the type checker did not read": 1,
+      "a call of spam in a file the type checker did not read": 1,
+      "a call of star_svg in a file the type checker did not read": 1,
+      "a call of starred_repos_json in a file the type checker did not read": 1,
+      "a call of store in a file the type checker did not read": 1,
+      "a call of subscribed_repos_json in a file the type checker did not read": 1,
+      "a call of update_from_github in a file the type checker did not read": 1,
+      "a call of update_repo_info! in a file the type checker did not read": 1,
+      "a call of valid? in a file the type checker did not read": 1,
+      "a call of valid_email? in a file the type checker did not read": 1,
+      "a call of valid_for_user? in a file the type checker did not read": 1,
+      "a call of warning_svg in a file the type checker did not read": 1,
+      "a call of with_docs in a file the type checker did not read": 1,
+      "a call of with_repo_subscriptions in a file the type checker did not read": 1,
+      "a call of without_user_subscriptions in a file the type checker did not read": 1,
+      "attr_ :_ declares more than _": 1,
+      "def comments_fetcher in a file the type checker did not read": 1,
+      "def daily_docs in a file the type checker did not read": 1,
+      "def invalid_token in a file the type checker did not read": 1,
+      "def poke_inactive in a file the type checker did not read": 1,
+      "def send_triage in a file the type checker did not read": 1,
+      "the string \"account_delete_token\" in a file the type checker did not read": 1,
+      "the string \"active\" in a file the type checker did not read": 1,
+      "the string \"clone\" in a file the type checker did not read": 1,
+      "the string \"closed\" in a file the type checker did not read": 1,
+      "the string \"commit_sha\" in a file the type checker did not read": 1,
+      "the string \"doc_methods\" in a file the type checker did not read": 1,
+      "the string \"file\" in a file the type checker did not read": 1,
+      "the string \"github\" in a file the type checker did not read": 1,
+      "the string \"mail\" in a file the type checker did not read": 1,
+      "the string \"open_issues\" in a file the type checker did not read": 1,
+      "the string \"path\" in a file the type checker did not read": 1,
+      "the string \"privacy\" in a file the type checker did not read": 1,
+      "the string \"public_url\" in a file the type checker did not read": 1,
+      "the string \"repo\" in a file the type checker did not read": 1,
+      "the string \"repo_name\" in a file the type checker did not read": 1,
+      "the string \"star_svg\" in a file the type checker did not read": 1,
+      "the string \"support\" in a file the type checker did not read": 1,
+      "the string \"valid_for_user?\" in a file the type checker did not read": 1,
+      "the string \"warning_svg\" in a file the type checker did not read": 1,
+      "the string \"what\" in a file the type checker did not read": 1,
+      "the symbol :account_delete_token in a file the type checker did not read": 1,
+      "the symbol :assign! in a file the type checker did not read": 1,
+      "the symbol :click_issue_redirect in a file the type checker did not read": 1,
+      "the symbol :click_method_redirect in a file the type checker did not read": 1,
+      "the symbol :clone in a file the type checker did not read": 1,
+      "the symbol :commit_sha in a file the type checker did not read": 1,
+      "the symbol :default_branch in a file the type checker did not read": 1,
+      "the symbol :doc_methods in a file the type checker did not read": 1,
+      "the symbol :file in a file the type checker did not read": 1,
+      "the symbol :github in a file the type checker did not read": 1,
+      "the symbol :last_page? in a file the type checker did not read": 1,
+      "the symbol :list in a file the type checker did not read": 1,
+      "the symbol :new in a file the type checker did not read": 1,
+      "the symbol :not_found? in a file the type checker did not read": 1,
+      "the symbol :owner_name in a file the type checker did not read": 1,
+      "the symbol :page in a file the type checker did not read": 1,
+      "the symbol :path in a file the type checker did not read": 1,
+      "the symbol :poke_inactive in a file the type checker did not read": 1,
+      "the symbol :repo in a file the type checker did not read": 1,
+      "the symbol :repo_name in a file the type checker did not read": 1,
+      "the symbol :status in a file the type checker did not read": 1,
+      "the symbol :token_delete in a file the type checker did not read": 1,
+      "the symbol :token_destroy in a file the type checker did not read": 1
+    },
+    "seconds": 27
+  },
+  "renamable_tests": {
+    "status": 0,
+    "asked": 318,
+    "renamable": 138,
+    "renamable_with_other_assumptions": 24,
+    "refused": 156,
+    "tydy_failed": 0,
+    "groups": {
+      "no_type": 97,
+      "unchecked": 1,
+      "interface": 0,
+      "fixed": 49,
+      "other": 9
+    },
+    "fixed_names": 69,
+    "free_renamable": 162,
+    "template_lines": 0,
+    "unchecked_folders": {
+      ".": 3
+    },
+    "interfaces": {},
+    "compiled_templates": 46,
+    "checked_templates": 46,
+    "noted_files": 15,
+    "sources": {
+      "block parameter of ::MailBuilder::GroupedIssuesDocs#each": {
+        "unlocks": 6,
+        "blocks": 9,
+        "sites": 38
+      },
+      "app method ::Repo#fetcher returns untyped": {
+        "unlocks": 4,
+        "blocks": 8,
+        "sites": 8
+      },
+      "block parameter of ::DocMailerMaker#subs": {
+        "unlocks": 2,
+        "blocks": 4,
+        "sites": 6
+      },
+      "app method ::Repo#class_for_doc_language returns untyped": {
+        "unlocks": 2,
+        "blocks": 3,
+        "sites": 3
+      },
+      "parameter issue of ::GithubFetcher::IssueTest#issue_fetcher": {
+        "unlocks": 2,
+        "blocks": 2,
+        "sites": 2
+      },
+      "instance variable @repo of ::ReposController": {
+        "unlocks": 1,
+        "blocks": 7,
+        "sites": 7
+      },
+      "instance variable @repo of ::Sigfactory::Views::ReposController": {
+        "unlocks": 1,
+        "blocks": 7,
+        "sites": 12
+      },
+      "app method ::Issue#comments_fetcher returns untyped": {
+        "unlocks": 1,
+        "blocks": 5,
+        "sites": 5
+      },
+      "library method ::DocAssignment::ActiveRecord_AssociationRelation#first returns untyped": {
+        "unlocks": 1,
+        "blocks": 5,
+        "sites": 9
+      },
+      "instance variable @repos of ::PagesController": {
+        "unlocks": 1,
+        "blocks": 3,
+        "sites": 3
+      }
+    },
+    "refused_by_reason": {
+      "the receiver is untyped, so the call may reach _": 93,
+      "the gem _ looks up _ by name, and may call it on the project's objects as a hook": 31,
+      "_ is a constructor called through .new, which tydy does not change": 23,
+      "_ is declared by a library, which tydy does not change": 13,
+      "resources on line _ reaches _ by its conventional name": 12,
+      "the type checker could not resolve the call (_) on _": 11,
+      "_(:_) names the method by a literal": 10,
+      "perf_scripts/partial_cache.rb chooses a template or a view path by name, which tydy does not follow": 6,
+      "Rails renders this template by default for show, so its file name follows the action's name": 5,
+      "a route may reach _ by name: the route has no source location in the app": 5,
+      "_ may inherit from _ but is missing from its RBS descendants": 4,
+      "this line spells update 1 times, and its routes call update 2 times, 2 of them on _": 3,
+      "&:_ calls the method by name": 2,
+      "Rails renders this template by default for edit, so its file name follows the action's name": 2,
+      "Rails renders this template by default for index, so its file name follows the action's name": 2,
+      "Rails renders this template by default for list, so its file name follows the action's name": 1,
+      "Rails renders this template by default for new, so its file name follows the action's name": 1,
+      "Rails renders this template by default for privacy, so its file name follows the action's name": 1,
+      "Rails renders this template by default for support, so its file name follows the action's name": 1,
+      "Rails renders this template by default for token_delete, so its file name follows the action's name": 1,
+      "Rails renders this template by default for what, so its file name follows the action's name": 1,
+      "a route on this line reaches _ without spelling its name": 1,
+      "attr_ :_ declares more than _": 1,
+      "the line spells active 1 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+      "the line spells count 1 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+      "the line spells description 1 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+      "the line spells for 1 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+      "the line spells privacy 2 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+      "the line spells support 2 times in its Ruby, and the compiled template has 0 calls and 0 locals of the name there": 1,
+      "the string \"mail\" in a file the type checker did not read": 1,
+      "the symbol :file in a file the type checker did not read": 1,
+      "the symbol :path in a file the type checker did not read": 1,
+      "this line spells new 1 times, and its routes call new 4 times, 1 of them on _": 1,
+      "this line spells privacy 2 times, and its routes call privacy 1 times, 1 of them on _": 1,
+      "this line spells support 2 times, and its routes call support 1 times, 1 of them on _": 1,
+      "this line spells what 2 times, and its routes call what 1 times, 1 of them on _": 1
+    },
+    "seconds": 30
+  },
+  "log": [
+    "premise stopped: route_parameters_conformance: activesupport lib/active_support/cache/memory_store.rb ActiveSupport::Cache::MemoryStore#increment@0: ActiveSupport::Cache::Strategy::LocalCache is prepended and answers first, at /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/activesupport-8.1.4.1/lib/active_support/cache/strategy/local_cache.rb:110",
+    "premise stopped: routes_conformance: activesupport lib/active_support/cache/memory_store.rb ActiveSupport::Cache::MemoryStore#increment@0: ActiveSupport::Cache::Strategy::LocalCache is prepended and answers first, at /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/activesupport-8.1.4.1/lib/active_support/cache/strategy/local_cache.rb:110",
+    "premise stopped: saved_belongs_to_readers_conformance: activesupport lib/active_support/cache/memory_store.rb ActiveSupport::Cache::MemoryStore#increment@0: ActiveSupport::Cache::Strategy::LocalCache is prepended and answers first, at /home/runner/sigfactory-targets/codetriage/bundle-shop/ruby/3.4.0/gems/activesupport-8.1.4.1/lib/active_support/cache/strategy/local_cache.rb:110",
+    "premise stopped: saved_column_readers_conformance: activesupport lib/active_support/cache/memory_store.rb ActiveSupport::Cache::MemoryStore#increment@0: ActiveSupport::Cache::Strategy::LocalCache is prepended and answers first, at /home/runner/sigfactory-targets/codetriage/bundle-shop/ruby/3.4.0/gems/activesupport-8.1.4.1/lib/active_support/cache/strategy/local_cache.rb:110",
+    "premise stopped: scalars_conformance: activesupport lib/active_support/cache/memory_store.rb ActiveSupport::Cache::MemoryStore#increment@0: ActiveSupport::Cache::Strategy::LocalCache is prepended and answers first, at /home/runner/sigfactory-targets/codetriage/bundle-shop/ruby/3.4.0/gems/activesupport-8.1.4.1/lib/active_support/cache/strategy/local_cache.rb:110",
+    "premise stopped: selected_columns_conformance: activesupport lib/active_support/cache/memory_store.rb ActiveSupport::Cache::MemoryStore#increment@0: ActiveSupport::Cache::Strategy::LocalCache is prepended and answers first, at /home/runner/sigfactory-targets/codetriage/bundle-shop/ruby/3.4.0/gems/activesupport-8.1.4.1/lib/active_support/cache/strategy/local_cache.rb:110",
+    "premise stopped: singular_associations_conformance: activesupport lib/active_support/cache/memory_store.rb ActiveSupport::Cache::MemoryStore#increment@0: ActiveSupport::Cache::Strategy::LocalCache is prepended and answers first, at /home/runner/sigfactory-targets/codetriage/bundle-shop/ruby/3.4.0/gems/activesupport-8.1.4.1/lib/active_support/cache/strategy/local_cache.rb:110",
+    "premise stopped: sqlite_datetimes_conformance: activesupport lib/active_support/cache/memory_store.rb ActiveSupport::Cache::MemoryStore#increment@0: ActiveSupport::Cache::Strategy::LocalCache is prepended and answers first, at /home/runner/sigfactory-targets/codetriage/bundle-shop/ruby/3.4.0/gems/activesupport-8.1.4.1/lib/active_support/cache/strategy/local_cache.rb:110",
+    "premise stopped: strong_parameters_conformance: activesupport lib/active_support/cache/memory_store.rb ActiveSupport::Cache::MemoryStore#increment@0: ActiveSupport::Cache::Strategy::LocalCache is prepended and answers first, at /home/runner/sigfactory-targets/codetriage/bundle-shop/ruby/3.4.0/gems/activesupport-8.1.4.1/lib/active_support/cache/strategy/local_cache.rb:110",
+    "premise stopped: subqueries_conformance: activesupport lib/active_support/cache/memory_store.rb ActiveSupport::Cache::MemoryStore#increment@0: ActiveSupport::Cache::Strategy::LocalCache is prepended and answers first, at /home/runner/sigfactory-targets/codetriage/bundle-shop/ruby/3.4.0/gems/activesupport-8.1.4.1/lib/active_support/cache/strategy/local_cache.rb:110",
+    "premise stopped: through_associations_conformance: activesupport lib/active_support/cache/memory_store.rb ActiveSupport::Cache::MemoryStore#increment@0: ActiveSupport::Cache::Strategy::LocalCache is prepended and answers first, at /home/runner/sigfactory-targets/codetriage/bundle-shop/ruby/3.4.0/gems/activesupport-8.1.4.1/lib/active_support/cache/strategy/local_cache.rb:110",
+    "premise stopped: typed_ids_conformance: activesupport lib/active_support/cache/memory_store.rb ActiveSupport::Cache::MemoryStore#increment@0: ActiveSupport::Cache::Strategy::LocalCache is prepended and answers first, at /home/runner/sigfactory-targets/codetriage/bundle-shop/ruby/3.4.0/gems/activesupport-8.1.4.1/lib/active_support/cache/strategy/local_cache.rb:110",
+    "premise stopped: unsaved_callbacks_conformance: activesupport lib/active_support/cache/memory_store.rb ActiveSupport::Cache::MemoryStore#increment@0: ActiveSupport::Cache::Strategy::LocalCache is prepended and answers first, at /home/runner/sigfactory-targets/codetriage/bundle-shop/ruby/3.4.0/gems/activesupport-8.1.4.1/lib/active_support/cache/strategy/local_cache.rb:110",
+    "premise stopped: updates_conformance: activesupport lib/active_support/cache/memory_store.rb ActiveSupport::Cache::MemoryStore#increment@0: ActiveSupport::Cache::Strategy::LocalCache is prepended and answers first, at /home/runner/sigfactory-targets/codetriage/bundle-shop/ruby/3.4.0/gems/activesupport-8.1.4.1/lib/active_support/cache/strategy/local_cache.rb:110",
+    "premise stopped: validations_conformance: activesupport lib/active_support/cache/memory_store.rb ActiveSupport::Cache::MemoryStore#increment@0: ActiveSupport::Cache::Strategy::LocalCache is prepended and answers first, at /home/runner/sigfactory-targets/codetriage/bundle-shop/ruby/3.4.0/gems/activesupport-8.1.4.1/lib/active_support/cache/strategy/local_cache.rb:110",
+    "premise stopped: virtual_attributes_conformance: activesupport lib/active_support/cache/memory_store.rb ActiveSupport::Cache::MemoryStore#increment@0: ActiveSupport::Cache::Strategy::LocalCache is prepended and answers first, at /home/runner/sigfactory-targets/codetriage/bundle-shop/ruby/3.4.0/gems/activesupport-8.1.4.1/lib/active_support/cache/strategy/local_cache.rb:110",
+    "premise stopped: writer_conformance: activesupport lib/active_support/cache/memory_store.rb ActiveSupport::Cache::MemoryStore#increment@0: ActiveSupport::Cache::Strategy::LocalCache is prepended and answers first, at /home/runner/sigfactory-targets/codetriage/bundle/ruby/3.4.0/gems/activesupport-8.1.4.1/lib/active_support/cache/strategy/local_cache.rb:110",
+    "74 methods the conformances stood on are not covered",
+    "run evidence: 101 conformances (17 kept from an earlier run, conformance_cache.rb); active 28906, displaced 74, unreached 11514, unlisted 0, inactive 0, absent 31933, unsettled 394",
+    "exit 1: sigfactory 2b30d87, codetriage b1041cb9"
+  ],
+  "full_check": {
+    "status": 0,
+    "places": 66,
+    "lines": 66,
+    "groups": 0
+  },
+  "full_check_tests": {
+    "status": 0,
+    "places": 71,
+    "lines": 68,
+    "groups": 2,
+    "seconds": 34
+  },
+  "kpi": {
+    "version": 1,
+    "rename": {
+      "methods": null,
+      "fixed_names": null,
+      "renamable": null,
+      "free_renamable": null,
+      "share_of_all": null,
+      "share_of_free": null,
+      "reasons": {
+        "methods": "the run failed, so it has no numbers",
+        "fixed_names": "the run failed, so it has no numbers",
+        "renamable": "the run failed, so it has no numbers",
+        "free_renamable": "the run failed, so it has no numbers",
+        "share_of_all": "the run failed, so it has no numbers",
+        "share_of_free": "the run failed, so it has no numbers"
+      },
+      "goal_share_of_free": 0.9
+    },
+    "check": {
+      "lines": 66,
+      "places": 66,
+      "real": 14,
+      "false": 15,
+      "unsure": 14,
+      "asks": 14,
+      "ungraded": 9,
+      "switches_off": null,
+      "types_from_bodies": null,
+      "reasons": {
+        "switches_off": "the run failed, so it has no numbers",
+        "types_from_bodies": "the run failed, so it has no numbers"
+      }
+    },
+    "check_tests": {
+      "lines": 68,
+      "places": 71,
+      "real": 7,
+      "false": 27,
+      "unsure": 14,
+      "asks": 12,
+      "ungraded": 11
+    },
+    "everything_on": {
+      "methods": null,
+      "fixed_names": null,
+      "renamable": null,
+      "free_renamable": null,
+      "share_of_all": null,
+      "share_of_free": null,
+      "goal_share_of_free": 0.9,
+      "switches": [
+        "types_from_bodies",
+        "check_templates",
+        "check_tests"
+      ],
+      "check_real": 21,
+      "check_false": 42,
+      "check_unsure": 28,
+      "check_asks": 26,
+      "check_lines": 134,
+      "check_places": 137,
+      "check_ungraded": 20,
+      "seconds": 39.1,
+      "check_db": null,
+      "reasons": {
+        "methods": "the run failed, so it has no numbers",
+        "fixed_names": "the run failed, so it has no numbers",
+        "renamable": "the run failed, so it has no numbers",
+        "free_renamable": "the run failed, so it has no numbers",
+        "share_of_all": "the run failed, so it has no numbers",
+        "share_of_free": "the run failed, so it has no numbers",
+        "check_db": "no run turns check_db on yet"
+      }
+    },
+    "hand_written": {
+      "signature_lines": 0,
+      "methods_typed": null,
+      "reasons": {
+        "methods_typed": "the run failed, so it has no numbers"
+      }
+    },
+    "types": {
+      "methods": null,
+      "methods_typed": null,
+      "ivars": null,
+      "ivars_typed": null,
+      "untyped_calls": null,
+      "reasons": {
+        "methods": "the run failed, so it has no numbers",
+        "methods_typed": "the run failed, so it has no numbers",
+        "ivars": "the run failed, so it has no numbers",
+        "ivars_typed": "the run failed, so it has no numbers",
+        "untyped_calls": "the run failed, so it has no numbers"
+      }
+    },
+    "refusals": {
+      "refused": null,
+      "by_group": null,
+      "by_reason": null,
+      "freed_if_one_kind_went_away": null,
+      "reasons": {
+        "refused": "the run failed, so it has no numbers",
+        "by_group": "the run failed, so it has no numbers",
+        "by_reason": "the run failed, so it has no numbers",
+        "freed_if_one_kind_went_away": "the run failed, so it has no numbers"
+      }
+    },
+    "read": {
+      "ruby_files": 262,
+      "templates": null,
+      "templates_compiled": null,
+      "routes_compiled": null,
+      "reasons": {
+        "templates": "only the templates mode of a compare run compiles the templates",
+        "templates_compiled": "only the templates mode of a compare run compiles the templates",
+        "routes_compiled": "the checker does not read routes compiled yet",
+        "ruby_files_read": "the run failed, so it has no numbers"
+      },
+      "ruby_files_read": null
+    },
+    "trust": {
+      "shipped_contracts": 156,
+      "shipped_contracts_by_gem": {
+        "actionmailbox": 2,
+        "actionmailer": 3,
+        "actionpack": 25,
+        "actionview": 3,
+        "activemodel": 2,
+        "activerecord": 62,
+        "activerecord-typedstore": 4,
+        "activesupport": 8,
+        "devise": 3,
+        "factory_bot": 29,
+        "mocha": 1,
+        "parslet": 1,
+        "railties": 4,
+        "rspec-expectations": 4,
+        "rspec-rails": 4,
+        "turbo-rails": 1
+      },
+      "contracts": 112,
+      "lean_models": 93,
+      "lean_theorems": 335,
+      "lean_theorems_by_part": {
+        "contracts/gems/actioncable": 4,
+        "contracts/gems/actionpack": 69,
+        "contracts/gems/actionpack-page_caching": 1,
+        "contracts/gems/activejob": 3,
+        "contracts/gems/activemodel": 8,
+        "contracts/gems/activerecord": 102,
+        "contracts/gems/activesupport": 16,
+        "contracts/gems/capybara": 10,
+        "contracts/gems/devise": 9,
+        "contracts/gems/globalid": 8,
+        "contracts/gems/minitest": 2,
+        "contracts/gems/railties": 6,
+        "contracts/gems/rubocop": 1,
+        "contracts/gems/securerandom": 6,
+        "contracts/gems/solid_queue": 1,
+        "contracts/shapes": 10,
+        "contracts/shared": 12,
+        "lean": 67
+      },
+      "lean_sorry": 0,
+      "lean_axioms": 0,
+      "premises": {
+        "marker": 69,
+        "unclaimed": 0,
+        "undeclared": 0,
+        "unobserved": 0
+      }
+    },
+    "speed": {
+      "rbs_cold_seconds": null,
+      "rbs_warm_seconds": null,
+      "check_seconds": null,
+      "stage_seconds": 955.5,
+      "job_seconds": 288,
+      "reasons": {
+        "rbs_cold_seconds": "the run does not time sigfactory's own commands yet",
+        "rbs_warm_seconds": "the run does not time sigfactory's own commands yet",
+        "check_seconds": "the run does not time sigfactory's own commands yet"
+      }
+    },
+    "health": {
+      "run": 1,
+      "gem": 0,
+      "renamable": 0
+    }
+  }
+}
