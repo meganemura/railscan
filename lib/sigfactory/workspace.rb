@@ -1146,8 +1146,8 @@ module Sigfactory
       [names, all, own]
     end
 
-    # Names whose presence means a checked file can write or read an
-    # instance variable by a path the checker does not follow.
+    # Names whose presence means a file the app can load can write or
+    # read an instance variable by a path the checker does not follow.
     MEMO_NAMED = %w[
       instance_variable_set instance_variable_get
       instance_eval class_eval module_eval eval
@@ -1157,15 +1157,34 @@ module Sigfactory
 
     MEMO_SENDS = %i[send public_send __send__].freeze #: Array[Symbol]
 
-    # Research (ivar_memo): a memo is typed only when no checked file
-    # names instance_variable_set, instance_variable_get, an eval or
-    # exec, or binding, and none makes a send whose name the text does
-    # not give. Any of those can leave an old value the writes do not
-    # show, so the switch stays off for the run.
+    # Research (ivar_memo): a memo is typed only when no Ruby file the
+    # app can load, checked or not, names instance_variable_set,
+    # instance_variable_get, an eval or exec, or binding, and none makes
+    # a send whose name the text does not give. Any of those can leave
+    # an old value the writes do not show, so the switch stays off for
+    # the run.
     # @rbs texts: Hash[String, String]
     #: (Hash[String, String]) -> bool
     def self.memo_open?(texts)
       texts.each_value.any? { memo_open_in?(_1) }
+    end
+
+    # Directories whose Ruby is not the app's to load as its own code.
+    MEMO_SKIP = %w[.git .sigfactory .gem_rbs_collection node_modules tmp log public coverage sig].freeze #: Array[String]
+
+    # Every Ruby file under the app root that the app can load, with its
+    # text. The checker may not read lib/, config/, or vendor/, and a
+    # write there still lands on the objects the rounds type.
+    #: () -> Hash[String, String]
+    def memo_texts
+      found = {} #: Hash[String, String]
+      Dir.glob("**/*.rb", base: @root).sort.each do |path|
+        next if MEMO_SKIP.include?(path.split("/").first)
+
+        full = File.join(@root, path)
+        found[path] = File.read(full, encoding: "UTF-8") if File.file?(full)
+      end
+      found
     end
 
     # @rbs text: String
@@ -1319,9 +1338,10 @@ module Sigfactory
       reads = checked.flat_map { |path| Outline.variable_reads(File.read(File.join(@root, path), encoding: "UTF-8")).map { |line, written, read| [path, line, written, read] } } #: Array[[String, Integer, String, String]]
       texts = checked.to_h { |path| [path, File.read(File.join(@root, path), encoding: "UTF-8")] }
       hierarchy = receivers(texts.values, facts)
-      # Research (ivar_memo): a file that can write or read a variable
-      # the checker does not follow keeps every memo of the run untyped.
-      memo_open = Workspace.memo_open?(texts)
+      # Research (ivar_memo): a file the app can load that can write or
+      # read a variable the checker does not follow keeps every memo of
+      # the run untyped, whether or not the checker reads that file.
+      memo_open = Workspace.memo_open?(memo_texts)
       shadows = PlainShadows.new(texts, hierarchy) if plain?
       # A def whose name the texts define again on its owner is not
       # evidence of what a call returns: Ruby keeps the last definition.
@@ -1612,6 +1632,8 @@ module Sigfactory
       digest << JSON.generate(facts.to_h) << "\0"
       own = Dir.glob("**/*.rb", base: File.dirname(__FILE__)).sort.map { File.join(File.dirname(__FILE__), _1) }
       files = [*Declarations.app_files(@root), Init::STEEPFILE, "rbs_collection.lock.yaml", *checked].uniq
+      # A file the checker does not read can still open the memo rule.
+      files |= memo_texts.keys if ENV["SIGFACTORY_IVAR_MEMO"] == "1"
       files.each { |path| digest << path << "\0" << (File.file?(File.join(@root, path)) ? File.read(File.join(@root, path), mode: "rb") : "") << "\0" }
       own.each { |path| digest << File.read(path, mode: "rb") << "\0" }
       digest.hexdigest

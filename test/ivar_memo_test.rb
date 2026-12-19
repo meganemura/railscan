@@ -2,8 +2,8 @@
 
 # A memo `@x ||= y` is untyped while the checker does not know the old
 # value of @x. With SIGFACTORY_IVAR_MEMO=1 the rounds type it as y, and
-# only when every write of @x has y's type and no checked file can write
-# or read @x by a path the checker does not follow.
+# only when every write of @x has y's type and no Ruby file the app can
+# load can write or read @x by a path the checker does not follow.
 require "test_helper"
 require "tmpdir"
 require "hegel"
@@ -216,6 +216,26 @@ class IvarMemoTest < Minitest::Test
       rbs = File.read(File.join(dir, "sig/sigfactory/parcel_memo.rbs"))
       token = rbs.lines.find { _1.include?("def token:") }.to_s
       assert_match(/-> untyped\z/, token.strip, "subclass: #{token}")
+    end
+    Dir.mktmpdir do |dir|
+      Shop.copy(dir, database: true)
+      Probe.write(dir, "app/models/memo_alone.rb", <<~RUBY)
+        class MemoAlone
+          def token
+            @token ||= "t"
+          end
+        end
+      RUBY
+      Probe.write(dir, "lib/memo_token.rb", <<~RUBY)
+        Object.new.instance_variable_set(:@token, 1)
+      RUBY
+      File.write(File.join(dir, "config/application.rb"), File.read(File.join(dir, "config/application.rb")).sub("require_relative \"../vendor/tracking/tracking\"\n", "require_relative \"../vendor/tracking/tracking\"\nrequire_relative \"../lib/memo_token\"\n"))
+      File.write(File.join(dir, Sigfactory::Init::CONFIG), "\nSigfactory.types_from_bodies = true\n", mode: "a")
+      status, _, err = Shop.sigfactory(dir, "rbs")
+      assert_equal 0, status, "unread lib write: #{err}"
+      rbs = File.read(File.join(dir, "sig/sigfactory/memo_alone.rbs"))
+      token = rbs.lines.find { _1.include?("def token:") }.to_s
+      assert_match(/-> untyped\z/, token.strip, "unread lib write: #{token}")
     end
   ensure
     original.nil? ? ENV.delete("SIGFACTORY_IVAR_MEMO") : ENV["SIGFACTORY_IVAR_MEMO"] = original
