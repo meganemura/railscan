@@ -369,6 +369,12 @@ class RedefinedTest < Minitest::Test
       "a plain module opened by a mixin" => "module Shape\n  include Outside\nend\nclass Box\n  include Shape\n  def x = 1\nend\nBox.undef_method(:x)\n",
       "a superclass not written as a constant" => "class Box < base_class\n  def x = 1\nend\nBox.undef_method(:x)\n",
       "a class written as a constant first" => { "lib/shop/box.rb" => "module Shop\n  class Box\n    def x = 1\n    def drop(k) = k.undef_method(:x)\n  end\nend\n", "lib/shop.rb" => "module Shop\n  Box = Class.new(Outside)\nend\n" },
+      "a constant set by const_set" => { "lib/shop/box.rb" => "module Shop\n  class Box\n    def x = 1\n    def drop(k) = k.undef_method(:x)\n  end\nend\n", "lib/shop.rb" => "module Shop\n  Object.const_get(:Shop).const_set(:Box, Class.new(Outside))\nend\n" },
+      "a constant set by a sent const_set" => { "lib/shop/box.rb" => "module Shop\n  class Box\n    def x = 1\n    def drop(k) = k.undef_method(:x)\n  end\nend\n", "lib/shop.rb" => "module Shop\n  send(:const_set, :Box, Class.new(Outside))\nend\n" },
+      "constants written at once" => { "lib/shop/box.rb" => "module Shop\n  class Box\n    def x = 1\n    def drop(k) = k.undef_method(:x)\n  end\nend\n", "lib/shop.rb" => "module Shop\n  Box, Crate = Class.new(Outside), 1\nend\n" },
+      "a constant written in an evaluated string" => { "lib/shop/box.rb" => "module Shop\n  class Box\n    def x = 1\n    def drop(k) = k.undef_method(:x)\n  end\nend\n", "lib/shop.rb" => "module Shop\n  module_eval(\"Box = Class.new(Outside)\")\nend\n" },
+      "a string evaluated that the text does not give" => { "lib/shop/box.rb" => "module Shop\n  class Box\n    def x = 1\n    def drop(k) = k.undef_method(:x)\n  end\nend\n", "lib/shop.rb" => "module Shop\n  module_eval(code)\nend\n" },
+      "a sent name that may be const_set" => { "lib/shop/box.rb" => "module Shop\n  class Box\n    def x = 1\n    def drop(k) = k.undef_method(:x)\n  end\nend\n", "lib/shop.rb" => "module Shop\n  send(name, :Box, Class.new(Outside))\nend\n" },
       "a library class opened in its own file" => { "lib/open_struct.rb" => "class OpenStruct\n  def x = 1\n  def drop(k) = k.undef_method(:x)\nend\n" },
       "a library class opened again" => "require \"ostruct\"\nclass OpenStruct\n  def x = 1\n  def drop(k) = k.undef_method(:x)\nend\n"
     }

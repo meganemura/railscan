@@ -203,6 +203,8 @@ module Sigfactory
 
       @children: Hash[String, Array[String]]
 
+      @written_last: Set[String]
+
       @written: Set[String]
 
       @owned: Set[String]
@@ -292,6 +294,17 @@ module Sigfactory
       # @rbs names: Array[Symbol]
       # : (Prism::Node?, Array[Symbol]) -> bool
       def self.unlike?: (Prism::Node?, Array[Symbol]) -> bool
+
+      # Keeps the last part of each constant a call may set with a value,
+      # on whatever receiver: const_set by a literal name, and a constant
+      # written in a literal string an eval runs; "*" for one the text does
+      # not name.
+      # @rbs node: Prism::CallNode
+      # : (Prism::CallNode) -> void
+      def constants_set: (Prism::CallNode) -> void
+
+      # The calls that run a string as code.
+      EVALED: Array[Symbol]
 
       # The superclass as written: a constant, Struct or Data for the
       # classes they make, else UNWRITTEN.

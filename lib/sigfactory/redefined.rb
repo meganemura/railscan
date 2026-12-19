@@ -216,6 +216,7 @@ module Sigfactory
       # @rbs @spaces: Hash[String, [String?, Array[String]]]
       # @rbs @owned: Set[String]
       # @rbs @written: Set[String]
+      # @rbs @written_last: Set[String]
       # @rbs @children: Hash[String, Array[String]]
       # @rbs @open: Set[String]
 
@@ -244,6 +245,7 @@ module Sigfactory
         @open = Set.new
         @owned = Set.new
         @written = Set.new
+        @written_last = Set.new
         # A definition that may be method_missing opens the classes it is
         # on, and every class where the text does not settle them.
         found.each do |each|
@@ -315,7 +317,7 @@ module Sigfactory
         return outside?(name) if superclass.nil? && !@owned.include?(name)
         # A constant written with a value, as `Q = Class.new(OpenStruct)`,
         # may be the class itself, made with any ancestry.
-        return false if @written.include?(name)
+        return false if @written.include?(name) || @written_last.include?(name.split("::").fetch(-1, "")) || @written_last.include?("*")
 
         up = superclass.nil? || begin
           found = resolve(superclass, nesting)
@@ -397,11 +399,15 @@ module Sigfactory
           when Prism::ConstantPathWriteNode, Prism::ConstantPathOrWriteNode, Prism::ConstantPathOperatorWriteNode
             written = Outline.written(node.target)
             @written << (written.start_with?("::") || nesting.empty? ? written.delete_prefix("::") : "#{nesting.last}::#{written}") if written
+          when Prism::ConstantTargetNode, Prism::ConstantPathTargetNode
+            # A write of several constants at once.
+            @written_last << node.name.to_s if node.name
           when Prism::SingletonClassNode
             inner_blocked = true unless node.expression.is_a?(Prism::SelfNode)
           when Prism::BlockNode, Prism::LambdaNode
             inner_blocked = true
           when Prism::CallNode
+            constants_set(node)
             line = node.location.start_line
             args = node.arguments&.arguments || []
             first = args.first
@@ -461,6 +467,59 @@ module Sigfactory
 
         names.none? { |name| name.length >= prefix.length + suffix.length && name.start_with?(prefix) && name.end_with?(suffix) }
       end
+
+      # Keeps the last part of each constant a call may set with a value,
+      # on whatever receiver: const_set by a literal name, and a constant
+      # written in a literal string an eval runs; "*" for one the text does
+      # not name.
+      # @rbs node: Prism::CallNode
+      #: (Prism::CallNode) -> void
+      def constants_set(node)
+        args = node.arguments&.arguments || []
+        first = args.first
+        called = node.name
+        if SENDS.include?(called)
+          literal = first.is_a?(Prism::SymbolNode) || first.is_a?(Prism::StringNode) ? first.unescaped.to_sym : nil
+          if literal.nil?
+            # const_set takes a name and a value, and an eval a string: a
+            # send of one value that is no string can be neither.
+            rest = args.drop(1)
+            plain = [Prism::TrueNode, Prism::FalseNode, Prism::NilNode, Prism::IntegerNode, Prism::FloatNode, Prism::SymbolNode]
+            may = rest.any?(Prism::SplatNode) || rest.length >= 2 || rest.any? { |arg| plain.none? { arg.is_a?(_1) } }
+            return @written_last << "*" if may && !Answered.unlike?(first, [:const_set, *EVALED])
+          end
+          return unless literal
+
+          called = literal
+          args = args.drop(1)
+          first = args.first
+        end
+        if called == :const_set
+          name = first.is_a?(Prism::SymbolNode) || first.is_a?(Prism::StringNode) ? first.unescaped : "*"
+          @written_last << name
+        elsif EVALED.include?(called) && first
+          code = first.is_a?(Prism::StringNode) ? Prism.parse(first.unescaped) : nil
+          return @written_last << "*" unless code&.success?
+
+          nodes = [code.value] #: Array[Prism::Node]
+          nodes.each do |inner|
+            nodes.concat(inner.compact_child_nodes)
+            case inner
+            when Prism::ConstantWriteNode, Prism::ConstantOrWriteNode, Prism::ConstantOperatorWriteNode, Prism::ConstantTargetNode
+              @written_last << inner.name.to_s
+            when Prism::ConstantPathWriteNode, Prism::ConstantPathOrWriteNode, Prism::ConstantPathOperatorWriteNode
+              @written_last << (inner.target.name || "*").to_s
+            when Prism::ConstantPathTargetNode
+              @written_last << (inner.name || "*").to_s
+            when Prism::CallNode
+              constants_set(inner)
+            end
+          end
+        end
+      end
+
+      # The calls that run a string as code.
+      EVALED = %i[eval instance_eval class_eval module_eval].freeze #: Array[Symbol]
 
       # The superclass as written: a constant, Struct or Data for the
       # classes they make, else UNWRITTEN.
