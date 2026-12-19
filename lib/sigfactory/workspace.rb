@@ -1157,34 +1157,83 @@ module Sigfactory
 
     MEMO_SENDS = %i[send public_send __send__].freeze #: Array[Symbol]
 
-    # Research (ivar_memo): a memo is typed only when no Ruby file the
-    # app can load, checked or not, names instance_variable_set,
+    # Research (ivar_memo): a memo is typed only when no file the app
+    # can load, checked or not, names instance_variable_set,
     # instance_variable_get, an eval or exec, or binding, and none makes
-    # a send whose name the text does not give. Any of those can leave
-    # an old value the writes do not show, so the switch stays off for
-    # the run.
+    # a send whose name the text does not give. That includes a `.rake`
+    # file and a gem the app loads. Any of those can leave an old value
+    # the writes do not show, so the switch stays off for the run. If
+    # the scan then finds such a name, every memo stays untyped.
     # @rbs texts: Hash[String, String]
     #: (Hash[String, String]) -> bool
     def self.memo_open?(texts)
       texts.each_value.any? { memo_open_in?(_1) }
     end
 
-    # Directories whose Ruby is not the app's to load as its own code.
+    # Directories whose files are not the app's to load as its own code.
     MEMO_SKIP = %w[.git .sigfactory .gem_rbs_collection node_modules tmp log public coverage sig].freeze #: Array[String]
 
-    # Every Ruby file under the app root that the app can load, with its
-    # text. The checker may not read lib/, config/, or vendor/, and a
-    # write there still lands on the objects the rounds type.
+    # Files the app can load: Ruby, a Rake file, and a Rakefile.
+    MEMO_GLOBS = ["**/*.rb", *RakeFiles::PATTERNS].freeze #: Array[String]
+
+    # Every file the app can load, with its text: the app's own Ruby and
+    # Rake files, and the gems of its lock. The checker may not read
+    # lib/, a `.rake` file, or a gem, and a write there still lands on
+    # the objects the rounds type.
     #: () -> Hash[String, String]
     def memo_texts
       found = {} #: Hash[String, String]
-      Dir.glob("**/*.rb", base: @root).sort.each do |path|
-        next if MEMO_SKIP.include?(path.split("/").first)
+      MEMO_GLOBS.each do |glob|
+        Dir.glob(glob, base: @root).sort.each do |path|
+          next if MEMO_SKIP.include?(path.split("/").first)
 
-        full = File.join(@root, path)
-        found[path] = File.read(full, encoding: "UTF-8") if File.file?(full)
+          full = File.join(@root, path)
+          found[path] = File.read(full, encoding: "UTF-8") if File.file?(full)
+        end
+      end
+      memo_gem_roots.each do |root|
+        MEMO_GLOBS.each do |glob|
+          Dir.glob(glob, base: root).sort.each do |path|
+            full = File.join(root, path)
+            found[full] = File.read(full, encoding: "UTF-8") if File.file?(full)
+          end
+        end
       end
       found
+    end
+
+    # The gem directories the app's lock names, and Ruby's default gems.
+    # A gem is found on Gem.path even when sigfactory itself runs in
+    # another bundle.
+    #: () -> Array[String]
+    def memo_gem_roots
+      roots = [] #: Array[String]
+      lock = File.join(@root, "Gemfile.lock")
+      if File.file?(lock)
+        require "bundler"
+        Bundler::LockfileParser.new(File.read(lock)).specs.each do |spec|
+          path = memo_gem_path(spec.name, spec.version.to_s)
+          roots << path if path
+        end
+      end
+      Gem::Specification.default_stubs.each do |stub|
+        path = stub.to_spec.full_gem_path
+        roots << path if path && File.directory?(path)
+      end
+      roots.uniq.sort
+    end
+
+    # @rbs name: String
+    # @rbs version: String
+    #: (String, String) -> String?
+    def memo_gem_path(name, version)
+      homes = [*Gem.path, Gem.dir, (Bundler.bundle_path.to_s if defined?(Bundler))].compact.uniq
+      homes.each do |home|
+        path = File.join(home, "gems", "#{name}-#{version}")
+        return path if File.directory?(path)
+      end
+      default = File.join(Gem.default_dir, "gems", "#{name}-#{version}")
+      File.directory?(default) ? default : nil
     end
 
     # @rbs text: String
@@ -1634,7 +1683,10 @@ module Sigfactory
       files = [*Declarations.app_files(@root), Init::STEEPFILE, "rbs_collection.lock.yaml", *checked].uniq
       # A file the checker does not read can still open the memo rule.
       files |= memo_texts.keys if ENV["SIGFACTORY_IVAR_MEMO"] == "1"
-      files.each { |path| digest << path << "\0" << (File.file?(File.join(@root, path)) ? File.read(File.join(@root, path), mode: "rb") : "") << "\0" }
+      files.each do |path|
+        full = path.start_with?("/") ? path : File.join(@root, path)
+        digest << path << "\0" << (File.file?(full) ? File.read(full, mode: "rb") : "") << "\0"
+      end
       own.each { |path| digest << File.read(path, mode: "rb") << "\0" }
       digest.hexdigest
     end

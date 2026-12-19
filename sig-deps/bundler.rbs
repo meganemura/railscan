@@ -1,6 +1,7 @@
 # The parts of Bundler that Workspace calls to boot an app with the app's
 # own bundle, and that Reflect reads to tell a gem's directories from the
-# app's. Bundler ships no signatures.
+# app's. Bundler ships no signatures. The lock parser the memo scan uses
+# is in RBS's own Bundler shim.
 module Bundler
   def self.with_original_env: [T] () { () -> T } -> T
   def self.bundle_path: () -> Pathname

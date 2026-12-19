@@ -490,24 +490,40 @@ module Sigfactory
 
     MEMO_SENDS: Array[Symbol]
 
-    # Research (ivar_memo): a memo is typed only when no Ruby file the
-    # app can load, checked or not, names instance_variable_set,
+    # Research (ivar_memo): a memo is typed only when no file the app
+    # can load, checked or not, names instance_variable_set,
     # instance_variable_get, an eval or exec, or binding, and none makes
-    # a send whose name the text does not give. Any of those can leave
-    # an old value the writes do not show, so the switch stays off for
-    # the run.
+    # a send whose name the text does not give. That includes a `.rake`
+    # file and a gem the app loads. Any of those can leave an old value
+    # the writes do not show, so the switch stays off for the run. If
+    # the scan then finds such a name, every memo stays untyped.
     # @rbs texts: Hash[String, String]
     # : (Hash[String, String]) -> bool
     def self.memo_open?: (Hash[String, String]) -> bool
 
-    # Directories whose Ruby is not the app's to load as its own code.
+    # Directories whose files are not the app's to load as its own code.
     MEMO_SKIP: Array[String]
 
-    # Every Ruby file under the app root that the app can load, with its
-    # text. The checker may not read lib/, config/, or vendor/, and a
-    # write there still lands on the objects the rounds type.
+    # Files the app can load: Ruby, a Rake file, and a Rakefile.
+    MEMO_GLOBS: Array[String]
+
+    # Every file the app can load, with its text: the app's own Ruby and
+    # Rake files, and the gems of its lock. The checker may not read
+    # lib/, a `.rake` file, or a gem, and a write there still lands on
+    # the objects the rounds type.
     # : () -> Hash[String, String]
     def memo_texts: () -> Hash[String, String]
+
+    # The gem directories the app's lock names, and Ruby's default gems.
+    # A gem is found on Gem.path even when sigfactory itself runs in
+    # another bundle.
+    # : () -> Array[String]
+    def memo_gem_roots: () -> Array[String]
+
+    # @rbs name: String
+    # @rbs version: String
+    # : (String, String) -> String?
+    def memo_gem_path: (String, String) -> String?
 
     # @rbs text: String
     # : (String) -> bool
