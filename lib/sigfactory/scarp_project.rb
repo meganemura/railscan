@@ -257,7 +257,7 @@ module Sigfactory
           path: path, line: line, owner: entry["class_name"],
           name: name, type: exact(entry, entry.fetch("type")),
           within: entry["method_name"], singleton: entry.fetch("singleton"),
-          input: inputs[[line, entry.dig("start", "column")]], built: built.include?([line, name])
+          input: inputs[[line, entry.dig("start", "column")]], built: built.include?([line, name]), filled: false
         )
       end
     end
@@ -463,7 +463,7 @@ module Sigfactory
 
         root, parents = tree(path)
         file = with_compound_writes(file, root, parents) if root
-        self.class.assignments_from(file, built: built_writes_in(root, parents), inputs: write_inputs(file, root, parents))
+        self.class.assignments_from(file, built: built_writes_in(root, parents), inputs: write_inputs(file, root, parents)) + filled_writes(file, root, parents)
       end
     end
 
@@ -840,6 +840,50 @@ module Sigfactory
         else
           File.symlink(File.join(@root, path), target)
         end
+      end
+    end
+
+    # The instance variables an index write, an operator write, or a call
+    # of a method that keeps what it is given (Project::FILLING)
+    # in a def hands an untyped value, as `@h.merge!({ "a" => x })` or
+    # `@h["a"] = x`: the checker keeps the variable at its type, so each
+    # counts as a write of untyped where the variable holds elements
+    # (Project#filled_variable, Results.unfilled). The document gives no
+    # type for a hash literal argument, so one counts as untyped
+    # (ScarpProject.calls_from). The def's result entry names its class.
+    # @rbs file: Hash[String, untyped]
+    # @rbs root: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    #: (Hash[String, untyped], untyped, Hash[untyped, untyped]) -> Array[Results::Assignment]
+    def filled_writes(file, root, parents)
+      return [] unless root
+
+      defs = (file["results"] || []).to_h { [[_1.dig("start", "line"), _1.fetch("method_name")], _1] }
+      index = (file["calls"] || []).reject { _1["built"] }.group_by { [range_in(_1), _1["method_name"]] }
+      [root, *parents.keys].filter_map do |node|
+        call = %i[op_asgn or_asgn and_asgn].include?(node.type) ? node.children[0] : node
+        next unless %i[send csend indexasgn].include?(call.type)
+
+        receiver = call.children[0]
+        next unless receiver.is_a?(::Parser::AST::Node) && receiver.type == :ivar
+
+        name = call.type == :indexasgn ? "[]=" : call.children[1].to_s
+        next if call.equal?(node) && call.type != :indexasgn && !Project::FILLING.include?(call.children[1])
+        # A call with a block can be noted at the send or at the block.
+        entry = [call, parents[call]].compact.map { range_of(_1) }.uniq.filter_map { index[[_1, name]]&.first }.first
+        arguments = entry&.fetch("arguments", nil)
+        loose = !entry || node.type != call.type ||
+                (arguments || []).any? { _1["node"] != "block_pass" && (_1["node"] == "hash" || _1["type"].nil? || _1["type"].include?("untyped")) }
+        next unless loose
+
+        method = node
+        method = parents[method] until method.nil? || %i[def defs].include?(method.type)
+        next unless method
+
+        name = (method.type == :def ? method.children[0] : method.children[1]).to_s
+        row = defs[[method.location.line, name]] or next
+        Results::Assignment.new(path: file.fetch("path"), line: node.location.line, owner: row["class_name"], name: receiver.children.first.to_s,
+                                type: "untyped", within: name, singleton: row.fetch("singleton"), built: false, input: nil, filled: true)
       end
     end
 

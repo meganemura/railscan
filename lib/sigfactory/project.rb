@@ -1727,6 +1727,13 @@ module Sigfactory
     def collect_assignments(path, node, typing, parents, const_owners, def_owners, owner, within, singleton, found)
       return unless node.is_a?(::Parser::AST::Node)
 
+      # A call that hands the container an instance variable holds an
+      # untyped value, as `@h.merge!({ "a" => x })` or `@h["a"] = x`, keeps
+      # the variable at its type, so it counts as a write of untyped where
+      # the variable holds elements (Results.unfilled).
+      if (filled = filled_variable(node, typing))
+        found << Results::Assignment.new(path: path, line: node.location.line, owner: owner, name: filled, type: "untyped", within: within, singleton: within.nil? || singleton, built: false, input: nil, filled: true)
+      end
       case node.type
       when :class
         collect_assignments(path, node.children[2], typing, parents, const_owners, def_owners, const_owners[node.children[0]], nil, false, found)
@@ -1796,7 +1803,7 @@ module Sigfactory
         rhs = written_value(node, parents[node])
         input = unknown_write_input(rhs) { |part, _, _| untyped?(part, typing) }
       end
-      found << Results::Assignment.new(path: path, line: node.location.line, owner: owner, name: name, type: type, within: within, singleton: within.nil? || singleton, built: built, input: input)
+      found << Results::Assignment.new(path: path, line: node.location.line, owner: owner, name: name, type: type, within: within, singleton: within.nil? || singleton, built: built, input: input, filled: false)
     rescue Steep::Typing::UnknownNodeError
       nil
     end
@@ -2486,13 +2493,71 @@ module Sigfactory
       case node.type
       when :hash then lossy_hash?(node, typing, parents)
       when :lvar then lost_branch?(node, typing, parents)
-      when :send, :csend then read_from_lossy_hash?(node.children[0], typing, parents) || passes_lossy_hash?(node, typing, parents)
-      when :block, :numblock, :itblock then read_from_lossy_hash?(node.children[0], typing, parents)
+      when :send, :csend
+        read_from_lossy_hash?(node.children[0], typing, parents) || passes_lossy_hash?(node, typing, parents) || fills_and_gives_back?(node, typing)
+      when :block, :numblock, :itblock
+        # The checker types the block node as the call's value, not its send.
+        call = node.children[0]
+        call.is_a?(::Parser::AST::Node) && %i[send csend].include?(call.type) &&
+          (read_from_lossy_hash?(call.children[0], typing, parents) || passes_lossy_hash?(call, typing, parents, node) || fills_and_gives_back?(call, typing, node))
       when :array then node.children.any? { read_from_lossy_hash?(_1.type == :splat ? _1.children[0] : _1, typing, parents) }
       when :begin, :kwbegin then read_from_lossy_hash?(node.children.last, typing, parents)
       else false
       end
     end
+
+    # The instance variable that an index write, an operator write, or a
+    # call of a method that keeps what it is given (FILLING) hands an
+    # untyped value; nil for any other node. A read such as `@h[key]` with
+    # an untyped key keeps nothing. Whether the
+    # variable holds elements the value can widen is for its other writes
+    # to say (Results.unfilled).
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    #: (untyped, untyped) -> String?
+    def filled_variable(node, typing)
+      return nil unless %i[send csend indexasgn op_asgn or_asgn and_asgn].include?(node.type)
+      return nil if %i[send csend].include?(node.type) && !FILLING.include?(node.children[1])
+
+      held = nil #: untyped
+      on_variable = lambda do |receiver|
+        next false unless receiver.is_a?(::Parser::AST::Node) && receiver.type == :ivar
+
+        held = receiver
+        true
+      end
+      hands_untyped?(node, typing, on_variable) && held ? held.children.first.to_s : nil
+    end
+
+    # Whether a call hands a container a value that holds untyped and gives
+    # back a value of the container's type, as `h.merge!({ "a" => x })`
+    # does: the checker keeps the receiver's type, which leaves out what x
+    # can be. A bare untyped argument counts only for a method that keeps
+    # what it is given and gives the receiver back (FILLING): an untyped
+    # count in `[1].first(n)` picks an overload and is kept nowhere.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs value: untyped
+    #: (untyped, untyped, ?untyped) -> bool
+    def fills_and_gives_back?(node, typing, value = node)
+      receiver = node.children[0]
+      return false unless receiver.is_a?(::Parser::AST::Node)
+
+      held = typing.type_of(node: receiver)
+      return false unless Results.typed_elements?(held.to_s) && typing.type_of(node: value).to_s.include?(held.to_s)
+
+      arguments = node.children.drop(2).reject { _1.is_a?(::Parser::AST::Node) && _1.type == :block_pass }
+      arguments.any? do |argument|
+        bare = untyped_or_unread?(argument, typing)
+        (bare && FILLING.include?(node.children[1])) || (!bare && (holds_untyped?(argument, typing) || untyped_part?(argument, typing)))
+      end
+    rescue Steep::Typing::UnknownNodeError
+      true
+    end
+
+    # The methods of Ruby's containers that keep what they are given; each
+    # but `[]=` gives the receiver back.
+    FILLING = %i[[]= merge! update replace store push append << concat prepend unshift insert].freeze #: Array[Symbol]
 
     # Whether a call is passed a value read from a lossy hash literal and
     # may give it back: the call's type holds the argument's type, as the
@@ -2502,8 +2567,9 @@ module Sigfactory
     # @rbs node: untyped
     # @rbs typing: untyped
     # @rbs parents: Hash[untyped, untyped]
-    #: (untyped, untyped, Hash[untyped, untyped]) -> bool
-    def passes_lossy_hash?(node, typing, parents)
+    # @rbs value: untyped
+    #: (untyped, untyped, Hash[untyped, untyped], ?untyped) -> bool
+    def passes_lossy_hash?(node, typing, parents, value = node)
       passed = node.children.drop(2).grep(::Parser::AST::Node).flat_map do |argument|
         values = %i[hash kwargs].include?(argument.type) ? argument.children.select { _1.type == :pair }.map { _1.children[1] } : [] #: Array[untyped]
         [argument, *values]
@@ -2512,7 +2578,7 @@ module Sigfactory
         next false unless read_from_lossy_hash?(argument, typing, parents)
 
         begin
-          typing.type_of(node: node).to_s.include?(typing.type_of(node: argument).to_s)
+          typing.type_of(node: value).to_s.include?(typing.type_of(node: argument).to_s)
         rescue Steep::Typing::UnknownNodeError
           true
         end
@@ -2552,18 +2618,22 @@ module Sigfactory
       name = node.children.first
       # A value kept in the object the local holds changes no type but the
       # type arguments of a container's, as `::Hash[::String, ::Integer]`.
-      holder = holds_elements?(begin
+      type = begin
         typing.type_of(node: node)
       rescue Steep::Typing::UnknownNodeError
         nil
-      end)
+      end
+      holder = holds_elements?(type)
+      # A value whose type holds untyped widens only a type whose elements
+      # are typed: `::Hash[untyped, untyped]` takes it and says the same.
+      widened = Results.typed_elements?(type.to_s)
       while (parent = parents[node])
         break if LOCAL_SCOPES.include?(parent.type)
         # A block or a loop may run its body again after the read, so a
         # call anywhere in it counts, and a block that takes the name as a
         # parameter holds another local.
         if %i[block numblock itblock while until for while_post until_post].include?(parent.type)
-          return true if holder && handed_untyped?(parent, name, typing)
+          return true if holder && handed_untyped?(parent, name, typing, widened)
           break if parent.type == :block && declares?(parent.children[1], name)
         end
 
@@ -2572,7 +2642,7 @@ module Sigfactory
             # A call on the local between its write and the read can store
             # an untyped value in it, as `h["v"] = x`, which the checker
             # accepts without changing the local's type.
-            return true if holder && handed_untyped?(statement, name, typing)
+            return true if holder && handed_untyped?(statement, name, typing, widened)
             next unless statement.type == :lvasgn && statement.children.first == name
 
             value = statement.children[1]
@@ -2594,29 +2664,56 @@ module Sigfactory
     # @rbs node: untyped
     # @rbs name: Symbol
     # @rbs typing: untyped
-    #: (untyped, Symbol, untyped) -> bool
-    def handed_untyped?(node, name, typing)
+    # @rbs widened: bool
+    #: (untyped, Symbol, untyped, ?bool) -> bool
+    def handed_untyped?(node, name, typing, widened = false)
       return false unless node.is_a?(::Parser::AST::Node)
       return false if LOCAL_SCOPES.include?(node.type)
       # A block that takes the name as a parameter holds another local.
-      return handed_untyped?(node.children[0], name, typing) if node.type == :block && declares?(node.children[1], name)
+      return handed_untyped?(node.children[0], name, typing, widened) if node.type == :block && declares?(node.children[1], name)
 
       on_local = ->(receiver) { receiver.is_a?(::Parser::AST::Node) && receiver.type == :lvar && receiver.children.first == name }
+      return true if %i[send csend indexasgn op_asgn or_asgn and_asgn].include?(node.type) && hands_untyped?(node, typing, on_local, widened)
+
+      node.children.any? { handed_untyped?(_1, name, typing, widened) }
+    end
+
+    # Whether a call, an index write, or an operator write on a receiver
+    # the block accepts passes a value the checker did not type, or one
+    # whose type holds untyped, as `{ "a" => x }` with x untyped is
+    # `::Hash[::String, untyped]`: `merge!` and `update` take such a hash
+    # into a `::Hash[::String, ::Integer]` and give the receiver back with
+    # its type. widened says whether a value whose type holds untyped
+    # counts, as it does for a receiver whose elements are typed.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs receiver: ^(untyped) -> bool
+    # @rbs widened: bool
+    #: (untyped, untyped, ^(untyped) -> bool, ?bool) -> bool
+    def hands_untyped?(node, typing, receiver, widened = true)
+      loose = ->(value) { untyped_element?(value, typing, {}) || (widened && holds_untyped?(value, typing)) }
       case node.type
       when :send, :csend
-        if on_local.(node.children[0])
-          arguments = node.children.drop(2).reject { _1.is_a?(::Parser::AST::Node) && _1.type == :block_pass }
-          return true if arguments.any? { untyped_element?(_1, typing, {}) }
-        end
-      when :indexasgn
-        return true if on_local.(node.children[0]) && node.children.drop(1).any? { untyped_element?(_1, typing, {}) }
-      when :op_asgn, :or_asgn, :and_asgn
+        receiver.(node.children[0]) && node.children.drop(2).reject { _1.is_a?(::Parser::AST::Node) && _1.type == :block_pass }.any?(&loose)
+      when :indexasgn then receiver.(node.children[0]) && node.children.drop(1).any?(&loose)
+      else
         target = node.children[0]
-        if %i[send csend indexasgn].include?(target.type) && on_local.(target.children[0])
-          return true if untyped_element?(node.children.last, typing, {})
-        end
+        %i[send csend indexasgn].include?(target.type) && receiver.(target.children[0]) && loose.(node.children.last)
       end
-      node.children.any? { handed_untyped?(_1, name, typing) }
+    end
+
+    # Whether the checker's type of a value names untyped inside it, as
+    # the values of `::Hash[::String, untyped]`. A value the checker has no
+    # type for counts.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    #: (untyped, untyped) -> bool
+    def holds_untyped?(node, typing)
+      return false unless node.is_a?(::Parser::AST::Node)
+
+      typing.type_of(node: node).to_s.include?("untyped")
+    rescue Steep::Typing::UnknownNodeError
+      true
     end
 
     # Whether a type holds elements whose type a stored value can widen:

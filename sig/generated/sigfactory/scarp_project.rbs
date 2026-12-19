@@ -296,6 +296,20 @@ module Sigfactory
     # : (String, String, Hash[String, String], Set[String]) -> void
     def mirror: (String, String, Hash[String, String], Set[String]) -> void
 
+    # The instance variables an index write, an operator write, or a call
+    # of a method that keeps what it is given (Project::FILLING)
+    # in a def hands an untyped value, as `@h.merge!({ "a" => x })` or
+    # `@h["a"] = x`: the checker keeps the variable at its type, so each
+    # counts as a write of untyped where the variable holds elements
+    # (Project#filled_variable, Results.unfilled). The document gives no
+    # type for a hash literal argument, so one counts as untyped
+    # (ScarpProject.calls_from). The def's result entry names its class.
+    # @rbs file: Hash[String, untyped]
+    # @rbs root: untyped
+    # @rbs parents: Hash[untyped, untyped]
+    # : (Hash[String, untyped], untyped, Hash[untyped, untyped]) -> Array[Results::Assignment]
+    def filled_writes: (Hash[String, untyped], untyped, Hash[untyped, untyped]) -> Array[Results::Assignment]
+
     # The parser's tree of a file and each node's parent, read once a check.
     # @rbs path: String
     # : (String) -> [untyped, Hash[untyped, untyped]]

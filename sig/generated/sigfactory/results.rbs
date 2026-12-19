@@ -87,12 +87,14 @@ module Sigfactory
 
       attr_reader built(): bool
 
-      def self.new: (String path, Integer line, String? owner, String name, String type, String? input, String? within, bool singleton, bool built) -> instance
-                  | (path: String, line: Integer, owner: String?, name: String, type: String, input: String?, within: String?, singleton: bool, built: bool) -> instance
+      attr_reader filled(): bool
 
-      def self.members: () -> [ :path, :line, :owner, :name, :type, :input, :within, :singleton, :built ]
+      def self.new: (String path, Integer line, String? owner, String name, String type, String? input, String? within, bool singleton, bool built, bool filled) -> instance
+                  | (path: String, line: Integer, owner: String?, name: String, type: String, input: String?, within: String?, singleton: bool, built: bool, filled: bool) -> instance
 
-      def members: () -> [ :path, :line, :owner, :name, :type, :input, :within, :singleton, :built ]
+      def self.members: () -> [ :path, :line, :owner, :name, :type, :input, :within, :singleton, :built, :filled ]
+
+      def members: () -> [ :path, :line, :owner, :name, :type, :input, :within, :singleton, :built, :filled ]
     end
 
     class Assignment
@@ -105,8 +107,9 @@ module Sigfactory
       # @rbs within: String?
       # @rbs singleton: bool
       # @rbs built: bool
-      # : (path: String, line: Integer, owner: String?, name: String, type: String, within: String?, singleton: bool, ?built: bool, ?input: String?) -> void
-      def initialize: (path: String, line: Integer, owner: String?, name: String, type: String, within: String?, singleton: bool, ?built: bool, ?input: String?) -> void
+      # @rbs filled: bool
+      # : (path: String, line: Integer, owner: String?, name: String, type: String, within: String?, singleton: bool, ?built: bool, ?input: String?, ?filled: bool) -> void
+      def initialize: (path: String, line: Integer, owner: String?, name: String, type: String, within: String?, singleton: bool, ?built: bool, ?input: String?, ?filled: bool) -> void
     end
 
     # A method the skeletons write for a class or module of the app's own.
@@ -413,6 +416,24 @@ module Sigfactory
     # @rbs mixins: Receivers::Hierarchy?
     # : (Array[Assignment], ?declared: Array[[String, String]], ?modules: Array[String], ?settled: Array[[String, String]], ?related: Hash[String, Array[String]], ?attributes: Array[[String, String]], ?reads: Array[[String, Integer, String, String]], ?before: Array[Variable], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?hosted: Receivers::Hierarchy?, ?mixins: Receivers::Hierarchy?) -> Array[Variable]
     def self.variables: (Array[Assignment], ?declared: Array[[ String, String ]], ?modules: Array[String], ?settled: Array[[ String, String ]], ?related: Hash[String, Array[String]], ?attributes: Array[[ String, String ]], ?reads: Array[[ String, Integer, String, String ]], ?before: Array[Variable], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?hosted: Receivers::Hierarchy?, ?mixins: Receivers::Hierarchy?) -> Array[Variable]
+
+    # A call that hands an instance variable's container an untyped value,
+    # as `@h.merge!({ "a" => x })`, is a write of untyped (filled) only
+    # where another write of the variable gives a type that holds elements
+    # such a value widens, as `::Hash[::String, ::Integer]`. The checker's
+    # type of the receiver would do, but it is the type the last round
+    # decided, so a write that hung on it would turn the variable untyped
+    # and typed again round after round.
+    # @rbs assignments: Array[Assignment]
+    # : (Array[Assignment]) -> Array[Assignment]
+    def self.unfilled: (Array[Assignment]) -> Array[Assignment]
+
+    # Whether a type, as Steep prints it, has an element type that is not
+    # untyped, as `::Hash[::String, ::Integer]`: `::Hash[untyped, untyped]`
+    # takes an untyped value and still says what it holds.
+    # @rbs type: String
+    # : (String) -> bool
+    def self.typed_elements?: (String) -> bool
 
     # Whether one class mixes the module in, along one path: one host, a
     # class or a module that is so itself.

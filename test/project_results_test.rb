@@ -770,6 +770,66 @@ end
     end
   end
 
+  # A call that hands a typed hash a hash whose values are untyped, as
+  # `merge!` and `update` do, keeps the hash at its type: the call's value
+  # and a later read of the local are untyped, and so is an instance
+  # variable such a call fills, with each checker.
+  def test_a_hash_filled_with_untyped_values_is_untyped
+    with_probe_shop do |dir|
+      File.write(File.join(dir, PATH), <<~CODE)
+        class ProbeFilled
+          def merged(x)
+            h = { "b" => 1 }
+            h.merge!({ "a" => x })
+          end
+
+          def updated(x)
+            h = { "b" => 1 }
+            h.update({ "a" => x })
+            h
+          end
+
+          def counted(x)
+            h = { "b" => 1 }
+            h.fetch("b")
+          end
+
+          def initialize(x)
+            @h = { "b" => 1 }
+            @h.merge!({ "a" => x })
+            @k = { "b" => 1 }
+            @k["a"] = x
+            @n = { "b" => 1 }
+            @n["c"] = 2
+          end
+        end
+      CODE
+      File.write(File.join(dir, "sig/probe_result.rbs"), <<~SIG)
+        class ProbeFilled
+          def merged: (untyped) -> untyped
+          def updated: (untyped) -> untyped
+          def counted: (untyped) -> untyped
+          def initialize: (untyped) -> void
+        end
+      SIG
+      libraries = Shop.facts.libraries&.loaded || []
+      project = Sigfactory::Project.new(dir).tap { _1.reading(libraries) }
+      results = project.results([PATH]).to_h { [_1.name, _1.body] }
+      assert_equal "untyped", results["merged"]
+      assert_equal "untyped", results["updated"]
+      assert_equal "::Integer", results["counted"]
+      filled = ->(found) { found.select { _1.type == "untyped" }.map(&:name).uniq.sort }
+      assert_equal %w[@h @k], filled.(project.assignments([PATH]))
+      # Only a variable whose other writes hold elements takes such a write.
+      kept = Sigfactory::Results.unfilled(project.assignments([PATH]) + [project.assignments([PATH]).first.with(name: "@log", type: "untyped", filled: true)])
+      assert_equal %w[@h @k], filled.(kept)
+      next unless Sigfactory::ScarpProject.executable? && Sigfactory::ScarpProject.results_supported?
+
+      scarp = Sigfactory::ScarpProject.new(dir).tap { _1.reading(libraries) }
+      assert_equal %w[@h @k], filled.(scarp.assignments([PATH]))
+    end
+  end
+
   # A hash keeps what its elements can be only where the checker saw
   # them: an element that ends with an untyped branch, a value stored
   # later through a call on the local, and a write read inside a block.

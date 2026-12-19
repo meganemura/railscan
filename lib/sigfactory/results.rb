@@ -64,7 +64,8 @@ module Sigfactory
       :input, #: String?
       :within, #: String?
       :singleton, #: bool
-      :built #: bool
+      :built, #: bool
+      :filled #: bool
     )
 
     class Assignment
@@ -77,8 +78,9 @@ module Sigfactory
       # @rbs within: String?
       # @rbs singleton: bool
       # @rbs built: bool
-      #: (path: String, line: Integer, owner: String?, name: String, type: String, within: String?, singleton: bool, ?built: bool, ?input: String?) -> void
-      def initialize(path:, line:, owner:, name:, type:, within:, singleton:, built: false, input: nil) = super
+      # @rbs filled: bool
+      #: (path: String, line: Integer, owner: String?, name: String, type: String, within: String?, singleton: bool, ?built: bool, ?input: String?, ?filled: bool) -> void
+      def initialize(path:, line:, owner:, name:, type:, within:, singleton:, built: false, input: nil, filled: false) = super
     end
 
     # A method the skeletons write for a class or module of the app's own.
@@ -545,6 +547,7 @@ module Sigfactory
     # @rbs mixins: Receivers::Hierarchy?
     #: (Array[Assignment], ?declared: Array[[String, String]], ?modules: Array[String], ?settled: Array[[String, String]], ?related: Hash[String, Array[String]], ?attributes: Array[[String, String]], ?reads: Array[[String, Integer, String, String]], ?before: Array[Variable], ?unchecked: Hash[String, String], ?ancestors: Hash[String, Array[String]]?, ?hosted: Receivers::Hierarchy?, ?mixins: Receivers::Hierarchy?) -> Array[Variable]
     def self.variables(assignments, declared: [], modules: [], settled: [], related: {}, attributes: [], reads: [], before: [], unchecked: {}, ancestors: nil, hosted: nil, mixins: nil)
+      assignments = unfilled(assignments)
       known = declared.to_set
       within = modules.to_set
       external = attributes.to_set
@@ -626,6 +629,27 @@ module Sigfactory
         Variable.new(owner: owner, name: name, type: type, reason: reason)
       end.sort_by { [_1.owner, _1.name] }
     end
+
+    # A call that hands an instance variable's container an untyped value,
+    # as `@h.merge!({ "a" => x })`, is a write of untyped (filled) only
+    # where another write of the variable gives a type that holds elements
+    # such a value widens, as `::Hash[::String, ::Integer]`. The checker's
+    # type of the receiver would do, but it is the type the last round
+    # decided, so a write that hung on it would turn the variable untyped
+    # and typed again round after round.
+    # @rbs assignments: Array[Assignment]
+    #: (Array[Assignment]) -> Array[Assignment]
+    def self.unfilled(assignments)
+      holders = assignments.reject(&:filled).select { typed_elements?(_1.type) }.to_set { [_1.owner.to_s, _1.name] }
+      assignments.select { !_1.filled || holders.include?([_1.owner.to_s, _1.name]) }
+    end
+
+    # Whether a type, as Steep prints it, has an element type that is not
+    # untyped, as `::Hash[::String, ::Integer]`: `::Hash[untyped, untyped]`
+    # takes an untyped value and still says what it holds.
+    # @rbs type: String
+    #: (String) -> bool
+    def self.typed_elements?(type) = type.gsub(/\buntyped\b|[\s,]/, "").match?(/[\[{][^\]}]/)
 
     # Whether one class mixes the module in, along one path: one host, a
     # class or a module that is so itself.

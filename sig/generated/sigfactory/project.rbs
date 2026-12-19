@@ -1070,6 +1070,33 @@ module Sigfactory
     # : (untyped, untyped, Hash[untyped, untyped]) -> bool
     def read_from_lossy_hash?: (untyped, untyped, Hash[untyped, untyped]) -> bool
 
+    # The instance variable that an index write, an operator write, or a
+    # call of a method that keeps what it is given (FILLING) hands an
+    # untyped value; nil for any other node. A read such as `@h[key]` with
+    # an untyped key keeps nothing. Whether the
+    # variable holds elements the value can widen is for its other writes
+    # to say (Results.unfilled).
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # : (untyped, untyped) -> String?
+    def filled_variable: (untyped, untyped) -> String?
+
+    # Whether a call hands a container a value that holds untyped and gives
+    # back a value of the container's type, as `h.merge!({ "a" => x })`
+    # does: the checker keeps the receiver's type, which leaves out what x
+    # can be. A bare untyped argument counts only for a method that keeps
+    # what it is given and gives the receiver back (FILLING): an untyped
+    # count in `[1].first(n)` picks an overload and is kept nowhere.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs value: untyped
+    # : (untyped, untyped, ?untyped) -> bool
+    def fills_and_gives_back?: (untyped, untyped, ?untyped) -> bool
+
+    # The methods of Ruby's containers that keep what they are given; each
+    # but `[]=` gives the receiver back.
+    FILLING: Array[Symbol]
+
     # Whether a call is passed a value read from a lossy hash literal and
     # may give it back: the call's type holds the argument's type, as the
     # type a parameter bound to the argument does, or to a keyword's
@@ -1078,8 +1105,9 @@ module Sigfactory
     # @rbs node: untyped
     # @rbs typing: untyped
     # @rbs parents: Hash[untyped, untyped]
-    # : (untyped, untyped, Hash[untyped, untyped]) -> bool
-    def passes_lossy_hash?: (untyped, untyped, Hash[untyped, untyped]) -> bool
+    # @rbs value: untyped
+    # : (untyped, untyped, Hash[untyped, untyped], ?untyped) -> bool
+    def passes_lossy_hash?: (untyped, untyped, Hash[untyped, untyped], ?untyped) -> bool
 
     # Whether an element of a hash literal can hold a value the checker
     # did not type: its own type is untyped, or a value it can end with
@@ -1114,8 +1142,31 @@ module Sigfactory
     # @rbs node: untyped
     # @rbs name: Symbol
     # @rbs typing: untyped
-    # : (untyped, Symbol, untyped) -> bool
-    def handed_untyped?: (untyped, Symbol, untyped) -> bool
+    # @rbs widened: bool
+    # : (untyped, Symbol, untyped, ?bool) -> bool
+    def handed_untyped?: (untyped, Symbol, untyped, ?bool) -> bool
+
+    # Whether a call, an index write, or an operator write on a receiver
+    # the block accepts passes a value the checker did not type, or one
+    # whose type holds untyped, as `{ "a" => x }` with x untyped is
+    # `::Hash[::String, untyped]`: `merge!` and `update` take such a hash
+    # into a `::Hash[::String, ::Integer]` and give the receiver back with
+    # its type. widened says whether a value whose type holds untyped
+    # counts, as it does for a receiver whose elements are typed.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # @rbs receiver: ^(untyped) -> bool
+    # @rbs widened: bool
+    # : (untyped, untyped, ^(untyped) -> bool, ?bool) -> bool
+    def hands_untyped?: (untyped, untyped, ^(untyped) -> bool, ?bool) -> bool
+
+    # Whether the checker's type of a value names untyped inside it, as
+    # the values of `::Hash[::String, untyped]`. A value the checker has no
+    # type for counts.
+    # @rbs node: untyped
+    # @rbs typing: untyped
+    # : (untyped, untyped) -> bool
+    def holds_untyped?: (untyped, untyped) -> bool
 
     # Whether a type holds elements whose type a stored value can widen:
     # a class instance with type arguments, a tuple, or a record, alone or
