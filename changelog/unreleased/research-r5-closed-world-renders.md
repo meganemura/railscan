@@ -1,0 +1,1 @@
+- A controller's `redirect_to`, `redirect_back_or_to`, `head`, and `render` keep their shipped types only where nothing in the checked code may answer those names ahead of Action Pack after the app booted: a module mixed in inside a def or a late block, or a definition of the name outside a model's class body, leaves them untyped, and `sigfactory untyped` names the place.

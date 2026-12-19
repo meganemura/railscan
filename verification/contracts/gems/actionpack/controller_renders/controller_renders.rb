@@ -59,7 +59,7 @@ module Contracts
     at_run_time "ActionController::Renderers::RENDERERS", guarded: "the booted app holds no renderer under a key the first overload takes " \
       "(the plain_renderers gate), so a render through it reaches no renderer; where it holds one, render keeps the skeleton's type"
     observed_by "controller_renders_conformance"
-    assumes "no module defines render ahead of Action Pack's in a controller where the booted app cannot see it"
+    assumes "no gem mixes a module into a controller after the app booted that defines render; what the app's own code may mix in or define later, the gem asks the checked code on each run (closed: true)"
 
     # The keys the first overload takes. A render that passes another key,
     # stream: true among them, a renderer's key such as json:, or a hash
@@ -75,7 +75,7 @@ module Contracts
       by: ["ActionController::Instrumentation#render", "ActionController::Rendering#render", "AbstractController::Rendering#render",
            "ActionController::Rendering#render_to_body", "ActionController::Renderers#render_to_body", "ActionView::Rendering#render_to_body",
            "ActionView::Rendering#_render_template", "ActionController::Streaming#_render_template"],
-      expands: "plain_renderers"
+      expands: "plain_renderers", closed: true
 
     # What the conformance must see: the class of what each render gave,
     # and whether it is the body of the response.

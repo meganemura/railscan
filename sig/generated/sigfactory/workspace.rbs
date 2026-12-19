@@ -300,6 +300,22 @@ module Sigfactory
     # : (Array[String], Facts) -> Hash[String, String]
     def written_variables: (Array[String], Facts) -> Hash[String, String]
 
+    # For each name a closed member stands on (Contracts::Member#closed)
+    # that the checked code may answer ahead of the library after the boot
+    # (ClosedWorld.may_answer_ahead?), keyed by "#" and the name, so no
+    # variable or writer meets it, the place that may: the first mixin
+    # that may run late, or the first definition that may give the name a
+    # body. The closed members are a controller's, and an Active Record
+    # model is no controller and no ancestor of one, so a definition whose
+    # every owner is a model of the booted app answers no call of theirs,
+    # on either side: the class-body macros of a model, which Redefined
+    # reads as definitions of any name, do not count.
+    # @rbs texts: Hash[String, String]
+    # @rbs names: Array[String]
+    # @rbs models: Array[String]
+    # : (Hash[String, String], Array[String], Array[String]) -> Hash[String, String]
+    def answered_ahead: (Hash[String, String], Array[String], Array[String]) -> Hash[String, String]
+
     # What each module of the checked files can call on its self
     # (Outline.module_calls), over every file that opens it: nil for a
     # module one of them sends a name it does not spell.

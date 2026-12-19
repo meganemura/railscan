@@ -118,9 +118,11 @@ module Sigfactory
     def self.late_mixin?(node)
       arguments = node.arguments&.arguments || []
       first = arguments.first
-      named = first.is_a?(Prism::SymbolNode) || first.is_a?(Prism::StringNode) ? first.unescaped.to_sym : nil
+      # Compared as text: a literal of bytes that are not UTF-8 names no
+      # mixer, and to_sym would raise on it.
+      named = first.is_a?(Prism::SymbolNode) || first.is_a?(Prism::StringNode) ? first.unescaped : nil
       return MIXERS.include?(node.name) unless SENDS.include?(node.name) || METHOD_OBJECTS.include?(node.name)
-      return MIXERS.include?(named) if named
+      return MIXERS.any? { _1.name == named } if named
 
       METHOD_OBJECTS.include?(node.name) || arguments.size > 1 || arguments.any?(Prism::SplatNode)
     end

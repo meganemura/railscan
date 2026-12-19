@@ -2421,7 +2421,7 @@ module Sigfactory
               answer = answers&.find { _1.owner == guard.owner && _1.name == name }
               member = Contracts::Member.new(owner: guard.owner, name:, gem: guard.gem, path: guard.path, shape:, type: "() -> untyped", defined_by: nil,
                                              statement: nil, reads: nil, reaches: kept, writers: [], generator: guard.generator, expands: nil, answered_by: nil, by: [], registry: nil,
-                                             partial: false, calls: [])
+                                             partial: false, calls: [], closed: false)
               reason = method ? withheld(stood, member, method, answer)&.first : "#{guard.owner} does not define #{name} in the app"
               [name, [reason, answer]]
             end
@@ -2657,6 +2657,14 @@ module Sigfactory
                   "leave #{writer} to #{member.gem}, or declare #{member.name} on the app's class in the app's own signature files if you know its type there"]
         end
 
+        if member.closed
+          ahead = [member.name, *member.calls.map { _1.split("#", 2).last }].find { @written.key?("##{_1}") }
+          if ahead
+            return ["#{member.gem}'s #{member.name} has a type only where nothing answers #{ahead} ahead of the method it read after the app booted, " \
+                    "and #{@written.fetch("##{ahead}")} may (a module mixed in where the boot does not run it, or a definition of #{ahead}), so it stays untyped",
+                    "mix modules in where a class body or a boot block runs, or declare #{member.name} on the app's class in the app's own signature files if you know its type there"]
+          end
+        end
         here = held(member, method, answer) || displaced_call(member, answers, stood.contract.premises)
         here && refusal(member.name, here)
       end

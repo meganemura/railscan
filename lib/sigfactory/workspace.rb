@@ -732,11 +732,12 @@ module Sigfactory
       # A guard's reader keeps its value in a variable the same way.
       expanded.flat_map(&:guards).each { |guard| (kept = guard.kept) && (readers[kept] ||= []) << guard.owner }
       writers = (typed.flat_map(&:writers) + expanded.flat_map(&:answered).flat_map(&:overridden_by)).uniq
-      return {} if readers.empty? && writers.empty?
+      closed = typed.select(&:closed).flat_map { [_1.name, *_1.calls.map { |call| call.split("#", 2).last }] }.uniq
+      return {} if readers.empty? && writers.empty? && closed.empty?
 
       texts = checked.sort.to_h { [_1, File.read(File.join(@root, _1), encoding: "UTF-8")] }
+      found = answered_ahead(texts, closed, facts.models.map(&:name))
       hierarchy = receivers(texts.values, facts) unless readers.empty?
-      found = {} #: Hash[String, String]
       texts.each do |path, text|
         Outline.writes_on(text, readers.keys).each do |name, owner|
           next if found.key?(name)
@@ -749,6 +750,36 @@ module Sigfactory
         # the test, so it does not reach a library writer of a record.
         bare = !(ENV["SIGFACTORY_TEST_SELF"] == "1" && %w[spec test].include?(path.split("/").first))
         Outline.calls(text, writers, bare_outside: bare).each { found[_1] ||= path }
+      end
+      found
+    end
+
+    # For each name a closed member stands on (Contracts::Member#closed)
+    # that the checked code may answer ahead of the library after the boot
+    # (ClosedWorld.may_answer_ahead?), keyed by "#" and the name, so no
+    # variable or writer meets it, the place that may: the first mixin
+    # that may run late, or the first definition that may give the name a
+    # body. The closed members are a controller's, and an Active Record
+    # model is no controller and no ancestor of one, so a definition whose
+    # every owner is a model of the booted app answers no call of theirs,
+    # on either side: the class-body macros of a model, which Redefined
+    # reads as definitions of any name, do not count.
+    # @rbs texts: Hash[String, String]
+    # @rbs names: Array[String]
+    # @rbs models: Array[String]
+    #: (Hash[String, String], Array[String], Array[String]) -> Hash[String, String]
+    def answered_ahead(texts, names, models)
+      return {} if names.empty?
+
+      late = ClosedWorld.late_mixins(texts).first
+      definitions = Redefined.definitions(texts).reject do |definition|
+        owners = definition.owners #: Array[String]?
+        owners && !owners.empty? && owners.all? { models.include?(_1.delete_prefix("::")) }
+      end
+      found = {} #: Hash[String, String]
+      names.each do |name|
+        place = late || definitions.find { ClosedWorld.may_define?(texts, name, definitions: [_1]) }&.then { "#{_1.path}:#{_1.line}" }
+        found["##{name}"] = place if place
       end
       found
     end
