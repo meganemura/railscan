@@ -12,7 +12,6 @@ module Sigfactory
     # @rbs @assigned: Set[String]
     # @rbs @names: Hash[[String, String?], String]
     # @rbs @ends: Hash[[String, Integer], Integer]
-    # @rbs @bound: Hash[Integer, Prism::Node]
 
     # @rbs texts: Hash[String, String]
     # @rbs hierarchy: Receivers::Hierarchy
@@ -38,14 +37,11 @@ module Sigfactory
       end
       @names = {} #: Hash[[String, String?], String]
       @ends = {} #: Hash[[String, Integer], Integer]
-      @bound = {} #: Hash[Integer, Prism::Node]
       texts.each do |path, text|
         next unless text.include?("define_method") || text.include?("alias_method")
 
         bounded = {} #: Hash[Integer, Array[String]]
-        tree = Prism.parse(text).value
-        @bound = bound_locals(tree)
-        queue = [[tree, ""]] #: Array[[Prism::Node, String]]
+        queue = [[Prism.parse(text).value, ""]] #: Array[[Prism::Node, String]]
         queue.each do |node, outer|
           owner = outer
           case node
@@ -116,58 +112,12 @@ module Sigfactory
       if receiver.is_a?(Prism::CallNode) && receiver.name == :singleton_class && !receiver.arguments && !receiver.block
         return target(receiver.receiver, outer)
       end
-      value = @bound[receiver.location.start_offset] if receiver.is_a?(Prism::LocalVariableReadNode)
-      return target(value, outer) if value
 
       name = Outline.written(receiver)
       return "*" unless name && (outer.empty? || name.start_with?("::"))
 
       host = name.delete_prefix("::")
       @known.include?(host) && !assigned?(host) ? host : "*"
-    end
-
-    # The reads of a def's local that the def writes once, by a plain
-    # `x = value` of a constant or a call, with the value. Any other write
-    # (a parameter, a block's own variable, `||=`, a multiple target) may
-    # give the read another value, so such a local stays unbound. A read
-    # before the write finds nil, and a call on nil defines nothing.
-    # @rbs tree: Prism::Node
-    #: (Prism::Node) -> Hash[Integer, Prism::Node]
-    def bound_locals(tree)
-      bound = {} #: Hash[Integer, Prism::Node]
-      nodes = [tree] #: Array[Prism::Node]
-      nodes.each do |node|
-        nodes.concat(node.compact_child_nodes)
-        next unless node.is_a?(Prism::DefNode) && node.body
-
-        writes = Hash.new(0) #: Hash[Symbol, Integer]
-        values = {} #: Hash[Symbol, Prism::Node]
-        reads = [] #: Array[Prism::LocalVariableReadNode]
-        inner = [node.parameters, node.body].compact #: Array[Prism::Node]
-        inner.each do |child|
-          case child
-          when Prism::DefNode then next
-          when Prism::LocalVariableWriteNode
-            writes[child.name] += 1
-            values[child.name] = child.value
-          when Prism::LocalVariableReadNode then reads << child
-          when Prism::LocalVariableTargetNode, Prism::LocalVariableOrWriteNode, Prism::LocalVariableAndWriteNode,
-               Prism::LocalVariableOperatorWriteNode, Prism::RequiredParameterNode, Prism::OptionalParameterNode,
-               Prism::BlockLocalVariableNode, Prism::BlockParameterNode, Prism::RestParameterNode,
-               Prism::KeywordRestParameterNode, Prism::RequiredKeywordParameterNode, Prism::OptionalKeywordParameterNode
-            writes[child.name.to_s.to_sym] += 2
-          end
-          inner.concat(child.compact_child_nodes)
-        end
-        reads.each do |read|
-          value = values[read.name]
-          next unless writes[read.name] == 1 && value
-          next unless value.is_a?(Prism::CallNode) || value.is_a?(Prism::ConstantReadNode) || value.is_a?(Prism::ConstantPathNode)
-
-          bound[read.location.start_offset] = value
-        end
-      end
-      bound
     end
 
     # @rbs name: String

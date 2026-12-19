@@ -123,17 +123,6 @@ class PlainShadowTest < Minitest::Test
           def self.made = "m"
           def self.calls = made
         end
-        class Settings
-          def self.start = "s"
-          def self.started = start
-          def self.neuter(names)
-            klass = ::Settings.singleton_class
-            names.each { |name| klass.define_method(name) { 0 } }
-          end
-          def self.shifting(names, klass = Other)
-            names.each { |name| klass.define_method(name) { 0 } }
-          end
-        end
       APP
       status, _, err = Shop.sigfactory(root, "init")
       assert_equal 0, status, err
@@ -145,16 +134,6 @@ class PlainShadowTest < Minitest::Test
       shown = methods.find { _1["name"] == "shown" }
       assert_nil shown["type"]
       assert_includes shown["reason"], "singleton(::Base)#label"
-      # A local written once names its class; a parameter may be any class.
-      assert_nil types.fetch(["::Settings", true, "started"])
-      assert_nil types.fetch(["::Other", false, "uses"])
-      assert_nil types.fetch(["::Other", true, "calls"])
-      File.write(File.join(root, "lib/probe.rb"), File.read(File.join(root, "lib/probe.rb")).sub(/  def self\.shifting.*?\n  end\n/m, ""))
-      status, _, err = Shop.sigfactory(root, "rbs")
-      assert_equal 0, status, err
-      methods = JSON.parse(File.read(File.join(root, ".sigfactory/results.json"))).fetch("methods")
-      types = methods.to_h { [[_1["owner"], _1["singleton"], _1["name"]], _1["type"]] }
-      assert_nil types.fetch(["::Settings", true, "started"])
       assert_equal "::String", types.fetch(["::Other", false, "uses"])
       assert_equal "::String", types.fetch(["::Other", true, "calls"])
     end
