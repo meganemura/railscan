@@ -107,3 +107,14 @@ StopIteration, breaks the bound. `bot_calls.rb` counts the unproven H12
 bodies whose only bot candidates are `raise` and `fail`: 652 of the 4,947
 rows whose gem source was at hand. For those, `honest_bot` holds when the
 checker's call record says the call reached Kernel#raise or Kernel#fail.
+
+## H10 names on the withheld rows
+
+    ruby "$d/h10_names.rb" withheld_rows.tsv withheld_reason_full.tsv gem-sources
+
+For each unproven H10 row the script reads the name argument at every site
+the reason names and applies `possible` to the replaced method's name. On
+the withheld ledger of main 397a140: 2,587 rows have sites that all miss,
+3,874 have a site whose name has no fixed part or that the script cannot
+read, 59 have a site whose fixed ends can spell the name, and 18 name no
+site or no source. The 2,587 keep one premise, `interpolation_effects`.
