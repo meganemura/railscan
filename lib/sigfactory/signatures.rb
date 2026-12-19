@@ -1159,6 +1159,26 @@ module Sigfactory
         @files = files ? write : {}
       end
 
+      # Rewrites the signature files for new body and parameter decisions,
+      # reusing everything initialize computed from facts, declarations,
+      # outlines, and contracts. Model memoizes its rendered parts, so
+      # @models is cleared before writing.
+      # @rbs decisions: Results::Decisions
+      # @rbs hypotheses: Array[String]
+      #: (Results::Decisions, ?hypotheses: Array[String]) -> Hash[String, String]
+      def files_for(decisions, hypotheses: [])
+        @hypotheses = hypotheses
+        @results = decisions.methods.to_h { [[_1.owner, _1.singleton, _1.name], _1] }
+        @variables = decisions.variables.group_by(&:owner)
+        @parameters = {}
+        decisions.parameters.each do |decision|
+          type = decision.type
+          (@parameters[[decision.owner, decision.method]] ||= {})[decision.parameter] = type if type
+        end
+        @models = {}
+        write
+      end
+
       # Whether the signatures the app reads, sigfactory's own among them,
       # know the class or module.
       # @rbs name: String

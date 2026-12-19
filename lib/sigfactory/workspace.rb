@@ -989,7 +989,15 @@ module Sigfactory
     # @rbs calls: Hash[String, Array[String]?]?
     #: (Facts, Declarations, ?Array[Outline::Namespace], ?Results::Decisions, ?written: Hash[String, String], ?calls: Hash[String, Array[String]?]?) -> Array[String]
     def write_signatures(facts, declared, outlines = [], decisions = Results::NONE, written: {}, calls: nil)
-      wanted = Signatures.of(facts, declared, outlines, @contracts, decisions, written:, calls:, hypotheses: @hypotheses).transform_keys { File.join(SIGNATURES, _1) }
+      write_wanted(Signatures.of(facts, declared, outlines, @contracts, decisions, written:, calls:, hypotheses: @hypotheses))
+    end
+
+    # Writes the generated signature files that changed, removes ones no
+    # longer wanted, and returns every path touched.
+    # @rbs files: Hash[String, String]
+    #: (Hash[String, String]) -> Array[String]
+    def write_wanted(files)
+      wanted = files.transform_keys { File.join(SIGNATURES, _1) }
       touched = [] #: Array[String]
       wanted.each do |path, text|
         full = File.join(@root, path)
@@ -1322,7 +1330,8 @@ module Sigfactory
       # its methods stay untyped rather than lose a nil.
       typed = checked - project.without_nil(checked)
       loop do
-        changed = write_signatures(facts, declared, outlines, decisions, written: writes, calls:)
+        files = rounds.zero? ? writer.files : writer.files_for(decisions, hypotheses: @hypotheses)
+        changed = write_wanted(files)
         touched |= changed
         project.reread_signatures(changed)
         literal_exits = Set.new #: Set[String]
@@ -1412,7 +1421,7 @@ module Sigfactory
           # The types that still moved are not ones the checker accepted
           # the code at, so only the ones two rounds agree on stand.
           decisions = unsettled(decisions, found)
-          touched |= write_signatures(facts, declared, outlines, decisions, written: writes, calls:)
+          touched |= write_wanted(writer.files_for(decisions, hypotheses: @hypotheses))
           bounded = true
           break
         end

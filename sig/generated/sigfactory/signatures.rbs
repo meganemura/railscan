@@ -683,6 +683,15 @@ module Sigfactory
       # @rbs hypotheses: Array[String]
       def initialize: (Facts facts, Declarations declared, ?Array[Outline::Namespace] outlines, ?Array[Contracts::Contract] contracts, ?Results::Decisions decisions, ?written: untyped, ?calls: untyped, ?files: bool, ?hypotheses: Array[String]) -> void
 
+      # Rewrites the signature files for new body and parameter decisions,
+      # reusing everything initialize computed from facts, declarations,
+      # outlines, and contracts. Model memoizes its rendered parts, so
+      # @models is cleared before writing.
+      # @rbs decisions: Results::Decisions
+      # @rbs hypotheses: Array[String]
+      # : (Results::Decisions, ?hypotheses: Array[String]) -> Hash[String, String]
+      def files_for: (Results::Decisions, ?hypotheses: Array[String]) -> Hash[String, String]
+
       # Whether the signatures the app reads, sigfactory's own among them,
       # know the class or module.
       # @rbs name: String
