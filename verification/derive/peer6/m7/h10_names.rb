@@ -21,6 +21,18 @@ module H10Names
   # The fixed ends of a name argument, or nil when nothing is fixed. Several
   # holes join into one middle, which is exact for one hole and keeps every
   # name the real middle parts can give.
+  def shape(node)
+    case node
+    when Prism::SymbolNode, Prism::StringNode then "literal"
+    when Prism::InterpolatedSymbolNode, Prism::InterpolatedStringNode
+      first = node.parts.first.is_a?(Prism::StringNode)
+      last = node.parts.last.is_a?(Prism::StringNode)
+      ascii = node.parts.grep(Prism::StringNode).all? { _1.unescaped.ascii_only? } ? "" : "+nonascii"
+      (first && last ? "L+R" : first ? "L" : last ? "R" : "mid") + ascii
+    else "dynamic"
+    end
+  end
+
   def ends(node)
     case node
     when Prism::SymbolNode, Prism::StringNode then [node.unescaped, ""]
@@ -44,7 +56,7 @@ module H10Names
       false
     end
     arg = found&.arguments&.arguments&.first
-    arg && ends(arg)
+    arg && [ends(arg), shape(arg)]
   end
 
   def sort(rows_path, full_path, sources)
@@ -57,23 +69,26 @@ module H10Names
       target = text[/may replace (?:singleton\()?[^ ]*?[#.]([^ #.]+) at /, 1]
       sites = text.scan(/(?:define_method|alias_method|define_singleton_method) at ([^,\s]+):(\d+)/)
       root = File.join(sources, r["gem"])
+      shapes = nil
       verdict =
         if target.nil? || sites.empty? || !File.directory?(root) then "unread"
         else
-          read = sites.map { |file, line| site_ends(root, file, line.to_i, cache) }
+          found = sites.map { |file, line| site_ends(root, file, line.to_i, cache) }
+          shapes = found.map { _1 ? _1[1] : "unread" }
+          read = found.map { _1 && _1[0] }
           if read.any?(&:nil?) then "dynamic"
           elsif read.any? { |left, right| possible(left, right, target) } then "can_spell"
           else "all_miss"
           end
         end
-      [r["gem"], r["owner"], r["kind"], r["name"], target, sites.size, verdict]
+      [r["gem"], r["owner"], r["kind"], r["name"], target, sites.size, (shapes || []).uniq.sort.join(","), verdict]
     end
   end
 end
 
 if __FILE__ == $PROGRAM_NAME
   out = H10Names.sort(*ARGV)
-  puts %w[gem owner kind name target sites verdict].join("\t")
+  puts %w[gem owner kind name target sites shapes verdict].join("\t")
   out.each { puts _1.join("\t") }
   warn out.map(&:last).tally.inspect
 end
