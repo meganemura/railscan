@@ -243,17 +243,29 @@ class RedefinedTest < Minitest::Test
   def test_an_undef_withdraws_a_def_only_where_method_missing_may_answer
     kept = {
       "undef_method on an instance variable" => "class Box\n  def x = 1\n  def build = @builder.undef_method(:x)\nend\n",
+      "method_missing on another class" => "class Box\n  def x = 1\nend\nclass Box\n  undef x\nend\nclass Other\n  def method_missing(*) = 2\nend\n",
       "undef on the class" => "class Box\n  def x = 1\nend\nclass Box\n  undef x\nend\n",
-      "undef_method with a plain ancestor" => "class Box < StandardError\n  include Comparable\n  def x = 1\nend\nBox.undef_method(:x)\n"
+      "undef_method with a plain ancestor" => "class Box < StandardError\n  include Comparable\n  def x = 1\nend\nBox.undef_method(:x)\n",
+      "a computed send on another class" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nclass Other\nend\nOther.send(name, true)\n",
+      "a scoped name in a namespace" => "module Shop\n  module Tools\n  end\n  class Tools::Box\n    def x = 1\n  end\n  class Tools::Box\n    undef x\n  end\nend\n",
+      "a mixin of a plain module of the texts" => "module Shape\nend\nclass Box\n  def x = 1\nend\nBox.undef_method(:x)\nBox.send(:include, Shape)\n"
     }
     withdrawn = {
-      "method_missing in the texts" => "class Box\n  def x = 1\nend\nclass Box\n  undef x\nend\nclass Other\n  def method_missing(*) = 2\nend\n",
+      "method_missing on a class above" => "class Base\n  def method_missing(*) = 2\nend\nclass Box < Base\n  def x = 1\nend\nclass Box\n  undef x\nend\n",
+      "method_missing on Object" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nObject.define_method(:method_missing) { |*| 2 }\n",
+      "method_missing on a plain class above" => "class Box < StandardError\n  def x = 1\nend\nBox.undef_method(:x)\nStandardError.define_method(:method_missing) { |*| 2 }\n",
+      "method_missing in a module mixed in" => "module Shape\n  def method_missing(*) = 2\nend\nclass Box\n  include Shape\n  def x = 1\nend\nBox.undef_method(:x)\n",
       "method_missing defined by name" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nBox.define_method(:method_missing) { |*| 2 }\n",
       "an ancestor outside the texts" => "class Box < Delegator\n  def x = 1\nend\nBox.undef_method(:x)\n",
       "a mixin outside the texts" => "class Box\n  include Outside\n  def x = 1\nend\nBox.undef_method(:x)\n",
       "a class below with a mixin outside the texts" => "class Box\n  def x = 1\nend\nclass Crate < Box\n  include Outside\nend\nBox.undef_method(:x)\n",
       "a computed definer" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nBox.send(name) { 2 }\n",
-      "a mixin by a call" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nBox.include(Outside)\n"
+      "a mixin by a call" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nBox.include(Outside)\n",
+      "a computed send on the class" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nBox.send(name, Outside)\n",
+      "a computed send on a class above" => "class Base\nend\nclass Box < Base\n  def x = 1\nend\nBox.undef_method(:x)\nBase.send(name, value)\n",
+      "a mixin in a block" => "class Box\n  def x = 1\nend\nBox.undef_method(:x)\nconfigure { include Outside }\n",
+      "a plain module opened by a mixin" => "module Shape\n  include Outside\nend\nclass Box\n  include Shape\n  def x = 1\nend\nBox.undef_method(:x)\n",
+      "a superclass not written as a constant" => "class Box < base_class\n  def x = 1\nend\nBox.undef_method(:x)\n"
     }
     kept.each { |label, text| assert_empty places(text).keys, label }
     withdrawn.each { |label, text| refute_empty places(text).keys, label }
